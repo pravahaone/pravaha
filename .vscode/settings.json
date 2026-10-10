@@ -1,0 +1,41 @@
+{
+  "editor.formatOnSaveMode": "file",
+
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+
+  // Tailwind's extension lints a class against its canonical form
+  // (`suggestCanonicalClasses`); `pnpm lint` holds hand-written files to the
+  // same. shadcn's and better-auth-ui's generated copies are not canonical and
+  // are never edited here, so the extension leaves them alone (the defaults
+  // are repeated, since the setting replaces them).
+  "tailwindCSS.files.exclude": [
+    "**/.git/**",
+    "**/node_modules/**",
+    "**/.hg/**",
+    "**/.svn/**",
+    "**/src/components/ui/**",
+    "**/better-auth-ui/**"
+  ],
+
+  // https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-newer-typescript-versions
+  "typescript.tsdk": "node_modules/typescript/lib",
+
+  // https://code.visualstudio.com/docs/editor/settings#_multiple-languagespecific-editor-settings
+  "[html][ignore][javascript][json][jsonc][typescript][typescriptreact]": {
+    "editor.defaultFormatter": "oxc.oxc-vscode",
+    "editor.formatOnSave": true
+  },
+
+  "[javascript][typescript][typescriptreact]": {
+    "editor.codeActionsOnSave": {
+      "source.fixAll.oxc": "explicit"
+    }
+  },
+
+  "[markdown]": {
+    "editor.defaultFormatter": "DavidAnson.vscode-markdownlint",
+    "editor.formatOnSave": true
+  }
+}

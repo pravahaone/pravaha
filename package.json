@@ -1,0 +1,38 @@
+{
+  "name": "pravaha",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The web platform for non-profit organizations, built with Payload CMS and Next.js.",
+  "homepage": "https://github.com/pravahaone/pravaha",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "check": "turbo run check lint && node tools/scripts/check-format.mjs",
+    "check:types": "turbo run check:types",
+    "clean": "turbo run clean && rm -rf node_modules/.cache",
+    "dev": "turbo run dev",
+    "format": "oxfmt",
+    "format:check": "node tools/scripts/check-format.mjs",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "starter": "pnpm --filter @pravahaone/starter",
+    "test": "turbo run test",
+    "test:e2e": "turbo run test:e2e",
+    "test:int": "turbo run test:int",
+    "test:unit": "turbo run test:unit"
+  },
+  "devDependencies": {
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "tailwindcss": "catalog:",
+    "turbo": "^2.11.7",
+    "typescript": "catalog:"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "pnpm": ">=12.6.0"
+  },
+  "packageManager": "pnpm@12.11.2"
+}
