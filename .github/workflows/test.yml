@@ -1,0 +1,255 @@
+# CI for Pravaha, in tiers, cheapest first, so a typo fails in seconds
+# rather than after a production build:
+#
+#   1. guards:  `pnpm check` and the docs site's build. No database.
+#      commits: every commit message against `commitlint.config.ts`.
+#   2. unit:    vitest over pure-logic modules. No database by design.
+#      infra:   `pnpm check:infra`: the OpenTofu modules validated and
+#               tested against stand-in providers. No credential.
+#      install:  `pnpm check:install`: a published package packed and
+#               installed into a bare project outside the workspace.
+#   3. int:     every package's integration suite, each on a database made
+#               for the run (tools/scripts/test-int.mjs). Needs Postgres.
+#   4. e2e:     the app's own integration tests and Playwright on the
+#               migrated database. Needs Postgres and a production build.
+#
+# Tiers 1 and 2 run anywhere and are never skipped; 3 and 4 need a runner.
+
+name: test
+
+on:
+  # On demand too, so the workflow can be run without a commit.
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+# Cancel superseded runs on the same ref: a five-minute build per push adds up.
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  # Not secrets: test-only values so the app boots. Nothing here reaches a
+  # real service, and what needs a real credential (Resend, Google Translate,
+  # Turnstile, Apple) is not exercised in CI.
+  # The site's origin, and Better Auth's base URL with it: auth mail links and the
+  # origins sign-in is accepted from are built on it.
+  NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+  PAYLOAD_SECRET: ci-only-not-a-secret-0000000000000000
+  # Better Auth reads its own secret from the environment, beside
+  # PAYLOAD_SECRET: the auth config sets none, and sessions are signed with it.
+  BETTER_AUTH_SECRET: ci-only-not-a-secret-1111111111111111
+  # Turborepo hands a task only the variables its config names. These
+  # values, and each job's own, are for the tasks, so it passes them all.
+  TURBO_ENV_MODE: loose
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      # Every guard: `check:colors` fails when colors.generated.ts is stale,
+      # which otherwise ships mail in last week's palette with no other
+      # symptom.
+      - run: pnpm check
+      # The documentation site: a page that fails to compile, or a generated
+      # reference that no longer matches the exports, fails here.
+      - run: pnpm --filter @pravahaone/docs build
+
+  # Conventional Commits, a header of at most 72 characters, and the lists of
+  # types and scopes: a pull request's commits, or the one a push ends on.
+  commits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - if: github.event_name == 'pull_request'
+        run: pnpm dlx @commitlint/cli@21.3.0 --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+      - if: github.event_name != 'pull_request'
+        run: pnpm dlx @commitlint/cli@21.3.0 --last
+
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:unit
+
+  # What publishes, installed as a third party takes it: packed from the tarball into a bare project, with each entry's
+  # optional peer added only when that entry is loaded.
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:install
+
+  # The infrastructure code (infra/, apps/*/infra): formatting, validation
+  # and its tests against stand-in providers. It applies nothing and holds
+  # no credential.
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_version: 1.13.1
+          tofu_wrapper: false
+      - run: sh infra/scripts/check.sh
+
+  int:
+    runs-on: ubuntu-latest
+    needs: [guards, unit]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-retries 5
+          --health-timeout 5s
+        ports:
+          - 5432:5432
+
+    env:
+      # The server the suites' databases are made on, by any database of it.
+      PRAVAHA_INT_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      # Where a rule is proven against a real database: who may read a row,
+      # what a ledger adds up to. A fault of that kind shows in no type, no
+      # unit test and often no page.
+      - run: pnpm test:int:fresh
+
+  e2e:
+    runs-on: ubuntu-latest
+    # Only after the cheap tiers pass: no point building for five minutes to
+    # discover a type error.
+    needs: [guards, unit]
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: pravaha_test
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        # The healthcheck makes the first migration wait for the database;
+        # without it the migration races the container's start and fails as if
+        # DATABASE_URL were wrong.
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-retries 5
+          --health-timeout 5s
+        ports:
+          - 5432:5432
+
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/pravaha_test
+      # The sinks write every mail and text message to the runner's disk, where
+      # the email-borne auth specs (verification, magic link, emailed OTP) and
+      # the phone specs read them; without them those specs skip and the skip
+      # guard fails the run. The files hold working sign-in links, so a sink is
+      # never set in a site.
+      MAIL_SINK_DIR: .mail-sink
+      SMS_PROVIDER: sink
+      SMS_SINK_DIR: .sms-sink
+      # The `stripe` e2e project runs where all three keys are: CI's own
+      # sandbox's two from the repository's secrets, and a webhook secret
+      # the specs sign the events they post with, which reaches nothing at
+      # Stripe. Without the secrets the project does not exist.
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+      STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_PUBLISHABLE_KEY }}
+      STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_SECRET_KEY && 'whsec_ci_not_a_secret' || '' }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+
+      # Migrate, never push (`push: false`): a schema change reaches CI only
+      # through its committed migration, so a missing one fails here rather than
+      # on a deploy.
+      - run: pnpm starter payload migrate
+
+      # The header specs need the seeded navigation and skip without it, and
+      # the app's integration tests read the seed. Content specs make their own
+      # documents under unique slugs, so seeding cannot break them.
+      - run: pnpm starter payload seed
+
+      # The app's own integration tests: deny-by-default access, the access matrix, the
+      # locales, the seed. They read the database just migrated and seeded.
+      - run: pnpm starter test:int
+
+      - name: Install the Chromium Playwright needs
+        # `--with-deps` pulls the system libraries; `chromium` alone is enough,
+        # as every project in playwright.config.ts uses the same build.
+        run: pnpm starter exec playwright install --with-deps chromium
+
+      - run: pnpm test:e2e
+
+      # A skip is not a pass: more skips than the guard allows means a
+      # precondition went missing on the runner (the script's header says
+      # which specs may skip). It runs after a failed e2e step too, since a run
+      # that both fails and skips is the one it most needs to read.
+      - if: ${{ !cancelled() }}
+        run: node apps/starter/scripts/check-e2e-skips.mjs apps/starter/playwright-report/results.json
+
+      # The report is uploaded on failure too: with `trace: 'on-first-retry'`
+      # the run worth reading is the one that failed.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: apps/starter/playwright-report/
+          retention-days: 14

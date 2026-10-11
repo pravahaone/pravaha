@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "build": "turbo run build",
-    "check": "turbo run check lint && node tools/scripts/check-format.mjs",
+    "check": "turbo run check lint && node tools/scripts/check-format.mjs && node tools/scripts/check-file-names.mjs && node tools/scripts/check-comments.mjs && node tools/scripts/check-knip.mjs",
     "check:types": "turbo run check:types",
     "clean": "turbo run clean && rm -rf node_modules/.cache",
     "dev": "turbo run dev",
@@ -23,6 +23,7 @@
     "test:unit": "turbo run test:unit"
   },
   "devDependencies": {
+    "knip": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignore": [
+    "**/dist/**",
+    "**/dev/payload-types.ts",
+    "**/src/types.fallback.ts",
+    "apps/starter/src/payload-types.ts",
+    "apps/starter/src/migrations/**",
+    // The theme's gallery: stylesheets the registry hands to `shadcn add` by
+    // path, which nothing in the workspace imports.
+    "packages/theme/gallery/**",
+  ],
+  // epubcheck is a Java jar; publication's ePub test runs it only where
+  // EPUBCHECK_JAR names one.
+  "ignoreBinaries": ["java"],
+  // react-email's `email dev` installs its preview server on first run,
+  // matched to its own version, so messaging does not pin it.
+  "ignoreDependencies": ["@react-email/ui"],
+  "ignoreIssues": {
+    // The registries' items keep the surface their CLI writes; they are
+    // regenerated, never edited.
+    "packages/ui/src/components/ui/**": ["exports", "types"],
+    "packages/next/src/profile/better-auth-ui/**": ["exports", "types"],
+    // Read by `tools/scripts/fallback-types.mjs`, by path.
+    "plugins/packages/*/scripts/fallback-types.config.mjs": ["exports"],
+  },
+  "ignoreWorkspaces": [],
+  "workspaces": {
+    ".": {
+      "entry": ["tools/scripts/*.mjs"],
+      "project": ["tools/scripts/**/*.mjs"],
+      // oxfmt sorts every workspace's classes with the Tailwind it
+      // resolves from the root config.
+      "ignoreDependencies": ["tailwindcss"],
+    },
+    "packages/*": {
+      "entry": ["scripts/*.{mjs,ts}", "dev/*.config.ts", "test/**/*.ts"],
+    },
+    "plugins/packages/*": {
+      "entry": ["scripts/*.{mjs,ts}", "dev/**/*.config.ts", "test/**/*.ts"],
+    },
+    "apps/starter": {
+      "entry": ["src/cli/*.ts", "test/**/*.ts"],
+      // Imported by no file of the app, used all the same: Next's
+      // `optimizePackageImports` in next.config.ts trims the brand-icon
+      // barrel content's links import, and oxfmt sorts the
+      // app's classes with the Tailwind it resolves from the app.
+      "ignoreDependencies": ["@icons-pack/react-simple-icons", "tailwindcss"],
+    },
+    "tools/typescript-config": {
+      // `nextjs.json` names Next's TypeScript plugin, which the app that
+      // extends it resolves.
+      "ignoreUnresolved": ["next"],
+    },
+  },
+}
