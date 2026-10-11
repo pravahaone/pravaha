@@ -399,6 +399,9 @@ importers:
       '@pravahaone/oxlint-config':
         specifier: workspace:*
         version: link:../../tools/oxlint-config
+      '@pravahaone/typescript-config':
+        specifier: workspace:*
+        version: link:../../tools/typescript-config
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.3
@@ -471,6 +474,8 @@ importers:
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.3
+
+  tools/typescript-config: {}
 
 packages:
 
