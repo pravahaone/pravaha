@@ -1,0 +1,74 @@
+# A release, run by hand on a tag that `pnpm release` made and a maintainer
+# pushed (CONTRIBUTING.md, "Releasing"). It checks the tag out with the
+# plugins it mounts, runs the checks, builds, and creates the GitHub release
+# with generated notes. Nothing goes to npm unless `publish` is ticked; then
+# every package of this repository that is not `private` is published at
+# the repository's version. The plugins publish from their own repository.
+
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing tag, such as v0.2.0
+        required: true
+        type: string
+      publish:
+        description: Publish the packages to npm as well
+        default: false
+        type: boolean
+
+# One release at a time, and none is cancelled half way.
+concurrency:
+  group: ${{ github.workflow }}
+
+permissions:
+  contents: read
+
+env:
+  # Not secrets: the values the test workflow boots the app with.
+  NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+  PAYLOAD_SECRET: ci-only-not-a-secret-0000000000000000
+  BETTER_AUTH_SECRET: ci-only-not-a-secret-1111111111111111
+  # Turborepo hands a task only the variables its config names.
+  TURBO_ENV_MODE: loose
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      # The GitHub release.
+      contents: write
+      # npm's provenance statement, signed with the workflow's identity.
+      id-token: write
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag }}
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+      # The tag is a release commit's: it names the version the manifests carry.
+      - run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm test:unit
+      # Every package and the docs site. The app's production build reads a
+      # database, so it stays with the test workflow's last tier.
+      - run: pnpm exec turbo run build --filter='!@pravahaone/starter'
+      - run: gh release create "$TAG" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: inputs.publish
+        run: pnpm -r --filter='!./plugins/**' publish --access public --no-git-checks --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

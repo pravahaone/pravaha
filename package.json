@@ -16,6 +16,7 @@
     "format:check": "node tools/scripts/check-format.mjs",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
+    "release": "node tools/scripts/release.mjs",
     "starter": "pnpm --filter @pravahaone/starter",
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
