@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - plugins/packages/*
   - tools/*
 
 # Shared versions. Workspaces reference these as `catalog:` (default) or
@@ -13,15 +14,18 @@ catalog:
   '@playwright/test': ^1.64.0
   react: 19.3.0
   react-dom: 19.3.0
+  '@swc/cli': ^0.8.1
   '@tailwindcss/postcss': ^4.3.3
   class-variance-authority: ^0.7.1
   graphql: ^16.14.2
   # The DOM a unit test renders into, where one renders a page.
   happy-dom: ^20.14.6
+  intl-messageformat: ^12.1.3
   lucide-react: ^1.55.0
   postcss: ^8.5.29
   prism-react-renderer: ^2.4.1
   react-hook-form: ^7.89.0
+  rimraf: ^6.1.3
   sharp: ^0.35.5
   tailwindcss: ^4.3.3
   tsx: ^4.23.15
@@ -41,6 +45,13 @@ catalog:
   oxlint-tsgolint: 7.0.2004
 
 catalogs:
+  # What a module asks of its site, each range written once so every module
+  # asks the same. Payload's floor is the beta the workspace builds and
+  # tests against. Semver sorts every nightly canary and internal build
+  # above every beta, whenever it was cut, so the range stops below
+  # `canary` and takes up again at the first release candidate.
+  peers:
+    payload: '>=4.0.0-beta.0 <4.0.0-canary || >=4.0.0-rc.0 <5'
   # Payload is pinned to one prerelease build across every package that
   # consumes it: a beta, or a per-commit `internal` build of `main` when one
   # carries changes Pravaha needs before the next beta.
@@ -62,6 +73,8 @@ allowBuilds:
   sharp: true
   esbuild: true
   unrs-resolver: true
+  '@swc/core': true
+  mongodb-memory-server: false # its postinstall downloads a MongoDB binary
 
 # The agent skills a dependency ships are declined: an install links none.
 permissions:
