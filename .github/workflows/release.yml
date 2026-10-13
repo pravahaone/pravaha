@@ -1,9 +1,9 @@
 # A release, run by hand on a tag that `pnpm release` made and a maintainer
-# pushed (CONTRIBUTING.md, "Releasing"). It checks the tag out with the
-# plugins it mounts, runs the checks, builds, and creates the GitHub release
-# with generated notes. Nothing goes to npm unless `publish` is ticked; then
-# every package of this repository that is not `private` is published at
-# the repository's version. The plugins publish from their own repository.
+# pushed (CONTRIBUTING.md, "Releasing"). It runs the test workflow on the
+# tag, then checks the tag out with the plugins it mounts, builds, and
+# creates the GitHub release with generated notes. Every package of this
+# repository is private, so nothing goes to npm; the plugins publish from
+# their own repository.
 
 name: release
 
@@ -14,10 +14,6 @@ on:
         description: An existing tag, such as v0.2.0
         required: true
         type: string
-      publish:
-        description: Publish the packages to npm as well
-        default: false
-        type: boolean
 
 # One release at a time, and none is cancelled half way.
 concurrency:
@@ -35,14 +31,21 @@ env:
   TURBO_ENV_MODE: loose
 
 jobs:
+  # Every tier of the test workflow, the browser suite included, on the tag
+  # released.
+  tests:
+    uses: ./.github/workflows/test.yml
+    with:
+      ref: refs/tags/${{ inputs.tag }}
+    secrets: inherit
+
   release:
+    needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       # The GitHub release.
       contents: write
-      # npm's provenance statement, signed with the workflow's identity.
-      id-token: write
     env:
       TAG: ${{ inputs.tag }}
     steps:
@@ -56,19 +59,12 @@ jobs:
         with:
           cache: pnpm
           node-version-file: .node-version
-          registry-url: https://registry.npmjs.org
       # The tag is a release commit's: it names the version the manifests carry.
       - run: test "v$(node -p "require('./package.json').version")" = "$TAG"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm test:unit
       # Every package and the docs site. The app's production build reads a
       # database, so it stays with the test workflow's last tier.
       - run: pnpm exec turbo run build --filter='!@pravahaone/starter'
       - run: gh release create "$TAG" --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
-      - if: inputs.publish
-        run: pnpm -r --filter='!./plugins/**' publish --access public --no-git-checks --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -93,12 +93,13 @@ carried by the root manifest and every package.
    nothing.
 4. Push the commit and the tag: `git push origin main v0.3.0`.
 5. Run the `release` workflow with the tag, from the Actions tab or with
-   `gh workflow run release.yml -f tag=v0.3.0`. It checks the tag out, runs
-   the checks, builds, and creates the GitHub release with generated notes.
+   `gh workflow run release.yml -f tag=v0.3.0`. It runs every tier of the
+   test workflow on the tag, then builds and creates the GitHub release with
+   generated notes.
 
-Publishing to npm is off. The workflow's `publish` input is unticked by
-default and stays so until the maintainer turns it on; it then needs a
-repository secret named `NPM_TOKEN`.
+Nothing here is published to npm: every package is private. When one
+becomes public, it takes the plugins' staged flow, behind a protected
+`release` environment.
 
 ## AI tools
 
