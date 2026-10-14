@@ -1,0 +1,54 @@
+# The nightly copy of a site's two buckets into Backblaze B2. A
+# site copies this file into .github/workflows/ under a name of its
+# own; upstream keeps it here, where nothing schedules it. Its secrets and
+# variables are written by the bucket-backup module, never by hand. Run it
+# once by hand (Actions, Run workflow) after the first apply: the first
+# copy takes everything.
+name: bucket backup
+
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A run still copying when the next one is due finishes first.
+concurrency:
+  group: bucket-backup
+  cancel-in-progress: false
+
+env:
+  RCLONE_VERSION: 1.75.1
+  RCLONE_SHA256: 982b5aa772841168f8e380f139e9e787b2a105403e32b94da8676a0e1c0a13ab
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: infra/backup
+
+      - name: rclone, at a pinned version and checksum
+        run: |
+          curl -fsSL -o rclone.zip "https://github.com/rclone/rclone/releases/download/v${RCLONE_VERSION}/rclone-v${RCLONE_VERSION}-linux-amd64.zip"
+          echo "${RCLONE_SHA256}  rclone.zip" | sha256sum -c -
+          unzip -q rclone.zip
+          sudo install "rclone-v${RCLONE_VERSION}-linux-amd64/rclone" /usr/local/bin/rclone
+
+      - name: Copy both buckets
+        run: sh infra/backup/sync-buckets.sh
+        env:
+          SOURCE_ENDPOINT: ${{ secrets.SOURCE_ENDPOINT }}
+          SOURCE_ACCESS_KEY_ID: ${{ secrets.SOURCE_ACCESS_KEY_ID }}
+          SOURCE_SECRET_ACCESS_KEY: ${{ secrets.SOURCE_SECRET_ACCESS_KEY }}
+          SOURCE_PUBLIC_BUCKET: ${{ vars.SOURCE_PUBLIC_BUCKET }}
+          SOURCE_PRIVATE_BUCKET: ${{ vars.SOURCE_PRIVATE_BUCKET }}
+          BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+          BACKUP_KEY_ID: ${{ secrets.BACKUP_KEY_ID }}
+          BACKUP_KEY: ${{ secrets.BACKUP_KEY }}
+          BACKUP_CRYPT_PASSWORD: ${{ secrets.BACKUP_CRYPT_PASSWORD }}
+          BACKUP_CRYPT_SALT: ${{ secrets.BACKUP_CRYPT_SALT }}
