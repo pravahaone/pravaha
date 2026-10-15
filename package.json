@@ -9,6 +9,7 @@
   "scripts": {
     "build": "turbo run build",
     "check": "turbo run check lint && node tools/scripts/check-format.mjs && node tools/scripts/check-file-names.mjs && node tools/scripts/check-comments.mjs && node tools/scripts/check-knip.mjs",
+    "check:infra": "sh infra/scripts/check.sh",
     "check:types": "turbo run check:types",
     "clean": "turbo run clean && rm -rf node_modules/.cache",
     "dev": "turbo run dev",

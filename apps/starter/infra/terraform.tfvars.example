@@ -1,0 +1,11 @@
+# Copied to terraform.tfvars and committed: names and hosts, no secrets.
+name                  = "example"
+cloudflare_account_id = "<cloudflare account id>"
+zone_name             = "example.org"
+site_origin           = "https://www.example.org"
+assets_host           = "media.example.org"
+vercel_team           = "<vercel team slug>"
+vercel_project        = "example-site"
+github_owner          = "example-org"
+github_repository     = "example-site"
+backup_bucket         = "example-org-storage-backup"

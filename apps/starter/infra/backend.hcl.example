@@ -1,0 +1,4 @@
+# Copied to backend.hcl and committed: nothing here is a secret.
+bucket    = "example-ops"
+key       = "infra/tofu.tfstate"
+endpoints = { s3 = "https://<cloudflare account id>.r2.cloudflarestorage.com" }
