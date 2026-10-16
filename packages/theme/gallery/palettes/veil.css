@@ -1,0 +1,106 @@
+/*
+  Palette `veil`, generated: a change goes into the seeds or the
+  generator and is regenerated, never made here. Every value passed the
+  generator's contrast checks in both schemes. Colors only; type, shape and
+  rhythm are the identity's.
+
+      node scripts/generate-palette.mjs --name veil \
+        --brand 0.5967,0.0558,61.59 --surface-hue 56.38 --surface-chroma 0.0042
+*/
+
+[data-palette='veil'] {
+  --surface: oklch(0.99 0.0042 56.4);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0067 56.4);
+  --ink: oklch(0.23 0.0084 56.4);
+  --ink-muted: oklch(0.47 0.0084 56.4);
+  --ink-faint: oklch(0.63 0.0067 56.4);
+  --brand: oklch(0.597 0.0558 61.6);
+  --brand-ink: oklch(0.16 0.0084 56.4);
+  --brand-wash: oklch(0.94 0.0251 61.6);
+  --rule: oklch(0.9 0.0059 56.4);
+  --rule-strong: oklch(0.82 0.0067 56.4);
+}
+
+/*
+  The brand over media keeps its light value in every scheme, as the
+  photograph under it does: it is declared only here, outside the dark
+  blocks, and as a literal, since a `var()` resolves where it is used and
+  would follow the dark brand.
+*/
+[data-palette='veil'] {
+  --brand-on-media: oklch(0.597 0.0558 61.6);
+  --brand-ink-on-media: oklch(0.16 0.0084 56.4);
+}
+
+/* An explicit dark choice: the palette on the root, or an area inside it. */
+:root[data-theme='dark'][data-palette='veil'],
+[data-theme='dark'] [data-palette='veil'] {
+  --surface: oklch(0.16 0.005 56.4);
+  --surface-raised: oklch(0.205 0.005 56.4);
+  --surface-sunken: oklch(0.125 0.005 56.4);
+  --ink: oklch(0.945 0.0101 56.4);
+  --ink-muted: oklch(0.75 0.0101 56.4);
+  --ink-faint: oklch(0.6 0.0084 56.4);
+  --brand: oklch(0.877 0.05 61.6);
+  --brand-ink: oklch(0.16 0.005 56.4);
+  --brand-wash: oklch(0.26 0.0223 61.6);
+  --rule: oklch(0.29 0.0059 56.4);
+  --rule-strong: oklch(0.38 0.0067 56.4);
+}
+
+/*
+  With no `data-theme`, the device's preference applies. The guard is on
+  `:root`, the only element that carries the choice, so an area inside an
+  explicitly light page stays light.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-palette='veil'],
+  :root:not([data-theme='light']) [data-palette='veil'] {
+    --surface: oklch(0.16 0.005 56.4);
+    --surface-raised: oklch(0.205 0.005 56.4);
+    --surface-sunken: oklch(0.125 0.005 56.4);
+    --ink: oklch(0.945 0.0101 56.4);
+    --ink-muted: oklch(0.75 0.0101 56.4);
+    --ink-faint: oklch(0.6 0.0084 56.4);
+    --brand: oklch(0.877 0.05 61.6);
+    --brand-ink: oklch(0.16 0.005 56.4);
+    --brand-wash: oklch(0.26 0.0223 61.6);
+    --rule: oklch(0.29 0.0059 56.4);
+    --rule-strong: oklch(0.38 0.0067 56.4);
+  }
+}
+
+/*
+  A `dark` or `light` class pins its subtree to that scheme: the tokens
+  are declared on the element itself, so they beat the inherited ones.
+*/
+[data-palette='veil'].dark,
+[data-palette='veil'] .dark {
+  --surface: oklch(0.16 0.005 56.4);
+  --surface-raised: oklch(0.205 0.005 56.4);
+  --surface-sunken: oklch(0.125 0.005 56.4);
+  --ink: oklch(0.945 0.0101 56.4);
+  --ink-muted: oklch(0.75 0.0101 56.4);
+  --ink-faint: oklch(0.6 0.0084 56.4);
+  --brand: oklch(0.877 0.05 61.6);
+  --brand-ink: oklch(0.16 0.005 56.4);
+  --brand-wash: oklch(0.26 0.0223 61.6);
+  --rule: oklch(0.29 0.0059 56.4);
+  --rule-strong: oklch(0.38 0.0067 56.4);
+}
+
+[data-palette='veil'].light,
+[data-palette='veil'] .light {
+  --surface: oklch(0.99 0.0042 56.4);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0067 56.4);
+  --ink: oklch(0.23 0.0084 56.4);
+  --ink-muted: oklch(0.47 0.0084 56.4);
+  --ink-faint: oklch(0.63 0.0067 56.4);
+  --brand: oklch(0.597 0.0558 61.6);
+  --brand-ink: oklch(0.16 0.0084 56.4);
+  --brand-wash: oklch(0.94 0.0251 61.6);
+  --rule: oklch(0.9 0.0059 56.4);
+  --rule-strong: oklch(0.82 0.0067 56.4);
+}

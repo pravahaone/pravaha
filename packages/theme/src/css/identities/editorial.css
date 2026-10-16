@@ -1,0 +1,20 @@
+/*
+  Identity `editorial`: a display serif at large sizes, zero radius and
+  full-strength rules. Typography, shape and rhythm only; color is the
+  palette's.
+*/
+
+[data-identity='editorial'] {
+  --font-display: var(--font-serif-display-fraunces, Georgia, serif);
+  --font-body: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  --display-weight: 600;
+  --display-tracking: -0.015em;
+
+  --radius: 0rem;
+  /* 2px rules expect a palette that draws them in ink (`ivory-crimson`);
+     `pairingNote` warns on any other pairing. */
+  --rule-width: 2px;
+  --rhythm: 1.15;
+  --measure: 58ch;
+  --measure-tight: 30ch;
+}

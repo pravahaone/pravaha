@@ -1,0 +1,106 @@
+/*
+  Palette `ivory-crimson`, generated: a change goes into the seeds or the
+  generator and is regenerated, never made here. Every value passed the
+  generator's contrast checks in both schemes. Colors only; type, shape and
+  rhythm are the identity's.
+
+      node scripts/generate-palette.mjs --name ivory-crimson \
+        --brand 0.4,0.14,18 --surface-hue 85 --surface-chroma 0.014 --rule-mode ink
+*/
+
+[data-palette='ivory-crimson'] {
+  --surface: oklch(0.99 0.01 85);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0224 85);
+  --ink: oklch(0.23 0.012 85);
+  --ink-muted: oklch(0.47 0.012 85);
+  --ink-faint: oklch(0.63 0.01 85);
+  --brand: oklch(0.4 0.14 18);
+  --brand-ink: oklch(0.99 0.01 85);
+  --brand-wash: oklch(0.94 0.03 18);
+  --rule: oklch(0.23 0.012 85);
+  --rule-strong: oklch(0.23 0.012 85);
+}
+
+/*
+  The brand over media keeps its light value in every scheme, as the
+  photograph under it does: it is declared only here, outside the dark
+  blocks, and as a literal, since a `var()` resolves where it is used and
+  would follow the dark brand.
+*/
+[data-palette='ivory-crimson'] {
+  --brand-on-media: oklch(0.4 0.14 18);
+  --brand-ink-on-media: oklch(0.99 0.01 85);
+}
+
+/* An explicit dark choice: the palette on the root, or an area inside it. */
+:root[data-theme='dark'][data-palette='ivory-crimson'],
+[data-theme='dark'] [data-palette='ivory-crimson'] {
+  --surface: oklch(0.16 0.0168 85);
+  --surface-raised: oklch(0.205 0.0168 85);
+  --surface-sunken: oklch(0.125 0.0168 85);
+  --ink: oklch(0.945 0.014 85);
+  --ink-muted: oklch(0.75 0.014 85);
+  --ink-faint: oklch(0.6 0.012 85);
+  --brand: oklch(0.72 0.119 18);
+  --brand-ink: oklch(0.16 0.0168 85);
+  --brand-wash: oklch(0.26 0.045 18);
+  --rule: oklch(0.945 0.014 85);
+  --rule-strong: oklch(0.945 0.014 85);
+}
+
+/*
+  With no `data-theme`, the device's preference applies. The guard is on
+  `:root`, the only element that carries the choice, so an area inside an
+  explicitly light page stays light.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-palette='ivory-crimson'],
+  :root:not([data-theme='light']) [data-palette='ivory-crimson'] {
+    --surface: oklch(0.16 0.0168 85);
+    --surface-raised: oklch(0.205 0.0168 85);
+    --surface-sunken: oklch(0.125 0.0168 85);
+    --ink: oklch(0.945 0.014 85);
+    --ink-muted: oklch(0.75 0.014 85);
+    --ink-faint: oklch(0.6 0.012 85);
+    --brand: oklch(0.72 0.119 18);
+    --brand-ink: oklch(0.16 0.0168 85);
+    --brand-wash: oklch(0.26 0.045 18);
+    --rule: oklch(0.945 0.014 85);
+    --rule-strong: oklch(0.945 0.014 85);
+  }
+}
+
+/*
+  A `dark` or `light` class pins its subtree to that scheme: the tokens
+  are declared on the element itself, so they beat the inherited ones.
+*/
+[data-palette='ivory-crimson'].dark,
+[data-palette='ivory-crimson'] .dark {
+  --surface: oklch(0.16 0.0168 85);
+  --surface-raised: oklch(0.205 0.0168 85);
+  --surface-sunken: oklch(0.125 0.0168 85);
+  --ink: oklch(0.945 0.014 85);
+  --ink-muted: oklch(0.75 0.014 85);
+  --ink-faint: oklch(0.6 0.012 85);
+  --brand: oklch(0.72 0.119 18);
+  --brand-ink: oklch(0.16 0.0168 85);
+  --brand-wash: oklch(0.26 0.045 18);
+  --rule: oklch(0.945 0.014 85);
+  --rule-strong: oklch(0.945 0.014 85);
+}
+
+[data-palette='ivory-crimson'].light,
+[data-palette='ivory-crimson'] .light {
+  --surface: oklch(0.99 0.01 85);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0224 85);
+  --ink: oklch(0.23 0.012 85);
+  --ink-muted: oklch(0.47 0.012 85);
+  --ink-faint: oklch(0.63 0.01 85);
+  --brand: oklch(0.4 0.14 18);
+  --brand-ink: oklch(0.99 0.01 85);
+  --brand-wash: oklch(0.94 0.03 18);
+  --rule: oklch(0.23 0.012 85);
+  --rule-strong: oklch(0.23 0.012 85);
+}

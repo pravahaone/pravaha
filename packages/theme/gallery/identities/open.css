@@ -1,0 +1,24 @@
+/*
+  Identity `open`: one humanist sans throughout, a roomier rhythm and the
+  softest corners of Pravaha's identities. Typography, shape and rhythm
+  only; color is the palette's, and any palette pairs with it.
+*/
+
+[data-identity='open'] {
+  /* No display face: the same humanist sans for headings and body. */
+  --font-display: var(
+    --font-sans-humanist,
+    system-ui,
+    -apple-system,
+    sans-serif
+  );
+  --font-body: var(--font-sans-humanist, system-ui, -apple-system, sans-serif);
+  --display-weight: 500;
+  --display-tracking: -0.008em;
+
+  --radius: 0.625rem;
+  --rule-width: 1px;
+  --rhythm: 1.2;
+  --measure: 68ch;
+  --measure-tight: 34ch;
+}

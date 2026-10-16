@@ -1,0 +1,121 @@
+/*
+  The token contract, in plain CSS: every identity (type, shape, rhythm)
+  and palette (color) fills in exactly these values, and components use
+  only the shadcn names mapped from them below. A new identity or palette
+  sets every token, since a missing one silently inherits the default.
+  The defaults are `civic` and `graphite-cobalt`, kept in step with
+  `DEFAULT_IDENTITY` and `DEFAULT_PALETTE` by hand.
+*/
+:root {
+  /* Palette: surfaces. `sunken` bands alternate sections without a border. */
+  --surface: oklch(0.99 0.002 250);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0032 250);
+
+  /* Palette: ink in three real colors; muted text never uses `opacity`. */
+  --ink: oklch(0.23 0.004 250);
+  --ink-muted: oklch(0.47 0.004 250);
+  --ink-faint: oklch(0.63 0.0032 250);
+
+  /* Palette: one brand color, meaning "act on this". `brand-ink` is the text
+     on it; `brand-wash`, the tint for badges, is its hue's only other use. */
+  --brand: oklch(0.54 0.19 257);
+  --brand-ink: oklch(0.99 0.002 250);
+  --brand-wash: oklch(0.94 0.0285 257);
+
+  /* Palette: lines. */
+  --rule: oklch(0.9 0.0028 250);
+  --rule-strong: oklch(0.82 0.0032 250);
+
+  /* Identity: sections multiply their spacing by `--rhythm`; prose caps its
+     width at `--measure`. */
+  --radius: 0.5rem;
+  --rhythm: 1;
+  --measure: 70ch;
+  --measure-tight: 35ch;
+  --font-display: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  --font-body: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  --display-weight: 600;
+  --display-tracking: -0.021em;
+  /* Rule thickness is the identity's; its color is the palette's. */
+  --rule-width: 1px;
+  /* Motion for route transitions; `@pravahaone/ui/globals.css` turns it off
+     under reduced motion. */
+  --motion-duration: 220ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Text over media: fixed pairs outside every palette, light on a dark
+     scrim or near-black on a light one. `scrimAlpha` in
+     `@pravahaone/theme/color` sizes the scrim from the measured backdrop. */
+  --on-media-light: oklch(0.99 0 0);
+  --on-media-dark: oklch(0.16 0 0);
+  /* Unmeasured default; a measured component sets it inline. */
+  --scrim-alpha: 0.55;
+
+  /* State colors sit outside every palette, since danger is red by
+     convention; a palette overrides one only for a stated reason. */
+  --destructive: oklch(0.55 0.2 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.52 0.12 150);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.68 0.13 75);
+  --warning-foreground: oklch(0.2 0.03 75);
+  --error: oklch(0.55 0.2 27);
+  --error-foreground: oklch(0.99 0 0);
+}
+
+/* `color-scheme` styles form controls, scrollbars and the overscroll canvas. */
+:root {
+  color-scheme: light dark;
+}
+
+:root[data-theme='light'],
+.light {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'],
+.dark {
+  color-scheme: dark;
+}
+
+/*
+  Seed to shadcn/ui, aliases only. `--primary` is the brand, not shadcn's
+  near-black; `--accent` keeps shadcn's neutral wash, like `--muted`.
+*/
+:root {
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-ink);
+  --secondary: var(--surface-sunken);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-sunken);
+  --accent-foreground: var(--ink);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--brand);
+
+  /* Charts rotate the brand's hue, so a palette brings no unrelated colors. */
+  --chart-1: var(--brand);
+  --chart-2: oklch(from var(--brand) l c calc(h + 40));
+  --chart-3: oklch(from var(--brand) l c calc(h + 80));
+  --chart-4: oklch(from var(--brand) calc(l + 0.12) c calc(h + 120));
+  --chart-5: oklch(from var(--brand) calc(l - 0.08) c calc(h + 160));
+
+  /* Present only because the shadcn sidebar component reads them. */
+  --sidebar: var(--surface-raised);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-ink);
+  --sidebar-accent: var(--surface-sunken);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--rule);
+  --sidebar-ring: var(--brand);
+}

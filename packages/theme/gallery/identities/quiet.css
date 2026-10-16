@@ -1,0 +1,20 @@
+/*
+  Identity `quiet`: Source Serif headings over a sans body, a moderate rhythm
+  and soft corners, for prose-heavy sites. Typography, shape and rhythm only;
+  color is the palette's.
+*/
+
+[data-identity='quiet'] {
+  --font-display: var(--font-serif-display, Georgia, 'Times New Roman', serif);
+  --font-body: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  /* A low-contrast serif takes 500, half a step over book weight, to hold
+     its own against the sans body. */
+  --display-weight: 500;
+  --display-tracking: -0.006em;
+
+  --radius: 0.375rem;
+  --rule-width: 1px;
+  --rhythm: 1.15;
+  --measure: 66ch;
+  --measure-tight: 33ch;
+}

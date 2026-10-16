@@ -1,0 +1,106 @@
+/*
+  Palette `cool-teal`, generated: a change goes into the seeds or the
+  generator and is regenerated, never made here. Every value passed the
+  generator's contrast checks in both schemes. Colors only; type, shape and
+  rhythm are the identity's.
+
+      node scripts/generate-palette.mjs --name cool-teal \
+        --brand 0.42,0.075,192 --surface-hue 235 --surface-chroma 0.005
+*/
+
+[data-palette='cool-teal'] {
+  --surface: oklch(0.99 0.005 235);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.008 235);
+  --ink: oklch(0.23 0.01 235);
+  --ink-muted: oklch(0.47 0.01 235);
+  --ink-faint: oklch(0.63 0.008 235);
+  --brand: oklch(0.42 0.072 192);
+  --brand-ink: oklch(0.99 0.005 235);
+  --brand-wash: oklch(0.94 0.0338 192);
+  --rule: oklch(0.9 0.007 235);
+  --rule-strong: oklch(0.82 0.008 235);
+}
+
+/*
+  The brand over media keeps its light value in every scheme, as the
+  photograph under it does: it is declared only here, outside the dark
+  blocks, and as a literal, since a `var()` resolves where it is used and
+  would follow the dark brand.
+*/
+[data-palette='cool-teal'] {
+  --brand-on-media: oklch(0.42 0.072 192);
+  --brand-ink-on-media: oklch(0.99 0.005 235);
+}
+
+/* An explicit dark choice: the palette on the root, or an area inside it. */
+:root[data-theme='dark'][data-palette='cool-teal'],
+[data-theme='dark'] [data-palette='cool-teal'] {
+  --surface: oklch(0.16 0.006 235);
+  --surface-raised: oklch(0.205 0.006 235);
+  --surface-sunken: oklch(0.125 0.006 235);
+  --ink: oklch(0.945 0.012 235);
+  --ink-muted: oklch(0.75 0.012 235);
+  --ink-faint: oklch(0.6 0.01 235);
+  --brand: oklch(0.72 0.0638 192);
+  --brand-ink: oklch(0.16 0.006 235);
+  --brand-wash: oklch(0.26 0.03 192);
+  --rule: oklch(0.29 0.007 235);
+  --rule-strong: oklch(0.38 0.008 235);
+}
+
+/*
+  With no `data-theme`, the device's preference applies. The guard is on
+  `:root`, the only element that carries the choice, so an area inside an
+  explicitly light page stays light.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-palette='cool-teal'],
+  :root:not([data-theme='light']) [data-palette='cool-teal'] {
+    --surface: oklch(0.16 0.006 235);
+    --surface-raised: oklch(0.205 0.006 235);
+    --surface-sunken: oklch(0.125 0.006 235);
+    --ink: oklch(0.945 0.012 235);
+    --ink-muted: oklch(0.75 0.012 235);
+    --ink-faint: oklch(0.6 0.01 235);
+    --brand: oklch(0.72 0.0638 192);
+    --brand-ink: oklch(0.16 0.006 235);
+    --brand-wash: oklch(0.26 0.03 192);
+    --rule: oklch(0.29 0.007 235);
+    --rule-strong: oklch(0.38 0.008 235);
+  }
+}
+
+/*
+  A `dark` or `light` class pins its subtree to that scheme: the tokens
+  are declared on the element itself, so they beat the inherited ones.
+*/
+[data-palette='cool-teal'].dark,
+[data-palette='cool-teal'] .dark {
+  --surface: oklch(0.16 0.006 235);
+  --surface-raised: oklch(0.205 0.006 235);
+  --surface-sunken: oklch(0.125 0.006 235);
+  --ink: oklch(0.945 0.012 235);
+  --ink-muted: oklch(0.75 0.012 235);
+  --ink-faint: oklch(0.6 0.01 235);
+  --brand: oklch(0.72 0.0638 192);
+  --brand-ink: oklch(0.16 0.006 235);
+  --brand-wash: oklch(0.26 0.03 192);
+  --rule: oklch(0.29 0.007 235);
+  --rule-strong: oklch(0.38 0.008 235);
+}
+
+[data-palette='cool-teal'].light,
+[data-palette='cool-teal'] .light {
+  --surface: oklch(0.99 0.005 235);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.008 235);
+  --ink: oklch(0.23 0.01 235);
+  --ink-muted: oklch(0.47 0.01 235);
+  --ink-faint: oklch(0.63 0.008 235);
+  --brand: oklch(0.42 0.072 192);
+  --brand-ink: oklch(0.99 0.005 235);
+  --brand-wash: oklch(0.94 0.0338 192);
+  --rule: oklch(0.9 0.007 235);
+  --rule-strong: oklch(0.82 0.008 235);
+}

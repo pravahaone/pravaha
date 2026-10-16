@@ -1,0 +1,18 @@
+/*
+  Identity `serene`: Spectral headings at book weight, generous rhythm and
+  nearly-square corners, for long prose. Typography, shape and rhythm only;
+  color is the palette's.
+*/
+
+[data-identity='serene'] {
+  --font-display: var(--font-serif-spectral, Georgia, 'Times New Roman', serif);
+  --font-body: var(--font-sans-humanist, system-ui, -apple-system, sans-serif);
+  --display-weight: 400;
+  --display-tracking: 0;
+
+  --radius: 0.1875rem;
+  --rule-width: 1px;
+  --rhythm: 1.25;
+  --measure: 64ch;
+  --measure-tight: 32ch;
+}

@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - packages/*
   - plugins/packages/*
   - tools/*
 
@@ -60,7 +61,11 @@ catalogs:
   # `canary` and takes up again at the first release candidate.
   peers:
     '@date-fns/tz': ^1.5.0
+    # Payload's admin asks 16.4.5 or later.
+    next: ^16.4.5
     payload: '>=4.0.0-beta.2 <4.0.0-canary || >=4.0.0-rc.0 <5'
+    react: ^19
+    tailwindcss: ^4.3.3
   # Payload is pinned to one prerelease build across every package that
   # consumes it: a beta, or a per-commit `internal` build of `main` when one
   # carries changes Pravaha needs before the next beta.

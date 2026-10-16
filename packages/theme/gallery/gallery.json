@@ -1,0 +1,62 @@
+{
+  "identities": {
+    "open": {
+      "label": "Open — breathable and neutral",
+      "description": "One humanist sans throughout, roomier rhythm, the softest corners of Pravaha's identities. The least visual anchor of them, deliberately.",
+      "fonts": [
+        {
+          "loader": "Source_Sans_3",
+          "variable": "--font-sans-humanist"
+        }
+      ]
+    },
+    "quiet": {
+      "label": "Quiet",
+      "description": "Source Serif headings, humanist sans body, roomy but not airy. The safest choice for a prose-heavy site.",
+      "fonts": [
+        {
+          "loader": "Source_Serif_4",
+          "variable": "--font-serif-display"
+        },
+        {
+          "loader": "Inter",
+          "variable": "--font-sans-body"
+        }
+      ]
+    },
+    "serene": {
+      "label": "Serene — contemplative",
+      "description": "Spectral at book weight, generous rhythm, nearly-square corners. Print-like. Struggles with dense listings.",
+      "fonts": [
+        {
+          "loader": "Spectral",
+          "variable": "--font-serif-spectral",
+          "weight": ["300", "400", "600"],
+          "style": ["normal", "italic"]
+        },
+        {
+          "loader": "Source_Sans_3",
+          "variable": "--font-sans-humanist"
+        }
+      ]
+    }
+  },
+  "palettes": {
+    "cool-teal": {
+      "label": "Cool gray and teal",
+      "description": "Cool neutrals, deep teal. Pairs naturally with Civic."
+    },
+    "paper-evergreen": {
+      "label": "Paper and evergreen",
+      "description": "Warm near-white, quiet deep green."
+    },
+    "sand-saffron": {
+      "label": "Sand and saffron",
+      "description": "Warmer paper, saffron accent. More opinionated."
+    },
+    "veil": {
+      "label": "Veil — warm taupe",
+      "description": "Warm near-white paper, desaturated taupe-ochre accent. The quietest of the warm palettes; seeded from Tailark’s free Veil kit."
+    }
+  }
+}

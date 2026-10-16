@@ -1,0 +1,22 @@
+/*
+  Identity `civic`: one sans throughout, standard density, 8px corners.
+  Typography, shape and rhythm only; color is the palette's.
+
+  The bare `:root` makes it the fallback for a render that writes no
+  `data-identity`, matching `DEFAULT_IDENTITY` in `presets.ts`.
+*/
+
+:root,
+[data-identity='civic'] {
+  --font-display: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  --font-body: var(--font-sans-body, system-ui, -apple-system, sans-serif);
+  --display-weight: 600;
+  --display-tracking: -0.021em;
+
+  /* Rhythm 1 keeps tables and listings dense. */
+  --radius: 0.5rem;
+  --rule-width: 1px;
+  --rhythm: 1;
+  --measure: 70ch;
+  --measure-tight: 35ch;
+}

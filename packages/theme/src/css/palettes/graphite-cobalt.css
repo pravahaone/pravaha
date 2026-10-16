@@ -1,0 +1,106 @@
+/*
+  Palette `graphite-cobalt`, generated: a change goes into the seeds or the
+  generator and is regenerated, never made here. Every value passed the
+  generator's contrast checks in both schemes. Colors only; type, shape and
+  rhythm are the identity's.
+
+      node scripts/generate-palette.mjs --name graphite-cobalt \
+        --brand 0.54,0.19,257 --surface-hue 250 --surface-chroma 0.002
+*/
+
+[data-palette='graphite-cobalt'] {
+  --surface: oklch(0.99 0.002 250);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0032 250);
+  --ink: oklch(0.23 0.004 250);
+  --ink-muted: oklch(0.47 0.004 250);
+  --ink-faint: oklch(0.63 0.0032 250);
+  --brand: oklch(0.54 0.19 257);
+  --brand-ink: oklch(0.99 0.002 250);
+  --brand-wash: oklch(0.94 0.0285 257);
+  --rule: oklch(0.9 0.0028 250);
+  --rule-strong: oklch(0.82 0.0032 250);
+}
+
+/*
+  The brand over media keeps its light value in every scheme, as the
+  photograph under it does: it is declared only here, outside the dark
+  blocks, and as a literal, since a `var()` resolves where it is used and
+  would follow the dark brand.
+*/
+[data-palette='graphite-cobalt'] {
+  --brand-on-media: oklch(0.54 0.19 257);
+  --brand-ink-on-media: oklch(0.99 0.002 250);
+}
+
+/* An explicit dark choice: the palette on the root, or an area inside it. */
+:root[data-theme='dark'][data-palette='graphite-cobalt'],
+[data-theme='dark'] [data-palette='graphite-cobalt'] {
+  --surface: oklch(0.16 0.0024 250);
+  --surface-raised: oklch(0.205 0.0024 250);
+  --surface-sunken: oklch(0.125 0.0024 250);
+  --ink: oklch(0.945 0.0048 250);
+  --ink-muted: oklch(0.75 0.0048 250);
+  --ink-faint: oklch(0.6 0.004 250);
+  --brand: oklch(0.82 0.0905 257);
+  --brand-ink: oklch(0.16 0.0024 250);
+  --brand-wash: oklch(0.26 0.045 257);
+  --rule: oklch(0.29 0.0028 250);
+  --rule-strong: oklch(0.38 0.0032 250);
+}
+
+/*
+  With no `data-theme`, the device's preference applies. The guard is on
+  `:root`, the only element that carries the choice, so an area inside an
+  explicitly light page stays light.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-palette='graphite-cobalt'],
+  :root:not([data-theme='light']) [data-palette='graphite-cobalt'] {
+    --surface: oklch(0.16 0.0024 250);
+    --surface-raised: oklch(0.205 0.0024 250);
+    --surface-sunken: oklch(0.125 0.0024 250);
+    --ink: oklch(0.945 0.0048 250);
+    --ink-muted: oklch(0.75 0.0048 250);
+    --ink-faint: oklch(0.6 0.004 250);
+    --brand: oklch(0.82 0.0905 257);
+    --brand-ink: oklch(0.16 0.0024 250);
+    --brand-wash: oklch(0.26 0.045 257);
+    --rule: oklch(0.29 0.0028 250);
+    --rule-strong: oklch(0.38 0.0032 250);
+  }
+}
+
+/*
+  A `dark` or `light` class pins its subtree to that scheme: the tokens
+  are declared on the element itself, so they beat the inherited ones.
+*/
+[data-palette='graphite-cobalt'].dark,
+[data-palette='graphite-cobalt'] .dark {
+  --surface: oklch(0.16 0.0024 250);
+  --surface-raised: oklch(0.205 0.0024 250);
+  --surface-sunken: oklch(0.125 0.0024 250);
+  --ink: oklch(0.945 0.0048 250);
+  --ink-muted: oklch(0.75 0.0048 250);
+  --ink-faint: oklch(0.6 0.004 250);
+  --brand: oklch(0.82 0.0905 257);
+  --brand-ink: oklch(0.16 0.0024 250);
+  --brand-wash: oklch(0.26 0.045 257);
+  --rule: oklch(0.29 0.0028 250);
+  --rule-strong: oklch(0.38 0.0032 250);
+}
+
+[data-palette='graphite-cobalt'].light,
+[data-palette='graphite-cobalt'] .light {
+  --surface: oklch(0.99 0.002 250);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0032 250);
+  --ink: oklch(0.23 0.004 250);
+  --ink-muted: oklch(0.47 0.004 250);
+  --ink-faint: oklch(0.63 0.0032 250);
+  --brand: oklch(0.54 0.19 257);
+  --brand-ink: oklch(0.99 0.002 250);
+  --brand-wash: oklch(0.94 0.0285 257);
+  --rule: oklch(0.9 0.0028 250);
+  --rule-strong: oklch(0.82 0.0032 250);
+}

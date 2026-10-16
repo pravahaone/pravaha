@@ -1,0 +1,146 @@
+/*
+  The utilities Pravaha adds over the token contract (`tokens.css`), for a
+  stylesheet compiled by Tailwind; each name is listed, with what it is
+  for, in `@pravahaone/theme/dialect`.
+*/
+
+/* Color utilities with no shadcn name; the shadcn-named ones are declared
+   in `@pravahaone/ui/globals.css` from the contract's mapping. */
+@theme inline {
+  --color-on-media-light: var(--on-media-light);
+  --color-on-media-dark: var(--on-media-dark);
+
+  /* The brand pinned over media: the palette declares it outside its dark
+     blocks, so it does not flip with the theme. Use these over media only. */
+  --color-primary-on-media: var(--brand-on-media, var(--brand));
+  --color-primary-foreground-on-media: var(
+    --brand-ink-on-media,
+    var(--brand-ink)
+  );
+}
+
+/*
+  The identity's heading treatment: `text-display` for a heading written
+  directly, `prose-display` for rich-text headings, where
+  `@tailwindcss/typography` sets weight 800 and no family. `:is()` gives
+  (0,1,1) over typography's `:where()` at (0,1,0), so a plain utility on such
+  a heading loses as well and takes the important modifier (`font-bold!`).
+*/
+@utility text-display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight, 600);
+  letter-spacing: var(--display-tracking, normal);
+}
+
+@utility prose-display {
+  & :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--font-display);
+    font-weight: var(--display-weight, 600);
+    letter-spacing: var(--display-tracking, normal);
+  }
+}
+
+/*
+  `prose` colors text through `--tw-prose-*`, so an ancestor's
+  `text-on-media-*` never reaches rich text; these do. Each plain and
+  `invert` pair holds one value, so the order against `dark:prose-invert`
+  does not matter. Links keep their underline, since a hue shift over a
+  photograph is no link signal.
+*/
+@utility prose-on-media-light {
+  --tw-prose-body: var(--on-media-light);
+  --tw-prose-invert-body: var(--on-media-light);
+  --tw-prose-headings: var(--on-media-light);
+  --tw-prose-invert-headings: var(--on-media-light);
+  --tw-prose-lead: var(--on-media-light);
+  --tw-prose-invert-lead: var(--on-media-light);
+  --tw-prose-links: var(--on-media-light);
+  --tw-prose-invert-links: var(--on-media-light);
+  --tw-prose-bold: var(--on-media-light);
+  --tw-prose-invert-bold: var(--on-media-light);
+  --tw-prose-counters: var(--on-media-light);
+  --tw-prose-invert-counters: var(--on-media-light);
+  --tw-prose-bullets: var(--on-media-light);
+  --tw-prose-invert-bullets: var(--on-media-light);
+  --tw-prose-quotes: var(--on-media-light);
+  --tw-prose-invert-quotes: var(--on-media-light);
+  --tw-prose-captions: var(--on-media-light);
+  --tw-prose-invert-captions: var(--on-media-light);
+
+  --tw-prose-hr: color-mix(in oklab, var(--on-media-light) 40%, transparent);
+  --tw-prose-invert-hr: color-mix(
+    in oklab,
+    var(--on-media-light) 40%,
+    transparent
+  );
+  --tw-prose-quote-borders: color-mix(
+    in oklab,
+    var(--on-media-light) 40%,
+    transparent
+  );
+  --tw-prose-invert-quote-borders: color-mix(
+    in oklab,
+    var(--on-media-light) 40%,
+    transparent
+  );
+}
+
+@utility prose-on-media-dark {
+  --tw-prose-body: var(--on-media-dark);
+  --tw-prose-invert-body: var(--on-media-dark);
+  --tw-prose-headings: var(--on-media-dark);
+  --tw-prose-invert-headings: var(--on-media-dark);
+  --tw-prose-lead: var(--on-media-dark);
+  --tw-prose-invert-lead: var(--on-media-dark);
+  --tw-prose-links: var(--on-media-dark);
+  --tw-prose-invert-links: var(--on-media-dark);
+  --tw-prose-bold: var(--on-media-dark);
+  --tw-prose-invert-bold: var(--on-media-dark);
+  --tw-prose-counters: var(--on-media-dark);
+  --tw-prose-invert-counters: var(--on-media-dark);
+  --tw-prose-bullets: var(--on-media-dark);
+  --tw-prose-invert-bullets: var(--on-media-dark);
+  --tw-prose-quotes: var(--on-media-dark);
+  --tw-prose-invert-quotes: var(--on-media-dark);
+  --tw-prose-captions: var(--on-media-dark);
+  --tw-prose-invert-captions: var(--on-media-dark);
+
+  --tw-prose-hr: color-mix(in oklab, var(--on-media-dark) 40%, transparent);
+  --tw-prose-invert-hr: color-mix(
+    in oklab,
+    var(--on-media-dark) 40%,
+    transparent
+  );
+  --tw-prose-quote-borders: color-mix(
+    in oklab,
+    var(--on-media-dark) 40%,
+    transparent
+  );
+  --tw-prose-invert-quote-borders: color-mix(
+    in oklab,
+    var(--on-media-dark) 40%,
+    transparent
+  );
+}
+
+/*
+  `--rule-width` as utilities: `--border-width-*` is no Tailwind v4 theme
+  namespace, and an arbitrary value reads as a color. Width and color stay
+  separate classes (`border-t-rule-w border-border`), and only logical inline
+  sides exist.
+*/
+@utility border-rule-w {
+  border-width: var(--rule-width, 1px);
+}
+@utility border-t-rule-w {
+  border-top-width: var(--rule-width, 1px);
+}
+@utility border-b-rule-w {
+  border-bottom-width: var(--rule-width, 1px);
+}
+@utility border-s-rule-w {
+  border-inline-start-width: var(--rule-width, 1px);
+}
+@utility border-e-rule-w {
+  border-inline-end-width: var(--rule-width, 1px);
+}

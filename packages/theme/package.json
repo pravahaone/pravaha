@@ -1,0 +1,61 @@
+{
+  "name": "@pravahaone/theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pravaha's design tokens: identities (type, shape, rhythm), palettes (color), the WCAG-checked palette generator, the dialect beyond shadcn's names, and the guards that keep consumers on the tokens.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./color": "./src/color/index.ts",
+    "./colors": "./src/colors.generated.ts",
+    "./check/classes": "./src/check/classes.mjs",
+    "./check/fonts": "./src/check/fonts.mjs",
+    "./check/literal-colors": "./src/check/literal-colors.mjs",
+    "./check/rtl": "./src/check/rtl.mjs",
+    "./css/*": "./src/css/*",
+    "./dialect": "./src/dialect.mjs",
+    "./react": "./src/react/index.ts"
+  },
+  "scripts": {
+    "check": "pnpm run check:types && pnpm run check:colors && pnpm run check:plain-css && pnpm run check:dialect",
+    "check:colors": "node scripts/extract-palette-colors.mjs --check",
+    "check:dialect": "node scripts/dialect-table.mjs --check",
+    "check:plain-css": "node scripts/check-plain-css.mjs",
+    "check:types": "tsc --noEmit",
+    "colors:extract": "node scripts/extract-palette-colors.mjs",
+    "dialect:table": "node scripts/dialect-table.mjs",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "palette:generate": "node scripts/generate-palette.mjs",
+    "test:unit": "node --test test/"
+  },
+  "devDependencies": {
+    "@pravahaone/oxlint-config": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@typescript/native": "catalog:",
+    "next": "catalog:",
+    "oxfmt": "catalog:",
+    "react": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:peers",
+    "react": "catalog:peers",
+    "tailwindcss": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "tailwindcss": {
+      "optional": true
+    }
+  }
+}

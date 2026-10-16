@@ -1,0 +1,106 @@
+/*
+  Palette `paper-evergreen`, generated: a change goes into the seeds or the
+  generator and is regenerated, never made here. Every value passed the
+  generator's contrast checks in both schemes. Colors only; type, shape and
+  rhythm are the identity's.
+
+      node scripts/generate-palette.mjs --name paper-evergreen \
+        --brand 0.44,0.055,168 --surface-hue 85 --surface-chroma 0.003
+*/
+
+[data-palette='paper-evergreen'] {
+  --surface: oklch(0.99 0.003 85);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0048 85);
+  --ink: oklch(0.23 0.006 85);
+  --ink-muted: oklch(0.47 0.006 85);
+  --ink-faint: oklch(0.63 0.0048 85);
+  --brand: oklch(0.44 0.055 168);
+  --brand-ink: oklch(0.99 0.003 85);
+  --brand-wash: oklch(0.94 0.0248 168);
+  --rule: oklch(0.9 0.0042 85);
+  --rule-strong: oklch(0.82 0.0048 85);
+}
+
+/*
+  The brand over media keeps its light value in every scheme, as the
+  photograph under it does: it is declared only here, outside the dark
+  blocks, and as a literal, since a `var()` resolves where it is used and
+  would follow the dark brand.
+*/
+[data-palette='paper-evergreen'] {
+  --brand-on-media: oklch(0.44 0.055 168);
+  --brand-ink-on-media: oklch(0.99 0.003 85);
+}
+
+/* An explicit dark choice: the palette on the root, or an area inside it. */
+:root[data-theme='dark'][data-palette='paper-evergreen'],
+[data-theme='dark'] [data-palette='paper-evergreen'] {
+  --surface: oklch(0.16 0.0036 85);
+  --surface-raised: oklch(0.205 0.0036 85);
+  --surface-sunken: oklch(0.125 0.0036 85);
+  --ink: oklch(0.945 0.0072 85);
+  --ink-muted: oklch(0.75 0.0072 85);
+  --ink-faint: oklch(0.6 0.006 85);
+  --brand: oklch(0.72 0.05 168);
+  --brand-ink: oklch(0.16 0.0036 85);
+  --brand-wash: oklch(0.26 0.022 168);
+  --rule: oklch(0.29 0.0042 85);
+  --rule-strong: oklch(0.38 0.0048 85);
+}
+
+/*
+  With no `data-theme`, the device's preference applies. The guard is on
+  `:root`, the only element that carries the choice, so an area inside an
+  explicitly light page stays light.
+*/
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-palette='paper-evergreen'],
+  :root:not([data-theme='light']) [data-palette='paper-evergreen'] {
+    --surface: oklch(0.16 0.0036 85);
+    --surface-raised: oklch(0.205 0.0036 85);
+    --surface-sunken: oklch(0.125 0.0036 85);
+    --ink: oklch(0.945 0.0072 85);
+    --ink-muted: oklch(0.75 0.0072 85);
+    --ink-faint: oklch(0.6 0.006 85);
+    --brand: oklch(0.72 0.05 168);
+    --brand-ink: oklch(0.16 0.0036 85);
+    --brand-wash: oklch(0.26 0.022 168);
+    --rule: oklch(0.29 0.0042 85);
+    --rule-strong: oklch(0.38 0.0048 85);
+  }
+}
+
+/*
+  A `dark` or `light` class pins its subtree to that scheme: the tokens
+  are declared on the element itself, so they beat the inherited ones.
+*/
+[data-palette='paper-evergreen'].dark,
+[data-palette='paper-evergreen'] .dark {
+  --surface: oklch(0.16 0.0036 85);
+  --surface-raised: oklch(0.205 0.0036 85);
+  --surface-sunken: oklch(0.125 0.0036 85);
+  --ink: oklch(0.945 0.0072 85);
+  --ink-muted: oklch(0.75 0.0072 85);
+  --ink-faint: oklch(0.6 0.006 85);
+  --brand: oklch(0.72 0.05 168);
+  --brand-ink: oklch(0.16 0.0036 85);
+  --brand-wash: oklch(0.26 0.022 168);
+  --rule: oklch(0.29 0.0042 85);
+  --rule-strong: oklch(0.38 0.0048 85);
+}
+
+[data-palette='paper-evergreen'].light,
+[data-palette='paper-evergreen'] .light {
+  --surface: oklch(0.99 0.003 85);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.965 0.0048 85);
+  --ink: oklch(0.23 0.006 85);
+  --ink-muted: oklch(0.47 0.006 85);
+  --ink-faint: oklch(0.63 0.0048 85);
+  --brand: oklch(0.44 0.055 168);
+  --brand-ink: oklch(0.99 0.003 85);
+  --brand-wash: oklch(0.94 0.0248 168);
+  --rule: oklch(0.9 0.0042 85);
+  --rule-strong: oklch(0.82 0.0048 85);
+}
