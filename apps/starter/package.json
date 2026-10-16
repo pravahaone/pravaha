@@ -21,12 +21,12 @@
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
   },
   "dependencies": {
-    "@payloadcms/admin-bar": "4.0.0-beta.0",
+    "@payloadcms/admin-bar": "4.0.0-beta.2",
     "@payloadcms/db-postgres": "catalog:payload",
     "@payloadcms/live-preview-react": "catalog:payload",
     "@payloadcms/next": "catalog:payload",
     "@payloadcms/plugin-form-builder": "catalog:payload",
-    "@payloadcms/plugin-nested-docs": "4.0.0-beta.0",
+    "@payloadcms/plugin-nested-docs": "4.0.0-beta.2",
     "@payloadcms/plugin-redirects": "catalog:payload",
     "@payloadcms/plugin-search": "catalog:payload",
     "@payloadcms/plugin-seo": "catalog:payload",
