@@ -1,0 +1,9 @@
+{
+  "extends": "@pravahaone/typescript-config/react-library.json",
+  "compilerOptions": {
+    "paths": {
+      "@pravahaone/ui/*": ["./src/*"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

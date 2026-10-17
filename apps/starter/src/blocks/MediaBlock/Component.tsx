@@ -44,7 +44,7 @@ export const MediaBlock: React.FC<Props> = (props) => {
       {(media || staticImage) && (
         <Media
           imgClassName={cn(
-            'border border-border rounded-[0.8rem]',
+            'rounded-[0.8rem] border border-border',
             imgClassName,
           )}
           resource={media}

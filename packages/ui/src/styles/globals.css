@@ -1,0 +1,213 @@
+@import 'tailwindcss';
+
+/* Tailwind scans the apps and packages that use it, relative to this file. */
+@source '../../../../apps/*/src/**/*.{ts,tsx}';
+@source '../../../../packages/*/src/**/*.{ts,tsx}';
+@source '../../../../plugins/packages/*/src/**/*.{ts,tsx}';
+
+@import 'tw-animate-css';
+
+/*
+  The base-nova components' state variants and `accordion-*` keyframes; it
+  sets no role colors and no `dark` variant, so it sits above the theme layer.
+*/
+@import 'shadcn/tailwind.css';
+
+@plugin '@tailwindcss/typography';
+
+/*
+  The theme layer: identities and palettes override tokens.css's role tokens
+  at equal specificity, so each wins only by coming after it. The contract is
+  plain CSS; the utilities Pravaha adds over it come with it.
+*/
+@import '@pravahaone/theme/css/tokens.css';
+@import '@pravahaone/theme/css/tokens.tailwind.css';
+
+@import '@pravahaone/theme/css/identities/civic.css';
+@import '@pravahaone/theme/css/identities/editorial.css';
+
+@import '@pravahaone/theme/css/palettes/graphite-cobalt.css';
+@import '@pravahaone/theme/css/palettes/ivory-crimson.css';
+
+/*
+  The `dark` variant says what the palettes say: `data-theme="dark"` on the
+  root; the device preference where the root carries no choice, under the
+  palettes' own guard, so tokens and utilities flip together; and a section
+  with the `dark` class, as third-party blocks assume. `shadcn init` writes
+  the one-line class form, so it never regenerates this file.
+*/
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *, .dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(
+      :root:not([data-theme='light']),
+      :root:not([data-theme='light']) *
+    ) {
+      @slot;
+    }
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @variant md {
+    padding-inline: 2rem;
+  }
+
+  @variant 2xl {
+    max-width: 86.4rem;
+  }
+}
+
+/*
+  A native `<details>` opening and closing, animated where `interpolate-size`
+  exists and at once elsewhere; `content-visibility` flips at the end of the
+  close, so the content stays painted while it shrinks. Timing is the
+  identity's motion tokens; reduced motion takes the movement away.
+*/
+@utility disclosure-motion {
+  @supports (interpolate-size: allow-keywords) {
+    interpolate-size: allow-keywords;
+
+    &::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size var(--motion-duration) var(--motion-ease),
+        content-visibility var(--motion-duration) allow-discrete;
+    }
+
+    &[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::details-content {
+      transition: none;
+    }
+  }
+}
+
+/*
+  No literal colors: every role color is an alias of the theme layer,
+  declared once in tokens.css, and a palette is picked or generated with
+  `pnpm palette:generate` in packages/theme.
+*/
+@theme inline {
+  /*
+    Faces follow the identity; `font-mono` keeps a real stack behind the app's
+    code face, so codes stay monospaced where none loads.
+  */
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(
+    --font-geist-mono,
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace
+  );
+
+  /* Radii are multiples of the identity's `--radius`, so none is negative. */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /*
+    The identity's `--rhythm` as `--spacing-*` utilities; the `, 1` fallback
+    keeps a subtree with no identity attribute from collapsing.
+  */
+  --spacing-section-tight: calc(2rem * var(--rhythm, 1));
+  --spacing-section: calc(4rem * var(--rhythm, 1));
+  --spacing-section-loose: calc(6rem * var(--rhythm, 1));
+
+  /*
+    Line length from the identity's `--measure`, as `max-w-measure`, which
+    overrides `prose`'s fixed 65ch; `measure-tight` is for display copy.
+  */
+  --container-measure: var(--measure, 65ch);
+  --container-measure-tight: var(--measure-tight, 33ch);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-error: var(--error);
+  --color-error-foreground: var(--error-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/*
+  View transitions, for a page that wraps something in `<ViewTransition>`: the
+  snapshot overlay never takes clicks, timing is the identity's motion tokens,
+  and reduced motion removes the animation. A named boundary takes
+  `default="none"` with an explicit `share` or `enter`, or it animates on
+  every unrelated transition.
+*/
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--motion-duration);
+  animation-timing-function: var(--motion-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
