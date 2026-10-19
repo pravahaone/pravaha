@@ -1,0 +1,179 @@
+import { formatAdminURL } from 'payload/shared'
+
+import { envCount } from './parsers'
+import {
+  resolveEntry,
+  type ConfigDescriber,
+  type ConfigEntry,
+  type ConfigWarning,
+} from './report'
+import { serverUrlFrom, serverUrlSource } from './server-url'
+
+/**
+ * The platform's own environment: the variables core reads, and the
+ * database bounds a site's adapter reads. Everything else is a
+ * module's, described beside its reader.
+ */
+
+const BOOTSTRAP_VAR = 'BOOTSTRAP_ADMIN_EMAILS'
+const CRON_VAR = 'CRON_SECRET'
+const SERVER_URL_VAR = 'NEXT_PUBLIC_SERVER_URL'
+const VERCEL_ENV_VAR = 'VERCEL_ENV'
+const VERCEL_PRODUCTION_URL_VAR = 'VERCEL_PROJECT_PRODUCTION_URL'
+const VERCEL_BRANCH_URL_VAR = 'VERCEL_BRANCH_URL'
+const VERCEL_URL_VAR = 'VERCEL_URL'
+const POOL_TIMEOUT_VAR = 'DATABASE_POOL_TIMEOUT_MS'
+const IDLE_TRANSACTION_VAR = 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS'
+
+const parseEmails = (raw: string | undefined): string[] | undefined => {
+  if (raw === undefined) return undefined
+  const emails = raw
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+  return emails.length > 0 ? emails : undefined
+}
+
+/** Accounts granted `core:superuser` on every boot. Empty when unset. */
+export const bootstrapAdminEmails = (): string[] =>
+  parseEmails(process.env[BOOTSTRAP_VAR]) ?? []
+
+/** An environment, as `process.env` holds one. */
+type Env = Record<string, string | undefined>
+
+/**
+ * Every origin the site answers at, `serverUrlFrom`'s first: a Vercel
+ * preview at its deployment's address and its branch's
+ * (`VERCEL_BRANCH_URL`), anywhere else at the one.
+ */
+export const siteOriginsFrom = (env: Env): string[] => {
+  const branch =
+    env[VERCEL_ENV_VAR] === 'preview'
+      ? env[VERCEL_BRANCH_URL_VAR]?.trim()
+      : undefined
+  return [
+    ...new Set([serverUrlFrom(env), ...(branch ? [`https://${branch}`] : [])]),
+  ]
+}
+
+/**
+ * Payload's `serverURL` in an environment: the site's origin where the
+ * site answers at one. A preview that answers at two gets none, so
+ * the panel calls the address it was opened at, whose cookies it holds,
+ * rather than the other.
+ */
+export const payloadServerUrlFrom = (env: Env): string | undefined => {
+  const origins = siteOriginsFrom(env)
+  return origins.length === 1 ? origins[0] : undefined
+}
+
+/**
+ * A link into the staff panel, for an email to staff: the panel is wherever
+ * the site's `routes.admin` puts it, not at a path a module may
+ * assume. Built by Payload's own `formatAdminURL`, so a `basePath` and a
+ * trailing slash follow the application's, as they do in the panel's links.
+ *
+ *     panelUrl(payload, `/collections/${ORDERS_SLUG}/${orderId}`)
+ */
+export const panelUrl = (
+  payload: { config: { routes: { admin: string }; serverURL?: string } },
+  path: '' | `/${string}` = '',
+): string =>
+  formatAdminURL({
+    adminRoute: payload.config.routes.admin,
+    includeBasePath: true,
+    path,
+    serverURL: payload.config.serverURL,
+  })
+
+/**
+ * A URL a server-side fetch or an email can use, against the site's origin
+ * as Payload holds it: an upload's `url` is a bare path when the file is
+ * served through the application and absolute when a bucket serves it, and
+ * this is the one place that difference is resolved.
+ */
+export const absoluteUrl = (
+  payload: { config: { serverURL?: string } },
+  target: string,
+): string => new URL(target, payload.config.serverURL).toString()
+
+/** The bearer token a scheduler presents to run the job queue. */
+export const cronSecret = (): string | undefined =>
+  process.env[CRON_VAR]?.trim() || undefined
+
+export const describePlatform: ConfigDescriber = (env) => {
+  const entries: ConfigEntry[] = []
+  const warnings: ConfigWarning[] = []
+
+  const emails = resolveEntry<string[]>({
+    envVar: BOOTSTRAP_VAR,
+    fallback: [],
+    name: 'bootstrap admins',
+    parsed: parseEmails(process.env[BOOTSTRAP_VAR]),
+    raw: process.env[BOOTSTRAP_VAR],
+    render: (value) => (value.length ? value.join(', ') : '(none)'),
+  })
+  entries.push(emails.entry)
+  if (emails.warning) warnings.push(emails.warning)
+
+  const server = serverUrlSource(env)
+  const origins = siteOriginsFrom(env)
+  entries.push({
+    envVar: server.envVar,
+    name: 'server URL',
+    note:
+      origins.length > 1
+        ? `a preview, also at ${origins.slice(1).join(', ')}: links and auth mail use this one, Payload's serverURL is left unset`
+        : 'Payload’s serverURL, the origin of every absolute link and of auth',
+    source: server.envVar ? 'env' : 'default',
+    value: server.url,
+  })
+  if (!server.envVar && env.NODE_ENV === 'production') {
+    warnings.push({
+      envVar: SERVER_URL_VAR,
+      message: `UNSET in a production build. Every absolute link (auth mail, receipts, feeds, the sitemap) points at ${server.url}, and sign-in from any other address is refused. Set it to the site's address; on Vercel the deployment supplies it.`,
+    })
+  }
+
+  entries.push({
+    envVar: CRON_VAR,
+    name: 'cron secret',
+    source: cronSecret() ? 'env' : 'default',
+    value: cronSecret()
+      ? '(set)'
+      : '(unset: only admins can run the job queue)',
+  })
+
+  for (const [envVar, name, fallback] of [
+    [POOL_TIMEOUT_VAR, 'connection wait', 30_000],
+    [IDLE_TRANSACTION_VAR, 'idle transaction', 0],
+  ] as const) {
+    const bound = resolveEntry<number>({
+      envVar,
+      fallback,
+      name,
+      parsed: envCount(env[envVar]),
+      raw: env[envVar],
+      render: (ms) => (ms ? `${ms} ms` : '(no bound)'),
+    })
+    entries.push(bound.entry)
+    if (bound.warning) warnings.push(bound.warning)
+  }
+
+  return {
+    domain: 'platform',
+    entries,
+    knownEnvVars: [
+      BOOTSTRAP_VAR,
+      CRON_VAR,
+      IDLE_TRANSACTION_VAR,
+      POOL_TIMEOUT_VAR,
+      SERVER_URL_VAR,
+      VERCEL_BRANCH_URL_VAR,
+      VERCEL_ENV_VAR,
+      VERCEL_PRODUCTION_URL_VAR,
+      VERCEL_URL_VAR,
+    ],
+    warnings,
+  }
+}

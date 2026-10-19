@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+
+import type { Config } from 'payload'
+
+import {
+  messagingOptions,
+  messagingPlugin,
+  resendBulk,
+  type MessagingOptions,
+} from '@pravahaone/payload-messaging'
+
+import { describeEmail, describeSms } from '../src/env/messaging'
+import { describeSubscription } from '../src/env/subscription'
+
+// The options as messaging resolved them on a site's config.
+const resolvedFrom = async (options?: MessagingOptions) =>
+  messagingOptions(
+    await messagingPlugin(options)({
+      collections: [],
+      plugins: [],
+    } as unknown as Config),
+  )
+
+describe('the boot report on messaging', () => {
+  it('reads an empty provider or adapter as unset', async () => {
+    const sms = describeSms({ SMS_PROVIDER: '' })
+    expect(sms.entries[0]).toMatchObject({ source: 'default', value: 'none' })
+    expect(
+      sms.warnings.map((warning) => warning.message).join(' '),
+    ).not.toMatch(/is not one of/)
+    const email = describeEmail(await resolvedFrom(), { given: false })({
+      EMAIL_ADAPTER: ' ',
+    })
+    expect(email.entries[0]).toMatchObject({ source: 'default' })
+    expect(email.warnings).toEqual([])
+  })
+
+  it('names a Twilio gateway’s messaging service, never its token', () => {
+    const env = {
+      SMS_PROVIDER: 'twilio',
+      TWILIO_ACCOUNT_SID: 'AC1',
+      TWILIO_AUTH_TOKEN: 'tok',
+      TWILIO_MESSAGING_SERVICE_SID: 'MG123456789',
+    }
+    const sms = describeSms(env)
+    expect(sms.entries.find((entry) => entry.name === 'provider')?.value).toBe(
+      'twilio',
+    )
+    expect(sms.entries.find((entry) => entry.name === 'sender')?.value).toBe(
+      'messaging service MG1234…',
+    )
+    expect(sms.warnings).toEqual([])
+    // Never the token: the report names variables, not values.
+    expect(JSON.stringify(sms)).not.toContain('tok')
+  })
+
+  it('names the adapter, the sender’s source, the sink and the gateway, and warns of what writes to disk', async () => {
+    const env = {
+      MAIL_SINK_DIR: '.mail-sink',
+      RESEND_API_KEY: 're_1',
+      SMS_PROVIDER: 'sink',
+    }
+    const resolved = await resolvedFrom({
+      mail: { bulk: resendBulk({ apiKey: 're_1' }), sink: '.mail-sink' },
+    })
+    const email = describeEmail(resolved, { given: true })(env)
+    expect(email.domain).toBe('email')
+    expect(email.entries.find((entry) => entry.name === 'adapter')?.value).toBe(
+      'resend',
+    )
+    expect(
+      email.entries.find((entry) => entry.name === 'bulk mailer')?.value,
+    ).toBe('resend')
+    expect(email.warnings.map((warning) => warning.envVar)).toEqual([
+      'MAIL_SINK_DIR',
+    ])
+    const sms = describeSms(env)
+    expect(sms.entries.find((entry) => entry.name === 'provider')?.value).toBe(
+      'sink',
+    )
+    expect(
+      sms.entries.find((entry) => entry.name === 'sink directory')?.value,
+    ).toBe('.sms-sink')
+    expect(sms.warnings).toHaveLength(1)
+    expect(describeSms({}).warnings[0]?.message).toMatch(/No SMS provider/)
+    const noTexts = describeSms({ SMS_PROVIDER: 'none' })
+    expect(noTexts.entries[0]).toMatchObject({ source: 'env', value: 'none' })
+    expect(noTexts.warnings).toHaveLength(1)
+    const bare = await resolvedFrom()
+    const none = describeEmail(bare, { given: false })({})
+    expect(none.entries.find((entry) => entry.name === 'adapter')?.value).toBe(
+      '(none: email is logged, not sent)',
+    )
+    expect(none.warnings).toEqual([])
+  })
+})
+
+describe('a name the site does not know', () => {
+  it('is reported as ignored, with a warning, for the email adapter and the SMS gateway', async () => {
+    const email = describeEmail(await resolvedFrom(), { given: false })({
+      EMAIL_ADAPTER: 'mailgun',
+    })
+    expect(email.entries[0]).toMatchObject({
+      source: 'invalid',
+      value: '(none: email is logged, not sent)',
+    })
+    expect(email.warnings.map((warning) => warning.envVar)).toEqual([
+      'EMAIL_ADAPTER',
+    ])
+    const sms = describeSms({ SMS_PROVIDER: 'nexmo' })
+    expect(sms.entries[0]).toMatchObject({ source: 'invalid', value: 'none' })
+    expect(sms.warnings.map((warning) => warning.envVar)).toContain(
+      'SMS_PROVIDER',
+    )
+  })
+})
+
+describe('the newsletter’s variables', () => {
+  it('names the reply-to address, and whether the webhook secret is set but never the secret', () => {
+    expect(describeSubscription({}).entries).toMatchObject([
+      { source: 'default', value: "(the sender's address)" },
+      {
+        source: 'default',
+        value: '(unset: the webhook answers 500, and Resend retries)',
+      },
+    ])
+    const set = describeSubscription({
+      EMAIL_REPLY_TO: ' replies@example.org ',
+      RESEND_WEBHOOK_SECRET: 'whsec_value',
+    })
+    expect(set.entries).toMatchObject([
+      { source: 'env', value: 'replies@example.org' },
+      { source: 'env', value: 'set' },
+    ])
+    expect(JSON.stringify(set)).not.toContain('whsec_value')
+  })
+})

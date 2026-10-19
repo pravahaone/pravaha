@@ -1,0 +1,58 @@
+{
+  "name": "@pravahaone/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pravaha's composing layer: the deployment configuration (defineConfig), typed environment readers with the boot report, and the plugin that assembles the platform into a Payload config.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./config": "./src/config/index.ts",
+    "./env": "./src/env/index.ts",
+    "./lib": "./src/lib/index.ts",
+    "./tokens": "./src/tokens.ts",
+    "./translations/languages/all": "./src/translations/index.ts",
+    "./translations/languages/*": "./src/translations/languages/*.ts"
+  },
+  "scripts": {
+    "check": "pnpm run check:types",
+    "check:types": "tsc --noEmit",
+    "generate:types": "pnpm payload generate:types",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "test": "pnpm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@date-fns/tz": "catalog:",
+    "@payloadcms/translations": "catalog:payload",
+    "@pravahaone/payload-fields": "workspace:*",
+    "@pravahaone/payload-messaging": "workspace:*",
+    "@pravahaone/payload-translate": "workspace:*",
+    "@pravahaone/shared": "workspace:*",
+    "@pravahaone/theme": "workspace:*",
+    "lib-address": "catalog:",
+    "libphonenumber-js": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@pravahaone/oxlint-config": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@typescript/native": "catalog:",
+    "next": "catalog:",
+    "payload": "catalog:payload",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "next": "catalog:peers",
+    "payload": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    }
+  }
+}
