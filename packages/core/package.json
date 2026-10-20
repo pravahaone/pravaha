@@ -6,9 +6,14 @@
   "license": "MIT",
   "type": "module",
   "exports": {
+    "./access": "./src/access/index.ts",
+    "./access/testing": "./src/access/testing.ts",
     "./config": "./src/config/index.ts",
     "./env": "./src/env/index.ts",
+    "./fields": "./src/fields/index.ts",
+    "./hooks": "./src/hooks/index.ts",
     "./lib": "./src/lib/index.ts",
+    "./refusals": "./src/refusals/index.ts",
     "./tokens": "./src/tokens.ts",
     "./translations/languages/all": "./src/translations/index.ts",
     "./translations/languages/*": "./src/translations/languages/*.ts"
