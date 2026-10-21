@@ -1,0 +1,14 @@
+import type { PayloadRequest } from 'payload'
+
+/**
+ * What sharp reads of the image a request uploads: its bytes, or the
+ * temporary file a large or direct upload is kept in, whose `data` is
+ * empty. None where no image is being uploaded, as on an edit of the
+ * document's other fields.
+ */
+export const uploadedImageOf = (
+  file: PayloadRequest['file'],
+): Buffer | string | undefined => {
+  if (!file?.mimetype?.startsWith('image/')) return undefined
+  return file.data?.length ? file.data : file.tempFilePath
+}

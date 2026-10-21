@@ -36,6 +36,7 @@ export {
   envRedirectPath,
   envZone,
 } from './parsers'
+export { PROFILE_DESCRIBERS } from './profile'
 export { serverUrl } from './server-url'
 export {
   describeStorage,

@@ -8,12 +8,18 @@
   "exports": {
     "./access": "./src/access/index.ts",
     "./access/testing": "./src/access/testing.ts",
+    "./api": "./src/api/index.ts",
+    "./captcha": "./src/captcha/index.ts",
     "./config": "./src/config/index.ts",
+    "./db": "./src/db/index.ts",
+    "./editor": "./src/editor/index.ts",
     "./env": "./src/env/index.ts",
     "./fields": "./src/fields/index.ts",
     "./hooks": "./src/hooks/index.ts",
     "./lib": "./src/lib/index.ts",
+    "./media": "./src/media/index.ts",
     "./refusals": "./src/refusals/index.ts",
+    "./storage/testing": "./src/storage/testing.ts",
     "./tokens": "./src/tokens.ts",
     "./translations/languages/all": "./src/translations/index.ts",
     "./translations/languages/*": "./src/translations/languages/*.ts"
@@ -29,6 +35,8 @@
   },
   "dependencies": {
     "@date-fns/tz": "catalog:",
+    "@payloadcms/richtext-lexical": "catalog:payload",
+    "@payloadcms/transformer-sharp": "catalog:payload",
     "@payloadcms/translations": "catalog:payload",
     "@pravahaone/payload-fields": "workspace:*",
     "@pravahaone/payload-messaging": "workspace:*",
@@ -37,6 +45,7 @@
     "@pravahaone/theme": "workspace:*",
     "lib-address": "catalog:",
     "libphonenumber-js": "catalog:",
+    "sharp": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
