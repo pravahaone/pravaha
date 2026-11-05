@@ -18,6 +18,7 @@ export default {
         'nextjs/no-before-interactive-script-outside-document': 'off',
         'no-console': 'off',
         'no-unused-vars': 'off',
+        'react/immutability': 'off',
         'react/refs': 'off',
         'react/set-state-in-effect': 'off',
         'typescript/await-thenable': 'off',
