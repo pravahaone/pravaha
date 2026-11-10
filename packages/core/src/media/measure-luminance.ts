@@ -2,6 +2,8 @@ import sharp from 'sharp'
 
 import type { CollectionBeforeChangeHook, TypeWithID } from 'payload'
 
+import { relativeLuminanceOfRgb } from '@pravahaone/theme/color'
+
 import { uploadedImageOf } from './uploaded-image'
 
 /**
@@ -59,22 +61,15 @@ const gridLuminance = async (input: Buffer | string): Promise<number[]> => {
     const offset = i * 3
     cells.push(
       round(
-        relativeLuminance(data[offset]!, data[offset + 1]!, data[offset + 2]!),
+        relativeLuminanceOfRgb(
+          data[offset]!,
+          data[offset + 1]!,
+          data[offset + 2]!,
+        ),
       ),
     )
   }
   return cells
-}
-
-// WCAG 2.x relative luminance from 8-bit sRGB, linearized first: sRGB is
-// gamma-encoded, and WCAG contrast is defined on linear luminance.
-const relativeLuminance = (r: number, g: number, b: number): number => {
-  const linear = (value: number) => {
-    const c = value / 255
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b)
 }
 
 // Three places keeps the stored JSON readable and is plenty for a two-decimal alpha.

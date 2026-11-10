@@ -1,0 +1,436 @@
+import type { Config } from 'payload'
+
+import { extractPlainText, localizeHref } from '@pravahaone/payload-content/lib'
+import {
+  addListableFilters,
+  registerAfterPlugins,
+  registerListable,
+  registerSearchable,
+  type ListableEntry,
+  type ListableFilter,
+  type SearchableEntry,
+} from '@pravahaone/payload-content/registries'
+import {
+  calendarPath,
+  CHECK_IN_SEGMENT,
+  EVENTS_SEGMENT,
+  STAY_CHECK_IN_SEGMENT,
+  RESERVATION_PATHS,
+  RESERVATIONS_PATH,
+  REGISTRATIONS_PATH,
+  STAYS_SEGMENT,
+} from '@pravahaone/payload-reservation/lib'
+import {
+  reservationOptions,
+  STAYS_ONLY_PERMISSIONS,
+} from '@pravahaone/payload-reservation/options'
+import { RESERVATION_PERMISSIONS } from '@pravahaone/payload-reservation/roles'
+
+import {
+  MEDIA_UPLOAD_CAPABILITY,
+  PANEL_CAPABILITY,
+  type CapabilityDeclaration,
+  type RoleInput,
+} from '../../access/capabilities'
+import {
+  describeAppleWallet,
+  describeDeadlines,
+  describeGoogleWallet,
+} from '../../env/reservation'
+import { everyLanguage, tr } from '../../translations/labels'
+import type { PluginDefaultTranslationsObject } from '../../translations/types'
+import { registerCapabilities, registerRoles } from '../access'
+import { registerDefaultAccess } from '../default-access'
+import { registerPolicy } from '../policy'
+import { pravahaRegistry } from '../registry'
+import {
+  registerAccountNav,
+  reservePaths,
+  type AccountNavEntry,
+} from '../routes'
+import { asks, declareAccess } from './declare-access'
+
+// What the platform knows of the reservation plugin:
+// its capabilities and roles, deny-by-default access, its paths and navigation as far as
+// the site offers stays, its report, its policy values and features, and
+// its collections' access as the audit reads it. Reservation tells the
+// platform none of it.
+
+const {
+  manageBookings: MANAGE_BOOKINGS,
+  confirmStays: CONFIRM_STAYS,
+  coordinateEventsAt: COORDINATE_EVENTS_AT,
+  coordinateStaysAt: COORDINATE_STAYS_AT,
+  manageEvents: MANAGE_EVENTS,
+  manageStaySetup: MANAGE_STAY_SETUP,
+  stayWithoutCharge: STAY_WITHOUT_CHARGE,
+  checkInGuestsAt: CHECK_IN_GUESTS_AT,
+} = RESERVATION_PERMISSIONS
+
+type CoreKey = keyof PluginDefaultTranslationsObject['core']
+const inEveryLanguage = (key: CoreKey) =>
+  everyLanguage((file) => file.core[key])
+
+const PER_LOCATION = new Set<string>([
+  COORDINATE_EVENTS_AT,
+  COORDINATE_STAYS_AT,
+  CHECK_IN_GUESTS_AT,
+])
+
+const CAPABILITIES: readonly CapabilityDeclaration[] = (
+  [
+    [CHECK_IN_GUESTS_AT, 'checkInGuestsAt'],
+    [MANAGE_BOOKINGS, 'manageBookings'],
+    [COORDINATE_EVENTS_AT, 'coordinateEventsAt'],
+    [COORDINATE_STAYS_AT, 'coordinateStaysAt'],
+    [CONFIRM_STAYS, 'confirmStays'],
+    [MANAGE_EVENTS, 'manageEvents'],
+    [MANAGE_STAY_SETUP, 'manageStaySetup'],
+    [STAY_WITHOUT_CHARGE, 'stayWithoutCharge'],
+  ] as const
+).map(([key, name]) => ({
+  key,
+  description: inEveryLanguage(`reservation.capabilities.${name}`),
+  // The module's checks ask where these hold.
+  ...(PER_LOCATION.has(key) ? { scope: 'location' as const } : {}),
+}))
+
+// Profile's, named rather than imported: a booking's account is optional.
+const FIND_USERS = 'profile.find'
+
+const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
+const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
+
+/**
+ * The module's preset roles. `check-in` opens no admin panel: check-in is a
+ * site page. `check-in`, `stay-coordinator` and
+ * `event-coordinator` are granted per location, the grant naming where
+ * they hold; they are this module's and not the location
+ * module's, because what they may do is this module's act. The event
+ * coordinator's role bundles the desk: it works its locations' event
+ * desks, whatever an event's `checkInStaff` says. Whoever looks after
+ * bookings in the panel finds people: a guest's name, email and phone. The
+ * desk does not: its pages are served what the desk needs and no more.
+ */
+const PER_LOCATION_ROLES = new Set([
+  'check-in',
+  'event-coordinator',
+  'stay-coordinator',
+])
+
+const ROLES = (
+  [
+    [
+      'administrator',
+      [
+        PANEL_CAPABILITY,
+        // An event has a picture.
+        MEDIA_UPLOAD_CAPABILITY,
+        FIND_USERS,
+        CHECK_IN_GUESTS_AT,
+        MANAGE_BOOKINGS,
+        COORDINATE_EVENTS_AT,
+        COORDINATE_STAYS_AT,
+        CONFIRM_STAYS,
+        MANAGE_EVENTS,
+        MANAGE_STAY_SETUP,
+      ],
+    ],
+    [
+      'bookings',
+      [PANEL_CAPABILITY, FIND_USERS, CHECK_IN_GUESTS_AT, MANAGE_BOOKINGS],
+    ],
+    ['check-in', [CHECK_IN_GUESTS_AT]],
+    [
+      'event-coordinator',
+      [PANEL_CAPABILITY, FIND_USERS, COORDINATE_EVENTS_AT, CHECK_IN_GUESTS_AT],
+    ],
+    ['free-stay', [STAY_WITHOUT_CHARGE]],
+    ['stay-coordinator', [PANEL_CAPABILITY, FIND_USERS, COORDINATE_STAYS_AT]],
+  ] as const
+).map(([key, grants]) => ({
+  key,
+  label: inEveryLanguage(`reservation.roles.${key}.label`),
+  description: inEveryLanguage(`reservation.roles.${key}.description`),
+  grants: [...grants] as string[],
+  ...(PER_LOCATION_ROLES.has(key) ? { scope: 'location' as const } : {}),
+})) satisfies RoleInput[]
+
+/** The capabilities only stays ask for. */
+const STAYS_CAPABILITIES = new Set<string>(
+  STAYS_ONLY_PERMISSIONS.map((name) => RESERVATION_PERMISSIONS[name]),
+)
+
+/**
+ * What a site without stays declares: no capability only stays ask for,
+ * and no role left holding none of the module's.
+ */
+const WITHOUT_STAYS = {
+  capabilities: CAPABILITIES.filter(({ key }) => !STAYS_CAPABILITIES.has(key)),
+  roles: ROLES.map((role) => ({
+    ...role,
+    grants: role.grants.filter((grant) => !STAYS_CAPABILITIES.has(grant)),
+  })).filter(({ grants }) =>
+    grants.some((grant) => grant.startsWith('reservation.')),
+  ),
+}
+
+/** The module's entries in the account navigation. */
+const ACCOUNT_NAV: readonly AccountNavEntry[] = [
+  {
+    href: RESERVATIONS_PATH,
+    label: 'reservation.nav.reservations',
+    icon: 'bed',
+    placement: ['account'],
+    order: 60,
+  },
+  {
+    href: REGISTRATIONS_PATH,
+    label: 'reservation.nav.events',
+    icon: 'calendar-check',
+    placement: ['account'],
+    order: 70,
+  },
+  // The front desk is a site page, and the role that
+  // works it opens no admin panel: this is its way in.
+  {
+    capability: CHECK_IN_GUESTS_AT,
+    href: `/${EVENTS_SEGMENT}/${CHECK_IN_SEGMENT}`,
+    label: 'reservation.checkIn.home',
+    icon: 'clipboard-check',
+    placement: ['avatar'],
+    order: 80,
+  },
+  // A house's desk is a site page too: for its
+  // coordinators, and for whoever looks after bookings.
+  {
+    capability: [COORDINATE_STAYS_AT, MANAGE_BOOKINGS],
+    href: `/${STAYS_SEGMENT}/${STAY_CHECK_IN_SEGMENT}`,
+    label: 'reservation.stayCheckIn.home',
+    icon: 'bed-double',
+    placement: ['avatar'],
+    order: 85,
+  },
+]
+
+/** An event's page, in the reader's language. */
+const localizeEventHref = (
+  locales: readonly string[],
+  slug: string,
+  locale: string,
+) => localizeHref(locales, `/${EVENTS_SEGMENT}/${slug}`, locale)
+
+/** What the site's search covers of the module: published events by slug, indexing the description. */
+const EVENTS_SEARCHABLE: SearchableEntry = {
+  collection: 'events',
+  href: localizeEventHref,
+  label: 'reservation.search.group',
+  priority: 15,
+  toRow: (document) => ({ bodyText: extractPlainText(document.description) }),
+}
+
+/**
+ * The slug of the one location a listing is narrowed to, as the block
+ * holds it, read to the page's depth; none for no location, several, or
+ * one not read.
+ */
+const oneSlug = (value: unknown): string | undefined => {
+  const picked = Array.isArray(value) ? value : value ? [value] : []
+  const [only] = picked
+  return picked.length === 1 &&
+    only &&
+    typeof only === 'object' &&
+    typeof (only as { slug?: unknown }).slug === 'string'
+    ? (only as { slug: string }).slug
+    : undefined
+}
+
+/**
+ * What the listing block may show of the module:
+ * published events, sorted and windowed by the span of their sessions, and
+ * narrowed by the location they are held at where the site has places,
+ * which is how a location's page lists them.
+ */
+const eventsListable = (places: boolean): ListableEntry => ({
+  collection: 'events',
+  fields: {
+    date: 'startTime',
+    image: 'heroImage',
+    location: 'location.name',
+    schedule: { end: 'endTime', start: 'startTime' },
+    // A session's clock is its venue's.
+    timeZone: 'location.timeZone',
+    title: 'title',
+  },
+  ...(places
+    ? {
+        filters: [
+          {
+            // The location plugin's own word, there wherever a location is.
+            label: ({ t }) => t('location:locationLabel' as never),
+            name: 'location',
+            relationTo: 'locations',
+            type: 'relationship',
+          },
+        ],
+      }
+    : {}),
+  // One location's calendar where the listing is narrowed to one location.
+  calendarHref: (_locales, locale, filters) =>
+    calendarPath(locale, oneSlug(filters?.location)),
+  href: localizeEventHref,
+  label: 'reservation.listing.group',
+  sort: 'startTime',
+})
+
+/** The event a post or an album names, as a listing's filter. */
+const EVENT_FILTER: ListableFilter = {
+  hasMany: false,
+  label: ({ t }) => t('reservation:eventField.label' as never),
+  name: 'event',
+  relationTo: 'events',
+  type: 'relationship',
+}
+
+const NOBODY = { kind: 'nobody' } as const
+const SET_UP = {
+  create: asks(MANAGE_STAY_SETUP),
+  delete: asks(MANAGE_STAY_SETUP),
+  read: asks(MANAGE_BOOKINGS, COORDINATE_STAYS_AT, MANAGE_STAY_SETUP),
+  update: asks(MANAGE_STAY_SETUP),
+}
+
+/**
+ * Registers what the platform knows of reservation: its capabilities and
+ * roles, the stays' only where the site offers stays, its policy, whose
+ * answers read the options when asked, and, where the site runs content,
+ * its events in the site's search and listings; `pravaha()` calls it where
+ * the plugin is installed.
+ */
+export const withReservation = (
+  config: Config,
+  plugins: Record<string, unknown>,
+): void => {
+  // The plugin has not resolved its options yet: read as the site gave it.
+  const { options } = plugins[RESERVATION_PLUGIN_SLUG] as {
+    options?: { stays?: boolean }
+  }
+  const { capabilities, roles } =
+    options?.stays === true
+      ? { capabilities: CAPABILITIES, roles: ROLES }
+      : WITHOUT_STAYS
+  registerCapabilities(config, 'reservation', capabilities)
+  registerRoles(config, 'reservation', roles)
+  registerDefaultAccess(config, 'reservation', {
+    collections: {
+      events: 'public-read',
+      reservations: 'account-owned',
+      registrations: 'account-owned',
+      schedules: 'staff',
+      'stay-rooms': 'staff',
+      'stay-types': 'staff',
+      'waiver-snapshots': 'staff',
+    },
+  })
+  // Before content reads the features its legal documents may name; each
+  // answers from the options the plugin resolves later.
+  registerPolicy(config, {
+    features: {
+      appleWallet: {
+        label: tr('core:reservation.policy.appleWallet'),
+        on: (payload) => Boolean(reservationOptions(payload).wallet.apple),
+      },
+      googleWallet: {
+        label: tr('core:reservation.policy.googleWallet'),
+        on: (payload) => Boolean(reservationOptions(payload).wallet.google),
+      },
+    },
+    values: {
+      selfServiceHours: {
+        label: tr('core:reservation.policy.selfServiceHours'),
+        read: (payload) =>
+          String(reservationOptions(payload).deadlines.selfServiceHours),
+      },
+    },
+  })
+  if (!plugins[CONTENT_PLUGIN_SLUG]) return
+  registerSearchable(config, [EVENTS_SEARCHABLE])
+  // Once the plugin has resolved its options and content its listings: the
+  // location filter where the site has places, and the posts and albums
+  // the plugin let name an event.
+  registerAfterPlugins(config, (closing) => {
+    const { places, slugs } = reservationOptions(closing)
+    registerListable(closing, [eventsListable(places)])
+    for (const named of [slugs.posts, slugs.albums]) {
+      addListableFilters(closing, named, [EVENT_FILTER])
+    }
+  })
+}
+
+/**
+ * Reservation's part once every plugin has run: its paths and navigation,
+ * the stays' and the house desk's only where the site offers stays, its
+ * report from the options it resolved, and its collections
+ * declared to the access audit. `pravaha()`'s closing plugin calls it
+ * before the survey.
+ */
+export const closeReservation = (config: Config): void => {
+  const resolved = reservationOptions(config)
+  const offered = (path: string) =>
+    resolved.stays ||
+    (path !== RESERVATIONS_PATH && !path.startsWith(`/${STAYS_SEGMENT}/`))
+  reservePaths(config, 'reservation', RESERVATION_PATHS.filter(offered))
+  registerAccountNav(
+    config,
+    'reservation',
+    ACCOUNT_NAV.filter((entry) => offered(entry.href)),
+  )
+  pravahaRegistry(config).describers.push(
+    describeDeadlines(resolved),
+    describeAppleWallet(resolved),
+    describeGoogleWallet(resolved),
+  )
+  declareAccess(config, {
+    collections: {
+      events: {
+        create: asks(MANAGE_EVENTS),
+        delete: asks(MANAGE_EVENTS),
+        read: {
+          capabilities: [MANAGE_EVENTS, MANAGE_BOOKINGS, CHECK_IN_GUESTS_AT],
+          kind: 'published',
+        },
+        update: asks(MANAGE_EVENTS),
+      },
+      reservations: {
+        create: asks(MANAGE_BOOKINGS, COORDINATE_STAYS_AT),
+        delete: asks(MANAGE_BOOKINGS),
+        read: {
+          capabilities: [MANAGE_BOOKINGS, COORDINATE_STAYS_AT],
+          kind: 'owner',
+        },
+        update: {
+          capabilities: [MANAGE_BOOKINGS, COORDINATE_STAYS_AT],
+          kind: 'owner',
+        },
+      },
+      registrations: {
+        create: asks(MANAGE_BOOKINGS),
+        delete: asks(MANAGE_BOOKINGS),
+        read: {
+          capabilities: [MANAGE_BOOKINGS, COORDINATE_EVENTS_AT],
+          kind: 'owner',
+        },
+        update: { capabilities: [MANAGE_BOOKINGS], kind: 'owner' },
+      },
+      schedules: SET_UP,
+      'stay-rooms': SET_UP,
+      'stay-types': SET_UP,
+      'waiver-snapshots': {
+        create: NOBODY,
+        delete: NOBODY,
+        read: asks(MANAGE_BOOKINGS, MANAGE_EVENTS),
+        update: NOBODY,
+      },
+    },
+  })
+}

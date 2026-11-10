@@ -1,0 +1,31 @@
+diff --git a/dist/utilities/altTextHealth.js b/dist/utilities/altTextHealth.js
+index 99255a1909ff1abd7cdc0aa4be9e226448fc4183..51ff539464ba4ed519cb6d975b9ae5471c7f50d2 100644
+--- a/dist/utilities/altTextHealth.js
++++ b/dist/utilities/altTextHealth.js
+@@ -1,5 +1,5 @@
+ import { unstable_cache } from 'next/cache.js';
+-import { createLocalReq } from 'payload';
++import { createPayloadRequest } from 'payload';
+ import { createCachedAltTextHealthScan } from './altTextHealthCache.js';
+ import { localesFromConfig } from './localesFromConfig.js';
+ import { buildTrackedDocsWhere } from './mimeTypes.js';
+@@ -223,7 +223,7 @@ export async function getAltTextHealthScan(req, cacheFactory = unstable_cache) {
+     // given, and joins that request's transaction. The dashboard request is shared
+     // by every widget, so the scan runs on a detached request that carries only
+     // what access rules and filters read: the user, the headers and the context.
+-    const scanReq = await createLocalReq({
++    const scanReq = await createPayloadRequest({
+         context: req.context,
+         fallbackLocale: false,
+         locale: isLocalized ? 'all' : undefined,
+@@ -231,8 +231,9 @@ export async function getAltTextHealthScan(req, cacheFactory = unstable_cache) {
+             headers: req.headers,
+             i18n: req.i18n
+         },
++        payload,
+         user: req.user ?? undefined
+-    }, payload);
++    });
+     const { constraints, readable: collections } = await resolveReadableCollections(scanReq, pluginConfig.collections);
+     const resolved = await resolveBaseFilters(req, collections, pluginConfig.healthCheckBaseFilter);
+     if ('error' in resolved) {

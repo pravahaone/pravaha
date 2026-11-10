@@ -37,6 +37,16 @@ export const envBoolean = (raw: string | undefined): boolean | undefined => {
   return undefined
 }
 
+/** Returns a zone as this runtime names it, or undefined for one it does not know. */
+export const runtimeZoneOf = (name: string): string | undefined => {
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: name }).resolvedOptions()
+      .timeZone
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * A time zone as this runtime lists it, or `UTC`; a mistyped one is
  * `undefined`. A name the runtime knows by another (`Asia/Kolkata` where
@@ -47,14 +57,8 @@ export const envZone = (raw: string | undefined): string | undefined => {
   const value = raw?.trim()
   if (!value) return undefined
   if (ZONES.has(value)) return value
-  try {
-    const listed = new Intl.DateTimeFormat('en', {
-      timeZone: value,
-    }).resolvedOptions().timeZone
-    return ZONES.has(listed) ? listed : undefined
-  } catch {
-    return undefined
-  }
+  const listed = runtimeZoneOf(value)
+  return listed && ZONES.has(listed) ? listed : undefined
 }
 
 /**

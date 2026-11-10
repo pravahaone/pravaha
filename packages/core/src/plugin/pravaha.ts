@@ -1,0 +1,457 @@
+import { definePlugin, type Plugin } from 'payload'
+import { deepMergeSimple } from 'payload/shared'
+
+import { MESSAGING_PLUGIN_SLUG } from '@pravahaone/payload-messaging'
+import { TRANSLATE_PLUGIN_SLUG } from '@pravahaone/payload-translate'
+import { PLUGIN_ORDER } from '@pravahaone/shared/payload'
+
+import {
+  CORE_CAPABILITIES,
+  CORE_ROLES,
+  MEDIA_MANAGE_CAPABILITY,
+  MEDIA_UPLOAD_CAPABILITY,
+  undeclaredGrants,
+} from '../access'
+import { mountedEndpoints } from '../access/endpoint-audit'
+import {
+  accessCheck,
+  configShow,
+  describeRoles,
+  grantRole,
+  listUsers,
+  migrateBaseline,
+  migrateCheck,
+  migrateRegenerate,
+  revokeRole,
+  routesCheck,
+  typesCheck,
+} from '../cli/commands'
+import type { PravahaConfig } from '../config'
+import {
+  addressLookupOn,
+  altTextSettings,
+  describeAddressLookup,
+  describeAccess,
+  describeAltText,
+  describeConfig,
+  describeDefaultCountry,
+  describePlatform,
+  describeStorage,
+  enforceTwoFactor,
+  logEffectiveConfig,
+} from '../env'
+import { meta } from '../globals/globals'
+import { runJobsAccess } from '../jobs/jobs'
+import { media, MEDIA_IMAGE_SETTINGS, mediaFolders } from '../media'
+import { withAltText } from '../media/alt-text'
+import { withPravahaImages } from '../media/images'
+import { MEDIA_FOLDERS_SLUG, MEDIA_SLUG, META_SLUG, USERS_SLUG } from '../slugs'
+import { withPravahaStorage, type PravahaStorage } from '../storage/storage'
+import { translations } from '../translations'
+import { tr } from '../translations/labels'
+import {
+  bootstrapAdmins,
+  fallbackUsers,
+  reportTwoFactor,
+  withPlatformUsers,
+} from '../users/users'
+import { registerCapabilities, registerRoles } from './access'
+import { closeContent, withContent } from './adapters/content'
+import { closeDonation, withDonation } from './adapters/donation'
+import { closeLocation, withLocation } from './adapters/location'
+import { withMessaging } from './adapters/messaging'
+import { closePayment, withPayment } from './adapters/payment'
+import { closeProfile, withProfile } from './adapters/profile'
+import { closePublication, withPublication } from './adapters/publication'
+import { closeReservation, withReservation } from './adapters/reservation'
+import { closeStore, withStore } from './adapters/store'
+import { closeSubscription, withSubscription } from './adapters/subscription'
+import { withTranslate } from './adapters/translate'
+import { withPravahaDashboard } from './dashboard'
+import {
+  installDefaultAccess,
+  registerDefaultAccess,
+  reportDefaultAccess,
+  surveyAccess,
+} from './default-access'
+import { registerDescribedTypes } from './described-types'
+import { registerPolicy } from './policy'
+import { createRegistry, pravahaRegistry, registerUploads } from './registry'
+import { reservePaths } from './routes'
+import { guardUsersFields } from './users'
+
+/** The slug `pravaha()` registers under; a plugin finds it in `plugins`. */
+export const PRAVAHA_PLUGIN_SLUG = '@pravahaone/core'
+
+/** The slug of the plugin `pravaha()` closes with, after every other. */
+const PRAVAHA_CLOSE_PLUGIN_SLUG = '@pravahaone/core/close'
+/** The account plugin's slug, found among the plugins rather than imported. */
+const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
+/** The payment plugin's slug, found among the plugins rather than imported. */
+const PAYMENT_PLUGIN_SLUG = '@pravahaone/payload-payment'
+/** The subscription plugin's slug, found among the plugins rather than imported. */
+const SUBSCRIPTION_PLUGIN_SLUG = '@pravahaone/payload-subscription'
+/** The content plugin's slug, found among the plugins rather than imported. */
+const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
+/** The location plugin's slug, found among the plugins rather than imported. */
+const LOCATION_PLUGIN_SLUG = '@pravahaone/payload-location'
+/** The publication plugin's slug, found among the plugins rather than imported. */
+const PUBLICATION_PLUGIN_SLUG = '@pravahaone/payload-publication'
+/** The donation plugin's slug, found among the plugins rather than imported. */
+const DONATION_PLUGIN_SLUG = '@pravahaone/payload-donation'
+/** The reservation plugin's slug, found among the plugins rather than imported. */
+const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
+/** The store plugin's slug, found among the plugins rather than imported. */
+const STORE_PLUGIN_SLUG = '@pravahaone/payload-store'
+
+/** What the platform needs from the site that cannot live in `pravaha.config.ts`. */
+export type PravahaPluginOptions = {
+  media: {
+    /** Where uploads land when no storage adapter claims them, e.g. `public/media`. */
+    staticDir: string
+  }
+  /** The site's storage adapters over every module's uploads; none keeps them on disk. */
+  storage?: PravahaStorage
+}
+
+/**
+ * What `pravaha()` was given, carried on the plugin for every other plugin
+ * to read from Payload's `plugins` map as `plugins['@pravahaone/core'].options`.
+ */
+export type PravahaPluginArgs = PravahaPluginOptions & {
+  /** The site's validated `pravaha.config.ts`. */
+  config: PravahaConfig
+}
+
+declare module 'payload' {
+  interface RegisteredPlugins {
+    [PRAVAHA_PLUGIN_SLUG]: PravahaPluginArgs
+  }
+}
+
+const pravahaPlugin = definePlugin<PravahaPluginArgs>({
+  slug: PRAVAHA_PLUGIN_SLUG,
+  order: PLUGIN_ORDER.platform,
+  plugin: ({
+    config: payloadConfig,
+    options: { config, ...options },
+    plugins,
+  }) => {
+    const { locales, defaultLocale } = config.site
+    const registry = createRegistry(payloadConfig, config)
+    registry.describers.push(
+      describePlatform,
+      describeAccess({
+        configured: config.access.enforceTwoFactor,
+        denyByDefault: config.access.denyByDefault,
+      }),
+      describeDefaultCountry,
+      describeStorage,
+      describeAltText,
+      describeAddressLookup,
+    )
+    if (plugins[PROFILE_PLUGIN_SLUG]) withProfile(payloadConfig)
+    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) withSubscription(payloadConfig)
+    reservePaths(payloadConfig, 'site', config.site.reservedPaths)
+    // The generated types keep the JSDoc of every translated description.
+    registerDescribedTypes(payloadConfig)
+    // On in production and off elsewhere, unless the config or, over it,
+    // the environment says (`enforceTwoFactor` in `@pravahaone/core/env`).
+    registry.access.enforceTwoFactor = enforceTwoFactor(
+      config.access.enforceTwoFactor,
+    )
+    registerCapabilities(payloadConfig, 'core', CORE_CAPABILITIES)
+    registerRoles(payloadConfig, 'core', CORE_ROLES)
+    // What a privacy policy covers from the platform's own settings.
+    registerPolicy(payloadConfig, {
+      features: {
+        // The page that offers it loads Google Maps, which sets cookies.
+        addressLookup: {
+          coveredBy: ['privacy', 'cookies'],
+          label: tr('core:policy.addressLookup'),
+          on: addressLookupOn,
+        },
+        altText: {
+          label: tr('core:policy.altText'),
+          on: () => altTextSettings().provider !== 'none',
+        },
+      },
+    })
+    if (plugins[PAYMENT_PLUGIN_SLUG]) withPayment(payloadConfig)
+    if (plugins[CONTENT_PLUGIN_SLUG]) withContent(payloadConfig)
+    if (plugins[LOCATION_PLUGIN_SLUG]) {
+      withLocation(payloadConfig, plugins[LOCATION_PLUGIN_SLUG])
+    }
+    if (plugins[PUBLICATION_PLUGIN_SLUG]) withPublication(payloadConfig)
+    if (plugins[DONATION_PLUGIN_SLUG]) withDonation(payloadConfig)
+    if (plugins[RESERVATION_PLUGIN_SLUG]) {
+      withReservation(payloadConfig, plugins)
+    }
+    if (plugins[STORE_PLUGIN_SLUG]) withStore(payloadConfig, plugins)
+
+    payloadConfig.collections = [
+      ...(payloadConfig.collections ?? []),
+      media({ staticDir: options.media.staticDir }),
+      mediaFolders(),
+      // The account model is the profile plugin's, which makes `users`;
+      // without it, a minimal one ahead of every module that extends it.
+      ...(plugins[PROFILE_PLUGIN_SLUG] ? [] : [fallbackUsers()]),
+    ]
+
+    payloadConfig.globals = [...(payloadConfig.globals ?? []), meta()]
+
+    // The site's media is public; modules register their own collections,
+    // and the closing plugin builds the storage adapters over all of them.
+    registerUploads(payloadConfig, {
+      altText: [MEDIA_SLUG],
+      altTextBy: [MEDIA_UPLOAD_CAPABILITY, MEDIA_MANAGE_CAPABILITY],
+      images: { [MEDIA_SLUG]: MEDIA_IMAGE_SETTINGS },
+      public: [MEDIA_SLUG],
+    })
+
+    // Access is denied unless declared. Core's own:
+    // media is the site's, read by everyone; its folders are the panel's;
+    // an account is its holder's.
+    installDefaultAccess(payloadConfig, registry)
+    registerDefaultAccess(payloadConfig, 'core', {
+      collections: {
+        [MEDIA_SLUG]: 'public-read',
+        [MEDIA_FOLDERS_SLUG]: 'staff',
+        [USERS_SLUG]: 'account-owned',
+        'payload-preferences': 'account-owned',
+      },
+      globals: { [META_SLUG]: 'public-read' },
+    })
+    // Payload's own collections take no access from a config, and the ones
+    // it does not close itself default to "any signed-in user": every
+    // account holder could read who is editing what and lock any document,
+    // and rewrite the job queue's schedule state. They are nobody's module
+    // to rewire, so deny-by-default access refuses for them whatever its mode. Edit
+    // locks are for whoever works in the panel (`core.panel` is a `core`
+    // capability); the queue, its state, the key-value store and the
+    // migrations are for nobody but the superuser: Payload itself reads
+    // and writes them past access.
+    registerDefaultAccess(payloadConfig, 'core', {
+      collections: {
+        'payload-locked-documents': { always: true, kind: 'staff' },
+      },
+    })
+    registerDefaultAccess(payloadConfig, 'system', {
+      collections: {
+        'payload-jobs': { always: true, kind: 'staff' },
+        'payload-kv': { always: true, kind: 'staff' },
+        'payload-migrations': { always: true, kind: 'staff' },
+      },
+      globals: { 'payload-jobs-stats': { always: true, kind: 'staff' } },
+    })
+    payloadConfig.admin = {
+      ...payloadConfig.admin,
+      components: {
+        ...payloadConfig.admin?.components,
+        // The panel's onboarding, made from the roles of whoever signed in,
+        // and a link to the view that says what every role may do. Neither offers an act that writes.
+        afterNavLinks: [
+          ...(payloadConfig.admin?.components?.afterNavLinks ?? []),
+          '@pravahaone/core/admin#RolesNavLink',
+        ],
+        // The panel's components read through the same query client the
+        // site's sections do.
+        providers: [
+          ...(payloadConfig.admin?.components?.providers ?? []),
+          '@pravahaone/core/client#QueryProvider',
+        ],
+        views: {
+          ...payloadConfig.admin?.components?.views,
+          roles: {
+            Component: '@pravahaone/core/admin#RolesView',
+            meta: { title: 'Roles' },
+            path: '/roles',
+          },
+        },
+      },
+      // The site's zone is Payload's default for its zoned fields, and
+      // is offered among them where the default list lacks it. It is the
+      // one site zone: the pages read it from the config, the server from
+      // here, so a site's own default must name the same.
+      timezones: {
+        ...payloadConfig.admin?.timezones,
+        defaultTimezone: oneSiteZone(
+          payloadConfig.admin?.timezones?.defaultTimezone,
+          config.site.timeZone,
+        ),
+        supportedTimezones:
+          payloadConfig.admin?.timezones?.supportedTimezones ??
+          (({ defaultTimezones }) =>
+            defaultTimezones.some(({ value }) => value === config.site.timeZone)
+              ? defaultTimezones
+              : [
+                  ...defaultTimezones,
+                  { label: config.site.timeZone, value: config.site.timeZone },
+                ]),
+      },
+      user: payloadConfig.admin?.user ?? USERS_SLUG,
+    }
+
+    payloadConfig.localization ??= {
+      locales: locales.map(({ code, label }) => ({ code, label })),
+      defaultLocale,
+      fallback: true,
+    }
+
+    // Payload's plugins merge their strings this way: each language the
+    // site enabled (none yet means `en`), English where one has none, the
+    // site's own values winning.
+    payloadConfig.i18n = {
+      ...payloadConfig.i18n,
+      translations: deepMergeSimple(
+        Object.fromEntries(
+          Object.keys(
+            payloadConfig.i18n?.supportedLanguages ?? { en: true },
+          ).map((language) => [
+            language,
+            (
+              translations[language as keyof typeof translations] ??
+              translations.en
+            ).translations,
+          ]),
+        ),
+        payloadConfig.i18n?.translations ?? {},
+      ),
+    }
+
+    // Payload's saved instructions for AI agents add a collection and a menu
+    // item to every collection; nothing in a site reads them unless it
+    // runs an agent against its schema, and such a site turns them on.
+    payloadConfig.llmInstructions ??= false
+
+    payloadConfig.jobs = {
+      ...payloadConfig.jobs,
+      access: { run: runJobsAccess, ...payloadConfig.jobs?.access },
+    }
+
+    const cli = payloadConfig.cli || {}
+    payloadConfig.cli = {
+      ...cli,
+      commands: {
+        'access:check': accessCheck,
+        'config:show': configShow,
+        'migrate:baseline': migrateBaseline,
+        'migrate:check': migrateCheck,
+        'migrate:regenerate': migrateRegenerate,
+        'roles:describe': describeRoles,
+        'routes:check': routesCheck,
+        'types:check': typesCheck,
+        'users:grant-role': grantRole,
+        'users:list': listUsers,
+        'users:revoke-role': revokeRole,
+        ...cli.commands,
+      },
+    }
+
+    // The report goes first so the configuration is in the log before
+    // anything that depends on it can fail.
+    const onInit = payloadConfig.onInit
+    payloadConfig.onInit = async (payload) => {
+      logEffectiveConfig(payload.logger, describeConfig(registry.describers))
+      // Every plugin has run: what the roles grant and what the site
+      // switches must name something a module declared. A misspelled key
+      // would otherwise grant nothing, silently.
+      const findings = [
+        ...undeclaredGrants(registry.access),
+        ...Object.keys(config.access.roles)
+          .filter((key) => !registry.access.roles.has(key))
+          .map(
+            (key) =>
+              `pravaha.config.ts access.roles names "${key}", which no module declares`,
+          ),
+      ]
+      if (findings.length > 0) {
+        throw new Error(`Roles and capabilities:\n  ${findings.join('\n  ')}`)
+      }
+      reportDefaultAccess(payload, registry)
+      await bootstrapAdmins(payload)
+      await reportTwoFactor(payload)
+      await onInit?.(payload)
+    }
+
+    return payloadConfig
+  },
+})
+
+/**
+ * The site's zone, as `pravaha.config.ts` names it; a site that sets
+ * Payload's default zone too must set the same, or the server and the
+ * pages would keep two clocks.
+ */
+const oneSiteZone = (
+  payloadDefault: string | undefined,
+  siteZone: string,
+): string => {
+  if (payloadDefault !== undefined && payloadDefault !== siteZone) {
+    throw new Error(
+      `pravaha(): admin.timezones.defaultTimezone is "${payloadDefault}" but site.timeZone is "${siteZone}". Set the site's zone in pravaha.config.ts only.`,
+    )
+  }
+  return siteZone
+}
+
+/**
+ * What runs once every plugin has, whatever order they were listed in: the
+ * Sharp transformer over every image collection a module registered, the
+ * storage adapters over every upload collection, the alt-text plugin over
+ * the collections that exist, the steps modules asked for
+ * (`registerAfterPlugins`), then the platform's part of the users
+ * collection (`withPlatformUsers`), the people fields' guard and the
+ * floor's survey of each collection's own access as the last plugin left
+ * it, before Payload wraps it, with the endpoints mounted by then.
+ */
+const pravahaClosePlugin = definePlugin({
+  slug: PRAVAHA_CLOSE_PLUGIN_SLUG,
+  order: PLUGIN_ORDER.closing,
+  plugin: ({ config: initial, plugins }) => {
+    const registry = pravahaRegistry(initial)
+    // Translate's feature before messaging's, the order the policy lists them in.
+    if (plugins[TRANSLATE_PLUGIN_SLUG]) withTranslate(initial)
+    if (plugins[MESSAGING_PLUGIN_SLUG]) withMessaging(initial)
+    // The modules' uploads before the storage is built over them, and content's feature tags once translate and messaging have
+    // declared theirs.
+    if (plugins[CONTENT_PLUGIN_SLUG]) closeContent(initial)
+    if (plugins[LOCATION_PLUGIN_SLUG]) closeLocation(initial)
+    if (plugins[PUBLICATION_PLUGIN_SLUG]) closePublication(initial)
+    let config = withPravahaImages(initial, registry.uploads)
+    config = withPravahaStorage(
+      config,
+      registry.uploads,
+      plugins[PRAVAHA_PLUGIN_SLUG]?.options.storage,
+    )
+    config = withAltText(config, registry.uploads)
+    config = withPravahaDashboard(config, registry.uploads.altText.size > 0)
+    for (const step of registry.afterPlugins) step(config, registry)
+    if (plugins[PROFILE_PLUGIN_SLUG]) closeProfile(config)
+    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) closeSubscription(config)
+    if (plugins[DONATION_PLUGIN_SLUG]) closeDonation(config)
+    if (plugins[RESERVATION_PLUGIN_SLUG]) closeReservation(config)
+    if (plugins[STORE_PLUGIN_SLUG]) closeStore(config)
+    if (plugins[PAYMENT_PLUGIN_SLUG]) closePayment(config)
+    withPlatformUsers(config)
+    guardUsersFields(config)
+    surveyAccess(config, registry)
+    registry.endpoints = mountedEndpoints(config)
+    return config
+  },
+})
+
+/**
+ * The composing plugins, spread into `plugins`. The first installs
+ * everything every site has (the media library, the
+ * site identity global, content localization from `site`, the site's
+ * reserved paths, the job queue's access rule, the platform CLI commands,
+ * the boot report and the admin bootstrap), and runs before every feature
+ * module, which extends what it installs; the second runs after them all.
+ *
+ * @param config The site's validated `pravaha.config.ts`.
+ */
+export const pravaha = (
+  config: PravahaConfig,
+  options: PravahaPluginOptions,
+): Plugin[] => [pravahaPlugin({ config, ...options }), pravahaClosePlugin()]

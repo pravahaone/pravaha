@@ -1,0 +1,169 @@
+import { afterEach, describe, expect, it } from 'vitest'
+
+import type { Config } from 'payload'
+
+import { accessForTests, requestWith } from '../src/access/testing'
+import {
+  bootstrapAdminEmails,
+  cronSecret,
+  describePlatform,
+  panelUrl,
+  payloadServerUrlFrom,
+  siteOriginsFrom,
+} from '../src/env'
+import { runJobsAccess } from '../src/jobs/jobs'
+import { pravahaRegistry, registerDescribers } from '../src/plugin'
+import { createRegistry } from '../src/plugin/registry'
+
+const access = accessForTests()
+
+const original = { ...process.env }
+afterEach(() => {
+  process.env = { ...original }
+})
+
+describe('platform environment', () => {
+  it('parses bootstrap admin emails as a trimmed, lower-cased list', () => {
+    process.env.BOOTSTRAP_ADMIN_EMAILS =
+      ' Owner@Example.org, ,second@example.org'
+    expect(bootstrapAdminEmails()).toEqual([
+      'owner@example.org',
+      'second@example.org',
+    ])
+    delete process.env.BOOTSTRAP_ADMIN_EMAILS
+    expect(bootstrapAdminEmails()).toEqual([])
+  })
+
+  it('reports the cron secret as present or absent, never its value', () => {
+    process.env.CRON_SECRET = 'hunter2'
+    const domain = describePlatform(process.env)
+    const entry = domain.entries.find(
+      (candidate) => candidate.name === 'cron secret',
+    )!
+    expect(entry.value).toBe('(set)')
+    expect(JSON.stringify(domain)).not.toContain('hunter2')
+    expect(cronSecret()).toBe('hunter2')
+  })
+})
+
+describe('the database bounds', () => {
+  it('reads the two waits, and reports a value it cannot use as ignored', () => {
+    const entries = describePlatform({
+      DATABASE_IDLE_TRANSACTION_TIMEOUT_MS: '30000',
+      DATABASE_POOL_TIMEOUT_MS: '5s',
+    }).entries
+    expect(
+      entries.find((entry) => entry.name === 'idle transaction'),
+    ).toMatchObject({ source: 'env', value: '30000 ms' })
+    expect(
+      entries.find((entry) => entry.name === 'connection wait'),
+    ).toMatchObject({ source: 'invalid', value: '30000 ms' })
+    expect(
+      describePlatform({}).entries.find(
+        (entry) => entry.name === 'idle transaction',
+      )?.value,
+    ).toBe('(no bound)')
+  })
+})
+
+describe('the site’s origin', () => {
+  it('is every address a preview answers at, and Payload is given none of them there', () => {
+    const preview = {
+      VERCEL_BRANCH_URL: 'example-git-branch.vercel.app',
+      VERCEL_ENV: 'preview',
+      VERCEL_PROJECT_PRODUCTION_URL: 'example.org',
+      VERCEL_URL: 'example-abc123.vercel.app',
+    }
+    expect(siteOriginsFrom(preview)).toEqual([
+      'https://example-abc123.vercel.app',
+      'https://example-git-branch.vercel.app',
+    ])
+    expect(payloadServerUrlFrom(preview)).toBeUndefined()
+    const production = { ...preview, VERCEL_ENV: 'production' }
+    expect(siteOriginsFrom(production)).toEqual(['https://example.org'])
+    expect(payloadServerUrlFrom(production)).toBe('https://example.org')
+  })
+
+  it('warns when a production build would link to the local dev server', () => {
+    const warned = (env: Record<string, string>) =>
+      describePlatform(env).warnings.some(
+        (warning) => warning.envVar === 'NEXT_PUBLIC_SERVER_URL',
+      )
+    expect(warned({ NODE_ENV: 'production' })).toBe(true)
+    expect(warned({ NODE_ENV: 'development' })).toBe(false)
+    expect(
+      warned({
+        NEXT_PUBLIC_SERVER_URL: 'http://localhost:3000',
+        NODE_ENV: 'production',
+      }),
+    ).toBe(false)
+  })
+
+  it('reports where it came from', () => {
+    const entry = describePlatform({
+      VERCEL_ENV: 'preview',
+      VERCEL_URL: 'example-git-branch.vercel.app',
+    }).entries.find((candidate) => candidate.name === 'server URL')!
+    expect(entry).toMatchObject({
+      envVar: 'VERCEL_URL',
+      source: 'env',
+      value: 'https://example-git-branch.vercel.app',
+    })
+  })
+
+  it('links into the panel from what Payload holds', () => {
+    const payload = {
+      config: {
+        routes: { admin: '/admin' },
+        serverURL: 'https://example.org/',
+      },
+    }
+    expect(panelUrl(payload, '/collections/orders/1')).toBe(
+      'https://example.org/admin/collections/orders/1',
+    )
+  })
+})
+
+describe('runJobsAccess', () => {
+  const request = (user: unknown, authorization?: string) =>
+    ({
+      req: {
+        ...(requestWith(access, user) as object),
+        headers: new Headers(authorization ? { authorization } : {}),
+      },
+    }) as never
+
+  it('admits admins and the bearer of the cron secret only', () => {
+    process.env.CRON_SECRET = 'token'
+    expect(
+      runJobsAccess(request({ grants: [{ role: 'core:superuser' }] })),
+    ).toBe(true)
+    expect(runJobsAccess(request({ grants: [] }))).toBe(false)
+    expect(runJobsAccess(request(null, 'Bearer token'))).toBe(true)
+    expect(runJobsAccess(request(null, 'Bearer other'))).toBe(false)
+  })
+
+  it('refuses every anonymous request when no secret is configured', () => {
+    delete process.env.CRON_SECRET
+    expect(runJobsAccess(request(null, 'Bearer '))).toBe(false)
+    expect(runJobsAccess(request(null, 'Bearer undefined'))).toBe(false)
+  })
+})
+
+describe('registry', () => {
+  it('collects describers once pravaha() has created it', () => {
+    const config = {} as Config
+    expect(() => pravahaRegistry(config)).toThrow(/pravaha\(\) has not run/)
+    createRegistry(config, {
+      site: { locales: [], defaultLocale: 'en', timeZone: 'UTC' },
+    } as never)
+    const describe = () => ({
+      domain: 'x',
+      entries: [],
+      knownEnvVars: [],
+      warnings: [],
+    })
+    registerDescribers(config, describe)
+    expect(pravahaRegistry(config).describers).toEqual([describe])
+  })
+})

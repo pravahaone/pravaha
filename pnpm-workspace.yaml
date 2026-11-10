@@ -21,9 +21,14 @@ catalog:
   react-dom: 19.3.1
   # Email components and the preview CLI ship together in this one package.
   react-email: 6.11.6
+  # A site's writes to a bucket outside the adapter's own (a direct
+  # upload's original, cleaned). Exact, storage-s3's own, as a library a
+  # workspace shares with Payload enters.
+  '@aws-sdk/client-s3': 3.1162.0
   # Libraries more than one workspace declares, so a bump is one edit and no
   # two packages drift apart (next-intl, eslint and prettier had).
   '@base-ui/react': ^1.9.0
+  '@marsidev/react-turnstile': ^1.6.3
   '@swc/cli': ^0.8.2
   '@swc/core': ^1.16.22
   '@tailwindcss/postcss': ^4.3.4
@@ -88,6 +93,11 @@ catalog:
   # Exact: its peer range still names Payload 3 and is overridden to the
   # catalog below; a patch, when one is needed, is keyed to this version.
   '@elghaied/payload-plugin-sms': 0.5.0
+  # The media library's alt text: a localized, required field with generation
+  # from a vision model. Exact: a 0.x package whose peer range
+  # still names Payload 3 and is overridden to the catalog below; patched for
+  # Payload's request-creation rename, and the patch is keyed to this version.
+  '@jhb.software/payload-alt-text-plugin': 0.14.0
   knip: 6.44.1
   # Exact: a 0.x formatter whose output a bump can change across the tree.
   oxfmt: 0.76.0
@@ -138,12 +148,14 @@ catalogs:
     '@payloadcms/email-nodemailer': 4.0.0-beta.7
     '@payloadcms/live-preview-react': 4.0.0-beta.7
     '@payloadcms/next': 4.0.0-beta.7
+    '@payloadcms/plugin-cloud-storage': 4.0.0-beta.7
     '@payloadcms/plugin-ecommerce': 4.0.0-beta.7
     '@payloadcms/plugin-form-builder': 4.0.0-beta.7
     '@payloadcms/plugin-redirects': 4.0.0-beta.7
     '@payloadcms/plugin-search': 4.0.0-beta.7
     '@payloadcms/plugin-seo': 4.0.0-beta.7
     '@payloadcms/richtext-lexical': 4.0.0-beta.7
+    '@payloadcms/storage-s3': 4.0.0-beta.7
     '@payloadcms/transformer-sharp': 4.0.0-beta.7
     '@payloadcms/translations': 4.0.0-beta.7
     '@payloadcms/ui': 4.0.0-beta.7
@@ -196,10 +208,18 @@ minimumReleaseAgeExclude:
   - '@payloadcms/*'
   - '@delmaredigital/payload-better-auth'
   - '@elghaied/payload-plugin-sms'
+  - '@jhb.software/payload-alt-text-plugin'
   - payload-reserve
   - shadcn
   - typescript@7.0.2
   - '@typescript/typescript6@6.0.2'
+
+# The alt-text plugin's use of a request helper Payload renamed (Payload 4
+# compatibility). The key is the exact version its catalog entry pins.
+# pnpm reads patches only here; a site that installs the published
+# packages carries the same patches in its own root.
+patchedDependencies:
+  '@jhb.software/payload-alt-text-plugin@0.14.0': patches/@jhb.software__payload-alt-text-plugin@0.14.0.patch
 
 # The alt-text plugin and the SMS plugin still *declare*
 # Payload 3 peers, and pnpm fills a missing peer at the highest version its range
@@ -210,6 +230,12 @@ minimumReleaseAgeExclude:
 # workspace already has.
 overrides:
   '@elghaied/payload-plugin-sms>payload': catalog:payload
+  '@jhb.software/payload-alt-text-plugin>payload': catalog:payload
+  '@jhb.software/payload-alt-text-plugin>@payloadcms/ui': catalog:payload
+  '@jhb.software/payload-alt-text-plugin>@payloadcms/translations': catalog:payload
+  # It peers React at one exact version, the one it was built against.
+  '@jhb.software/payload-alt-text-plugin>react': 'catalog:'
+  '@jhb.software/payload-alt-text-plugin>react-dom': 'catalog:'
   # The Better Auth adapter peers `@payloadcms/next` and `next`, which no
   # workspace that installs it declares, so pnpm fills them and keeps the
   # versions it first locked: across a Payload bump that was the previous

@@ -3,7 +3,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 
-import { inSrgb, oklchOfHex, srgbHex } from '../src/color/oklch.ts'
+import {
+  inSrgb,
+  oklchOfHex,
+  relativeLuminanceOfRgb,
+  srgbHex,
+} from '../src/color/oklch.ts'
 
 /*
   Expected values from culori 4.0.1, run once in a scratch folder outside
@@ -79,5 +84,14 @@ describe('the colors the theme ships', () => {
       }
     }
     assert.deepEqual(outside, [])
+  })
+})
+
+describe('WCAG relative luminance of an 8-bit sRGB color', () => {
+  it('is 0 for black, 1 for white, and linear in the middle', () => {
+    assert.equal(relativeLuminanceOfRgb(0, 0, 0), 0)
+    assert.equal(relativeLuminanceOfRgb(255, 255, 255), 1)
+    // #777777: 0.184 by WCAG 2.x's formula.
+    assert.ok(Math.abs(relativeLuminanceOfRgb(119, 119, 119) - 0.1845) < 1e-3)
   })
 })

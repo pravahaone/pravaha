@@ -1,0 +1,338 @@
+import type { Config } from 'payload'
+
+import {
+  COOKIE_DAYS,
+  profileOptions,
+} from '@pravahaone/payload-profile/options'
+import { PROFILE_PERMISSIONS } from '@pravahaone/payload-profile/roles'
+
+import {
+  PANEL_CAPABILITY,
+  type CapabilityDeclaration,
+  type RoleInput,
+} from '../../access/capabilities'
+import type { AccessDeclaration } from '../../access/declare'
+import { PROFILE_DESCRIBERS } from '../../env'
+import { everyLanguage, tr } from '../../translations/labels'
+import type { PluginDefaultTranslationsObject } from '../../translations/types'
+import { registerCapabilities, registerRoles } from '../access'
+import { registerDefaultAccess } from '../default-access'
+import { registerPolicy } from '../policy'
+import { pravahaRegistry, registerUploads } from '../registry'
+import {
+  registerAccountNav,
+  reservePaths,
+  type AccountNavEntry,
+} from '../routes'
+import { registerUsersAccess } from '../users'
+import { asks, declareAccess, type AccessDeclarations } from './declare-access'
+import { endGrantsOnClosure, journalGrants } from './journal-grants'
+
+// What the platform knows of the profile plugin: its
+// capabilities and roles, the people access, deny-by-default access, its paths and
+// navigation, its policy values and features, its report, and its
+// collections' access as the audit reads it. Profile tells the platform
+// none of it.
+
+const {
+  manageCredentials: MANAGE_CREDENTIALS,
+  updateUsers: UPDATE_USERS,
+  eraseUsers: ERASE_USERS,
+  writeUserRecords: WRITE_USER_RECORDS,
+  manageUserRecords: MANAGE_USER_RECORDS,
+  memorializeUsers: MEMORIALIZE_USERS,
+  mergeUsers: MERGE_USERS,
+  readUsers: READ_USERS,
+  reassignUserRecords: REASSIGN_USER_RECORDS,
+} = PROFILE_PERMISSIONS
+/** Finding and creating people are the platform's people access, which no permission of profile's asks. */
+const FIND = 'profile.find'
+const CREATE = 'profile.create'
+
+/** The site paths the binding's account pages answer at. */
+export const PROFILE_PATHS = [
+  '/account',
+  '/account/add-email',
+  '/account/delete-account',
+  '/account/delete-account/confirm',
+  '/account/documents',
+  '/account/merge/confirm',
+  '/account/preferences',
+  '/account/revert-email',
+  '/account/security',
+  '/auth/error',
+  '/auth/verify-email',
+  '/login',
+  '/login/*',
+] as const
+
+/** The account pages' entries in the navigation; other modules slot theirs between by `order`. */
+export const PROFILE_ACCOUNT_NAV: readonly AccountNavEntry[] = [
+  {
+    href: '/account',
+    label: 'profile.nav.profile',
+    icon: 'user-round',
+    placement: ['account'],
+    order: 10,
+  },
+  {
+    href: '/account',
+    label: 'profile.nav.account',
+    icon: 'user-round',
+    placement: ['avatar'],
+    order: 10,
+  },
+  {
+    href: '/account/security',
+    label: 'profile.nav.security',
+    icon: 'shield-check',
+    placement: ['account'],
+    order: 20,
+  },
+  {
+    href: '/account/documents',
+    label: 'profile.nav.documents',
+    icon: 'file-text',
+    placement: ['account'],
+    order: 40,
+  },
+  {
+    href: '/account/preferences',
+    label: 'profile.nav.preferences',
+    icon: 'settings-2',
+    placement: ['account'],
+    order: 90,
+  },
+]
+
+type CoreKey = keyof PluginDefaultTranslationsObject['core']
+const inEveryLanguage = (key: CoreKey) =>
+  everyLanguage((file) => file.core[key])
+
+const CAPABILITIES: readonly CapabilityDeclaration[] = (
+  [
+    [FIND, 'find'],
+    [READ_USERS, 'readUsers'],
+    [UPDATE_USERS, 'updateUsers'],
+    [CREATE, 'create'],
+    [WRITE_USER_RECORDS, 'writeUserRecords'],
+    [MERGE_USERS, 'mergeUsers'],
+    [MANAGE_USER_RECORDS, 'manageUserRecords'],
+    [MANAGE_CREDENTIALS, 'manageCredentials'],
+    [ERASE_USERS, 'eraseUsers'],
+    [MEMORIALIZE_USERS, 'memorializeUsers'],
+    [REASSIGN_USER_RECORDS, 'reassignUserRecords'],
+  ] as const
+).map(([key, name]) => ({
+  key,
+  description: inEveryLanguage(`profile.capabilities.${name}`),
+}))
+
+/**
+ * The preset roles. Both read other people's records, so both
+ * ask for two-step verification (the default). Erasing, memorializing and
+ * reassigning, and what proves who a person is, are neither's.
+ */
+const ROLES: readonly RoleInput[] = [
+  {
+    key: 'administrator',
+    label: inEveryLanguage('profile.roles.administrator.label'),
+    description: inEveryLanguage('profile.roles.administrator.description'),
+    grants: [
+      PANEL_CAPABILITY,
+      READ_USERS,
+      UPDATE_USERS,
+      CREATE,
+      WRITE_USER_RECORDS,
+      MERGE_USERS,
+      MANAGE_USER_RECORDS,
+    ],
+  },
+  {
+    key: 'registrar',
+    label: inEveryLanguage('profile.roles.registrar.label'),
+    description: inEveryLanguage('profile.roles.registrar.description'),
+    grants: [
+      PANEL_CAPABILITY,
+      READ_USERS,
+      UPDATE_USERS,
+      WRITE_USER_RECORDS,
+      MERGE_USERS,
+    ],
+  },
+]
+
+/** What a finder is shown of a person, and nothing else. */
+const FIND_FIELDS = ['name', 'email', 'phoneNumber']
+
+/**
+ * What an editor may change on another person's record: how to address and
+ * reach them, and what the organization keeps about them; not what proves
+ * who they are.
+ */
+const EDIT_FIELDS = [
+  'name',
+  'givenName',
+  'familyName',
+  'additionalName',
+  'honorificPrefix',
+  'honorificSuffix',
+  'pronouns',
+  'preferredLocale',
+  'timezone',
+  'birthdate',
+  'relationships',
+  'addresses',
+  'phones',
+]
+
+/** Registers what the platform knows of profile; `pravaha()` calls it where profile is installed. */
+export const withProfile = (config: Config): void => {
+  pravahaRegistry(config).describers.push(...PROFILE_DESCRIBERS)
+  reservePaths(config, 'profile', PROFILE_PATHS)
+  registerCapabilities(config, 'profile', CAPABILITIES)
+  registerRoles(config, 'profile', ROLES)
+  registerUsersAccess(config, {
+    create: [CREATE],
+    createFields: ['email', ...EDIT_FIELDS],
+    edit: [UPDATE_USERS],
+    editFields: EDIT_FIELDS,
+    find: [FIND],
+    findFields: FIND_FIELDS,
+    read: [READ_USERS],
+  })
+  // Better Auth's own tables are read and written through the Local API,
+  // never by a request; an account reaches its own rows of the others.
+  registerDefaultAccess(config, 'profile', {
+    collections: {
+      accounts: 'staff',
+      passkeys: 'staff',
+      'pending-email-links': 'account-owned',
+      rateLimits: 'staff',
+      sessions: 'staff',
+      twoFactors: 'staff',
+      'user-documents': 'account-owned',
+      'user-journal': 'staff',
+      'user-merge-requests': 'staff',
+      'user-notes': 'account-owned',
+      verifications: 'staff',
+    },
+  })
+  registerAccountNav(config, 'profile', PROFILE_ACCOUNT_NAV)
+  // A member's documents are private; a photo among them is cleaned of what
+  // its camera wrote before it is stored.
+  registerUploads(config, { private: ['user-documents'] })
+  registerPolicy(config, {
+    features: {
+      appleSignIn: {
+        label: tr('core:profile.policy.appleSignIn'),
+        on: (payload) => Boolean(profileOptions(payload).social.apple),
+      },
+      birthdate: {
+        label: tr('core:profile.policy.birthdate'),
+        on: (payload) => profileOptions(payload).memberPolicy.collectBirthdate,
+      },
+      firstNameRequired: {
+        label: tr('core:profile.policy.firstNameRequired'),
+        on: (payload) => profileOptions(payload).signup.requireFirstName,
+      },
+      googleSignIn: {
+        label: tr('core:profile.policy.googleSignIn'),
+        on: (payload) => Boolean(profileOptions(payload).social.google),
+      },
+      // Cloudflare's check keeps its own storage in the browser.
+      turnstile: {
+        coveredBy: ['privacy', 'cookies'],
+        label: tr('core:profile.policy.turnstile'),
+        on: (payload) =>
+          profileOptions(payload).captcha?.provider === 'cloudflare-turnstile',
+      },
+    },
+    values: {
+      accountRecoveryDays: {
+        label: tr('core:profile.policy.accountRecoveryDays'),
+        read: (payload) => String(profileOptions(payload).recovery.windowDays),
+      },
+      knownBrowserDays: {
+        label: tr('core:profile.policy.knownBrowserDays'),
+        read: () => String(COOKIE_DAYS.knownBrowser),
+      },
+      lastSignInMethodDays: {
+        label: tr('core:profile.policy.lastSignInMethodDays'),
+        read: () => String(COOKIE_DAYS.lastSignInMethod),
+      },
+      minimumAgeYears: {
+        label: tr('core:profile.policy.minimumAgeYears'),
+        read: (payload) =>
+          String(profileOptions(payload).memberPolicy.minimumAgeYears),
+      },
+      sessionDays: {
+        label: tr('core:profile.policy.sessionDays'),
+        read: () => String(COOKIE_DAYS.session),
+      },
+      trustedDeviceDays: {
+        label: tr('core:profile.policy.trustedDeviceDays'),
+        read: () => String(COOKIE_DAYS.trustedDevice),
+      },
+    },
+  })
+}
+
+const NOBODY: AccessDeclaration = { kind: 'nobody' }
+const IDENTITY_ONLY = {
+  create: NOBODY,
+  delete: asks(MANAGE_CREDENTIALS),
+  read: asks(MANAGE_CREDENTIALS),
+  update: NOBODY,
+}
+
+/** What each of profile's collections asks, by operation, as the audit reads it. */
+const PROFILE_ACCESS: AccessDeclarations = {
+  accounts: IDENTITY_ONLY,
+  passkeys: IDENTITY_ONLY,
+  'pending-email-links': { create: NOBODY, delete: NOBODY, update: NOBODY },
+  rateLimits: IDENTITY_ONLY,
+  sessions: IDENTITY_ONLY,
+  twoFactors: IDENTITY_ONLY,
+  'user-documents': {
+    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    delete: asks(MANAGE_USER_RECORDS),
+    update: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+  },
+  'user-journal': {
+    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    delete: NOBODY,
+    read: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    update: NOBODY,
+  },
+  'user-merge-requests': {
+    create: NOBODY,
+    delete: asks(MANAGE_USER_RECORDS),
+    read: asks(MERGE_USERS, MANAGE_USER_RECORDS),
+    update: asks(MERGE_USERS, MANAGE_USER_RECORDS),
+  },
+  'user-notes': {
+    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    delete: asks(MANAGE_USER_RECORDS),
+  },
+  verifications: IDENTITY_ONLY,
+}
+
+/**
+ * Profile's part once every plugin has run: its collections declared to the
+ * access audit, each operation wrapped so the declaration rides on
+ * a function of the platform's, and the grants on its accounts journaled and
+ * ended with the account. `pravaha()`'s closing plugin calls it before the
+ * survey.
+ */
+export const closeProfile = (config: Config): void => {
+  const users = config.collections?.find(({ slug }) => slug === 'users')
+  if (users) {
+    users.hooks = {
+      ...users.hooks,
+      afterChange: [...(users.hooks?.afterChange ?? []), journalGrants],
+      beforeChange: [...(users.hooks?.beforeChange ?? []), endGrantsOnClosure],
+    }
+  }
+  declareAccess(config, { collections: PROFILE_ACCESS })
+}

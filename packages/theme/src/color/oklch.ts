@@ -84,6 +84,10 @@ export const fitSrgb = ([L, C, h]: Oklch): Oklch => {
 const decode = (v: number): number =>
   v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 
+/** Returns the WCAG 2.x relative luminance of an 8-bit sRGB color. */
+export const relativeLuminanceOfRgb = (r: number, g: number, b: number) =>
+  0.2126 * decode(r / 255) + 0.7152 * decode(g / 255) + 0.0722 * decode(b / 255)
+
 /**
  * A `#rrggbb` color as OKLCH, the inverse of `srgbHex`: how a brand color
  * given in hex becomes a palette's seed. `undefined` for anything else.

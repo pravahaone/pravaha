@@ -1,0 +1,237 @@
+import type { Access, Config, Payload } from 'payload'
+
+import { bothAllow, type AccessRule } from '../access/both-allow'
+import { rolesInForce } from '../access/capabilities'
+import {
+  DEFAULT_ACCESS_OPERATIONS,
+  defaultAccessVerdict,
+  type DefaultAccessEntry,
+  type DefaultAccessOperation,
+} from '../access/default-access'
+import { pravahaRegistry, type PravahaRegistry } from './registry'
+
+type Registration =
+  | DefaultAccessEntry['kind']
+  | Omit<DefaultAccessEntry, 'module'>
+
+const entryOf = (
+  module: string,
+  registration: Registration,
+): DefaultAccessEntry =>
+  typeof registration === 'string'
+    ? { kind: registration, module }
+    : { ...registration, module }
+
+/**
+ * Register a module's collections and globals with deny-by-default access: `{ posts: 'public-read', 'form-submissions': { kind: 'staff',
+ * create: 'anyone' } }`. A collection nobody registers is the superuser's
+ * alone once deny-by-default access refuses, which is the point: forgetting fails closed.
+ */
+export const registerDefaultAccess = (
+  config: Config,
+  module: string,
+  {
+    collections = {},
+    globals = {},
+  }: {
+    collections?: Record<string, Registration>
+    globals?: Record<string, Registration>
+  },
+): Config => {
+  const { defaultAccess } = pravahaRegistry(config)
+  for (const [slug, registration] of Object.entries(collections)) {
+    defaultAccess.collections.set(slug, entryOf(module, registration))
+  }
+  for (const [slug, registration] of Object.entries(globals)) {
+    defaultAccess.globals.set(slug, entryOf(module, registration))
+  }
+  return config
+}
+
+const whoIs = (registry: PravahaRegistry, user: unknown): string => {
+  if (!user) return 'a visitor'
+  const roles = rolesInForce(registry.access, user).map((role) => role.key)
+  return roles.length > 0 ? roles.sort().join(' + ') : 'an account holder'
+}
+
+/**
+ * Deny-by-default access as Payload's `baseAccess`. In `enforce` mode it refuses. In
+ * `report` mode it refuses nothing and says, once for each, what it alone
+ * would have changed: an operation the collection's own access lets through
+ * and deny-by-default access would not. What both refuse is not news and is not
+ * reported, so the first run of a site is a list worth reading.
+ * The platform was built in `report` and refuses since the last module's
+ * checks named capabilities; `report` stays for a site's own additions.
+ */
+export const defaultAccessFor = (
+  registry: PravahaRegistry,
+  kind: 'collections' | 'globals',
+  operation: DefaultAccessOperation,
+): Access => {
+  return async (args) => {
+    const { req } = args
+    const slug = (args as { slug?: string }).slug
+    const verdict = defaultAccessVerdict({
+      access: registry.access,
+      entry: slug ? registry.defaultAccess[kind].get(slug) : undefined,
+      operation,
+      user: req.user,
+    })
+    if (verdict.allowed) return true
+    const entry = slug ? registry.defaultAccess[kind].get(slug) : undefined
+    if (registry.config.access.denyByDefault === 'enforce' || entry?.always)
+      return false
+
+    // Report mode. Would the collection itself have let this through?
+    const own = registry.defaultAccess.own.get(`${kind}.${slug}.${operation}`)
+    let passes: unknown
+    try {
+      passes = own ? await own(args) : Boolean(req.user)
+    } catch {
+      passes = false
+    }
+    if (passes) {
+      const line = `${operation} ${kind === 'globals' ? 'global ' : ''}${slug ?? '(unknown)'} by ${whoIs(registry, req.user)}: ${verdict.reason}`
+      const seen = registry.defaultAccess.reported.get(line) ?? 0
+      registry.defaultAccess.reported.set(line, seen + 1)
+      if (seen === 0) {
+        req.payload.logger.warn(
+          `denyByDefault: would refuse ${line} (access.denyByDefault is "report": nothing is refused)`,
+        )
+      }
+    }
+    return true
+  }
+}
+
+const GLOBAL_OPERATIONS = ['read', 'readVersions', 'update'] as const
+
+/** The four a collection must name, or Payload answers "any signed-in user" for it. */
+const MUST_NAME = ['create', 'delete', 'read', 'update'] as const
+
+/** Each of core's rules joined with the site's of the same name; the site's others kept. */
+const withSiteRules = (
+  site: Record<string, AccessRule | undefined> | undefined,
+  core: Record<string, AccessRule>,
+): Record<string, AccessRule> => ({
+  ...(site as Record<string, AccessRule>),
+  ...Object.fromEntries(
+    Object.entries(core).map(([operation, rule]) => [
+      operation,
+      bothAllow(
+        // Payload falls back from `validate` to `update`; so does the site's.
+        site?.[operation] ??
+          (operation === 'validate' ? site?.update : undefined),
+        rule,
+      ),
+    ]),
+  ),
+})
+
+/** Install deny-by-default access on the config, beside a site's own; `pravaha()` does. */
+export const installDefaultAccess = (
+  config: Config,
+  registry: PravahaRegistry,
+): void => {
+  const site = config.baseAccess as
+    | Record<'collections' | 'globals', Record<string, AccessRule> | undefined>
+    | undefined
+  const core = {
+    collections: {
+      ...Object.fromEntries(
+        DEFAULT_ACCESS_OPERATIONS.map((operation) => [
+          operation,
+          defaultAccessFor(registry, 'collections', operation),
+        ]),
+      ),
+      // Payload's on-demand validation (the Publish button checks every
+      // language with it before it publishes them all) follows the update
+      // rule: whoever may change a document may ask whether a change
+      // would pass. It runs every `beforeValidate` and `beforeChange` hook
+      // without saving, so a hook with a side effect skips
+      // `operation: 'validate'`.
+      validate: defaultAccessFor(registry, 'collections', 'update'),
+    },
+    globals: {
+      ...Object.fromEntries(
+        GLOBAL_OPERATIONS.map((operation) => [
+          operation,
+          defaultAccessFor(registry, 'globals', operation),
+        ]),
+      ),
+      validate: defaultAccessFor(registry, 'globals', 'update'),
+    },
+  }
+  config.baseAccess = {
+    collections: withSiteRules(site?.collections, core.collections),
+    globals: withSiteRules(site?.globals, core.globals),
+  } as Config['baseAccess']
+}
+
+/**
+ * Once every plugin has run: keep each collection's and global's own access
+ * for the report, and note the operations left to Payload's default. Called
+ * from `pravaha()`'s closing plugin.
+ */
+export const surveyAccess = (
+  config: Config,
+  registry: PravahaRegistry,
+): void => {
+  const { own, unnamed } = registry.defaultAccess
+  for (const collection of config.collections ?? []) {
+    const access = (collection.access ?? {}) as Record<
+      string,
+      Access | undefined
+    >
+    for (const operation of DEFAULT_ACCESS_OPERATIONS) {
+      own.set(`collections.${collection.slug}.${operation}`, access[operation])
+    }
+    for (const operation of MUST_NAME) {
+      if (!access[operation]) unnamed.push(`${collection.slug}.${operation}`)
+    }
+  }
+  for (const global of config.globals ?? []) {
+    const access = (global.access ?? {}) as Record<string, Access | undefined>
+    for (const operation of GLOBAL_OPERATIONS) {
+      own.set(`globals.${global.slug}.${operation}`, access[operation])
+    }
+    for (const operation of ['read', 'update'] as const) {
+      if (!access[operation])
+        unnamed.push(`${global.slug} (global).${operation}`)
+    }
+  }
+}
+
+/**
+ * At boot, say what deny-by-default access cannot vouch for: collections and globals no
+ * module registered (the superuser's alone once it refuses), and operations
+ * left to Payload's default, which is "any signed-in user" and, here, every
+ * account holder.
+ */
+export const reportDefaultAccess = (
+  payload: Payload,
+  registry: PravahaRegistry,
+): void => {
+  const { collections, globals, unnamed } = registry.defaultAccess
+  const unregistered = [
+    ...payload.config.collections
+      .map((collection) => collection.slug)
+      .filter((slug) => !collections.has(slug) && !slug.startsWith('payload-')),
+    ...payload.config.globals
+      .map((global) => global.slug)
+      .filter((slug) => !globals.has(slug))
+      .map((slug) => `${slug} (global)`),
+  ]
+  const mode = registry.config.access.denyByDefault
+  if (unregistered.length > 0) {
+    payload.logger.warn(
+      `denyByDefault (${mode}): no module registered ${unregistered.join(', ')}; ${mode === 'enforce' ? 'they are the superuser’s alone' : 'they would be the superuser’s alone'}`,
+    )
+  }
+  const named = unnamed.filter((entry) => !entry.startsWith('payload-'))
+  if (named.length > 0) {
+    payload.logger.warn(
+      `denyByDefault (${mode}): left to Payload’s default, any signed-in user: ${named.join(', ')}`,
+    )
+  }
+}

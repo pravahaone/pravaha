@@ -1,0 +1,24 @@
+'use client'
+
+import { useRowLabel, useTranslation } from '@payloadcms/ui'
+
+import type { CoreTranslationKeys, CoreTranslations } from '../translations'
+
+/** A grant's row, collapsed: the role, and when it ends. */
+export function GrantRowLabel() {
+  const { t } = useTranslation<CoreTranslations, CoreTranslationKeys>()
+  const { data, rowNumber } = useRowLabel<{
+    role?: null | string
+    until?: null | string
+  }>()
+  const number = String((rowNumber ?? 0) + 1).padStart(2, '0')
+  if (!data?.role) return <>{t('core:grants.grant', { number })}</>
+  return (
+    <>
+      {data.role}
+      {data.until
+        ? t('core:grants.until', { day: data.until.slice(0, 10) })
+        : ''}
+    </>
+  )
+}

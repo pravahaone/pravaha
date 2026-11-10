@@ -92,14 +92,14 @@ const editsTheImage = (edits: unknown): boolean => {
 
 /**
  * Whoever may change only a file's description cannot change the file: a
- * new file, a crop, a resize or a new focal point is refused, since each
- * rewrites the image on every page that shows it. Field access cannot hold
- * this, because the file is no field and Payload processes it, focal point
- * included, before field access runs. The focal point the panel resends
- * with every save is dropped rather than refused, and so are the saved
- * transforms (`_transforms`), which Payload would apply to the file and
- * which the panel never sends. A write that overrides
- * access (the system's) is let through.
+ * new file, a rename, a crop, a resize or a new focal point is refused,
+ * since each rewrites the image on every page that shows it. Field access
+ * cannot hold this, because the file is no field and Payload processes it,
+ * focal point included, before field access runs. The focal point the panel
+ * resends with every save is dropped rather than refused, and so are the
+ * saved transforms (`_transforms`), which Payload would apply to the file
+ * and which the panel never sends. A write that overrides access (the
+ * system's) is let through.
  */
 export const keepFileToManagers: CollectionBeforeOperationHook = ({
   args,
@@ -108,9 +108,12 @@ export const keepFileToManagers: CollectionBeforeOperationHook = ({
   req,
 }) => {
   if (operation !== 'update') return args
+  // Payload's rename route (`POST /api/<slug>/:id/rename`) runs this hook as
+  // an update whose arguments carry the new `filename`.
+  const renaming = typeof (args as { filename?: unknown }).filename === 'string'
   if ((args as { overrideAccess?: boolean }).overrideAccess) return args
   if (userCanAny(accessOf(req), req.user, MEDIA_MANAGE_CAPABILITY)) return args
-  if (req.file || editsTheImage(req.query?.uploadEdits)) {
+  if (renaming || req.file || editsTheImage(req.query?.uploadEdits)) {
     throw new Forbidden(req.t)
   }
   const { data } = args as { data?: Record<string, unknown> }

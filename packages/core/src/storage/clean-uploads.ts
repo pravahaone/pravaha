@@ -75,8 +75,15 @@ const cleanUpload =
   async ({ operation, req }) => {
     if (operation !== 'create' && operation !== 'update') return
     const file = req.file
-    if (!file?.mimetype.startsWith('image/')) return
-    const bytes = await cleaned(await contentsOf(file))
+    if (!file) return
+    const contents = await contentsOf(file)
+    // By the bytes, as Payload decides later: a browser may send a photo as
+    // `application/octet-stream`, and Payload then keeps it as the image it is.
+    if (!file.mimetype.startsWith('image/')) {
+      const format = await formatOf(contents)
+      if (!format || (format !== 'svg' && !(format in ENCODERS))) return
+    }
+    const bytes = await cleaned(contents)
     if (!bytes) return
     // A temporary file now holds the whole upload, so Payload reads it there.
     if (file.tempFilePath) await writeFile(file.tempFilePath, bytes)

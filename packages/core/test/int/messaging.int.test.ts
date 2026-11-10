@@ -1,0 +1,76 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { getPayload, type Payload } from 'payload'
+
+import {
+  emailSender,
+  siteEmailContext,
+} from '@pravahaone/payload-messaging/server'
+
+import config, { sentMail } from '../../dev/messaging.config'
+import { pravahaRegistry } from '../../src/plugin'
+import { META_SLUG } from '../../src/slugs'
+
+/**
+ * The messaging plugin under `pravaha()`: the site the platform hands it,
+ * read from the `meta` global at send time in the message's locale, and its
+ * report domains and policy feature, which the platform registers.
+ */
+
+let payload: Payload
+
+beforeAll(async () => {
+  payload = await getPayload({ config })
+  await payload.updateGlobal({
+    data: {
+      contactEmail: 'hello@example.com',
+      siteName: 'Example Organization',
+    },
+    locale: 'en',
+    overrideAccess: true,
+    slug: META_SLUG,
+  })
+  await payload.updateGlobal({
+    data: { siteName: 'Fundación de Ejemplo' },
+    locale: 'es',
+    overrideAccess: true,
+    slug: META_SLUG,
+  })
+})
+
+afterAll(async () => {
+  await payload.db.destroy?.()
+})
+
+describe('messagingPlugin() under pravaha()', () => {
+  it('registers its report domains and the texts a policy may cover', () => {
+    const registry = pravahaRegistry(payload.config)
+    expect(
+      registry.describers.map((describe) => describe(process.env).domain),
+    ).toEqual(expect.arrayContaining(['email', 'sms']))
+    expect(registry.policy.features.has('texts')).toBe(true)
+  })
+
+  it('reads the sender from the meta global in the default locale, and fills it in on every send', async () => {
+    expect(await emailSender(payload)).toEqual({
+      address: 'hello@example.com',
+      name: 'Example Organization',
+    })
+    sentMail.length = 0
+    await payload.sendEmail({
+      subject: 'Hello',
+      text: 'A line.',
+      to: 'someone@real.tld',
+    })
+    expect(sentMail[0]!.from).toBe('Example Organization <hello@example.com>')
+  })
+
+  it('describes the site in the message’s locale, with the site’s theme', async () => {
+    const es = await siteEmailContext(payload, 'es')
+    expect(es.site.name).toBe('Fundación de Ejemplo')
+    expect(es.site.locale).toBe('es')
+    const en = await siteEmailContext(payload, 'en')
+    expect(en.site.name).toBe('Example Organization')
+    expect(en.theme.colors).toBeDefined()
+  })
+})

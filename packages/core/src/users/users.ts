@@ -1,2 +1,5 @@
+export { fallbackUsers, withPlatformUsers } from './base'
+export { bootstrapAdmins } from './bootstrap-admins'
+export { GRANT_SUPERUSER_CONTEXT } from './grants'
 export { capabilityHolders, holdersOf, roleHolders } from './holders'
 export { reportTwoFactor } from './report-two-factor'

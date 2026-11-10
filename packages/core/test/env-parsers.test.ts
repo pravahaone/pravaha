@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  runtimeZoneOf,
   envBoolean,
   envCount,
   envList,
@@ -59,5 +60,13 @@ describe('the parsers a site reads its environment with', () => {
     ]) {
       expect(envRedirectPath(raw), raw).toBeUndefined()
     }
+  })
+})
+
+describe('a zone as this runtime names it', () => {
+  it('names a zone the runtime knows, and none it does not', () => {
+    expect(runtimeZoneOf('UTC')).toBe('UTC')
+    expect(runtimeZoneOf('America/Chicago')).toBe('America/Chicago')
+    expect(runtimeZoneOf('Nowhere/Atlantis')).toBeUndefined()
   })
 })

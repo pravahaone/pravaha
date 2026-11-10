@@ -1,0 +1,60 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig } from 'payload'
+
+import {
+  CONTENT_PERMISSIONS,
+  content,
+  searchIndex,
+} from '@pravahaone/payload-content'
+
+import { audiencesByRoles, fromRoles } from '../src/access'
+import { defaultEditor } from '../src/editor'
+import {
+  holdersOf,
+  policyOf,
+  pravaha,
+  reservedPathOwner,
+  siteIdentityOf,
+} from '../src/plugin'
+import config from './pravaha.config'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/**
+ * Core with the content plugin: what the platform registers for it, and the
+ * policy and reserved paths it passes back. Its own Postgres schema in
+ * core's database, so it never pushes over `payload.config.ts`.
+ */
+export default buildConfig({
+  db: postgresAdapter({
+    idType: 'uuidv7',
+    migrationDir: path.resolve(dirname, '../src/migrations'),
+    pool: {
+      connectionString:
+        process.env.PRAVAHA_CORE_DATABASE_URL ||
+        'postgresql://localhost:5432/pravaha_core',
+    },
+    push: true,
+    schemaName: 'content',
+  }),
+  editor: defaultEditor({ linkCollections: [] }),
+  plugins: [
+    ...pravaha(config, {
+      media: { staticDir: path.resolve(dirname, 'media') },
+    }),
+    ...content({
+      access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+      albums: { staticDir: path.resolve(dirname, 'album-photos') },
+      legal: { policy: policyOf },
+      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+      reservedPathOwner,
+      site: { identity: siteIdentityOf },
+    }),
+    searchIndex,
+  ],
+  secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
+  typescript: { declare: false },
+})
