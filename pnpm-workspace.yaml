@@ -63,6 +63,9 @@ catalog:
   next-intl: ^4.14.9
   postcss: ^8.5.32
   prism-react-renderer: ^2.4.1
+  # The one QR library (the tickets', the letters' and the labels' codes); jsqr reads one and jsbarcode draws a barcode, other jobs.
+  qrcode: 1.5.4
+  '@types/qrcode': 1.5.6
   # The calendar (ui's), and its locales with the labels a screen reader
   # hears (next's birthdate). Exact, as a library two workspaces share enters.
   react-day-picker: 10.0.2
@@ -74,9 +77,14 @@ catalog:
   # Stripe.js: the store's card form and the bank feed's account link.
   '@stripe/stripe-js': ^10.2.1
   tailwindcss: ^4.3.4
+  # A calendar file's VTIMEZONE, from the current zone rules: Outlook reads
+  # no IANA name without one.
+  timezones-ical-library: ^2.4.0
   tsx: ^4.23.15
   vitest: ^5.1.0
   zod: ^4.6.7
+  # Exact: a prerelease on its `next` tag, the line for Payload 4.
+  payload-reserve: 4.4.2
   # Exact: its peer range still names Payload 3 and is overridden to the
   # catalog below; a patch, when one is needed, is keyed to this version.
   '@elghaied/payload-plugin-sms': 0.5.0
@@ -102,6 +110,7 @@ catalogs:
   # `canary` and takes up again at the first release candidate.
   peers:
     '@date-fns/tz': ^1.5.0
+    '@payloadcms/plugin-ecommerce': '>=4.0.0-beta.7 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/plugin-form-builder': '>=4.0.0-beta.7 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/plugin-redirects': '>=4.0.0-beta.7 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/plugin-search': '>=4.0.0-beta.7 <4.0.0-canary || >=4.0.0-rc.0 <5'
@@ -129,6 +138,7 @@ catalogs:
     '@payloadcms/email-nodemailer': 4.0.0-beta.7
     '@payloadcms/live-preview-react': 4.0.0-beta.7
     '@payloadcms/next': 4.0.0-beta.7
+    '@payloadcms/plugin-ecommerce': 4.0.0-beta.7
     '@payloadcms/plugin-form-builder': 4.0.0-beta.7
     '@payloadcms/plugin-redirects': 4.0.0-beta.7
     '@payloadcms/plugin-search': 4.0.0-beta.7
@@ -186,6 +196,7 @@ minimumReleaseAgeExclude:
   - '@payloadcms/*'
   - '@delmaredigital/payload-better-auth'
   - '@elghaied/payload-plugin-sms'
+  - payload-reserve
   - shadcn
   - typescript@7.0.2
   - '@typescript/typescript6@6.0.2'
