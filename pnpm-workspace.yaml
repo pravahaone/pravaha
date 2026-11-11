@@ -132,6 +132,9 @@ catalogs:
     '@tanstack/react-query': ^5.104.1
     lib-address: ^0.7.0
     libphonenumber-js: ^1.13.14
+    # Types only: the binding's better-auth-ui copies name its `User`,
+    # `Session` and `Account`; the site has it beside profile.
+    better-auth: ^1.7.7
     # Payload's admin asks 16.4.5 or later.
     next: ^16.4.5
     next-intl: ^4.14.9
@@ -174,6 +177,7 @@ catalogs:
     # the binding's `src/profile/better-auth-ui/`) are generated against this
     # version, its latest.
     '@better-auth-ui/core': 1.7.33
+    '@better-auth-ui/react': 1.7.33
 
 # Dependencies permitted to run install scripts (pnpm >= 10 blocks the rest).
 allowBuilds:
@@ -187,6 +191,8 @@ allowBuilds:
 # The agent skills a dependency ships are declined: an install links none.
 permissions:
   '@better-auth-ui/core':
+    skills: false
+  '@better-auth-ui/react':
     skills: false
   payload:
     skills: false
@@ -247,6 +253,9 @@ overrides:
   # The API-key plugin is an optional peer of the adapter and of the auth UI,
   # filled at the version first locked; it moves with Better Auth.
   '@better-auth/api-key': catalog:auth
+  # The auth UI peers react-email, filled at the version first locked: the
+  # catalog's is the one copy the site's mail and the UI both use.
+  '@better-auth-ui/react>react-email': 'catalog:'
   # Payload's Sharp transformer pins its own Sharp; the workspace's is the one
   # copy, as the native binary it loads is the largest install there is.
   '@payloadcms/transformer-sharp>sharp': 'catalog:'

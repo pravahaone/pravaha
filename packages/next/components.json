@@ -1,0 +1,24 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-nova",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "../ui/src/styles/globals.css",
+    "baseColor": "zinc",
+    "cssVariables": true,
+    "prefix": ""
+  },
+  "rtl": true,
+  "aliases": {
+    "components": "@pravahaone/next/profile/better-auth-ui/components",
+    "utils": "@pravahaone/ui/lib/utils",
+    "ui": "@pravahaone/ui/components/ui",
+    "lib": "@pravahaone/next/profile/better-auth-ui/lib"
+  },
+  "iconLibrary": "lucide",
+  "registries": {
+    "@better-auth-ui": "https://better-auth-ui.com/r/{style}/{name}.json"
+  }
+}

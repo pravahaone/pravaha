@@ -1,0 +1,131 @@
+{
+  "name": "@pravahaone/next",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Not a plugin: Pravaha's binding to Next.js, with every module's sections and the pages and blocks a deployment's app mounts or re-exports, on @pravahaone/ui and the theme.",
+  "keywords": [
+    "cms",
+    "nextjs",
+    "payload",
+    "pravaha"
+  ],
+  "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/next#readme",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pravahaone/pravaha.git",
+    "directory": "packages/next"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./profile/better-auth-ui/components/*": "./src/profile/better-auth-ui/components/*.tsx",
+    "./profile/better-auth-ui/components/auth/use-is-hydrated": "./src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
+    "./profile/better-auth-ui/lib/*": "./src/profile/better-auth-ui/lib/*.ts",
+    "./revalidate": "./src/revalidate.ts",
+    "./views": "./src/views/index.ts",
+    "./views/auth": "./src/views/auth/index.ts",
+    "./views/content": "./src/views/content/index.ts",
+    "./views/site": "./src/views/site/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      "./revalidate": {
+        "types": "./dist/revalidate.d.ts",
+        "import": "./dist/revalidate.js",
+        "default": "./dist/revalidate.js"
+      },
+      "./views": {
+        "types": "./dist/views/index.d.ts",
+        "import": "./dist/views/index.js",
+        "default": "./dist/views/index.js"
+      },
+      "./views/auth": {
+        "types": "./dist/views/auth/index.d.ts",
+        "import": "./dist/views/auth/index.js",
+        "default": "./dist/views/auth/index.js"
+      },
+      "./views/content": {
+        "types": "./dist/views/content/index.d.ts",
+        "import": "./dist/views/content/index.js",
+        "default": "./dist/views/content/index.js"
+      },
+      "./views/site": {
+        "types": "./dist/views/site/index.d.ts",
+        "import": "./dist/views/site/index.js",
+        "default": "./dist/views/site/index.js"
+      }
+    },
+    "access": "public"
+  },
+  "scripts": {
+    "build": "pnpm run clean && pnpm run build:types && pnpm run build:swc",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc -p tsconfig.build.json",
+    "check": "pnpm run check:types",
+    "check:types": "tsc --noEmit",
+    "clean": "rimraf -g dist *.tsbuildinfo",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "prepublishOnly": "pnpm run build",
+    "test": "pnpm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@better-auth-ui/core": "catalog:auth",
+    "@better-auth-ui/react": "catalog:auth",
+    "@tanstack/react-form": "catalog:",
+    "@tanstack/react-pacer": "catalog:",
+    "bowser": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "date-fns": "catalog:",
+    "input-otp": "catalog:",
+    "lucide-react": "catalog:",
+    "sonner": "catalog:"
+  },
+  "devDependencies": {
+    "@payloadcms/ui": "catalog:payload",
+    "@pravahaone/core": "workspace:*",
+    "@pravahaone/oxlint-config": "workspace:*",
+    "@pravahaone/payload-content": "workspace:*",
+    "@pravahaone/payload-profile": "workspace:*",
+    "@pravahaone/theme": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
+    "@pravahaone/ui": "workspace:*",
+    "@swc/cli": "catalog:",
+    "@swc/core": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@typescript/native": "catalog:",
+    "better-auth": "catalog:auth",
+    "next": "catalog:",
+    "next-intl": "catalog:",
+    "payload": "catalog:payload",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "rimraf": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@payloadcms/ui": "catalog:peers",
+    "@pravahaone/core": "workspace:*",
+    "@pravahaone/payload-content": "workspace:*",
+    "@pravahaone/payload-profile": "workspace:*",
+    "@pravahaone/theme": "workspace:*",
+    "@pravahaone/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:peers",
+    "better-auth": "catalog:peers",
+    "next": "catalog:peers",
+    "next-intl": "catalog:peers",
+    "payload": "catalog:peers",
+    "react": "catalog:peers",
+    "react-dom": "catalog:peers"
+  }
+}

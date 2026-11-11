@@ -1,0 +1,56 @@
+import type { ReactNode } from 'react'
+import { getTranslations } from 'next-intl/server'
+
+import type { PravahaConfig } from '@pravahaone/core'
+
+import type { ViewArgs } from './args'
+import { localeIn, pageMetadata, pravahaOf, searchParam } from './site'
+
+/**
+ * A page a mailed link opens (a confirmation, a change of address, a
+ * closing account): the message `key` in `namespace` as its title and
+ * heading, and the client `render` gives, which acts on the link's
+ * parameters and may read the site's settings. It is never indexed, since
+ * it means nothing without them.
+ *
+ * The parameters are read on the server, so the page renders per request:
+ * read in the browser behind a Suspense boundary, a prerendered page and
+ * the browser's first render could disagree while it hydrated.
+ */
+export const tokenView = (
+  namespace: string,
+  key: string,
+  render: (
+    locale: string,
+    param: (name: string) => null | string,
+    site: PravahaConfig['site'],
+  ) => ReactNode,
+) => {
+  const View = async ({ config, params, searchParams }: ViewArgs) => {
+    const locale = await localeIn(config, (await params).locale)
+    const query = (await searchParams) ?? {}
+    const t = await getTranslations({ locale, namespace: namespace as never })
+
+    return (
+      <div className="container max-w-xl py-16">
+        <h1 className="mb-8 text-3xl font-semibold">{t(key as never)}</h1>
+        {/* The link's outcome replaces the button that asked for it, so
+            the change is announced where it happens. */}
+        <div aria-live="polite">
+          {render(
+            locale,
+            (name) => searchParam(query[name]),
+            (await pravahaOf(config)).site,
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return {
+    generateMetadata: pageMetadata(namespace, key, {
+      robots: { follow: false, index: false },
+    }),
+    View,
+  }
+}
