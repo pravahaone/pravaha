@@ -1,0 +1,232 @@
+'use client'
+
+import type { ReactNode } from 'react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
+import {
+  SiBluesky,
+  SiFacebook,
+  SiGithub,
+  SiInstagram,
+  SiPinterest,
+  SiTwitch,
+  SiVimeo,
+  SiX,
+  SiYoutube,
+} from '@icons-pack/react-simple-icons'
+import type { VariantProps } from 'class-variance-authority'
+import { cn } from 'cn'
+import { Link2 as SocialFallbackIcon } from 'lucide-react'
+
+import { useSite } from '@pravahaone/payload-content/client/react'
+import {
+  localizeHref,
+  pagePath,
+  socialTypeLabels,
+  type SocialTypes,
+} from '@pravahaone/payload-content/lib'
+import type { Page } from '@pravahaone/payload-content/types'
+import {
+  onMediaButton,
+  type OnMediaButtonVariant,
+} from '@pravahaone/ui/components/on-media'
+import { buttonVariants } from '@pravahaone/ui/components/ui/button'
+
+/**
+ * A document a link reaches, as Payload stores the choice: populated, with
+ * its path read from it.
+ */
+export type LinkReference = {
+  relationTo: string
+  value: { path?: null | string; slug?: null | string } | string | number
+}
+
+type CMSLinkType = {
+  appearance?:
+    | 'social'
+    | 'navLink'
+    | 'inline'
+    | VariantProps<typeof buttonVariants>['variant']
+  children?: ReactNode
+  className?: string
+  /** Nullable, as Payload types an optional link's label. */
+  label?: null | string
+  summary?: null | string
+  newTab?: boolean | null
+  /**
+   * Whether the link sits on an image or video, as a hero sets it: remaps
+   * `outline` and `default` to their on-media variants, since the backdrop
+   * ignores the theme and a button drawn on it should too.
+   */
+  onMedia?: boolean
+  /**
+   * Any collection with an address: the field's
+   * targets are widened to every listable collection with an `href` once
+   * every plugin has run, so `relationTo` is whatever the registry holds.
+   */
+  reference?: LinkReference | null
+  size?: VariantProps<typeof buttonVariants>['size']
+  type?: 'custom' | 'reference' | null
+  url?: string | null
+  network?: SocialTypes | null
+}
+
+// Brand marks come from simple-icons, as lucide ships none. LinkedIn has no
+// entry there (simple-icons/simple-icons#11372) and falls back to the generic
+// icon, like any unmapped network.
+const SOCIAL_ICONS: Partial<Record<SocialTypes, typeof SiGithub>> = {
+  bluesky: SiBluesky,
+  facebook: SiFacebook,
+  github: SiGithub,
+  instagram: SiInstagram,
+  pinterest: SiPinterest,
+  twitch: SiTwitch,
+  twitter: SiX,
+  vimeo: SiVimeo,
+  youtube: SiYoutube,
+}
+
+function getSocialIcon(network: SocialTypes): typeof SiGithub {
+  return SOCIAL_ICONS[network] ?? SocialFallbackIcon
+}
+
+/**
+ * A link as an editor set it up: to a document by reference or to an
+ * address, in the page's locale, as text, a button or a social icon.
+ */
+export function CMSLink({
+  type,
+  appearance = 'inline',
+  children,
+  className,
+  label,
+  summary,
+  newTab,
+  onMedia = false,
+  reference,
+  size: sizeFromProps,
+  url,
+  network,
+}: CMSLinkType) {
+  // Every route is under `[locale]`, read here from the route, so no call
+  // site threads a locale through.
+  const params = useParams<{ locale?: string }>()
+  const { defaultLocale, isLocale, localeCodes, slugs } = useSite()
+  const locale = isLocale(params?.locale) ? params.locale : defaultLocale
+
+  // A page answers at its stored path, the home page at
+  // the root, and a post at its stored path too; anything else at
+  // `/<collection slug>/<slug>`, since a registry's `href` is a server
+  // function that does not reach this client component.
+  const rawHref =
+    type === 'reference' && typeof reference?.value === 'object'
+      ? reference.relationTo === slugs.pages
+        ? pagePath(reference.value as Page) || '/'
+        : reference.value.path
+          ? `/${reference.value.path}`
+          : reference.value.slug
+            ? `/${reference.relationTo}/${reference.value.slug}`
+            : url
+      : url
+
+  const href = localizeHref(localeCodes, rawHref, locale)
+
+  // A target the reader may not open: its words stay, without a link.
+  if (!href) return children ? <>{children}</> : null
+
+  // No `title` attribute when there is nothing to say; an empty one is noise.
+  const title = summary || label || undefined
+  const size = appearance === 'link' ? 'default' : sizeFromProps
+  const newTabProps = newTab
+    ? { rel: 'noopener noreferrer', target: '_blank' }
+    : {}
+
+  if (appearance === 'social') {
+    if (!network) return null
+
+    // A stable reference from the static table, not a component made during
+    // render; the suppression sits on the JSX that
+    // `react-hooks/static-components` flags.
+    const SocialIcon = getSocialIcon(network)
+
+    // A link styled as an icon button, never Base UI's `Button` rendering one,
+    // so it keeps a link's role; the editor's label or the network's name
+    // names it.
+    return (
+      <Link
+        aria-label={title || socialTypeLabels[network]}
+        className={cn(
+          buttonVariants({ size: 'icon', variant: 'outline' }),
+          'rounded-full',
+          className,
+        )}
+        href={href}
+        {...newTabProps}
+      >
+        {/* eslint-disable-next-line react-hooks/static-components -- SocialIcon is a stable reference from a static lookup, see above */}
+        <SocialIcon aria-hidden className="size-4" />
+      </Link>
+    )
+  }
+
+  // A navigation row: the label over its summary.
+  if (appearance === 'navLink') {
+    return (
+      <Link
+        className={cn(className)}
+        href={href}
+        {...newTabProps}
+        title={title}
+      >
+        {label && (
+          <div className="text-sm leading-none font-medium">{label}</div>
+        )}
+        {summary && (
+          <p className="line-clamp-2 text-sm/snug text-muted-foreground">
+            {summary}
+          </p>
+        )}
+        {children && children}
+      </Link>
+    )
+  }
+
+  /* Inline links carry no button styling, so rich-text styles apply as-is. */
+  if (appearance === 'inline') {
+    return (
+      <Link
+        className={cn(className)}
+        href={href}
+        title={title}
+        {...newTabProps}
+      >
+        {label && label}
+        {children && children}
+      </Link>
+    )
+  }
+
+  // The on-media remap happens here, since an editor choosing `appearance`
+  // cannot know whether the link lands on a photograph.
+  const onMediaClass =
+    onMedia && appearance && appearance in onMediaButton
+      ? onMediaButton[appearance as OnMediaButtonVariant]
+      : undefined
+
+  // A link styled as a button, not Base UI's `Button`, for the reason the
+  // social branch gives.
+  return (
+    <Link
+      className={cn(
+        buttonVariants({ size, variant: appearance }),
+        onMediaClass,
+        className,
+      )}
+      href={href}
+      {...newTabProps}
+    >
+      {label && label}
+      {children && children}
+    </Link>
+  )
+}

@@ -22,6 +22,7 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./content": "./src/content/index.ts",
     "./profile/better-auth-ui/components/*": "./src/profile/better-auth-ui/components/*.tsx",
     "./profile/better-auth-ui/components/auth/use-is-hydrated": "./src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
     "./profile/better-auth-ui/lib/*": "./src/profile/better-auth-ui/lib/*.ts",
@@ -33,6 +34,11 @@
   },
   "publishConfig": {
     "exports": {
+      "./content": {
+        "types": "./dist/content/index.d.ts",
+        "import": "./dist/content/index.js",
+        "default": "./dist/content/index.js"
+      },
       "./revalidate": {
         "types": "./dist/revalidate.d.ts",
         "import": "./dist/revalidate.js",
@@ -75,19 +81,29 @@
     "test:unit": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
     "@better-auth-ui/core": "catalog:auth",
     "@better-auth-ui/react": "catalog:auth",
+    "@icons-pack/react-simple-icons": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",
+    "@vis.gl/react-maplibre": "catalog:",
     "bowser": "catalog:",
     "class-variance-authority": "catalog:",
     "cn": "catalog:",
     "date-fns": "catalog:",
     "input-otp": "catalog:",
     "lucide-react": "catalog:",
-    "sonner": "catalog:"
+    "maplibre-gl": "catalog:",
+    "prism-react-renderer": "catalog:",
+    "react-hook-form": "catalog:",
+    "sonner": "catalog:",
+    "yet-another-react-lightbox": "catalog:"
   },
   "devDependencies": {
+    "@payloadcms/live-preview-react": "catalog:payload",
+    "@payloadcms/plugin-form-builder": "catalog:payload",
+    "@payloadcms/richtext-lexical": "catalog:payload",
     "@payloadcms/ui": "catalog:payload",
     "@pravahaone/core": "workspace:*",
     "@pravahaone/oxlint-config": "workspace:*",
@@ -114,6 +130,9 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
+    "@payloadcms/live-preview-react": "catalog:peers",
+    "@payloadcms/plugin-form-builder": "catalog:peers",
+    "@payloadcms/richtext-lexical": "catalog:peers",
     "@payloadcms/ui": "catalog:peers",
     "@pravahaone/core": "workspace:*",
     "@pravahaone/payload-content": "workspace:*",

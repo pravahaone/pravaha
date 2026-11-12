@@ -1,0 +1,114 @@
+import type { StaticImageData } from 'next/image'
+import NextImage from 'next/image'
+import { cn } from 'cn'
+
+import { sitePathOf } from '@pravahaone/payload-content/lib'
+
+import { SizedImage } from './sized-image'
+import { sourcesOf } from './sources'
+import type { Props as MediaProps } from './types'
+
+// Shown while an image loads when its document carries no preview of its
+// own (`blurDataURL`, made on upload): an SVG, or a file uploaded before
+// previews were made.
+const placeholderBlur =
+  'data:image/png;base64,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'
+
+export function ImageMedia(props: MediaProps) {
+  const {
+    alt: altFromProps,
+    fill,
+    fromSizes,
+    pictureClassName,
+    imgClassName,
+    priority,
+    resource,
+    size: sizeFromProps,
+    src: srcFromProps,
+    loading: loadingFromProps,
+  } = props
+
+  let width: number | undefined
+  let height: number | undefined
+  let alt = altFromProps
+  let src: StaticImageData | string = srcFromProps || ''
+  let blurDataURL = placeholderBlur
+
+  if (!src && resource && typeof resource === 'object') {
+    const {
+      alt: altFromResource,
+      height: fullHeight,
+      url,
+      width: fullWidth,
+    } = resource
+
+    width = fullWidth!
+    height = fullHeight!
+    alt = altFromResource || ''
+    if (resource.blurDataURL) blurDataURL = resource.blurDataURL
+
+    const cacheTag = resource.updatedAt
+
+    /*
+      Relative, never prefixed with the site's own origin. An absolute
+      same-origin url makes Next's image optimizer treat the media as a remote
+      image and fetch the site over HTTP from itself; Next 16's SSRF protection
+      refuses any remote URL that resolves to a private IP, so every image on
+      localhost fails with "upstream image … hostname resolved to private IP".
+      A relative path is a local image: no self-fetch, no SSRF check, matched
+      by `images.localPatterns` (`/api/media/file/**`) in the Next config.
+      `dangerouslyAllowLocalIP` is the wrong fix, because it disables a real
+      protection for every remote image, in production too. Payload writes
+      its own file route absolute once the config has a `serverURL`, so the
+      path is taken back out of it (`sitePathOf`).
+
+      An already-absolute url from an S3 or CDN storage adapter passes
+      through as-is, and `remotePatterns` governs it.
+    */
+    src = `${sitePathOf(url ?? '')}?${cacheTag}`
+  }
+
+  const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
+
+  // The browser uses `sizes` to choose which candidate to download at each
+  // viewport width; a caller drawing it narrower than the viewport says how
+  // wide.
+  const sizes = sizeFromProps ?? '100vw'
+
+  const image =
+    fromSizes && resource && typeof resource === 'object' ? (
+      <SizedImage
+        alt={alt || ''}
+        className={cn(imgClassName)}
+        fill={fill}
+        height={height}
+        loading={loading}
+        priority={priority}
+        sizes={sizes}
+        sources={sourcesOf(resource)}
+        width={width}
+      />
+    ) : (
+      <NextImage
+        alt={alt || ''}
+        className={cn(imgClassName)}
+        fill={fill}
+        height={!fill ? height : undefined}
+        // ui-string: next/image's placeholder mode, not a field hint
+        placeholder="blur"
+        blurDataURL={blurDataURL}
+        priority={priority}
+        quality={100}
+        loading={loading}
+        sizes={sizes}
+        src={src}
+        width={!fill ? width : undefined}
+      />
+    )
+
+  // `fill` sizes the image to its nearest positioned ancestor, so the
+  // `<picture>` wrapper, an unpositioned box, must not sit in between.
+  if (fill) return image
+
+  return <picture className={cn(pictureClassName)}>{image}</picture>
+}

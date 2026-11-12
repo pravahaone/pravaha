@@ -1,0 +1,70 @@
+import type { ComponentProps, ComponentType } from 'react'
+
+import type { Page } from '@pravahaone/payload-content/types'
+import type { Section } from '@pravahaone/ui/components/layout/section'
+
+import type { ListingViewComponent } from './listing/view'
+
+/** How a block is drawn: `never` lets a component declare its own props. */
+export type BlockRenderer = ComponentType<never>
+
+/** A renderer with its `Section` spacing and width; rich text ignores both. */
+type BlockRendering = {
+  component: BlockRenderer
+  narrow?: string
+  space?: ComponentProps<typeof Section>['space']
+}
+
+/** How a hero is drawn: a component of the page's hero fields. */
+export type HeroRenderer = ComponentType<Page['hero']>
+
+/**
+ * The renderers a site names: a renderer named for a key the module draws
+ * replaces the module's own, and the content model stays as it is. What is
+ * not named draws with the module's renderer.
+ */
+export type RendererDefinitions = {
+  /** By block slug, in a page's layout and inside rich text alike. */
+  blocks?: Record<string, BlockRenderer | BlockRendering>
+  /** By the hero field's `type`. */
+  heros?: Record<string, HeroRenderer>
+  /** By listing view, then variant; `default` is the view's own renderer. */
+  listingViews?: Record<string, Record<string, ListingViewComponent>>
+}
+
+/** The renderers a site defined, normalized for the module's sections. */
+export type RendererRegistry = {
+  readonly blocks: Readonly<Record<string, BlockRendering>>
+  readonly heros: Readonly<Record<string, HeroRenderer>>
+  readonly listingViews: Readonly<
+    Record<string, Readonly<Record<string, ListingViewComponent>>>
+  >
+}
+
+/**
+ * Returns the renderer registry from the renderers a site names; it is how a
+ * site replaces a section's renderer. Passed as `registry`, never a global:
+ * the renderers are server components, which no React context reaches.
+ */
+export const defineRenderers = (
+  definitions: RendererDefinitions = {},
+): RendererRegistry => ({
+  blocks: Object.fromEntries(
+    Object.entries(definitions.blocks ?? {}).map(([slug, renderer]) => [
+      slug,
+      typeof renderer === 'object' && 'component' in renderer
+        ? renderer
+        : { component: renderer as BlockRenderer },
+    ]),
+  ),
+  heros: { ...definitions.heros },
+  listingViews: Object.fromEntries(
+    Object.entries(definitions.listingViews ?? {}).map(([view, variants]) => [
+      view,
+      { ...variants },
+    ]),
+  ),
+})
+
+/** The registry where an app passes none: the module's own renderers only. */
+export const NO_RENDERERS: RendererRegistry = defineRenderers()
