@@ -4,32 +4,11 @@ import type {
   TypeWithID,
 } from 'payload'
 
+import { grantsOf, idsOf, type GrantRow } from '../../access'
+
 // server-strings: staff — journal entries are read in `/admin`
 
-type Grant = {
-  id?: null | string
-  locations?: null | unknown[]
-  role?: null | string
-  until?: null | string
-}
-
-const rows = (doc: unknown): Grant[] => {
-  const grants = (doc as { grants?: unknown } | null | undefined)?.grants
-  return Array.isArray(grants) ? (grants as Grant[]) : []
-}
-
 const day = (iso: null | string | undefined) => (iso ? iso.slice(0, 10) : null)
-
-const idsOf = (values: null | unknown[] | undefined): string[] =>
-  (values ?? [])
-    .map((value) =>
-      String(
-        typeof value === 'object' && value !== null
-          ? (value as { id?: unknown }).id
-          : value,
-      ),
-    )
-    .sort()
 
 /**
  * Every grant and every revocation is written to the account's journal: who may do what changed, by whom, and when, kept
@@ -50,8 +29,8 @@ export const journalGrants: CollectionAfterChangeHook<TypeWithID> = async ({
 }) => {
   // Absent where the caller may not read grants, and so could not change them.
   if (!Array.isArray((doc as { grants?: unknown }).grants)) return doc
-  const before = new Map(rows(previousDoc).map((row) => [row.id, row]))
-  const after = new Map(rows(doc).map((row) => [row.id, row]))
+  const before = new Map(grantsOf(previousDoc).map((row) => [row.id, row]))
+  const after = new Map(grantsOf(doc).map((row) => [row.id, row]))
 
   // Where a grant holds, by the locations' names.
   const named = new Map<string, string>()
@@ -73,7 +52,7 @@ export const journalGrants: CollectionAfterChangeHook<TypeWithID> = async ({
       named.set(String(place.id), place.name ?? String(place.id))
     }
   }
-  const where = (row: Grant) => {
+  const where = (row: GrantRow) => {
     const ids = idsOf(row.locations)
     return ids.length > 0
       ? ` at ${ids

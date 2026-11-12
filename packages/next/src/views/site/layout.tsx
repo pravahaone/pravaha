@@ -1,0 +1,215 @@
+import type { ComponentType, ReactNode } from 'react'
+import type { Metadata } from 'next'
+import { draftMode } from 'next/headers'
+import { cn } from 'cn'
+import { NextIntlClientProvider } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
+
+import { defaultCountry } from '@pravahaone/core/env'
+import { QueryProvider } from '@pravahaone/core/react'
+import { EditBar, RequestDefaults } from '@pravahaone/next/content'
+import {
+  AccountNudgesProvider,
+  AccountNudgeToasts,
+  ColorSchemeSync,
+  DeviceZone,
+  HonorificsProvider,
+  LinkErrorToast,
+  LocaleSync,
+} from '@pravahaone/next/profile'
+import {
+  EditTargetProvider,
+  SiteProvider,
+} from '@pravahaone/payload-content/client/react'
+import { feedPath, mergeOpenGraph } from '@pravahaone/payload-content/server'
+import { declaredHonorifics } from '@pravahaone/payload-profile/auth'
+import { resolveTheme } from '@pravahaone/theme'
+import { ColorSchemeProvider } from '@pravahaone/theme/react'
+import { ToastRegion } from '@pravahaone/ui/components/feedback/toast-region'
+
+import type { LayoutArgs, ViewArgs } from '../shared/args'
+import {
+  contentOf,
+  localeIn,
+  matchPayloadLanguage,
+  payloadOf,
+  pravahaOf,
+} from '../shared/site'
+
+/** The site's part of the site's frame, which its modules decide. */
+type SiteChrome = {
+  /**
+   * The member's account reading, a client component given the published
+   * terms' version: the site's own where its modules add to the
+   * checklist and the profile badges, profile's alone where it passes none.
+   */
+  account?: ComponentType<{
+    children: ReactNode
+    currentTermsVersion: null | string
+  }>
+  /** Classes on `<html>`: the site's `next/font` variables. */
+  className?: string | string[]
+  /** The site's footer, in the page's language. */
+  footer?: (locale: string) => ReactNode
+  /** The site's header, in the page's language. */
+  header?: (locale: string) => ReactNode
+  /** What the site's modules need around every page (the store's cart). */
+  providers?: ComponentType<{ children: ReactNode }>
+  /**
+   * Where the device-zone prompt is never offered: where a person is
+   * paying.
+   */
+  quiet?: (locale: string) => string[]
+}
+
+const Bare = ({ children }: { children: ReactNode }) => children
+
+/**
+ * The site's root layout under `[locale]`: the document in the page's
+ * language with the theme's identity and palette, the messages, the one
+ * query client, the site and its titles for the modules' client components,
+ * the visitor's color scheme and its syncs, the account's reminders, the
+ * staff's edit bar and the one toast region, around the site's header, page
+ * and footer. Content and profile are the frame's own; what other modules
+ * add comes in from the route file.
+ */
+export async function SiteLayout({
+  account: Account,
+  children,
+  className,
+  config,
+  footer,
+  header,
+  params,
+  providers: Providers = Bare,
+  quiet,
+}: LayoutArgs & SiteChrome) {
+  const locale = await localeIn(config, (await params).locale)
+  const [{ isEnabled: preview }, { site, theme }, resolved, tToast, terms] =
+    await Promise.all([
+      draftMode(),
+      pravahaOf(config),
+      config,
+      getTranslations({ locale, namespace: 'content.toast' }),
+      // Site-wide, so it caches like the globals and keeps pages static;
+      // the member's half of the check runs in the browser.
+      contentOf(config).getCachedTermsVersion()(),
+    ])
+  // Resolved at render, which for a static route is at build: a seasonal
+  // window that opens tomorrow appears when something revalidates.
+  const { identity, palette } = resolveTheme(theme)
+  const page = (
+    <>
+      <AccountNudgeToasts
+        defaultLocale={site.defaultLocale}
+        locale={locale}
+        locales={site.locales}
+      />
+      <LinkErrorToast />
+      <DeviceZone quiet={quiet?.(locale)} />
+      <EditTargetProvider>
+        <EditBar adminPath={resolved.routes?.admin} preview={preview} />
+        {header?.(locale)}
+        {children}
+        {/* What a desk page and a printed page set aside. */}
+        <div className="print:hidden" data-site-footer>
+          {footer?.(locale)}
+        </div>
+      </EditTargetProvider>
+    </>
+  )
+
+  return (
+    <html
+      className={cn(className, 'antialiased md:subpixel-antialiased')}
+      // The visitor's light or dark is the theme provider's `data-theme`.
+      data-identity={identity}
+      data-palette={palette}
+      lang={locale}
+      suppressHydrationWarning
+    >
+      {/* Extensions write attributes onto `<body>` before hydration; the
+          flag covers this element's own attributes, not its tree. */}
+      <body suppressHydrationWarning>
+        {/* Its no-flash script is the first child of `<body>`. */}
+        <ColorSchemeProvider>
+          <RequestDefaults
+            apiRoute={resolved.routes?.api}
+            language={matchPayloadLanguage(
+              Object.keys(resolved.i18n.supportedLanguages),
+              locale,
+            )}
+          />
+          <NextIntlClientProvider>
+            <QueryProvider>
+              <SiteProvider
+                site={{ ...site, defaultCountry: defaultCountry() }}
+              >
+                <HonorificsProvider honorifics={declaredHonorifics(resolved)}>
+                  <LocaleSync locales={site.locales} />
+                  <ColorSchemeSync />
+                  <Providers>
+                    {Account ? (
+                      <Account currentTermsVersion={terms}>{page}</Account>
+                    ) : (
+                      <AccountNudgesProvider currentTermsVersion={terms}>
+                        {page}
+                      </AccountNudgesProvider>
+                    )}
+                  </Providers>
+                  <ToastRegion
+                    dismissLabel={tToast('dismiss')}
+                    label={tToast('region')}
+                  />
+                </HonorificsProvider>
+              </SiteProvider>
+            </QueryProvider>
+          </NextIntlClientProvider>
+        </ColorSchemeProvider>
+      </body>
+    </html>
+  )
+}
+
+/**
+ * Returns the site's metadata every page starts from: the main feed,
+ * discoverable everywhere (a page that names its own repeats it, since Next
+ * replaces `alternates`), the description and name from the meta global,
+ * the URL everything resolves against, and the card's defaults.
+ */
+export async function generateSiteMetadata({
+  config,
+  params,
+}: ViewArgs): Promise<Metadata> {
+  const locale = await localeIn(config, (await params).locale)
+  const content = contentOf(config)
+  const [payload, meta, t, site] = await Promise.all([
+    payloadOf(config),
+    content
+      .getCachedGlobal('meta', locale)()
+      .catch(() => null),
+    getTranslations({ locale, namespace: 'content' }),
+    content.siteNameOf(locale),
+  ])
+
+  return {
+    alternates: {
+      types: {
+        'application/rss+xml': [
+          { title: t('feeds.posts', { site }), url: feedPath(locale, 'posts') },
+        ],
+      },
+    },
+    // `title` and `description` are ordinary metadata, never
+    // `mergeOpenGraph` defaults: Next copies a page's own into `openGraph`
+    // only while those keys are empty.
+    description: meta?.siteDescription ?? undefined,
+    metadataBase: new URL(payload.config.serverURL),
+    openGraph: mergeOpenGraph({ siteName: meta?.siteName ?? undefined }),
+    title: meta?.siteName ?? undefined,
+    twitter: {
+      card: 'summary_large_image',
+      creator: meta?.siteTwitterHandle ?? undefined,
+    },
+  }
+}

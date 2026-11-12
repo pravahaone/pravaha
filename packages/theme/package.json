@@ -30,27 +30,25 @@
     "palette:generate": "node scripts/generate-palette.mjs",
     "test:unit": "node --test test/"
   },
+  "dependencies": {
+    "next-themes": "^0.4.6"
+  },
   "devDependencies": {
     "@pravahaone/oxlint-config": "workspace:*",
     "@pravahaone/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@typescript/native": "catalog:",
-    "next": "catalog:",
     "oxfmt": "catalog:",
     "react": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:"
   },
   "peerDependencies": {
-    "next": "catalog:peers",
     "react": "catalog:peers",
     "tailwindcss": "catalog:peers"
   },
   "peerDependenciesMeta": {
-    "next": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },

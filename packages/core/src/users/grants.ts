@@ -9,6 +9,7 @@ import {
   readGrantsField,
   SUPERUSER_ROLE,
   userCan,
+  idsOf,
 } from '../access'
 import { USERS_SLUG } from '../slugs'
 import { tr } from '../translations/labels'
@@ -32,13 +33,6 @@ type Row = {
   role?: null | string
   until?: null | string
 }
-
-const idsOf = (values: unknown): string[] =>
-  (Array.isArray(values) ? values : [])
-    .map((value) => idOf(value))
-    .filter((id) => id !== undefined)
-    .map(String)
-    .sort()
 
 const sameIds = (a: unknown, b: unknown): boolean =>
   idsOf(a).join() === idsOf(b).join()

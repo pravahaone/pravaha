@@ -23,11 +23,13 @@
   "sideEffects": false,
   "exports": {
     "./content": "./src/content/index.ts",
+    "./profile": "./src/profile/index.ts",
     "./profile/better-auth-ui/components/*": "./src/profile/better-auth-ui/components/*.tsx",
     "./profile/better-auth-ui/components/auth/use-is-hydrated": "./src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
     "./profile/better-auth-ui/lib/*": "./src/profile/better-auth-ui/lib/*.ts",
     "./revalidate": "./src/revalidate.ts",
     "./views": "./src/views/index.ts",
+    "./views/account": "./src/views/account/index.ts",
     "./views/auth": "./src/views/auth/index.ts",
     "./views/content": "./src/views/content/index.ts",
     "./views/site": "./src/views/site/index.ts"
@@ -39,6 +41,11 @@
         "import": "./dist/content/index.js",
         "default": "./dist/content/index.js"
       },
+      "./profile": {
+        "types": "./dist/profile/index.d.ts",
+        "import": "./dist/profile/index.js",
+        "default": "./dist/profile/index.js"
+      },
       "./revalidate": {
         "types": "./dist/revalidate.d.ts",
         "import": "./dist/revalidate.js",
@@ -48,6 +55,11 @@
         "types": "./dist/views/index.d.ts",
         "import": "./dist/views/index.js",
         "default": "./dist/views/index.js"
+      },
+      "./views/account": {
+        "types": "./dist/views/account/index.d.ts",
+        "import": "./dist/views/account/index.js",
+        "default": "./dist/views/account/index.js"
       },
       "./views/auth": {
         "types": "./dist/views/auth/index.d.ts",
@@ -96,6 +108,7 @@
     "lucide-react": "catalog:",
     "maplibre-gl": "catalog:",
     "prism-react-renderer": "catalog:",
+    "react-day-picker": "catalog:",
     "react-hook-form": "catalog:",
     "sonner": "catalog:",
     "yet-another-react-lightbox": "catalog:"

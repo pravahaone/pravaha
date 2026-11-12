@@ -7,24 +7,10 @@ import {
 } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
-import { accessOf, rolesHeld, type GrantRow } from '../access'
+import { accessOf, grantsOf, idsOf, rolesHeld, type GrantRow } from '../access'
 import { GRANT_SUPERUSER_CONTEXT } from '../users/grants'
 
-type Grant = GrantRow & { id?: null | string; note?: null | string }
-
-const grantsOf = (user: unknown): Grant[] => {
-  const grants = (user as { grants?: unknown } | null)?.grants
-  return Array.isArray(grants) ? (grants as Grant[]) : []
-}
-
-const idsOf = (values: unknown): string[] =>
-  (Array.isArray(values) ? values : []).map((value) =>
-    String(
-      typeof value === 'object' && value !== null
-        ? (value as { id?: unknown }).id
-        : value,
-    ),
-  )
+type Grant = GrantRow
 
 /** The locations by slug, the location module's collection named rather than imported. */
 const readLocations = async (

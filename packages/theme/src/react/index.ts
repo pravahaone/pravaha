@@ -1,10 +1,14 @@
-// React for the visitor's color scheme; `react` and `next` are peers.
+/**
+ * The React provider and hooks for the visitor's color scheme and the
+ * theme's values; `react` is a peer dependency.
+ *
+ * @packageDocumentation
+ */
 export {
   ColorSchemeProvider,
   isColorSchemeChoice,
   useColorScheme,
 } from './color-scheme-provider'
-export { ColorSchemeScript } from './color-scheme-script'
 export {
   readThemeTokens,
   useThemeTokens,

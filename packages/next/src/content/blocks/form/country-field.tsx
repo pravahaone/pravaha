@@ -58,6 +58,7 @@ export function Country({
         name={name}
         render={({ field: { onChange, value } }) => (
           <Combobox
+            autoComplete="country"
             items={codes}
             itemToStringLabel={(code: string) => countryLabel(code, locale)}
             value={codes.find((code) => code === value) ?? null}

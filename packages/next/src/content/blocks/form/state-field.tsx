@@ -117,6 +117,7 @@ export function State({
       </Label>
       {keys.length > 0 ? (
         <Combobox
+          autoComplete="address-level1"
           items={keys}
           itemToStringLabel={(key: string) => names.get(key) ?? key}
           value={selected ?? null}
@@ -138,6 +139,7 @@ export function State({
         </Combobox>
       ) : (
         <Input
+          autoComplete="address-level1"
           id={name}
           value={value}
           {...invalidProps(name, errors)}

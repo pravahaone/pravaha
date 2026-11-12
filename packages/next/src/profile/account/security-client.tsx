@@ -1,0 +1,131 @@
+'use client'
+
+import { useAuthPlugin } from '@better-auth-ui/react'
+import { useTranslations } from 'next-intl'
+
+import { useEnrollmentEligibility } from '@pravahaone/payload-profile/client/react'
+
+import { AuthUIProvider } from '../auth-ui/auth-ui-provider'
+import { Passkeys } from '../better-auth-ui/components/auth/passkey/passkeys'
+import { ActiveSessions } from '../better-auth-ui/components/auth/settings/security/active-sessions'
+import { ChangePassword } from '../better-auth-ui/components/auth/settings/security/change-password'
+import { LinkedAccounts } from '../better-auth-ui/components/auth/settings/security/linked-accounts'
+import { TwoFactorSettings } from '../better-auth-ui/components/auth/two-factor/two-factor-settings'
+import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
+import { AccountGate, useAccountUser } from './account-gate'
+import { CurrentSessionLine } from './current-session-line'
+import { DeleteAccountSection } from './delete-account-section'
+import { SecurityCard } from './security-card'
+import { TwoFactorChannelSection } from './two-factor-channel-section'
+
+type SocialProvider = 'apple' | 'google'
+
+/**
+ * The Security tab: the sessions signed in now (with when and from where
+ * this one signed in), the password, the second factor and passkeys, where
+ * one-time codes go, the linked accounts, and closing the account. The
+ * first four and the linked accounts are better-auth-ui's cards inside the
+ * profile module's provider; the code channel and closing the account are
+ * the module's own.
+ */
+export const SecurityClient = (props: {
+  locale: string
+  socialProviders: SocialProvider[]
+}) => (
+  <AccountGate locale={props.locale}>
+    <AuthUIProvider
+      locale={props.locale}
+      socialProviders={props.socialProviders}
+    >
+      <SecurityContent
+        locale={props.locale}
+        socialProviders={props.socialProviders}
+      />
+    </AuthUIProvider>
+  </AccountGate>
+)
+
+const SecurityContent = ({
+  locale,
+  socialProviders,
+}: {
+  locale: string
+  socialProviders: SocialProvider[]
+}) => {
+  const { refresh, user } = useAccountUser()
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-2">
+        <ActiveSessions />
+        <CurrentSessionLine />
+      </div>
+      <ChangePassword />
+      <SecondFactors user={user} />
+      <TwoFactorChannelSection onChanged={refresh} user={user} />
+      {/* Nothing to link without a provider configured. */}
+      {socialProviders.length > 0 && <LinkedAccounts />}
+      {/* Last, deliberately: the danger zone sits at the bottom, after every
+          identity and security control. */}
+      <DeleteAccountSection locale={locale} />
+    </div>
+  )
+}
+
+/**
+ * The second factor and passkeys, once the account may enroll them: a
+ * verified email and a first factor that is not the mailbox. Until then,
+ * why not, in words the member can act on; the server refuses the same
+ * enrollments (`enrollmentGuardPlugin`). An account that already has either
+ * keeps its cards, so it can always turn them off.
+ */
+const SecondFactors = ({
+  user,
+}: {
+  user: ReturnType<typeof useAccountUser>['user']
+}) => {
+  const t = useTranslations('profile.security.twoFactor')
+  // The library's own name for the card, so the notice and the card that
+  // replaces it once eligible are headed alike.
+  const { localization } = useAuthPlugin(twoFactorPlugin)
+  const { eligibility } = useEnrollmentEligibility(user)
+
+  if (!eligibility) return null
+
+  if (
+    !eligibility.canEnroll &&
+    !user.twoFactorEnabled &&
+    !eligibility.hasPasskey
+  ) {
+    return (
+      <SecurityCard id="account-two-factor" title={localization.twoFactor}>
+        <p className="text-sm">
+          {eligibility.reason === 'email-unverified'
+            ? t('ineligible.emailUnverified')
+            : t('ineligible.noFirstFactor')}
+        </p>
+      </SecurityCard>
+    )
+  }
+
+  // The ids are the anchors the profile checklist links to. Every card on
+  // the tab has its one action beside its heading, so the second "Enable
+  // two-factor" and "Add passkey", inside the cards' empty states, are
+  // hidden from here: the copied cards stay as the registry ships them.
+  return (
+    <>
+      <div
+        className="**:data-[slot=empty-content]:hidden"
+        id="account-two-factor"
+      >
+        <TwoFactorSettings />
+      </div>
+      <div
+        className="**:data-[slot=empty-content]:hidden"
+        id="account-passkeys"
+      >
+        <Passkeys />
+      </div>
+    </>
+  )
+}

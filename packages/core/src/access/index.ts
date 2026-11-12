@@ -40,6 +40,8 @@ export {
   REMOVE_ACCOUNTS_CAPABILITY,
   RUN_JOBS_CAPABILITY,
   SITE_IDENTITY_CAPABILITY,
+  grantsOf,
+  idsOf,
   rolesHeld,
   rolesInForce,
   SUPERUSER_ROLE,

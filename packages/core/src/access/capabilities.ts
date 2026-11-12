@@ -5,9 +5,12 @@
  * are the config's, kept where `pravaha()` keeps its registry and read
  * through the request, never a process global, so two
  * configs in one process never share them; declaring one thing twice is
- * harmless, two things under one key an error. Nothing is imported from
- * Payload at run time; a client component asks `currentUserCan`.
+ * harmless, two things under one key an error. Nothing but `payload/shared`
+ * is imported from Payload at run time; a client component asks
+ * `currentUserCan`.
  */
+
+import { idOf } from '@pravahaone/shared'
 
 /**
  * Words a module states a role or a capability in: English, or a record by
@@ -296,13 +299,32 @@ export const undeclaredGrants = ({
   return findings
 }
 
-/** A row of `users.grants`, as far as a check reads it. */
+/** A row of `users.grants`. */
 export type GrantRow = {
+  id?: null | string
   /** The locations a grant of a per-location role holds at, by id or read. */
   locations?: null | readonly unknown[]
+  note?: null | string
   role?: null | string
   until?: null | string
 }
+
+/** Returns a document's grants, or none where it has none. */
+export const grantsOf = (doc: unknown): GrantRow[] => {
+  const grants = (doc as { grants?: unknown } | null | undefined)?.grants
+  return Array.isArray(grants) ? (grants as GrantRow[]) : []
+}
+
+/**
+ * Returns the ids a relationship list holds, as text and sorted, leaving out
+ * anything that is no id.
+ */
+export const idsOf = (values: unknown): string[] =>
+  (Array.isArray(values) ? values : [])
+    .map((value) => idOf(value))
+    .filter((id) => id !== undefined)
+    .map(String)
+    .sort()
 
 type UserWithGrants = {
   grants?: GrantRow[] | null
@@ -318,19 +340,6 @@ const lapsed = (until: null | string | undefined, now: number): boolean => {
   // A date that cannot be read ends the grant: a mistake fails closed.
   return Number.isNaN(at) || at <= now
 }
-
-const idsOf = (values: null | readonly unknown[] | undefined): string[] =>
-  (Array.isArray(values) ? values : [])
-    .map((value) =>
-      typeof value === 'object' && value !== null
-        ? (value as { id?: unknown }).id
-        : value,
-    )
-    .filter(
-      (id): id is number | string =>
-        typeof id === 'string' || typeof id === 'number',
-    )
-    .map(String)
 
 /**
  * The grants `user` holds now: not past `until`, of a role declared and
