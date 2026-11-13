@@ -1,0 +1,230 @@
+'use client'
+
+import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import { useTimeZone, useTranslations } from 'next-intl'
+
+import { formatDateTime } from '@pravahaone/core/lib'
+import {
+  formError,
+  FormRefusal,
+  useRefusalMessage,
+} from '@pravahaone/core/react'
+import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
+import {
+  changeRegistration,
+  type PartyMember,
+} from '@pravahaone/payload-reservation/api'
+import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
+import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
+import { Button } from '@pravahaone/ui/components/ui/button'
+import {
+  Dialog,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@pravahaone/ui/components/ui/dialog'
+
+import { PartyFields } from './party-fields'
+
+export type EditableRegistration = {
+  id: number | string
+  party?: null | PartyMember[]
+  sessions?: null | { session: string }[]
+}
+
+/** The event's sessions, offered when the event lets a registration pick them. */
+export type EditableEvent = {
+  attendance: 'any-sessions' | 'whole-event'
+  /** The event's place, whose zone its sessions are read in. */
+  location?: { timeZone?: null | string }
+  sessions: { endTime: string; id: string; label?: string; startTime: string }[]
+}
+
+const partyFromRegistration = (
+  registration: EditableRegistration,
+): PartyMember[] =>
+  (registration.party ?? []).map((member) => ({
+    ageGroup: member.ageGroup ?? '',
+    gender: member.gender ?? '',
+    id: member.id ?? null,
+    name: member.name ?? '',
+  }))
+
+const sessionsFromRegistration = (
+  registration: EditableRegistration,
+): string[] => (registration.sessions ?? []).map((session) => session.session)
+
+export const EditRegistrationPartyDialog = ({
+  event,
+  locale = 'en',
+  ageOfMajority,
+  onSaved,
+  registration,
+}: {
+  /** The registration's event, when known; sessions are offered only for `any-sessions`. */
+  event?: EditableEvent | null
+  locale?: string
+  ageOfMajority: number
+  onSaved: () => Promise<void> | void
+  registration: EditableRegistration
+}) => {
+  const t = useTranslations('reservation.editRegistration')
+  // The site's zone, from the request (`i18n/request.ts`), where a place is
+  // not in hand.
+  const siteZone = useTimeZone() ?? 'UTC'
+  const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
+  const tCommon = useTranslations('reservation.common')
+  const tDialog = useTranslations('reservation.dialog')
+  const tParty = useTranslations('reservation.party')
+  // In the visitor's language, on the place's clock with its zone named.
+  const sessionLabel = (session: EditableEvent['sessions'][number]) =>
+    `${session.label ? `${session.label} — ` : ''}${formatDateTime(
+      session.startTime,
+      locale,
+      timeZoneOf(event?.location) ?? siteZone,
+      { dateStyle: 'medium', timeStyle: 'short' },
+    )}`
+  const [open, setOpen] = useState(false)
+  const [party, setParty] = useState<PartyMember[]>(() =>
+    partyFromRegistration(registration),
+  )
+  const [sessions, setSessions] = useState<string[]>(() =>
+    sessionsFromRegistration(registration),
+  )
+  const choosesSessions =
+    event?.attendance === 'any-sessions' && event.sessions.length > 1
+
+  const addPartyMember = () => {
+    setParty((current) => [...current, { ageGroup: '', gender: '', name: '' }])
+  }
+
+  const updatePartyMember = (index: number, changes: Partial<PartyMember>) => {
+    setParty((current) =>
+      current.map((member, i) =>
+        i === index ? { ...member, ...changes } : member,
+      ),
+    )
+  }
+
+  const removePartyMember = (index: number) => {
+    setParty((current) => current.filter((_, i) => i !== index))
+  }
+
+  const save = useMutation({
+    mutationFn: async () => {
+      if (party.some((member) => !member.name || !member.ageGroup)) {
+        throw new FormRefusal(tParty('incomplete'))
+      }
+      if (choosesSessions && sessions.length === 0) {
+        throw new FormRefusal(t('chooseSession'))
+      }
+      const outcome = await changeRegistration(registration.id, {
+        locale,
+        party: party.map((member) => ({
+          ageGroup: member.ageGroup,
+          gender: member.gender || undefined,
+          id: member.id ?? undefined,
+          name: member.name,
+        })),
+        ...(choosesSessions ? { sessionIds: sessions } : {}),
+      })
+      if (!outcome.ok) {
+        throw new FormRefusal(refusal(outcome.refused, t('saveFailed')))
+      }
+      return outcome.result
+    },
+    onSuccess: async (changed) => {
+      await onSaved()
+      setOpen(false)
+      if (changed.checkoutUrl) window.location.assign(changed.checkoutUrl)
+    },
+  })
+
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    save.mutate()
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next)
+        if (next) {
+          setParty(partyFromRegistration(registration))
+          setSessions(sessionsFromRegistration(registration))
+          save.reset()
+        }
+      }}
+    >
+      <DialogTrigger
+        render={<Button size="sm" type="button" variant="outline" />}
+      >
+        {choosesSessions ? t('trigger.guestsOrSessions') : t('trigger.guests')}
+      </DialogTrigger>
+      <DialogBody
+        closeLabel={tDialog('close')}
+        className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
+      >
+        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          <DialogHeader>
+            <DialogTitle>
+              {choosesSessions ? t('title.registration') : t('title.guests')}
+            </DialogTitle>
+            <DialogDescription>
+              {choosesSessions
+                ? t('description.registration')
+                : t('description.guests')}
+            </DialogDescription>
+          </DialogHeader>
+
+          {choosesSessions ? (
+            <fieldset className="flex flex-col gap-1">
+              <legend className="text-sm font-medium">{t('sessions')}</legend>
+              {event.sessions.map((session) => (
+                <label
+                  className="flex items-center gap-2 text-sm"
+                  key={session.id}
+                >
+                  <input
+                    checked={sessions.includes(session.id)}
+                    onChange={(e) =>
+                      setSessions((current) =>
+                        e.target.checked
+                          ? [...current, session.id]
+                          : current.filter((id) => id !== session.id),
+                      )
+                    }
+                    type="checkbox"
+                  />
+                  {sessionLabel(session)}
+                </label>
+              ))}
+            </fieldset>
+          ) : null}
+
+          <PartyFields
+            idPrefix="edit-registration-party"
+            ageOfMajority={ageOfMajority}
+            onAdd={addPartyMember}
+            onRemove={removePartyMember}
+            onUpdate={updatePartyMember}
+            party={party}
+          />
+
+          <FormStatus error={formError(save.error, tCommon('unreachable'))} />
+
+          <DialogFooter>
+            <Button disabled={save.isPending} type="submit">
+              {save.isPending ? tCommon('saving') : tCommon('saveChanges')}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogBody>
+    </Dialog>
+  )
+}

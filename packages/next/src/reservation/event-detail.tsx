@@ -1,0 +1,305 @@
+import Link from 'next/link'
+import { getNow, getTimeZone, getTranslations } from 'next-intl/server'
+
+import { formatDateTimeRange, idOf } from '@pravahaone/core/lib'
+import { formatListingDate, Media, RichText } from '@pravahaone/next/content'
+import { locationPath } from '@pravahaone/payload-location'
+import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { formatAmount } from '@pravahaone/payload-payment/lib'
+import {
+  eventCalendarPath,
+  REGISTRATIONS_PATH,
+} from '@pravahaone/payload-reservation/lib'
+import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
+import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
+import { Section } from '@pravahaone/ui/components/layout/section'
+
+import { EventRegistration } from './event-registration'
+
+/** The `reservation.event` translator, handed to the helper below. */
+type Translate = Awaited<
+  ReturnType<typeof getTranslations<'reservation.event'>>
+>
+
+/**
+ * The price's unit as the messages select on it; each sentence is whole per
+ * unit.
+ */
+const UNIT_KEYS: Record<string, string> = {
+  'per-party': 'party',
+  'per-party-per-session': 'partySession',
+  'per-person': 'person',
+  'per-person-per-session': 'personSession',
+}
+
+/** Returns the price in a line, or nothing for a free event. */
+const priceLine = (
+  event: Pick<Event, 'pricing'>,
+  pluginCurrency: string,
+  locale: string,
+  t: Translate,
+): null | string => {
+  const pricing = event.pricing
+  const currency = pricing?.currency ?? pluginCurrency
+  const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'other'
+  switch (pricing?.mode) {
+    case 'fixed':
+      return t('price.fixed', {
+        amount: formatAmount(pricing.amount ?? 0, currency, locale),
+        unit,
+      })
+    case 'sliding':
+      return t('price.sliding', {
+        // A sliding scale with no top is worded as a floor alone.
+        maximum:
+          typeof pricing.maximum === 'number'
+            ? formatAmount(pricing.maximum, currency, locale)
+            : 'none',
+        minimum: formatAmount(pricing.minimum ?? 0, currency, locale),
+        unit,
+      })
+    case 'donation':
+      return pricing.amount
+        ? t('price.donationSuggested', {
+            amount: formatAmount(pricing.amount, currency, locale),
+            unit,
+          })
+        : t('price.donation')
+    default:
+      return null
+  }
+}
+
+/**
+ * An event's page: the title with its location, the hero image, the
+ * description, the sessions with how many places each still has, and the
+ * way to register: the account page with this event preselected for a
+ * member, a form here for a visitor (`EventRegistration`).
+ * `seatsLeft` is the caller's count per session id, since the page is
+ * rendered on request.
+ */
+export async function EventDetail({
+  albums = [],
+  currency,
+  event,
+  locale,
+  ageOfMajority = 0,
+  posts = [],
+  seatsLeft,
+}: {
+  /**
+   * The albums of the event's photos everyone may see, newest first; none
+   * draws nothing.
+   */
+  albums?: readonly EventPost[]
+  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  currency: string
+  event: Event
+  locale: string
+  /** The age an adult starts at, for a visitor's party; 0 draws no line. */
+  ageOfMajority?: number
+  /**
+   * The published posts that name the event, newest first; none draws
+   * nothing.
+   */
+  posts?: readonly EventPost[]
+  seatsLeft: ReadonlyMap<string, number>
+}) {
+  const t = await getTranslations({ locale, namespace: 'reservation.event' })
+  // The request's clock, read once: registration is open while a session
+  // has yet to end.
+  const now = (await getNow({ locale })).getTime()
+  const heroImage =
+    event.heroImage && typeof event.heroImage === 'object'
+      ? event.heroImage
+      : null
+  const location =
+    event.location && typeof event.location === 'object' ? event.location : null
+  // On the venue's clock, wherever the page is rendered; the site's (the
+  // request's, `i18n/request.ts`) where the venue is not in hand.
+  const timeZone = timeZoneOf(location) ?? (await getTimeZone({ locale }))
+  const sessions = event.sessions ?? []
+  const open =
+    !event.cancelled &&
+    event.registrationOpen !== false &&
+    sessions.some((session) => new Date(session.endTime).getTime() > now)
+  const price = priceLine(event, currency, locale, t)
+  // Where it is held: its location, else the venue in words.
+  const venue = location?.name ?? event.venue ?? t('venue')
+
+  return (
+    <article>
+      <PageHeader
+        lede={
+          location?.slug ? (
+            <Link href={locationPath(locale, location.slug)}>
+              {location.name}
+            </Link>
+          ) : (
+            (location?.name ?? event.venue)
+          )
+        }
+        title={event.title}
+      />
+
+      {heroImage && (
+        <Section as="div" flush="top">
+          <Media resource={heroImage} />
+        </Section>
+      )}
+
+      <Section as="div" flush={heroImage ? undefined : 'top'}>
+        <h2 className="text-sm font-medium">
+          {sessions.length > 1 ? t('sessions') : t('when')}
+        </h2>
+        <ul className="mt-2 flex flex-col gap-2 text-sm">
+          {sessions.map((session) => {
+            const left = seatsLeft.get(session.id ?? '')
+            return (
+              <li
+                className="flex flex-wrap items-baseline gap-2"
+                key={session.id}
+              >
+                <span>
+                  {session.label ? `${session.label}: ` : ''}
+                  {formatDateTimeRange(
+                    session.startTime,
+                    session.endTime,
+                    locale,
+                    timeZone,
+                    { dateStyle: 'full', timeStyle: 'short' },
+                  )}
+                  {session.place ? ` · ${session.place}` : ''}
+                </span>
+                {left !== undefined && (
+                  <span className="text-muted-foreground">
+                    {left > 0 ? t('placesLeft', { count: left }) : t('full')}
+                  </span>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+        {event.attendance === 'whole-event' && sessions.length > 1 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('wholeEvent')}
+          </p>
+        )}
+        {price && <p className="mt-2 text-sm text-muted-foreground">{price}</p>}
+        {event.lodging?.offer === 'optional' && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('bedOptional', { venue })}
+          </p>
+        )}
+        {event.lodging?.offer === 'required' && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('stayRequired', { venue })}
+          </p>
+        )}
+        <p className="mt-2">
+          {/* One event's calendar file: the same rendering a subscription
+              gets. */}
+          <a
+            className="text-sm text-muted-foreground underline"
+            href={eventCalendarPath(locale, event.slug)}
+          >
+            {t('addToCalendar')}
+          </a>
+        </p>
+        <div className="mt-6">
+          {event.cancelled ? (
+            <span className="text-sm text-muted-foreground">
+              {t('cancelled')}
+            </span>
+          ) : open ? (
+            <EventRegistration
+              accountHref={`/${locale}${REGISTRATIONS_PATH}?event=${encodeURIComponent(String(event.id))}`}
+              currency={currency}
+              eventId={event.id}
+              lodging={{
+                nights: event.lodging?.nights,
+                offer: event.lodging?.offer ?? 'none',
+                pricing: event.lodging?.pricing,
+                stayType: idOf(event.lodging?.stayTypes?.[0]),
+              }}
+              ageOfMajority={ageOfMajority}
+              pricing={event.pricing}
+              sessions={sessions
+                .filter(
+                  (session) =>
+                    event.attendance === 'whole-event' ||
+                    new Date(session.endTime).getTime() > now,
+                )
+                .map((session) => ({
+                  endTime: session.endTime,
+                  id: session.id ?? '',
+                  label: `${session.label ? `${session.label} — ` : ''}${formatDateTimeRange(
+                    session.startTime,
+                    session.endTime,
+                    locale,
+                    timeZone,
+                    { dateStyle: 'medium', timeStyle: 'short' },
+                  )}`,
+                  startTime: session.startTime,
+                }))}
+              timeZone={timeZone}
+              waiver={
+                event.askedWaiver
+                  ? typeof event.askedWaiver === 'object'
+                    ? {
+                        slug: event.askedWaiver.slug,
+                        title: event.askedWaiver.title,
+                      }
+                    : {}
+                  : null
+              }
+              wholeEvent={event.attendance === 'whole-event'}
+            />
+          ) : (
+            <span className="text-sm text-muted-foreground">{t('closed')}</span>
+          )}
+        </div>
+      </Section>
+
+      {event.description && (
+        <Section as="div">
+          <RichText data={event.description} enableGutter={false} />
+        </Section>
+      )}
+
+      {(
+        [
+          ['posts', posts],
+          ['albums', albums],
+        ] as const
+      ).map(([heading, items]) =>
+        items.length > 0 ? (
+          <Section as="div" key={heading}>
+            <h2 className="text-sm font-medium">{t(heading)}</h2>
+            <ul className="mt-2 flex flex-col gap-2 text-sm">
+              {items.map((item) => (
+                <li
+                  className="flex flex-wrap items-baseline gap-2"
+                  key={item.href}
+                >
+                  <Link className="underline" href={item.href}>
+                    {item.title}
+                  </Link>
+                  {item.date && (
+                    <time
+                      className="text-muted-foreground"
+                      dateTime={item.date}
+                    >
+                      {/* A post's date is a calendar date, as listings print it. */}
+                      {formatListingDate(item.date, locale)}
+                    </time>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        ) : null,
+      )}
+    </article>
+  )
+}

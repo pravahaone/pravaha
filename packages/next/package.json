@@ -24,18 +24,28 @@
   "exports": {
     "./content": "./src/content/index.ts",
     "./donation": "./src/donation/index.ts",
+    "./location": "./src/location/index.ts",
     "./payment": "./src/payment/index.ts",
     "./profile": "./src/profile/index.ts",
     "./profile/better-auth-ui/components/*": "./src/profile/better-auth-ui/components/*.tsx",
     "./profile/better-auth-ui/components/auth/use-is-hydrated": "./src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
     "./profile/better-auth-ui/lib/*": "./src/profile/better-auth-ui/lib/*.ts",
+    "./publication": "./src/publication/index.ts",
+    "./reservation": "./src/reservation/index.ts",
     "./revalidate": "./src/revalidate.ts",
+    "./store": "./src/store/index.ts",
+    "./subscription": "./src/subscription/index.ts",
     "./views": "./src/views/index.ts",
     "./views/account": "./src/views/account/index.ts",
     "./views/auth": "./src/views/auth/index.ts",
     "./views/content": "./src/views/content/index.ts",
     "./views/donation": "./src/views/donation/index.ts",
-    "./views/site": "./src/views/site/index.ts"
+    "./views/location": "./src/views/location/index.ts",
+    "./views/newsletter": "./src/views/newsletter/index.ts",
+    "./views/publication": "./src/views/publication/index.ts",
+    "./views/reservation": "./src/views/reservation/index.ts",
+    "./views/site": "./src/views/site/index.ts",
+    "./views/store": "./src/views/store/index.ts"
   },
   "publishConfig": {
     "exports": {
@@ -49,6 +59,11 @@
         "import": "./dist/donation/index.js",
         "default": "./dist/donation/index.js"
       },
+      "./location": {
+        "types": "./dist/location/index.d.ts",
+        "import": "./dist/location/index.js",
+        "default": "./dist/location/index.js"
+      },
       "./payment": {
         "types": "./dist/payment/index.d.ts",
         "import": "./dist/payment/index.js",
@@ -59,10 +74,30 @@
         "import": "./dist/profile/index.js",
         "default": "./dist/profile/index.js"
       },
+      "./publication": {
+        "types": "./dist/publication/index.d.ts",
+        "import": "./dist/publication/index.js",
+        "default": "./dist/publication/index.js"
+      },
+      "./reservation": {
+        "types": "./dist/reservation/index.d.ts",
+        "import": "./dist/reservation/index.js",
+        "default": "./dist/reservation/index.js"
+      },
       "./revalidate": {
         "types": "./dist/revalidate.d.ts",
         "import": "./dist/revalidate.js",
         "default": "./dist/revalidate.js"
+      },
+      "./store": {
+        "types": "./dist/store/index.d.ts",
+        "import": "./dist/store/index.js",
+        "default": "./dist/store/index.js"
+      },
+      "./subscription": {
+        "types": "./dist/subscription/index.d.ts",
+        "import": "./dist/subscription/index.js",
+        "default": "./dist/subscription/index.js"
       },
       "./views": {
         "types": "./dist/views/index.d.ts",
@@ -89,10 +124,35 @@
         "import": "./dist/views/donation/index.js",
         "default": "./dist/views/donation/index.js"
       },
+      "./views/location": {
+        "types": "./dist/views/location/index.d.ts",
+        "import": "./dist/views/location/index.js",
+        "default": "./dist/views/location/index.js"
+      },
+      "./views/newsletter": {
+        "types": "./dist/views/newsletter/index.d.ts",
+        "import": "./dist/views/newsletter/index.js",
+        "default": "./dist/views/newsletter/index.js"
+      },
+      "./views/publication": {
+        "types": "./dist/views/publication/index.d.ts",
+        "import": "./dist/views/publication/index.js",
+        "default": "./dist/views/publication/index.js"
+      },
+      "./views/reservation": {
+        "types": "./dist/views/reservation/index.d.ts",
+        "import": "./dist/views/reservation/index.js",
+        "default": "./dist/views/reservation/index.js"
+      },
       "./views/site": {
         "types": "./dist/views/site/index.d.ts",
         "import": "./dist/views/site/index.js",
         "default": "./dist/views/site/index.js"
+      },
+      "./views/store": {
+        "types": "./dist/views/store/index.d.ts",
+        "import": "./dist/views/store/index.js",
+        "default": "./dist/views/store/index.js"
       }
     },
     "access": "public"
@@ -117,6 +177,8 @@
     "@icons-pack/react-simple-icons": "catalog:",
     "@react-pdf/renderer": "^4.9.0",
     "@react-pdf/tailwind": "^0.2.0",
+    "@stripe/react-stripe-js": "^7.0.1",
+    "@stripe/stripe-js": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@vis.gl/react-maplibre": "catalog:",
@@ -125,6 +187,7 @@
     "cn": "catalog:",
     "date-fns": "catalog:",
     "input-otp": "catalog:",
+    "jsqr": "^1.4.0",
     "lucide-react": "catalog:",
     "maplibre-gl": "catalog:",
     "prism-react-renderer": "catalog:",
@@ -136,6 +199,7 @@
   },
   "devDependencies": {
     "@payloadcms/live-preview-react": "catalog:payload",
+    "@payloadcms/plugin-ecommerce": "catalog:payload",
     "@payloadcms/plugin-form-builder": "catalog:payload",
     "@payloadcms/richtext-lexical": "catalog:payload",
     "@payloadcms/ui": "catalog:payload",
@@ -143,8 +207,13 @@
     "@pravahaone/oxlint-config": "workspace:*",
     "@pravahaone/payload-content": "workspace:*",
     "@pravahaone/payload-donation": "workspace:*",
+    "@pravahaone/payload-location": "workspace:*",
     "@pravahaone/payload-payment": "workspace:*",
     "@pravahaone/payload-profile": "workspace:*",
+    "@pravahaone/payload-publication": "workspace:*",
+    "@pravahaone/payload-reservation": "workspace:*",
+    "@pravahaone/payload-store": "workspace:*",
+    "@pravahaone/payload-subscription": "workspace:*",
     "@pravahaone/theme": "workspace:*",
     "@pravahaone/typescript-config": "workspace:*",
     "@pravahaone/ui": "workspace:*",
@@ -168,14 +237,20 @@
   },
   "peerDependencies": {
     "@payloadcms/live-preview-react": "catalog:peers",
+    "@payloadcms/plugin-ecommerce": "catalog:peers",
     "@payloadcms/plugin-form-builder": "catalog:peers",
     "@payloadcms/richtext-lexical": "catalog:peers",
     "@payloadcms/ui": "catalog:peers",
     "@pravahaone/core": "workspace:*",
     "@pravahaone/payload-content": "workspace:*",
     "@pravahaone/payload-donation": "workspace:*",
+    "@pravahaone/payload-location": "workspace:*",
     "@pravahaone/payload-payment": "workspace:*",
     "@pravahaone/payload-profile": "workspace:*",
+    "@pravahaone/payload-publication": "workspace:*",
+    "@pravahaone/payload-reservation": "workspace:*",
+    "@pravahaone/payload-store": "workspace:*",
+    "@pravahaone/payload-subscription": "workspace:*",
     "@pravahaone/theme": "workspace:*",
     "@pravahaone/ui": "workspace:*",
     "@tanstack/react-query": "catalog:peers",
@@ -187,10 +262,28 @@
     "react-dom": "catalog:peers"
   },
   "peerDependenciesMeta": {
+    "@payloadcms/plugin-ecommerce": {
+      "optional": true
+    },
     "@pravahaone/payload-donation": {
       "optional": true
     },
+    "@pravahaone/payload-location": {
+      "optional": true
+    },
     "@pravahaone/payload-payment": {
+      "optional": true
+    },
+    "@pravahaone/payload-publication": {
+      "optional": true
+    },
+    "@pravahaone/payload-reservation": {
+      "optional": true
+    },
+    "@pravahaone/payload-store": {
+      "optional": true
+    },
+    "@pravahaone/payload-subscription": {
       "optional": true
     }
   }

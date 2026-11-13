@@ -1,0 +1,158 @@
+import { cache } from 'react'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
+
+import { idOf } from '@pravahaone/core/lib'
+import { RichText } from '@pravahaone/next/content'
+import {
+  Breadcrumb,
+  EntryNavigation,
+  InPageToc,
+  SeriesParts,
+} from '@pravahaone/next/publication'
+import { formatByline } from '@pravahaone/payload-content/lib'
+import { publicationOptions } from '@pravahaone/payload-publication'
+import {
+  extractHeadings,
+  publicationPath,
+} from '@pravahaone/payload-publication/lib'
+import {
+  ancestors,
+  neighbors,
+  readEntries,
+  readEntry,
+  readSeriesParts,
+} from '@pravahaone/payload-publication/server'
+import { Section } from '@pravahaone/ui/components/layout/section'
+
+import type { ConfigArg, ViewArgs } from '../shared/args'
+import { localeIn, readerOf } from '../shared/site'
+import { publicationOf } from './publications'
+
+type EntryArgs = ViewArgs<{ locale: string; path: string[]; slug: string }>
+
+/** Reads an entry once per request, for its page and its metadata. */
+const entryOf = cache(
+  async (config: ConfigArg, locale: string, slug: string, path: string) => {
+    const publication = await publicationOf(config, locale, slug)
+    if (!publication) return null
+    const reader = await readerOf(config, locale)
+    const entry = await readEntry(reader, publication.id, path)
+    return entry ? { entry, publication, reader } : null
+  },
+)
+
+const load = async ({ config, params }: EntryArgs) => {
+  const { locale: raw, path: segments, slug } = await params
+  const locale = await localeIn(config, raw)
+  const path = segments.join('/')
+  const loaded = await entryOf(config, locale, slug, path)
+  return loaded && { ...loaded, locale, path }
+}
+
+/**
+ * An entry of a publication, with its trail, its neighbors, its series'
+ * other parts and its headings beside it.
+ */
+export async function EntryPage(args: EntryArgs) {
+  const loaded = await load(args)
+  if (!loaded) notFound()
+  const { entry, locale, path, publication, reader } = loaded
+
+  const t = await getTranslations({ locale, namespace: 'publication' })
+  const seriesId = idOf(entry.series)
+  const [tree, parts] = await Promise.all([
+    readEntries(reader, publication.id),
+    seriesId ? readSeriesParts(reader, seriesId) : Promise.resolve([]),
+  ])
+  const { basePath } = publicationOptions(reader.payload)
+  const base = publicationPath(basePath, locale, publication.slug)
+  const trail = ancestors(tree, path)
+  const { next, previous } = neighbors(tree, path)
+  const headings = extractHeadings(entry.body)
+  // The names come from the entry's biographies, never from `authors`,
+  // which says who may edit.
+  const byline = formatByline(entry.byline, locale)
+
+  return (
+    <article>
+      <Section as="div" flush="bottom">
+        <Breadcrumb
+          items={[
+            { href: base, title: publication.title },
+            ...trail.map((ancestor) => ({
+              href: `${base}/${ancestor.path}`,
+              title: ancestor.title,
+            })),
+            { title: entry.title },
+          ]}
+          label={t('breadcrumb')}
+        />
+        <h1 className="mt-4 font-heading text-4xl text-balance md:text-5xl">
+          {entry.title}
+        </h1>
+        {entry.standfirst && (
+          <p className="mt-4 max-w-measure text-lg text-muted-foreground">
+            {entry.standfirst}
+          </p>
+        )}
+        {byline && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('by', { names: byline })}
+          </p>
+        )}
+        {entry.provenance === 'extracted' && (
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('extracted')}
+            {entry.pageRange && ` · ${t('pages', { range: entry.pageRange })}`}
+          </p>
+        )}
+      </Section>
+      <Section
+        as="div"
+        innerClassName="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]"
+      >
+        <div className="flex flex-col gap-8">
+          {entry.body && <RichText data={entry.body} enableGutter={false} />}
+          <EntryNavigation
+            base={base}
+            labels={{ next: t('next'), previous: t('previous') }}
+            next={next}
+            previous={previous}
+          />
+          <SeriesParts
+            current={entry.id}
+            hrefOf={(parent, part) =>
+              publicationPath(basePath, locale, parent.slug, part.path)
+            }
+            label={t('series')}
+            partLabel={(number) => t('part', { number })}
+            parts={parts}
+          />
+        </div>
+        <aside className="hidden lg:block">
+          <div className="sticky top-24">
+            <InPageToc headings={headings} label={t('inThisEntry')} />
+          </div>
+        </aside>
+      </Section>
+    </article>
+  )
+}
+
+/**
+ * Returns an entry's metadata: its standfirst, and its title with the
+ * publication's.
+ */
+export async function generateEntryMetadata(
+  args: EntryArgs,
+): Promise<Metadata> {
+  const loaded = await load(args)
+  if (!loaded) return {}
+  const { entry, publication } = loaded
+  return {
+    description: entry.standfirst ?? undefined,
+    title: `${entry.title} · ${publication.title}`,
+  }
+}

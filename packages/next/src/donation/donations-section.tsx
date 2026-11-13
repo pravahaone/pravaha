@@ -9,6 +9,7 @@ import {
   useTranslations,
 } from 'next-intl'
 
+import { addressLines } from '@pravahaone/core/lib'
 import { useReaderZone } from '@pravahaone/core/react'
 import { ReportedGifts } from '@pravahaone/next/payment'
 import type {
@@ -52,35 +53,6 @@ const LETTER_METHOD_LABELS: Record<string, string> = {
 /** A stored payment method as its message key. */
 const methodKey = (method: string): string =>
   method.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
-
-// A legal entity's `mailingAddress` and a donor's `users.addresses` row are
-// one shape, the fields package's address parts, so one function
-// formats both the letterhead and the donor address block below.
-const formatAddress = (
-  address:
-    | null
-    | undefined
-    | {
-        city?: null | string
-        extendedAddress?: null | string
-        postalCode?: null | string
-        state?: null | string
-        streetAddress?: null | string
-      },
-): string[] => {
-  if (!address) return []
-  const lines: string[] = []
-  if (address.streetAddress) lines.push(address.streetAddress)
-  if (address.extendedAddress) lines.push(address.extendedAddress)
-  const cityStateZip = [
-    address.city,
-    [address.state, address.postalCode].filter(Boolean).join(' '),
-  ]
-    .filter(Boolean)
-    .join(', ')
-  if (cityStateZip) lines.push(cityStateZip)
-  return lines
-}
 
 /**
  * The donor's own donations on the account page: the ledger's rows for the
@@ -163,7 +135,9 @@ export const DonationsSection = ({
       acknowledgment: entity?.acknowledgment ?? null,
       taxId: entity?.taxId,
       legalName: entity?.legalName || siteName,
-      mailingAddressLines: formatAddress(entity?.mailingAddress),
+      mailingAddressLines: entity?.mailingAddress
+        ? addressLines(entity.mailingAddress)
+        : [],
     },
     signatoryName: entity?.signatoryName ?? null,
     signatoryTitle: entity?.signatoryTitle ?? null,
@@ -217,7 +191,7 @@ export const DonationsSection = ({
       await letterPdfs()
     ).downloadAnnualLetterPdf({
       defaultLocale,
-      donorAddressLines: formatAddress(donorAddress),
+      donorAddressLines: donorAddress ? addressLines(donorAddress) : [],
       donorName: user?.name || 'Donor',
       entityId,
       filename: `annual-donation-letter-${year}.pdf`,

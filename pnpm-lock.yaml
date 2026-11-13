@@ -805,6 +805,12 @@ importers:
       '@react-pdf/tailwind':
         specifier: ^0.2.0
         version: 0.2.0
+      '@stripe/react-stripe-js':
+        specifier: ^7.0.1
+        version: 7.1.0(@stripe/stripe-js@10.2.1)(react-dom@19.3.1)(react@19.3.1)
+      '@stripe/stripe-js':
+        specifier: 'catalog:'
+        version: 10.2.1
       '@tanstack/react-form':
         specifier: 'catalog:'
         version: 1.33.5(react-dom@19.3.1)(react@19.3.1)
@@ -829,6 +835,9 @@ importers:
       input-otp:
         specifier: 'catalog:'
         version: 1.5.0(react-dom@19.3.1)(react@19.3.1)
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
       lucide-react:
         specifier: 'catalog:'
         version: 1.69.0(@types/react@19.3.0)(react@19.3.1)
@@ -857,6 +866,9 @@ importers:
       '@payloadcms/live-preview-react':
         specifier: catalog:payload
         version: 4.0.0-beta.7(react-dom@19.3.1)(react@19.3.1)
+      '@payloadcms/plugin-ecommerce':
+        specifier: catalog:payload
+        version: 4.0.0-beta.7(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(monaco-editor@0.57.0)(payload@4.0.0-beta.7)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)
       '@payloadcms/plugin-form-builder':
         specifier: catalog:payload
         version: 4.0.0-beta.7(@types/react@19.3.0)(@typescript/typescript6@6.0.2)(monaco-editor@0.57.0)(payload@4.0.0-beta.7)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)
@@ -878,12 +890,27 @@ importers:
       '@pravahaone/payload-donation':
         specifier: workspace:*
         version: link:../../plugins/packages/donation
+      '@pravahaone/payload-location':
+        specifier: workspace:*
+        version: link:../../plugins/packages/location
       '@pravahaone/payload-payment':
         specifier: workspace:*
         version: link:../../plugins/packages/payment
       '@pravahaone/payload-profile':
         specifier: workspace:*
         version: link:../../plugins/packages/profile
+      '@pravahaone/payload-publication':
+        specifier: workspace:*
+        version: link:../../plugins/packages/publication
+      '@pravahaone/payload-reservation':
+        specifier: workspace:*
+        version: link:../../plugins/packages/reservation
+      '@pravahaone/payload-store':
+        specifier: workspace:*
+        version: link:../../plugins/packages/store
+      '@pravahaone/payload-subscription':
+        specifier: workspace:*
+        version: link:../../plugins/packages/subscription
       '@pravahaone/theme':
         specifier: workspace:*
         version: link:../theme
@@ -5491,6 +5518,13 @@ packages:
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
+  '@stripe/react-stripe-js@7.1.0':
+    resolution: {integrity: sha512-ehXa04HVJ8j/tPy1hQW9gdgLGY4o1msb7C5Rasd0LpLMiqY9VJIyuLAI6eUUXkeFvgbv6+5kulyNgHoR4FrRfg==}
+    peerDependencies:
+      '@stripe/stripe-js': '>=10.3.0 <11.0.0'
+      react: '>=16.8.0 <20.0.0'
+      react-dom: '>=16.8.0 <20.0.0'
+
   '@stripe/stripe-js@10.2.1':
     resolution: {integrity: sha512-diHeR1/FeWZZzuFXEvkjRMzydgKEpxUTrKEUxSV8NcpeZY3Kl8C4Gerw/JSMK+3oXsBRJtgkG7ckviQJ651moA==}
     engines: {node: '>=12.16'}
@@ -8387,6 +8421,9 @@ packages:
   jsox@1.2.125:
     resolution: {integrity: sha512-HIf1uwublnXZsy7p3yHTrhzMzrLO6xKnqXytT9pEil5QxaXi8eyer7Is4luF5hYSV4kD3v03Y32FWoAeVYTghQ==}
     hasBin: true
+
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
 
   jwa@2.0.1:
     resolution: {integrity: sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg==}
@@ -14009,6 +14046,13 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
+  '@stripe/react-stripe-js@7.1.0(@stripe/stripe-js@10.2.1)(react-dom@19.3.1)(react@19.3.1)':
+    dependencies:
+      '@stripe/stripe-js': 10.2.1
+      prop-types: 15.8.1
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   '@stripe/stripe-js@10.2.1': {}
 
   '@swc/cli@0.8.2(@swc/core@1.16.22)(chokidar@5.0.0)(supports-color@7.2.0)':
@@ -16951,6 +16995,8 @@ snapshots:
       graceful-fs: 4.2.11
 
   jsox@1.2.125: {}
+
+  jsqr@1.4.0: {}
 
   jwa@2.0.1:
     dependencies:
