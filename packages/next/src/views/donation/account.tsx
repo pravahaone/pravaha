@@ -1,0 +1,35 @@
+import {
+  DonationsSection,
+  RecurringDonationHold,
+  RecurringDonationSection,
+} from '@pravahaone/next/donation'
+import { DeleteAccountClient } from '@pravahaone/next/profile'
+
+import type { ViewArgs } from '../shared/args'
+import { localeIn, pravahaOf } from '../shared/site'
+
+/** The account's tab of the member's gifts, recurring and one-off. */
+export async function AccountDonationsPage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
+  const { site } = await pravahaOf(config)
+  return (
+    <div className="flex flex-col gap-8">
+      <RecurringDonationSection locale={locale} />
+      <DonationsSection defaultLocale={site.defaultLocale} />
+    </div>
+  )
+}
+
+/**
+ * The profile module's page for closing the account, on a site that takes
+ * donations: the reason stands in its place while a recurring donation
+ * runs.
+ */
+export async function AccountDeleteAccountPage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
+  return (
+    <RecurringDonationHold locale={locale}>
+      <DeleteAccountClient locale={locale} />
+    </RecurringDonationHold>
+  )
+}

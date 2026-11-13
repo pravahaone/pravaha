@@ -23,6 +23,8 @@
   "sideEffects": false,
   "exports": {
     "./content": "./src/content/index.ts",
+    "./donation": "./src/donation/index.ts",
+    "./payment": "./src/payment/index.ts",
     "./profile": "./src/profile/index.ts",
     "./profile/better-auth-ui/components/*": "./src/profile/better-auth-ui/components/*.tsx",
     "./profile/better-auth-ui/components/auth/use-is-hydrated": "./src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
@@ -32,6 +34,7 @@
     "./views/account": "./src/views/account/index.ts",
     "./views/auth": "./src/views/auth/index.ts",
     "./views/content": "./src/views/content/index.ts",
+    "./views/donation": "./src/views/donation/index.ts",
     "./views/site": "./src/views/site/index.ts"
   },
   "publishConfig": {
@@ -40,6 +43,16 @@
         "types": "./dist/content/index.d.ts",
         "import": "./dist/content/index.js",
         "default": "./dist/content/index.js"
+      },
+      "./donation": {
+        "types": "./dist/donation/index.d.ts",
+        "import": "./dist/donation/index.js",
+        "default": "./dist/donation/index.js"
+      },
+      "./payment": {
+        "types": "./dist/payment/index.d.ts",
+        "import": "./dist/payment/index.js",
+        "default": "./dist/payment/index.js"
       },
       "./profile": {
         "types": "./dist/profile/index.d.ts",
@@ -71,6 +84,11 @@
         "import": "./dist/views/content/index.js",
         "default": "./dist/views/content/index.js"
       },
+      "./views/donation": {
+        "types": "./dist/views/donation/index.d.ts",
+        "import": "./dist/views/donation/index.js",
+        "default": "./dist/views/donation/index.js"
+      },
       "./views/site": {
         "types": "./dist/views/site/index.d.ts",
         "import": "./dist/views/site/index.js",
@@ -97,6 +115,8 @@
     "@better-auth-ui/core": "catalog:auth",
     "@better-auth-ui/react": "catalog:auth",
     "@icons-pack/react-simple-icons": "catalog:",
+    "@react-pdf/renderer": "^4.9.0",
+    "@react-pdf/tailwind": "^0.2.0",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@vis.gl/react-maplibre": "catalog:",
@@ -108,6 +128,7 @@
     "lucide-react": "catalog:",
     "maplibre-gl": "catalog:",
     "prism-react-renderer": "catalog:",
+    "qrcode": "catalog:",
     "react-day-picker": "catalog:",
     "react-hook-form": "catalog:",
     "sonner": "catalog:",
@@ -121,6 +142,8 @@
     "@pravahaone/core": "workspace:*",
     "@pravahaone/oxlint-config": "workspace:*",
     "@pravahaone/payload-content": "workspace:*",
+    "@pravahaone/payload-donation": "workspace:*",
+    "@pravahaone/payload-payment": "workspace:*",
     "@pravahaone/payload-profile": "workspace:*",
     "@pravahaone/theme": "workspace:*",
     "@pravahaone/typescript-config": "workspace:*",
@@ -129,6 +152,7 @@
     "@swc/core": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
+    "@types/qrcode": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@typescript/native": "catalog:",
@@ -149,6 +173,8 @@
     "@payloadcms/ui": "catalog:peers",
     "@pravahaone/core": "workspace:*",
     "@pravahaone/payload-content": "workspace:*",
+    "@pravahaone/payload-donation": "workspace:*",
+    "@pravahaone/payload-payment": "workspace:*",
     "@pravahaone/payload-profile": "workspace:*",
     "@pravahaone/theme": "workspace:*",
     "@pravahaone/ui": "workspace:*",
@@ -159,5 +185,13 @@
     "payload": "catalog:peers",
     "react": "catalog:peers",
     "react-dom": "catalog:peers"
+  },
+  "peerDependenciesMeta": {
+    "@pravahaone/payload-donation": {
+      "optional": true
+    },
+    "@pravahaone/payload-payment": {
+      "optional": true
+    }
   }
 }

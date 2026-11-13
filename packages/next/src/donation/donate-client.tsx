@@ -1,0 +1,596 @@
+'use client'
+
+import { useRef, useState } from 'react'
+import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { useQueryClient } from '@tanstack/react-query'
+import { Heart } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+
+import {
+  Turnstile,
+  turnstileEnabled,
+  useHydrated,
+  useRefusalMessage,
+} from '@pravahaone/core/react'
+import { ReportedGifts, ReportPayment } from '@pravahaone/next/payment'
+import { startCheckout } from '@pravahaone/payload-donation/api'
+import {
+  useDonationPlaces,
+  useRecurringDonations,
+  useWaysToDonate,
+} from '@pravahaone/payload-donation/client/react'
+import {
+  coveredFeeOf,
+  DONATION_DONATIONS_TARGET,
+  donationPath,
+  type ProcessingFeeRates,
+} from '@pravahaone/payload-donation/lib'
+import { openPaymentReportsKey } from '@pravahaone/payload-payment/client/react'
+import { formatAmount, minorUnitsOf } from '@pravahaone/payload-payment/lib'
+import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
+import {
+  PROFILE_FIELD_REFUSALS,
+  signInPath,
+} from '@pravahaone/payload-profile/lib'
+import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
+import {
+  refuseForm,
+  useFormValues,
+  usePravahaForm,
+} from '@pravahaone/ui/components/form/form'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from '@pravahaone/ui/components/ui/alert'
+import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
+
+// Placeholder presets, in cents. Free to change at any time, not a
+// schema decision (nothing stores "the presets," only whatever amount a
+// donor actually submits).
+const PRESET_AMOUNTS = [2500, 5000, 10000, 25000]
+
+// Trimmed to just what this banner shows: `ui/recurring-donation-section.tsx`'s
+// own `RecurringDonation` type also carries `id`/`processor` for its
+// Manage button, which this file has no use for.
+
+/** The amount and frequency a link or a sign-in brought back, where they are valid. */
+const askedFor = (params: URLSearchParams, units: number) => {
+  const amount = Number(params.get('amount'))
+  const frequency = params.get('frequency')
+  return {
+    amount: Number.isInteger(amount) && amount >= units ? amount : null,
+    coverFee: params.get('cover') === '1',
+    frequency: frequency === 'monthly' ? 'monthly' : 'one-time',
+  } as const
+}
+
+/**
+ * The amount a donor chose, in the currency's smallest unit: what they
+ * typed, scaled by its minor units (none for the yen, three for the
+ * dinar), else the preset.
+ */
+const amountOf = (
+  {
+    amountCents,
+    customAmount,
+  }: {
+    amountCents: number
+    customAmount: string
+  },
+  units: number,
+) => (customAmount ? Math.round(Number(customAmount) * units) : amountCents)
+
+/** Whether an amount is one a card gift may be: a whole number of the smallest unit, a major unit or more. */
+const validOf = (amount: number, units: number) =>
+  Number.isFinite(amount) && amount >= units
+
+/**
+ * The card form of the donate page: a route of the module's, beside the
+ * page an editor writes, as the store's checkout sits beside the store.
+ * Hosted checkout only: the form never touches card details or Stripe.js,
+ * it starts a session and follows the URL it is given, and no ledger row
+ * exists until the webhook says so.
+ *
+ * The flow, top to bottom: how often, how much, then give. A visitor
+ * gives as a member does, and Stripe's page asks their email. A donor who already gives monthly is told so beside the
+ * choice of monthly, and only there: a one-time gift on top is simply
+ * given, and a second monthly one is named as such on the button, so it is
+ * never started by mistake.
+ *
+ * Where the organization offers it, the donor may add the processor's fee,
+ * unticked until they tick it, so the whole of their gift arrives; the
+ * button then names the total they are charged. The server works the fee
+ * out again at the same rates and never takes it from the form.
+ */
+const CardForm = ({
+  currency,
+  donationFor,
+  feeRates,
+  locale,
+}: {
+  /** What the form asks in; a recurring gift in another currency is the portal's. */
+  currency: string
+  /** The slug of the location the donation is for; none, and the server gives it to the main one. */
+  donationFor: null | string
+  /** The rates a donor may cover the fee at; `null` where it is not offered. */
+  feeRates: null | ProcessingFeeRates
+  locale: string
+}) => {
+  const t = useTranslations('donation.donate')
+  const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
+  const {
+    isLoading: userLoading,
+    refresh: refreshUser,
+    user,
+  } = useCurrentUser()
+  const searchParams = useSearchParams()
+  const canceled = searchParams.get('canceled') === '1'
+  const units = minorUnitsOf(currency)
+  const asked = askedFor(searchParams, units)
+  const askedPreset =
+    asked.amount !== null && PRESET_AMOUNTS.includes(asked.amount)
+
+  // The browser is on its way to the checkout: the button says so.
+  const [leaving, setLeaving] = useState(false)
+  // A visitor's answer to the challenge, spent by each attempt.
+  const [captchaToken, setCaptchaToken] = useState<null | string>(null)
+  const resetCaptcha = useRef<(() => void) | null>(null)
+  // What covering the processor's fee adds to a gift; nothing where it is
+  // not offered.
+  const feeOf = (amount: number, frequency: 'monthly' | 'one-time') =>
+    validOf(amount, units) && feeRates
+      ? coveredFeeOf(amount, feeRates, frequency)
+      : 0
+
+  // How often and how much decide the fee, the total and where a visitor
+  // is sent back to, so the four are one form.
+  const form = usePravahaForm({
+    defaultValues: {
+      amountCents: askedPreset ? asked.amount : PRESET_AMOUNTS[1]!,
+      coverFee: asked.coverFee,
+      customAmount:
+        asked.amount !== null && !askedPreset
+          ? String(asked.amount / units)
+          : '',
+      frequency: asked.frequency as 'monthly' | 'one-time',
+    },
+    validators: {
+      onSubmit: ({ value }) =>
+        validOf(amountOf(value, units), units)
+          ? undefined
+          : t('minimum', {
+              amount: formatAmount(units, currency, locale, {
+                trimWhole: true,
+              }),
+            }),
+    },
+    onSubmit: async ({ formApi, value }) => {
+      const amount = amountOf(value, units)
+      try {
+        const result = await startCheckout({
+          amount,
+          captchaToken,
+          coverFee: value.coverFee && feeOf(amount, value.frequency) > 0,
+          frequency: value.frequency,
+          locale,
+          location: donationFor,
+        })
+        // A token is spent by the attempt, whatever it came to.
+        resetCaptcha.current?.()
+        if (!result.ok || !result.url) {
+          // Any refusal on a signed-in page re-reads the member: a lapsed
+          // session then reads as a visitor's, and the challenge shows.
+          if (user) void refreshUser()
+          refuseForm(
+            formApi,
+            refusal(result.refused ?? {}, t('checkoutFailed')),
+          )
+          return
+        }
+        window.location.assign(result.url)
+        setLeaving(true)
+      } catch {
+        resetCaptcha.current?.()
+        refuseForm(formApi, t('checkoutFailed'))
+      }
+    },
+  })
+  // Most donors have no recurring donation; a failed read leaves the form
+  // as it is for everyone else.
+  const { data: recurring } = useRecurringDonations(user?.id)
+  const activeRecurring =
+    recurring?.find((doc) => doc.status === 'active') ?? null
+
+  const values = useFormValues(form)
+  const { coverFee, customAmount, frequency } = values
+  const effectiveAmount = amountOf(values, units)
+  const valid = validOf(effectiveAmount, units)
+  const fee = feeOf(effectiveAmount, frequency)
+  const covering = coverFee && fee > 0
+  const shown = formatAmount(
+    valid ? effectiveAmount + (covering ? fee : 0) : 0,
+    currency,
+    locale,
+    { trimWhole: true },
+  )
+  const another = frequency === 'monthly' && activeRecurring !== null
+
+  return (
+    <form.AppForm>
+      <form.FormRoot className="flex flex-col gap-6">
+        {canceled ? <FormStatus notice={t('canceled')} /> : null}
+
+        <div className="flex flex-col gap-3">
+          <form.Field name="frequency">
+            {(field) => (
+              <div
+                className="flex gap-2"
+                role="group"
+                aria-label={t('frequency')}
+              >
+                {(['one-time', 'monthly'] as const).map((option) => (
+                  <Button
+                    aria-pressed={field.state.value === option}
+                    key={option}
+                    onClick={() => field.handleChange(option)}
+                    type="button"
+                    variant={
+                      field.state.value === option ? 'default' : 'outline'
+                    }
+                  >
+                    {option === 'monthly' ? t('monthly') : t('oneTime')}
+                  </Button>
+                ))}
+              </div>
+            )}
+          </form.Field>
+
+          {another && activeRecurring ? (
+            <Alert data-existing-recurring="">
+              <Heart aria-hidden className="size-4" />
+              <AlertTitle>{t('existingTitle')}</AlertTitle>
+              <AlertDescription>
+                {t('existing', {
+                  amount: formatAmount(
+                    activeRecurring.amount,
+                    activeRecurring.currency,
+                    locale,
+                  ),
+                  interval: activeRecurring.interval,
+                })}
+              </AlertDescription>
+              <div className="mt-2 group-has-[>svg]/alert:col-start-2">
+                <Link
+                  className={buttonVariants({ size: 'sm', variant: 'outline' })}
+                  href={`/${locale}/account/donations`}
+                >
+                  {t('manage')}
+                </Link>
+              </div>
+            </Alert>
+          ) : null}
+        </div>
+
+        <form.Field name="amountCents">
+          {(field) => (
+            <div
+              className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+              role="group"
+              aria-label={t('amount')}
+            >
+              {PRESET_AMOUNTS.map((preset) => {
+                const chosen = !customAmount && field.state.value === preset
+                return (
+                  <Button
+                    aria-pressed={chosen}
+                    key={preset}
+                    onClick={() => {
+                      field.handleChange(preset)
+                      form.setFieldValue('customAmount', '')
+                    }}
+                    type="button"
+                    variant={chosen ? 'default' : 'outline'}
+                  >
+                    {formatAmount(preset, currency, locale, {
+                      trimWhole: true,
+                    })}
+                  </Button>
+                )
+              })}
+            </div>
+          )}
+        </form.Field>
+
+        <form.AppField name="customAmount">
+          {(field) => (
+            <field.TextField
+              id="custom-amount"
+              inputMode="decimal"
+              label={t('custom')}
+              placeholder={formatAmount(0, currency, locale)}
+              step="any"
+              type="number"
+            />
+          )}
+        </form.AppField>
+
+        {fee > 0 ? (
+          <div className="flex flex-col gap-1">
+            <form.AppField name="coverFee">
+              {(field) => (
+                <field.CheckboxField className="mt-0.5">
+                  {t('coverFee', {
+                    amount: formatAmount(effectiveAmount, currency, locale, {
+                      trimWhole: true,
+                    }),
+                    fee: formatAmount(fee, currency, locale),
+                  })}
+                </field.CheckboxField>
+              )}
+            </form.AppField>
+            {/* The fee is worked out at the card rates; Stripe's page may
+                offer a bank debit, which costs less to take. */}
+            <p className="text-sm text-muted-foreground">{t('coverFeeNote')}</p>
+          </div>
+        ) : null}
+
+        {userLoading || user ? null : (
+          // The endpoint's action, so another form's token is refused here.
+          <Turnstile
+            action="give"
+            onReady={(reset) => {
+              resetCaptcha.current = reset
+            }}
+            onToken={setCaptchaToken}
+          />
+        )}
+
+        <form.FormMessage />
+
+        {userLoading ? (
+          <p className="text-sm opacity-70">{t('loading')}</p>
+        ) : (
+          <form.SubmitButton
+            disabled={leaving || (!user && turnstileEnabled && !captchaToken)}
+            pendingLabel={t('redirecting')}
+            size="lg"
+          >
+            {leaving
+              ? t('redirecting')
+              : another
+                ? t('submitAnother', { amount: shown })
+                : t('submit', { amount: shown, frequency })}
+          </form.SubmitButton>
+        )}
+        {/* The way to pay is chosen on Stripe's page, after this one. */}
+        <p className="text-sm text-muted-foreground">{t('timing')}</p>
+      </form.FormRoot>
+    </form.AppForm>
+  )
+}
+
+/**
+ * "Donated by Zelle or check? Tell us": for a signed-in donor, the report of a
+ * gift sent outside the processor, for the location chosen, with the gifts
+ * already reported and not yet shown by the bank; for a visitor, the way
+ * to sign in to say so. Nothing when the organization takes neither here.
+ */
+const ReportGift = ({
+  currency,
+  donationFor,
+  locale,
+  ways,
+}: {
+  currency: string
+  donationFor: null | string
+  locale: string
+  ways: readonly { kind: string }[]
+}) => {
+  const t = useTranslations('donation.donate')
+  const { user } = useCurrentUser()
+  const queryClient = useQueryClient()
+  const offered = ways.map((way) => ({ method: way.kind }))
+  if (
+    !offered.some((way) => way.method === 'zelle' || way.method === 'check')
+  ) {
+    return null
+  }
+  if (!user) {
+    return (
+      <p className="text-sm">
+        <Link
+          className="underline"
+          href={signInPath(locale, donationPath(locale, 'donate'))}
+        >
+          {t('reportSignIn')}
+        </Link>
+      </p>
+    )
+  }
+  return (
+    <section className="flex flex-col gap-4">
+      <ReportPayment
+        currency={currency}
+        details={donationFor ? { location: donationFor } : undefined}
+        gift
+        instructions={offered}
+        locale={locale}
+        onReported={() =>
+          queryClient.invalidateQueries({
+            queryKey: openPaymentReportsKey(user.id, DONATION_DONATIONS_TARGET),
+          })
+        }
+        target={DONATION_DONATIONS_TARGET}
+      />
+      <ReportedGifts
+        locale={locale}
+        member={user.id}
+        target={DONATION_DONATIONS_TARGET}
+      />
+    </section>
+  )
+}
+
+/**
+ * The donate page, generated, and for a visitor: a few
+ * words of the organization's own, the card form (which alone asks for an
+ * account), the other ways to donate, each worded by the platform from what
+ * the organization filled in, and what the legal entity behind the chosen
+ * location says of its tax status, so the page cannot disagree with the
+ * receipt that follows. With several locations the donor chooses once, at
+ * the top, and everything beneath follows the choice.
+ */
+export const DonateClient = ({
+  currency,
+  locale,
+}: {
+  /** The plugin's currency (`donationOptions(payload).currency`), which the form asks in. */
+  currency: string
+  locale: string
+}) => {
+  const t = useTranslations('donation.donate')
+  const searchParams = useSearchParams()
+  // The page is prerendered without its query, and hydration keeps the
+  // prerender's attributes where the first render differs: the form seeded
+  // from the address is mounted again once hydrated, so what the address
+  // asked for is what the page shows.
+  const hydrated = useHydrated()
+  // Where the donation is for: the active locations, the main one
+  // chosen unless the link that brought the donor here named another
+  // (`?for=<slug>`). One location, or none read, and nothing is asked: the
+  // server gives the donation to the main location.
+  const { data: places = [] } = useDonationPlaces(locale)
+  const asked = searchParams.get('for')
+  // The donor's own choice, kept only for the link it was made under: a
+  // link that names another location starts from that one.
+  const [picked, setPicked] = useState<null | {
+    asked: null | string
+    slug: string
+  }>(null)
+  const donationFor =
+    (picked?.asked === asked ? picked.slug : null) ??
+    places.find((place) => place.slug === asked)?.slug ??
+    places.find((place) => place.main)?.slug ??
+    null
+
+  // What the page says round the form, for the location chosen. Nothing
+  // read, nothing said: donating by card is never held up by it.
+  const { data: said } = useWaysToDonate({ locale, location: donationFor })
+
+  return (
+    <div className="flex flex-col gap-10">
+      {said?.introduction ? (
+        <p className="whitespace-pre-line">{said.introduction}</p>
+      ) : null}
+
+      {places.length > 1 ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium" id="donation-for-label">
+            {t('donationFor')}
+          </p>
+          <div
+            aria-labelledby="donation-for-label"
+            className="flex flex-wrap gap-2"
+            role="group"
+          >
+            {places.map((place) => (
+              <Button
+                aria-pressed={donationFor === place.slug}
+                key={place.slug}
+                onClick={() => setPicked({ asked, slug: place.slug })}
+                type="button"
+                variant={donationFor === place.slug ? 'default' : 'outline'}
+              >
+                {place.name}
+              </Button>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <section aria-labelledby="donate-by-card" className="flex flex-col gap-4">
+        <h2 className="text-lg font-medium" id="donate-by-card">
+          {t('cardHeading')}
+        </h2>
+        <CardForm
+          currency={currency}
+          donationFor={donationFor}
+          key={hydrated ? 'live' : 'prerendered'}
+          feeRates={said?.processingFee ?? null}
+          locale={locale}
+        />
+      </section>
+
+      {said?.ways.length ? (
+        <section
+          aria-labelledby="other-ways-to-donate"
+          className="flex flex-col gap-4"
+        >
+          <h2 className="text-lg font-medium" id="other-ways-to-donate">
+            {t('otherHeading')}
+          </h2>
+          <dl className="flex flex-col gap-4" data-ways-to-donate>
+            {said.ways.map((way, index) => (
+              <div
+                className="rounded-lg border border-border p-4"
+                data-way={way.kind}
+                key={`${way.kind}-${index}`}
+              >
+                <dt className="font-medium">{way.label}</dt>
+                <dd className="mt-1 flex flex-col gap-2 text-sm">
+                  <span className="whitespace-pre-line">
+                    {way.lines.join('\n')}
+                  </span>
+                  {way.note ? (
+                    <span className="whitespace-pre-line opacity-80">
+                      {way.note}
+                    </span>
+                  ) : null}
+                  {way.qr ? (
+                    // The organization's own code to scan, at a thumb's width.
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      alt=""
+                      className="size-36 rounded-sm border bg-white object-contain p-1"
+                      src={way.qr}
+                    />
+                  ) : null}
+                  {way.link ? (
+                    <span>
+                      <a
+                        className={buttonVariants({
+                          size: 'sm',
+                          variant: 'outline',
+                        })}
+                        href={way.link}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        {t('openLink')}: {way.label}
+                      </a>
+                    </span>
+                  ) : null}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
+
+      <ReportGift
+        currency={currency}
+        donationFor={donationFor}
+        locale={locale}
+        ways={said?.ways ?? []}
+      />
+
+      {said?.statement ? (
+        <p className="text-sm opacity-80" data-tax-statement>
+          {said.statement}
+        </p>
+      ) : null}
+    </div>
+  )
+}

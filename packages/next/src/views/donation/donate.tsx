@@ -1,0 +1,97 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { getTranslations } from 'next-intl/server'
+
+import { DonateClient, VerifyClient } from '@pravahaone/next/donation'
+import { donationOptions } from '@pravahaone/payload-donation'
+import { buttonVariants } from '@pravahaone/ui/components/ui/button'
+
+import type { LayoutArgs, ViewArgs } from '../shared/args'
+import { localeIn, pageMetadata } from '../shared/site'
+
+/**
+ * The give page's chrome: its heading. It is a route of its own, not a
+ * block on the editable donation page.
+ */
+export async function DonateLayout({ children, config, params }: LayoutArgs) {
+  const locale = await localeIn(config, (await params).locale)
+  const t = await getTranslations({ locale, namespace: 'donation.pages' })
+
+  return (
+    <div className="container mx-auto max-w-xl py-16">
+      <h1 className="mb-8 text-3xl font-semibold">{t('donate')}</h1>
+      {children}
+    </div>
+  )
+}
+
+/** The give page's title, kept from crawlers: a gift is made signed in. */
+export const generateDonateMetadata = pageMetadata('donation.pages', 'donate', {
+  robots: { follow: false, index: false },
+})
+
+/**
+ * The form, behind a static shell: identity and form state resolve in the
+ * browser, and only the plugin's currency comes from the server.
+ * `DonateClient` reads `?canceled=1`, so it sits in a Suspense boundary
+ * Next asks of a prerendered page that does.
+ */
+export async function DonatePage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
+  const t = await getTranslations({ locale, namespace: 'donation.pages' })
+
+  return (
+    <Suspense fallback={<p className="text-sm opacity-70">{t('loading')}</p>}>
+      <DonateClient
+        currency={donationOptions(await config).currency}
+        locale={locale}
+      />
+    </Suspense>
+  )
+}
+
+/**
+ * Where Stripe's checkout comes back to, under the give page's chrome. It
+ * says nothing of the gift: the webhook alone writes the record, and later,
+ * so the page confirms the checkout and points at the account, which shows
+ * the gift once the webhook has run.
+ */
+export async function DonateSuccessPage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
+  const t = await getTranslations({ locale, namespace: 'donation.pages' })
+
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-sm opacity-70">{t('thanksBody')}</p>
+      <div>
+        <Link className={buttonVariants()} href={`/${locale}/account`}>
+          {t('toAccount')}
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+/** Returns the thanks page's title. */
+export const generateDonateSuccessMetadata = pageMetadata(
+  'donation.pages',
+  'thanksTitle',
+)
+
+/**
+ * The page a letter's QR code opens: public, signed out, in the site's own
+ * chrome, so a stranger checking a letter sees they are on the
+ * organization's real site. The module's client checks the code.
+ */
+export async function DonationVerifyPage({
+  params,
+}: ViewArgs<{ code: string; locale: string }>) {
+  return <VerifyClient code={(await params).code} />
+}
+
+/** Returns the check's title, never indexed. */
+export const generateDonationVerifyMetadata = pageMetadata(
+  'donation.pages',
+  'verifyTitle',
+  { robots: { follow: false, index: false } },
+)
