@@ -1,74 +1,34 @@
-import { RequiredDataFromCollectionSlug } from 'payload'
+import type { RequiredDataFromCollectionSlug } from 'payload'
 
-export const contactForm: RequiredDataFromCollectionSlug<'forms'> = {
-  confirmationMessage: {
-    root: {
-      type: 'root',
-      children: [
-        {
-          type: 'heading',
-          children: [
-            {
-              type: 'text',
-              detail: 0,
-              format: 0,
-              mode: 'normal',
-              style: '',
-              text: 'The contact form has been submitted successfully.',
-              version: 1,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          tag: 'h2',
-          version: 1,
-        },
-      ],
-      direction: 'ltr',
-      format: '',
-      indent: 0,
-      version: 1,
-    },
-  },
+import type { Markdown } from './markdown'
+
+type ContactFormArgs = {
+  siteName: string
+  contactEmail: string
+  /** The reader that turns the form's Markdown into rich text. */
+  markdown: Markdown
+}
+
+export const contactForm: (
+  args: ContactFormArgs,
+) => RequiredDataFromCollectionSlug<'forms'> = ({
+  siteName,
+  contactEmail,
+  markdown,
+}) => ({
+  confirmationMessage: markdown(
+    '## The contact form has been submitted successfully.',
+  ),
   confirmationType: 'message',
   createdAt: '2023-01-12T21:47:41.374Z',
   emails: [
     {
-      emailFrom: '"Payload" \u003Cdemo@payloadcms.com\u003E',
+      emailFrom: `"${siteName}" \u003C${contactEmail}\u003E`,
       emailTo: '{{email}}',
-      message: {
-        root: {
-          type: 'root',
-          children: [
-            {
-              type: 'paragraph',
-              children: [
-                {
-                  type: 'text',
-                  detail: 0,
-                  format: 0,
-                  mode: 'normal',
-                  style: '',
-                  text: 'Your contact form submission was successfully received.',
-                  version: 1,
-                },
-              ],
-              direction: 'ltr',
-              format: '',
-              indent: 0,
-              textFormat: 0,
-              textStyle: '',
-              version: 1,
-            },
-          ],
-          direction: 'ltr',
-          format: '',
-          indent: 0,
-          version: 1,
-        },
-      },
-      subject: "You've received a new message.",
+      message: markdown(
+        'Your contact form submission was successfully received.',
+      ),
+      subject: 'You have received a new message.',
     },
   ],
   fields: [
@@ -109,4 +69,4 @@ export const contactForm: RequiredDataFromCollectionSlug<'forms'> = {
   submitButtonLabel: 'Submit',
   title: 'Contact Form',
   updatedAt: '2023-01-12T21:47:41.374Z',
-}
+})

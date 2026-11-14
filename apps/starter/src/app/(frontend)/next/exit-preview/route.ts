@@ -1,7 +1,3 @@
-import { draftMode } from 'next/headers'
+import { previewExit } from '@pravahaone/next/views/content'
 
-export async function GET(): Promise<Response> {
-  const draft = await draftMode()
-  draft.disable()
-  return new Response('Draft mode is disabled')
-}
+export const GET = previewExit

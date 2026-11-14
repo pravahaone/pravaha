@@ -1,0 +1,6 @@
+/*
+  A site's own palette, imported after @pravahaone/ui/globals.css by the
+  root layout. The reference app uses a shipped one (`graphite-cobalt`,
+  src/pravaha.config.ts), so it declares none here; @pravahaone/create writes
+  a generated palette into this file and its entry into theme.palettes.
+*/

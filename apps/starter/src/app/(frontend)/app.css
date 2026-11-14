@@ -1,0 +1,171 @@
+/*
+  Overlay hero: a page whose hero renders `data-header-overlay` pulls up under
+  the sticky header, which stays transparent while `HeaderOverlaySentinel`
+  reports the hero under the bar. Only `HighImpactHero` and `PostHero` render
+  it. Unlayered, so it outranks the header's Tailwind utilities without
+  `!important`, and under one `:has()` guard, so a browser without `:has()`
+  gets the ordinary layout whole. The markup is `SiteHeader`'s, from
+  `@pravahaone/next/content`.
+*/
+@supports selector(:has(a)) {
+  /*
+    `--header-height` is the header's measured height, `0px` before
+    hydration; the padding starts the hero's content below the bar.
+  */
+  [data-header-overlay] {
+    margin-top: calc(-1 * var(--header-height, 0px));
+    padding-top: var(--header-height, 0px);
+  }
+
+  /*
+    Transparent at rest, opaque on hover or focus within the bar: one gate on
+    the outer `[data-header]` sets background and tone together, and the
+    transitions run both ways.
+  */
+  body:has([data-header-overlay]) [data-header] {
+    transition:
+      background-color 200ms ease-out,
+      backdrop-filter 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  body:has([data-header-overlay]) [data-nav-root] {
+    transition: color 200ms ease-out;
+  }
+
+  body:has([data-header-overlay]) [data-nav-root] [data-logo] img {
+    transition: filter 200ms ease-out;
+  }
+
+  body:has([data-header-overlay-visible='true'])
+    [data-header]:not(:hover):not(:focus-within) {
+    background: transparent;
+    backdrop-filter: none;
+    border-color: transparent;
+  }
+
+  /* Opaque on interaction: the translucent default is lost on a photograph. */
+  body:has([data-header-overlay-visible='true'])
+    [data-header]:is(:hover, :focus-within) {
+    background: var(--background);
+  }
+
+  /* The hero's measured tone, as a `color` the labels and icons inherit. */
+  body:has(
+      [data-header-overlay-visible='true'][data-header-overlay-tone='light']
+    )
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root] {
+    color: var(--on-media-light);
+  }
+
+  body:has(
+      [data-header-overlay-visible='true'][data-header-overlay-tone='dark']
+    )
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root] {
+    color: var(--on-media-dark);
+  }
+
+  /*
+    The logo's theme-driven `invert` follows the hero's tone instead; scoped
+    to `[data-logo]`, so the account avatar is never inverted.
+  */
+  body:has(
+      [data-header-overlay-visible='true'][data-header-overlay-tone='light']
+    )
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root]
+    [data-logo]
+    img {
+    filter: invert(1);
+  }
+
+  body:has(
+      [data-header-overlay-visible='true'][data-header-overlay-tone='dark']
+    )
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root]
+    [data-logo]
+    img {
+    filter: invert(0);
+  }
+
+  /*
+    A control with a color utility of its own takes the tone too, all but the
+    filled CTA; the outline CTA is drawn in it, as `onMediaButton.outline` is.
+  */
+  body:has([data-header-overlay-visible='true'])
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root]
+    :is(a, button):not([data-header-cta='default'] > *) {
+    color: inherit;
+  }
+
+  body:has([data-header-overlay-visible='true'])
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root]
+    [data-header-cta='outline']
+    > a {
+    border-color: currentColor;
+    background-color: color-mix(in oklab, currentColor 12%, transparent);
+  }
+
+  body:has([data-header-overlay-visible='true'])
+    [data-header]:not(:hover):not(:focus-within)
+    [data-nav-root]
+    [data-header-cta='outline']
+    > a:hover {
+    background-color: color-mix(in oklab, currentColor 22%, transparent);
+  }
+}
+
+/*
+  Anchors, scroll restoration and focus land below the sticky bar: its
+  measured height, without the notices, which scroll away.
+*/
+html {
+  scroll-padding-top: calc(var(--header-bar-height, 4rem) + 1rem);
+}
+
+/*
+  The header stays put through route transitions: named, with its animations
+  off, as Next's view-transitions guide anchors an element. A
+  `<ViewTransition name>` round it would cross-fade it, since `aria-current`
+  moves on every navigation. Inert until a page uses `<ViewTransition>`.
+*/
+[data-header] {
+  view-transition-name: site-header;
+}
+
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header) {
+  display: none;
+}
+
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+/*
+  A check-in desk page (`data-quiet-chrome`) is read on a phone at the door:
+  the notices, footer and toasts are hidden, the header stays. Guarded as the
+  overlay block is.
+*/
+@supports selector(:has(a)) {
+  body:has([data-quiet-chrome])
+    :is([data-site-notices], [data-site-footer], [data-sonner-toaster]) {
+    display: none;
+  }
+}
+
+/* On paper, the page alone: toasts are for the screen. */
+@media print {
+  [data-sonner-toaster] {
+    display: none;
+  }
+}

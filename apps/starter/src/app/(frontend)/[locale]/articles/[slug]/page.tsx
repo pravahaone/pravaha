@@ -1,0 +1,23 @@
+import config from '@payload-config'
+
+import type { RouteArgs } from '@pravahaone/next/views'
+import {
+  generatePostMetadata,
+  PostPage,
+  postParams,
+} from '@pravahaone/next/views/content'
+
+import { sections } from '@/renderers'
+
+const kind = 'article'
+
+type Args = RouteArgs<{ locale: string; slug?: string }>
+
+export const generateStaticParams = () => postParams(config, kind)
+
+export const generateMetadata = ({ params }: Args) =>
+  generatePostMetadata({ config, kind, params })
+
+const Page = ({ params }: Args) => PostPage({ config, kind, params, sections })
+
+export default Page

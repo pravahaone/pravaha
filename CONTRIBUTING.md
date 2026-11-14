@@ -50,6 +50,14 @@ that need a database after them.
 
 Keep a pull request to one change, and say in its description what you ran.
 
+## The starter's migration
+
+`apps/starter` is a reference app, not one to run in production. It keeps a
+single migration, and a change to its schema regenerates it: run
+`pnpm starter payload migrate:regenerate` and commit the result with the
+change. `pnpm check` fails until you do. A real site keeps its own
+migrations and adds to them.
+
 ## Commit messages
 
 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), as

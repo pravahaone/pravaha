@@ -1,0 +1,258 @@
+import { actionLinkIn, AuthFixtures, mailSink, tokenIn } from './fixtures/auth'
+import type { TestUser } from './fixtures/auth'
+import { getPayloadClient } from './fixtures/content'
+import { expect, test } from './fixtures/test'
+
+/**
+ * Self-service account closure, through profile's endpoints: the password,
+ * and a second-factor code when one is enrolled, arms a token, and a separate
+ * mailed link redeems it. No bypass: the step-up is real, the token is read
+ * out of the mailed link (`mailSink`), and the confirmation is a real POST.
+ * The closure pages are not driven here, only their endpoints.
+ *
+ * The "already closed" answer needs the row still found by its token with
+ * `deletedAt` set. A second confirm of the same link cannot reach it, since
+ * the first clears the token and the second finds no row ("no longer
+ * valid"); an account closed another way, by staff, while a token is still
+ * armed can, and `auth.close()` stands in for that.
+ */
+
+const ROUTES = {
+  cancel: '/api/users/cancel-account-deletion',
+  confirm: '/api/users/confirm-account-deletion',
+  request: '/api/users/request-account-deletion',
+} as const
+
+/**
+ * Assert a 200, and on failure report what the server said, not only the
+ * status.
+ */
+const expectOk = async (
+  response: { status: () => number; text: () => Promise<string> },
+  label: string,
+) => {
+  if (response.status() !== 200) {
+    const body = await response.text()
+    throw new Error(
+      `${label}: expected 200, got ${response.status()}.\nServer said: ${body.slice(0, 800)}`,
+    )
+  }
+}
+
+const meUser = async (
+  req: import('@playwright/test').APIRequestContext,
+): Promise<{ email?: string } | null | undefined> => {
+  const response = await req.get('/api/users/me')
+  const body = (await response.json()) as { user?: { email?: string } | null }
+
+  return body.user
+}
+
+test.describe('self-service account closure', () => {
+  const auth = new AuthFixtures()
+
+  test.beforeAll(() => {
+    // As in `auth-flows.e2e.spec.ts`: a reused dev server may lack
+    // `MAIL_SINK_DIR`. A skip is not a pass.
+    test.skip(
+      !mailSink.dir(),
+      '⚠️ MAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
+    )
+  })
+
+  test.afterAll(async () => {
+    await auth.cleanup()
+  })
+
+  test('⚠️ the full round trip closes the account and kills the session', async ({
+    context,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    // Mark the sink first: signup already sent a verification email.
+    const marker = mailSink.latestFor(user.email)?.file
+
+    const requested = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(requested, 'request-account-deletion')
+
+    const email = await mailSink.waitFor(user.email, { after: marker })
+    expect(email.subject).toMatch(/clos/i)
+
+    const token = tokenIn(actionLinkIn(email.text))
+
+    // The positive control: the session is alive until confirmation, so its
+    // end below is the closure's doing.
+    expect(
+      (await meUser(context.request))?.email,
+      'setup: the session must be alive before confirming, or this proves nothing',
+    ).toBe(user.email)
+
+    const confirmed = await context.request.post(ROUTES.confirm, {
+      data: { token },
+    })
+    await expectOk(confirmed, 'confirm-account-deletion')
+    expect(JSON.parse(await confirmed.text()) as { ok?: boolean }).toEqual({
+      ok: true,
+    })
+
+    // Same cookie jar, no sign-out: closure only sets `deletedAt`, and the
+    // Better Auth adapter's own lookups pass no `trash`, so the session stops
+    // resolving. This asserts it rather than inferring it.
+    expect(
+      await meUser(context.request),
+      '⚠️ the session must die the moment the account is closed',
+    ).toBeFalsy()
+
+    const signInAfter = await auth.attemptSignIn(context.request, user)
+    expect(
+      signInAfter.ok,
+      'a closed account must not be able to sign in either',
+    ).toBe(false)
+  })
+
+  test('cancelling a pending request clears it and allows a fresh one', async ({
+    context,
+  }) => {
+    const payload = await getPayloadClient()
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const marker = mailSink.latestFor(user.email)?.file
+    const first = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(first, 'first request-account-deletion')
+    const firstEmail = await mailSink.waitFor(user.email, { after: marker })
+
+    const armed = await payload.findByID({
+      collection: 'users',
+      id: user.id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(
+      armed.deletionRequestedAt,
+      'setup: a request must actually be armed before cancelling proves anything',
+    ).toBeTruthy()
+
+    const cancelled = await context.request.post(ROUTES.cancel)
+    await expectOk(cancelled, 'cancel-account-deletion')
+
+    const clearedRow = await payload.findByID({
+      collection: 'users',
+      id: user.id,
+      depth: 0,
+      overrideAccess: true,
+      // The token is hidden from every other read.
+      showHiddenFields: true,
+    })
+    expect(
+      clearedRow.deletionRequestedAt,
+      'cancel must clear the pending request',
+    ).toBeFalsy()
+    expect(clearedRow.deletionToken).toBeFalsy()
+
+    // A fresh request still works, so cancelling left nothing half-set (a
+    // stale token, an expiry without one) to jam the next.
+    const secondMarker = mailSink.latestFor(user.email)?.file
+    const second = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(second, 'request-account-deletion after cancelling')
+    await mailSink.waitFor(user.email, {
+      after: secondMarker ?? firstEmail.file,
+    })
+  })
+
+  test('confirming a still-armed token for an already-closed account is idempotent', async ({
+    context,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const marker = mailSink.latestFor(user.email)?.file
+    const requested = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(requested, 'request-account-deletion')
+    const email = await mailSink.waitFor(user.email, { after: marker })
+    const token = tokenIn(actionLinkIn(email.text))
+
+    // Closed another way while the token is still armed (see the header).
+    await auth.close(user.id)
+
+    const response = await context.request.post(ROUTES.confirm, {
+      data: { token },
+      failOnStatusCode: false,
+    })
+
+    await expectOk(
+      response,
+      'confirm-account-deletion on an already-closed account',
+    )
+    expect(
+      JSON.parse(await response.text()) as {
+        alreadyClosed?: boolean
+        ok?: boolean
+      },
+    ).toEqual({ alreadyClosed: true, ok: true })
+  })
+
+  test.describe('second-factor step-up', () => {
+    /*
+      One enrolled user shared by the three tests: enrollment is two
+      `/two-factor/*` requests, which Better Auth allows 3 of per 10 seconds,
+      so one per test would trip it. An enrolled user gets no session from
+      `signIn` alone, so each test signs in with `signInWithTotp`. The
+      step-up's own code check runs in process, not over `/two-factor/*`.
+      `beforeAll` has no `context`, so a throwaway one enrolls.
+    */
+    let user: TestUser
+    let secret: string
+
+    test.beforeAll(async ({ browser }) => {
+      const setupContext = await browser.newContext()
+      user = await auth.createUser()
+      await auth.signIn(setupContext, user)
+      ;({ secret } = await auth.enableTotp(setupContext, user))
+      await setupContext.close()
+    })
+
+    test('a correct TOTP code passes the step-up and arms a request', async ({
+      context,
+    }) => {
+      const payload = await getPayloadClient()
+      await auth.signInWithTotp(context, user, secret)
+
+      const marker = mailSink.latestFor(user.email)?.file
+      const code = await auth.totpCode(secret)
+
+      const response = await context.request.post(ROUTES.request, {
+        data: { password: user.password, method: 'totp', code },
+      })
+      await expectOk(
+        response,
+        'request-account-deletion with a valid TOTP code',
+      )
+
+      await mailSink.waitFor(user.email, { after: marker })
+
+      const stored = await payload.findByID({
+        collection: 'users',
+        id: user.id,
+        depth: 0,
+        overrideAccess: true,
+      })
+      expect(
+        stored.deletionRequestedAt,
+        'a passed second-factor step-up must arm the pending request',
+      ).toBeTruthy()
+
+      // Leave the fixture user in a normal (non-pending) state.
+      await context.request.post(ROUTES.cancel)
+    })
+  })
+})

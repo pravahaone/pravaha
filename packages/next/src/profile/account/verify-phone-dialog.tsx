@@ -71,8 +71,12 @@ export const VerifyPhoneDialog = ({
     mutationFn: async (target: string) => {
       const sent = await requestPhoneVerification(target)
       if (!sent.ok) {
-        const retryAfterMs = (sent.refused as null | { retryAfterMs?: unknown })
-          ?.retryAfterMs
+        // A code sent too recently carries the wait beside its key.
+        const retryAfterMs = (
+          sent.refused as null | {
+            errors?: { data?: null | { retryAfterMs?: unknown } }[]
+          }
+        )?.errors?.[0]?.data?.retryAfterMs
         if (typeof retryAfterMs === 'number') {
           return { retryAfterMs, said: 'recent' } as const
         }

@@ -3,15 +3,23 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./src/*"],
-      "@payload-config": ["./src/payload.config.ts"]
+      "@payload-config": ["./src/payload.config.ts"],
+      "@pravahaone/ui/*": ["../../packages/ui/src/*"]
     }
   },
   "include": [
     "next-env.d.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
-    "**/*.ts",
-    "**/*.tsx"
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "test/**/*.ts",
+    "*.ts",
+    // tsx (the Payload CLI, Playwright) applies these compiler options only
+    // to files this list matches; a workspace package's JSX compiled outside
+    // it gets the classic transform and fails at runtime on `React`.
+    "../../packages/*/src/**/*.tsx",
+    "../../plugins/packages/*/src/**/*.tsx"
   ],
   "exclude": ["node_modules"]
 }

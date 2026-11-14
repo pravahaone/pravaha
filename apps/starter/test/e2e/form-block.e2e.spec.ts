@@ -1,0 +1,147 @@
+import {
+  Fixtures,
+  getPayloadClient,
+  richText,
+  uniqueSlug,
+} from './fixtures/content'
+import { expect, test } from './fixtures/test'
+import { stubTurnstile } from './fixtures/turnstile'
+
+/**
+ * A form an editor builds is the one thing on the site a stranger writes
+ * to. The page sends it; the collection guards it (`guardSubmission`), so a
+ * program posting to the API meets the same guard as the page. The challenge
+ * is answered with Cloudflare's dummy token, which the always-pass secret the
+ * Playwright-started server verifies with accepts; the verification itself
+ * is `plugins/packages/content/test/guard-submission.test.ts`.
+ */
+test.describe('a form on a page', () => {
+  const fixtures = new Fixtures()
+  let formId: number | string
+  let slug: string
+
+  test.beforeAll(async () => {
+    const payload = await getPayloadClient()
+    const form = await payload.create({
+      collection: 'forms',
+      data: {
+        confirmationMessage: richText('Thank you, it has reached us.'),
+        confirmationType: 'message',
+        fields: [
+          {
+            blockType: 'text',
+            label: 'Your name',
+            name: 'name',
+            required: true,
+          },
+          {
+            blockType: 'textarea',
+            label: 'Your message',
+            name: 'message',
+            required: true,
+          },
+        ],
+        submitButtonLabel: 'Send',
+        title: uniqueSlug('form'),
+      },
+      overrideAccess: true,
+    })
+    formId = form.id
+    fixtures.track('forms', form.id)
+
+    slug = uniqueSlug('form-page')
+    const page = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: [{ blockType: 'formBlock', enableIntro: false, form: form.id }],
+        slug,
+        title: `E2E ${slug}`,
+      },
+      draft: false,
+      overrideAccess: true,
+    })
+    fixtures.track('pages', page.id)
+  })
+
+  test.afterAll(async () => {
+    const payload = await getPayloadClient()
+    await payload.delete({
+      collection: 'form-submissions',
+      overrideAccess: true,
+      where: { form: { equals: formId } },
+    })
+    await fixtures.cleanup()
+  })
+
+  test('a visitor sends it and is told so', async ({ page }) => {
+    await stubTurnstile(page)
+    await page.goto(`/en/${slug}`)
+    await page.getByLabel('Your name').fill('A Visitor')
+    await page.getByLabel('Your message').fill('When are you open?')
+    await page.getByRole('button', { name: 'Send' }).click()
+
+    const thanks = page.getByText('Thank you, it has reached us.')
+    // A server that cannot reach Cloudflare, or one with a real secret,
+    // refuses the dummy token: reported, never passed.
+    const refused = page.getByRole('alert').filter({ hasText: /verification/i })
+    await expect(thanks.or(refused)).toBeVisible()
+    test.skip(
+      await refused.isVisible(),
+      'the running server refused the captcha; let Playwright start the server, with Cloudflare reachable. A skip is not a pass.',
+    )
+    await expect(thanks).toBeVisible()
+
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'form-submissions',
+      overrideAccess: true,
+      where: { form: { equals: formId } },
+    })
+    expect(docs).toHaveLength(1)
+    // The page's language, which its acknowledgment is written in.
+    expect((docs[0] as { locale?: string }).locale).toBe('en')
+    expect(docs[0]?.submissionData).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: 'name', value: 'A Visitor' }),
+      ]),
+    )
+  })
+
+  test('a program that fills the field no person sees is refused, and nothing is stored', async ({
+    request,
+  }) => {
+    const payload = await getPayloadClient()
+    const before = await payload.count({
+      collection: 'form-submissions',
+      overrideAccess: true,
+      where: { form: { equals: formId } },
+    })
+
+    const answer = await request.post('/api/form-submissions', {
+      data: {
+        form: formId,
+        submissionData: [
+          { field: 'name', value: 'A Program' },
+          { field: 'message', value: 'Buy now' },
+        ],
+        website: 'https://spam.example',
+      },
+    })
+    expect(answer.status()).toBe(400)
+    const body = (await answer.json()) as {
+      errors?: { data?: { refusal?: { key?: string } } }[]
+    }
+    expect(body.errors?.[0]?.data?.refusal?.key).toBe(
+      'content.form.refusals.notSent',
+    )
+
+    const after = await payload.count({
+      collection: 'form-submissions',
+      overrideAccess: true,
+      where: { form: { equals: formId } },
+    })
+    expect(after.totalDocs).toBe(before.totalDocs)
+  })
+})

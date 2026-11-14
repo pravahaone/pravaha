@@ -1,0 +1,104 @@
+import { getTranslations } from 'next-intl/server'
+
+import configPromise from '@payload-config'
+import { getPayload } from 'payload'
+
+import { jsonLdScript } from '@pravahaone/core/lib'
+import { FooterLinkList, SiteFooter } from '@pravahaone/next/content'
+import { organizationJsonLd } from '@pravahaone/payload-content/lib'
+import { feedPath, postKindsOf } from '@pravahaone/payload-content/server'
+import { locationPath } from '@pravahaone/payload-location'
+
+import type { Locale } from '@/i18n/locales'
+import { getCachedGlobal, getCachedLegalDocuments } from '@/lib/content/server'
+import { getCachedLocations } from '@/lib/location/server'
+import { sections } from '@/renderers'
+
+/**
+ * The site footer: the content module's shell, with this site's lists.
+ * Legal links come from the collection so a required policy link cannot be
+ * removed in the editor; the locations list comes from its collection for
+ * the same reason. It also renders the organization's structured data,
+ * since every page has a footer: its name from `meta`, its profiles from
+ * the social links, and nothing until it has a name.
+ */
+export async function Footer({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: 'location' })
+  const tContent = await getTranslations({ locale, namespace: 'content' })
+  const tFeeds = await getTranslations({ locale, namespace: 'content.feeds' })
+  const [footerData, metaData, legalDocuments, locations, payload] =
+    await Promise.all([
+      getCachedGlobal('footer', locale, 1)(),
+      getCachedGlobal('meta', locale, 0)(),
+      getCachedLegalDocuments(locale)(),
+      getCachedLocations(locale)(),
+      getPayload({ config: configPromise }),
+    ])
+  const kinds = postKindsOf(payload)
+  const origin = payload.config.serverURL
+  const siteName = metaData?.siteName
+
+  return (
+    <>
+      {siteName ? (
+        <script
+          dangerouslySetInnerHTML={{
+            __html: jsonLdScript(
+              organizationJsonLd({
+                logo: `${origin}/icon.png`,
+                name: siteName,
+                sameAs: (footerData?.socialLinks ?? [])
+                  .map(({ link }) => link?.url)
+                  .filter((url): url is string => Boolean(url)),
+                url: `${origin}/${locale}`,
+              }),
+            ),
+          }}
+          type="application/ld+json"
+        />
+      ) : null}
+      {/* Site name and description come from `meta`, the one place they are
+        edited, not from a content column that could disagree with it. */}
+      <SiteFooter
+        data={footerData}
+        legalDocuments={legalDocuments}
+        locale={locale}
+        registry={sections}
+        sections={
+          <>
+            {locations.length > 0 && (
+              <FooterLinkList
+                items={locations.map(
+                  ({ slug, name, city, state, hasPage }) => ({
+                    detail:
+                      [city, state].filter(Boolean).join(', ') || undefined,
+                    href: hasPage ? locationPath(locale, slug) : undefined,
+                    label: name,
+                  }),
+                )}
+                title={t('footerHeading')}
+              />
+            )}
+            {/* The main feeds; a section's own is linked from its page. */}
+            <FooterLinkList
+              items={[
+                { href: feedPath(locale, 'posts'), label: tFeeds('allPosts') },
+                ...kinds.map((kind) => ({
+                  href: feedPath(locale, kind.segment),
+                  label: tContent(`postKinds.${kind.value}.title` as never),
+                })),
+                {
+                  href: feedPath(locale, 'publications'),
+                  label: tFeeds('publicationsLink'),
+                },
+              ]}
+              title={tFeeds('heading')}
+            />
+          </>
+        }
+        siteDescription={metaData?.siteDescription || undefined}
+        siteName={metaData?.siteName || undefined}
+      />
+    </>
+  )
+}

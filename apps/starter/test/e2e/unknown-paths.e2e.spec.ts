@@ -1,0 +1,21 @@
+import { expect, test } from './fixtures/test'
+
+/**
+ * A path no locale owns is a 404, never the home page: the proxy lets a
+ * path with a file extension through unprefixed, so a scanner's
+ * `/wp-login.php` reaches `[locale]` as the locale. Every answer refuses a
+ * frame from another site and declares its own type.
+ */
+test.describe('a path no locale owns', () => {
+  test('is a 404', async ({ request }) => {
+    for (const path of ['/wp-login.php', '/x.jpg']) {
+      expect((await request.get(path)).status(), path).toBe(404)
+    }
+  })
+
+  test('answers with the frame and type headers', async ({ request }) => {
+    const headers = (await request.get('/en')).headers()
+    expect(headers['x-frame-options']).toBe('SAMEORIGIN')
+    expect(headers['x-content-type-options']).toBe('nosniff')
+  })
+})

@@ -1,0 +1,28 @@
+import { defineConfig } from '@pravahaone/core'
+
+/**
+ * This site's structural configuration: what the compiler can know
+ * about: locales, the currency, the look, the roles on offer, legal thresholds. Secrets and
+ * per-environment values stay in the environment; editorial content stays in
+ * the CMS. `payload.config.ts` composes the platform from this file.
+ */
+export default defineConfig({
+  site: {
+    locales: [
+      { code: 'en', label: 'English', badge: 'EN' },
+      { code: 'es', label: 'Español', badge: 'ES' },
+      { code: 'fr', label: 'Français', badge: 'FR' },
+      { code: 'hi', label: 'हिन्दी', badge: 'हि' },
+      { code: 'bn', label: 'বাংলা', badge: 'অ' },
+      { code: 'ta', label: 'தமிழ்', badge: 'த' },
+      { code: 'te', label: 'తెలుగు', badge: 'తె' },
+    ],
+    defaultLocale: 'en',
+    timeZone: 'America/New_York',
+  },
+  currency: 'USD',
+  theme: {
+    identity: 'civic',
+    palette: 'graphite-cobalt',
+  },
+})

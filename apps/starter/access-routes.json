@@ -1,0 +1,16 @@
+{
+  "// ": "Who may call each route handler of this app, read by tools/scripts/check-access.mjs. Deny-by-default access covers collections and globals, never these. A word, then why after a dash. An endpoint a config mounts is listed in access-endpoints.json.",
+  "apps/starter/src/app/(frontend)/[locale]/feeds/[...feed]/route.ts GET /[locale]/feeds/[...feed]": "public — a feed of what the site published, read as a visitor; a walled document is never in one",
+  "apps/starter/src/app/(frontend)/[locale]/locations/[slug]/vcard/route.ts GET /[locale]/locations/[slug]/vcard": "public — a published location's contact card, which its page shows",
+  "apps/starter/src/app/(frontend)/next/exit-preview/route.ts GET /next/exit-preview": "public — turns draft mode off for the caller's own browser; reads and writes nothing",
+  "apps/starter/src/app/(frontend)/next/preview/route.ts GET /next/preview": "token — the preview secret, and the collection's own read rule must answer true for the caller: whoever reads its drafts",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts DELETE /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts GET /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts OPTIONS /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts PATCH /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts POST /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/[...slug]/route.ts PUT /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
+  "apps/starter/src/app/(payload)/api/graphql-playground/route.ts GET /api/graphql-playground": "public — Payload's playground page; it holds no data, and Payload's default (`graphQL.disablePlaygroundInProduction`) keeps it out of production",
+  "apps/starter/src/app/(payload)/api/graphql/route.ts OPTIONS /api/graphql": "public — Payload's GraphQL router: each collection's access and deny-by-default access decide",
+  "apps/starter/src/app/(payload)/api/graphql/route.ts POST /api/graphql": "public — Payload's GraphQL router: each collection's access and deny-by-default access decide"
+}

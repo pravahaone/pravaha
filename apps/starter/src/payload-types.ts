@@ -62,69 +62,238 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_106E6C8F".
+ * via the `definition` "OrderStatus".
  */
-export type LexicalNodes_106E6C8F =
-  | SerializedTextNode
-  | SerializedTabNode
-  | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_106E6C8F>
-  | SerializedHeadingNode<LexicalNodes_106E6C8F, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_106E6C8F, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_106E6C8F, LexicalLinkFields>;
+export type OrderStatus = ('processing' | 'completed' | 'cancelled' | 'refunded') | null;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_D0F9AE76".
+ * via the `definition` "LexicalNodes_E70EADCF".
  */
-export type LexicalNodes_D0F9AE76 =
+export type LexicalNodes_E70EADCF =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_D0F9AE76>
-  | SerializedHeadingNode<LexicalNodes_D0F9AE76, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_D0F9AE76, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_D0F9AE76, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_E70EADCF>
+  | SerializedHeadingNode<LexicalNodes_E70EADCF, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_E70EADCF, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_E70EADCF, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_744BEF80".
+ * via the `definition` "LexicalNodes_FD1CD0FA".
  */
-export type LexicalNodes_744BEF80 =
+export type LexicalNodes_FD1CD0FA =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_744BEF80>
-  | SerializedAutoLinkNode<LexicalNodes_744BEF80, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_744BEF80, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_FD1CD0FA>
+  | SerializedAutoLinkNode<LexicalNodes_FD1CD0FA, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_FD1CD0FA, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_658A03C4".
+ * via the `definition` "LexicalNodes_AFFB4B2B".
  */
-export type LexicalNodes_658A03C4 =
+export type LexicalNodes_AFFB4B2B =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_658A03C4>
+  | SerializedParagraphNode<LexicalNodes_AFFB4B2B>
+  | SerializedBlockNode<AddressBlock>
   | SerializedHorizontalRuleNode
-  | SerializedBlockNode<BannerBlock | CodeBlock | MediaBlock_7426DDFC>
-  | SerializedHeadingNode<LexicalNodes_658A03C4, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_658A03C4, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_658A03C4, LexicalLinkFields>;
+  | SerializedQuoteNode<LexicalNodes_AFFB4B2B>
+  | SerializedListNode<LexicalNodes_AFFB4B2B>
+  | SerializedListItemNode<LexicalNodes_AFFB4B2B>
+  | SerializedHeadingNode<LexicalNodes_AFFB4B2B, 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_AFFB4B2B, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_AFFB4B2B, LexicalLinkFields>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_7AC5CF22".
+ */
+export type LexicalNodes_7AC5CF22 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_7AC5CF22>
+  | SerializedAutoLinkNode<LexicalNodes_7AC5CF22, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_7AC5CF22, LexicalLinkFields>
+  | SerializedHeadingNode<LexicalNodes_7AC5CF22, 'h2' | 'h3' | 'h4'>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_CB1B467E".
+ */
+export type LexicalNodes_CB1B467E =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_CB1B467E>
+  | SerializedHeadingNode<LexicalNodes_CB1B467E, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_CB1B467E, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_CB1B467E, LexicalLinkFields>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_13EFAC31".
+ */
+export type LexicalNodes_13EFAC31 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_13EFAC31>
+  | SerializedUploadNode<'media'>
+  | SerializedUploadNode<'user-documents'>
+  | SerializedUploadNode<'album-photos'>
+  | SerializedUploadNode<'publication-files'>
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_13EFAC31>
+  | SerializedListNode<LexicalNodes_13EFAC31>
+  | SerializedListItemNode<LexicalNodes_13EFAC31>
+  | SerializedHeadingNode<LexicalNodes_13EFAC31, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_13EFAC31, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_13EFAC31, LexicalLinkFields>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_ABAF64FB".
+ */
+export type LexicalNodes_ABAF64FB =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_ABAF64FB>
+  | SerializedBlockNode<
+      | BannerBlock
+      | CodeBlock
+      | MediaBlock_7426DDFC
+      | QuoteBlock_A8251D5D
+      | GalleryBlock_9AA91AB0
+      | VideoEmbedBlock_844CB933
+      | DocumentsBlock_25AB7AFE
+    >
+  | SerializedUploadNode<'media'>
+  | SerializedUploadNode<'user-documents'>
+  | SerializedUploadNode<'album-photos'>
+  | SerializedUploadNode<'publication-files'>
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_ABAF64FB>
+  | SerializedListNode<LexicalNodes_ABAF64FB>
+  | SerializedListItemNode<LexicalNodes_ABAF64FB>
+  | SerializedHeadingNode<LexicalNodes_ABAF64FB, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_ABAF64FB, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_ABAF64FB, LexicalLinkFields>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_2DF92351".
+ */
+export type LexicalNodes_2DF92351 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_2DF92351>
+  | SerializedBlockNode<LegalPlaceholderBlock>
+  | SerializedInlineBlockNode<LegalValueBlock | LegalFeatureBlock>
+  | SerializedListNode<LexicalNodes_2DF92351>
+  | SerializedListItemNode<LexicalNodes_2DF92351>
+  | SerializedHeadingNode<LexicalNodes_2DF92351, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_2DF92351, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_2DF92351, LexicalLinkFields>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_A4B6C426".
+ */
+export type LexicalNodes_A4B6C426 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_A4B6C426>
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_A4B6C426>
+  | SerializedListNode<LexicalNodes_A4B6C426>
+  | SerializedListItemNode<LexicalNodes_A4B6C426>
+  | SerializedHeadingNode<LexicalNodes_A4B6C426, 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_A4B6C426, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_A4B6C426, LexicalLinkFields>;
 
 export interface Config {
   auth: {
     users: UserAuthOperations;
   };
-  blocks: {};
+  blocks: {
+    cta: CallToActionBlock;
+    content: ContentBlock;
+    banner: BannerBlock_5666D832;
+    code: CodeBlock_86A1A6C3;
+    mediaBlock: MediaBlock;
+    quote: QuoteBlock;
+    personFacts: PersonFactsBlock;
+    gallery: GalleryBlock;
+    videoEmbed: VideoEmbedBlock;
+    documents: DocumentsBlock;
+    formBlock: FormBlock;
+    navPromo: NavPromoBlock;
+    listing: ListingBlock;
+    address: AddressBlock_F3D603CA;
+    locationHeader: LocationHeaderBlock;
+  };
   collections: {
-    folders: Folder;
+    media: Media;
+    'media-folders': MediaFolder;
+    users: User;
+    'pending-email-links': PendingEmailLink;
+    'user-documents': UserDocument;
+    'user-journal': UserJournal;
+    'user-merge-requests': UserMergeRequest;
+    'user-notes': UserNote;
+    sessions: Session;
+    accounts: Account;
+    verifications: Verification;
+    passkeys: Passkey;
+    twoFactors: TwoFactor;
+    rateLimits: RateLimit;
+    'incoming-payments': IncomingPayment;
+    'payer-pairings': PayerPairing;
+    'payment-reports': PaymentReport;
     pages: Page;
     posts: Post;
-    media: Media;
-    categories: Category;
-    users: User;
+    tags: Tag;
+    'legal-documents': LegalDocument;
+    albums: Album;
+    'album-photos': AlbumPhoto;
+    biographies: Biography;
+    places: Place;
+    facilities: Facility;
+    'timeline-entries': TimelineEntry;
+    quotes: Quote;
     redirects: Redirect;
     forms: Form;
     'form-submissions': FormSubmission;
+    publications: Publication;
+    'publication-entries': PublicationEntry;
+    series: Series;
+    'publication-files': PublicationFile;
+    issues: Issue;
+    subscribers: Subscriber;
+    suppressions: Suppression;
+    locations: Location;
+    'legal-entities': LegalEntity;
+    activities: Activity;
+    donations: Donation;
+    'recurring-donations': RecurringDonation;
+    events: Event;
+    registrations: Registration;
+    'waiver-snapshots': WaiverSnapshot;
+    'stay-types': StayType;
+    'stay-rooms': StayRoom;
+    schedules: Schedule;
+    reservations: Reservation;
+    categories: Category;
+    'product-collections': ProductCollection;
+    coupons: Coupon;
+    addresses: Address;
+    variants: Variant;
+    variantTypes: VariantType;
+    variantOptions: VariantOption;
+    products: Product;
+    carts: Cart;
+    orders: Order;
+    transactions: Transaction;
     search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -132,17 +301,89 @@ export interface Config {
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    users: {
+      bookings: 'reservations';
+      cart: 'carts';
+    };
+    albums: {
+      photos: 'album-photos';
+    };
+    locations: {
+      pages: 'pages';
+    };
+    'stay-types': {
+      resources: 'stay-rooms';
+    };
+    variantTypes: {
+      options: 'variantOptions';
+    };
+    products: {
+      variants: 'variants';
+    };
+  };
   collectionsSelect: {
-    folders: FoldersSelect<false> | FoldersSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    'media-folders': MediaFoldersSelect<false> | MediaFoldersSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
+    'pending-email-links': PendingEmailLinksSelect<false> | PendingEmailLinksSelect<true>;
+    'user-documents': UserDocumentsSelect<false> | UserDocumentsSelect<true>;
+    'user-journal': UserJournalSelect<false> | UserJournalSelect<true>;
+    'user-merge-requests': UserMergeRequestsSelect<false> | UserMergeRequestsSelect<true>;
+    'user-notes': UserNotesSelect<false> | UserNotesSelect<true>;
+    sessions: SessionsSelect<false> | SessionsSelect<true>;
+    accounts: AccountsSelect<false> | AccountsSelect<true>;
+    verifications: VerificationsSelect<false> | VerificationsSelect<true>;
+    passkeys: PasskeysSelect<false> | PasskeysSelect<true>;
+    twoFactors: TwoFactorsSelect<false> | TwoFactorsSelect<true>;
+    rateLimits: RateLimitsSelect<false> | RateLimitsSelect<true>;
+    'incoming-payments': IncomingPaymentsSelect<false> | IncomingPaymentsSelect<true>;
+    'payer-pairings': PayerPairingsSelect<false> | PayerPairingsSelect<true>;
+    'payment-reports': PaymentReportsSelect<false> | PaymentReportsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
+    tags: TagsSelect<false> | TagsSelect<true>;
+    'legal-documents': LegalDocumentsSelect<false> | LegalDocumentsSelect<true>;
+    albums: AlbumsSelect<false> | AlbumsSelect<true>;
+    'album-photos': AlbumPhotosSelect<false> | AlbumPhotosSelect<true>;
+    biographies: BiographiesSelect<false> | BiographiesSelect<true>;
+    places: PlacesSelect<false> | PlacesSelect<true>;
+    facilities: FacilitiesSelect<false> | FacilitiesSelect<true>;
+    'timeline-entries': TimelineEntriesSelect<false> | TimelineEntriesSelect<true>;
+    quotes: QuotesSelect<false> | QuotesSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
+    publications: PublicationsSelect<false> | PublicationsSelect<true>;
+    'publication-entries': PublicationEntriesSelect<false> | PublicationEntriesSelect<true>;
+    series: SeriesSelect<false> | SeriesSelect<true>;
+    'publication-files': PublicationFilesSelect<false> | PublicationFilesSelect<true>;
+    issues: IssuesSelect<false> | IssuesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    suppressions: SuppressionsSelect<false> | SuppressionsSelect<true>;
+    locations: LocationsSelect<false> | LocationsSelect<true>;
+    'legal-entities': LegalEntitiesSelect<false> | LegalEntitiesSelect<true>;
+    activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
+    donations: DonationsSelect<false> | DonationsSelect<true>;
+    'recurring-donations': RecurringDonationsSelect<false> | RecurringDonationsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    registrations: RegistrationsSelect<false> | RegistrationsSelect<true>;
+    'waiver-snapshots': WaiverSnapshotsSelect<false> | WaiverSnapshotsSelect<true>;
+    'stay-types': StayTypesSelect<false> | StayTypesSelect<true>;
+    'stay-rooms': StayRoomsSelect<false> | StayRoomsSelect<true>;
+    schedules: SchedulesSelect<false> | SchedulesSelect<true>;
+    reservations: ReservationsSelect<false> | ReservationsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    'product-collections': ProductCollectionsSelect<false> | ProductCollectionsSelect<true>;
+    coupons: CouponsSelect<false> | CouponsSelect<true>;
+    addresses: AddressesSelect<false> | AddressesSelect<true>;
+    variants: VariantsSelect<false> | VariantsSelect<true>;
+    variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
+    variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    carts: CartsSelect<false> | CartsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    transactions: TransactionsSelect<false> | TransactionsSelect<true>;
     search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -153,22 +394,61 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  fallbackLocale: null;
+  fallbackLocale:
+    | ('false' | 'none' | 'null')
+    | false
+    | null
+    | ('en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te')
+    | ('en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te')[];
   globals: {
+    meta: Meta;
+    'payment-instructions': PaymentInstruction;
     header: Header;
     footer: Footer;
+    'store-settings': StoreSetting;
+    'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
+    meta: MetaSelect<false> | MetaSelect<true>;
+    'payment-instructions': PaymentInstructionsSelect<false> | PaymentInstructionsSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
-  locale: null;
+  locale: 'en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te';
   widgets: {
+    'reservation-todays-reservations': ReservationTodaysReservationsWidget;
+    'alt-text-health': AltTextHealthWidget;
+    'pravaha-roles': PravahaRolesWidget;
+    welcome: WelcomeWidget;
     collections: CollectionsWidget;
+    'collection-query': CollectionQueryWidget;
+    activity: ActivityWidget;
+    'upload-dropzone': UploadDropzoneWidget;
   };
   user: User;
   jobs: {
     tasks: {
+      messagingDeliverEmail: TaskMessagingDeliverEmail;
+      profileClaimRecords: TaskProfileClaimRecords;
+      profileClaimNewRecords: TaskProfileClaimNewRecords;
+      paymentSettlePaidReport: TaskPaymentSettlePaidReport;
+      contentRefreshLegalDocuments: TaskContentRefreshLegalDocuments;
+      contentDeleteExpiredSubmissions: TaskContentDeleteExpiredSubmissions;
+      publicationGenerateEpub: TaskPublicationGenerateEpub;
+      subscriptionSendIssue: TaskSubscriptionSendIssue;
+      subscriptionCollectDigests: TaskSubscriptionCollectDigests;
+      reservationCancelWithEvent: TaskReservationCancelWithEvent;
+      reservationSyncEventTimezones: TaskReservationSyncEventTimezones;
+      reservationExpireCheckout: TaskReservationExpireCheckout;
+      reservationBookLinkedStay: TaskReservationBookLinkedStay;
+      reservationRemindRegistration: TaskReservationRemindRegistration;
+      reservationRemindPayment: TaskReservationRemindPayment;
+      storeCaptureHold: TaskStoreCaptureHold;
+      storeRemindStaff: TaskStoreRemindStaff;
+      storeCancelLapsedOrder: TaskStoreCancelLapsedOrder;
+      translateContent: TaskTranslateContent;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -176,6 +456,22 @@ export interface Config {
       };
     };
     workflows: unknown;
+  };
+  /**
+   * Generated by the Payload Ecommerce plugin
+   */
+  ecommerce: {
+    collections: {
+      addresses: Address;
+      carts: Cart;
+      customers?: User;
+      orders: Order;
+      products: Product;
+      transactions: Transaction;
+      variantOptions: VariantOption;
+      variants: Variant;
+      variantTypes: VariantType;
+    };
   };
 }
 export interface UserAuthOperations {
@@ -198,243 +494,10 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "folders".
- */
-export interface Folder {
-  id: string;
-  _h_folders?: (string | null) | Folder;
-  name: string;
-  updatedAt: string;
-  createdAt: string;
-  _h_slugPath?: string | null;
-  _h_titlePath?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages".
- */
-export interface Page {
-  id: string;
-  title: string;
-  hero: {
-    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_106E6C8F> | null;
-    links?:
-      | {
-          link: {
-            type?: ('reference' | 'custom') | null;
-            newTab?: boolean | null;
-            reference?:
-              | ({
-                  relationTo: 'pages';
-                  value: string | Page;
-                } | null)
-              | ({
-                  relationTo: 'posts';
-                  value: string | Post;
-                } | null);
-            url?: string | null;
-            label: string;
-            /**
-             * Choose how the link should be rendered.
-             */
-            appearance?: ('default' | 'outline') | null;
-          };
-          id?: string | null;
-        }[]
-      | null;
-    media?: (string | null) | Media;
-  };
-  layout: (CallToActionBlock | ContentBlock | MediaBlock | ArchiveBlock | FormBlock)[];
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    description?: string | null;
-  };
-  publishedAt?: string | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
- */
-export interface Post {
-  id: string;
-  title: string;
-  heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_658A03C4>;
-  relatedPosts?: (string | Post)[] | null;
-  categories?: (string | Category)[] | null;
-  meta?: {
-    title?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-    description?: string | null;
-  };
-  publishedAt?: string | null;
-  authors?: (string | User)[] | null;
-  populatedAuthors?:
-    | {
-        id?: string | null;
-        name?: string | null;
-      }[]
-    | null;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: string;
-  alt?: string | null;
-  _h_folders?: (string | null) | Folder;
-  caption?: LexicalRichText<LexicalNodes_744BEF80> | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-  variants?: {
-    thumbnail?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    square?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    small?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    medium?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    large?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    xlarge?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-    og?: {
-      url?: string | null;
-      width?: number | null;
-      height?: number | null;
-      mimeType?: string | null;
-      filesize?: number | null;
-      filename?: string | null;
-    };
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: string;
-  title: string;
-  /**
-   * When enabled, the slug will auto-generate from the title field on save and autosave.
-   */
-  generateSlug?: boolean | null;
-  slug: string;
-  parent?: (string | null) | Category;
-  breadcrumbs?:
-    | {
-        doc?: (string | null) | Category;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: string;
-  name?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
-  richText?: LexicalRichText<LexicalNodes_106E6C8F> | null;
+  richText?: LexicalRichText<LexicalNodes_CB1B467E> | null;
   links?:
     | {
         link: {
@@ -448,6 +511,18 @@ export interface CallToActionBlock {
             | ({
                 relationTo: 'posts';
                 value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
               } | null);
           url?: string | null;
           label: string;
@@ -465,13 +540,3965 @@ export interface CallToActionBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: string;
+  _order?: string | null;
+  parent?: (string | null) | Page;
+  title: string;
+  hero: {
+    type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
+    richText?: LexicalRichText<LexicalNodes_CB1B467E> | null;
+    links?:
+      | {
+          link: {
+            type?: ('reference' | 'custom') | null;
+            newTab?: boolean | null;
+            reference?:
+              | ({
+                  relationTo: 'pages';
+                  value: string | Page;
+                } | null)
+              | ({
+                  relationTo: 'posts';
+                  value: string | Post;
+                } | null)
+              | ({
+                  relationTo: 'albums';
+                  value: string | Album;
+                } | null)
+              | ({
+                  relationTo: 'publications';
+                  value: string | Publication;
+                } | null)
+              | ({
+                  relationTo: 'events';
+                  value: string | Event;
+                } | null);
+            url?: string | null;
+            label: string;
+            /**
+             * Choose how the link should be rendered.
+             */
+            appearance?: ('default' | 'outline') | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Image or video. A video plays muted and looped, with a pause control, and is replaced by the poster below for visitors who prefer reduced motion.
+     */
+    media?: (string | null) | Media;
+    /**
+     * Only used when the background above is a video. Shown before playback starts, in place of the video under reduced-motion, INSTEAD of the video entirely on narrow viewports and metered connections, and measured to size the text contrast scrim. A video background without a poster falls back to a heavier scrim and shows nothing at all on a phone.
+     */
+    posterImage?: (string | null) | Media;
+  };
+  layout: (
+    | CallToActionBlock
+    | ContentBlock
+    | MediaBlock
+    | QuoteBlock
+    | PersonFactsBlock
+    | GalleryBlock
+    | VideoEmbedBlock
+    | DocumentsBlock
+    | FormBlock
+    | ListingBlock
+    | LocationHeaderBlock
+  )[];
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  /**
+   * The last part of the page’s address. From the title when left empty; unique among the pages under the same parent.
+   */
+  slug?: string | null;
+  /**
+   * The page’s address on the site, from its parent’s and its own slug. Moving or renaming a page changes it, and the pages beneath follow.
+   */
+  path?: string | null;
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title: string;
+  /**
+   * What sort of writing this is. It sets where the post is listed and the address it answers at.
+   */
+  kind: string;
+  heroImage?: (string | null) | Media;
+  content: LexicalRichText<LexicalNodes_ABAF64FB>;
+  relatedPosts?: (string | Post)[] | null;
+  tags?: (string | Tag)[] | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  publishedAt?: string | null;
+  /**
+   * Who may edit this post. Not the byline: a reader sees the biographies below.
+   */
+  authors?: (string | User)[] | null;
+  /**
+   * Whose names the post is shown under.
+   */
+  byline?: (string | Biography)[] | null;
+  slug: string;
+  /**
+   * The post’s address on the site, from its kind and its slug. Changing either changes it, and the old address redirects.
+   */
+  path?: string | null;
+  newsletter?: {
+    /**
+     * Sent once, to the subscribers of this document’s tags, when it first publishes. Later edits change the page and nothing in any inbox.
+     */
+    sendOnPublish?: boolean | null;
+    /**
+     * By email only makes this an announcement: it mails on publish and has no page on the site.
+     */
+    visibility?: ('both' | 'web' | 'email') | null;
+    /**
+     * When this first published. The send happens once, then.
+     */
+    firstPublishedAt?: string | null;
+  };
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * The event this is about, if any: a report of it, or a story ahead of it. It is listed on that event’s page.
+   */
+  event?: (string | null) | Event;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: string;
+  /**
+   * Measured automatically on upload. Drives the contrast scrim for text over this image.
+   */
+  luminance?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  blurDataURL?: string | null;
+  caption?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
+  folder?: (string | null) | MediaFolder;
+  alt?: string | null;
+  /**
+   * Keywords which describe the image. Used when searching for the image.
+   */
+  keywords?: string[] | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+  };
+  focalX?: number | null;
+  focalY?: number | null;
+  variants?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    og?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-folders".
+ */
+export interface MediaFolder {
+  id: string;
+  folder?: (string | null) | MediaFolder;
+  name: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: string;
+  /**
+   * The roles this account holds. A role is a job declared in code; the Roles view says what each may do. Only a superuser changes this, and a grant past its end date grants nothing.
+   */
+  grants?:
+    | {
+        /**
+         * As <module>:<role>, for example reservation:check-in. Fixed once saved: end this grant and add another to change it.
+         */
+        role: string;
+        /**
+         * When the grant ends. Read at every check, so nobody has to remember to remove it. Empty means until revoked.
+         */
+        until?: string | null;
+        /**
+         * Where the role holds: it is granted per location, and does nothing elsewhere.
+         */
+        locations?: (string | Location)[] | null;
+        /**
+         * Why: "desk volunteer for the autumn fair".
+         */
+        note?: string | null;
+        grantedBy?: (string | null) | User;
+        grantedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * System-derived external reference. Not guaranteed unique. Never editable.
+   */
+  publicId?: string | null;
+  /**
+   * Composed from first and last name when either is set. Better Auth requires this field and writes it directly on social sign-up, which is why it is stored rather than virtual.
+   */
+  name?: string | null;
+  /**
+   * Which language they prefer to browse the site in. Unset means auto-detect from the browser.
+   */
+  preferredLocale?: string | null;
+  /**
+   * IANA timezone identifier, e.g. "Asia/Tokyo". Unset means auto-detect from the browser. Used for date and time display.
+   */
+  timezone?:
+    | (
+        | 'Africa/Abidjan'
+        | 'Africa/Accra'
+        | 'Africa/Addis_Ababa'
+        | 'Africa/Algiers'
+        | 'Africa/Asmera'
+        | 'Africa/Bamako'
+        | 'Africa/Bangui'
+        | 'Africa/Banjul'
+        | 'Africa/Bissau'
+        | 'Africa/Blantyre'
+        | 'Africa/Brazzaville'
+        | 'Africa/Bujumbura'
+        | 'Africa/Cairo'
+        | 'Africa/Casablanca'
+        | 'Africa/Ceuta'
+        | 'Africa/Conakry'
+        | 'Africa/Dakar'
+        | 'Africa/Dar_es_Salaam'
+        | 'Africa/Djibouti'
+        | 'Africa/Douala'
+        | 'Africa/El_Aaiun'
+        | 'Africa/Freetown'
+        | 'Africa/Gaborone'
+        | 'Africa/Harare'
+        | 'Africa/Johannesburg'
+        | 'Africa/Juba'
+        | 'Africa/Kampala'
+        | 'Africa/Khartoum'
+        | 'Africa/Kigali'
+        | 'Africa/Kinshasa'
+        | 'Africa/Lagos'
+        | 'Africa/Libreville'
+        | 'Africa/Lome'
+        | 'Africa/Luanda'
+        | 'Africa/Lubumbashi'
+        | 'Africa/Lusaka'
+        | 'Africa/Malabo'
+        | 'Africa/Maputo'
+        | 'Africa/Maseru'
+        | 'Africa/Mbabane'
+        | 'Africa/Mogadishu'
+        | 'Africa/Monrovia'
+        | 'Africa/Nairobi'
+        | 'Africa/Ndjamena'
+        | 'Africa/Niamey'
+        | 'Africa/Nouakchott'
+        | 'Africa/Ouagadougou'
+        | 'Africa/Porto-Novo'
+        | 'Africa/Sao_Tome'
+        | 'Africa/Tripoli'
+        | 'Africa/Tunis'
+        | 'Africa/Windhoek'
+        | 'America/Adak'
+        | 'America/Anchorage'
+        | 'America/Anguilla'
+        | 'America/Antigua'
+        | 'America/Araguaina'
+        | 'America/Argentina/La_Rioja'
+        | 'America/Argentina/Rio_Gallegos'
+        | 'America/Argentina/Salta'
+        | 'America/Argentina/San_Juan'
+        | 'America/Argentina/San_Luis'
+        | 'America/Argentina/Tucuman'
+        | 'America/Argentina/Ushuaia'
+        | 'America/Aruba'
+        | 'America/Asuncion'
+        | 'America/Bahia'
+        | 'America/Bahia_Banderas'
+        | 'America/Barbados'
+        | 'America/Belem'
+        | 'America/Belize'
+        | 'America/Blanc-Sablon'
+        | 'America/Boa_Vista'
+        | 'America/Bogota'
+        | 'America/Boise'
+        | 'America/Buenos_Aires'
+        | 'America/Cambridge_Bay'
+        | 'America/Campo_Grande'
+        | 'America/Cancun'
+        | 'America/Caracas'
+        | 'America/Catamarca'
+        | 'America/Cayenne'
+        | 'America/Cayman'
+        | 'America/Chicago'
+        | 'America/Chihuahua'
+        | 'America/Ciudad_Juarez'
+        | 'America/Coral_Harbour'
+        | 'America/Cordoba'
+        | 'America/Costa_Rica'
+        | 'America/Coyhaique'
+        | 'America/Creston'
+        | 'America/Cuiaba'
+        | 'America/Curacao'
+        | 'America/Danmarkshavn'
+        | 'America/Dawson'
+        | 'America/Dawson_Creek'
+        | 'America/Denver'
+        | 'America/Detroit'
+        | 'America/Dominica'
+        | 'America/Edmonton'
+        | 'America/Eirunepe'
+        | 'America/El_Salvador'
+        | 'America/Fort_Nelson'
+        | 'America/Fortaleza'
+        | 'America/Glace_Bay'
+        | 'America/Godthab'
+        | 'America/Goose_Bay'
+        | 'America/Grand_Turk'
+        | 'America/Grenada'
+        | 'America/Guadeloupe'
+        | 'America/Guatemala'
+        | 'America/Guayaquil'
+        | 'America/Guyana'
+        | 'America/Halifax'
+        | 'America/Havana'
+        | 'America/Hermosillo'
+        | 'America/Indiana/Knox'
+        | 'America/Indiana/Marengo'
+        | 'America/Indiana/Petersburg'
+        | 'America/Indiana/Tell_City'
+        | 'America/Indiana/Vevay'
+        | 'America/Indiana/Vincennes'
+        | 'America/Indiana/Winamac'
+        | 'America/Indianapolis'
+        | 'America/Inuvik'
+        | 'America/Iqaluit'
+        | 'America/Jamaica'
+        | 'America/Jujuy'
+        | 'America/Juneau'
+        | 'America/Kentucky/Monticello'
+        | 'America/Kralendijk'
+        | 'America/La_Paz'
+        | 'America/Lima'
+        | 'America/Los_Angeles'
+        | 'America/Louisville'
+        | 'America/Lower_Princes'
+        | 'America/Maceio'
+        | 'America/Managua'
+        | 'America/Manaus'
+        | 'America/Marigot'
+        | 'America/Martinique'
+        | 'America/Matamoros'
+        | 'America/Mazatlan'
+        | 'America/Mendoza'
+        | 'America/Menominee'
+        | 'America/Merida'
+        | 'America/Metlakatla'
+        | 'America/Mexico_City'
+        | 'America/Miquelon'
+        | 'America/Moncton'
+        | 'America/Monterrey'
+        | 'America/Montevideo'
+        | 'America/Montserrat'
+        | 'America/Nassau'
+        | 'America/New_York'
+        | 'America/Nome'
+        | 'America/Noronha'
+        | 'America/North_Dakota/Beulah'
+        | 'America/North_Dakota/Center'
+        | 'America/North_Dakota/New_Salem'
+        | 'America/Ojinaga'
+        | 'America/Panama'
+        | 'America/Paramaribo'
+        | 'America/Phoenix'
+        | 'America/Port-au-Prince'
+        | 'America/Port_of_Spain'
+        | 'America/Porto_Velho'
+        | 'America/Puerto_Rico'
+        | 'America/Punta_Arenas'
+        | 'America/Rankin_Inlet'
+        | 'America/Recife'
+        | 'America/Regina'
+        | 'America/Resolute'
+        | 'America/Rio_Branco'
+        | 'America/Santarem'
+        | 'America/Santiago'
+        | 'America/Santo_Domingo'
+        | 'America/Sao_Paulo'
+        | 'America/Scoresbysund'
+        | 'America/Sitka'
+        | 'America/St_Barthelemy'
+        | 'America/St_Johns'
+        | 'America/St_Kitts'
+        | 'America/St_Lucia'
+        | 'America/St_Thomas'
+        | 'America/St_Vincent'
+        | 'America/Swift_Current'
+        | 'America/Tegucigalpa'
+        | 'America/Thule'
+        | 'America/Tijuana'
+        | 'America/Toronto'
+        | 'America/Tortola'
+        | 'America/Vancouver'
+        | 'America/Whitehorse'
+        | 'America/Winnipeg'
+        | 'America/Yakutat'
+        | 'Antarctica/Casey'
+        | 'Antarctica/Davis'
+        | 'Antarctica/DumontDUrville'
+        | 'Antarctica/Macquarie'
+        | 'Antarctica/Mawson'
+        | 'Antarctica/McMurdo'
+        | 'Antarctica/Palmer'
+        | 'Antarctica/Rothera'
+        | 'Antarctica/Syowa'
+        | 'Antarctica/Troll'
+        | 'Antarctica/Vostok'
+        | 'Arctic/Longyearbyen'
+        | 'Asia/Aden'
+        | 'Asia/Almaty'
+        | 'Asia/Amman'
+        | 'Asia/Anadyr'
+        | 'Asia/Aqtau'
+        | 'Asia/Aqtobe'
+        | 'Asia/Ashgabat'
+        | 'Asia/Atyrau'
+        | 'Asia/Baghdad'
+        | 'Asia/Bahrain'
+        | 'Asia/Baku'
+        | 'Asia/Bangkok'
+        | 'Asia/Barnaul'
+        | 'Asia/Beirut'
+        | 'Asia/Bishkek'
+        | 'Asia/Brunei'
+        | 'Asia/Calcutta'
+        | 'Asia/Chita'
+        | 'Asia/Colombo'
+        | 'Asia/Damascus'
+        | 'Asia/Dhaka'
+        | 'Asia/Dili'
+        | 'Asia/Dubai'
+        | 'Asia/Dushanbe'
+        | 'Asia/Famagusta'
+        | 'Asia/Gaza'
+        | 'Asia/Hebron'
+        | 'Asia/Hong_Kong'
+        | 'Asia/Hovd'
+        | 'Asia/Irkutsk'
+        | 'Asia/Jakarta'
+        | 'Asia/Jayapura'
+        | 'Asia/Jerusalem'
+        | 'Asia/Kabul'
+        | 'Asia/Kamchatka'
+        | 'Asia/Karachi'
+        | 'Asia/Katmandu'
+        | 'Asia/Khandyga'
+        | 'Asia/Krasnoyarsk'
+        | 'Asia/Kuala_Lumpur'
+        | 'Asia/Kuching'
+        | 'Asia/Kuwait'
+        | 'Asia/Macau'
+        | 'Asia/Magadan'
+        | 'Asia/Makassar'
+        | 'Asia/Manila'
+        | 'Asia/Muscat'
+        | 'Asia/Nicosia'
+        | 'Asia/Novokuznetsk'
+        | 'Asia/Novosibirsk'
+        | 'Asia/Omsk'
+        | 'Asia/Oral'
+        | 'Asia/Phnom_Penh'
+        | 'Asia/Pontianak'
+        | 'Asia/Pyongyang'
+        | 'Asia/Qatar'
+        | 'Asia/Qostanay'
+        | 'Asia/Qyzylorda'
+        | 'Asia/Rangoon'
+        | 'Asia/Riyadh'
+        | 'Asia/Saigon'
+        | 'Asia/Sakhalin'
+        | 'Asia/Samarkand'
+        | 'Asia/Seoul'
+        | 'Asia/Shanghai'
+        | 'Asia/Singapore'
+        | 'Asia/Srednekolymsk'
+        | 'Asia/Taipei'
+        | 'Asia/Tashkent'
+        | 'Asia/Tbilisi'
+        | 'Asia/Tehran'
+        | 'Asia/Thimphu'
+        | 'Asia/Tokyo'
+        | 'Asia/Tomsk'
+        | 'Asia/Ulaanbaatar'
+        | 'Asia/Urumqi'
+        | 'Asia/Ust-Nera'
+        | 'Asia/Vientiane'
+        | 'Asia/Vladivostok'
+        | 'Asia/Yakutsk'
+        | 'Asia/Yekaterinburg'
+        | 'Asia/Yerevan'
+        | 'Atlantic/Azores'
+        | 'Atlantic/Bermuda'
+        | 'Atlantic/Canary'
+        | 'Atlantic/Cape_Verde'
+        | 'Atlantic/Faeroe'
+        | 'Atlantic/Madeira'
+        | 'Atlantic/Reykjavik'
+        | 'Atlantic/South_Georgia'
+        | 'Atlantic/St_Helena'
+        | 'Atlantic/Stanley'
+        | 'Australia/Adelaide'
+        | 'Australia/Brisbane'
+        | 'Australia/Broken_Hill'
+        | 'Australia/Darwin'
+        | 'Australia/Eucla'
+        | 'Australia/Hobart'
+        | 'Australia/Lindeman'
+        | 'Australia/Lord_Howe'
+        | 'Australia/Melbourne'
+        | 'Australia/Perth'
+        | 'Australia/Sydney'
+        | 'Europe/Amsterdam'
+        | 'Europe/Andorra'
+        | 'Europe/Astrakhan'
+        | 'Europe/Athens'
+        | 'Europe/Belgrade'
+        | 'Europe/Berlin'
+        | 'Europe/Bratislava'
+        | 'Europe/Brussels'
+        | 'Europe/Bucharest'
+        | 'Europe/Budapest'
+        | 'Europe/Busingen'
+        | 'Europe/Chisinau'
+        | 'Europe/Copenhagen'
+        | 'Europe/Dublin'
+        | 'Europe/Gibraltar'
+        | 'Europe/Guernsey'
+        | 'Europe/Helsinki'
+        | 'Europe/Isle_of_Man'
+        | 'Europe/Istanbul'
+        | 'Europe/Jersey'
+        | 'Europe/Kaliningrad'
+        | 'Europe/Kiev'
+        | 'Europe/Kirov'
+        | 'Europe/Lisbon'
+        | 'Europe/Ljubljana'
+        | 'Europe/London'
+        | 'Europe/Luxembourg'
+        | 'Europe/Madrid'
+        | 'Europe/Malta'
+        | 'Europe/Mariehamn'
+        | 'Europe/Minsk'
+        | 'Europe/Monaco'
+        | 'Europe/Moscow'
+        | 'Europe/Oslo'
+        | 'Europe/Paris'
+        | 'Europe/Podgorica'
+        | 'Europe/Prague'
+        | 'Europe/Riga'
+        | 'Europe/Rome'
+        | 'Europe/Samara'
+        | 'Europe/San_Marino'
+        | 'Europe/Sarajevo'
+        | 'Europe/Saratov'
+        | 'Europe/Simferopol'
+        | 'Europe/Skopje'
+        | 'Europe/Sofia'
+        | 'Europe/Stockholm'
+        | 'Europe/Tallinn'
+        | 'Europe/Tirane'
+        | 'Europe/Ulyanovsk'
+        | 'Europe/Vaduz'
+        | 'Europe/Vatican'
+        | 'Europe/Vienna'
+        | 'Europe/Vilnius'
+        | 'Europe/Volgograd'
+        | 'Europe/Warsaw'
+        | 'Europe/Zagreb'
+        | 'Europe/Zurich'
+        | 'Indian/Antananarivo'
+        | 'Indian/Chagos'
+        | 'Indian/Christmas'
+        | 'Indian/Cocos'
+        | 'Indian/Comoro'
+        | 'Indian/Kerguelen'
+        | 'Indian/Mahe'
+        | 'Indian/Maldives'
+        | 'Indian/Mauritius'
+        | 'Indian/Mayotte'
+        | 'Indian/Reunion'
+        | 'Pacific/Apia'
+        | 'Pacific/Auckland'
+        | 'Pacific/Bougainville'
+        | 'Pacific/Chatham'
+        | 'Pacific/Easter'
+        | 'Pacific/Efate'
+        | 'Pacific/Enderbury'
+        | 'Pacific/Fakaofo'
+        | 'Pacific/Fiji'
+        | 'Pacific/Funafuti'
+        | 'Pacific/Galapagos'
+        | 'Pacific/Gambier'
+        | 'Pacific/Guadalcanal'
+        | 'Pacific/Guam'
+        | 'Pacific/Honolulu'
+        | 'Pacific/Kiritimati'
+        | 'Pacific/Kosrae'
+        | 'Pacific/Kwajalein'
+        | 'Pacific/Majuro'
+        | 'Pacific/Marquesas'
+        | 'Pacific/Midway'
+        | 'Pacific/Nauru'
+        | 'Pacific/Niue'
+        | 'Pacific/Norfolk'
+        | 'Pacific/Noumea'
+        | 'Pacific/Pago_Pago'
+        | 'Pacific/Palau'
+        | 'Pacific/Pitcairn'
+        | 'Pacific/Ponape'
+        | 'Pacific/Port_Moresby'
+        | 'Pacific/Rarotonga'
+        | 'Pacific/Saipan'
+        | 'Pacific/Tahiti'
+        | 'Pacific/Tarawa'
+        | 'Pacific/Tongatapu'
+        | 'Pacific/Truk'
+        | 'Pacific/Wake'
+        | 'Pacific/Wallis'
+        | 'UTC'
+      )
+    | null;
+  /**
+   * The time zone their device last reported, which mails use while their own is unset (auto-detect). Written by the site, not by hand.
+   */
+  deviceTimezone?: string | null;
+  /**
+   * Set automatically when a sign-in finds this account's preferred language no longer supported - records what it was reset FROM, for the one-time notice on the account page. Cleared when that notice is dismissed.
+   */
+  localeResetFrom?: string | null;
+  /**
+   * Where one-time codes for the second factor are sent. SMS is weaker than an authenticator app (SIM swap); offered so a member with no authenticator still has a second factor.
+   */
+  twoFactorOtpChannel?: ('email' | 'sms') | null;
+  /**
+   * Which theme they prefer: system, light or dark. Never a signup default.
+   */
+  theme?: ('system' | 'light' | 'dark') | null;
+  email: string;
+  /**
+   * Set by Better Auth when the address is confirmed, or by the provider on social sign-in.
+   */
+  emailVerified?: boolean | null;
+  twoFactorEnabled?: boolean | null;
+  /**
+   * Derived: the verified primary number from the phone list below. Where SMS codes go.
+   */
+  phoneNumber?: string | null;
+  /**
+   * Derived alongside phoneNumber.
+   */
+  phoneNumberVerified?: boolean | null;
+  /**
+   * Avatar URL supplied by the social provider. Not a Payload upload.
+   */
+  image?: string | null;
+  givenName?: string | null;
+  familyName?: string | null;
+  honorificPrefix?: ('mr' | 'mrs' | 'ms' | 'dr' | 'rev' | 'prof') | null;
+  additionalName?: string | null;
+  honorificSuffix?: ('jr' | 'sr' | 'phd') | null;
+  /**
+   * As this person describes themselves.
+   */
+  pronouns?: ('he-him' | 'she-her' | 'they-them') | null;
+  /**
+   * Version of the Terms document this user accepted. Set at signup - not edited by hand.
+   */
+  termsAcceptedVersion?: string | null;
+  /**
+   * When they accepted it. Set automatically.
+   */
+  termsAcceptedAt?: string | null;
+  /**
+   * Optional; once given, the full date: year, month and day. An older record may hold only part of one, which staff can correct or clear here. Stored encrypted: it cannot be searched, sorted or filtered here, and a database backup does not expose it. An admin can still read it.
+   */
+  birthdate?: string | null;
+  /**
+   * Set automatically when a birthdate puts this person under the app’s age threshold: marketing consent is withdrawn and the account is flagged. It does NOT block sign-in, and it does not clear itself when they come of age — a human clears it, so there is a record of who decided the account may be mailed again.
+   */
+  minorRestrictedAt?: string | null;
+  /**
+   * Staff-only. Never shown to users, and grants NOTHING — no shared view, no sign-in, and above all no role inheritance.
+   */
+  relationships?:
+    | {
+        type:
+          | 'spouse'
+          | 'parent'
+          | 'children'
+          | 'sibling'
+          | 'relatedTo'
+          | 'colleague'
+          | 'knows'
+          | 'handles-affairs'
+          | 'affairs-handled-by';
+        relatedUser: string | User;
+        /**
+         * Optional context. Personal data about both people, disclosable to either on a subject access request: keep it factual.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Set via POST /api/users/:id/memorialize. Blocks sign-in and stops mailings while keeping the account and its history intact. Record who now handles affairs as a "Handles affairs for" relationship on THEIR account, never shared credentials.
+   */
+  memorializedAt?: string | null;
+  /**
+   * The date the person died, if known - as reported by staff or family. Distinct from memorializedAt (when staff processed the memorialize action, above), which may be days or weeks later.
+   */
+  deathDate?: string | null;
+  /**
+   * Set by POST /api/users/:id/erase. Its presence means the personal fields on this row have been scrubbed and the row is a tombstone.
+   */
+  erasedAt?: string | null;
+  /**
+   * Set when the account holder requests self-service closure, cleared on cancel or on confirm. Staff-visible marker only - the actual capability lives in deletionToken.
+   */
+  deletionRequestedAt?: string | null;
+  deletionToken?: string | null;
+  deletionTokenExpiresAt?: string | null;
+  stepUpAttempts?: number | null;
+  stepUpLockUntil?: string | null;
+  /**
+   * Every verified address on this profile. Exactly one is primary and mirrors the sign-in email above. System-managed - members change these through the account page, never here.
+   */
+  emails?:
+    | {
+        /**
+         * Unique across every profile - see emailGroup.ts for why this is admin-only even though the whole array already is.
+         */
+        address: string;
+        /**
+         * Mirrors this profile's sign-in email. Exactly one true row - mirrorPrimaryEmail keeps this and users.email in step in the same write.
+         */
+        isPrimary?: boolean | null;
+        /**
+         * Which OAuth provider last verified this address, if any - drives the "Connected to X" badge. System-set only.
+         */
+        provider?: ('google' | 'apple') | null;
+        /**
+         * The Better Auth `account` row (its own id, not the provider's accountId) that last verified this address - which email belongs to which connected account when several share one provider. Cleared alongside `provider` on disconnect.
+         */
+        linkedAccountId?: string | null;
+        revertToken?: string | null;
+        revertTokenExpiresAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  addresses?:
+    | {
+        label?: string | null;
+        streetAddress?: string | null;
+        extendedAddress?: string | null;
+        city?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+        country?:
+          | (
+              | 'AF'
+              | 'AX'
+              | 'AL'
+              | 'DZ'
+              | 'AS'
+              | 'AD'
+              | 'AO'
+              | 'AI'
+              | 'AQ'
+              | 'AG'
+              | 'AR'
+              | 'AM'
+              | 'AW'
+              | 'AU'
+              | 'AT'
+              | 'AZ'
+              | 'BS'
+              | 'BH'
+              | 'BD'
+              | 'BB'
+              | 'BY'
+              | 'BE'
+              | 'BZ'
+              | 'BJ'
+              | 'BM'
+              | 'BT'
+              | 'BO'
+              | 'BA'
+              | 'BW'
+              | 'BV'
+              | 'BR'
+              | 'IO'
+              | 'VG'
+              | 'BN'
+              | 'BG'
+              | 'BF'
+              | 'BI'
+              | 'KH'
+              | 'CM'
+              | 'CA'
+              | 'CV'
+              | 'BQ'
+              | 'KY'
+              | 'CF'
+              | 'TD'
+              | 'CL'
+              | 'CN'
+              | 'CX'
+              | 'CC'
+              | 'CO'
+              | 'KM'
+              | 'CG'
+              | 'CD'
+              | 'CK'
+              | 'CR'
+              | 'CI'
+              | 'HR'
+              | 'CU'
+              | 'CW'
+              | 'CY'
+              | 'CZ'
+              | 'DK'
+              | 'DJ'
+              | 'DM'
+              | 'DO'
+              | 'EC'
+              | 'EG'
+              | 'SV'
+              | 'GQ'
+              | 'ER'
+              | 'EE'
+              | 'SZ'
+              | 'ET'
+              | 'FK'
+              | 'FO'
+              | 'FJ'
+              | 'FI'
+              | 'FR'
+              | 'GF'
+              | 'PF'
+              | 'TF'
+              | 'GA'
+              | 'GM'
+              | 'GE'
+              | 'DE'
+              | 'GH'
+              | 'GI'
+              | 'GR'
+              | 'GL'
+              | 'GD'
+              | 'GP'
+              | 'GU'
+              | 'GT'
+              | 'GG'
+              | 'GN'
+              | 'GW'
+              | 'GY'
+              | 'HT'
+              | 'HM'
+              | 'HN'
+              | 'HK'
+              | 'HU'
+              | 'IS'
+              | 'IN'
+              | 'ID'
+              | 'IR'
+              | 'IQ'
+              | 'IE'
+              | 'IM'
+              | 'IL'
+              | 'IT'
+              | 'JM'
+              | 'JP'
+              | 'JE'
+              | 'JO'
+              | 'KZ'
+              | 'KE'
+              | 'KI'
+              | 'XK'
+              | 'KW'
+              | 'KG'
+              | 'LA'
+              | 'LV'
+              | 'LB'
+              | 'LS'
+              | 'LR'
+              | 'LY'
+              | 'LI'
+              | 'LT'
+              | 'LU'
+              | 'MO'
+              | 'MG'
+              | 'MW'
+              | 'MY'
+              | 'MV'
+              | 'ML'
+              | 'MT'
+              | 'MH'
+              | 'MQ'
+              | 'MR'
+              | 'MU'
+              | 'YT'
+              | 'MX'
+              | 'FM'
+              | 'MD'
+              | 'MC'
+              | 'MN'
+              | 'ME'
+              | 'MS'
+              | 'MA'
+              | 'MZ'
+              | 'MM'
+              | 'NA'
+              | 'NR'
+              | 'NP'
+              | 'NL'
+              | 'NC'
+              | 'NZ'
+              | 'NI'
+              | 'NE'
+              | 'NG'
+              | 'NU'
+              | 'NF'
+              | 'KP'
+              | 'MK'
+              | 'MP'
+              | 'NO'
+              | 'OM'
+              | 'PK'
+              | 'PW'
+              | 'PS'
+              | 'PA'
+              | 'PG'
+              | 'PY'
+              | 'PE'
+              | 'PH'
+              | 'PN'
+              | 'PL'
+              | 'PT'
+              | 'PR'
+              | 'QA'
+              | 'RE'
+              | 'RO'
+              | 'RU'
+              | 'RW'
+              | 'WS'
+              | 'SM'
+              | 'ST'
+              | 'SA'
+              | 'SN'
+              | 'RS'
+              | 'SC'
+              | 'SL'
+              | 'SG'
+              | 'SX'
+              | 'SK'
+              | 'SI'
+              | 'SB'
+              | 'SO'
+              | 'ZA'
+              | 'GS'
+              | 'KR'
+              | 'SS'
+              | 'ES'
+              | 'LK'
+              | 'BL'
+              | 'SH'
+              | 'KN'
+              | 'LC'
+              | 'MF'
+              | 'PM'
+              | 'VC'
+              | 'SD'
+              | 'SR'
+              | 'SJ'
+              | 'SE'
+              | 'CH'
+              | 'SY'
+              | 'TW'
+              | 'TJ'
+              | 'TZ'
+              | 'TH'
+              | 'TL'
+              | 'TG'
+              | 'TK'
+              | 'TO'
+              | 'TT'
+              | 'TN'
+              | 'TR'
+              | 'TM'
+              | 'TC'
+              | 'TV'
+              | 'UM'
+              | 'VI'
+              | 'UG'
+              | 'UA'
+              | 'AE'
+              | 'GB'
+              | 'US'
+              | 'UY'
+              | 'UZ'
+              | 'VU'
+              | 'VA'
+              | 'VE'
+              | 'VN'
+              | 'WF'
+              | 'EH'
+              | 'YE'
+              | 'ZM'
+              | 'ZW'
+            )
+          | null;
+        /**
+         * Used for mailings and tax letters.
+         */
+        isPrimary?: boolean | null;
+        appleMapsAuid?: string | null;
+        googleMapsPlaceId?: string | null;
+        latitude?: number | null;
+        longitude?: number | null;
+        addressValidationStatus?: string | null;
+        addressValidationCheckedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  phones?:
+    | {
+        label?: string | null;
+        number: string;
+        /**
+         * Set from the number on save; a number from another country is typed with + and its code.
+         */
+        country?: string | null;
+        ext?: string | null;
+        nationalNumber?: string | null;
+        /**
+         * The one used when only one number can be shown.
+         */
+        isPrimary?: boolean | null;
+        /**
+         * Proven by a one-time code sent to this number. System-set; staff may set it by hand for a number verified out of band.
+         */
+        verified?: boolean | null;
+        verifiedAt?: string | null;
+        /**
+         * When a code was last requested - the request cooldown keys on this.
+         */
+        verificationRequestedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Stripe’s Customer id for this account, created when a module first needs one. Not card data; never edited by hand.
+   */
+  stripeCustomerId?: string | null;
+  phone?: string | null;
+  notes?: string | null;
+  bookings?: {
+    docs?: (string | Reservation)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * This user's ecommerce cart(s), via the plugin's own `customer` relationship. Read-only - carts are managed through the storefront, never edited here.
+   */
+  cart?: {
+    docs?: (string | Cart)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  collection: 'users';
+}
+/**
+ * The places the organization operates from. Each active location has its own landing page and a footer link.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations".
+ */
+export interface Location {
+  id: string;
+  _order?: string | null;
+  name: string;
+  /**
+   * An inactive location is kept for its history and appears nowhere: not in the footer, not in any picker, and its landing page is gone.
+   */
+  active?: boolean | null;
+  /**
+   * The main location: what a donation belongs to when nothing says otherwise, whose legal entity a location without its own belongs to, and where the store is run from. Exactly one location is main; marking this one takes the mark off the other.
+   */
+  main?: boolean | null;
+  mainKey?: string | null;
+  /**
+   * The time zone this place keeps: its events, stays and opening hours are written in it wherever they are shown, whoever reads them. A new place starts in the site’s own zone. Once saved, only a superuser corrects it, and every session at the place keeps its clock time in the corrected zone.
+   */
+  timeZone?:
+    | (
+        | 'Pacific/Midway'
+        | 'Pacific/Niue'
+        | 'Pacific/Honolulu'
+        | 'Pacific/Rarotonga'
+        | 'America/Anchorage'
+        | 'Pacific/Gambier'
+        | 'America/Los_Angeles'
+        | 'America/Tijuana'
+        | 'America/Denver'
+        | 'America/Phoenix'
+        | 'America/Chicago'
+        | 'America/Guatemala'
+        | 'America/New_York'
+        | 'America/Bogota'
+        | 'America/Caracas'
+        | 'America/Santiago'
+        | 'America/Buenos_Aires'
+        | 'America/Sao_Paulo'
+        | 'Atlantic/South_Georgia'
+        | 'Atlantic/Azores'
+        | 'Atlantic/Cape_Verde'
+        | 'Europe/London'
+        | 'Europe/Berlin'
+        | 'Africa/Lagos'
+        | 'Europe/Athens'
+        | 'Africa/Cairo'
+        | 'Europe/Moscow'
+        | 'Asia/Riyadh'
+        | 'Asia/Dubai'
+        | 'Asia/Baku'
+        | 'Asia/Karachi'
+        | 'Asia/Tashkent'
+        | 'Asia/Calcutta'
+        | 'Asia/Dhaka'
+        | 'Asia/Almaty'
+        | 'Asia/Jakarta'
+        | 'Asia/Bangkok'
+        | 'Asia/Shanghai'
+        | 'Asia/Singapore'
+        | 'Asia/Tokyo'
+        | 'Asia/Seoul'
+        | 'Australia/Brisbane'
+        | 'Australia/Sydney'
+        | 'Pacific/Guam'
+        | 'Pacific/Noumea'
+        | 'Pacific/Auckland'
+        | 'Pacific/Fiji'
+      )
+    | null;
+  /**
+   * The legal entity this location belongs to: whose name and tax ID a receipt for money received here prints. Left empty, the main location’s.
+   */
+  legalEntity?: (string | null) | LegalEntity;
+  /**
+   * Shown at the top of this location's landing page.
+   */
+  heroImage?: (string | null) | Media;
+  /**
+   * Shown on this location's own landing page. Short and public-facing. Not the place for internal notes.
+   */
+  description?: LexicalRichText<LexicalNodes_A4B6C426> | null;
+  /**
+   * This location's physical address. Its map place ids feed the landing page's "Get Directions" link.
+   */
+  address?: {
+    streetAddress?: string | null;
+    extendedAddress?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?:
+      | (
+          | 'AF'
+          | 'AX'
+          | 'AL'
+          | 'DZ'
+          | 'AS'
+          | 'AD'
+          | 'AO'
+          | 'AI'
+          | 'AQ'
+          | 'AG'
+          | 'AR'
+          | 'AM'
+          | 'AW'
+          | 'AU'
+          | 'AT'
+          | 'AZ'
+          | 'BS'
+          | 'BH'
+          | 'BD'
+          | 'BB'
+          | 'BY'
+          | 'BE'
+          | 'BZ'
+          | 'BJ'
+          | 'BM'
+          | 'BT'
+          | 'BO'
+          | 'BA'
+          | 'BW'
+          | 'BV'
+          | 'BR'
+          | 'IO'
+          | 'VG'
+          | 'BN'
+          | 'BG'
+          | 'BF'
+          | 'BI'
+          | 'KH'
+          | 'CM'
+          | 'CA'
+          | 'CV'
+          | 'BQ'
+          | 'KY'
+          | 'CF'
+          | 'TD'
+          | 'CL'
+          | 'CN'
+          | 'CX'
+          | 'CC'
+          | 'CO'
+          | 'KM'
+          | 'CG'
+          | 'CD'
+          | 'CK'
+          | 'CR'
+          | 'CI'
+          | 'HR'
+          | 'CU'
+          | 'CW'
+          | 'CY'
+          | 'CZ'
+          | 'DK'
+          | 'DJ'
+          | 'DM'
+          | 'DO'
+          | 'EC'
+          | 'EG'
+          | 'SV'
+          | 'GQ'
+          | 'ER'
+          | 'EE'
+          | 'SZ'
+          | 'ET'
+          | 'FK'
+          | 'FO'
+          | 'FJ'
+          | 'FI'
+          | 'FR'
+          | 'GF'
+          | 'PF'
+          | 'TF'
+          | 'GA'
+          | 'GM'
+          | 'GE'
+          | 'DE'
+          | 'GH'
+          | 'GI'
+          | 'GR'
+          | 'GL'
+          | 'GD'
+          | 'GP'
+          | 'GU'
+          | 'GT'
+          | 'GG'
+          | 'GN'
+          | 'GW'
+          | 'GY'
+          | 'HT'
+          | 'HM'
+          | 'HN'
+          | 'HK'
+          | 'HU'
+          | 'IS'
+          | 'IN'
+          | 'ID'
+          | 'IR'
+          | 'IQ'
+          | 'IE'
+          | 'IM'
+          | 'IL'
+          | 'IT'
+          | 'JM'
+          | 'JP'
+          | 'JE'
+          | 'JO'
+          | 'KZ'
+          | 'KE'
+          | 'KI'
+          | 'XK'
+          | 'KW'
+          | 'KG'
+          | 'LA'
+          | 'LV'
+          | 'LB'
+          | 'LS'
+          | 'LR'
+          | 'LY'
+          | 'LI'
+          | 'LT'
+          | 'LU'
+          | 'MO'
+          | 'MG'
+          | 'MW'
+          | 'MY'
+          | 'MV'
+          | 'ML'
+          | 'MT'
+          | 'MH'
+          | 'MQ'
+          | 'MR'
+          | 'MU'
+          | 'YT'
+          | 'MX'
+          | 'FM'
+          | 'MD'
+          | 'MC'
+          | 'MN'
+          | 'ME'
+          | 'MS'
+          | 'MA'
+          | 'MZ'
+          | 'MM'
+          | 'NA'
+          | 'NR'
+          | 'NP'
+          | 'NL'
+          | 'NC'
+          | 'NZ'
+          | 'NI'
+          | 'NE'
+          | 'NG'
+          | 'NU'
+          | 'NF'
+          | 'KP'
+          | 'MK'
+          | 'MP'
+          | 'NO'
+          | 'OM'
+          | 'PK'
+          | 'PW'
+          | 'PS'
+          | 'PA'
+          | 'PG'
+          | 'PY'
+          | 'PE'
+          | 'PH'
+          | 'PN'
+          | 'PL'
+          | 'PT'
+          | 'PR'
+          | 'QA'
+          | 'RE'
+          | 'RO'
+          | 'RU'
+          | 'RW'
+          | 'WS'
+          | 'SM'
+          | 'ST'
+          | 'SA'
+          | 'SN'
+          | 'RS'
+          | 'SC'
+          | 'SL'
+          | 'SG'
+          | 'SX'
+          | 'SK'
+          | 'SI'
+          | 'SB'
+          | 'SO'
+          | 'ZA'
+          | 'GS'
+          | 'KR'
+          | 'SS'
+          | 'ES'
+          | 'LK'
+          | 'BL'
+          | 'SH'
+          | 'KN'
+          | 'LC'
+          | 'MF'
+          | 'PM'
+          | 'VC'
+          | 'SD'
+          | 'SR'
+          | 'SJ'
+          | 'SE'
+          | 'CH'
+          | 'SY'
+          | 'TW'
+          | 'TJ'
+          | 'TZ'
+          | 'TH'
+          | 'TL'
+          | 'TG'
+          | 'TK'
+          | 'TO'
+          | 'TT'
+          | 'TN'
+          | 'TR'
+          | 'TM'
+          | 'TC'
+          | 'TV'
+          | 'UM'
+          | 'VI'
+          | 'UG'
+          | 'UA'
+          | 'AE'
+          | 'GB'
+          | 'US'
+          | 'UY'
+          | 'UZ'
+          | 'VU'
+          | 'VA'
+          | 'VE'
+          | 'VN'
+          | 'WF'
+          | 'EH'
+          | 'YE'
+          | 'ZM'
+          | 'ZW'
+        )
+      | null;
+    appleMapsAuid?: string | null;
+    googleMapsPlaceId?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    addressValidationStatus?: string | null;
+    addressValidationCheckedAt?: string | null;
+  };
+  /**
+   * Phone numbers for this location: a main line, a coordinator's direct line, an after-hours line, etc. Each renders as a tel: link on the landing page.
+   */
+  phones?:
+    | {
+        label?: string | null;
+        number: string;
+        /**
+         * Set from the number on save; a number from another country is typed with + and its code.
+         */
+        country?: string | null;
+        ext?: string | null;
+        nationalNumber?: string | null;
+        /**
+         * The one used when only one number can be shown.
+         */
+        isPrimary?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Where this location is written to: the address a contact form sends to when it is routed here. Read by staff; not shown on the site.
+   */
+  email?: string | null;
+  /**
+   * What people call it, where that differs from the name: “the main hall”, “the old library”.
+   */
+  alternateName?: string | null;
+  /**
+   * The larger place it is officially in, where the postal city does not say it: a neighborhood, a campus, a township.
+   */
+  containedInPlace?: string | null;
+  /**
+   * When it is open. A row names the days it covers and the hours; a note says what the row is for (“Main hall”, “Shop”, “By appointment”).
+   */
+  hours?:
+    | {
+        days: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[];
+        opens?: string | null;
+        closes?: string | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  slug: string;
+  /**
+   * The pages about this location. Where the pages beneath /locations are the editors’, the one whose slug is this location’s is its landing page; a location with none here has no page yet.
+   */
+  pages?: {
+    docs?: (string | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Overrides the app’s self-service edit and cancel deadline for reservations and registrations at this location. Leave empty for the app’s. An event’s own override takes precedence over this one when both are set.
+   */
+  selfServiceDeadlineHours?: number | null;
+  /**
+   * Whom guests staying here are told to ask: a person or a shared mailbox. Given in every stay’s confirmation, unless the stay names its own coordinator, whose name, email and phone are given instead. Never shown on the site’s pages.
+   */
+  guestContact?: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+  };
+  /**
+   * Whether what is booked here asks a waiver: Ask a waiver, or Ask none. It outranks a stay type’s setting, and an event’s own outranks it; left empty, a waiver is asked where one is named.
+   */
+  waiverRule?: ('ask' | 'none') | null;
+  /**
+   * The waiver its events and stay types ask where they name none of their own.
+   */
+  waiver?: (string | null) | LegalDocument;
+  /**
+   * Customers can choose to pick up store orders from this location instead of having them shipped. Enables it as a choice in per-product stock tracking and at checkout.
+   */
+  offersPickup?: boolean | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Who, in law, receives the money: the name, tax ID, address and signatory that receipts and annual letters print. A location names the legal entity it belongs to; a location that names none belongs to the main location’s.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-entities".
+ */
+export interface LegalEntity {
+  id: string;
+  /**
+   * The legal name as it appears on IRS filings (e.g. Form 990) or the determination letter. May differ from the site's display name.
+   */
+  legalName: string;
+  /**
+   * Employer Identification Number, e.g. 12-3456789. Format-checked only, never verified against the IRS.
+   */
+  taxId?: string | null;
+  /**
+   * The mailing address on a letter's letterhead.
+   */
+  mailingAddress?: {
+    streetAddress?: string | null;
+    extendedAddress?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?:
+      | (
+          | 'AF'
+          | 'AX'
+          | 'AL'
+          | 'DZ'
+          | 'AS'
+          | 'AD'
+          | 'AO'
+          | 'AI'
+          | 'AQ'
+          | 'AG'
+          | 'AR'
+          | 'AM'
+          | 'AW'
+          | 'AU'
+          | 'AT'
+          | 'AZ'
+          | 'BS'
+          | 'BH'
+          | 'BD'
+          | 'BB'
+          | 'BY'
+          | 'BE'
+          | 'BZ'
+          | 'BJ'
+          | 'BM'
+          | 'BT'
+          | 'BO'
+          | 'BA'
+          | 'BW'
+          | 'BV'
+          | 'BR'
+          | 'IO'
+          | 'VG'
+          | 'BN'
+          | 'BG'
+          | 'BF'
+          | 'BI'
+          | 'KH'
+          | 'CM'
+          | 'CA'
+          | 'CV'
+          | 'BQ'
+          | 'KY'
+          | 'CF'
+          | 'TD'
+          | 'CL'
+          | 'CN'
+          | 'CX'
+          | 'CC'
+          | 'CO'
+          | 'KM'
+          | 'CG'
+          | 'CD'
+          | 'CK'
+          | 'CR'
+          | 'CI'
+          | 'HR'
+          | 'CU'
+          | 'CW'
+          | 'CY'
+          | 'CZ'
+          | 'DK'
+          | 'DJ'
+          | 'DM'
+          | 'DO'
+          | 'EC'
+          | 'EG'
+          | 'SV'
+          | 'GQ'
+          | 'ER'
+          | 'EE'
+          | 'SZ'
+          | 'ET'
+          | 'FK'
+          | 'FO'
+          | 'FJ'
+          | 'FI'
+          | 'FR'
+          | 'GF'
+          | 'PF'
+          | 'TF'
+          | 'GA'
+          | 'GM'
+          | 'GE'
+          | 'DE'
+          | 'GH'
+          | 'GI'
+          | 'GR'
+          | 'GL'
+          | 'GD'
+          | 'GP'
+          | 'GU'
+          | 'GT'
+          | 'GG'
+          | 'GN'
+          | 'GW'
+          | 'GY'
+          | 'HT'
+          | 'HM'
+          | 'HN'
+          | 'HK'
+          | 'HU'
+          | 'IS'
+          | 'IN'
+          | 'ID'
+          | 'IR'
+          | 'IQ'
+          | 'IE'
+          | 'IM'
+          | 'IL'
+          | 'IT'
+          | 'JM'
+          | 'JP'
+          | 'JE'
+          | 'JO'
+          | 'KZ'
+          | 'KE'
+          | 'KI'
+          | 'XK'
+          | 'KW'
+          | 'KG'
+          | 'LA'
+          | 'LV'
+          | 'LB'
+          | 'LS'
+          | 'LR'
+          | 'LY'
+          | 'LI'
+          | 'LT'
+          | 'LU'
+          | 'MO'
+          | 'MG'
+          | 'MW'
+          | 'MY'
+          | 'MV'
+          | 'ML'
+          | 'MT'
+          | 'MH'
+          | 'MQ'
+          | 'MR'
+          | 'MU'
+          | 'YT'
+          | 'MX'
+          | 'FM'
+          | 'MD'
+          | 'MC'
+          | 'MN'
+          | 'ME'
+          | 'MS'
+          | 'MA'
+          | 'MZ'
+          | 'MM'
+          | 'NA'
+          | 'NR'
+          | 'NP'
+          | 'NL'
+          | 'NC'
+          | 'NZ'
+          | 'NI'
+          | 'NE'
+          | 'NG'
+          | 'NU'
+          | 'NF'
+          | 'KP'
+          | 'MK'
+          | 'MP'
+          | 'NO'
+          | 'OM'
+          | 'PK'
+          | 'PW'
+          | 'PS'
+          | 'PA'
+          | 'PG'
+          | 'PY'
+          | 'PE'
+          | 'PH'
+          | 'PN'
+          | 'PL'
+          | 'PT'
+          | 'PR'
+          | 'QA'
+          | 'RE'
+          | 'RO'
+          | 'RU'
+          | 'RW'
+          | 'WS'
+          | 'SM'
+          | 'ST'
+          | 'SA'
+          | 'SN'
+          | 'RS'
+          | 'SC'
+          | 'SL'
+          | 'SG'
+          | 'SX'
+          | 'SK'
+          | 'SI'
+          | 'SB'
+          | 'SO'
+          | 'ZA'
+          | 'GS'
+          | 'KR'
+          | 'SS'
+          | 'ES'
+          | 'LK'
+          | 'BL'
+          | 'SH'
+          | 'KN'
+          | 'LC'
+          | 'MF'
+          | 'PM'
+          | 'VC'
+          | 'SD'
+          | 'SR'
+          | 'SJ'
+          | 'SE'
+          | 'CH'
+          | 'SY'
+          | 'TW'
+          | 'TJ'
+          | 'TZ'
+          | 'TH'
+          | 'TL'
+          | 'TG'
+          | 'TK'
+          | 'TO'
+          | 'TT'
+          | 'TN'
+          | 'TR'
+          | 'TM'
+          | 'TC'
+          | 'TV'
+          | 'UM'
+          | 'VI'
+          | 'UG'
+          | 'UA'
+          | 'AE'
+          | 'GB'
+          | 'US'
+          | 'UY'
+          | 'UZ'
+          | 'VU'
+          | 'VA'
+          | 'VE'
+          | 'VN'
+          | 'WF'
+          | 'EH'
+          | 'YE'
+          | 'ZM'
+          | 'ZW'
+        )
+      | null;
+  };
+  /**
+   * What the organization is in tax law. Left empty, the site says nothing of it. The wording is a legal claim: have the organization’s counsel read what the site then prints.
+   */
+  taxStatus?: ('us-501c3' | 'other') | null;
+  /**
+   * For a religious organization: a receipt then says no goods or services were provided except intangible religious benefits. Left off, that none were provided.
+   */
+  religiousBenefitsOnly?: boolean | null;
+  /**
+   * The organization’s own sentence about its tax status, per language, for the donate page and the receipt. Where it is written it is what the site says; for 501(c)(3) it may be left empty and the site words it. An organization exempt under another clause, or in another country, writes its own here.
+   */
+  taxStatement?: string | null;
+  /**
+   * What a receipt and an annual letter say of goods or services given in return. Left empty, the 501(c)(3) sentence where that is the status, and nothing otherwise.
+   */
+  acknowledgment?: string | null;
+  /**
+   * The authorized signatory's signature image, composited into each receipt's and letter's stamp.
+   */
+  signature?: string | null;
+  /**
+   * Printed beneath the signature, e.g. "Jane Doe".
+   */
+  signatoryName?: string | null;
+  /**
+   * Printed beneath the name, e.g. "Executive Director".
+   */
+  signatoryTitle?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Terms, privacy, and cookie policies. Bump the version when the substance changes - that is what triggers re-acceptance.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-documents".
+ */
+export interface LegalDocument {
+  id: string;
+  title: string;
+  /**
+   * What kind of document this is. `terms` is special: it is the one users accept at signup. Only "Other" may be used more than once.
+   */
+  type: 'terms' | 'privacy' | 'cookies' | 'other';
+  /**
+   * Type one word: for example, privacy. No slashes. The site builds the full address from it, so this becomes /en/legal/privacy in English and the same path in every other language. Avoid changing it once published: external services link here.
+   */
+  slug: string;
+  /**
+   * Bump ONLY for substantive change. For Terms this triggers re-acceptance for every user, so a typo fix should not touch it.
+   */
+  version: string;
+  /**
+   * The date this version takes effect.
+   */
+  effectiveDate: string;
+  body: LexicalRichText<LexicalNodes_2DF92351>;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reservations".
+ */
+export interface Reservation {
+  id: string;
+  service: string | StayType;
+  resource: string | StayRoom;
+  customer?: (string | null) | User;
+  /**
+   * A guest staff host, with no account: set this or the member, never both. The guest gets one confirmation with the details and a calendar file, and no link; staff handle every change.
+   */
+  guest?: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * How the guest is addressed: Dr, Revd, Prof.
+     */
+    honorific?: string | null;
+    /**
+     * Contact address, as the guest gave it. Entered here, looked up nowhere.
+     */
+    address?: string | null;
+    /**
+     * The site language the guest’s confirmation is sent in; empty for the site’s default.
+     */
+    locale?: string | null;
+    /**
+     * Staff’s notes on hosting this guest.
+     */
+    notes?: string | null;
+  };
+  cancellationToken?: string | null;
+  startTime: string;
+  endTime?: string | null;
+  status?: ('pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show') | null;
+  cancellationReason?: string | null;
+  /**
+   * Derived from the party list below: this requester and everyone listed. Not edited by hand.
+   */
+  guestCount?: number | null;
+  notes?: string | null;
+  /**
+   * Resources included in this booking. Leave empty for single-resource bookings.
+   */
+  items?:
+    | {
+        resource: string | StayRoom;
+        service?: (string | null) | StayType;
+        startTime?: string | null;
+        endTime?: string | null;
+        guestCount?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  idempotencyKey?: string | null;
+  /**
+   * The location of the room assigned, kept on the stay so its guest can read where it is. Follows the room.
+   */
+  location?: (string | null) | Location;
+  /**
+   * Stamped when the booking is made; never edited.
+   */
+  bookedBy?: (string | null) | User;
+  /**
+   * Everyone accompanying the requester on this booking - the requester themselves is tracked separately and should not be repeated here.
+   */
+  party?:
+    | {
+        name: string;
+        ageGroup: 'adult' | 'minor';
+        gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Why the guest is staying.
+   */
+  purpose?: ('personal-retreat' | 'family-visit' | 'volunteer-work' | 'event-attendance' | 'other') | null;
+  /**
+   * Free text, read only when the purpose is Other.
+   */
+  purposeOther?: string | null;
+  /**
+   * Someone who can be contacted to verify the guest: name and how to reach them (phone or email), in one field.
+   */
+  reference?: string | null;
+  /**
+   * Free-form travel notes (flight details, arrival time, etc).
+   */
+  travelNotes?: string | null;
+  /**
+   * Required before a reservation that asks a waiver can be confirmed. A pending request exists before the waiver step, so this is not required at the field level.
+   */
+  waiverAccepted?: boolean | null;
+  /**
+   * Stamped when the waiver is accepted.
+   */
+  waiverAcceptedAt?: string | null;
+  /**
+   * Who turned the waiver on: the guest themselves, or for a hosted stay the staff member acknowledging the stay terms on their behalf.
+   */
+  waiverAcceptedBy?: (string | null) | User;
+  /**
+   * Staff member handling this reservation once approved. Assigned by staff; it grants nothing: whoever holds Stay coordinator at this location confirms a stay here.
+   */
+  coordinator?: (string | null) | User;
+  /**
+   * The booking’s money. Amounts are whole numbers in the smallest unit of the currency. A discount is a change to the agreed amount with its reason.
+   */
+  payment?: {
+    /**
+     * Derived on every save.
+     */
+    status?: ('none' | 'due' | 'processing' | 'reported' | 'paid') | null;
+    /**
+     * Copied from the price when the booking was made.
+     */
+    settlement?: ('now' | 'on-arrival') | null;
+    currency?: string | null;
+    /**
+     * What the guest agreed to pay, at booking or as staff changed it.
+     */
+    amountAgreed?: number | null;
+    /**
+     * What has been paid: the sum of the payments below, derived on every save.
+     */
+    amountPaid?: number | null;
+    /**
+     * Settled on arrival: how the guest said they will pay, if they said. It chooses which payment instructions they are shown and tells staff what to expect; it records no payment.
+     */
+    declaredMethod?: ('cash' | 'check' | 'bank-transfer' | 'zelle' | 'paypal' | 'other') | null;
+    /**
+     * When the payment reminder went, so it goes once.
+     */
+    reminderSentAt?: string | null;
+    /**
+     * The payment the member says they sent by Zelle or check, while it waits for the bank: the status reads Reported and no reminder goes. It is settled when the bank’s row is allocated or the check is recorded as received.
+     */
+    report?: (string | null) | PaymentReport;
+    /**
+     * A gift the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded as a donation, with its own receipt.
+     */
+    gift?: number | null;
+    /**
+     * Set when the gift was paid and handed to the donation ledger; it is not charged again.
+     */
+    giftGiven?: boolean | null;
+    /**
+     * Why the agreed amount differs from the price: the audit trail of a staff discount.
+     */
+    discountReason?: string | null;
+    /**
+     * One row per payment: the processor writes its own, the desk and the payments inbox add theirs, and staff may add one by hand. The amount paid is their sum.
+     */
+    entries?:
+      | {
+          /**
+           * In the smallest unit of the currency.
+           */
+          amount: number;
+          method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+          /**
+           * When the money was received; now, if left empty.
+           */
+          receivedAt?: string | null;
+          /**
+           * A check’s number (required), a confirmation the payer can show, the processor’s id.
+           */
+          reference?: string | null;
+          note?: string | null;
+          source?: ('staff' | 'processor' | 'inbox') | null;
+          /**
+           * How the processor names the instrument (link, us_bank_account); the processor’s own record is found by the reference.
+           */
+          processorMethod?: string | null;
+          enteredBy?: (string | null) | User;
+          id?: string | null;
+        }[]
+      | null;
+    stripeCheckoutSessionId?: string | null;
+    stripePaymentIntentId?: string | null;
+    /**
+     * The payment intent of a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until Stripe says it cleared or was returned.
+     */
+    stripeProcessingPaymentIntentId?: string | null;
+  };
+  /**
+   * This stay costs nothing: its guest stays without charge (the “Stays without charge” role), for the whole party. Set when the stay is requested.
+   */
+  freeStay?: boolean | null;
+  /**
+   * When the guest arrived, as the house desk recorded it.
+   */
+  checkedInAt?: string | null;
+  /**
+   * Who checked the guest in at the house desk.
+   */
+  checkedInBy?: (string | null) | User;
+  /**
+   * When the guest left: stamped by the house desk, or when the stay is marked completed.
+   */
+  checkedOutAt?: string | null;
+  /**
+   * Who checked the guest out, or marked the stay completed.
+   */
+  checkedOutBy?: (string | null) | User;
+  /**
+   * The waiver as frozen when this booking was placed: what the guest accepted.
+   */
+  waiverSnapshot?: (string | null) | WaiverSnapshot;
+  /**
+   * The event registration this stay was booked with, when it was. Its self-service deadline is then the event’s; cancelling the registration cancels this stay, cancelling this stay alone leaves the registration as attendance without a bed.
+   */
+  registration?: (string | null) | Registration;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stay-types".
+ */
+export interface StayType {
+  id: string;
+  name: string;
+  image?: (string | null) | Media;
+  description?: string | null;
+  /**
+   * The shortest stay of this type, in minutes: 1440 is a night. A stay ends when its guest says, up to the longest stay the site allows.
+   */
+  duration: number;
+  durationType: 'fixed' | 'flexible' | 'full-day';
+  price?: number | null;
+  bufferTimeBefore?: number | null;
+  bufferTimeAfter?: number | null;
+  /**
+   * Resources that can perform this service. To change this, open the resource and edit its Services field.
+   */
+  resources?: {
+    docs?: (string | StayRoom)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Extra resource pools every booking of this service also occupies (e.g. a chair). Bookings are auto-expanded to include these and are blocked if any pool is full. This is not the same as which resources perform the service — see Resources above.
+   */
+  requiredResources?: (string | StayRoom)[] | null;
+  /**
+   * Allow bookings without a member account. "Inherit" uses the plugin-level default.
+   */
+  allowGuestBooking?: ('inherit' | 'enabled' | 'disabled') | null;
+  active?: boolean | null;
+  /**
+   * The stay contribution toward costs a stay of this type asks: never a donation. What a guest gives beyond it is a gift, recorded as a donation with its own receipt. Amounts are whole numbers in the smallest unit of the currency. Per night multiplies by the nights booked; per person counts the requester and the party.
+   */
+  pricing: {
+    mode: 'free' | 'fixed' | 'sliding';
+    /**
+     * ISO 4217, lowercase, as Stripe spells it.
+     */
+    currency?: string | null;
+    unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
+    /**
+     * The fixed amount, or the suggested one for a sliding scale or a donation.
+     */
+    amount?: number | null;
+    /**
+     * The least a guest may choose; empty allows zero.
+     */
+    minimum?: number | null;
+    /**
+     * The most a guest may choose on the scale.
+     */
+    maximum?: number | null;
+    /**
+     * When the money moves. Now needs Stripe configured for the app.
+     */
+    settlement?: ('now' | 'on-arrival') | null;
+    /**
+     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+     */
+    paymentReminderDays?: number | null;
+    /**
+     * Paid now: the guest may add a gift beside the price, charged on the same Stripe page and recorded as a donation to the location, with its own receipt. The price itself stays the booking’s.
+     */
+    invitesGift?: boolean | null;
+  };
+  /**
+   * The good-faith estimate of what a night of this stay is worth, counted as the price is (per person or per party), in the smallest unit of the price’s currency: 5000 is 50.00. Staff only. A gift paid with a stay says on its receipt what the stay is estimated to be worth. Ask your tax adviser how to set it.
+   */
+  nightValue?: number | null;
+  /**
+   * Whether a stay of this type asks a waiver: Ask a waiver, or Ask none. A location’s own setting outranks it; left empty, a stay asks one where a waiver is named here or on its location.
+   */
+  waiverRule?: ('ask' | 'none') | null;
+  /**
+   * The waiver a guest accepts for a stay of this type, where one is asked; left empty, its location’s. Its wording is frozen onto each stay when it is requested.
+   */
+  waiver?: (string | null) | LegalDocument;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stay-rooms".
+ */
+export interface StayRoom {
+  id: string;
+  name: string;
+  image?: (string | null) | Media;
+  description?: string | null;
+  services?: (string | StayType)[] | null;
+  active?: boolean | null;
+  quantity: number;
+  capacityMode?: ('per-reservation' | 'per-guest') | null;
+  /**
+   * Deprecated — not used by the plugin. Schedule resolution uses the plugin-level `timezone` option.
+   */
+  timezone?: string | null;
+  resourceType?: ('staff' | 'equipment' | 'room') | null;
+  bookingLock?: string | null;
+  /**
+   * Which site this room belongs to. Decides who may confirm a reservation here.
+   */
+  location: string | Location;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Payments members say they sent by Zelle or by check. A report is a claim, never money: it is settled when the bank’s row with its number is allocated, or when a person records the check as received, and closed when nothing comes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-reports".
+ */
+export interface PaymentReport {
+  id: string;
+  status: 'open' | 'settled' | 'withdrawn' | 'closed';
+  title?: string | null;
+  /**
+   * The module’s name for what it is for.
+   */
+  target: string;
+  /**
+   * The record it is for; none for a gift.
+   */
+  doc?: string | null;
+  /**
+   * What it is for, as the module words it.
+   */
+  label?: string | null;
+  member: string | User;
+  method: 'zelle' | 'check';
+  /**
+   * What the member says they sent, in the smallest unit of the currency.
+   */
+  amount: number;
+  currency: string;
+  /**
+   * The Zelle transaction number, or the check’s number, as the member typed it.
+   */
+  reference?: string | null;
+  /**
+   * The name on the account the Zelle came from, as the member gave it.
+   */
+  payerName?: string | null;
+  /**
+   * The member asked that anything sent over what the record owes be taken as a gift. Splitting it to a gift is still yours to confirm in the inbox.
+   */
+  restIsGift?: boolean | null;
+  referenceKey?: string | null;
+  claimKey?: string | null;
+  /**
+   * The check as its writer describes it: the bank’s routing number, the last four digits of the account, the number and the date on it. Never the whole account number.
+   */
+  check?: {
+    number?: string | null;
+    routing?: string | null;
+    accountLast4?: string | null;
+    writtenOn?: string | null;
+    bank?: string | null;
+  };
+  /**
+   * What the module kept for when the money is recorded: where a gift is for.
+   */
+  details?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * The bank’s row it was matched to, where it was.
+   */
+  incomingPayment?: (string | null) | IncomingPayment;
+  /**
+   * The payment entry or the donation it became.
+   */
+  entry?: string | null;
+  /**
+   * Why a person closed it.
+   */
+  closedReason?: string | null;
+  /**
+   * When the member made this report or last corrected it: the business days before it is flagged count from here.
+   */
+  reportedAt?: string | null;
+  /**
+   * When the bank feed had shown nothing with this number in the business days the app allows after it was reported (three unless it says otherwise). The record owes again and the member was asked to check the number; a row that turns up later still settles it.
+   */
+  notFoundAt?: string | null;
+  /**
+   * When it was settled, withdrawn or closed.
+   */
+  resolvedAt?: string | null;
+  /**
+   * Who settled or closed it; none when a rule did.
+   */
+  resolvedBy?: (string | null) | User;
+  /**
+   * The rule that settled it, where no person did.
+   */
+  resolvedRule?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Payments read from a bank export or a processor’s report, each allocated by a person to the donation, the registration or the order it was for; and refunds the processor made that a person must look at, each set aside once it is dealt with.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "incoming-payments".
+ */
+export interface IncomingPayment {
+  id: string;
+  /**
+   * A payment that came in, or a refund that went back out through the processor.
+   */
+  kind: 'payment' | 'refund';
+  status: 'unmatched' | 'suggested' | 'allocated' | 'ignored';
+  /**
+   * In the smallest unit of the currency.
+   */
+  amount: number;
+  /**
+   * What the source kept, where it says.
+   */
+  fee?: number | null;
+  currency: string;
+  method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+  receivedAt: string;
+  payerLabel?: string | null;
+  payer?: {
+    name?: string | null;
+    email?: string | null;
+    /**
+     * The payer in one spelling, as the source knows them; what a confirmed pairing is remembered by.
+     */
+    identity?: string | null;
+  };
+  /**
+   * The payment’s reference, where the source gives one.
+   */
+  reference?: string | null;
+  referenceKey?: string | null;
+  /**
+   * What the payer wrote, where the source carries it.
+   */
+  memo?: string | null;
+  /**
+   * The records the refunded payment paid for, and what of it each holds.
+   */
+  reverses?:
+    | {
+        label: string;
+        amount: number;
+        collection: string;
+        doc: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What a person confirmed this payment was for.
+   */
+  allocations?:
+    | {
+        target: string;
+        kind: 'settle' | 'create' | 'attach';
+        amount: number;
+        collection: string;
+        doc: string;
+        entry?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  allocatedBy?: (string | null) | User;
+  allocatedAt?: string | null;
+  /**
+   * Allocated with no person: the rule that did it. The member reported this payment’s number and nothing else claimed it.
+   */
+  allocatedRule?: 'reported-reference' | null;
+  /**
+   * Why nothing is allocated: a transfer between the organization’s own accounts, a grant with no donor to name; for a refund, what was done about it.
+   */
+  ignoredReason?: string | null;
+  source: string;
+  /**
+   * What makes this the same payment when the source is read again.
+   */
+  sourceKey: string;
+  /**
+   * The row as the source gave it.
+   */
+  raw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * The wording of a waiver as frozen at the first booking against it. What registrants accepted; never edited.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waiver-snapshots".
+ */
+export interface WaiverSnapshot {
+  id: string;
+  /**
+   * The event this wording was frozen for, when it was one.
+   */
+  event?: (string | null) | Event;
+  /**
+   * The legal document this was frozen from. Always set when frozen; cleared if that document is ever deleted, since the wording here is the record and outlives it.
+   */
+  document?: (string | null) | LegalDocument;
+  version?: string | null;
+  effectiveDate?: string | null;
+  frozenAt: string;
+  /**
+   * SHA-256 over the frozen content; each acceptance records it.
+   */
+  hash: string;
+  /**
+   * The title and body per locale, as frozen.
+   */
+  content:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Something people register for. One row per event, one session per day or slot it runs, each with its own capacity.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: string;
+  title: string;
+  slug: string;
+  /**
+   * Which site it is held at, whose clock its sessions keep. Optional: a venue in words does instead.
+   */
+  location?: (string | null) | Location;
+  /**
+   * Where it is held, in words, as its page and its messages say it: a hall, an address. Beside the site, or instead of one.
+   */
+  venue?: string | null;
+  /**
+   * The event is called off. Its page stays up and says so, calendars that subscribed are told, and no new registration is taken.
+   */
+  cancelled?: boolean | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  /**
+   * Whether members may register. Closed, the page stays up and no new registration is taken; existing ones stand.
+   */
+  registrationOpen?: boolean | null;
+  /**
+   * Shown at the top of the event’s page.
+   */
+  heroImage?: (string | null) | Media;
+  description?: LexicalRichText<LexicalNodes_A4B6C426> | null;
+  /**
+   * Whether a registration must cover every session, or may pick any of them.
+   */
+  attendance: 'whole-event' | 'any-sessions';
+  /**
+   * One row per day or slot the event runs. A single-day event has one. Each has its own capacity, counted in people. Times are on the location’s clock: a new row’s time keeps its clock time in the location’s zone, and a zone chosen on a saved row reads the time in that zone.
+   */
+  sessions: {
+    /**
+     * Shown to members choosing sessions: "Friday evening", "Saturday, full day".
+     */
+    label?: string | null;
+    /**
+     * Where this session happens when it is not where the rest of the event is: a hall, a room, another address. Shown with the session on the event’s page, in its messages and in calendars; empty means the event’s location.
+     */
+    place?: string | null;
+    startTime: string;
+    startTime_tz: SupportedTimezones;
+    endTime: string;
+    endTime_tz: SupportedTimezones;
+    /**
+     * People, the requester and party counted.
+     */
+    capacity: number;
+    id?: string | null;
+  }[];
+  /**
+   * Overrides the self-service edit/cancel deadline for this event’s registrations. Leave empty to inherit the location’s override, or the app-wide default if neither is set.
+   */
+  selfServiceDeadlineHours?: number | null;
+  /**
+   * Who works this event’s front desk, by name, among those whose Front desk role holds at its location. Empty: all of them. The location’s event coordinators and whoever looks after bookings work it whatever this says.
+   */
+  checkInStaff?: (string | User)[] | null;
+  /**
+   * The most people one registration may bring, the registrant included. Empty: the site’s own limit, if it sets one. A member is refused past it; the desk may go over it with a reason, which is recorded.
+   */
+  largestParty?: number | null;
+  /**
+   * How long before each session the desk may start checking people in. Empty: the site’s own window, an hour unless it sets another.
+   */
+  checkInOpensMinutesBefore?: number | null;
+  /**
+   * Whether its guests are asked to accept a waiver: Ask a waiver, or Ask none. Left empty, it follows its location, and asks one where a waiver is named here or there.
+   */
+  waiverRule?: ('ask' | 'none') | null;
+  /**
+   * The waiver its guests accept, where the event asks one; left empty, its location’s. Its wording is frozen the first time anyone accepts it, and cannot be changed after; new terms are a new event.
+   */
+  waiver?: (string | null) | LegalDocument;
+  askedWaiver?: (string | null) | LegalDocument;
+  /**
+   * Links the ticket and the confirmation carry: house rules, directions, a program.
+   */
+  links?:
+    | {
+        label: string;
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * A bed at the event’s location for guests who need one. A confirmed registration that asks for lodging gets a stay reservation, pending until a coordinator allocates a room; a registration on the waitlist gets its stay when it is confirmed.
+   */
+  lodging: {
+    offer: 'none' | 'optional' | 'required';
+    /**
+     * The stay types a guest may book with this event. Leave empty to offer the first active stay type.
+     */
+    stayTypes?: (string | StayType)[] | null;
+    /**
+     * The event’s nights run from the day of the first session attended to the day after the last. Extendable lets the guest arrive earlier or leave later.
+     */
+    nights?: ('fixed' | 'extendable') | null;
+    /**
+     * What the bed costs with this event, overriding the stay type’s own price; inherit to charge the stay type’s.
+     */
+    pricing: {
+      mode: 'inherit' | 'free' | 'fixed' | 'sliding';
+      /**
+       * ISO 4217, lowercase, as Stripe spells it.
+       */
+      currency?: string | null;
+      unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
+      /**
+       * The fixed amount, or the suggested one for a sliding scale or a donation.
+       */
+      amount?: number | null;
+      /**
+       * The least a guest may choose; empty allows zero.
+       */
+      minimum?: number | null;
+      /**
+       * The most a guest may choose on the scale.
+       */
+      maximum?: number | null;
+      /**
+       * When the money moves. Now needs Stripe configured for the app.
+       */
+      settlement?: ('now' | 'on-arrival') | null;
+      /**
+       * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+       */
+      paymentReminderDays?: number | null;
+    };
+  };
+  /**
+   * What a registration costs. Amounts are whole numbers in the smallest unit of the currency: 2500 is 25.00. Per person counts the requester and the party.
+   */
+  pricing: {
+    mode: 'free' | 'fixed' | 'sliding' | 'donation';
+    /**
+     * ISO 4217, lowercase, as Stripe spells it.
+     */
+    currency?: string | null;
+    unit?: ('per-person' | 'per-party' | 'per-person-per-session' | 'per-party-per-session') | null;
+    /**
+     * The fixed amount, or the suggested one for a sliding scale or a donation.
+     */
+    amount?: number | null;
+    /**
+     * The least a guest may choose; empty allows zero.
+     */
+    minimum?: number | null;
+    /**
+     * The most a guest may choose on the scale.
+     */
+    maximum?: number | null;
+    /**
+     * When the money moves. Now needs Stripe configured for the app.
+     */
+    settlement?: ('now' | 'on-arrival') | null;
+    /**
+     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+     */
+    paymentReminderDays?: number | null;
+    /**
+     * Paid now: the guest may add a gift beside the price, charged on the same Stripe page and recorded as a donation to the location, with its own receipt. The price itself stays the booking’s.
+     */
+    invitesGift?: boolean | null;
+    /**
+     * Settled on arrival: a registration that owes something waits, holding no place, until a member of staff confirms it or its payment arrives. For an event whose places are scarce. Off, a registration that fits is confirmed at once.
+     */
+    requiresStaffConfirmation?: boolean | null;
+  };
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A hand-edited status records nothing, and a hand-edited party or sessions is refused.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registrations".
+ */
+export interface Registration {
+  id: string;
+  event: string | Event;
+  /**
+   * The member registering; empty for a hosted guest.
+   */
+  customer?: (string | null) | User;
+  /**
+   * A guest staff host, with no account: set this or the member, never both. The guest gets one confirmation with the details and a calendar file, and no link; staff handle every change.
+   */
+  guest?: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    /**
+     * How the guest is addressed: Dr, Revd, Prof.
+     */
+    honorific?: string | null;
+    /**
+     * Contact address, as the guest gave it. Entered here, looked up nowhere.
+     */
+    address?: string | null;
+    /**
+     * The site language the guest’s confirmation is sent in; empty for the site’s default.
+     */
+    locale?: string | null;
+    /**
+     * Staff’s notes on hosting this guest.
+     */
+    notes?: string | null;
+  };
+  /**
+   * Stamped when the booking is made; never edited.
+   */
+  bookedBy?: (string | null) | User;
+  /**
+   * The visible half of the ticket code, derived from the id once the row exists. Not guaranteed unique; the code’s tag disambiguates.
+   */
+  publicId?: string | null;
+  /**
+   * Six characters the desk types when the QR cannot be scanned; unique within the event.
+   */
+  checkInCode?: string | null;
+  /**
+   * The ticket code, computed from the id on every read; what the QR encodes.
+   */
+  ticketCode?: string | null;
+  status: 'pending' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended';
+  /**
+   * Which of the event’s sessions this registration attends. The times are copied from the event when the registration is made.
+   */
+  sessions: {
+    /**
+     * The session’s id on the event.
+     */
+    session: string;
+    label?: string | null;
+    startTime: string;
+    endTime: string;
+    id?: string | null;
+  }[];
+  /**
+   * The earliest session attended; derived.
+   */
+  startTime?: string | null;
+  /**
+   * The latest session attended; derived.
+   */
+  endTime?: string | null;
+  /**
+   * Everyone accompanying the requester on this booking - the requester themselves is tracked separately and should not be repeated here.
+   */
+  party?:
+    | {
+        name: string;
+        ageGroup: 'adult' | 'minor';
+        gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
+        /**
+         * Whether this guest stays at the event. Only read when the event offers lodging and the registration asks for it.
+         */
+        needsBed?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Derived from the party list above: this requester and everyone listed. Not edited by hand.
+   */
+  guestCount?: number | null;
+  /**
+   * The bed asked for, when the event offers one. The nights are the event’s unless it lets the guest extend them. The linked stay is created when the registration is confirmed, under the event’s waiver.
+   */
+  lodging?: {
+    requested?: boolean | null;
+    checkIn?: string | null;
+    checkOut?: string | null;
+    /**
+     * The guest’s amount per unit for the bed on a sliding scale or a donation, in the smallest unit; empty for a fixed or free price.
+     */
+    chosenAmount?: number | null;
+  };
+  /**
+   * The stay this registration booked, when it asked for a bed and was confirmed. Its status is the bed’s; this registration’s is the seat’s.
+   */
+  reservation?: (string | null) | Reservation;
+  /**
+   * The booking’s money. Amounts are whole numbers in the smallest unit of the currency. A discount is a change to the agreed amount with its reason.
+   */
+  payment?: {
+    /**
+     * Derived on every save.
+     */
+    status?: ('none' | 'due' | 'processing' | 'reported' | 'paid') | null;
+    /**
+     * Copied from the price when the booking was made.
+     */
+    settlement?: ('now' | 'on-arrival') | null;
+    currency?: string | null;
+    /**
+     * What the guest agreed to pay, at booking or as staff changed it.
+     */
+    amountAgreed?: number | null;
+    /**
+     * What has been paid: the sum of the payments below, derived on every save.
+     */
+    amountPaid?: number | null;
+    /**
+     * Settled on arrival: how the guest said they will pay, if they said. It chooses which payment instructions they are shown and tells staff what to expect; it records no payment.
+     */
+    declaredMethod?: ('cash' | 'check' | 'bank-transfer' | 'zelle' | 'paypal' | 'other') | null;
+    /**
+     * When the payment reminder went, so it goes once.
+     */
+    reminderSentAt?: string | null;
+    /**
+     * The payment the member says they sent by Zelle or check, while it waits for the bank: the status reads Reported and no reminder goes. It is settled when the bank’s row is allocated or the check is recorded as received.
+     */
+    report?: (string | null) | PaymentReport;
+    /**
+     * A gift the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded as a donation, with its own receipt.
+     */
+    gift?: number | null;
+    /**
+     * Set when the gift was paid and handed to the donation ledger; it is not charged again.
+     */
+    giftGiven?: boolean | null;
+    /**
+     * Why the agreed amount differs from the price: the audit trail of a staff discount.
+     */
+    discountReason?: string | null;
+    /**
+     * One row per payment: the processor writes its own, the desk and the payments inbox add theirs, and staff may add one by hand. The amount paid is their sum.
+     */
+    entries?:
+      | {
+          /**
+           * In the smallest unit of the currency.
+           */
+          amount: number;
+          method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+          /**
+           * When the money was received; now, if left empty.
+           */
+          receivedAt?: string | null;
+          /**
+           * A check’s number (required), a confirmation the payer can show, the processor’s id.
+           */
+          reference?: string | null;
+          note?: string | null;
+          source?: ('staff' | 'processor' | 'inbox') | null;
+          /**
+           * How the processor names the instrument (link, us_bank_account); the processor’s own record is found by the reference.
+           */
+          processorMethod?: string | null;
+          enteredBy?: (string | null) | User;
+          id?: string | null;
+        }[]
+      | null;
+    stripeCheckoutSessionId?: string | null;
+    stripePaymentIntentId?: string | null;
+    /**
+     * The payment intent of a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until Stripe says it cleared or was returned.
+     */
+    stripeProcessingPaymentIntentId?: string | null;
+  };
+  /**
+   * The guest’s acceptance of the event’s waiver. Required to register where the event asks one; the stamps say what was accepted, when and by whom.
+   */
+  waiver?: {
+    accepted?: boolean | null;
+    acceptedAt?: string | null;
+    /**
+     * The site language the waiver was read in.
+     */
+    locale?: string | null;
+    /**
+     * The guest, or for a hosted booking the staff member acknowledging the terms on their behalf.
+     */
+    acceptedBy?: (string | null) | User;
+    /**
+     * The hash of the event’s frozen waiver at acceptance.
+     */
+    hash?: string | null;
+    /**
+     * The frozen wording the hash is over.
+     */
+    snapshot?: (string | null) | WaiverSnapshot;
+  };
+  /**
+   * Who was checked in at the desk, per session. Written by the desk only; the status above follows these rows.
+   */
+  checkIns?:
+    | {
+        /**
+         * The session’s id on the event.
+         */
+        session: string;
+        /**
+         * The party row’s id; empty for the registrant themselves.
+         */
+        partyMember?: string | null;
+        name: string;
+        at: string;
+        /**
+         * The staff member at the desk.
+         */
+        by?: (string | null) | User;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When the reminder before the event went out.
+   */
+  reminderSentAt?: string | null;
+  /**
+   * Set when a registration that waited for staff confirmation was confirmed: by a person’s word, or by the payment that settled it.
+   */
+  vouch?: {
+    by?: (string | null) | User;
+    at?: string | null;
+    reason?: string | null;
+  };
+  /**
+   * Set when staff confirmed this registration over capacity or let its party past the event’s limit, or the waitlist promoted it; empty for an ordinary registration.
+   */
+  overrideReason?: string | null;
+  /**
+   * Who recorded the reason, when, and how full each session asked for was at that moment: the seats already held against its capacity. Empty when the waitlist promoted it.
+   */
+  override?: {
+    by?: (string | null) | User;
+    at?: string | null;
+    seats?:
+      | {
+          session?: string | null;
+          label?: string | null;
+          held?: number | null;
+          capacity?: number | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Carts represent a customer's selection of products they intend to purchase. They are related to a customer where possible and guest users do not have a customer attached.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "carts".
+ */
+export interface Cart {
+  id: string;
+  items?:
+    | {
+        product?: (string | null) | Product;
+        variant?: (string | null) | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  secret?: string | null;
+  customer?: (string | null) | User;
+  purchasedAt?: string | null;
+  status?: ('active' | 'purchased' | 'abandoned') | null;
+  subtotal?: number | null;
+  currency?: 'USD' | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: string;
+  title: string;
+  slug: string;
+  description?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
+  /**
+   * Mark at most one image as primary - the storefront uses the first image if none is marked.
+   */
+  images?:
+    | {
+        media: string | Media;
+        isPrimary?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The nested taxonomy this product belongs to.
+   */
+  categories?: (string | Category)[] | null;
+  /**
+   * Flat merchandising groupings for landing pages (e.g. "Gift Ideas") - distinct from the nested categories above.
+   */
+  collections?: (string | ProductCollection)[] | null;
+  /**
+   * External identifiers for this item (ISBN, UPC, ASIN, etc). Add as many as apply.
+   */
+  identifiers?:
+    | {
+        type: 'isbn' | 'upc' | 'ean' | 'asin' | 'gtin' | 'mpn' | 'other';
+        /**
+         * Shown only when Type is "Other".
+         */
+        label?: string | null;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What a barcode/QR scanner reads for this item - typically one of the identifiers above, or an internal code. Leave blank if this item is not meant to be scanned.
+   */
+  scanCode?: string | null;
+  scanCodeFormat?: ('qr' | 'code128' | 'ean13' | 'upc-a') | null;
+  /**
+   * In grams. Shipping is priced by the weight of the cart, so a pamphlet and a set of volumes pay differently.
+   */
+  weight: number;
+  /**
+   * Enable to assemble this product from other products (e.g. "Field Guides - Full Set" from its 10 volumes, or "New Year Bundle" from unrelated items). Component products stay independently listed and purchasable; buying the bundle does not change their stock.
+   */
+  isBundle?: boolean | null;
+  /**
+   * The products included in this bundle, and how many of each.
+   */
+  bundleItems?:
+    | {
+        product: string | Product;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Stock on hand at each pickup-enabled location. A location left out of this list is not tracked here at all - treat that as unavailable for pickup there, not as zero stock.
+   */
+  inventoryByLocation?:
+    | {
+        location: string | Location;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  enableVariants?: boolean | null;
+  variantTypes?: (string | VariantType)[] | null;
+  variants?: {
+    docs?: (string | Variant)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  priceInUSDEnabled?: boolean | null;
+  /**
+   * This price will also be used for sorting and filtering products. If you have variants enabled then you can enter the lowest or average price to help with search and filtering, but this price will not be used for checkout.
+   */
+  priceInUSD?: number | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  parent?: (string | null) | Category;
+  title: string;
+  slug: string;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-collections".
+ */
+export interface ProductCollection {
+  id: string;
+  title: string;
+  /**
+   * Short blurb for this collection's landing page - not the product's own description.
+   */
+  description?: string | null;
+  /**
+   * Optional banner image for this collection's landing page.
+   */
+  image?: (string | null) | Media;
+  slug: string;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variantTypes".
+ */
+export interface VariantType {
+  id: string;
+  label: string;
+  name: string;
+  options?: {
+    docs?: (string | VariantOption)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variantOptions".
+ */
+export interface VariantOption {
+  id: string;
+  _variantOptions_options_order?: string | null;
+  variantType: string | VariantType;
+  label: string;
+  /**
+   * should be defaulted or dynamic based on label
+   */
+  value: string;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * Product variants allow you to offer different versions of a product, such as size or color variations. They refrence a product's variant options based on the variant types approved.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variants".
+ */
+export interface Variant {
+  id: string;
+  /**
+   * Used for administrative purposes, not shown to customers. This is populated by default.
+   */
+  title?: string | null;
+  product: string | Product;
+  options: (string | VariantOption)[];
+  priceInUSDEnabled?: boolean | null;
+  /**
+   * This price will also be used for sorting and filtering products. If you have variants enabled then you can enter the lowest or average price to help with search and filtering, but this price will not be used for checkout.
+   */
+  priceInUSD?: number | null;
+  /**
+   * Optional detail specific to this variant (e.g. "Large, with a gift box") - not shown if left blank.
+   */
+  description?: string | null;
+  /**
+   * Mark at most one image as primary - the storefront uses the first image if none is marked.
+   */
+  images?:
+    | {
+        media: string | Media;
+        isPrimary?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * External identifiers for this item (ISBN, UPC, ASIN, etc). Add as many as apply.
+   */
+  identifiers?:
+    | {
+        type: 'isbn' | 'upc' | 'ean' | 'asin' | 'gtin' | 'mpn' | 'other';
+        /**
+         * Shown only when Type is "Other".
+         */
+        label?: string | null;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * What a barcode/QR scanner reads for this item - typically one of the identifiers above, or an internal code. Leave blank if this item is not meant to be scanned.
+   */
+  scanCode?: string | null;
+  scanCodeFormat?: ('qr' | 'code128' | 'ean13' | 'upc-a') | null;
+  /**
+   * In grams. Overrides the product's weight for this variant; leave empty to use the product's.
+   */
+  weight?: number | null;
+  /**
+   * Stock on hand at each pickup-enabled location. A location left out of this list is not tracked here at all - treat that as unavailable for pickup there, not as zero stock.
+   */
+  inventoryByLocation?:
+    | {
+        location: string | Location;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: string;
+  parent?: (string | null) | Tag;
+  title: string;
+  slug: string;
+  /**
+   * People subscribe to tags. A document under a subscribable tag mails its subscribers when it first publishes.
+   */
+  newsletter?: {
+    /**
+     * Offered on the signup form and the preference center. Untick to retire the mailing: existing consent records stay intact and nothing more is sent.
+     */
+    subscribable?: boolean | null;
+    /**
+     * Shown beside the checkbox on the signup form. Say what someone is agreeing to receive, and roughly how often. Not machine-translated: this is what a person consents to.
+     */
+    description?: string | null;
+    /**
+     * A digest collects what published under the tag since the last issue into one message.
+     */
+    frequency?: ('immediate' | 'daily' | 'weekly') | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * A short public record of a person the site talks about: a speaker, an author, the source of a quote. Not an account: nothing here signs in, and nothing here comes from one.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "biographies".
+ */
+export interface Biography {
+  id: string;
+  name: string;
+  slug: string;
+  portrait?: (string | null) | Media;
+  /**
+   * One line: a role, an office, an affiliation.
+   */
+  role?: string | null;
+  /**
+   * A few sentences, as a card or a byline shows them.
+   */
+  biography?: string | null;
+  /**
+   * The name they were known by before, such as a name at birth. Optional.
+   */
+  earlierName?: string | null;
+  /**
+   * The name as its own language writes it, shown with that language marked so the right face and voice are used. Optional.
+   */
+  nameInScript?: string | null;
+  nameLanguage?: ('sa' | 'hi' | 'bn' | 'es' | 'fr') | null;
+  born?: {
+    date?: string | null;
+    /**
+     * How much of the date is known. A month or a year is kept as its first day; a date nobody knows is left empty.
+     */
+    precision?: ('day' | 'month' | 'year') | null;
+    circa?: boolean | null;
+    month?: number | null;
+  };
+  died?: {
+    date?: string | null;
+    /**
+     * How much of the date is known. A month or a year is kept as its first day; a date nobody knows is left empty.
+     */
+    precision?: ('day' | 'month' | 'year') | null;
+    circa?: boolean | null;
+    month?: number | null;
+  };
+  /**
+   * Dates or a span as a card shows them under the portrait: “1921–1987”, “Chair 1998–2011”.
+   */
+  tenure?: string | null;
+  /**
+   * The page that tells the story in full, a page elsewhere, or nowhere. Held once here, so every mention links the same way.
+   */
+  link?: {
+    type?: ('none' | 'page' | 'url') | null;
+    page?: (string | null) | Page;
+    url?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Sets of photos, each seen by the people its setting names once it is published. Its photos are added in the album photos, each reviewed before anyone outside the panel sees it.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums".
+ */
+export interface Album {
+  id: string;
+  title: string;
+  /**
+   * A few sentences about the album.
+   */
+  description?: string | null;
+  /**
+   * The album’s photos, in the order they are shown. Drag to reorder.
+   */
+  photos?: {
+    docs?: (string | AlbumPhoto)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  /**
+   * Everyone, anyone signed in, or one group. Each photo has its own setting too, and a reader must pass both.
+   */
+  access: string;
+  /**
+   * Asked at every publish, and kept with who confirmed it and when.
+   */
+  confirmConsent?: boolean | null;
+  /**
+   * Who confirmed the sentence above when the album was last published, when, and the sentence as it read.
+   */
+  consent?: {
+    by?: (string | null) | User;
+    at?: string | null;
+    wording?: string | null;
+  };
+  /**
+   * One of the album’s own photos. A public album needs one that is approved and public.
+   */
+  cover?: (string | null) | AlbumPhoto;
+  /**
+   * When the photos were taken, for ordering the albums.
+   */
+  date?: string | null;
+  tags?: (string | Tag)[] | null;
+  slug: string;
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * The event this is about, if any: a report of it, or a story ahead of it. It is listed on that event’s page.
+   */
+  event?: (string | null) | Event;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The photos in the albums, one file each. Nothing here is shown outside the panel until it is approved and its album is published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "album-photos".
+ */
+export interface AlbumPhoto {
+  id: string;
+  '_album-photos_photos_order'?: string | null;
+  album: string | Album;
+  /**
+   * Shown with the photo.
+   */
+  caption?: string | null;
+  /**
+   * What this photo is about, where it differs from its album.
+   */
+  tags?: (string | Tag)[] | null;
+  /**
+   * Who can be recognized in the photo.
+   */
+  people?: ('none' | 'adults' | 'minors') | null;
+  review: {
+    status: 'pending' | 'approved' | 'withheld';
+    note?: string | null;
+    by?: (string | null) | User;
+    at?: string | null;
+  };
+  /**
+   * Anyone signed in, unless you choose otherwise. A reader must also pass the album’s setting, so a photo can be narrower than its album, never wider.
+   */
+  access: string;
+  albumAccess?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  alt?: string | null;
+  /**
+   * Keywords which describe the image. Used when searching for the image.
+   */
+  keywords?: string[] | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+  };
+  focalX?: number | null;
+  focalY?: number | null;
+  variants?: {
+    thumbnail?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    square?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    small?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    medium?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    large?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+    xlarge?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+      prefix?: string | null;
+      _objectKey?: string | null;
+    };
+  };
+}
+/**
+ * An issue, a book, a course or a report, read on the web entry by entry, with an ePub generated when it publishes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications".
+ */
+export interface Publication {
+  id: string;
+  title: string;
+  slug: string;
+  kind: string;
+  /**
+   * Shown on the landing page and as the ePub cover.
+   */
+  cover?: (string | null) | Media;
+  /**
+   * The editorial introduction on the landing page.
+   */
+  summary?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
+  /**
+   * Volume or issue number, as printed: "50".
+   */
+  volume?: string | null;
+  /**
+   * The edition as readers know it: "2026", "Spring 2026".
+   */
+  edition?: string | null;
+  publishedOn?: string | null;
+  /**
+   * Whose names the whole publication is printed under; entries name their own.
+   */
+  byline?: (string | Biography)[] | null;
+  /**
+   * Who may edit the whole publication. Not the byline: a reader sees the biographies above.
+   */
+  authors?: (string | User)[] | null;
+  /**
+   * A digitized publication keeps its original file as the download: the printed edition is the proofread artifact.
+   */
+  provenance: 'authored' | 'digitized';
+  /**
+   * The printed edition, offered as the download in place of a generated ePub.
+   */
+  original?: (string | null) | PublicationFile;
+  /**
+   * Set when an entry changed after the ePub was generated; the download is withheld until the next generation.
+   */
+  epubStale?: boolean | null;
+  epubGeneratedAt?: string | null;
+  meta?: {
+    title?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+    description?: string | null;
+  };
+  /**
+   * Who may read this publication and download it: everyone, anyone signed in, or, for a restricted one, whoever holds `publication.readRestrictedPublications`, which a site bundles into a role of its own. Whoever keeps publications always reads.
+   */
+  access: 'public' | 'member' | 'restricted';
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The downloads of a publication. Generated ePubs are written by the platform; an original edition is uploaded here and named on the publication.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-files".
+ */
+export interface PublicationFile {
+  id: string;
+  publication: string | Publication;
+  kind: 'epub' | 'original';
+  /**
+   * The language the generated ePub is in.
+   */
+  locale?: string | null;
+  /**
+   * A digest of the entries the ePub was generated from.
+   */
+  contentHash?: string | null;
+  /**
+   * Copied from the publication; change it there.
+   */
+  access: 'public' | 'member' | 'restricted';
+  prefix?: string | null;
+  _objectKey?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+  };
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
   columns?:
     | {
-        size?: ('oneThird' | 'half' | 'twoThirds' | 'full') | null;
-        richText?: LexicalRichText<LexicalNodes_D0F9AE76> | null;
+        size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
+        richText?: LexicalRichText<LexicalNodes_13EFAC31> | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -484,6 +4511,18 @@ export interface ContentBlock {
             | ({
                 relationTo: 'posts';
                 value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
               } | null);
           url?: string | null;
           label: string;
@@ -511,23 +4550,164 @@ export interface MediaBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock".
+ * via the `definition` "QuoteBlock".
  */
-export interface ArchiveBlock {
-  introContent?: LexicalRichText<LexicalNodes_106E6C8F> | null;
-  populateBy?: ('collection' | 'selection') | null;
-  relationTo?: 'posts' | null;
-  categories?: (string | Category)[] | null;
-  limit?: number | null;
-  selectedDocs?:
+export interface QuoteBlock {
+  /**
+   * A quote from the records, with its original and its source. Leave it empty to type a saying here instead.
+   */
+  quote?: (string | null) | Quote;
+  text?: string | null;
+  /**
+   * A biography; the name links where the record says.
+   */
+  source?: (string | null) | Biography;
+  /**
+   * For a source that is not a person or has no record: a report, a committee. Shown beside the person where both are given.
+   */
+  attribution?: string | null;
+  /**
+   * The address of where the words are from, if anywhere online.
+   */
+  cite?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quote';
+}
+/**
+ * A saying, checked against its source, that pages and posts quote: the words in each of the site’s languages, the original where it was first said in another, who said it and where it is from.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes".
+ */
+export interface Quote {
+  id: string;
+  /**
+   * In the reader’s language: the translation, in each of the site’s languages, or the words themselves where they were said in it.
+   */
+  text: string;
+  /**
+   * The words as first said or written, in their own script, where that is not the site’s language. Shown beneath the translation, marked with its language.
+   */
+  original?: string | null;
+  originalLanguage?: ('sa' | 'hi' | 'bn' | 'es' | 'fr') | null;
+  /**
+   * The original in Latin letters, for reading aloud. Optional.
+   */
+  transliteration?: string | null;
+  speaker?: (string | null) | Biography;
+  /**
+   * “Our translation”, or the published one, credited.
+   */
+  translator?: string | null;
+  work?: string | null;
+  /**
+   * Volume, section, page or date.
+   */
+  reference?: string | null;
+  cite?: string | null;
+  /**
+   * Who checked the words against their source, which edition, and when. A quote is published only once this says what it was checked against.
+   */
+  checked?: {
+    against?: string | null;
+    by?: string | null;
+    on?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PersonFactsBlock".
+ */
+export interface PersonFactsBlock {
+  /**
+   * The biography the facts are read from: the portrait, the names, the dates, the role and the tenure.
+   */
+  biography: string | Biography;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'personFacts';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  pictures?:
     | {
-        relationTo: 'posts';
-        value: string | Post;
+        image: string | Media;
+        /**
+         * One line under the picture. Optional.
+         */
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * How many across at full width; always one on a phone.
+   */
+  columns?: ('2' | '3' | '4') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedBlock".
+ */
+export interface VideoEmbedBlock {
+  /**
+   * A YouTube or Vimeo address. Nothing of the player loads until the visitor plays it, and then from the player’s no-tracking address.
+   */
+  url: string;
+  /**
+   * What the control says the video is; read aloud to a screen reader.
+   */
+  title: string;
+  /**
+   * What stands in for the video until the visitor plays it. Without one, a plain control.
+   */
+  poster?: (string | null) | Media;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'videoEmbed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentsBlock".
+ */
+export interface DocumentsBlock {
+  heading?: string | null;
+  items?:
+    | {
+        file: string | Media;
+        label: string;
+        date?: string | null;
+        id?: string | null;
       }[]
     | null;
   id?: string | null;
   blockName?: string | null;
-  blockType: 'archive';
+  blockType: 'documents';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -536,7 +4716,7 @@ export interface ArchiveBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_106E6C8F> | null;
+  introContent?: LexicalRichText<LexicalNodes_CB1B467E> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -554,7 +4734,7 @@ export interface Form {
    * Choose whether to display an on-page message or redirect to a different page after they submit the form.
    */
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_106E6C8F>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_CB1B467E>;
   redirect?: {
     url: string;
   };
@@ -572,10 +4752,55 @@ export interface Form {
         /**
          * Enter the message that should be sent in this email.
          */
-        message?: LexicalRichText<LexicalNodes_744BEF80> | null;
+        message?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Who on staff is written to when the form is sent, by what the visitor chose. Every route that matches is used; a route with no field matches every submission. The visitor’s own acknowledgment is one of the Emails above, sent to the address they gave.
+   */
+  routes?:
+    | {
+        /**
+         * The name of the field whose answer decides. Empty: every submission.
+         */
+        field?: string | null;
+        /**
+         * The answer that sends it here: an option’s value, as the field stores it.
+         */
+        equals?: string | null;
+        /**
+         * Where the notice goes.
+         */
+        to?:
+          | {
+              email?: string | null;
+              /**
+               * Or a location, written to at its own address, so a change of address is made once, on the location.
+               */
+              location?: (string | null) | Location;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * How long a submission is kept before it is deleted: it holds a name, an address and what the visitor wrote. Checked once a day.
+   */
+  keepFor?: ('30' | '90' | '180' | '365' | '730' | 'forever') | null;
+  /**
+   * While a visitor writes a long answer, offer up to three pages of the site that may already answer it, from the words they write. The words are looked up and not kept; the form is sent as ever.
+   */
+  suggestPages?: boolean | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -624,7 +4849,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_744BEF80> | null;
+  message?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -657,6 +4882,18 @@ export interface Select {
     | {
         label: string;
         value: string;
+        /**
+         * Shown the moment this option is chosen: where the answer to such a question already is, in a sentence. The visitor may still write.
+         */
+        answer?: string | null;
+        /**
+         * The page that answers, as a site path (/store) or a full address. A path is opened in the visitor’s language.
+         */
+        answerUrl?: string | null;
+        /**
+         * The link’s words, e.g. "Visit the shop". Empty: "Open the page".
+         */
+        answerLinkLabel?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -708,12 +4945,1125 @@ export interface Textarea {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ListingBlock".
+ */
+export interface ListingBlock {
+  introContent?: LexicalRichText<LexicalNodes_E70EADCF> | null;
+  source?: ('collection' | 'selection' | 'children') | null;
+  collection?: string | null;
+  sort?: ('default' | 'newest' | 'oldest' | 'title') | null;
+  filters?: {
+    pages?: {
+      parent?: (string | null) | Page;
+      location?: (string | Location)[] | null;
+    };
+    posts?: {
+      kind?: ('article' | 'announcement' | 'report')[] | null;
+      tags?: (string | Tag)[] | null;
+      location?: (string | Location)[] | null;
+      event?: (string | null) | Event;
+    };
+    places?: {
+      kind?: ('building' | 'campus' | 'town' | 'city')[] | null;
+      parent?: (string | null) | Place;
+    };
+    facilities?: {
+      kind?: ('hall' | 'building' | 'room' | 'shop')[] | null;
+      parent?: (string | null) | Facility;
+      location?: (string | Location)[] | null;
+    };
+    timelineEntries?: {
+      biographies?: (string | Biography)[] | null;
+      place?: (string | null) | Place;
+      location?: (string | Location)[] | null;
+    };
+    quotes?: {
+      speaker?: (string | Biography)[] | null;
+    };
+    albums?: {
+      tags?: (string | Tag)[] | null;
+      location?: (string | Location)[] | null;
+      event?: (string | null) | Event;
+    };
+    albumPhotos?: {
+      tags?: (string | Tag)[] | null;
+      albumTags?: (string | Tag)[] | null;
+      album?: (string | null) | Album;
+    };
+    activities?: {
+      location?: (string | Location)[] | null;
+    };
+    events?: {
+      location?: (string | Location)[] | null;
+    };
+  };
+  window?: {
+    from?: string | null;
+    until?: string | null;
+    /**
+     * What fell in the current month of any year: anniversaries. A date known only to the year never does.
+     */
+    thisMonth?: boolean | null;
+  };
+  /**
+   * Hand-picked, in this order. A document nobody may read yet is left out when the page is drawn.
+   */
+  selection?:
+    | (
+        | {
+            relationTo: 'pages';
+            value: string | Page;
+          }
+        | {
+            relationTo: 'posts';
+            value: string | Post;
+          }
+        | {
+            relationTo: 'biographies';
+            value: string | Biography;
+          }
+        | {
+            relationTo: 'places';
+            value: string | Place;
+          }
+        | {
+            relationTo: 'facilities';
+            value: string | Facility;
+          }
+        | {
+            relationTo: 'timeline-entries';
+            value: string | TimelineEntry;
+          }
+        | {
+            relationTo: 'quotes';
+            value: string | Quote;
+          }
+        | {
+            relationTo: 'albums';
+            value: string | Album;
+          }
+        | {
+            relationTo: 'album-photos';
+            value: string | AlbumPhoto;
+          }
+        | {
+            relationTo: 'publications';
+            value: string | Publication;
+          }
+        | {
+            relationTo: 'activities';
+            value: string | Activity;
+          }
+        | {
+            relationTo: 'events';
+            value: string | Event;
+          }
+      )[]
+    | null;
+  view: string;
+  /**
+   * Blank takes the view’s default look.
+   */
+  variant?: string | null;
+  limit?: number | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'listing';
+}
+/**
+ * Somewhere the site mentions and nothing here depends on: a building, a town, a city, a campus elsewhere. Not a location: nothing is booked, held or collected there.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "places".
+ */
+export interface Place {
+  id: string;
+  parent?: (string | null) | Place;
+  name: string;
+  slug: string;
+  picture?: (string | null) | Media;
+  /**
+   * A few sentences, as a card shows them.
+   */
+  description?: string | null;
+  /**
+   * Which kind, for the icon it is shown with.
+   */
+  kind?: ('building' | 'campus' | 'town' | 'city') | null;
+  /**
+   * For a pin on a map. Decimal degrees; north and east are positive.
+   */
+  coordinates?: {
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  /**
+   * The page that tells the story in full, a page elsewhere, or nowhere. Held once here, so every mention links the same way.
+   */
+  link?: {
+    type?: ('none' | 'page' | 'url') | null;
+    page?: (string | null) | Page;
+    url?: string | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * Something that stands on the organization’s own ground — a hall, a building, a course, a ride — that other documents name. Not a location: no address of its own, nothing is booked at it, and it is not in the footer.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities".
+ */
+export interface Facility {
+  id: string;
+  parent?: (string | null) | Facility;
+  name: string;
+  slug: string;
+  picture?: (string | null) | Media;
+  /**
+   * A few sentences, as a card shows them.
+   */
+  description?: string | null;
+  /**
+   * Which kind, for the icon it is shown with.
+   */
+  kind?: ('hall' | 'building' | 'room' | 'shop') | null;
+  /**
+   * For a pin on a map. Decimal degrees; north and east are positive.
+   */
+  coordinates?: {
+    latitude?: number | null;
+    longitude?: number | null;
+  };
+  /**
+   * When it is open, where that differs from the location it stands in.
+   */
+  hours?:
+    | {
+        days: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[];
+        opens?: string | null;
+        closes?: string | null;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The page that tells the story in full, a page elsewhere, or nowhere. Held once here, so every mention links the same way.
+   */
+  link?: {
+    type?: ('none' | 'page' | 'url') | null;
+    page?: (string | null) | Page;
+    url?: string | null;
+  };
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * A dated moment the site tells (a founding, an opening, an anniversary) with whose lives it is part of, where, and which location. A timeline on a page is a listing of these.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries".
+ */
+export interface TimelineEntry {
+  id: string;
+  title: string;
+  /**
+   * As far as it is known: a day, a month or a year, approximately if need be, and an end for a span.
+   */
+  when: {
+    date: string;
+    /**
+     * How much of the date is known. A month or a year is kept as its first day; a date nobody knows is left empty.
+     */
+    precision?: ('day' | 'month' | 'year') | null;
+    circa?: boolean | null;
+    /**
+     * For a span: when it ended, known to the same precision.
+     */
+    end?: string | null;
+    month?: number | null;
+  };
+  /**
+   * A sentence or two, as a timeline shows it.
+   */
+  summary?: string | null;
+  picture?: (string | null) | Media;
+  /**
+   * Whose lives it is part of.
+   */
+  biographies?: (string | Biography)[] | null;
+  place?: (string | null) | Place;
+  /**
+   * The page that tells the story in full, a page elsewhere, or nowhere. Held once here, so every mention links the same way.
+   */
+  link?: {
+    type?: ('none' | 'page' | 'url') | null;
+    page?: (string | null) | Page;
+    url?: string | null;
+  };
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * What recurs at a location with no end: a daily class, a weekly meeting, a monthly program. A one-off is an event, and a closure a notice; neither changes an activity.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities".
+ */
+export interface Activity {
+  id: string;
+  name: string;
+  location: string | Location;
+  description?: string | null;
+  leaders?: (string | Biography)[] | null;
+  attendance?: ('in-person' | 'online' | 'both') | null;
+  /**
+   * What someone new should know: come early, the door to use, the call to join online.
+   */
+  howToJoin?: string | null;
+  /**
+   * Where to join online, or a page that says more. Optional.
+   */
+  link?: string | null;
+  repeats?: {
+    every?: ('week' | 'month') | null;
+    days?: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[] | null;
+    week?: ('first' | 'second' | 'third' | 'fourth' | 'last') | null;
+    day?: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday') | null;
+  };
+  /**
+   * As the location’s clock reads them. A row may hold in some months only, so a time that moves with the season is two rows: 18:00 from November to April, 19:00 from May to October.
+   */
+  times: {
+    start?: string | null;
+    end?: string | null;
+    from?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+    until?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+    id?: string | null;
+  }[];
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LocationHeaderBlock".
+ */
+export interface LocationHeaderBlock {
+  /**
+   * The location whose address, phones, hours and contact card this shows.
+   */
+  location: string | Location;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'locationHeader';
+}
+/**
+ * Multiple blocks resolve to the `BannerBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BannerBlock_5666D832".
+ */
+export interface BannerBlock_5666D832 {
+  style: 'info' | 'warning' | 'error' | 'success';
+  content: LexicalRichText<LexicalNodes_7AC5CF22>;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'banner';
+}
+/**
+ * Multiple blocks resolve to the `CodeBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CodeBlock_86A1A6C3".
+ */
+export interface CodeBlock_86A1A6C3 {
+  language?: ('typescript' | 'javascript' | 'css') | null;
+  code: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'code';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NavPromoBlock".
+ */
+export interface NavPromoBlock {
+  /**
+   * Small label above the heading: "New", "This month". Optional.
+   */
+  eyebrow?: string | null;
+  heading: string;
+  body?: string | null;
+  /**
+   * Optional. Wide crops work best: the card is narrow and tall crops push the text out of the panel.
+   */
+  image?: (string | null) | Media;
+  link?: {
+    type?: ('reference' | 'custom') | null;
+    newTab?: boolean | null;
+    reference?:
+      | ({
+          relationTo: 'pages';
+          value: string | Page;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'albums';
+          value: string | Album;
+        } | null)
+      | ({
+          relationTo: 'publications';
+          value: string | Publication;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: string | Event;
+        } | null);
+    url?: string | null;
+    /**
+     * Leave every field blank to omit this link entirely.
+     */
+    label?: string | null;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'navPromo';
+}
+/**
+ * Multiple blocks resolve to the `AddressBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AddressBlock_F3D603CA".
+ */
+export interface AddressBlock_F3D603CA {
+  addresses?:
+    | {
+        label?: string | null;
+        streetAddress?: string | null;
+        extendedAddress?: string | null;
+        city?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+        country?:
+          | (
+              | 'AF'
+              | 'AX'
+              | 'AL'
+              | 'DZ'
+              | 'AS'
+              | 'AD'
+              | 'AO'
+              | 'AI'
+              | 'AQ'
+              | 'AG'
+              | 'AR'
+              | 'AM'
+              | 'AW'
+              | 'AU'
+              | 'AT'
+              | 'AZ'
+              | 'BS'
+              | 'BH'
+              | 'BD'
+              | 'BB'
+              | 'BY'
+              | 'BE'
+              | 'BZ'
+              | 'BJ'
+              | 'BM'
+              | 'BT'
+              | 'BO'
+              | 'BA'
+              | 'BW'
+              | 'BV'
+              | 'BR'
+              | 'IO'
+              | 'VG'
+              | 'BN'
+              | 'BG'
+              | 'BF'
+              | 'BI'
+              | 'KH'
+              | 'CM'
+              | 'CA'
+              | 'CV'
+              | 'BQ'
+              | 'KY'
+              | 'CF'
+              | 'TD'
+              | 'CL'
+              | 'CN'
+              | 'CX'
+              | 'CC'
+              | 'CO'
+              | 'KM'
+              | 'CG'
+              | 'CD'
+              | 'CK'
+              | 'CR'
+              | 'CI'
+              | 'HR'
+              | 'CU'
+              | 'CW'
+              | 'CY'
+              | 'CZ'
+              | 'DK'
+              | 'DJ'
+              | 'DM'
+              | 'DO'
+              | 'EC'
+              | 'EG'
+              | 'SV'
+              | 'GQ'
+              | 'ER'
+              | 'EE'
+              | 'SZ'
+              | 'ET'
+              | 'FK'
+              | 'FO'
+              | 'FJ'
+              | 'FI'
+              | 'FR'
+              | 'GF'
+              | 'PF'
+              | 'TF'
+              | 'GA'
+              | 'GM'
+              | 'GE'
+              | 'DE'
+              | 'GH'
+              | 'GI'
+              | 'GR'
+              | 'GL'
+              | 'GD'
+              | 'GP'
+              | 'GU'
+              | 'GT'
+              | 'GG'
+              | 'GN'
+              | 'GW'
+              | 'GY'
+              | 'HT'
+              | 'HM'
+              | 'HN'
+              | 'HK'
+              | 'HU'
+              | 'IS'
+              | 'IN'
+              | 'ID'
+              | 'IR'
+              | 'IQ'
+              | 'IE'
+              | 'IM'
+              | 'IL'
+              | 'IT'
+              | 'JM'
+              | 'JP'
+              | 'JE'
+              | 'JO'
+              | 'KZ'
+              | 'KE'
+              | 'KI'
+              | 'XK'
+              | 'KW'
+              | 'KG'
+              | 'LA'
+              | 'LV'
+              | 'LB'
+              | 'LS'
+              | 'LR'
+              | 'LY'
+              | 'LI'
+              | 'LT'
+              | 'LU'
+              | 'MO'
+              | 'MG'
+              | 'MW'
+              | 'MY'
+              | 'MV'
+              | 'ML'
+              | 'MT'
+              | 'MH'
+              | 'MQ'
+              | 'MR'
+              | 'MU'
+              | 'YT'
+              | 'MX'
+              | 'FM'
+              | 'MD'
+              | 'MC'
+              | 'MN'
+              | 'ME'
+              | 'MS'
+              | 'MA'
+              | 'MZ'
+              | 'MM'
+              | 'NA'
+              | 'NR'
+              | 'NP'
+              | 'NL'
+              | 'NC'
+              | 'NZ'
+              | 'NI'
+              | 'NE'
+              | 'NG'
+              | 'NU'
+              | 'NF'
+              | 'KP'
+              | 'MK'
+              | 'MP'
+              | 'NO'
+              | 'OM'
+              | 'PK'
+              | 'PW'
+              | 'PS'
+              | 'PA'
+              | 'PG'
+              | 'PY'
+              | 'PE'
+              | 'PH'
+              | 'PN'
+              | 'PL'
+              | 'PT'
+              | 'PR'
+              | 'QA'
+              | 'RE'
+              | 'RO'
+              | 'RU'
+              | 'RW'
+              | 'WS'
+              | 'SM'
+              | 'ST'
+              | 'SA'
+              | 'SN'
+              | 'RS'
+              | 'SC'
+              | 'SL'
+              | 'SG'
+              | 'SX'
+              | 'SK'
+              | 'SI'
+              | 'SB'
+              | 'SO'
+              | 'ZA'
+              | 'GS'
+              | 'KR'
+              | 'SS'
+              | 'ES'
+              | 'LK'
+              | 'BL'
+              | 'SH'
+              | 'KN'
+              | 'LC'
+              | 'MF'
+              | 'PM'
+              | 'VC'
+              | 'SD'
+              | 'SR'
+              | 'SJ'
+              | 'SE'
+              | 'CH'
+              | 'SY'
+              | 'TW'
+              | 'TJ'
+              | 'TZ'
+              | 'TH'
+              | 'TL'
+              | 'TG'
+              | 'TK'
+              | 'TO'
+              | 'TT'
+              | 'TN'
+              | 'TR'
+              | 'TM'
+              | 'TC'
+              | 'TV'
+              | 'UM'
+              | 'VI'
+              | 'UG'
+              | 'UA'
+              | 'AE'
+              | 'GB'
+              | 'US'
+              | 'UY'
+              | 'UZ'
+              | 'VU'
+              | 'VA'
+              | 'VE'
+              | 'VN'
+              | 'WF'
+              | 'EH'
+              | 'YE'
+              | 'ZM'
+              | 'ZW'
+            )
+          | null;
+        appleMapsAuid?: string | null;
+        googleMapsPlaceId?: string | null;
+        latitude?: number | null;
+        longitude?: number | null;
+        addressValidationStatus?: string | null;
+        addressValidationCheckedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'address';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pending-email-links".
+ */
+export interface PendingEmailLink {
+  id: string;
+  /**
+   * The address awaiting verification.
+   */
+  address: string;
+  /**
+   * The profile that asked to add this address.
+   */
+  owner: string | User;
+  /**
+   * Single use - the row is deleted on redemption.
+   */
+  token: string;
+  tokenExpiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Files for ONE specific member to download from their account - a tax receipt, a signed agreement. Not for anything meant to be public; use Media for that.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-documents".
+ */
+export interface UserDocument {
+  id: string;
+  /**
+   * The member who can see and download this file.
+   */
+  owner: string | User;
+  /**
+   * Shown to the member as the name of the download - "2025 Donation Receipt", not the raw filename.
+   */
+  title: string;
+  /**
+   * Optional context shown alongside the download link.
+   */
+  description?: string | null;
+  /**
+   * "Tax receipt" is set automatically by the annual-letter job, or by staff when backfilling a scanned historical letter. Everything else stays "General".
+   */
+  category?: ('general' | 'tax-receipt') | null;
+  /**
+   * Set automatically from the signed-in staff member.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+  };
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * Append-only. Entries cannot be edited or deleted by anyone. Correct a mistake with a second entry.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-journal".
+ */
+export interface UserJournal {
+  id: string;
+  /**
+   * The account this entry is about.
+   */
+  user: string | User;
+  /**
+   * A fixed vocabulary rather than free text, so the trail is filterable and one event means one thing across a whole app.
+   */
+  event:
+    | 'closure-requested'
+    | 'closed'
+    | 'restored'
+    | 'erasure-requested'
+    | 'erased'
+    | 'email-changed'
+    | 'email-added'
+    | 'phone-verified'
+    | 'phone-changed'
+    | 'roles-changed'
+    | 'relationship-changed'
+    | 'memorialized'
+    | 'records-reassigned'
+    | 'age-restricted'
+    | 'sar-answered'
+    | 'other';
+  /**
+   * What happened and why: how the request arrived, how identity was checked, who authorized it. This is personal data, disclosable on a subject access request, and it is cleared on erasure while the entry itself is kept.
+   */
+  detail?: string | null;
+  /**
+   * Who did this: the account signed in when it was recorded. Empty for a change made from a shell or a webhook, or through a link sent by email.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  /**
+   * Set when the subject was erased and this entry’s free text was scrubbed. The event and its date are kept deliberately.
+   */
+  detailErased?: boolean | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Process record for one account-merge attempt. See mergeUsers.ts and this collection’s own header comment.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-merge-requests".
+ */
+export interface UserMergeRequest {
+  id: string;
+  /**
+   * The account that remains after the merge.
+   */
+  survivor?: (string | null) | User;
+  /**
+   * The account that is absorbed and then hard-deleted. Nulled automatically once that delete happens - see the collection header comment.
+   */
+  loser?: (string | null) | User;
+  /**
+   * The survivor's primary address at request time. Kept even after `survivor` is populated, so the record stays readable if that account is later itself deleted or changes address.
+   */
+  survivorEmailSnapshot: string;
+  /**
+   * The loser's primary address at request time - the one durable trace of that account's identity once it is deleted. See the collection header comment.
+   */
+  loserEmailSnapshot: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired';
+  /**
+   * The staff member who initiated this merge request.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  /**
+   * Optional staff context captured at request time (how the duplicate was noticed, etc). Free text - disclosable on a subject access request, same caution as UserJournal.detail.
+   */
+  note?: string | null;
+  survivorToken?: string | null;
+  survivorTokenExpiresAt?: string | null;
+  /**
+   * When the survivor-side link was clicked.
+   */
+  survivorConfirmedAt?: string | null;
+  loserToken?: string | null;
+  loserTokenExpiresAt?: string | null;
+  /**
+   * When the loser-side link was clicked.
+   */
+  loserConfirmedAt?: string | null;
+  completedAt?: string | null;
+  cancelledAt?: string | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Staff observations. Visible to the person by default. Write them as though they will read them, because they can.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-notes".
+ */
+export interface UserNote {
+  id: string;
+  /**
+   * The person this note is about.
+   */
+  user: string | User;
+  /**
+   * Write this as though the person will read it: by default they can, and even when hidden it is disclosable on a subject access request. Factual and specific; no character judgments.
+   */
+  body: string;
+  /**
+   * On by default, deliberately. Untick ONLY for a record that must be kept and must not be shown, safeguarding being the clear case. Hiding it does not exempt it from a subject access request.
+   */
+  visibleToSubject?: boolean | null;
+  /**
+   * Set automatically from the signed-in staff member.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (session)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sessions".
+ */
+export interface Session {
+  id: string;
+  expiresAt: string;
+  token: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
+  user: string | User;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (account)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accounts".
+ */
+export interface Account {
+  id: string;
+  accountId: string;
+  providerId: string;
+  user: string | User;
+  accessToken?: string | null;
+  refreshToken?: string | null;
+  idToken?: string | null;
+  accessTokenExpiresAt?: string | null;
+  refreshTokenExpiresAt?: string | null;
+  scope?: string | null;
+  password?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (verification)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verifications".
+ */
+export interface Verification {
+  id: string;
+  identifier: string;
+  value: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (passkey)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys".
+ */
+export interface Passkey {
+  id: string;
+  name?: string | null;
+  publicKey: string;
+  user: string | User;
+  credentialID: string;
+  counter: number;
+  deviceType: string;
+  backedUp: boolean;
+  transports?: string | null;
+  aaguid?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (twoFactor)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "twoFactors".
+ */
+export interface TwoFactor {
+  id: string;
+  secret: string;
+  backupCodes: string;
+  user: string | User;
+  verified?: boolean | null;
+  failedVerificationCount?: number | null;
+  lockedUntil?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Auto-generated from Better Auth schema (rateLimit)
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rateLimits".
+ */
+export interface RateLimit {
+  id: string;
+  key: string;
+  count: number;
+  lastRequest: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Payers the inbox knows: the member a payer was confirmed to be, or that a payer is an intermediary whose payments a person always allocates.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payer-pairings".
+ */
+export interface PayerPairing {
+  id: string;
+  /**
+   * The payer in one spelling, as the source knows them, e.g. “zelle:jane q public”.
+   */
+  identity: string;
+  /**
+   * The payer as the source wrote them.
+   */
+  label: string;
+  method?: ('cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other') | null;
+  member?: (string | null) | User;
+  /**
+   * A fund sponsor, a giving platform, a matching program: its payments are never matched to a member by themselves.
+   */
+  intermediary?: boolean | null;
+  note?: string | null;
+  confirmedBy?: (string | null) | User;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
 export interface Redirect {
   id: string;
   /**
-   * You will need to rebuild the website when changing this field.
+   * The path visitors arrive at, without the language: /visit, not /en/visit. It applies in every language.
    */
   from: string;
   to?: {
@@ -726,9 +6076,153 @@ export interface Redirect {
       | ({
           relationTo: 'posts';
           value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: string | Event;
+        } | null)
+      | ({
+          relationTo: 'products';
+          value: string | Product;
+        } | null)
+      | ({
+          relationTo: 'legal-documents';
+          value: string | LegalDocument;
+        } | null)
+      | ({
+          relationTo: 'albums';
+          value: string | Album;
+        } | null)
+      | ({
+          relationTo: 'publications';
+          value: string | Publication;
+        } | null)
+      | ({
+          relationTo: 'publication-entries';
+          value: string | PublicationEntry;
+        } | null)
+      | ({
+          relationTo: 'locations';
+          value: string | Location;
         } | null);
     url?: string | null;
   };
+  type: '307' | '308';
+  active?: boolean | null;
+  /**
+   * Made by hand, or left by the platform when a page moved. A rule the platform left is removed by itself when the page moves back or the address is taken; change it, and it is yours to keep.
+   */
+  origin: 'editor' | 'automatic';
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * An article, chapter or lesson of a publication. Order and nesting decide the contents; the publication decides who may read.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-entries".
+ */
+export interface PublicationEntry {
+  id: string;
+  _order?: string | null;
+  parent?: (string | null) | PublicationEntry;
+  title: string;
+  /**
+   * From the title when left empty; unique among the entries of the publication under the same parent.
+   */
+  slug?: string | null;
+  publication: string | Publication;
+  /**
+   * The slug path within the publication, from the parent chain.
+   */
+  path?: string | null;
+  /**
+   * The line under the title: what the piece is about.
+   */
+  standfirst?: string | null;
+  body?: LexicalRichText<LexicalNodes_13EFAC31> | null;
+  /**
+   * Whose names the entry is printed under.
+   */
+  byline?: (string | Biography)[] | null;
+  /**
+   * Who may edit this entry. Not the byline: a reader sees the biographies above.
+   */
+  authors?: (string | User)[] | null;
+  /**
+   * The feature this is a part of, when it is one.
+   */
+  series?: (string | null) | Series;
+  /**
+   * Which part of the series this is.
+   */
+  part?: number | null;
+  provenance: 'authored' | 'extracted';
+  /**
+   * The pages of the printed edition this was taken from, so a reviewer and a reader can check it: "12–15".
+   */
+  pageRange?: string | null;
+  /**
+   * Copied from the publication; change it there.
+   */
+  access: 'public' | 'member' | 'restricted';
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
+}
+/**
+ * A feature that runs across issues or volumes, so a reader who finds one part finds the rest.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "series".
+ */
+export interface Series {
+  id: string;
+  title: string;
+  slug: string;
+  description?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -746,11 +6240,847 @@ export interface FormSubmission {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The language of the page the form was sent from, which its acknowledgment is written in.
+   */
+  locale?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * This is a collection of automatically created search results. These results are used by the global site search and will be updated automatically as documents in the CMS are created or updated.
+ * What was sent, to whom, and when. Created when a document first publishes, when staff send it again, or by a digest; never by hand.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues".
+ */
+export interface Issue {
+  id: string;
+  /**
+   * The subject in the site’s default language, when the issue was created.
+   */
+  title: string;
+  kind: 'publish' | 'resend' | 'digest';
+  /**
+   * Why this was sent again, as the staff member gave it.
+   */
+  reason?: string | null;
+  /**
+   * The document this issue is a copy of.
+   */
+  source?: {
+    relationTo: 'posts';
+    value: string | Post;
+  } | null;
+  /**
+   * The documents a digest collected.
+   */
+  items?:
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }[]
+    | null;
+  /**
+   * Whose subscribers received it: people with a confirmed subscription to any of these, minus anyone suppressed.
+   */
+  tags: (string | Tag)[];
+  /**
+   * Set by the send job. An issue stuck on `sending` means the job died; the next run resumes from the cursor.
+   */
+  status: 'scheduled' | 'sending' | 'sent' | 'failed';
+  /**
+   * When the job may start. Until then the issue can be cancelled from the document.
+   */
+  sendAt?: string | null;
+  /**
+   * The message per language, as sent. Taken when the job starts; edits to the source afterwards change nothing here.
+   */
+  content?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Counted when the send started: those subscribed when the issue was made, less any it may not mail.
+   */
+  recipientCount?: number | null;
+  /**
+   * Recipients attempted so far.
+   */
+  sentCount?: number | null;
+  /**
+   * Recipients the provider refused outright.
+   */
+  failedCount?: number | null;
+  /**
+   * The id of the last recipient attempted. Clearing it restarts the issue from the beginning and mails everyone again.
+   */
+  lastRecipientId?: string | null;
+  startedAt?: string | null;
+  /**
+   * When the send completed.
+   */
+  sentAt?: string | null;
+  /**
+   * Why the last attempt stopped. Kept after a successful resume.
+   */
+  lastError?: string | null;
+  /**
+   * Who published or sent it.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * Who is mailed, one row per address. Subscribing creates a row here, never an account; a row is linked to an account once its member manages their mailings from the account page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: string;
+  /**
+   * Where the mailings go. Stored lowercased, so one address is one row.
+   */
+  email: string;
+  name?: string | null;
+  /**
+   * The language the mailings come in: the one the person subscribed or confirmed in. Where it is empty, the linked account’s.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The account whose member keeps this row from the account page. Optional: most subscribers have none. A memorialized or restricted account at the row or its address stops its mail.
+   */
+  account?: (string | null) | User;
+  /**
+   * Mailing lists this person has asked for. Consent is per tag and carries its own timestamps.
+   */
+  subscriptions?:
+    | {
+        tag: string | Tag;
+        /**
+         * Only `subscribed` may be mailed. `pending` has not confirmed and receives nothing but the confirmation request.
+         */
+        status: 'pending' | 'subscribed' | 'unsubscribed';
+        requestedAt?: string | null;
+        confirmedAt?: string | null;
+        unsubscribedAt?: string | null;
+        /**
+         * Where the request came from: footer form, account page, staff import. Part of the consent record.
+         */
+        source?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  confirmationToken?: string | null;
+  confirmationExpiresAt?: string | null;
+  unsubscribeToken?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Do-not-mail list. Survives account deletion by design. Deleting a row here re-enables sending.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppressions".
+ */
+export interface Suppression {
+  id: string;
+  /**
+   * Lowercased by the writing code, so one address cannot be suppressed twice through capitalization and a lookup cannot miss a suppression that exists.
+   */
+  email: string;
+  /**
+   * Drives behavior: only `unsubscribed` may be overridden by the person opting in again. The rest block sending outright.
+   */
+  reason: 'unsubscribed' | 'bounced' | 'complained' | 'erased' | 'manual';
+  /**
+   * Optional context for staff. Keep it factual: this is personal data and disclosable on a subject access request.
+   */
+  note?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * One row per donation, never a rolled-up total. A card donation arrives from the processor; every other one (a check, cash, a transfer) is entered here by staff, one at a time.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donations".
+ */
+export interface Donation {
+  id: string;
+  /**
+   * The reference a donation is known by outside the system, derived once the row exists. Not unique on its own, and never edited.
+   */
+  publicId?: string | null;
+  /**
+   * The account the donation is linked to, where the donor has one. A guest gives with none; the email and name are the record either way.
+   */
+  donor?: (string | null) | User;
+  /**
+   * Where the donor’s receipts are sent. Taken from the account when one is chosen and this is left empty.
+   */
+  email: string;
+  /**
+   * The donor’s name, as their receipts greet them. Taken from the account when one is chosen and this is left empty.
+   */
+  name?: string | null;
+  /**
+   * The language the donor gave in, which their mail is in where their account says none.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The location this donation is for: its revenue is that location’s, and its receipt prints that location’s legal entity. Left empty, the main location.
+   */
+  location: string | Location;
+  /**
+   * Who gives the donor the tax receipt. A donation that reached us through a giving platform or a donor-advised fund is receipted by them: the donor is thanked here, gets no receipt from us, and it is not a line of our annual letter.
+   */
+  receiptedBy?: ('organization' | 'giving-platform' | 'donor-advised-fund') | null;
+  /**
+   * The platform’s or the fund’s name, as the donor knows it. The donor reads it beside the donation.
+   */
+  receiptedByName?: string | null;
+  /**
+   * Which of our legal entities receipts this donation. Left empty, the legal entity of the donation’s location. Enter what the accounting ledger says: a check payable to one entity and meant for another location’s work may be receipted by either, as the books have it.
+   */
+  receiptingEntity?: (string | null) | LegalEntity;
+  /**
+   * In the smallest unit of the currency: cents for EUR, so €25.00 is 2500. The processor’s own convention, so a card donation’s row copies its amount and no total is summed in euros.
+   */
+  amount: number;
+  /**
+   * Of the amount, what the donor added to cover the processor’s fee, in the same unit. Part of the donation and of its receipt; kept apart only for reporting.
+   */
+  coveredFee?: number | null;
+  /**
+   * ISO 4217, lowercase, as the processor writes it.
+   */
+  currency: 'usd' | 'eur' | 'gbp' | 'cad';
+  /**
+   * From the payment plugin’s one list of payment methods, so a donation read from a bank export matches one typed in. The method is the instrument, never the processor: a donation the processor took is recorded as what paid it (a card or a wallet over one, a bank debit, PayPal, or other) and its reference is the processor’s id. Every other donation is recorded here by a person.
+   */
+  method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+  /**
+   * A donation entered by hand is completed by construction; the processor reports a refund, a dispute or a failure. A disputed donation is one the donor’s bank has taken back: it has no receipt and is in no letter.
+   */
+  status: 'completed' | 'refunded' | 'disputed' | 'failed';
+  /**
+   * Of the amount, what went back to the donor, in the same unit. The processor sets it when the whole of the payment is refunded, or a part of a payment that paid for this donation alone; enter it for any other, such as a check returned in part. The receipt and the annual letter count the amount less this.
+   */
+  refundedAmount?: number | null;
+  /**
+   * The date the donation was made, not the date it was entered. The annual letter counts by this date.
+   */
+  donatedAt: string;
+  /**
+   * Where the donation was given, as a time zone (Europe/Madrid): the receipt and the annual letter date it by the day there. The donor’s own when they gave online; the location’s for one taken in person or entered here, when left empty.
+   */
+  timeZone?: string | null;
+  /**
+   * Whatever is on hand: the processor’s payment id, a check number, a transfer’s confirmation.
+   */
+  externalReference?: string | null;
+  /**
+   * The processor’s id for the charge this donation records, set when the processor took it. One donation per charge, so an event the processor delivers twice records nothing twice.
+   */
+  processorReference?: string | null;
+  /**
+   * How the processor names the instrument (link, us_bank_account, cashapp), for a donation the processor took; its own record is found by the reference.
+   */
+  processorMethod?: string | null;
+  /**
+   * What the gift was given beside, when it came in another payment: a registration or a stay, whose price is not part of it.
+   */
+  givenWith?: string | null;
+  /**
+   * What that is estimated to be worth, as the module it came with values it (a stay type’s value of a night), in the smallest unit of the currency. The receipt says so.
+   */
+  givenWithValue?: number | null;
+  /**
+   * Staff only; never shown to the donor.
+   */
+  note?: string | null;
+  /**
+   * Set from the signed-in staff member. Empty for a donation the processor recorded.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  /**
+   * Whether a receipt email has gone out for this donation. Set for a donation the processor recorded; a donation entered by hand stays unsent until staff send one, so entering years of history sends nobody a receipt.
+   */
+  receiptSent?: boolean | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * What the processor knows of a recurring donation: its state and its ids, written by the processor alone. Each charge is a row of donations.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recurring-donations".
+ */
+export interface RecurringDonation {
+  id: string;
+  /**
+   * The account giving recurringly, where the donor has one.
+   */
+  donor?: (string | null) | User;
+  /**
+   * Where the donor’s receipts are sent. Taken from the account when one is chosen and this is left empty.
+   */
+  email: string;
+  /**
+   * The donor’s name, as their receipts greet them. Taken from the account when one is chosen and this is left empty.
+   */
+  name?: string | null;
+  /**
+   * The language the donor gave in, which their mail is in where their account says none.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The location this donation is for: its revenue is that location’s, and its receipt prints that location’s legal entity. Left empty, the main location.
+   */
+  location: string | Location;
+  /**
+   * Which processor holds the subscription. A field, so that a second processor is an added option.
+   */
+  processor: 'stripe';
+  /**
+   * The processor’s own subscription id.
+   */
+  processorReference?: string | null;
+  /**
+   * Per charge, in the smallest unit of the currency, as a donation’s amount.
+   */
+  amount: number;
+  /**
+   * Of the amount per charge, what the donor added to cover the processor’s fee.
+   */
+  coveredFee?: number | null;
+  currency: 'usd' | 'eur' | 'gbp' | 'cad';
+  interval: 'month' | 'year';
+  /**
+   * As the processor reports it, in its own words.
+   */
+  status: 'active' | 'trialing' | 'past_due' | 'unpaid' | 'canceled' | 'incomplete' | 'incomplete_expired' | 'paused';
+  startedAt: string;
+  /**
+   * The time zone the donor gave from, which each charge’s receipt is dated in.
+   */
+  timeZone?: string | null;
+  canceledAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schedules".
+ */
+export interface Schedule {
+  id: string;
+  name: string;
+  resource: string | StayRoom;
+  scheduleType?: ('recurring' | 'manual') | null;
+  recurringSlots?:
+    | {
+        day: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+        startTime: string;
+        endTime: string;
+        id?: string | null;
+      }[]
+    | null;
+  manualSlots?:
+    | {
+        date: string;
+        startTime: string;
+        endTime: string;
+        id?: string | null;
+      }[]
+    | null;
+  exceptions?:
+    | {
+        date: string;
+        endDate?: string | null;
+        type?: ('vacation' | 'sick' | 'personal' | 'closure' | 'other') | null;
+        reason?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  active?: boolean | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons".
+ */
+export interface Coupon {
+  id: string;
+  /**
+   * What the customer types; letters are stored upper-case.
+   */
+  code: string;
+  /**
+   * Untick to stop the code without deleting its history.
+   */
+  active?: boolean | null;
+  kind: 'percent' | 'fixed';
+  /**
+   * A percentage, or an amount in the smallest unit of the currency.
+   */
+  value: number;
+  /**
+   * How many orders may use this code: 1 for once, a number, or empty for no limit.
+   */
+  maxRedemptions?: number | null;
+  /**
+   * Counted when an order is confirmed.
+   */
+  redemptions?: number | null;
+  /**
+   * Empty: valid at once.
+   */
+  validFrom?: string | null;
+  /**
+   * Empty: never expires.
+   */
+  validUntil?: string | null;
+  /**
+   * A standing discount for one account: applies itself at that account's checkout and cannot be entered by anyone else. Leave empty for a code anyone may enter.
+   */
+  customer?: (string | null) | User;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Addresses are associated with customers are used to prefill shipping and billing when placing orders.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "addresses".
+ */
+export interface Address {
+  id: string;
+  customer?: (string | null) | User;
+  title?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  company?: string | null;
+  addressLine1?: string | null;
+  addressLine2?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country:
+    | 'US'
+    | 'GB'
+    | 'CA'
+    | 'AU'
+    | 'AT'
+    | 'BE'
+    | 'BR'
+    | 'BG'
+    | 'CY'
+    | 'CZ'
+    | 'DK'
+    | 'EE'
+    | 'FI'
+    | 'FR'
+    | 'DE'
+    | 'GR'
+    | 'HK'
+    | 'HU'
+    | 'IN'
+    | 'IE'
+    | 'IT'
+    | 'JP'
+    | 'LV'
+    | 'LT'
+    | 'LU'
+    | 'MY'
+    | 'MT'
+    | 'MX'
+    | 'NL'
+    | 'NZ'
+    | 'NO'
+    | 'PL'
+    | 'PT'
+    | 'RO'
+    | 'SG'
+    | 'SK'
+    | 'SI'
+    | 'ES'
+    | 'SE'
+    | 'CH';
+  phone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Orders represent a customer's intent to purchase products from your store. They include details such as the products ordered, quantities, prices, customer information, and order status.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: string;
+  items?:
+    | {
+        product?: (string | null) | Product;
+        variant?: (string | null) | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  shippingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
+  customer?: (string | null) | User;
+  /**
+   * Where the order’s mail goes, unless it is linked to an account, whose own address is used.
+   */
+  customerEmail: string;
+  /**
+   * The buyer’s name, as the order’s mail greets them.
+   */
+  customerName?: string | null;
+  /**
+   * The language the order was placed in, which its mail is in where the buyer’s account says none.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The zone of the browser the order was placed from, which its mail's times are read on where the buyer's account names none.
+   */
+  deviceTimezone?: string | null;
+  transactions?: (string | Transaction)[] | null;
+  status?: OrderStatus;
+  amount?: number | null;
+  currency?: 'USD' | null;
+  /**
+   * What was charged, line by line, as priced at confirmation.
+   */
+  lines?: {
+    subtotal?: number | null;
+    total?: number | null;
+    discounts?:
+      | {
+          kind: 'volume' | 'coupon';
+          label: string;
+          amount: number;
+          percent?: number | null;
+          /**
+           * The coupon a coupon line redeemed.
+           */
+          coupon?: (string | null) | Coupon;
+          id?: string | null;
+        }[]
+      | null;
+    tax?: {
+      /**
+       * Percent.
+       */
+      rate?: number | null;
+      amount?: number | null;
+    };
+    shipping?: {
+      label?: string | null;
+      amount?: number | null;
+      /**
+       * grams, as shipped.
+       */
+      weight?: number | null;
+    };
+  };
+  /**
+   * The hold on the card and how the order was paid, as the customer sees it. The transaction holds the rest. Capture happens when the order is marked shipped or collected, or by the job on the sixth day.
+   */
+  payment?: {
+    status?: ('due' | 'authorized' | 'paid' | 'failed' | 'released' | 'refunded') | null;
+    /**
+     * From the payment plugin’s one list of payment methods: a card (or a wallet over one), a bank debit, PayPal, cash, a check, Zelle, or other. The method is the instrument, never the processor.
+     */
+    method?: string | null;
+    cardBrand?: string | null;
+    cardLast4?: string | null;
+    /**
+     * How Stripe names the instrument (card, link, us_bank_account, cashapp), for an order Stripe took.
+     */
+    processorMethod?: string | null;
+    authorizedAt?: string | null;
+    /**
+     * When the job charges the hold if nobody has.
+     */
+    captureBy?: string | null;
+    paidAt?: string | null;
+    /**
+     * After a decline: the order lapses if not paid by then.
+     */
+    payAgainBy?: string | null;
+    /**
+     * Payments taken outside the card processor, for an order paid when it is collected: one row per payment. Once they cover the total the order is paid and can be marked collected.
+     */
+    entries?:
+      | {
+          /**
+           * In the smallest unit of the currency.
+           */
+          amount: number;
+          method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+          /**
+           * When the money was received; now, if left empty.
+           */
+          receivedAt?: string | null;
+          /**
+           * A check’s number (required), a confirmation the payer can show, the processor’s id.
+           */
+          reference?: string | null;
+          note?: string | null;
+          source?: ('staff' | 'processor' | 'inbox') | null;
+          /**
+           * How the processor names the instrument (link, us_bank_account); the processor’s own record is found by the reference.
+           */
+          processorMethod?: string | null;
+          enteredBy?: (string | null) | User;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * The payment the customer says they sent ahead by Zelle or check, while it waits for the bank. It is not money: the order is paid once the bank’s row is allocated or the payment is recorded as received.
+     */
+    report?: (string | null) | PaymentReport;
+  };
+  /**
+   * How this order reaches the customer, chosen at checkout: shipped to the address on the order, or collected at a location.
+   */
+  fulfillmentMethod: 'ship' | 'pickup';
+  /**
+   * Where the customer will collect this order. Only locations with `offersPickup` enabled are selectable.
+   */
+  pickupLocation?: (string | null) | Location;
+  /**
+   * How to reach the customer about this order. Required for a shipment; optional for a pickup.
+   */
+  contactPhone?: string | null;
+  /**
+   * Recorded by staff when the order is handed over or posted. Marking it shipped mails the customer.
+   */
+  fulfillment: {
+    status: 'pending' | 'shipped' | 'collected';
+    /**
+     * The carrier's reference, if there is one; it goes in the mail.
+     */
+    trackingReference?: string | null;
+    /**
+     * Stamped when the status leaves pending.
+     */
+    fulfilledAt?: string | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Transactions represent payment attempts made for an order. An order can have multiple transactions associated with it, such as an initial payment attempt and subsequent refunds or adjustments.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transactions".
+ */
+export interface Transaction {
+  id: string;
+  items?:
+    | {
+        product?: (string | null) | Product;
+        variant?: (string | null) | Variant;
+        quantity: number;
+        id?: string | null;
+      }[]
+    | null;
+  paymentMethod?: ('stripe' | 'pickup') | null;
+  stripe?: {
+    customerID?: string | null;
+    paymentIntentID?: string | null;
+  };
+  /**
+   * Paid when the order is collected: the payments are on the order.
+   */
+  pickup?: {
+    agreedAt?: string | null;
+  };
+  billingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
+  status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
+  customer?: (string | null) | User;
+  /**
+   * Where the order’s mail goes, unless it is linked to an account, whose own address is used.
+   */
+  customerEmail?: string | null;
+  /**
+   * The buyer’s name, as the order’s mail greets them.
+   */
+  customerName?: string | null;
+  /**
+   * The language the order was placed in, which its mail is in where the buyer’s account says none.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The zone of the browser the order was placed from, which its mail's times are read on where the buyer's account names none.
+   */
+  deviceTimezone?: string | null;
+  order?: (string | null) | Order;
+  cart?: (string | null) | Cart;
+  amount?: number | null;
+  currency?: 'USD' | null;
+  shippingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
+  /**
+   * What was charged, line by line, as priced at confirmation.
+   */
+  lines?: {
+    subtotal?: number | null;
+    total?: number | null;
+    discounts?:
+      | {
+          kind: 'volume' | 'coupon';
+          label: string;
+          amount: number;
+          percent?: number | null;
+          /**
+           * The coupon a coupon line redeemed.
+           */
+          coupon?: (string | null) | Coupon;
+          id?: string | null;
+        }[]
+      | null;
+    tax?: {
+      /**
+       * Percent.
+       */
+      rate?: number | null;
+      amount?: number | null;
+    };
+    shipping?: {
+      label?: string | null;
+      amount?: number | null;
+      /**
+       * grams, as shipped.
+       */
+      weight?: number | null;
+    };
+  };
+  /**
+   * How this order reaches the customer, chosen at checkout: shipped to the address on the order, or collected at a location.
+   */
+  fulfillmentMethod: 'ship' | 'pickup';
+  /**
+   * Where the customer will collect this order. Only locations with `offersPickup` enabled are selectable.
+   */
+  pickupLocation?: (string | null) | Location;
+  /**
+   * How to reach the customer about this order. Required for a shipment; optional for a pickup.
+   */
+  contactPhone?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Generated search index. Rows are written by the sync hooks - editing one here changes nothing and is overwritten on the next save of the source document. Use the Reindex button after changing which collections are indexed.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search".
@@ -759,24 +7089,69 @@ export interface Search {
   id: string;
   title?: string | null;
   priority?: number | null;
-  doc: {
-    relationTo: 'posts';
-    value: string | Post;
-  };
+  doc:
+    | {
+        relationTo: 'events';
+        value: string | Event;
+      }
+    | {
+        relationTo: 'products';
+        value: string | Product;
+      }
+    | {
+        relationTo: 'pages';
+        value: string | Page;
+      }
+    | {
+        relationTo: 'posts';
+        value: string | Post;
+      }
+    | {
+        relationTo: 'legal-documents';
+        value: string | LegalDocument;
+      }
+    | {
+        relationTo: 'albums';
+        value: string | Album;
+      }
+    | {
+        relationTo: 'publications';
+        value: string | Publication;
+      }
+    | {
+        relationTo: 'publication-entries';
+        value: string | PublicationEntry;
+      }
+    | {
+        relationTo: 'locations';
+        value: string | Location;
+      };
   slug?: string | null;
+  /**
+   * Who may read the source document, when it is restricted; empty means everyone. Copied on sync.
+   */
+  access?: string | null;
+  /**
+   * Flattened plain text from the document body, for searching inside content. Generated on sync - editing it here changes nothing and will be overwritten.
+   */
+  bodyText?: string | null;
   meta?: {
     title?: string | null;
     description?: string | null;
     image?: (string | null) | Media;
   };
-  categories?:
+  tags?:
     | {
         relationTo?: string | null;
-        categoryID?: string | null;
+        tagId?: string | null;
         title?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Flattened author names, for finding "the article by X". Generated on sync.
+   */
+  authorNames?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -824,6 +7199,15 @@ export interface PayloadJob {
     | number
     | boolean
     | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   completedAt?: string | null;
   totalTried?: number | null;
   /**
@@ -849,9 +7233,30 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'schedulePublish';
+        taskSlug:
+          | 'inline'
+          | 'messagingDeliverEmail'
+          | 'profileClaimRecords'
+          | 'profileClaimNewRecords'
+          | 'paymentSettlePaidReport'
+          | 'contentRefreshLegalDocuments'
+          | 'contentDeleteExpiredSubmissions'
+          | 'publicationGenerateEpub'
+          | 'subscriptionSendIssue'
+          | 'subscriptionCollectDigests'
+          | 'reservationCancelWithEvent'
+          | 'reservationSyncEventTimezones'
+          | 'reservationExpireCheckout'
+          | 'reservationBookLinkedStay'
+          | 'reservationRemindRegistration'
+          | 'reservationRemindPayment'
+          | 'storeCaptureHold'
+          | 'storeRemindStaff'
+          | 'storeCancelLapsedOrder'
+          | 'translateContent'
+          | 'schedulePublish';
         taskID: string;
-        input?:
+        input:
           | {
               [k: string]: unknown;
             }
@@ -879,13 +7284,70 @@ export interface PayloadJob {
           | number
           | boolean
           | null;
+        parent?: {
+          taskSlug?:
+            | (
+                | 'inline'
+                | 'messagingDeliverEmail'
+                | 'profileClaimRecords'
+                | 'profileClaimNewRecords'
+                | 'paymentSettlePaidReport'
+                | 'contentRefreshLegalDocuments'
+                | 'contentDeleteExpiredSubmissions'
+                | 'publicationGenerateEpub'
+                | 'subscriptionSendIssue'
+                | 'subscriptionCollectDigests'
+                | 'reservationCancelWithEvent'
+                | 'reservationSyncEventTimezones'
+                | 'reservationExpireCheckout'
+                | 'reservationBookLinkedStay'
+                | 'reservationRemindRegistration'
+                | 'reservationRemindPayment'
+                | 'storeCaptureHold'
+                | 'storeRemindStaff'
+                | 'storeCancelLapsedOrder'
+                | 'translateContent'
+                | 'schedulePublish'
+              )
+            | null;
+          taskID?: string | null;
+        };
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'schedulePublish') | null;
+  taskSlug?:
+    | (
+        | 'inline'
+        | 'messagingDeliverEmail'
+        | 'profileClaimRecords'
+        | 'profileClaimNewRecords'
+        | 'paymentSettlePaidReport'
+        | 'contentRefreshLegalDocuments'
+        | 'contentDeleteExpiredSubmissions'
+        | 'publicationGenerateEpub'
+        | 'subscriptionSendIssue'
+        | 'subscriptionCollectDigests'
+        | 'reservationCancelWithEvent'
+        | 'reservationSyncEventTimezones'
+        | 'reservationExpireCheckout'
+        | 'reservationBookLinkedStay'
+        | 'reservationRemindRegistration'
+        | 'reservationRemindPayment'
+        | 'storeCaptureHold'
+        | 'storeRemindStaff'
+        | 'storeCancelLapsedOrder'
+        | 'translateContent'
+        | 'schedulePublish'
+      )
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
-  processing?: boolean | null;
+  processingUntil?: string | null;
+  processingToken?: string | null;
+  /**
+   * Used for concurrency control. Jobs with the same key are subject to exclusive/supersedes rules.
+   */
+  concurrencyKey?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -897,8 +7359,72 @@ export interface PayloadLockedDocument {
   id: string;
   document?:
     | ({
-        relationTo: 'folders';
-        value: string | Folder;
+        relationTo: 'media';
+        value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'media-folders';
+        value: string | MediaFolder;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: string | User;
+      } | null)
+    | ({
+        relationTo: 'pending-email-links';
+        value: string | PendingEmailLink;
+      } | null)
+    | ({
+        relationTo: 'user-documents';
+        value: string | UserDocument;
+      } | null)
+    | ({
+        relationTo: 'user-journal';
+        value: string | UserJournal;
+      } | null)
+    | ({
+        relationTo: 'user-merge-requests';
+        value: string | UserMergeRequest;
+      } | null)
+    | ({
+        relationTo: 'user-notes';
+        value: string | UserNote;
+      } | null)
+    | ({
+        relationTo: 'sessions';
+        value: string | Session;
+      } | null)
+    | ({
+        relationTo: 'accounts';
+        value: string | Account;
+      } | null)
+    | ({
+        relationTo: 'verifications';
+        value: string | Verification;
+      } | null)
+    | ({
+        relationTo: 'passkeys';
+        value: string | Passkey;
+      } | null)
+    | ({
+        relationTo: 'twoFactors';
+        value: string | TwoFactor;
+      } | null)
+    | ({
+        relationTo: 'rateLimits';
+        value: string | RateLimit;
+      } | null)
+    | ({
+        relationTo: 'incoming-payments';
+        value: string | IncomingPayment;
+      } | null)
+    | ({
+        relationTo: 'payer-pairings';
+        value: string | PayerPairing;
+      } | null)
+    | ({
+        relationTo: 'payment-reports';
+        value: string | PaymentReport;
       } | null)
     | ({
         relationTo: 'pages';
@@ -909,16 +7435,40 @@ export interface PayloadLockedDocument {
         value: string | Post;
       } | null)
     | ({
-        relationTo: 'media';
-        value: string | Media;
+        relationTo: 'tags';
+        value: string | Tag;
       } | null)
     | ({
-        relationTo: 'categories';
-        value: string | Category;
+        relationTo: 'legal-documents';
+        value: string | LegalDocument;
       } | null)
     | ({
-        relationTo: 'users';
-        value: string | User;
+        relationTo: 'albums';
+        value: string | Album;
+      } | null)
+    | ({
+        relationTo: 'album-photos';
+        value: string | AlbumPhoto;
+      } | null)
+    | ({
+        relationTo: 'biographies';
+        value: string | Biography;
+      } | null)
+    | ({
+        relationTo: 'places';
+        value: string | Place;
+      } | null)
+    | ({
+        relationTo: 'facilities';
+        value: string | Facility;
+      } | null)
+    | ({
+        relationTo: 'timeline-entries';
+        value: string | TimelineEntry;
+      } | null)
+    | ({
+        relationTo: 'quotes';
+        value: string | Quote;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -931,6 +7481,126 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'form-submissions';
         value: string | FormSubmission;
+      } | null)
+    | ({
+        relationTo: 'publications';
+        value: string | Publication;
+      } | null)
+    | ({
+        relationTo: 'publication-entries';
+        value: string | PublicationEntry;
+      } | null)
+    | ({
+        relationTo: 'series';
+        value: string | Series;
+      } | null)
+    | ({
+        relationTo: 'publication-files';
+        value: string | PublicationFile;
+      } | null)
+    | ({
+        relationTo: 'issues';
+        value: string | Issue;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: string | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'suppressions';
+        value: string | Suppression;
+      } | null)
+    | ({
+        relationTo: 'locations';
+        value: string | Location;
+      } | null)
+    | ({
+        relationTo: 'legal-entities';
+        value: string | LegalEntity;
+      } | null)
+    | ({
+        relationTo: 'activities';
+        value: string | Activity;
+      } | null)
+    | ({
+        relationTo: 'donations';
+        value: string | Donation;
+      } | null)
+    | ({
+        relationTo: 'recurring-donations';
+        value: string | RecurringDonation;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
+      } | null)
+    | ({
+        relationTo: 'registrations';
+        value: string | Registration;
+      } | null)
+    | ({
+        relationTo: 'waiver-snapshots';
+        value: string | WaiverSnapshot;
+      } | null)
+    | ({
+        relationTo: 'stay-types';
+        value: string | StayType;
+      } | null)
+    | ({
+        relationTo: 'stay-rooms';
+        value: string | StayRoom;
+      } | null)
+    | ({
+        relationTo: 'schedules';
+        value: string | Schedule;
+      } | null)
+    | ({
+        relationTo: 'reservations';
+        value: string | Reservation;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'product-collections';
+        value: string | ProductCollection;
+      } | null)
+    | ({
+        relationTo: 'coupons';
+        value: string | Coupon;
+      } | null)
+    | ({
+        relationTo: 'addresses';
+        value: string | Address;
+      } | null)
+    | ({
+        relationTo: 'variants';
+        value: string | Variant;
+      } | null)
+    | ({
+        relationTo: 'variantTypes';
+        value: string | VariantType;
+      } | null)
+    | ({
+        relationTo: 'variantOptions';
+        value: string | VariantOption;
+      } | null)
+    | ({
+        relationTo: 'products';
+        value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'carts';
+        value: string | Cart;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'transactions';
+        value: string | Transaction;
       } | null)
     | ({
         relationTo: 'search';
@@ -980,11 +7650,140 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "folders_select".
+ * via the `definition` "media_select".
  */
-export interface FoldersSelect<T extends boolean = true> {
-  _h_folders?: T;
+export interface MediaSelect<T extends boolean = true> {
+  luminance?: T;
+  blurDataURL?: T;
+  caption?: T;
+  folder?: T;
+  alt?: T;
+  keywords?: T;
+  prefix?: T;
+  _objectKey?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  original?:
+    | T
+    | {
+        filename?: T;
+        url?: T;
+        mimeType?: T;
+        filesize?: T;
+        width?: T;
+        height?: T;
+        prefix?: T;
+        _objectKey?: T;
+      };
+  focalX?: T;
+  focalY?: T;
+  variants?:
+    | T
+    | {
+        thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        square?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        small?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        medium?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        large?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        xlarge?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+        og?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
+            };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-folders_select".
+ */
+export interface MediaFoldersSelect<T extends boolean = true> {
+  folder?: T;
   name?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _h_slugPath?: T;
@@ -992,9 +7791,420 @@ export interface FoldersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  grants?:
+    | T
+    | {
+        role?: T;
+        until?: T;
+        locations?: T;
+        note?: T;
+        grantedBy?: T;
+        grantedAt?: T;
+        id?: T;
+      };
+  publicId?: T;
+  name?: T;
+  preferredLocale?: T;
+  timezone?: T;
+  deviceTimezone?: T;
+  localeResetFrom?: T;
+  twoFactorOtpChannel?: T;
+  theme?: T;
+  email?: T;
+  emailVerified?: T;
+  twoFactorEnabled?: T;
+  phoneNumber?: T;
+  phoneNumberVerified?: T;
+  image?: T;
+  givenName?: T;
+  familyName?: T;
+  honorificPrefix?: T;
+  additionalName?: T;
+  honorificSuffix?: T;
+  pronouns?: T;
+  termsAcceptedVersion?: T;
+  termsAcceptedAt?: T;
+  birthdate?: T;
+  minorRestrictedAt?: T;
+  relationships?:
+    | T
+    | {
+        type?: T;
+        relatedUser?: T;
+        note?: T;
+        id?: T;
+      };
+  memorializedAt?: T;
+  deathDate?: T;
+  erasedAt?: T;
+  deletionRequestedAt?: T;
+  deletionToken?: T;
+  deletionTokenExpiresAt?: T;
+  stepUpAttempts?: T;
+  stepUpLockUntil?: T;
+  emails?:
+    | T
+    | {
+        address?: T;
+        isPrimary?: T;
+        provider?: T;
+        linkedAccountId?: T;
+        revertToken?: T;
+        revertTokenExpiresAt?: T;
+        id?: T;
+      };
+  addresses?:
+    | T
+    | {
+        label?: T;
+        streetAddress?: T;
+        extendedAddress?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        isPrimary?: T;
+        appleMapsAuid?: T;
+        googleMapsPlaceId?: T;
+        latitude?: T;
+        longitude?: T;
+        addressValidationStatus?: T;
+        addressValidationCheckedAt?: T;
+        id?: T;
+      };
+  phones?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        country?: T;
+        ext?: T;
+        nationalNumber?: T;
+        isPrimary?: T;
+        verified?: T;
+        verifiedAt?: T;
+        verificationRequestedAt?: T;
+        id?: T;
+      };
+  stripeCustomerId?: T;
+  phone?: T;
+  notes?: T;
+  bookings?: T;
+  cart?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pending-email-links_select".
+ */
+export interface PendingEmailLinksSelect<T extends boolean = true> {
+  address?: T;
+  owner?: T;
+  token?: T;
+  tokenExpiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-documents_select".
+ */
+export interface UserDocumentsSelect<T extends boolean = true> {
+  owner?: T;
+  title?: T;
+  description?: T;
+  category?: T;
+  createdBy?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  original?:
+    | T
+    | {
+        filename?: T;
+        url?: T;
+        mimeType?: T;
+        filesize?: T;
+        width?: T;
+        height?: T;
+        prefix?: T;
+        _objectKey?: T;
+      };
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-journal_select".
+ */
+export interface UserJournalSelect<T extends boolean = true> {
+  user?: T;
+  event?: T;
+  detail?: T;
+  createdBy?: T;
+  detailErased?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-merge-requests_select".
+ */
+export interface UserMergeRequestsSelect<T extends boolean = true> {
+  survivor?: T;
+  loser?: T;
+  survivorEmailSnapshot?: T;
+  loserEmailSnapshot?: T;
+  status?: T;
+  createdBy?: T;
+  note?: T;
+  survivorToken?: T;
+  survivorTokenExpiresAt?: T;
+  survivorConfirmedAt?: T;
+  loserToken?: T;
+  loserTokenExpiresAt?: T;
+  loserConfirmedAt?: T;
+  completedAt?: T;
+  cancelledAt?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-notes_select".
+ */
+export interface UserNotesSelect<T extends boolean = true> {
+  user?: T;
+  body?: T;
+  visibleToSubject?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sessions_select".
+ */
+export interface SessionsSelect<T extends boolean = true> {
+  expiresAt?: T;
+  token?: T;
+  ipAddress?: T;
+  userAgent?: T;
+  user?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "accounts_select".
+ */
+export interface AccountsSelect<T extends boolean = true> {
+  accountId?: T;
+  providerId?: T;
+  user?: T;
+  accessToken?: T;
+  refreshToken?: T;
+  idToken?: T;
+  accessTokenExpiresAt?: T;
+  refreshTokenExpiresAt?: T;
+  scope?: T;
+  password?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "verifications_select".
+ */
+export interface VerificationsSelect<T extends boolean = true> {
+  identifier?: T;
+  value?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "passkeys_select".
+ */
+export interface PasskeysSelect<T extends boolean = true> {
+  name?: T;
+  publicKey?: T;
+  user?: T;
+  credentialID?: T;
+  counter?: T;
+  deviceType?: T;
+  backedUp?: T;
+  transports?: T;
+  aaguid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "twoFactors_select".
+ */
+export interface TwoFactorsSelect<T extends boolean = true> {
+  secret?: T;
+  backupCodes?: T;
+  user?: T;
+  verified?: T;
+  failedVerificationCount?: T;
+  lockedUntil?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rateLimits_select".
+ */
+export interface RateLimitsSelect<T extends boolean = true> {
+  key?: T;
+  count?: T;
+  lastRequest?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "incoming-payments_select".
+ */
+export interface IncomingPaymentsSelect<T extends boolean = true> {
+  kind?: T;
+  status?: T;
+  amount?: T;
+  fee?: T;
+  currency?: T;
+  method?: T;
+  receivedAt?: T;
+  payerLabel?: T;
+  payer?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        identity?: T;
+      };
+  reference?: T;
+  referenceKey?: T;
+  memo?: T;
+  reverses?:
+    | T
+    | {
+        label?: T;
+        amount?: T;
+        collection?: T;
+        doc?: T;
+        id?: T;
+      };
+  allocations?:
+    | T
+    | {
+        target?: T;
+        kind?: T;
+        amount?: T;
+        collection?: T;
+        doc?: T;
+        entry?: T;
+        id?: T;
+      };
+  allocatedBy?: T;
+  allocatedAt?: T;
+  allocatedRule?: T;
+  ignoredReason?: T;
+  source?: T;
+  sourceKey?: T;
+  raw?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payer-pairings_select".
+ */
+export interface PayerPairingsSelect<T extends boolean = true> {
+  identity?: T;
+  label?: T;
+  method?: T;
+  member?: T;
+  intermediary?: T;
+  note?: T;
+  confirmedBy?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-reports_select".
+ */
+export interface PaymentReportsSelect<T extends boolean = true> {
+  status?: T;
+  title?: T;
+  target?: T;
+  doc?: T;
+  label?: T;
+  member?: T;
+  method?: T;
+  amount?: T;
+  currency?: T;
+  reference?: T;
+  payerName?: T;
+  restIsGift?: T;
+  referenceKey?: T;
+  claimKey?: T;
+  check?:
+    | T
+    | {
+        number?: T;
+        routing?: T;
+        accountLast4?: T;
+        writtenOn?: T;
+        bank?: T;
+      };
+  details?: T;
+  incomingPayment?: T;
+  entry?: T;
+  closedReason?: T;
+  reportedAt?: T;
+  notFoundAt?: T;
+  resolvedAt?: T;
+  resolvedBy?: T;
+  resolvedRule?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
+  _order?: T;
+  parent?: T;
   title?: T;
   hero?:
     | T
@@ -1017,16 +8227,9 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
         media?: T;
+        posterImage?: T;
       };
-  layout?:
-    | T
-    | {
-        cta?: T | CallToActionBlockSelect<T>;
-        content?: T | ContentBlockSelect<T>;
-        mediaBlock?: T | MediaBlockSelect<T>;
-        archive?: T | ArchiveBlockSelect<T>;
-        formBlock?: T | FormBlockSelect<T>;
-      };
+  layout?: T | {};
   meta?:
     | T
     | {
@@ -1035,95 +8238,18 @@ export interface PagesSelect<T extends boolean = true> {
         description?: T;
       };
   publishedAt?: T;
-  generateSlug?: T;
   slug?: T;
+  path?: T;
+  location?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CallToActionBlock_select".
- */
-export interface CallToActionBlockSelect<T extends boolean = true> {
-  richText?: T;
-  links?:
-    | T
-    | {
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentBlock_select".
- */
-export interface ContentBlockSelect<T extends boolean = true> {
-  columns?:
-    | T
-    | {
-        size?: T;
-        richText?: T;
-        enableLink?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              newTab?: T;
-              reference?: T;
-              url?: T;
-              label?: T;
-              appearance?: T;
-            };
-        id?: T;
-      };
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaBlock_select".
- */
-export interface MediaBlockSelect<T extends boolean = true> {
-  media?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ArchiveBlock_select".
- */
-export interface ArchiveBlockSelect<T extends boolean = true> {
-  introContent?: T;
-  populateBy?: T;
-  relationTo?: T;
-  categories?: T;
-  limit?: T;
-  selectedDocs?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FormBlock_select".
- */
-export interface FormBlockSelect<T extends boolean = true> {
-  form?: T;
-  enableIntro?: T;
-  introContent?: T;
-  id?: T;
-  blockName?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1131,10 +8257,11 @@ export interface FormBlockSelect<T extends boolean = true> {
  */
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
+  kind?: T;
   heroImage?: T;
   content?: T;
   relatedPosts?: T;
-  categories?: T;
+  tags?: T;
   meta?:
     | T
     | {
@@ -1144,26 +8271,132 @@ export interface PostsSelect<T extends boolean = true> {
       };
   publishedAt?: T;
   authors?: T;
-  populatedAuthors?:
+  byline?: T;
+  slug?: T;
+  path?: T;
+  newsletter?:
     | T
     | {
-        id?: T;
-        name?: T;
+        sendOnPublish?: T;
+        visibility?: T;
+        firstPublishedAt?: T;
       };
-  generateSlug?: T;
-  slug?: T;
+  location?: T;
+  event?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media_select".
+ * via the `definition` "tags_select".
  */
-export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  _h_folders?: T;
+export interface TagsSelect<T extends boolean = true> {
+  parent?: T;
+  title?: T;
+  slug?: T;
+  newsletter?:
+    | T
+    | {
+        subscribable?: T;
+        description?: T;
+        frequency?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-documents_select".
+ */
+export interface LegalDocumentsSelect<T extends boolean = true> {
+  title?: T;
+  type?: T;
+  slug?: T;
+  version?: T;
+  effectiveDate?: T;
+  body?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "albums_select".
+ */
+export interface AlbumsSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  photos?: T;
+  access?: T;
+  confirmConsent?: T;
+  consent?:
+    | T
+    | {
+        by?: T;
+        at?: T;
+        wording?: T;
+      };
+  cover?: T;
+  date?: T;
+  tags?: T;
+  slug?: T;
+  location?: T;
+  event?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "album-photos_select".
+ */
+export interface AlbumPhotosSelect<T extends boolean = true> {
+  '_album-photos_photos_order'?: T;
+  album?: T;
   caption?: T;
+  tags?: T;
+  people?: T;
+  review?:
+    | T
+    | {
+        status?: T;
+        note?: T;
+        by?: T;
+        at?: T;
+      };
+  access?: T;
+  albumAccess?: T;
+  createdBy?: T;
+  alt?: T;
+  keywords?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -1173,6 +8406,18 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+  original?:
+    | T
+    | {
+        filename?: T;
+        url?: T;
+        mimeType?: T;
+        filesize?: T;
+        width?: T;
+        height?: T;
+        prefix?: T;
+        _objectKey?: T;
+      };
   focalX?: T;
   focalY?: T;
   variants?:
@@ -1187,6 +8432,8 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
         square?:
           | T
@@ -1197,6 +8444,8 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
         small?:
           | T
@@ -1207,6 +8456,8 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
         medium?:
           | T
@@ -1217,6 +8468,8 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
         large?:
           | T
@@ -1227,6 +8480,8 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
         xlarge?:
           | T
@@ -1237,61 +8492,197 @@ export interface MediaSelect<T extends boolean = true> {
               mimeType?: T;
               filesize?: T;
               filename?: T;
-            };
-        og?:
-          | T
-          | {
-              url?: T;
-              width?: T;
-              height?: T;
-              mimeType?: T;
-              filesize?: T;
-              filename?: T;
+              prefix?: T;
+              _objectKey?: T;
             };
       };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
+ * via the `definition` "biographies_select".
  */
-export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  generateSlug?: T;
-  slug?: T;
-  parent?: T;
-  breadcrumbs?:
-    | T
-    | {
-        doc?: T;
-        url?: T;
-        label?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
+export interface BiographiesSelect<T extends boolean = true> {
   name?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+  slug?: T;
+  portrait?: T;
+  role?: T;
+  biography?: T;
+  earlierName?: T;
+  nameInScript?: T;
+  nameLanguage?: T;
+  born?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
+        date?: T;
+        precision?: T;
+        circa?: T;
+        month?: T;
       };
+  died?:
+    | T
+    | {
+        date?: T;
+        precision?: T;
+        circa?: T;
+        month?: T;
+      };
+  tenure?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        page?: T;
+        url?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "places_select".
+ */
+export interface PlacesSelect<T extends boolean = true> {
+  parent?: T;
+  name?: T;
+  slug?: T;
+  picture?: T;
+  description?: T;
+  kind?: T;
+  coordinates?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  link?:
+    | T
+    | {
+        type?: T;
+        page?: T;
+        url?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "facilities_select".
+ */
+export interface FacilitiesSelect<T extends boolean = true> {
+  parent?: T;
+  name?: T;
+  slug?: T;
+  picture?: T;
+  description?: T;
+  kind?: T;
+  coordinates?:
+    | T
+    | {
+        latitude?: T;
+        longitude?: T;
+      };
+  hours?:
+    | T
+    | {
+        days?: T;
+        opens?: T;
+        closes?: T;
+        note?: T;
+        id?: T;
+      };
+  link?:
+    | T
+    | {
+        type?: T;
+        page?: T;
+        url?: T;
+      };
+  location?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "timeline-entries_select".
+ */
+export interface TimelineEntriesSelect<T extends boolean = true> {
+  title?: T;
+  when?:
+    | T
+    | {
+        date?: T;
+        precision?: T;
+        circa?: T;
+        end?: T;
+        month?: T;
+      };
+  summary?: T;
+  picture?: T;
+  biographies?: T;
+  place?: T;
+  link?:
+    | T
+    | {
+        type?: T;
+        page?: T;
+        url?: T;
+      };
+  location?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quotes_select".
+ */
+export interface QuotesSelect<T extends boolean = true> {
+  text?: T;
+  original?: T;
+  originalLanguage?: T;
+  transliteration?: T;
+  speaker?: T;
+  translator?: T;
+  work?: T;
+  reference?: T;
+  cite?: T;
+  checked?:
+    | T
+    | {
+        against?: T;
+        by?: T;
+        on?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1306,6 +8697,11 @@ export interface RedirectsSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
       };
+  type?: T;
+  active?: T;
+  origin?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1380,6 +8776,9 @@ export interface FormsSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     value?: T;
+                    answer?: T;
+                    answerUrl?: T;
+                    answerLinkLabel?: T;
                     id?: T;
                   };
               required?: T;
@@ -1439,6 +8838,24 @@ export interface FormsSelect<T extends boolean = true> {
         message?: T;
         id?: T;
       };
+  routes?:
+    | T
+    | {
+        field?: T;
+        equals?: T;
+        to?:
+          | T
+          | {
+              email?: T;
+              location?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  keepFor?: T;
+  suggestPages?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1455,6 +8872,1254 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
         value?: T;
         id?: T;
       };
+  locale?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publications_select".
+ */
+export interface PublicationsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  kind?: T;
+  cover?: T;
+  summary?: T;
+  volume?: T;
+  edition?: T;
+  publishedOn?: T;
+  byline?: T;
+  authors?: T;
+  provenance?: T;
+  original?: T;
+  epubStale?: T;
+  epubGeneratedAt?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  access?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-entries_select".
+ */
+export interface PublicationEntriesSelect<T extends boolean = true> {
+  _order?: T;
+  parent?: T;
+  title?: T;
+  slug?: T;
+  publication?: T;
+  path?: T;
+  standfirst?: T;
+  body?: T;
+  byline?: T;
+  authors?: T;
+  series?: T;
+  part?: T;
+  provenance?: T;
+  pageRange?: T;
+  access?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "series_select".
+ */
+export interface SeriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "publication-files_select".
+ */
+export interface PublicationFilesSelect<T extends boolean = true> {
+  publication?: T;
+  kind?: T;
+  locale?: T;
+  contentHash?: T;
+  access?: T;
+  prefix?: T;
+  _objectKey?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  original?:
+    | T
+    | {
+        filename?: T;
+        url?: T;
+        mimeType?: T;
+        filesize?: T;
+        width?: T;
+        height?: T;
+        prefix?: T;
+        _objectKey?: T;
+      };
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues_select".
+ */
+export interface IssuesSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  reason?: T;
+  source?: T;
+  items?: T;
+  tags?: T;
+  status?: T;
+  sendAt?: T;
+  content?: T;
+  recipientCount?: T;
+  sentCount?: T;
+  failedCount?: T;
+  lastRecipientId?: T;
+  startedAt?: T;
+  sentAt?: T;
+  lastError?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  preferredLocale?: T;
+  account?: T;
+  subscriptions?:
+    | T
+    | {
+        tag?: T;
+        status?: T;
+        requestedAt?: T;
+        confirmedAt?: T;
+        unsubscribedAt?: T;
+        source?: T;
+        id?: T;
+      };
+  confirmationToken?: T;
+  confirmationExpiresAt?: T;
+  unsubscribeToken?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppressions_select".
+ */
+export interface SuppressionsSelect<T extends boolean = true> {
+  email?: T;
+  reason?: T;
+  note?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations_select".
+ */
+export interface LocationsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  active?: T;
+  main?: T;
+  mainKey?: T;
+  timeZone?: T;
+  legalEntity?: T;
+  heroImage?: T;
+  description?: T;
+  address?:
+    | T
+    | {
+        streetAddress?: T;
+        extendedAddress?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        appleMapsAuid?: T;
+        googleMapsPlaceId?: T;
+        latitude?: T;
+        longitude?: T;
+        addressValidationStatus?: T;
+        addressValidationCheckedAt?: T;
+      };
+  phones?:
+    | T
+    | {
+        label?: T;
+        number?: T;
+        country?: T;
+        ext?: T;
+        nationalNumber?: T;
+        isPrimary?: T;
+        id?: T;
+      };
+  email?: T;
+  alternateName?: T;
+  containedInPlace?: T;
+  hours?:
+    | T
+    | {
+        days?: T;
+        opens?: T;
+        closes?: T;
+        note?: T;
+        id?: T;
+      };
+  slug?: T;
+  pages?: T;
+  selfServiceDeadlineHours?: T;
+  guestContact?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+      };
+  waiverRule?: T;
+  waiver?: T;
+  offersPickup?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-entities_select".
+ */
+export interface LegalEntitiesSelect<T extends boolean = true> {
+  legalName?: T;
+  taxId?: T;
+  mailingAddress?:
+    | T
+    | {
+        streetAddress?: T;
+        extendedAddress?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+      };
+  taxStatus?: T;
+  religiousBenefitsOnly?: T;
+  taxStatement?: T;
+  acknowledgment?: T;
+  signature?: T;
+  signatoryName?: T;
+  signatoryTitle?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activities_select".
+ */
+export interface ActivitiesSelect<T extends boolean = true> {
+  name?: T;
+  location?: T;
+  description?: T;
+  leaders?: T;
+  attendance?: T;
+  howToJoin?: T;
+  link?: T;
+  repeats?:
+    | T
+    | {
+        every?: T;
+        days?: T;
+        week?: T;
+        day?: T;
+      };
+  times?:
+    | T
+    | {
+        start?: T;
+        end?: T;
+        from?: T;
+        until?: T;
+        id?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "donations_select".
+ */
+export interface DonationsSelect<T extends boolean = true> {
+  publicId?: T;
+  donor?: T;
+  email?: T;
+  name?: T;
+  preferredLocale?: T;
+  location?: T;
+  receiptedBy?: T;
+  receiptedByName?: T;
+  receiptingEntity?: T;
+  amount?: T;
+  coveredFee?: T;
+  currency?: T;
+  method?: T;
+  status?: T;
+  refundedAmount?: T;
+  donatedAt?: T;
+  timeZone?: T;
+  externalReference?: T;
+  processorReference?: T;
+  processorMethod?: T;
+  givenWith?: T;
+  givenWithValue?: T;
+  note?: T;
+  createdBy?: T;
+  receiptSent?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "recurring-donations_select".
+ */
+export interface RecurringDonationsSelect<T extends boolean = true> {
+  donor?: T;
+  email?: T;
+  name?: T;
+  preferredLocale?: T;
+  location?: T;
+  processor?: T;
+  processorReference?: T;
+  amount?: T;
+  coveredFee?: T;
+  currency?: T;
+  interval?: T;
+  status?: T;
+  startedAt?: T;
+  timeZone?: T;
+  canceledAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  location?: T;
+  venue?: T;
+  cancelled?: T;
+  startTime?: T;
+  endTime?: T;
+  registrationOpen?: T;
+  heroImage?: T;
+  description?: T;
+  attendance?: T;
+  sessions?:
+    | T
+    | {
+        label?: T;
+        place?: T;
+        startTime?: T;
+        startTime_tz?: T;
+        endTime?: T;
+        endTime_tz?: T;
+        capacity?: T;
+        id?: T;
+      };
+  selfServiceDeadlineHours?: T;
+  checkInStaff?: T;
+  largestParty?: T;
+  checkInOpensMinutesBefore?: T;
+  waiverRule?: T;
+  waiver?: T;
+  askedWaiver?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  lodging?:
+    | T
+    | {
+        offer?: T;
+        stayTypes?: T;
+        nights?: T;
+        pricing?:
+          | T
+          | {
+              mode?: T;
+              currency?: T;
+              unit?: T;
+              amount?: T;
+              minimum?: T;
+              maximum?: T;
+              settlement?: T;
+              paymentReminderDays?: T;
+            };
+      };
+  pricing?:
+    | T
+    | {
+        mode?: T;
+        currency?: T;
+        unit?: T;
+        amount?: T;
+        minimum?: T;
+        maximum?: T;
+        settlement?: T;
+        paymentReminderDays?: T;
+        invitesGift?: T;
+        requiresStaffConfirmation?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "registrations_select".
+ */
+export interface RegistrationsSelect<T extends boolean = true> {
+  event?: T;
+  customer?: T;
+  guest?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+        honorific?: T;
+        address?: T;
+        locale?: T;
+        notes?: T;
+      };
+  bookedBy?: T;
+  publicId?: T;
+  checkInCode?: T;
+  ticketCode?: T;
+  status?: T;
+  sessions?:
+    | T
+    | {
+        session?: T;
+        label?: T;
+        startTime?: T;
+        endTime?: T;
+        id?: T;
+      };
+  startTime?: T;
+  endTime?: T;
+  party?:
+    | T
+    | {
+        name?: T;
+        ageGroup?: T;
+        gender?: T;
+        needsBed?: T;
+        id?: T;
+      };
+  guestCount?: T;
+  lodging?:
+    | T
+    | {
+        requested?: T;
+        checkIn?: T;
+        checkOut?: T;
+        chosenAmount?: T;
+      };
+  reservation?: T;
+  payment?:
+    | T
+    | {
+        status?: T;
+        settlement?: T;
+        currency?: T;
+        amountAgreed?: T;
+        amountPaid?: T;
+        declaredMethod?: T;
+        reminderSentAt?: T;
+        report?: T;
+        gift?: T;
+        giftGiven?: T;
+        discountReason?: T;
+        entries?:
+          | T
+          | {
+              amount?: T;
+              method?: T;
+              receivedAt?: T;
+              reference?: T;
+              note?: T;
+              source?: T;
+              processorMethod?: T;
+              enteredBy?: T;
+              id?: T;
+            };
+        stripeCheckoutSessionId?: T;
+        stripePaymentIntentId?: T;
+        stripeProcessingPaymentIntentId?: T;
+      };
+  waiver?:
+    | T
+    | {
+        accepted?: T;
+        acceptedAt?: T;
+        locale?: T;
+        acceptedBy?: T;
+        hash?: T;
+        snapshot?: T;
+      };
+  checkIns?:
+    | T
+    | {
+        session?: T;
+        partyMember?: T;
+        name?: T;
+        at?: T;
+        by?: T;
+        id?: T;
+      };
+  reminderSentAt?: T;
+  vouch?:
+    | T
+    | {
+        by?: T;
+        at?: T;
+        reason?: T;
+      };
+  overrideReason?: T;
+  override?:
+    | T
+    | {
+        by?: T;
+        at?: T;
+        seats?:
+          | T
+          | {
+              session?: T;
+              label?: T;
+              held?: T;
+              capacity?: T;
+              id?: T;
+            };
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "waiver-snapshots_select".
+ */
+export interface WaiverSnapshotsSelect<T extends boolean = true> {
+  event?: T;
+  document?: T;
+  version?: T;
+  effectiveDate?: T;
+  frozenAt?: T;
+  hash?: T;
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stay-types_select".
+ */
+export interface StayTypesSelect<T extends boolean = true> {
+  name?: T;
+  image?: T;
+  description?: T;
+  duration?: T;
+  durationType?: T;
+  price?: T;
+  bufferTimeBefore?: T;
+  bufferTimeAfter?: T;
+  resources?: T;
+  requiredResources?: T;
+  allowGuestBooking?: T;
+  active?: T;
+  pricing?:
+    | T
+    | {
+        mode?: T;
+        currency?: T;
+        unit?: T;
+        amount?: T;
+        minimum?: T;
+        maximum?: T;
+        settlement?: T;
+        paymentReminderDays?: T;
+        invitesGift?: T;
+      };
+  nightValue?: T;
+  waiverRule?: T;
+  waiver?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "stay-rooms_select".
+ */
+export interface StayRoomsSelect<T extends boolean = true> {
+  name?: T;
+  image?: T;
+  description?: T;
+  services?: T;
+  active?: T;
+  quantity?: T;
+  capacityMode?: T;
+  timezone?: T;
+  resourceType?: T;
+  bookingLock?: T;
+  location?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "schedules_select".
+ */
+export interface SchedulesSelect<T extends boolean = true> {
+  name?: T;
+  resource?: T;
+  scheduleType?: T;
+  recurringSlots?:
+    | T
+    | {
+        day?: T;
+        startTime?: T;
+        endTime?: T;
+        id?: T;
+      };
+  manualSlots?:
+    | T
+    | {
+        date?: T;
+        startTime?: T;
+        endTime?: T;
+        id?: T;
+      };
+  exceptions?:
+    | T
+    | {
+        date?: T;
+        endDate?: T;
+        type?: T;
+        reason?: T;
+        id?: T;
+      };
+  active?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reservations_select".
+ */
+export interface ReservationsSelect<T extends boolean = true> {
+  service?: T;
+  resource?: T;
+  customer?: T;
+  guest?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+        honorific?: T;
+        address?: T;
+        locale?: T;
+        notes?: T;
+      };
+  cancellationToken?: T;
+  startTime?: T;
+  endTime?: T;
+  status?: T;
+  cancellationReason?: T;
+  guestCount?: T;
+  notes?: T;
+  items?:
+    | T
+    | {
+        resource?: T;
+        service?: T;
+        startTime?: T;
+        endTime?: T;
+        guestCount?: T;
+        id?: T;
+      };
+  idempotencyKey?: T;
+  location?: T;
+  bookedBy?: T;
+  party?:
+    | T
+    | {
+        name?: T;
+        ageGroup?: T;
+        gender?: T;
+        id?: T;
+      };
+  purpose?: T;
+  purposeOther?: T;
+  reference?: T;
+  travelNotes?: T;
+  waiverAccepted?: T;
+  waiverAcceptedAt?: T;
+  waiverAcceptedBy?: T;
+  coordinator?: T;
+  payment?:
+    | T
+    | {
+        status?: T;
+        settlement?: T;
+        currency?: T;
+        amountAgreed?: T;
+        amountPaid?: T;
+        declaredMethod?: T;
+        reminderSentAt?: T;
+        report?: T;
+        gift?: T;
+        giftGiven?: T;
+        discountReason?: T;
+        entries?:
+          | T
+          | {
+              amount?: T;
+              method?: T;
+              receivedAt?: T;
+              reference?: T;
+              note?: T;
+              source?: T;
+              processorMethod?: T;
+              enteredBy?: T;
+              id?: T;
+            };
+        stripeCheckoutSessionId?: T;
+        stripePaymentIntentId?: T;
+        stripeProcessingPaymentIntentId?: T;
+      };
+  freeStay?: T;
+  checkedInAt?: T;
+  checkedInBy?: T;
+  checkedOutAt?: T;
+  checkedOutBy?: T;
+  waiverSnapshot?: T;
+  registration?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  parent?: T;
+  title?: T;
+  slug?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _h_slugPath?: T;
+  _h_titlePath?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "product-collections_select".
+ */
+export interface ProductCollectionsSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  image?: T;
+  slug?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "coupons_select".
+ */
+export interface CouponsSelect<T extends boolean = true> {
+  code?: T;
+  active?: T;
+  kind?: T;
+  value?: T;
+  maxRedemptions?: T;
+  redemptions?: T;
+  validFrom?: T;
+  validUntil?: T;
+  customer?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "addresses_select".
+ */
+export interface AddressesSelect<T extends boolean = true> {
+  customer?: T;
+  title?: T;
+  firstName?: T;
+  lastName?: T;
+  company?: T;
+  addressLine1?: T;
+  addressLine2?: T;
+  city?: T;
+  state?: T;
+  postalCode?: T;
+  country?: T;
+  phone?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variants_select".
+ */
+export interface VariantsSelect<T extends boolean = true> {
+  title?: T;
+  product?: T;
+  options?: T;
+  priceInUSDEnabled?: T;
+  priceInUSD?: T;
+  description?: T;
+  images?:
+    | T
+    | {
+        media?: T;
+        isPrimary?: T;
+        id?: T;
+      };
+  identifiers?:
+    | T
+    | {
+        type?: T;
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  scanCode?: T;
+  scanCodeFormat?: T;
+  weight?: T;
+  inventoryByLocation?:
+    | T
+    | {
+        location?: T;
+        quantity?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variantTypes_select".
+ */
+export interface VariantTypesSelect<T extends boolean = true> {
+  label?: T;
+  name?: T;
+  options?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "variantOptions_select".
+ */
+export interface VariantOptionsSelect<T extends boolean = true> {
+  _variantOptions_options_order?: T;
+  variantType?: T;
+  label?: T;
+  value?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  description?: T;
+  images?:
+    | T
+    | {
+        media?: T;
+        isPrimary?: T;
+        id?: T;
+      };
+  categories?: T;
+  collections?: T;
+  identifiers?:
+    | T
+    | {
+        type?: T;
+        label?: T;
+        value?: T;
+        id?: T;
+      };
+  scanCode?: T;
+  scanCodeFormat?: T;
+  weight?: T;
+  isBundle?: T;
+  bundleItems?:
+    | T
+    | {
+        product?: T;
+        quantity?: T;
+        id?: T;
+      };
+  inventoryByLocation?:
+    | T
+    | {
+        location?: T;
+        quantity?: T;
+        id?: T;
+      };
+  enableVariants?: T;
+  variantTypes?: T;
+  variants?: T;
+  priceInUSDEnabled?: T;
+  priceInUSD?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        image?: T;
+        description?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "carts_select".
+ */
+export interface CartsSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  secret?: T;
+  customer?: T;
+  purchasedAt?: T;
+  status?: T;
+  subtotal?: T;
+  currency?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  shippingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
+  customer?: T;
+  customerEmail?: T;
+  customerName?: T;
+  preferredLocale?: T;
+  deviceTimezone?: T;
+  transactions?: T;
+  status?: T;
+  amount?: T;
+  currency?: T;
+  lines?:
+    | T
+    | {
+        subtotal?: T;
+        total?: T;
+        discounts?:
+          | T
+          | {
+              kind?: T;
+              label?: T;
+              amount?: T;
+              percent?: T;
+              coupon?: T;
+              id?: T;
+            };
+        tax?:
+          | T
+          | {
+              rate?: T;
+              amount?: T;
+            };
+        shipping?:
+          | T
+          | {
+              label?: T;
+              amount?: T;
+              weight?: T;
+            };
+      };
+  payment?:
+    | T
+    | {
+        status?: T;
+        method?: T;
+        cardBrand?: T;
+        cardLast4?: T;
+        processorMethod?: T;
+        authorizedAt?: T;
+        captureBy?: T;
+        paidAt?: T;
+        payAgainBy?: T;
+        entries?:
+          | T
+          | {
+              amount?: T;
+              method?: T;
+              receivedAt?: T;
+              reference?: T;
+              note?: T;
+              source?: T;
+              processorMethod?: T;
+              enteredBy?: T;
+              id?: T;
+            };
+        report?: T;
+      };
+  fulfillmentMethod?: T;
+  pickupLocation?: T;
+  contactPhone?: T;
+  fulfillment?:
+    | T
+    | {
+        status?: T;
+        trackingReference?: T;
+        fulfilledAt?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "transactions_select".
+ */
+export interface TransactionsSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        product?: T;
+        variant?: T;
+        quantity?: T;
+        id?: T;
+      };
+  paymentMethod?: T;
+  stripe?:
+    | T
+    | {
+        customerID?: T;
+        paymentIntentID?: T;
+      };
+  pickup?:
+    | T
+    | {
+        agreedAt?: T;
+      };
+  billingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
+  status?: T;
+  customer?: T;
+  customerEmail?: T;
+  customerName?: T;
+  preferredLocale?: T;
+  deviceTimezone?: T;
+  order?: T;
+  cart?: T;
+  amount?: T;
+  currency?: T;
+  shippingAddress?:
+    | T
+    | {
+        title?: T;
+        firstName?: T;
+        lastName?: T;
+        company?: T;
+        addressLine1?: T;
+        addressLine2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
+  lines?:
+    | T
+    | {
+        subtotal?: T;
+        total?: T;
+        discounts?:
+          | T
+          | {
+              kind?: T;
+              label?: T;
+              amount?: T;
+              percent?: T;
+              coupon?: T;
+              id?: T;
+            };
+        tax?:
+          | T
+          | {
+              rate?: T;
+              amount?: T;
+            };
+        shipping?:
+          | T
+          | {
+              label?: T;
+              amount?: T;
+              weight?: T;
+            };
+      };
+  fulfillmentMethod?: T;
+  pickupLocation?: T;
+  contactPhone?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1467,6 +10132,8 @@ export interface SearchSelect<T extends boolean = true> {
   priority?: T;
   doc?: T;
   slug?: T;
+  access?: T;
+  bodyText?: T;
   meta?:
     | T
     | {
@@ -1474,14 +10141,15 @@ export interface SearchSelect<T extends boolean = true> {
         description?: T;
         image?: T;
       };
-  categories?:
+  tags?:
     | T
     | {
         relationTo?: T;
-        categoryID?: T;
+        tagId?: T;
         title?: T;
         id?: T;
       };
+  authorNames?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1500,6 +10168,7 @@ export interface PayloadKvSelect<T extends boolean = true> {
 export interface PayloadJobsSelect<T extends boolean = true> {
   input?: T;
   taskStatus?: T;
+  meta?: T;
   completedAt?: T;
   totalTried?: T;
   hasError?: T;
@@ -1515,12 +10184,20 @@ export interface PayloadJobsSelect<T extends boolean = true> {
         output?: T;
         state?: T;
         error?: T;
+        parent?:
+          | T
+          | {
+              taskSlug?: T;
+              taskID?: T;
+            };
         id?: T;
       };
   taskSlug?: T;
   queue?: T;
   waitUntil?: T;
-  processing?: T;
+  processingUntil?: T;
+  processingToken?: T;
+  concurrencyKey?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1558,13 +10235,207 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meta".
+ */
+export interface Meta {
+  id: string;
+  /**
+   * The organization's full name. Machine translation is deliberately skipped for this field - enter a locale-specific override yourself if you want a different name per locale, otherwise it falls back to this default-locale value everywhere.
+   */
+  siteName: string;
+  /**
+   * A short name (e.g. for the browser tab / home-screen icon label). Same manual-only translation policy as siteName.
+   */
+  siteNameShort?: string | null;
+  /**
+   * A short tagline/description used as a fallback for page metadata and the web app manifest. Auto-translated like ordinary content.
+   */
+  siteDescription?: string | null;
+  /**
+   * e.g. @YourOrg - used as the Twitter/X card creator handle.
+   */
+  siteTwitterHandle?: string | null;
+  /**
+   * Used as the outgoing "from" address for transactional email.
+   */
+  contactEmail?: string | null;
+  /**
+   * Fallback social-share (Open Graph) image for pages/posts that do not set their own.
+   */
+  defaultOgImage?: (string | null) | Media;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Where people send money that does not go through the card processor. A method with no row is not offered.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-instructions".
+ */
+export interface PaymentInstruction {
+  id: string;
+  methods?:
+    | {
+        method: 'cash' | 'check' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
+        /**
+         * What this way to pay is offered for. Left empty, everything: a PayPal donate button is for donations, not for a stay.
+         */
+        offeredFor?: ('donations' | 'bookings' | 'orders')[] | null;
+        /**
+         * Whom a check is made out to. Left empty, the legal name of the main location’s legal entity.
+         */
+        payee?: string | null;
+        /**
+         * Where a check is mailed, one line of the address per line. Left empty, that legal entity’s mailing address.
+         */
+        mailTo?: string | null;
+        /**
+         * The email address or phone number Zelle payments go to.
+         */
+        handle?: string | null;
+        /**
+         * The name the payer’s bank will show for that address, so they know they have the right one.
+         */
+        recipientName?: string | null;
+        /**
+         * What this way to pay is called, as a person reads it.
+         */
+        name?: string | null;
+        /**
+         * Where a person pays, or reads more.
+         */
+        link?: string | null;
+        /**
+         * A code to scan, as the bank’s or PayPal’s app gives it.
+         */
+        qr?: (string | null) | Media;
+        /**
+         * A routing and account number on a public page is what check and debit fraud starts from. Publish them only if the organization has decided to.
+         */
+        bankDetails?: ('on-request' | 'published') | null;
+        /**
+         * Whom to ask for the details: an email address or a phone.
+         */
+        contact?: string | null;
+        accountName?: string | null;
+        bankName?: string | null;
+        routingNumber?: string | null;
+        accountNumber?: string | null;
+        swift?: string | null;
+        /**
+         * Where cash is taken, as a sentence ("At the office, Tuesday to Sunday"). Left empty, "Pay in cash when you come."
+         */
+        where?: string | null;
+        /**
+         * One short remark of your own, per language ("No fee reaches us this way", "Allow five days"). Everything else the site words itself, in every language.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Who last changed where money is sent. Set by the site.
+   */
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  /**
+   * The give page offers a donor giving by card or bank account a box, unticked, to add the processor’s fee so the whole of their gift arrives. What they add is part of their donation and of its receipt. Enter your card rates as the processor’s dashboard shows them: a nonprofit rate once it is granted.
+   */
+  processingFee?: {
+    offered?: boolean | null;
+    /**
+     * 2.9 for 2.9%.
+     */
+    percent?: number | null;
+    /**
+     * In the smallest unit of the currency: 30 for £0.30.
+     */
+    fixed?: number | null;
+    /**
+     * What the processor takes on top for a recurring charge: Stripe Billing’s 0.7%.
+     */
+    recurringPercent?: number | null;
+  };
+  /**
+   * A few words of the organization’s own at the top of the give page, per language. The only free text on it: everything else the site words itself.
+   */
+  givingIntroduction?: string | null;
+  /**
+   * Ways to give that are not ways to pay. Shown on the give page after the ways to pay above that are offered for donations.
+   */
+  givingWays?:
+    | {
+        kind: 'employer-matching' | 'giving-platform' | 'securities' | 'bequest';
+        /**
+         * The platform’s name: where the organization is listed for matching (Benevity), or the giving platform (left empty, PayPal Giving Fund).
+         */
+        name?: string | null;
+        link?: string | null;
+        /**
+         * Whom to ask: an email address or a phone.
+         */
+        contact?: string | null;
+        /**
+         * One short remark of your own, per language.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Where a location has a PayPal button of its own, a donation for that location is sent to it; every other donation to the PayPal row above.
+   */
+  paypalByLocation?:
+    | {
+        /**
+         * The location whose donations go to this link.
+         */
+        location: string | Location;
+        link: string;
+        id?: string | null;
+      }[]
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header".
  */
 export interface Header {
   id: string;
   navItems?:
     | {
-        link: {
+        /**
+         * The text on the navigation bar.
+         */
+        label: string;
+        /**
+         * Optional. Leave this empty for a section that only opens a panel and has no page of its own.
+         */
+        link?: {
           type?: ('reference' | 'custom') | null;
           newTab?: boolean | null;
           reference?:
@@ -1575,13 +10446,283 @@ export interface Header {
             | ({
                 relationTo: 'posts';
                 value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
               } | null);
           url?: string | null;
-          label: string;
+          /**
+           * Leave every field blank to omit this link entirely.
+           */
+          label?: string | null;
+        };
+        /**
+         * Leave the groups empty for a plain link with no dropdown.
+         */
+        panel?: {
+          /**
+           * How the panel is laid out. The columns, rows, call to action and widget keep their shape whichever is chosen.
+           */
+          layout?: string | null;
+          /**
+           * Optional heading inside the panel.
+           */
+          heading?: string | null;
+          /**
+           * Optional. A sentence or two introducing the section.
+           */
+          intro?: string | null;
+          groups?:
+            | {
+                /**
+                 * Column heading. Optional: leave blank for an unlabeled column.
+                 */
+                label?: string | null;
+                items?:
+                  | {
+                      /**
+                       * Optional. An uploaded icon below overrides this.
+                       */
+                      icon?:
+                        | (
+                            | 'Accessibility'
+                            | 'Award'
+                            | 'Baby'
+                            | 'Bed'
+                            | 'Bell'
+                            | 'Book'
+                            | 'BookOpen'
+                            | 'Bookmark'
+                            | 'Building2'
+                            | 'Bus'
+                            | 'Calendar'
+                            | 'CalendarDays'
+                            | 'Camera'
+                            | 'Car'
+                            | 'ClipboardList'
+                            | 'Clock'
+                            | 'Compass'
+                            | 'FileText'
+                            | 'Download'
+                            | 'Feather'
+                            | 'Flag'
+                            | 'Flame'
+                            | 'Flower2'
+                            | 'Gift'
+                            | 'Globe'
+                            | 'GraduationCap'
+                            | 'HandCoins'
+                            | 'Handshake'
+                            | 'Headphones'
+                            | 'Heart'
+                            | 'HeartHandshake'
+                            | 'CircleHelp'
+                            | 'House'
+                            | 'Image'
+                            | 'Info'
+                            | 'Languages'
+                            | 'Leaf'
+                            | 'Library'
+                            | 'Lightbulb'
+                            | 'MapPin'
+                            | 'Mail'
+                            | 'MessageCircle'
+                            | 'Mic'
+                            | 'Music'
+                            | 'Newspaper'
+                            | 'Phone'
+                            | 'PiggyBank'
+                            | 'Play'
+                            | 'Presentation'
+                            | 'Quote'
+                            | 'Receipt'
+                            | 'Route'
+                            | 'Scroll'
+                            | 'Search'
+                            | 'Shield'
+                            | 'ShoppingBag'
+                            | 'Soup'
+                            | 'Sparkles'
+                            | 'Sprout'
+                            | 'Star'
+                            | 'Store'
+                            | 'Sun'
+                            | 'Sunrise'
+                            | 'Target'
+                            | 'Tent'
+                            | 'Ticket'
+                            | 'TreePine'
+                            | 'Users'
+                            | 'Utensils'
+                            | 'Video'
+                            | 'Wallet'
+                          )
+                        | null;
+                      /**
+                       * Optional. Overrides the icon above. Use for a crest or logo.
+                       */
+                      iconMedia?: (string | null) | Media;
+                      link: {
+                        type?: ('reference' | 'custom') | null;
+                        newTab?: boolean | null;
+                        reference?:
+                          | ({
+                              relationTo: 'pages';
+                              value: string | Page;
+                            } | null)
+                          | ({
+                              relationTo: 'posts';
+                              value: string | Post;
+                            } | null)
+                          | ({
+                              relationTo: 'albums';
+                              value: string | Album;
+                            } | null)
+                          | ({
+                              relationTo: 'publications';
+                              value: string | Publication;
+                            } | null)
+                          | ({
+                              relationTo: 'events';
+                              value: string | Event;
+                            } | null);
+                        url?: string | null;
+                        label: string;
+                      };
+                      /**
+                       * One line. This is what makes a mega menu useful rather than a long list: it tells someone what they will find before they commit to a click.
+                       */
+                      description?: string | null;
+                      id?: string | null;
+                    }[]
+                  | null;
+                id?: string | null;
+              }[]
+            | null;
+          cta?: {
+            link?: {
+              type?: ('reference' | 'custom') | null;
+              newTab?: boolean | null;
+              reference?:
+                | ({
+                    relationTo: 'pages';
+                    value: string | Page;
+                  } | null)
+                | ({
+                    relationTo: 'posts';
+                    value: string | Post;
+                  } | null)
+                | ({
+                    relationTo: 'albums';
+                    value: string | Album;
+                  } | null)
+                | ({
+                    relationTo: 'publications';
+                    value: string | Publication;
+                  } | null)
+                | ({
+                    relationTo: 'events';
+                    value: string | Event;
+                  } | null);
+              url?: string | null;
+              /**
+               * Leave every field blank to omit this link entirely.
+               */
+              label?: string | null;
+            };
+          };
+          /**
+           * Beside the columns: a promo card, or a listing that is always current: the next event, the latest issue. The layout says whether the panel takes one.
+           */
+          widget?: (NavPromoBlock | ListingBlock)[] | null;
         };
         id?: string | null;
       }[]
     | null;
+  /**
+   * Prominent buttons on the right of the bar. Two at most: a third stops being prominent and starts being a menu.
+   */
+  ctas?:
+    | {
+        link?: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
+              } | null);
+          url?: string | null;
+          /**
+           * Leave every field blank to omit this link entirely.
+           */
+          label?: string | null;
+        };
+        /**
+         * Filled for the primary action. With two CTAs, make only ONE filled: two competing filled buttons is the commonest way to reduce clicks on both.
+         */
+        appearance?: ('default' | 'outline') | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Strips above the header, stacked in this order. Drag to reorder: the first row renders on top. For a closure, an appeal, or an event; not for permanent content, which belongs on a page.
+   */
+  notifications?:
+    | {
+        message: LexicalRichText<LexicalNodes_FD1CD0FA>;
+        /**
+         * Info for news, urgent for a closure or a safety notice. Urgent is deliberately plain rather than red-on-white. See the design system notes on contrast.
+         */
+        tone?: ('info' | 'urgent') | null;
+        /**
+         * Let a visitor close it. Dismissal is remembered per browser against this notice and its text, so editing the message shows it again to everyone.
+         */
+        dismissible?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1591,7 +10732,52 @@ export interface Header {
  */
 export interface Footer {
   id: string;
-  navItems?:
+  contentColumns?:
+    | {
+        size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
+        richText?: LexicalRichText<LexicalNodes_AFFB4B2B> | null;
+        id?: string | null;
+      }[]
+    | null;
+  navigationGroups?:
+    | {
+        label: string;
+        navigationLinks?:
+          | {
+              link: {
+                type?: ('reference' | 'custom') | null;
+                newTab?: boolean | null;
+                reference?:
+                  | ({
+                      relationTo: 'pages';
+                      value: string | Page;
+                    } | null)
+                  | ({
+                      relationTo: 'posts';
+                      value: string | Post;
+                    } | null)
+                  | ({
+                      relationTo: 'albums';
+                      value: string | Album;
+                    } | null)
+                  | ({
+                      relationTo: 'publications';
+                      value: string | Publication;
+                    } | null)
+                  | ({
+                      relationTo: 'events';
+                      value: string | Event;
+                    } | null);
+                url?: string | null;
+                label: string;
+              };
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  utilityLinks?:
     | {
         link: {
           type?: ('reference' | 'custom') | null;
@@ -1604,6 +10790,18 @@ export interface Footer {
             | ({
                 relationTo: 'posts';
                 value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
               } | null);
           url?: string | null;
           label: string;
@@ -1611,8 +10809,719 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
+  socialLinks?:
+    | {
+        link: {
+          network:
+            | 'bluesky'
+            | 'facebook'
+            | 'github'
+            | 'instagram'
+            | 'linkedin'
+            | 'pinterest'
+            | 'twitch'
+            | 'twitter'
+            | 'vimeo'
+            | 'youtube';
+          url: string;
+          label?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "store-settings".
+ */
+export interface StoreSetting {
+  id: string;
+  /**
+   * A storewide discount by order size: the highest tier a cart's subtotal reaches applies to the whole order, once. Amounts in the smallest unit of the currency.
+   */
+  volumeTiers?:
+    | {
+        /**
+         * Subtotal from which this tier applies.
+         */
+        threshold: number;
+        percent: number;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * One rate per destination group. A rate that names no countries covers everywhere else. The cart's weight picks the band; a cart heavier than the last band cannot be shipped there.
+   */
+  shippingRates?:
+    | {
+        /**
+         * Shown to the customer as the shipping line, e.g. "Standard post".
+         */
+        label: string;
+        /**
+         * The countries this rate covers. Leave empty for the rate that covers every other country.
+         */
+        countries?:
+          | (
+              | 'AF'
+              | 'AX'
+              | 'AL'
+              | 'DZ'
+              | 'AS'
+              | 'AD'
+              | 'AO'
+              | 'AI'
+              | 'AQ'
+              | 'AG'
+              | 'AR'
+              | 'AM'
+              | 'AW'
+              | 'AU'
+              | 'AT'
+              | 'AZ'
+              | 'BS'
+              | 'BH'
+              | 'BD'
+              | 'BB'
+              | 'BY'
+              | 'BE'
+              | 'BZ'
+              | 'BJ'
+              | 'BM'
+              | 'BT'
+              | 'BO'
+              | 'BA'
+              | 'BW'
+              | 'BV'
+              | 'BR'
+              | 'IO'
+              | 'VG'
+              | 'BN'
+              | 'BG'
+              | 'BF'
+              | 'BI'
+              | 'KH'
+              | 'CM'
+              | 'CA'
+              | 'CV'
+              | 'BQ'
+              | 'KY'
+              | 'CF'
+              | 'TD'
+              | 'CL'
+              | 'CN'
+              | 'CX'
+              | 'CC'
+              | 'CO'
+              | 'KM'
+              | 'CG'
+              | 'CD'
+              | 'CK'
+              | 'CR'
+              | 'CI'
+              | 'HR'
+              | 'CU'
+              | 'CW'
+              | 'CY'
+              | 'CZ'
+              | 'DK'
+              | 'DJ'
+              | 'DM'
+              | 'DO'
+              | 'EC'
+              | 'EG'
+              | 'SV'
+              | 'GQ'
+              | 'ER'
+              | 'EE'
+              | 'SZ'
+              | 'ET'
+              | 'FK'
+              | 'FO'
+              | 'FJ'
+              | 'FI'
+              | 'FR'
+              | 'GF'
+              | 'PF'
+              | 'TF'
+              | 'GA'
+              | 'GM'
+              | 'GE'
+              | 'DE'
+              | 'GH'
+              | 'GI'
+              | 'GR'
+              | 'GL'
+              | 'GD'
+              | 'GP'
+              | 'GU'
+              | 'GT'
+              | 'GG'
+              | 'GN'
+              | 'GW'
+              | 'GY'
+              | 'HT'
+              | 'HM'
+              | 'HN'
+              | 'HK'
+              | 'HU'
+              | 'IS'
+              | 'IN'
+              | 'ID'
+              | 'IR'
+              | 'IQ'
+              | 'IE'
+              | 'IM'
+              | 'IL'
+              | 'IT'
+              | 'JM'
+              | 'JP'
+              | 'JE'
+              | 'JO'
+              | 'KZ'
+              | 'KE'
+              | 'KI'
+              | 'XK'
+              | 'KW'
+              | 'KG'
+              | 'LA'
+              | 'LV'
+              | 'LB'
+              | 'LS'
+              | 'LR'
+              | 'LY'
+              | 'LI'
+              | 'LT'
+              | 'LU'
+              | 'MO'
+              | 'MG'
+              | 'MW'
+              | 'MY'
+              | 'MV'
+              | 'ML'
+              | 'MT'
+              | 'MH'
+              | 'MQ'
+              | 'MR'
+              | 'MU'
+              | 'YT'
+              | 'MX'
+              | 'FM'
+              | 'MD'
+              | 'MC'
+              | 'MN'
+              | 'ME'
+              | 'MS'
+              | 'MA'
+              | 'MZ'
+              | 'MM'
+              | 'NA'
+              | 'NR'
+              | 'NP'
+              | 'NL'
+              | 'NC'
+              | 'NZ'
+              | 'NI'
+              | 'NE'
+              | 'NG'
+              | 'NU'
+              | 'NF'
+              | 'KP'
+              | 'MK'
+              | 'MP'
+              | 'NO'
+              | 'OM'
+              | 'PK'
+              | 'PW'
+              | 'PS'
+              | 'PA'
+              | 'PG'
+              | 'PY'
+              | 'PE'
+              | 'PH'
+              | 'PN'
+              | 'PL'
+              | 'PT'
+              | 'PR'
+              | 'QA'
+              | 'RE'
+              | 'RO'
+              | 'RU'
+              | 'RW'
+              | 'WS'
+              | 'SM'
+              | 'ST'
+              | 'SA'
+              | 'SN'
+              | 'RS'
+              | 'SC'
+              | 'SL'
+              | 'SG'
+              | 'SX'
+              | 'SK'
+              | 'SI'
+              | 'SB'
+              | 'SO'
+              | 'ZA'
+              | 'GS'
+              | 'KR'
+              | 'SS'
+              | 'ES'
+              | 'LK'
+              | 'BL'
+              | 'SH'
+              | 'KN'
+              | 'LC'
+              | 'MF'
+              | 'PM'
+              | 'VC'
+              | 'SD'
+              | 'SR'
+              | 'SJ'
+              | 'SE'
+              | 'CH'
+              | 'SY'
+              | 'TW'
+              | 'TJ'
+              | 'TZ'
+              | 'TH'
+              | 'TL'
+              | 'TG'
+              | 'TK'
+              | 'TO'
+              | 'TT'
+              | 'TN'
+              | 'TR'
+              | 'TM'
+              | 'TC'
+              | 'TV'
+              | 'UM'
+              | 'VI'
+              | 'UG'
+              | 'UA'
+              | 'AE'
+              | 'GB'
+              | 'US'
+              | 'UY'
+              | 'UZ'
+              | 'VU'
+              | 'VA'
+              | 'VE'
+              | 'VN'
+              | 'WF'
+              | 'EH'
+              | 'YE'
+              | 'ZM'
+              | 'ZW'
+            )[]
+          | null;
+        /**
+         * Ships free when the discounted subtotal reaches this amount. Leave empty for no free shipping.
+         */
+        freeAbove?: number | null;
+        /**
+         * Each band is an upper weight bound in grams and a flat amount.
+         */
+        bands: {
+          /**
+           * Up to this many grams.
+           */
+          upTo: number;
+          amount: number;
+          id?: string | null;
+        }[];
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * A rate by the order's destination: the pickup location's country and region, or the shipping address's. Unmatched destinations are taxed at 0%.
+   */
+  taxRates?:
+    | {
+        country:
+          | 'AF'
+          | 'AX'
+          | 'AL'
+          | 'DZ'
+          | 'AS'
+          | 'AD'
+          | 'AO'
+          | 'AI'
+          | 'AQ'
+          | 'AG'
+          | 'AR'
+          | 'AM'
+          | 'AW'
+          | 'AU'
+          | 'AT'
+          | 'AZ'
+          | 'BS'
+          | 'BH'
+          | 'BD'
+          | 'BB'
+          | 'BY'
+          | 'BE'
+          | 'BZ'
+          | 'BJ'
+          | 'BM'
+          | 'BT'
+          | 'BO'
+          | 'BA'
+          | 'BW'
+          | 'BV'
+          | 'BR'
+          | 'IO'
+          | 'VG'
+          | 'BN'
+          | 'BG'
+          | 'BF'
+          | 'BI'
+          | 'KH'
+          | 'CM'
+          | 'CA'
+          | 'CV'
+          | 'BQ'
+          | 'KY'
+          | 'CF'
+          | 'TD'
+          | 'CL'
+          | 'CN'
+          | 'CX'
+          | 'CC'
+          | 'CO'
+          | 'KM'
+          | 'CG'
+          | 'CD'
+          | 'CK'
+          | 'CR'
+          | 'CI'
+          | 'HR'
+          | 'CU'
+          | 'CW'
+          | 'CY'
+          | 'CZ'
+          | 'DK'
+          | 'DJ'
+          | 'DM'
+          | 'DO'
+          | 'EC'
+          | 'EG'
+          | 'SV'
+          | 'GQ'
+          | 'ER'
+          | 'EE'
+          | 'SZ'
+          | 'ET'
+          | 'FK'
+          | 'FO'
+          | 'FJ'
+          | 'FI'
+          | 'FR'
+          | 'GF'
+          | 'PF'
+          | 'TF'
+          | 'GA'
+          | 'GM'
+          | 'GE'
+          | 'DE'
+          | 'GH'
+          | 'GI'
+          | 'GR'
+          | 'GL'
+          | 'GD'
+          | 'GP'
+          | 'GU'
+          | 'GT'
+          | 'GG'
+          | 'GN'
+          | 'GW'
+          | 'GY'
+          | 'HT'
+          | 'HM'
+          | 'HN'
+          | 'HK'
+          | 'HU'
+          | 'IS'
+          | 'IN'
+          | 'ID'
+          | 'IR'
+          | 'IQ'
+          | 'IE'
+          | 'IM'
+          | 'IL'
+          | 'IT'
+          | 'JM'
+          | 'JP'
+          | 'JE'
+          | 'JO'
+          | 'KZ'
+          | 'KE'
+          | 'KI'
+          | 'XK'
+          | 'KW'
+          | 'KG'
+          | 'LA'
+          | 'LV'
+          | 'LB'
+          | 'LS'
+          | 'LR'
+          | 'LY'
+          | 'LI'
+          | 'LT'
+          | 'LU'
+          | 'MO'
+          | 'MG'
+          | 'MW'
+          | 'MY'
+          | 'MV'
+          | 'ML'
+          | 'MT'
+          | 'MH'
+          | 'MQ'
+          | 'MR'
+          | 'MU'
+          | 'YT'
+          | 'MX'
+          | 'FM'
+          | 'MD'
+          | 'MC'
+          | 'MN'
+          | 'ME'
+          | 'MS'
+          | 'MA'
+          | 'MZ'
+          | 'MM'
+          | 'NA'
+          | 'NR'
+          | 'NP'
+          | 'NL'
+          | 'NC'
+          | 'NZ'
+          | 'NI'
+          | 'NE'
+          | 'NG'
+          | 'NU'
+          | 'NF'
+          | 'KP'
+          | 'MK'
+          | 'MP'
+          | 'NO'
+          | 'OM'
+          | 'PK'
+          | 'PW'
+          | 'PS'
+          | 'PA'
+          | 'PG'
+          | 'PY'
+          | 'PE'
+          | 'PH'
+          | 'PN'
+          | 'PL'
+          | 'PT'
+          | 'PR'
+          | 'QA'
+          | 'RE'
+          | 'RO'
+          | 'RU'
+          | 'RW'
+          | 'WS'
+          | 'SM'
+          | 'ST'
+          | 'SA'
+          | 'SN'
+          | 'RS'
+          | 'SC'
+          | 'SL'
+          | 'SG'
+          | 'SX'
+          | 'SK'
+          | 'SI'
+          | 'SB'
+          | 'SO'
+          | 'ZA'
+          | 'GS'
+          | 'KR'
+          | 'SS'
+          | 'ES'
+          | 'LK'
+          | 'BL'
+          | 'SH'
+          | 'KN'
+          | 'LC'
+          | 'MF'
+          | 'PM'
+          | 'VC'
+          | 'SD'
+          | 'SR'
+          | 'SJ'
+          | 'SE'
+          | 'CH'
+          | 'SY'
+          | 'TW'
+          | 'TJ'
+          | 'TZ'
+          | 'TH'
+          | 'TL'
+          | 'TG'
+          | 'TK'
+          | 'TO'
+          | 'TT'
+          | 'TN'
+          | 'TR'
+          | 'TM'
+          | 'TC'
+          | 'TV'
+          | 'UM'
+          | 'VI'
+          | 'UG'
+          | 'UA'
+          | 'AE'
+          | 'GB'
+          | 'US'
+          | 'UY'
+          | 'UZ'
+          | 'VU'
+          | 'VA'
+          | 'VE'
+          | 'VN'
+          | 'WF'
+          | 'EH'
+          | 'YE'
+          | 'ZM'
+          | 'ZW';
+        /**
+         * A state or province, where the country needs one; leave empty for the whole country.
+         */
+        region?: string | null;
+        percent: number;
+        id?: string | null;
+      }[]
+    | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: string;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "meta_select".
+ */
+export interface MetaSelect<T extends boolean = true> {
+  siteName?: T;
+  siteNameShort?: T;
+  siteDescription?: T;
+  siteTwitterHandle?: T;
+  contactEmail?: T;
+  defaultOgImage?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payment-instructions_select".
+ */
+export interface PaymentInstructionsSelect<T extends boolean = true> {
+  methods?:
+    | T
+    | {
+        method?: T;
+        offeredFor?: T;
+        payee?: T;
+        mailTo?: T;
+        handle?: T;
+        recipientName?: T;
+        name?: T;
+        link?: T;
+        qr?: T;
+        bankDetails?: T;
+        contact?: T;
+        accountName?: T;
+        bankName?: T;
+        routingNumber?: T;
+        accountNumber?: T;
+        swift?: T;
+        where?: T;
+        note?: T;
+        id?: T;
+      };
+  updatedBy?: T;
+  processingFee?:
+    | T
+    | {
+        offered?: T;
+        percent?: T;
+        fixed?: T;
+        recurringPercent?: T;
+      };
+  givingIntroduction?: T;
+  givingWays?:
+    | T
+    | {
+        kind?: T;
+        name?: T;
+        link?: T;
+        contact?: T;
+        note?: T;
+        id?: T;
+      };
+  paypalByLocation?:
+    | T
+    | {
+        location?: T;
+        link?: T;
+        id?: T;
+      };
+  createdBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1622,6 +11531,7 @@ export interface HeaderSelect<T extends boolean = true> {
   navItems?:
     | T
     | {
+        label?: T;
         link?:
           | T
           | {
@@ -1631,8 +11541,79 @@ export interface HeaderSelect<T extends boolean = true> {
               url?: T;
               label?: T;
             };
+        panel?:
+          | T
+          | {
+              layout?: T;
+              heading?: T;
+              intro?: T;
+              groups?:
+                | T
+                | {
+                    label?: T;
+                    items?:
+                      | T
+                      | {
+                          icon?: T;
+                          iconMedia?: T;
+                          link?:
+                            | T
+                            | {
+                                type?: T;
+                                newTab?: T;
+                                reference?: T;
+                                url?: T;
+                                label?: T;
+                              };
+                          description?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              cta?:
+                | T
+                | {
+                    link?:
+                      | T
+                      | {
+                          type?: T;
+                          newTab?: T;
+                          reference?: T;
+                          url?: T;
+                          label?: T;
+                        };
+                  };
+              widget?: T | {};
+            };
         id?: T;
       };
+  ctas?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              type?: T;
+              newTab?: T;
+              reference?: T;
+              url?: T;
+              label?: T;
+            };
+        appearance?: T;
+        id?: T;
+      };
+  notifications?:
+    | T
+    | {
+        message?: T;
+        tone?: T;
+        dismissible?: T;
+        id?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -1642,7 +11623,34 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
-  navItems?:
+  contentColumns?:
+    | T
+    | {
+        size?: T;
+        richText?: T;
+        id?: T;
+      };
+  navigationGroups?:
+    | T
+    | {
+        label?: T;
+        navigationLinks?:
+          | T
+          | {
+              link?:
+                | T
+                | {
+                    type?: T;
+                    newTab?: T;
+                    reference?: T;
+                    url?: T;
+                    label?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  utilityLinks?:
     | T
     | {
         link?:
@@ -1656,9 +11664,116 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  socialLinks?:
+    | T
+    | {
+        link?:
+          | T
+          | {
+              network?: T;
+              url?: T;
+              label?: T;
+            };
+        id?: T;
+      };
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "store-settings_select".
+ */
+export interface StoreSettingsSelect<T extends boolean = true> {
+  volumeTiers?:
+    | T
+    | {
+        threshold?: T;
+        percent?: T;
+        id?: T;
+      };
+  shippingRates?:
+    | T
+    | {
+        label?: T;
+        countries?: T;
+        freeAbove?: T;
+        bands?:
+          | T
+          | {
+              upTo?: T;
+              amount?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  taxRates?:
+    | T
+    | {
+        country?: T;
+        region?: T;
+        percent?: T;
+        id?: T;
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reservation-todays-reservations_widget".
+ */
+export interface ReservationTodaysReservationsWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "alt-text-health_widget".
+ */
+export interface AltTextHealthWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pravaha-roles_widget".
+ */
+export interface PravahaRolesWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "welcome_widget".
+ */
+export interface WelcomeWidget {
+  data?: {
+    [k: string]: unknown;
+  };
+  width: 'full';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1669,6 +11784,424 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collection-query_widget".
+ */
+export interface CollectionQueryWidget {
+  data?: {
+    title?: string | null;
+    relatedCollection:
+      | 'media'
+      | 'media-folders'
+      | 'users'
+      | 'pending-email-links'
+      | 'user-documents'
+      | 'user-journal'
+      | 'user-merge-requests'
+      | 'user-notes'
+      | 'sessions'
+      | 'accounts'
+      | 'verifications'
+      | 'passkeys'
+      | 'twoFactors'
+      | 'rateLimits'
+      | 'incoming-payments'
+      | 'payer-pairings'
+      | 'payment-reports'
+      | 'pages'
+      | 'posts'
+      | 'tags'
+      | 'legal-documents'
+      | 'albums'
+      | 'album-photos'
+      | 'biographies'
+      | 'places'
+      | 'facilities'
+      | 'timeline-entries'
+      | 'quotes'
+      | 'redirects'
+      | 'forms'
+      | 'form-submissions'
+      | 'publications'
+      | 'publication-entries'
+      | 'series'
+      | 'publication-files'
+      | 'issues'
+      | 'subscribers'
+      | 'suppressions'
+      | 'locations'
+      | 'legal-entities'
+      | 'activities'
+      | 'donations'
+      | 'recurring-donations'
+      | 'events'
+      | 'registrations'
+      | 'waiver-snapshots'
+      | 'stay-types'
+      | 'stay-rooms'
+      | 'schedules'
+      | 'reservations'
+      | 'categories'
+      | 'product-collections'
+      | 'coupons'
+      | 'variants'
+      | 'variantTypes'
+      | 'variantOptions'
+      | 'products'
+      | 'carts'
+      | 'orders'
+      | 'transactions'
+      | 'search';
+    where?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    sortField?: string | null;
+    sortDirection?: ('asc' | 'desc') | null;
+    limit?: number | null;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity_widget".
+ */
+export interface ActivityWidget {
+  data?: {
+    excludedCollections?:
+      | (
+          | 'media'
+          | 'media-folders'
+          | 'users'
+          | 'pending-email-links'
+          | 'user-documents'
+          | 'user-journal'
+          | 'user-merge-requests'
+          | 'user-notes'
+          | 'sessions'
+          | 'accounts'
+          | 'verifications'
+          | 'passkeys'
+          | 'twoFactors'
+          | 'rateLimits'
+          | 'incoming-payments'
+          | 'payer-pairings'
+          | 'payment-reports'
+          | 'pages'
+          | 'posts'
+          | 'tags'
+          | 'legal-documents'
+          | 'albums'
+          | 'album-photos'
+          | 'biographies'
+          | 'places'
+          | 'facilities'
+          | 'timeline-entries'
+          | 'quotes'
+          | 'redirects'
+          | 'forms'
+          | 'form-submissions'
+          | 'publications'
+          | 'publication-entries'
+          | 'series'
+          | 'publication-files'
+          | 'issues'
+          | 'subscribers'
+          | 'suppressions'
+          | 'locations'
+          | 'legal-entities'
+          | 'activities'
+          | 'donations'
+          | 'recurring-donations'
+          | 'events'
+          | 'registrations'
+          | 'waiver-snapshots'
+          | 'stay-types'
+          | 'stay-rooms'
+          | 'schedules'
+          | 'reservations'
+          | 'categories'
+          | 'product-collections'
+          | 'coupons'
+          | 'variants'
+          | 'variantTypes'
+          | 'variantOptions'
+          | 'products'
+          | 'carts'
+          | 'orders'
+          | 'transactions'
+          | 'search'
+        )[]
+      | null;
+  };
+  width: 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "upload-dropzone_widget".
+ */
+export interface UploadDropzoneWidget {
+  data?: {
+    excludedCollections?: ('media' | 'user-documents' | 'album-photos' | 'publication-files')[] | null;
+  };
+  width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskMessagingDeliverEmail".
+ */
+export interface TaskMessagingDeliverEmail {
+  input: {
+    to: string;
+    subject: string;
+    text: string;
+    html?: string | null;
+    replyTo?: string | null;
+    attachments?:
+      | {
+          content: string;
+          contentType: string;
+          filename: string;
+        }[]
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProfileClaimRecords".
+ */
+export interface TaskProfileClaimRecords {
+  input: {
+    user: string;
+    addresses:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output: {
+    linked?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProfileClaimNewRecords".
+ */
+export interface TaskProfileClaimNewRecords {
+  input?: unknown;
+  output: {
+    linked?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPaymentSettlePaidReport".
+ */
+export interface TaskPaymentSettlePaidReport {
+  input: {
+    report: string;
+    doc: string;
+    by?: string | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskContentRefreshLegalDocuments".
+ */
+export interface TaskContentRefreshLegalDocuments {
+  input?: unknown;
+  output: {
+    drafted?: number | null;
+    told?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskContentDeleteExpiredSubmissions".
+ */
+export interface TaskContentDeleteExpiredSubmissions {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPublicationGenerateEpub".
+ */
+export interface TaskPublicationGenerateEpub {
+  input: {
+    publicationId: string;
+    locale: string;
+  };
+  output: {
+    fileId?: string | null;
+    reason?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionSendIssue".
+ */
+export interface TaskSubscriptionSendIssue {
+  input: {
+    issueId: string;
+    pauses?: number | null;
+    counted?: number | null;
+    countAfter?: string | null;
+  };
+  output: {
+    attempted?: number | null;
+    failed?: number | null;
+    status?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionCollectDigests".
+ */
+export interface TaskSubscriptionCollectDigests {
+  input?: unknown;
+  output: {
+    issued?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationCancelWithEvent".
+ */
+export interface TaskReservationCancelWithEvent {
+  input: {
+    event: string;
+  };
+  output: {
+    cancelled?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationSyncEventTimezones".
+ */
+export interface TaskReservationSyncEventTimezones {
+  input: {
+    location: string;
+  };
+  output: {
+    moved?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationExpireCheckout".
+ */
+export interface TaskReservationExpireCheckout {
+  input: {
+    session: string;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationBookLinkedStay".
+ */
+export interface TaskReservationBookLinkedStay {
+  input: {
+    registration: string;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationRemindRegistration".
+ */
+export interface TaskReservationRemindRegistration {
+  input: {
+    id: string;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationRemindPayment".
+ */
+export interface TaskReservationRemindPayment {
+  input: {
+    collection: string;
+    id: string;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskStoreCaptureHold".
+ */
+export interface TaskStoreCaptureHold {
+  input: {
+    orderId: string;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskStoreRemindStaff".
+ */
+export interface TaskStoreRemindStaff {
+  input: {
+    orderId: string;
+    day: number;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskStoreCancelLapsedOrder".
+ */
+export interface TaskStoreCancelLapsedOrder {
+  input: {
+    orderId: string;
+  };
+  output: {
+    result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskTranslateContent".
+ */
+export interface TaskTranslateContent {
+  input: {
+    kind: string;
+    slug: string;
+    id?: string | null;
+    locale?: string | null;
+    mode?: string | null;
+  };
+  output: {
+    translatedLocales?: string[] | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1688,9 +12221,292 @@ export interface TaskSchedulePublish {
           value: string | Post;
         } | null);
     global?: string | null;
-    user?: (string | null) | User;
+    user?: {
+      relationTo: 'users';
+      value: string | User;
+    } | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "AddressBlock".
+ */
+export interface AddressBlock {
+  id: string;
+  blockType: 'address';
+  addresses?:
+    | {
+        label?: string | null;
+        streetAddress?: string | null;
+        extendedAddress?: string | null;
+        city?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+        country?:
+          | (
+              | 'AF'
+              | 'AX'
+              | 'AL'
+              | 'DZ'
+              | 'AS'
+              | 'AD'
+              | 'AO'
+              | 'AI'
+              | 'AQ'
+              | 'AG'
+              | 'AR'
+              | 'AM'
+              | 'AW'
+              | 'AU'
+              | 'AT'
+              | 'AZ'
+              | 'BS'
+              | 'BH'
+              | 'BD'
+              | 'BB'
+              | 'BY'
+              | 'BE'
+              | 'BZ'
+              | 'BJ'
+              | 'BM'
+              | 'BT'
+              | 'BO'
+              | 'BA'
+              | 'BW'
+              | 'BV'
+              | 'BR'
+              | 'IO'
+              | 'VG'
+              | 'BN'
+              | 'BG'
+              | 'BF'
+              | 'BI'
+              | 'KH'
+              | 'CM'
+              | 'CA'
+              | 'CV'
+              | 'BQ'
+              | 'KY'
+              | 'CF'
+              | 'TD'
+              | 'CL'
+              | 'CN'
+              | 'CX'
+              | 'CC'
+              | 'CO'
+              | 'KM'
+              | 'CG'
+              | 'CD'
+              | 'CK'
+              | 'CR'
+              | 'CI'
+              | 'HR'
+              | 'CU'
+              | 'CW'
+              | 'CY'
+              | 'CZ'
+              | 'DK'
+              | 'DJ'
+              | 'DM'
+              | 'DO'
+              | 'EC'
+              | 'EG'
+              | 'SV'
+              | 'GQ'
+              | 'ER'
+              | 'EE'
+              | 'SZ'
+              | 'ET'
+              | 'FK'
+              | 'FO'
+              | 'FJ'
+              | 'FI'
+              | 'FR'
+              | 'GF'
+              | 'PF'
+              | 'TF'
+              | 'GA'
+              | 'GM'
+              | 'GE'
+              | 'DE'
+              | 'GH'
+              | 'GI'
+              | 'GR'
+              | 'GL'
+              | 'GD'
+              | 'GP'
+              | 'GU'
+              | 'GT'
+              | 'GG'
+              | 'GN'
+              | 'GW'
+              | 'GY'
+              | 'HT'
+              | 'HM'
+              | 'HN'
+              | 'HK'
+              | 'HU'
+              | 'IS'
+              | 'IN'
+              | 'ID'
+              | 'IR'
+              | 'IQ'
+              | 'IE'
+              | 'IM'
+              | 'IL'
+              | 'IT'
+              | 'JM'
+              | 'JP'
+              | 'JE'
+              | 'JO'
+              | 'KZ'
+              | 'KE'
+              | 'KI'
+              | 'XK'
+              | 'KW'
+              | 'KG'
+              | 'LA'
+              | 'LV'
+              | 'LB'
+              | 'LS'
+              | 'LR'
+              | 'LY'
+              | 'LI'
+              | 'LT'
+              | 'LU'
+              | 'MO'
+              | 'MG'
+              | 'MW'
+              | 'MY'
+              | 'MV'
+              | 'ML'
+              | 'MT'
+              | 'MH'
+              | 'MQ'
+              | 'MR'
+              | 'MU'
+              | 'YT'
+              | 'MX'
+              | 'FM'
+              | 'MD'
+              | 'MC'
+              | 'MN'
+              | 'ME'
+              | 'MS'
+              | 'MA'
+              | 'MZ'
+              | 'MM'
+              | 'NA'
+              | 'NR'
+              | 'NP'
+              | 'NL'
+              | 'NC'
+              | 'NZ'
+              | 'NI'
+              | 'NE'
+              | 'NG'
+              | 'NU'
+              | 'NF'
+              | 'KP'
+              | 'MK'
+              | 'MP'
+              | 'NO'
+              | 'OM'
+              | 'PK'
+              | 'PW'
+              | 'PS'
+              | 'PA'
+              | 'PG'
+              | 'PY'
+              | 'PE'
+              | 'PH'
+              | 'PN'
+              | 'PL'
+              | 'PT'
+              | 'PR'
+              | 'QA'
+              | 'RE'
+              | 'RO'
+              | 'RU'
+              | 'RW'
+              | 'WS'
+              | 'SM'
+              | 'ST'
+              | 'SA'
+              | 'SN'
+              | 'RS'
+              | 'SC'
+              | 'SL'
+              | 'SG'
+              | 'SX'
+              | 'SK'
+              | 'SI'
+              | 'SB'
+              | 'SO'
+              | 'ZA'
+              | 'GS'
+              | 'KR'
+              | 'SS'
+              | 'ES'
+              | 'LK'
+              | 'BL'
+              | 'SH'
+              | 'KN'
+              | 'LC'
+              | 'MF'
+              | 'PM'
+              | 'VC'
+              | 'SD'
+              | 'SR'
+              | 'SJ'
+              | 'SE'
+              | 'CH'
+              | 'SY'
+              | 'TW'
+              | 'TJ'
+              | 'TZ'
+              | 'TH'
+              | 'TL'
+              | 'TG'
+              | 'TK'
+              | 'TO'
+              | 'TT'
+              | 'TN'
+              | 'TR'
+              | 'TM'
+              | 'TC'
+              | 'TV'
+              | 'UM'
+              | 'VI'
+              | 'UG'
+              | 'UA'
+              | 'AE'
+              | 'GB'
+              | 'US'
+              | 'UY'
+              | 'UZ'
+              | 'VU'
+              | 'VA'
+              | 'VE'
+              | 'VN'
+              | 'WF'
+              | 'EH'
+              | 'YE'
+              | 'ZM'
+              | 'ZW'
+            )
+          | null;
+        appleMapsAuid?: string | null;
+        googleMapsPlaceId?: string | null;
+        latitude?: number | null;
+        longitude?: number | null;
+        addressValidationStatus?: string | null;
+        addressValidationCheckedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  blockName?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1700,7 +12516,7 @@ export interface BannerBlock {
   id: string;
   blockType: 'banner';
   style: 'info' | 'warning' | 'error' | 'success';
-  content: LexicalRichText<LexicalNodes_744BEF80>;
+  content: LexicalRichText<LexicalNodes_7AC5CF22>;
   blockName?: string | null;
 }
 /**
@@ -1727,6 +12543,117 @@ export interface MediaBlock_7426DDFC {
   blockName?: string | null;
 }
 /**
+ * Multiple blocks resolve to the `QuoteBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuoteBlock_A8251D5D".
+ */
+export interface QuoteBlock_A8251D5D {
+  id: string;
+  blockType: 'quote';
+  quote?: (string | null) | Quote;
+  text?: string | null;
+  source?: (string | null) | Biography;
+  attribution?: string | null;
+  cite?: string | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `GalleryBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock_9AA91AB0".
+ */
+export interface GalleryBlock_9AA91AB0 {
+  id: string;
+  blockType: 'gallery';
+  pictures?:
+    | {
+        image: string | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  columns?: ('2' | '3' | '4') | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `VideoEmbedBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoEmbedBlock_844CB933".
+ */
+export interface VideoEmbedBlock_844CB933 {
+  id: string;
+  blockType: 'videoEmbed';
+  url: string;
+  title: string;
+  poster?: (string | null) | Media;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `DocumentsBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DocumentsBlock_25AB7AFE".
+ */
+export interface DocumentsBlock_25AB7AFE {
+  id: string;
+  blockType: 'documents';
+  heading?: string | null;
+  items?:
+    | {
+        file: string | Media;
+        label: string;
+        date?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalPlaceholderBlock".
+ */
+export interface LegalPlaceholderBlock {
+  id: string;
+  blockType: 'legalPlaceholder';
+  note?: string | null;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalValueBlock".
+ */
+export interface LegalValueBlock {
+  id: string;
+  blockType: 'legalValue';
+  name: string;
+  value?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LegalFeatureBlock".
+ */
+export interface LegalFeatureBlock {
+  id: string;
+  blockType: 'legalFeature';
+  feature:
+    | 'appleSignIn'
+    | 'birthdate'
+    | 'firstNameRequired'
+    | 'googleSignIn'
+    | 'turnstile'
+    | 'addressLookup'
+    | 'altText'
+    | 'bankFeed'
+    | 'formsKeptForever'
+    | 'appleWallet'
+    | 'googleWallet'
+    | 'machineTranslation'
+    | 'texts';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
@@ -1745,6 +12672,7 @@ export interface SerializedLexicalElementBase<TChildren> {
   indent: number;
   textFormat?: number;
   textStyle?: string;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
 }
 
@@ -1757,6 +12685,7 @@ export interface SerializedTextNode {
   mode: LexicalTextMode;
   style: string;
   text: string;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
 }
 
@@ -1767,11 +12696,13 @@ export interface SerializedTabNode {
   mode: LexicalTextMode;
   style: string;
   text: string;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
 }
 
 export interface SerializedLineBreakNode {
   type: 'linebreak';
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
 }
 
@@ -1817,26 +12748,62 @@ export interface LexicalRichText<TNode> {
     format: LexicalElementFormat;
     indent: number;
     type: 'root';
+    /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
     version: number;
   };
-}
-
-export interface SerializedHorizontalRuleNode {
-  type: 'horizontalrule';
-  version: number;
 }
 
 export type SerializedBlockNode<TFields extends { blockType: string }> = TFields extends unknown ? {
   type: 'block';
   format: LexicalElementFormat;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
   fields: { id: string; blockName?: string | null } & Omit<TFields, 'id' | 'blockName'>;
 } : never;
 export type SerializedInlineBlockNode<TFields extends { blockType: string }> = TFields extends unknown ? {
   type: 'inlineBlock';
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
   version: number;
   fields: { id: string } & Omit<TFields, 'id'>;
 } : never;
+
+export interface SerializedHorizontalRuleNode {
+  type: 'horizontalrule';
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+  version: number;
+}
+
+export interface SerializedQuoteNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'quote';
+}
+
+export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'list';
+  checked?: boolean;
+  listType: 'number' | 'bullet' | 'check';
+  start: number;
+  tag: 'ul' | 'ol';
+}
+
+export interface SerializedListItemNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
+  type: 'listitem';
+  checked?: boolean;
+  value: number;
+}
+
+export type SerializedUploadNode<TSlugs extends keyof Config['collections'], TFields = { [k: string]: unknown }> = {
+  type: 'upload';
+  format: LexicalElementFormat;
+  id: string;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+  version: number;
+  fields: TFields;
+} & {
+  [TSlug in TSlugs]: {
+    relationTo: TSlug;
+    value: Config['collections'][TSlug]['id'] | Config['collections'][TSlug];
+  };
+}[TSlugs];
 
 
 declare module 'payload' {

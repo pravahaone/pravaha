@@ -21,13 +21,13 @@ export const PALETTE_COLORS: Record<string, Record<PaletteColorToken, string>> =
     'rule': '#dddee0',
   },
   'ivory-crimson': {
-    'surface': '#fffbf1',
+    'surface': '#fffbf4',
     'surface-raised': '#ffffff',
     'surface-sunken': '#faf3e3',
     'ink': '#1f1d17',
     'ink-muted': '#5e5a53',
     'brand': '#821829',
-    'brand-ink': '#fffbf1',
+    'brand-ink': '#fffbf4',
     'rule': '#1f1d17',
   },
 }
