@@ -1,0 +1,243 @@
+---
+title: Payload notes
+description: Working knowledge of Payload 4 as this platform uses it. Migrations, access control, hooks, the Local API, localization, authorship, jobs, types, the admin and the CLI.
+---
+
+The rules a developer would otherwise rediscover, each with the reason it holds.
+They apply to Payload 4 on Postgres, the engine this platform's starter and tests run.
+
+## Migrations
+
+`push` is off in the site's database adapter, so a schema change appears
+only when a migration applies it and restarting the dev server applies nothing.
+Left on, dev push diffs the config against the live database on every boot and
+reshapes columns rather than migrating values (destructive once localized
+fields hold content), and writes bookkeeping rows that make the next `migrate`
+warn about data loss. Every collection, global or field change is a deliberate
+`payload migrate:create <name>` then `payload migrate`.
+
+`migrate:create` reporting no change is the drift check: it diffs the config
+against the newest `.json` snapshot beside the migrations, not the database, so
+a clean run proves the migrations describe the config and nothing more.
+
+A generated migration is a one-time script, not a regenerated artifact, so
+hand-editing it is normal and sometimes required. The generator describes the
+target schema and knows nothing about existing data: it emits `ADD COLUMN … NOT
+NULL` with no default, which Postgres refuses on a table that has rows, and it
+never writes a backfill. Split that into add nullable, `UPDATE`, then `SET NOT
+NULL`, before any `DROP COLUMN` it reads from; a `defaultValue` would also
+satisfy Postgres and is the worse fix, since it writes filler into every
+existing row. The same applies when a field becomes `localized`: Payload adds
+the column to the locales table and drops the original without copying, so
+values are lost unless an `INSERT … SELECT` goes between.
+
+The generated drop order is the trap to check before every run. Dropping a
+collection emits `DROP TABLE … CASCADE` and then an explicit `DROP CONSTRAINT`
+on the locked-documents relationship table, but the cascade has already taken
+that constraint, so the second statement fails and the whole migration rolls
+back. Add `IF EXISTS` to those cleanup statements by hand; it is idempotent
+either way. Read a generated migration before running it.
+
+An enum change rewrites the type and casts the column through it, so any row
+holding a value the new enum lacks aborts the migration. Clear or fold those
+rows first, in the same migration and before the cast: a retired job task needs
+its rows deleted from `payload_jobs` and `payload_jobs_log` before its name
+leaves the task-slug enum, and a `down()` that drops enum values needs the same
+treatment for the rows written under them.
+
+Use one `db.execute` per logical step, and always a separate one for a statement
+carrying an interpolated value: a parameterised statement cannot carry several
+commands. A migration runs in a transaction, so a failure rolls all of it back.
+Delete a migration's `.ts` and `.json` together, or the orphaned snapshot makes
+the next diff a delta against tables nothing created. `migrate:fresh` drops and
+recreates the schema, enum types included: the way out of an unbaselineable
+database, and destructive.
+
+## Access control
+
+Payload's three access contracts are not interchangeable. `Access` may return a
+`Where`, `FieldAccess` must return a boolean from different arguments, and
+`CollectionConfig.access.admin` is typed boolean-only, so an `Access` cannot go
+there. Helpers answering a question about the user alone are typed
+`BooleanAccess` from `@pravahaone/core/access`, which fits every slot; an `Access`
+in a `FieldAccess` slot type-checks by accident and misbehaves once the function
+returns a query.
+
+`overrideAccess` defaults to `true` on every Local API call, so server code
+reads and writes regardless of the collection's rules unless it opts in. That is
+right for a hook or a job, which runs as the system, and wrong for anything
+answering a visitor: search passes `overrideAccess: false` with no user so each
+collection's own `read` runs. Setting an access key to its documented default is
+not always a no-op either: a plugin may branch on whether the key was supplied
+rather than on its value.
+
+A query against an array field matches the parent document, not a row, so two
+conditions on the same array can be satisfied by two different rows: a `where`
+asking for tag A and status `subscribed` matches a person subscribed to B who
+unsubscribed from A. Treat it as a candidate filter and decide per row in code.
+A multi-clause `and`/`or` also needs an explicit `: Where` annotation, or
+TypeScript infers the array as a union whose absent keys are `undefined`, which
+`Where`'s index signature rejects, with errors pointing at the call site rather
+than the literal.
+
+## Hooks
+
+`beforeChange` shapes what is written; `afterChange` reacts to what was. The
+distinction is load-bearing when a value depends on the row's identity: with
+database-generated ids the id does not exist in `beforeChange` on create, so
+anything derived from it is stamped in `afterChange` by a follow-up update,
+guarded so that update's own `afterChange` does not recurse.
+
+Inside any collection hook, `data.someField` is always present on an update: the
+field `beforeValidate` phase fills every field absent from the request with the
+stored value, array rows included. So `data.x === undefined` can never mean "the
+request did not mention it". A rule depending on the request asking for
+something is phrased as "x changed", comparing `data.x` to `originalDoc.x`; a
+rule about stored state reads `originalDoc` and ignores `data`.
+
+`req.context` carries the flags that turn a hook off for one write, each for a
+reason the hook cannot infer. `disableAutoTranslate` keeps a seed from queueing
+paid translation work; `disableRevalidate` keeps a cache hint from being tried
+where there is no Next.js request to hint to, and since
+`revalidatePath`/`revalidateTag` throw outside a request and are called from
+`afterChange`, that throw would take the write down with it, which is why
+`nextRevalidate` in `@pravahaone/next/revalidate` swallows exactly that
+invariant. A recursion
+guard works the same way: a hook that writes another document passes a flag and
+bails on seeing it on its own `context`.
+
+Pass `req` on every Local API call made from a hook, endpoint or task. Payload
+carries the surrounding transaction on `req.transactionID`, and forwarding it
+enlists the nested write in the same transaction, so a later failure rolls both
+back. Dropping it leaves half-applied state, such as an account stripped of its
+credentials but still present.
+
+## The Local API
+
+Arrays have no row-level patch. Updating one row is a read of the owner, a
+transform of the array, and a write of the whole array back: keep it small and
+keep `req` on it. Clear an array with `[]` and never `null`: the Drizzle
+adapter's non-localized write path evaluates `'$push' in value` with no null
+guard, and `typeof null === 'object'`, so `null` throws.
+
+`depth: 0` is the default worth reaching for. A relationship arrives as a
+populated object above depth zero, as an id at depth zero, and as a string from
+a URL, so code comparing ids normalizes to a string first and a `where` on a
+relationship passes the id, never the document. `pagination: false` is what a
+query that must see every match needs, since the default page size silently
+truncates it.
+
+## Localization
+
+With `versions.drafts` and localization together, `_status` lives on the
+per-locale table, so publish state is per locale: a document can be published in
+English and draft in Spanish, and a query on `_status` answers for the locale it
+runs in. `fallback` is on, so reading a locale with no value returns the default
+locale's: right for rendering, wrong for deciding whether a translation exists.
+Pass `fallbackLocale: false` when the question is "has this locale ever been
+filled", or every locale looks translated. A write is per locale too:
+`payload.update` with a `locale` writes only that locale's columns.
+
+## Authorship
+
+Payload stamps every collection and global with `createdBy` and `updatedBy`,
+hidden relationships to the signed-in account, and the platform follows
+Payload's practice with it: the default on what people edit, and
+`authorship: false` on machinery, as Payload's own system collections have
+it (preferences, locked documents, jobs, migrations, the KV store) and as a
+plugin's own records do (search's index, every ecommerce collection).
+Pravaha's machinery is profile's Better Auth collections (sessions,
+accounts, verifications, two-factor, passkeys), credential and session
+material that Payload keeps as fields of the account; profile's pending
+email links, a verification token; and reservation's waiver snapshots,
+frozen inside the first booker's request, where a stamp would name the
+wrong account. A row a person creates or changes in the panel keeps the
+stamps, however most of its rows arrive. A write with no signed-in user (a seed, a
+job, a webhook, Better Auth signing someone in) leaves the stamps empty, and a
+value sent with the data is taken only where access is overridden. Where a
+stamp is shown to people, the field is Payload's builder
+(`createCreatedByField`) with its `admin` overridden, never a field of
+Pravaha's under the same name, which Payload would take as the stamp without
+its hooks. Profile's journal shows it as who acted: an append-only entry is
+the act, so whoever wrote it did it. A write the request's account did not
+make sends the stamps empty, with access overridden: an entry written when
+someone opens a mailed link, where whoever is signed in in that browser is
+not who held the link.
+
+The stamp is polymorphic, so a `where` on it names `createdBy.value` (and
+`createdBy.relationTo`); a plain `{ createdBy: { equals: id } }` throws, and
+so does `exists` on the stamp or its `value` in the Postgres adapter. Whether
+an account stamped a row is asked of the collection the stamp names:
+`{ 'createdBy.relationTo': { equals: 'users' } }`. It is
+not a record the person holds, and profile's records scan leaves it out: a
+merge does not move it, and deleting the account removes it with the
+relationship's row. Every stamped collection has a `_rels` table for it.
+
+A read at depth 1 or more populates the stamp, and a read that bypasses access
+populates it with the editor's whole account. What the site renders for a
+visitor is read the way a visitor reads it: the globals through content's
+`readGlobal`, with access enforced and no user, so the header that goes to a
+client component carries the editor's id and nothing else. Payload's website
+template reads its header with access bypassed; that shape is not copied.
+
+## Jobs
+
+`payload.jobs.queue` enqueues work by task slug with an input and a `req`. Its
+`waitUntil` is the earliest moment it may run, and is how a cancel window works,
+since the row stays deletable until the runner picks it up. `payload.jobs.run()`
+processes the `default` queue only, unless given `queue` or `allQueues: true`,
+and only jobs whose `waitUntil` has passed; `runByID` targets one job and
+ignores the queue filter. A task may declare a `schedule` of cron entries, and
+`GET /api/payload-jobs/run` handles due schedules before running the queue, so
+one scheduler call covers both, and nothing moves without that call.
+
+## Generated types
+
+A package cannot import a site's `payload-types.ts`, so documents are
+typed through Payload's `GeneratedTypes` augmentation:
+`TypedCollection['pages']` and `TypedGlobal['header']` resolve to whatever the
+program's own generated file describes, which in a site is its own shape
+with every module's additions. Inside a package the augmentation comes from its
+`dev/payload-types.ts`, written by that package's own `generate:types` script
+from its `dev/` config; nothing under `src/` imports it, so a site never
+sees it. Both are regenerated after every schema change.
+
+## The admin
+
+A custom admin component is named by a path-and-export string, resolved through
+the import map that `payload generate:importmap` writes into the app, which is
+why the app's build runs that first. A package names its components by its own
+published entry, such as `@pravahaone/payload-translate/client#NeedsReviewBadge`, so the
+specifier is valid from any site. A `ui` field puts a component in a
+document's form without adding a column: it stores nothing and renders whatever
+`admin.components.Field` names. `admin.position: 'sidebar'` moves a field beside
+the document rather than into its body, where status, timestamps and badges
+belong.
+
+`admin.condition` is not cosmetic. Every column beneath a field carrying one is
+emitted nullable whatever `required` says, since a conditionally hidden field
+cannot be filled in, so adding a condition relaxes a constraint and removing
+one tightens it, a migration nobody expects from a UI tweak, and two otherwise
+identical fields get different schemas. State optionality by omitting
+`required`.
+
+## Better Auth
+
+Its rate-limit window is reset-on-idle, not rolling: the counter clears only
+after a full window with no allowed request, so a window of 60 with a max of 10
+means ten requests until nobody touches the endpoint for a minute, not ten per
+minute. The key includes the IP, so any shared egress accumulates toward the cap
+for everyone behind it. Do not tighten these rules believing the window rolls,
+and do not write a test that waits one out: rate limiting is in the HTTP handler
+only, so a Local API call is never counted.
+
+## The CLI
+
+Commands are defined with `defineCLICommand` from `payload/cli`: a description,
+examples, a `strictObject` input schema that also documents each argument, an
+optional `cli` map placing them positionally, and a handler receiving `args`,
+`isJSON` and Payload's own `getConfig`/`getPayload`. Returning a `result` gives
+`--json` something to print, and a number sets the exit code. Commands register
+through a plugin's `cli.commands`, so a module ships its own, the platform's
+arrive with `pravaha()`, and a site adds the rest in `payload.config.ts`,
+and `pnpm starter payload help --json` lists whatever registered.

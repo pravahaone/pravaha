@@ -19,6 +19,7 @@ export const COLOR_SCHEME_STORAGE_KEY = 'theme:colorScheme'
 /**
  * The attribute the palette CSS selects on; the generated palettes are
  * written against it, so changing it means regenerating every palette.
- * Absent means "let `prefers-color-scheme` decide".
+ * Absent, where no script has run, means "let `prefers-color-scheme`
+ * decide".
  */
 export const COLOR_SCHEME_ATTRIBUTE = 'data-theme'

@@ -1,0 +1,251 @@
+---
+title: Getting started
+description: "From a clone to a running site: prerequisites, environment, database, the first admin, and the checks every change passes."
+---
+
+Pravaha is one pnpm workspace: a reference site in `apps/starter` that
+composes the platform packages, this site in `apps/docs`, the packages under
+`packages/`, and the shared tooling under `tools/`. A working local setup is a
+database, one environment file, the migrations, and `pnpm starter dev`.
+
+## Prerequisites
+
+Node 24.22.3 or newer and pnpm 12, both declared in the root `package.json`
+(`engines`, and `packageManager` pinning `pnpm@12.23.0` so every machine and CI
+runner resolves the same lockfile). A PostgreSQL server the app can reach:
+the starter and the tests run on Postgres, though a site may choose
+any of Payload's adapters. Create an empty database for the site and, for a
+package's integration tests, one per package.
+
+```shell
+git clone --recurse-submodules https://github.com/pravahaone/pravaha.git
+cd pravaha
+pnpm install
+```
+
+Run it from the repository root: that installs every workspace at once, where
+installing inside `apps/starter` alone leaves the packages unlinked.
+
+## The environment
+
+Secrets and per-environment scalars live in the environment; structural
+configuration (locales, the theme, legal thresholds) lives in
+`apps/starter/src/pravaha.config.ts` and is documented in the
+[configuration reference](/docs/reference/configuration); anything an editor
+changes without a deploy is content in the admin panel.
+
+```shell
+cp apps/starter/.env.example apps/starter/.env.local
+```
+
+`.env.local` is the file both Next.js and the Payload CLI load, so one file
+serves the dev server, the migrations and the CLI commands.
+
+Two variables have to be right before anything boots: `PAYLOAD_SECRET`, which
+Payload refuses to start without, and `DATABASE_URL`, read by the Postgres
+adapter. `BETTER_AUTH_SECRET` stops a production build when unset; elsewhere
+sessions are signed with Better Auth's public default secret. Set each with
+`openssl rand -hex 32`. And
+`NEXT_PUBLIC_SERVER_URL` does not stop the process starting but breaks a real
+site silently: it is the origin used for links, CORS and auth, and
+unset in a production build every link points at localhost; the boot report
+warns of both.
+
+Everything else is optional and degrades in a stated way. Each is read by one
+typed reader with a describer beside it: `packages/core/src/env` for the
+platform's own, the owning package for a module's.
+
+| Variable | Unset means |
+| --- | --- |
+| `RESEND_API_KEY` | Mail is not sent; Payload logs each message's recipient and subject, not its body. The example's `MAIL_SINK_DIR` keeps every message whole. |
+| `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender comes from the `meta` global. Set the address locally: Resend refuses an unverified domain. |
+| `MAIL_SINK_DIR` | No mail sink. The example sets `.mail-sink`, where every message is written as JSON, links and codes included: development only. |
+| `STORAGE_PROVIDER` | `local`: uploads stay on disk under each collection's `staticDir`. |
+| `CRON_SECRET` | Only an admin can run the job queue. |
+| `BOOTSTRAP_ADMIN_EMAILS` | No account is promoted at boot. |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | No form is checked by captcha, and signup is unprotected. |
+| `FIELD_ENCRYPTION_KEYS` | No encrypted field can be written: no birthdate, when `memberPolicy.collectBirthdate` is on, and no legal entity's signature. |
+| `GOOGLE_TRANSLATE_CREDENTIALS_JSON`, `GOOGLE_TRANSLATE_PROJECT_ID` | Auto-translation does nothing. |
+| `APPLE_WALLET_*`, `GOOGLE_WALLET_*` | A ticket is not offered to that phone wallet; the ticket and its QR are unchanged. |
+| `SMS_PROVIDER`, `SMS_SINK_DIR` | Phone verification is unavailable and the account page says so. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | No address search in the panel and no Google check of a member's address; the country's own rules still apply. |
+| `NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS` | Off: Google's check of a US or Puerto Rico address does not ask USPS. Confirm the billing before setting it to `true`. |
+
+## The database
+
+Migrations are the source of truth for the schema; `push` is off, so
+restarting the dev server applies nothing.
+
+```shell
+pnpm starter payload migrate
+```
+
+`pnpm starter <script>` is `pnpm --filter @pravahaone/starter <script>`, and
+`payload` forwards to the Payload CLI. Until the site is in production its
+schema is one migration: after changing a collection, a global or a field,
+generate it again, make the database fresh from it and regenerate the types:
+
+```shell
+pnpm starter payload migrate:regenerate
+pnpm starter payload migrate:fresh
+pnpm starter payload generate:types
+```
+
+The commit that goes to production first cuts the baseline
+(`pnpm starter payload migrate:baseline`); from then on a schema change is a
+new migration, `migrate:create` and then `migrate`, and `migrate:regenerate`
+refuses.
+
+## The first superuser
+
+Every account starts with no role: sign up through the site, then grant the
+account `core:superuser`, the one role that grants the others. Signing up
+asks you to verify your address: with no mail provider, the link is in the
+newest file under `apps/starter/.mail-sink`. `pnpm starter payload help --json` lists every command there is.
+
+```shell
+pnpm starter payload users:grant-role you@example.com core:superuser
+pnpm starter payload users:list
+pnpm starter payload roles:describe
+```
+
+`BOOTSTRAP_ADMIN_EMAILS` is the same grant without a shell: a comma-separated
+list of addresses granted `core:superuser` on every boot, once the account's
+address is verified. It creates no accounts, and because it runs on every boot, ending one of those grants in the
+admin panel is undone at the next deploy: remove the address first. Treat it
+as a database-tier credential. The superuser's role is granted in these two
+ways and no other: not from the admin panel, not by another superuser.
+
+In a production build a role that reads other people's data grants nothing
+until its holder has enrolled in two-step verification, the superuser's
+included: sign in on the site, enroll from your account's security page, then
+open `/admin`. `pnpm starter dev` does not enforce it.
+
+## Seeding and running
+
+```shell
+pnpm starter payload seed
+pnpm starter dev
+```
+
+The seed writes demo content (users, media, pages, posts, a form, legal
+documents, and the `meta`, `header` and `footer` globals), then the site runs at
+`http://localhost:3000` and the admin panel at `/admin`, Payload's default.
+
+## The boot report
+
+The app prints its resolved configuration once at startup, one log line per
+domain, with each value and where it came from (`env`, `default` or
+`IGNORED`), plus a warning for anything set that nothing reads and for the
+cross-variable mistakes a single value cannot show. Locally the same data
+comes from:
+
+```shell
+pnpm starter payload config:show
+```
+
+`config:show` reads the configuration without connecting to the database, so
+it works when the database is the problem, and `--json` returns the domains as
+data. It reports the shell it runs in, not a hosting platform's injected
+environment; for a site the boot log is the source of truth.
+
+## The workspace
+
+- `apps/starter`: the reference site: routes, `payload.config.ts`,
+  `pravaha.config.ts`, the migrations, the e2e suite.
+- `apps/docs`: this site: the guides and the generated reference.
+- `packages/core`: env readers and the boot report, RBAC,
+  fields, the registry, the `pravaha()` plugin
+  ([core](/docs/modules/core)); `packages/theme`: tokens, palettes, guards
+  ([theme](/docs/theme)); `packages/ui`: generated shadcn components, never
+  hand-edited; `plugins/packages/messaging`: delivery: the email adapter's sender,
+  the bulk seam, the SMS plugin, the sinks and the mail kit;
+  `plugins/packages/content`, `plugins/packages/donation`, `plugins/packages/location`,
+  `plugins/packages/payment`, `plugins/packages/profile`, `plugins/packages/publication`,
+  `plugins/packages/reservation`, `plugins/packages/store`, `plugins/packages/subscription` and
+  `plugins/packages/translate`: the feature modules, each a Payload plugin with its
+  own `dev/` config, database and generated types; `plugins/packages/fields` and
+  `plugins/packages/shared`: what the plugins share, with no platform in them;
+  `packages/next`: the pages, the binding to Next.js.
+- `tools/`: the shared oxlint and TypeScript configs, and the workspace
+  checks.
+
+## The checks
+
+```shell
+pnpm check
+```
+
+`turbo run check lint` first, then the workspace-wide scripts. `lint` is
+oxlint in every workspace that has code, apps and module packages alike,
+from the shared configs in `tools/oxlint-config` (`next` for an app,
+`module` for a package): an error or a warning fails the check. Each package's `check` runs `tsc --noEmit`; the two Next apps regenerate Next's route
+types (`next typegen`) first, so the check never reads a previous build's
+types against a route that has since moved. `@pravahaone/theme` adds `check:colors`, which
+verifies the generated light-mode hex table still matches the shipped CSS;
+`@pravahaone/ui` adds `check:css` (every authored utility and theme key is
+declared) and `check:rtl` (logical properties, not `left`/`right`).
+`apps/starter` adds `check:fonts` (a `next/font` option must be a literal the
+bundler can read), `check:rtl` (over the app and every module package's `src`,
+inline styles included) and `check:routes`, which is `payload routes:check`:
+every top-level route directory has a reservation, every path the app serves a
+page at is itself reserved (a page at `/events` beside a `/events/*` reservation
+shadows the editors' landing page), and every reservation has a route.
+Then, from `tools/scripts`: `check-client-boundaries.mjs` (no `'use client'`
+module reaches Payload, a database or email adapter, or a Node built-in, and no
+directive is unjustified), `check-file-names.mjs` (kebab-case),
+`check-locales.mjs` (every package's `messages/` carries every platform locale
+with the same keys and arguments, each an ICU message that compiles),
+and `check-ui-strings.mjs` (no component spells out text a visitor reads;
+older modules hold a falling allowance).
+
+## The tests
+
+```shell
+pnpm test:unit
+pnpm test:int:fresh            # every package's integration suite
+pnpm test:int:fresh store      # one package's
+pnpm starter test:int              # the app's, on the migrated database
+pnpm starter test:e2e
+```
+
+Unit tests need nothing. A package's integration tests boot Payload against
+that package's `dev/` config and need a database of their own, named by
+`PRAVAHA_<PACKAGE>_DATABASE_URL` and defaulting to `pravaha_<package>` on
+localhost. The variable is package-specific on purpose, so a shell holding a
+site's `DATABASE_URL` can never point a package's dev push at it.
+
+`pnpm test:int:fresh` is how they are run: for each package it drops and
+creates `pravaha_int_<package>`, hands it to the suite under that variable,
+runs core's suite first and alone, then the rest three at a time (`--jobs <n>`
+or `PRAVAHA_INT_JOBS` to change it; one on a machine with fewer than four
+cores), each suite's output printed whole when it finishes, and drops the
+database again (`--keep` leaves it to look at). A database is never reused, because a dev
+push onto an older schema stops to ask about a rename and a test run has
+nobody to answer. `PRAVAHA_INT_DATABASE_URL` names the Postgres server to make
+them on, by any database of it; it defaults to
+`postgresql://localhost:5432/postgres`. The app's own integration tests
+(`pnpm starter test:int`) are separate: they read the migrated database the
+end-to-end run uses, and hold deny-by-default access, the access matrix, the locales and
+the seed.
+
+`pnpm starter test:e2e` builds the app, runs Playwright against the production
+build, then runs the skip guard over the report and exits with the worse of
+the two statuses: a run that skips more specs than the allowance in
+`apps/starter/scripts/check-e2e-skips.mjs` fails, because a skipped spec is not
+a pass. `pnpm starter test:e2e:dev` is the fast loop against `pnpm dev`. The
+suite defaults `MAIL_SINK_DIR` to `.mail-sink` and the SMS sink to `.sms-sink`,
+which the email- and code-borne specs read; Playwright reuses an already-running
+dev server and cannot inject those into it, so set them in `.env.local` and
+restart the server before using `test:e2e:dev`.
+
+## The gate
+
+Every commit passes, in order: `pnpm install --frozen-lockfile`,
+`pnpm starter payload migrate`, `pnpm check`, `pnpm test:unit`,
+`pnpm test:int:fresh`, `pnpm starter test:int`, `pnpm build`,
+`pnpm starter test:e2e`. The integration suites are where a rule is proven
+against a real database (who may read a row, what a ledger adds up to), and
+a fault of that kind shows in no type, no unit test and often no page. The lockfile is committed with the change that needs it.
+A green `check` says the types and the guards agree, and nothing about whether
+the page is right, so look at the page.

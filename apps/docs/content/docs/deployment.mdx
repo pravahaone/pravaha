@@ -1,0 +1,653 @@
+---
+title: Deployment
+description: 'Running a site: the fork model, hosting, the job queue, storage, email, secrets and the deploy check.'
+---
+
+A site is a fork of this repository that adds its own app and syncs with
+upstream. Everything it owns is under that app directory; everything it shares
+stays in `packages/`, so upstream can rename every file there and the merge is
+still clean.
+
+## The fork model
+
+The site owns `pravaha.config.ts` (its locales, its theme identity and
+palette, its member policy), its renderer map, the blocks and collections it
+adds in its own `payload.config.ts`, its routes, and its environment. It never
+edits `packages/`. That directory boundary is also the licensing boundary:
+licensed components live only in the site's app, never in `packages/` or
+`apps/starter`.
+
+The section registry is the seam for renderer. `defineRenderers` from
+`@pravahaone/next/content` names a site's renderers by block slug, hero
+type and listing variant, merged over the platform's own, and `RenderBlocks`,
+`RenderHero`, `RichText` and `SiteFooter` take it as `registry`, so a
+site replaces one block's markup without forking the module. `components` on
+`RenderBlocks` and `blocks` on rich text and the footer override it for one
+call.
+Modules are optional: a site that lists no subscription plugin has no
+newsletter collections, routes or admin screens, rather than disabled ones.
+
+## Hosting
+
+Two paths are supported, sharing everything but compute. The primary path is Vercel Pro; the
+fallback is a container PaaS (Railway or Render, or DigitalOcean App Platform
+where nonprofit credits apply) running the standalone build. Both use Neon
+Postgres through `@payloadcms/db-postgres` rather than the Vercel-specific
+adapter, with the pooled connection string at runtime and the direct one for
+migrations, because a transaction-mode pooler forbids the session-level
+features migrations use. Media goes to Cloudflare R2 behind a custom hostname,
+reached through the S3 adapter, and mail goes through Resend on either path.
+The CDN layer stays portable by using only Next.js's own caching contract:
+`revalidate`, `revalidateTag`, `Cache-Control` and `next/image`. No package may
+call a vendor's purge, edge-config or image-transform API. Nothing in the
+application or in `packages/` knows which path it runs on.
+
+## The database
+
+The test suites and the starter run on PostgreSQL through
+`@payloadcms/db-postgres`, and the rest of this page assumes it. The packages
+name no adapter and run no raw SQL, but they depend on three things an
+adapter may not give: transactions turned on, a second writer that waits for
+the first rather than failing, and text ids for accounts. The content and
+accounts suites have also run clean on SQLite; the plugins that take money
+(payment, donation, reservation and store) need one writer at a time there.
+MongoDB and Cloudflare D1 have not been run. On any database but PostgreSQL,
+run the suites of the plugins you use against it before relying on it.
+
+On another adapter, check transactions first. Pravaha's payments and
+bookings lock a row inside the request's transaction, and Payload's own
+document writes are many statements that only a transaction keeps whole.
+Payload's SQLite adapter opens no transaction unless `transactionOptions`
+is passed, D1 cannot open one, and MongoDB opens one only on a replica
+set. Without one, a payment or booking that takes its lock fails with a
+server error rather than decide on a count another request can still
+change, and each plugin that takes such a lock says so at boot; Payload's
+own document writes run unguarded, and nothing reports them. A site
+that chooses such an adapter accepts that, and tests its own payments and
+bookings. On MongoDB, ids are `ObjectId`s by default, so a document's
+public code is a hash of its id rather than a uuid's last digits, a path no
+suite runs.
+
+Each connection the app opens waits at most 30 s for a lock (a migration run at
+boot too, which then fails rather than queueing) and reads time in
+UTC, set on connect. A transaction-mode pooler keeps neither, so where the
+runtime goes through one (Neon's `-pooler` URL), give the app's role the same
+once, on the direct connection:
+
+```sql
+ALTER ROLE app_role SET lock_timeout = '30s';
+ALTER ROLE app_role SET timezone = 'UTC';
+```
+
+The wait for a free connection is the app's own (`DATABASE_POOL_TIMEOUT_MS`,
+30 s). No bound is set on a transaction left idle unless
+`DATABASE_IDLE_TRANSACTION_TIMEOUT_MS` sets one: a write in a transaction the
+database ends fails with an error, and a transaction may sit idle across a
+Stripe call or an upload's storage write, so a bound must outlast the longest
+of them. The e2e sets one.
+
+## `vercel.json`
+
+`apps/starter/vercel.json` is committed, static and minimal. It holds what the
+code needs from the host and nothing else: today one cron entry, hitting
+`/api/payload-jobs/run?allQueues=true` every minute, because the code
+schedules tasks and something has to call the runner. Project identity, domains, environment
+values, regions and build settings stay in the host, where they are per
+deployment and already managed. The file is not generated at build time: a
+build step that writes configuration the host reads before the build is
+circular, and a file complete on one host would still be partial on every
+other. Another host ignores it and its own scheduler calls the same endpoint.
+
+### Vercel project settings
+
+What the file leaves to the host, set once per project:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `apps/starter` (or the site's own `apps/<org>`) |
+| Include files outside the root directory | On, since the app builds the workspace's packages |
+| Framework Preset | Next.js |
+| Build Command | The default, which runs the app's `build` script |
+| Node.js Version | 24.x, as the root `package.json`'s `engines` asks |
+| Environment Variables | `apps/starter/.env.example`, every value the site uses; `ENABLE_EXPERIMENTAL_COREPACK=1` so the install uses the pnpm `packageManager` pins |
+
+## The job queue and the cron
+
+The queue endpoint is `GET /api/payload-jobs/run`. It is GET so a platform cron
+can call it, and it handles due schedules before running the queue unless
+`disableScheduling=true` is passed. Access is admins, or a caller presenting
+`CRON_SECRET` as `Authorization: Bearer <CRON_SECRET>`, not any signed-in
+user, since tasks make real, billed calls. With `CRON_SECRET` unset only an
+admin can run the queue, which the boot report says.
+
+Every queue is run (`allQueues=true`): `default`, where the modules' tasks
+wait, and `mail`, where a message written inside a write waits for the write
+to commit. The mail is sent as soon as the response is out by Next's
+`after`, which the app passes the messaging module; the cron is what sends
+mail queued outside a request (the seed, a script, a job) and a message the
+provider refused and is trying again. On Vercel, `after` keeps the
+function alive until the run ends; a container host runs it in the same
+process. A minute is cron's shortest interval, which Vercel Pro allows; Vercel's
+Hobby plan runs crons once a day at most. A host whose cron cannot run
+every minute may run Payload's own `jobs.autoRun` in a long-running
+container instead, its own call to make in its config.
+
+Without a scheduler the site still serves pages and the admin panel still
+works, and everything queued stops moving, the mail aside: what a request
+queues is still sent after its response. A newsletter issue is queued with a
+`waitUntil` at the end of its cancel window and is never sent. The digest
+collector, which runs on its own hourly schedule, never gathers anything, so no
+digest issue is created. Auto-translation is queued on publish and never runs,
+so every non-default locale stays empty. Scheduled publishing is queued the
+same way and never fires. The cron interval sets the cancel window's
+resolution: a site that runs crons once a day makes the cancel window a day.
+
+## Storage
+
+The storage adapters are the site's, as in Payload's templates: the
+starter's `src/adapters/storage.ts` reads `STORAGE_PROVIDER` (`local`, `s3`
+or `vercel-blob`) and makes Payload's `s3Storage` or `vercelBlobStorage`,
+and a site that uses one alone may drop the other and its package.
+`pravaha()` builds them in its closing plugin, after every other plugin has
+run, so upload collections a module registers are covered, and hands them to Payload's `storage`, which initializes them
+after the image transformer, so each adapter stores every variant. A
+provider whose required variables are missing falls back to `local` and
+says so in the report, rather than booting fine and failing on the first
+upload.
+
+### Which provider
+
+| Provider | What it keeps | When to use it |
+| --- | --- | --- |
+| `s3` | Every upload: the public collections in one bucket, the private ones in another | Any host. Any S3-compatible store: Cloudflare R2 (the documented one), Backblaze B2, DigitalOcean Spaces, Amazon S3, MinIO. |
+| `vercel-blob` | The public collections only | A site on Vercel with no private collections. |
+| `local` | Every upload, on the host's disk | Development and the test suite, or a container with a disk that outlives a deploy. |
+
+Three of Pravaha's four upload collections are private (a member's
+documents, album photos, publication files), so a site with the
+profile, content or publication module needs a provider that keeps a
+private bucket, which today is `s3`. Payload's Vercel Blob adapter has no
+private mode yet; Vercel's own store has one.
+
+A production deployment on Vercel refuses to build or start with any
+upload collection on its disk, which the next deploy would discard; it
+names the collections and the provider in effect. A preview, whose
+uploads go with it, is warned in the report instead.
+
+**R2's one precondition is the organization's zone on Cloudflare**, on any
+plan, Free included: the public bucket's own hostname is a domain in that
+zone. R2 itself is pay-as-you-go with no egress charge, and needs no paid
+plan. An organization that will not move its DNS has R2's `r2.dev`
+address, which is rate-limited and for development, or another `s3`
+store.
+
+The R2 buckets, their settings, the application's key, Vercel's variables
+and a nightly backup are made by OpenTofu from `apps/<org>/infra`, never
+by hand in a dashboard; [Infrastructure](/docs/infrastructure) is the
+guide.
+
+### The variables
+
+`local` is right for development and the test suite and wrong for any host
+whose filesystem does not survive a deploy. `s3` reads `S3_ENDPOINT`,
+`S3_REGION` (`auto` for R2), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`,
+`S3_PUBLIC_BUCKET` and `S3_FORCE_PATH_STYLE` for MinIO and proxies that
+cannot address a bucket by subdomain. `ASSETS_URL` is the public bucket's
+own hostname, such as `https://assets.example.org`; set, media is served
+straight from the bucket with Payload's access check off and a CDN in
+front, and unset, every download costs compute and egress in the
+application, which the report warns about. Use a custom domain on the
+bucket, not R2's rate-limited `r2.dev` subdomain.
+`S3_PRIVATE_BUCKET` holds what only its owner may fetch: Payload's access check
+stays on and a permitted request is redirected to a signed URL that expires in
+five minutes, so the bytes leave the bucket directly. Every answer for a
+private file, the redirect or the bytes, carries `Cache-Control: private,
+no-store`: a CDN in front of the application must honor it, or it could
+hand one reader's redirect to the next reader of the same address. Signed
+URLs work on the bucket's S3 endpoint, not on a custom domain, so these
+files get no edge cache. Leave it unset and private uploads, the album
+photos among them, stay on the local disk. `vercel-blob` needs
+`BLOB_READ_WRITE_TOKEN` and covers the public collections only.
+
+An upload's `url` is a bare path when the application serves the file and
+absolute when a bucket does. Read `resource.url`; never rebuild a path by hand.
+`absoluteUrl()` from `@pravahaone/core/env` is the one resolver for a server-side
+fetch or an email.
+
+Both buckets take direct uploads: the browser puts the file in the bucket
+under its own folder (`<uuid>/<name>.<ext>`, the name it was sent with), since through the
+application a host's request-body limit (4.5 MB on Vercel) would refuse
+most phone photos and many PDFs. Payload keeps the source of every upload
+as its `original`, the object the browser sent, and stores a processed
+image and its sizes in a folder of their own; it reprocesses from the
+original when an editor moves a focal point or crops. Every copy is clean:
+before Payload keeps anything, Pravaha turns each image upright and strips
+what its camera wrote (EXIF, XMP, IPTC; the place it was taken, the
+device, the time), at its own size and with its color profile, and writes
+the cleaned image over the browser's object in the bucket. An image file
+therefore takes its original beside the processed copy and sizes; a
+member's document, which nothing transforms, is stored once. Every upload
+collection carries the storage fields (`prefix`, `_objectKey`) whatever
+the provider, so the one migration fits a bucket and a disk alike.
+
+Each bucket therefore needs a CORS rule that lets the admin's origin send
+`PUT` with the `Content-Type` and `If-None-Match` headers, the request
+Payload's upload instructions describe (`Content-Length` is set by the
+browser and needs no entry). Downloads need none: the public bucket's files
+load as plain images and links, and a private file is a redirect to a
+signed URL.
+
+A photo is accepted only in a format the image transformer re-encodes, so
+none is stored with its camera metadata. The media library takes AVIF,
+GIF, JPEG, PNG, TIFF and WebP, SVG (which Payload checks for scripts),
+sound, video, PDF, EPUB, plain text and CSV, and current office files
+(`.docx`, `.xlsx`, `.pptx` and their OpenDocument kin); a member's
+documents take JPEG, PNG and WebP, kept at their own size, beside PDF and
+`.docx`. An iPhone's HEIC is refused before the browser sends it, and its
+sender exports a JPEG. An old `.doc`, `.xls` or `.ppt` is refused too: its
+bytes read as a compound file, an installer's type, and its sender saves
+it in the current format. The media library names its types rather than
+taking any: Payload refuses executables only where a collection names no
+types, so a wildcard would let them in.
+
+On the public bucket's hostname, two settings keep what should never be
+served from being served, on Cloudflare's Free plan; the `r2-storage`
+module applies both:
+
+- **No `r2.dev` address** on either bucket: the zone's rules apply only on
+  the custom domain.
+- **A WAF custom rule that blocks** every file name Payload never writes
+  for an image it processed (`*.jpeg`, `*.tiff`, and `*.JPG`, `*.PNG` and
+  the other upper-case spellings), so the camera's own spelling is never
+  served from the public hostname, whatever a failure left behind. Payload
+  names a processed image from its detected type, in lower case (`jpg`,
+  `png`, `webp`, `gif`, `avif`, `tif`), so the rule refuses none of its
+  processed files; an original keeps the sender's spelling, and one sent
+  as `IMG_0001.JPG` is not served there either, though it is clean. A zone has one list of
+  custom rules, so the module writes the whole list: a rule the zone
+  already has is carried in `zone_custom_rules`, or the apply removes it.
+
+## Alt text
+
+`ALT_TEXT_PROVIDER` names the vision model that writes the media library's
+alt text when someone in the panel presses Generate: `anthropic`, `mistral`
+or `openai`, with `ALT_TEXT_API_KEY` and, optionally, `ALT_TEXT_MODEL`.
+Unset, or named without its key, alt text is written by hand; the field and
+its rule are the same and the Generate button is off, and the boot report
+says which. Anthropic and Mistral download the image and send its bytes, so
+they work in development and against a private bucket; OpenAI fetches the
+URL itself, which must be public.
+
+The provider is sent a resized copy of each image it is asked about, which
+carries no EXIF but may show people, children among them. It is a processor
+of personal data: choose it on its API data terms and list it in the
+privacy policy.
+
+The plugin, `@jhb.software/payload-alt-text-plugin`, still declares a
+Payload 3 peer range. The workspace pins it exactly and overrides its peers
+to the catalog's Payload in `pnpm-workspace.yaml`, as it does the SMS
+plugin; a site that installs the published packages carries the same
+pin and override.
+
+## Email
+
+Delivery is the [messaging](/docs/modules/messaging) module's. `EMAIL_ADAPTER`
+picks one of the two adapters Payload ships, the way `DATABASE_URL` picks the
+database: `resend` sends through Resend's REST API from `RESEND_API_KEY`, and
+is the default whenever that key is set; `nodemailer` sends through any SMTP
+server from `SMTP_HOST`, `SMTP_PORT` (587), `SMTP_USER`, `SMTP_PASS` and
+`SMTP_SECURE` (true on 465), and is refused without a host, since Nodemailer
+given none would open a test account on a stranger's server at boot. With
+neither, Payload logs mail instead of sending it and the boot report says so.
+The site's `src/adapters/delivery.ts` builds the adapter for Payload's
+own `email` key from these, and the module's bulk mailer and SMS gateway
+beside it; the module itself reads no variable.
+
+The from address comes from the `meta` global's contact email, and
+`EMAIL_FROM_ADDRESS` overrides it: deliverability is infrastructure, and an
+editor choosing a contact address cannot know which domains are verified.
+`EMAIL_FROM_NAME` overrides the display name, which otherwise falls back to
+the site name. `EMAIL_REPLY_TO` is the reply address on newsletter mailings and
+the `mailto:` half of the `List-Unsubscribe` header.
+
+A newsletter issue goes out through the module's bulk mailer, which Resend's
+batch endpoint implements; over SMTP nothing batches, so a site on
+Nodemailer sends its transactional mail and its issues wait until a bulk
+mailer over `payload.sendEmail` is written. Point a Resend webhook at
+`/api/subscription/webhooks/resend` and subscribe it to `email.bounced`,
+`email.complained` and `email.delivery_delayed`; that is what records hard
+bounces and spam complaints as suppressions. `RESEND_WEBHOOK_SECRET` is its
+signing secret, shown only once when the webhook is created. Without it the
+endpoint answers 500 rather than 200, so the provider's retries become a grace
+period to fix the configuration instead of events lost in silence. A request
+whose signature does not verify gets 400 and no retry. Over SMTP there are no
+delivery events (a bounce comes back as mail), so suppressions come from
+unsubscribes alone. Never set `MAIL_SINK_DIR` in production: the files it
+writes are live credentials, and the report warns whenever it is on.
+
+## Text messages
+
+Phone verification and the SMS second factor send through `payload.sendSMS`,
+which `@elghaied/payload-plugin-sms` provides; the reference app installs it
+over the gateway `SMS_PROVIDER` names and leaves it out where none is named.
+Its peer still names Payload 3, so the app overrides that peer to its own
+Payload ([messaging](/docs/modules/messaging#sending) says how).
+`SMS_PROVIDER` names the gateway: `twilio` builds the plugin's Twilio
+adapter from `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` and a sender (a number
+in `TWILIO_FROM`, or a Messaging Service in `TWILIO_MESSAGING_SERVICE_SID`,
+which Twilio then picks the number from), and is refused at boot with any of
+them missing; unset, no text can be sent, the account page says so, and the
+boot report warns. Never set `SMS_PROVIDER=sink` in production: the files it
+writes are one-time codes.
+
+The sender is the site's to register, under its own legal entity.
+In the United States, carriers block unregistered application traffic, and
+there are two routes: a 10-digit
+number (brand and campaign registration, a monthly fee, an EIN and a live site
+whose privacy policy and account page show the opt-in; days to weeks), or a
+verified toll-free number (no registration fee, usually days, some reports of
+heavier filtering). A site that wants MMS under RCS later takes the
+10-digit route. A 501(c)(3) gets a discount and a credit through Twilio.org.
+Until the registration clears, `SMS_PROVIDER=sink` is what development and the
+end-to-end suite run on.
+
+The plugin's published peer range still names Payload 3. The workspace pins it
+exactly and overrides that peer to the catalog's Payload in
+`pnpm-workspace.yaml` (`overrides`); a site that installs the published
+packages carries the same pin and override in its own root, as it carries the
+patched plugins, until the plugin's Payload 4 release.
+
+## Payments
+
+`STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` are the platform's Stripe
+keys, read in `payload.config.ts` into the adapter the
+[payment](/docs/modules/payment) plugin holds; every module that charges
+reads the adapter. Point a Stripe webhook endpoint at
+`/api/payment/webhooks/stripe` and put its signing secret in
+`STRIPE_WEBHOOK_SECRET`: the route verifies every event's signature
+and runs the handlers each module registered for that event type (the
+donation module's checkout and subscription events, for one). A handler that
+fails answers 500, so Stripe retries the event; a signature that does not
+verify gets 400 and no retry; with no secret set the route answers 500 and
+does nothing, so Stripe holds the events until it is set, and the boot
+report warns.
+
+### The Stripe dashboard, before going live
+
+Some of what a payment does is set in Stripe's dashboard, not in code, once
+per Stripe account and again in live mode after test mode:
+
+- [ ] **The terms, privacy and cookie policies are published.** Stripe
+      and the app stores ask for their addresses, and a new site's are
+      drafts until someone finishes and publishes them (the dashboard's
+      _Setting up the site_); until then `/legal/…` answers 404 and the
+      sign-up form names them without a link.
+- [ ] **The webhook endpoint** at `/api/payment/webhooks/stripe`, its
+      signing secret in `STRIPE_WEBHOOK_SECRET`, subscribed to every event
+      a module handles: `checkout.session.completed`,
+      `checkout.session.async_payment_succeeded`,
+      `checkout.session.async_payment_failed`, `checkout.session.expired`,
+      `invoice.paid`, `invoice.payment_failed`,
+      `customer.subscription.updated`,
+      `customer.subscription.deleted` (donations and bookings), and
+      `payment_intent.amount_capturable_updated`,
+      `payment_intent.succeeded`, `payment_intent.canceled` (the store),
+      and `charge.refunded`, `refund.failed`, `charge.dispute.created`,
+      `charge.dispute.funds_withdrawn`, `charge.dispute.funds_reinstated`,
+      `charge.dispute.closed` (refunds and disputes, for every module),
+      and, where the [bank feed](#the-bank-feed) is on,
+      `financial_connections.account.refreshed_transactions`.
+      An event left out is never recorded:
+      without `invoice.paid`, no monthly charge reaches the ledger, and
+      without `invoice.payment_failed`, nobody is told that one failed, and
+      without `charge.dispute.closed` a gift whose dispute was won stays
+      off its donor's letter. Test mode and live mode have separate
+      endpoints and secrets.
+- [ ] **Stripe's own customer emails off**: the successful-payment and
+      refund emails, and Billing's receipt and invoice emails for
+      subscriptions. See below.
+- [ ] **Stripe's email for failed payments on** (_Send emails when card
+      payments fail_, in Billing's revenue recovery settings), where a
+      recurring donor is to hear that a charge failed: Pravaha tells the
+      staff and does not write to the donor. See below.
+- [ ] **The customer portal** saved once in live mode, with what a donor
+      may change (the amount, the card, cancelling). A recurring donor's
+      "Manage" opens it, and Stripe refuses to open a portal that has no
+      saved settings.
+- [ ] **The processing fee a donor may cover**, in the admin under
+      Payment instructions: the card rate the dashboard shows for the
+      account (Stripe's nonprofit rate once it is granted, in place of the
+      standard 2.9% + $0.30 the setting starts at) and Billing's percentage
+      for monthly gifts. The give page offers donors to add the fee at
+      these rates, so a stale rate asks them for the wrong amount. Untick
+      the offer to leave it off the page.
+
+#### Who writes to the donor and the customer
+
+Pravaha does. A donation recorded from Stripe's webhook is mailed its
+receipt at once, with the legal entity's name and tax statement, and
+marked `receiptSent` (the receipt is written in English, as the tax
+letters are); a donation typed in by staff
+(a check, Zelle, a backfill of past gifts) waits for someone to press
+"send receipt", so importing old donations does not mail every donor. The
+receipt and the annual tax letter are PDFs with a code the public
+verification page checks. Store orders and bookings have their own
+confirmations the same way.
+
+Stripe sends nothing on Pravaha's instruction: a checkout sets no
+`receipt_email`. But every checkout is attached to the account's Stripe
+customer, which carries the account's email address, and Stripe mails
+its own receipt to that address whenever the dashboard's customer emails
+are on. A donor would then get two messages for one gift, Stripe's in
+Stripe's languages only and without the tax wording a receipt needs. Turn
+them off; if an organization wants Stripe's as well, it is their choice
+to make knowingly.
+
+A recurring donation's charge that fails is the exception, and Stripe's to
+write about: Stripe tries the charge again by the account's retry settings,
+and its email gives the donor a page to change the payment method on.
+Pravaha tells the staff `notify.failedPayments` names, on the invoice's
+first attempt and not on the later ones, and writes nothing to the donor;
+with Stripe's email off, the donor hears of it from nobody. Stripe names
+that setting for card payments: see in test mode what it sends for a bank
+debit before relying on it.
+
+#### Why the ledger waits for the webhook
+
+Giving by card needs a signed-in account, and the checkout is started
+from the donor's browser with their session. What records the donation
+is a second request, from Stripe's servers to Pravaha's, seconds or
+minutes later: it carries no cookie and so no session, is trusted
+because Stripe signed it, and names the donor only by the public id the
+checkout put in `client_reference_id`. It works whether or not the donor
+is still on the page, and it is the only writer of the ledger, since the
+browser's word that a payment succeeded is not evidence. So the webhook
+reads the donor as the server, never as a signed-in user: read as the
+request's user, it would see no account's address at all.
+
+### The bank feed
+
+A site in the United States that takes Zelle can have its own bank
+account read into the
+payments inbox without anyone downloading a statement: Stripe Financial
+Connections reads the account every hour, pending payments included, and a
+Zelle whose number a member reported settles their booking or makes their
+gift by itself. Without it, staff read the
+bank's export by hand, as before; nothing else changes. Once it is on, a
+reported Zelle the feed has not shown in three business days (the
+payment module's `bank.unfoundAfterBusinessDays`) is flagged,
+its booking owes again, and the member is asked to check the number.
+
+It is turned on in the site's config, with the profile the
+site wrote for its bank
+([the payment module](/docs/modules/payment) has one written out):
+
+```ts
+paymentPlugin({
+  access: fromRoles(PAYMENT_PERMISSIONS),
+  bank: {
+    profiles: [exampleBank],
+    feed: stripeBankFeed({ profile: exampleBank }),
+  },
+  currency: config.currency,
+})
+```
+
+The feed matches the bank's Zelle descriptions with the profile's rules.
+The reference app leaves the
+feed off. Beyond the config it takes, once per organization:
+
+- [ ] **Stripe's approval for transactions.** In the Stripe dashboard,
+      Settings → Financial Connections, apply for the Transactions
+      permission. The dashboard offers it under "Accept bank payments";
+      choose Transactions only, the use *Financial management*, users
+      *Businesses*, data stored in the US only, not shared, and the site's
+      privacy policy URL. Stripe asks for a brand icon (200 × 200) and the
+      business's name, which cannot be changed afterwards. Apply again before using the data any other
+      way; Stripe may write with questions after the first links.
+- [ ] **The privacy policy names the feed** before an account is linked:
+      that the organization's own account's transactions (amount, date and
+      the description the bank prints, which carries the sender's name and
+      Zelle number) are read through Stripe Financial Connections, to match
+      payments to what they were for. The starting privacy policy has
+      the lines, shown where the feed is switched on (`bankFeed`).
+- [ ] **The headers on the pages that open Stripe's window.** The inbox
+      opens it to link the account, and the store's payment step opens it
+      when a buyer pays from a bank account. A bank whose login is OAuth
+      needs those pages to keep `Cross-Origin-Opener-Policy` at
+      `same-origin-allow-popups`, `restrict-properties` or `unsafe-none`
+      (what a page without the header gets), and to send a `Referer` to
+      other origins: no `Referrer-Policy: no-referrer`. Pravaha sets
+      neither header; a proxy in front, or a content security policy, must keep both so. An admin shown inside an `iframe`
+      needs `allow-popups-to-escape-sandbox` in its `sandbox`.
+- [ ] **A rehearsal in a sandbox.** With a Stripe sandbox's keys, link
+      each of Stripe's test institutions (Test (OAuth), Test (Non-OAuth),
+      Bank (OAuth), Bank (Non-OAuth)) before the real account, as
+      [Stripe's checklist](https://docs.stripe.com/financial-connections/deployment-checklist)
+      asks.
+- [ ] **The keys.** The feed reads through `STRIPE_SECRET_KEY`; the
+      account's full secret key has every permission it needs. A
+      restricted key needs Customers (write), Financial Connections
+      sessions and accounts (write), account refreshes (write) and
+      transactions (read). Linking opens Stripe.js, so
+      `STRIPE_PUBLISHABLE_KEY` must be set too.
+- [ ] **The webhook endpoint** subscribed to
+      `financial_connections.account.refreshed_transactions` (the list
+      above), so a fetch Stripe finishes is read at once.
+- [ ] **The cron** running the job queue every minute
+      ([above](#the-job-queue-and-the-cron)): `paymentImportBankFeed` runs at
+      seven past each hour and asks Stripe to fetch the bank again, and
+      `paymentFlagUnfoundReports` runs daily at 14:45 UTC.
+- [ ] **The account linked**, on the live site, by the superuser (linking
+      takes `payment.managePaymentInstructions`, which no role carries): Payments →
+      Incoming payments → the list's menu (the three dots) → Bank feed →
+      Link a bank account. Stripe's window opens; choose the bank, sign in
+      on the bank's own page and pick the accounts. The site never sees the
+      login. Every account linked there is read; one that receives no
+      Zelle costs nothing but is read all the same. Within a few minutes
+      its last 30 days are in the inbox.
+
+How it behaves:
+
+- **How fresh.** Stripe allows a fetch about an hour after the last, so a
+  Zelle shows in the inbox about an hour after the bank
+  has it, usually the day it is sent, before it posts. A pending payment
+  keeps its id when it posts, so it is recorded once. Each read asks Stripe
+  only for what changed since the last refresh it read in full, and reads
+  the last 30 days whole once a day.
+- **What it records.** Credits the profile recognizes as payments; the
+  statement's other rows are counted and passed over. A payment both read
+  from the feed and from an export, or from two exports, is recorded once,
+  by its Zelle number. A pending payment the bank cancels is set aside, or,
+  if it already paid for something, taken back as a returned debit is: the
+  booking or order owes again, a booking's guest is told, and staff see a
+  row saying what was undone. A gift it paid for is left to staff.
+- **When it stops.** A bank's consent lapses, or someone disconnects the
+  account in Stripe; Stripe then stops reading it. The inbox says so above
+  its list ("no longer read: link it again"), as it does when no account is
+  linked or Stripe's last fetch failed. Link it again from the same menu.
+  To stop reading an account, disconnect it in the Stripe dashboard under
+  Financial Connections → Accounts.
+- **Reading by hand.** "Read it now" in the same drawer, or
+  `pnpm starter payload payment:import-bank-feed` from a shell, reads the feed at
+  once; reading it twice records nothing twice.
+- **Cost.** Stripe prices transactions at $0.30 a month per bank and
+  account holder, not per fetch.
+
+## Secrets
+
+`PAYLOAD_SECRET` and `BETTER_AUTH_SECRET` are separate values and both must be
+set: the first is what Payload refuses to start without, the second is what
+signs sessions, and unset it falls back to a value that is neither stable
+across processes nor secret. `NEXT_PUBLIC_SERVER_URL` is the site's origin
+and Better Auth's base URL both, so it must agree with the redirect URIs
+registered with each OAuth provider; a malformed value throws at startup
+inside the captcha plugin with a stack that blames Turnstile. On Vercel the
+deployment supplies it: a preview answers at its deployment address and its
+branch address, links go to the first, sign-in is accepted at both, and
+Payload is given no `serverURL` there, so the panel calls whichever address
+it was opened at. `FIELD_ENCRYPTION_KEYS` is
+required once `memberPolicy.collectBirthdate` is on and before a legal entity's
+signature is saved; losing the encryption keys loses
+the data, so they live wherever the other break-glass secrets live and never in
+the database they protect. `PREVIEW_SECRET` gates draft preview requests.
+The example file leaves the four secrets empty, so an unset one is refused
+where its library refuses it: Payload without `PAYLOAD_SECRET`, Better Auth in
+production without `BETTER_AUTH_SECRET`; an unset `CRON_SECRET` leaves the job
+queue to admins and an unset `PREVIEW_SECRET` refuses every preview. The
+scaffold generates all four, and a first `FIELD_ENCRYPTION_KEYS`; `openssl rand -hex 32` makes a value.
+
+Captcha is `TURNSTILE_SECRET_KEY` and `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, the
+site key public because the browser renders the challenge with it. The
+site's config passes the secret to `turnstileCaptcha` once and hands
+each plugin its captcha: Better Auth's options for sign-up, and a check for
+every other form a visitor sends. A token must name a host the site answers
+at. With the secret unset nothing is checked and a warning is logged, which
+leaves email and password signup unprotected: tolerable locally and never in
+production. Social sign-in leaves the origin, so there is no request to attach
+a token to.
+
+## Migrations and the deploy check
+
+Run `payload migrate` before starting the server, against the direct database
+connection rather than a pooled one. `push` is off, so a deploy that skips the
+migration runs against the old schema and fails on the first write that needs
+the new one. A package's migrations and the site's own are merged and
+ordered by name, so one command applies both.
+
+Until a site is in production its schema is one migration,
+regenerated whole on every schema change (`payload migrate:regenerate`), and
+its database is made fresh from it. The commit that goes to production first
+cuts the baseline with `payload migrate:baseline`, and commits the
+`.baseline` file it writes beside the migration. From then on a schema change
+is a new migration (`payload migrate:create`), `migrate:regenerate` refuses,
+and `payload migrate:check` fails if the baseline is edited, removed or no
+longer the oldest. No data written before the baseline is carried across it;
+the site starts from the baseline and a vetted seed.
+
+The configuration report is logged before anything that depends on it can fail,
+and it is the deploy check: read it in the deploy log and confirm each value's
+source, the absence of `IGNORED` entries, and that no warning names a variable
+you meant to set. Nothing else can tell you what is in effect. A misspelled name
+is read by nothing and says nothing otherwise, an unparseable value falls back
+to its default quietly, and an empty value is indistinguishable from an absent
+one.
+
+`apps/starter/src/payload.config.ts` sets `telemetry: false`, so Payload sends
+its makers no usage data when the app starts; remove the line to send it. See
+[Payload's docs](https://payloadcms.com/docs/configuration/overview#telemetry).
+
+## Next.js configuration
+
+`apps/starter/next.config.ts` composes `withPayload` and the next-intl plugin
+around the app's own config, and a site's renderers the same.
+`transpilePackages` lists the `@pravahaone/*` packages it enables, because
+workspace packages ship TypeScript source and Next must compile them.
+`images.remotePatterns` lists the hosts `next/image` may fetch from (the site's
+own origin plus `ASSETS_URL` when a bucket serves the media), and
+`images.localPatterns` covers Payload's own media route; those values are read
+from `process.env` in this one file rather than through core's readers, because
+it runs before any workspace package is resolvable. `output: 'standalone'` with
+`outputFileTracingRoot` is what a container build adds. That split is the rule:
+what every site repeats is platform-shaped, and the site's config
+carries only its own hosting choices: output, remote image hosts, caching.

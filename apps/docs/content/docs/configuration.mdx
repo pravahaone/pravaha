@@ -1,0 +1,114 @@
+---
+title: Configuration
+description: pravaha.config.ts, the one file a site writes to say what it is.
+---
+
+A site's structure lives in `pravaha.config.ts`: its languages, its
+look, the roles it offers, and the legal thresholds it applies. The file
+is TypeScript, validated by `defineConfig` from `@pravahaone/core`, and read by
+`payload.config.ts`, which composes the platform from it. Secrets and values
+that differ per environment stay in the environment; editorial content stays
+in the CMS. The rule that decides between them: if the value names
+something the compiler already knows about, such as a collection slug, it is
+configuration in source, never an environment variable.
+
+```ts title="apps/starter/src/pravaha.config.ts"
+import { defineConfig } from '@pravahaone/core'
+
+export default defineConfig({
+  site: {
+    locales: [
+      { code: 'en', label: 'English', badge: 'EN' },
+      { code: 'es', label: 'Español', badge: 'ES' },
+    ],
+    defaultLocale: 'en',
+    timeZone: 'America/New_York',
+  },
+  currency: 'USD',
+  theme: { identity: 'civic', palette: 'graphite-cobalt' },
+})
+```
+
+Every key, with its type, default and allowed values, is in the
+[generated reference](/docs/reference/configuration); it is produced from the
+schema `defineConfig` validates with, so it cannot drift from the code.
+
+## Locales
+
+`site.locales` lists every language content can be authored in, in display
+order; `site.defaultLocale` is the fallback. The platform's own strings ship
+in a fixed set of languages, so a site locale outside that set shows the
+platform's interface in English until the site supplies its own
+strings. The list is typed: `LocaleOf<typeof config>` is the union of the
+site's codes, so a route or a component that takes a locale accepts
+only these.
+
+## Time zone
+
+`site.timeZone` is the site's own zone, an IANA name
+(`Australia/Sydney`), and it is required: a time with no zone is written in
+the zone of whatever renders it, UTC on most sites. It becomes Payload's
+`admin.timezones.defaultTimezone`, and is added to the zones the panel
+offers where Payload's list lacks it. A new location starts in it, so each
+place's events and stays are written on its own clock; a mail falls
+back to it for a reader whose own zone is unknown. The app's
+`i18n/request.ts` hands it to next-intl as the request's `timeZone`, which
+a view reads for a time whose place is not in hand, so the server and the
+browser write it on the same clock.
+
+A location's zone is a choice among the panel's zones, which the database
+keeps as a list. A site zone outside Payload's own list (`Africa/Nairobi`,
+say) is added to it, so choosing or changing such a zone is a schema change:
+create and run a migration with it. A site that also sets
+`admin.timezones.defaultTimezone` must set the same zone, or `pravaha()`
+refuses to start.
+
+## Currency
+
+`currency` is the site's one currency, a three-letter ISO 4217 code
+(`USD` by default). `payload.config.ts` passes it to every module that takes
+money (the store, payment, reservation and donation), and the store's
+provider takes it too, so a site that sells in euros says so once.
+
+## Modules
+
+A module is not named here. It is a Payload plugin the site lists in
+`payload.config.ts` after `...pravaha(config)`, as `<name>Plugin(options)`
+(content's as `...content(options)`), and its options are typed and
+validated there; each module's page documents them.
+
+## Theme
+
+`theme.identity` and `theme.palette` pick the look; `theme.seasons` opens
+palette windows by calendar date. See [Theme](/docs/theme).
+
+## Member policy
+
+The age thresholds (whether a birthdate is collected, the age below which
+an account is restricted) are the profile plugin's `memberPolicy` option,
+and the site's own titles its `honorifics`, both written in
+`payload.config.ts` where the plugin is installed.
+They are legal settings, so they sit in source with git history rather than
+in an editable global. See [Compliance](/docs/compliance).
+
+## Access
+
+`access.roles` switches the roles modules ship on or off, by `<module>:<role>`;
+a role not named keeps the default its module gave it, and a name no module
+declares stops the boot. A role that asks for two-step verification grants nothing until its holder
+has enrolled; that is enforced in production and not elsewhere, and
+`access.enforceTwoFactor` fixes it either way (`ENFORCE_TWO_FACTOR` in the
+environment overrides both, for an end-to-end test run). `access.denyByDefault` is `enforce`
+(the default) or `report` for the deny-by-default floor under every collection. Who may do what is
+otherwise code, not configuration: see
+[Roles and access](/docs/modules/core#roles-and-access).
+
+## The environment
+
+What is not structure is environment: the database URL, the secrets, the
+mail and storage providers, feature switches that vary per site.
+`@pravahaone/core/env` reads each domain through one typed reader, feature code
+calls the reader and never `process.env`, and the boot report prints every
+value in effect with its source. `pnpm starter payload config:show` prints the
+same report without a database. `apps/starter/.env.example` documents every
+variable next to its consequence.

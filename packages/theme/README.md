@@ -61,17 +61,17 @@ the CSS reads these attributes and nothing else:
 
 `data-identity` and `data-palette` are the organization's choice, and
 `data-palette` on any element re-palettes its subtree. `data-theme` is
-the visitor's: `ColorSchemeScript`, the first child of `<body>`, applies
-a stored choice before first paint; `ColorSchemeProvider` keeps it in
+the visitor's: `ColorSchemeProvider`, `next-themes` set to this
+attribute and storage key, writes it before first paint, keeps it in
 `localStorage` and in step across tabs; `useColorScheme()` drives the
-control that offers it. Absent, the palette CSS follows
-`prefers-color-scheme` with no JavaScript, and `@pravahaone/ui`'s `dark:`
-variant follows it too. A section carrying the `dark` or `light` class
-takes that scheme whatever the page is: the generator declares the
-tokens on the pinned element, which is shadcn's convention and what a
-third-party block assumes when it opens with `className="dark …"`. The
-stylesheets are imported, in their load-bearing order, by
-`@pravahaone/ui/globals.css`.
+control that offers it. Absent, where no script has run, the palette CSS
+follows `prefers-color-scheme` with no JavaScript, and
+`@pravahaone/ui`'s `dark:` variant follows it too. A section carrying
+the `dark` or `light` class takes that scheme whatever the page is: the
+generator declares the tokens on the pinned element, which is shadcn's
+convention and what a third-party block assumes when it opens with
+`className="dark …"`. The stylesheets are imported, in their
+load-bearing order, by `@pravahaone/ui/globals.css`.
 
 ## Identities and palettes
 
@@ -221,7 +221,7 @@ them.
 | `@pravahaone/theme/dialect`                                                              | Node    | `DIALECT`, the names beyond shadcn's with what each is for, and `BASELINE`, the keys any stylesheet may declare                                                                        |
 | `@pravahaone/theme/colors`                                                               | either  | `PALETTE_COLORS`: every shipped palette's light-mode colors as hex                                                                                                                     |
 | `@pravahaone/theme/color`                                                                | either  | Contrast and luminance in OKLCH, and `backdropScrim`: the scrim a measured image needs for 4.5:1 text                                                                                  |
-| `@pravahaone/theme/react`                                                                | browser | `ColorSchemeScript`, `ColorSchemeProvider`, `useColorScheme`, and `useThemeTokens` and `readThemeTokens`: the theme as strings for another origin's iframe                             |
+| `@pravahaone/theme/react`                                                                | browser | `ColorSchemeProvider`, `useColorScheme`, and `useThemeTokens` and `readThemeTokens`: the theme as strings for another origin's iframe                                                  |
 | `@pravahaone/theme/check/classes`, `/check/fonts`, `/check/rtl`, `/check/literal-colors` | Node    | The guards above                                                                                                                                                                       |
 
 ## Boundary

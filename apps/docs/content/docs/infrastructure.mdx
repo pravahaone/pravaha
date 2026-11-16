@@ -1,0 +1,181 @@
+---
+title: Infrastructure
+description: 'The buckets, their keys, the host variables and the nightly backup, as OpenTofu code: the first apply, a change, a rotation and a restore.'
+---
+
+What a site needs outside the application is made from code, never by
+hand in a dashboard: the two R2 buckets and everything around
+them, the variables Vercel gives the application, and a nightly copy of both
+buckets in Backblaze B2. [OpenTofu](https://opentofu.org) applies it, from
+the site's own `apps/<org>/infra`; the modules it calls are upstream's.
+
+| Where | What | Who edits it |
+| --- | --- | --- |
+| `infra/modules/r2-storage` | Both buckets, their CORS rule, the public bucket's hostname, no `r2.dev`, the zone's rule against unprocessed originals, the application's key and the backup's read-only key | Upstream |
+| `infra/modules/vercel-storage-env` | The storage variables on the Vercel project, for production | Upstream |
+| `infra/modules/bucket-backup` | The B2 bucket, the workflow's key and the repository's secrets and variables | Upstream |
+| `infra/backup/` | The backup's and the restore's scripts, and the workflow a site copies | Upstream |
+| `infra/scripts/tofu.mjs` | Runs OpenTofu with the state bucket's credentials | Upstream |
+| `apps/starter/infra` | The reference root module: providers, the backend, the module calls | Upstream; a site copies it |
+| `apps/<org>/infra` | The site's copy, with its own `terraform.tfvars` and `backend.hcl` | The site |
+
+`pnpm check:infra` formats, validates and tests every module and root module
+against stand-in providers; CI runs it. It applies nothing and needs no
+credential.
+
+## What is made by hand, once
+
+Each vendor issues its first credential only from its own dashboard, and the
+backup's passphrase must live outside every system it protects. These are
+the only things typed, and each goes into the organization's password
+manager, where its two admins can reach it:
+
+1. **A Cloudflare account API token**, account-owned (Manage Account, Account
+   API Tokens), with Workers R2 Storage Write and Account API Tokens Write
+   on the account, and Zone Read and Zone WAF Write on the zone.
+2. **A Vercel token** for the team that owns the project.
+3. **A Backblaze B2 application key** that can create buckets and keys (the
+   account's master key, or one with `writeBuckets` and `writeKeys`).
+4. **Three passphrases**, generated, never chosen: the state's, and the
+   backup's password and salt.
+   ```sh
+   openssl rand -base64 32
+   ```
+
+Everything else (the application's S3 key pair, the backup's keys, Vercel's
+variables, GitHub's secrets) is made by the apply and handed from one
+provider to the next inside it. Nothing is printed or pasted.
+
+Keep them in an environment file outside the repository, readable by you
+alone (`chmod 600`), and name it in `PRAVAHA_OPS_ENV`:
+
+```sh
+# ~/.config/pravaha-ops/example.env
+CLOUDFLARE_API_TOKEN=…
+VERCEL_API_TOKEN=…
+B2_APPLICATION_KEY_ID=…
+B2_APPLICATION_KEY=…
+GITHUB_TOKEN=…            # `gh auth token`, or a token that can write the repository's secrets
+TF_VAR_state_passphrase=…
+TF_VAR_backup_crypt_password=…
+TF_VAR_backup_crypt_salt=…
+```
+
+## The first apply
+
+You need OpenTofu 1.10 or later (`brew install opentofu`) and Node, which
+the repository already needs.
+
+1. **Copy the reference root module** and fill in its two files:
+   ```sh
+   cp -R apps/starter/infra apps/example/infra
+   cd apps/example/infra
+   cp terraform.tfvars.example terraform.tfvars   # names and hosts, no secrets
+   cp backend.hcl.example backend.hcl             # the state bucket, `<name>-ops`
+   ```
+   Both are committed. The B2 bucket's name is unique across every B2
+   account, so choose one no one else holds.
+2. **Copy the backup workflow** into the repository's workflows, under a
+   name of its own:
+   ```sh
+   cp infra/backup/bucket-backup.example.yml .github/workflows/example-bucket-backup.yml
+   ```
+3. **Remove what was made by hand before.** A Vercel variable already set
+   under one of the storage names collides with the apply. A bucket already
+   made is imported instead
+   (`tofu import 'module.storage.cloudflare_r2_bucket.this["public"]' <account id>/<bucket>/default`).
+4. **Initialize.** The wrapper derives the state bucket's credentials from
+   the Cloudflare token (an R2 key pair is the token's id and the SHA-256
+   of its value) and creates the state bucket the first time:
+   ```sh
+   export PRAVAHA_OPS_ENV=~/.config/pravaha-ops/example.env
+   node infra/scripts/tofu.mjs apps/example/infra init
+   ```
+   Commit the `.terraform.lock.hcl` it writes.
+5. **Plan, and read the plan.** Look for anything it would destroy. The
+   zone's WAF custom rules are one list, which the module writes whole: if
+   the plan removes a rule the zone already had, add that rule to
+   `zone_custom_rules` and plan again.
+   ```sh
+   node infra/scripts/tofu.mjs apps/example/infra plan -out=first.tfplan
+   node infra/scripts/tofu.mjs apps/example/infra apply first.tfplan
+   ```
+6. **Deploy production once**, so the application reads its new variables:
+   Vercel gives a deployment the variables it had when it was built.
+7. **Run the backup once by hand** (Actions, the workflow, Run workflow):
+   the first copy takes everything, and a scheduled run is then nightly.
+
+## A change, and a rotation
+
+A change is a commit to `apps/<org>/infra` (or a merge from upstream that
+changes a module), then a plan and an apply. A module's fix reaches every
+site on its next merge from upstream.
+
+To rotate the application's key, replace its token and deploy:
+
+```sh
+node infra/scripts/tofu.mjs apps/example/infra apply -replace='module.storage.cloudflare_account_token.app'
+```
+
+The new pair is in Vercel's variables at once, but the running deployment
+keeps the old one, which the apply revokes: uploads and private downloads
+fail until the next production deployment is live, so rotate in a quiet
+hour and deploy straight after. The backup's key rotates the same
+way (`module.storage.cloudflare_account_token.backup_reader`, then
+`module.backup.b2_application_key.workflow`) and needs no deploy.
+
+## The backup
+
+Every night at 07:23 UTC the workflow copies both buckets into the B2
+bucket: the public one as it is, the private one encrypted on the runner
+first, with names and contents unreadable without the passphrase. B2 keeps
+every version, so a file deleted or replaced in a bucket is hidden in the
+copy and kept for 90 days (`backup_retention_days`). The workflow's key can
+add and hide files and cannot delete a version, so a leaked key cannot
+erase the history. A run stops and fails after 500 deletions in either copy
+(`MAX_DELETE`), so a bucket emptied by mistake shows as a failed run
+instead of a quiet sync.
+
+At 50 GB stored, the hosting plan's estimate, B2 costs about $0.30 a month, and the copy itself
+stays inside R2's and GitHub Actions' free allowances.
+
+## A restore
+
+A restore copies back what the backup held at a moment; it never deletes
+anything newer in a bucket. The database's documents name the files, so
+restore the database to the same moment (Neon's point-in-time restore).
+
+```sh
+eval "$(node infra/scripts/tofu.mjs apps/example/infra output -raw restore_env)"
+sh infra/backup/restore-buckets.sh 2026-10-01T06:00:00Z            # both buckets, every file
+sh infra/backup/restore-buckets.sh 2026-10-01T06:00:00Z public 0190c3a2-…   # one upload's folder
+```
+
+The restore writes with the application's own key pair and reads the
+copies with the workflow's key; the output carries both and the backup's
+passphrase, so run it only in a terminal of your own. You need
+[rclone](https://rclone.org) for it (`brew install rclone`).
+
+**Drill it once a quarter**: restore into two scratch buckets and open a few
+files.
+
+```sh
+RESTORE_PUBLIC_BUCKET=example-drill-media RESTORE_PRIVATE_BUCKET=example-drill-private \
+  sh infra/backup/restore-buckets.sh "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+```
+
+## Not yet run against the real services
+
+The modules are tested against stand-in providers, and the backup's scripts
+against a local S3 server with a directory standing in for B2. Until a
+site's first apply and first run, these are unconfirmed:
+
+- that the token's four permissions are enough for every resource (a
+  missing one fails the apply with a 403 that names the call);
+- that R2 accepts a key pair derived from a dashboard-made token for the
+  state bucket, and that OpenTofu's lock file locks on R2;
+- that the account's permission groups carry the R2 item read and write
+  names the module looks up;
+- that the CORS rule passes Payload's direct upload from the admin;
+- that `RCLONE_B2_VERSION_AT` restores a file deleted since the moment
+  named.

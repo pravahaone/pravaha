@@ -1,0 +1,47 @@
+{
+  "name": "@pravahaone/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The platform's documentation site: authored guides and the generated configuration and API reference.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm run generate && next build",
+    "check": "pnpm run check:types",
+    "check:types": "rm -rf .next/types .next/dev/types && next typegen && tsc --noEmit",
+    "clean": "rm -rf .next .source content/docs/reference/api content/docs/reference/configuration.mdx content/docs/reference/sections.mdx public/r",
+    "dev": "pnpm run generate && next dev --port 3100",
+    "generate": "tsx scripts/generate-configuration-reference.mts && node scripts/generate-api-reference.mjs && node scripts/generate-sections-gallery.mjs",
+    "start": "next start --port 3100",
+    "test:unit": "node --test test/"
+  },
+  "dependencies": {
+    "fumadocs-core": "16.18.0",
+    "fumadocs-mdx": "15.5.0",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.18.0",
+    "lucide-react": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@pravahaone/core": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
+    "@tailwindcss/postcss": "catalog:",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@typescript/native": "catalog:",
+    "postcss": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsx": "catalog:",
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.1",
+    "typescript": "catalog:",
+    "zod": "catalog:"
+  },
+  "pravaha": {
+    "guards": "all"
+  }
+}
