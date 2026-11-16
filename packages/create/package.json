@@ -1,0 +1,50 @@
+{
+  "name": "@pravahaone/create",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Scaffolds a Pravaha deployment on @pravahaone/next: the route files, the Payload and Pravaha configs, and the chrome for the modules chosen.",
+  "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/create#readme",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pravahaone/pravaha.git",
+    "directory": "packages/create"
+  },
+  "bin": {
+    "create-pravahaone": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "scripts": {
+    "build": "pnpm run clean && pnpm run build:types && pnpm run build:swc",
+    "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:types": "tsc -p tsconfig.build.json",
+    "check": "pnpm run check:types && pnpm run check:scaffolds",
+    "check:scaffolds": "tsx scripts/check-scaffolds.ts",
+    "check:types": "tsc --noEmit",
+    "clean": "rimraf -g dist *.tsbuildinfo",
+    "lint": "oxlint",
+    "lint:fix": "oxlint --fix",
+    "prepublishOnly": "pnpm run build",
+    "scaffold": "tsx src/cli.ts --cwd \"$INIT_CWD\"",
+    "test": "pnpm run test:unit",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "write:reference": "tsx scripts/write-reference.ts"
+  },
+  "devDependencies": {
+    "@pravahaone/oxlint-config": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
+    "@swc/cli": "catalog:",
+    "@swc/core": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript/native": "catalog:",
+    "oxfmt": "catalog:",
+    "rimraf": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

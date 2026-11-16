@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "test:unit": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/starter/**",
+        "!$TURBO_ROOT$/apps/starter/.next/**",
+        "!$TURBO_ROOT$/apps/starter/node_modules/**",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/plugins/packages/*/package.json",
+        "$TURBO_ROOT$/packages/next/src/**",
+        "$TURBO_ROOT$/packages/theme/scripts/**",
+        "$TURBO_ROOT$/registry.json",
+        "$TURBO_ROOT$/tools/scripts/lib/**"
+      ]
+    },
+    "check": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/starter/**",
+        "!$TURBO_ROOT$/apps/starter/.next/**",
+        "!$TURBO_ROOT$/apps/starter/node_modules/**",
+        "$TURBO_ROOT$/packages/*/package.json",
+        "$TURBO_ROOT$/plugins/packages/*/package.json",
+        "$TURBO_ROOT$/packages/*/src/**",
+        "$TURBO_ROOT$/plugins/packages/*/src/**",
+        "$TURBO_ROOT$/pnpm-lock.yaml",
+        "$TURBO_ROOT$/packages/theme/scripts/**",
+        "$TURBO_ROOT$/registry.json",
+        "$TURBO_ROOT$/tools/typescript-config/**"
+      ]
+    }
+  }
+}

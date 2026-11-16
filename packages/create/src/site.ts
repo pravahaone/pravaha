@@ -1,0 +1,428 @@
+import { APP_DEPENDENCIES, MODULE_NAMES, MODULES } from './catalog'
+import type { Installed } from './chrome'
+import type { OwnedRenderer } from './own'
+import type { OwnPalette } from './palette'
+
+/** What a site says about itself when it is scaffolded. */
+export type Site = {
+  /** Its brand color, `#rrggbb` or OKLCH `L,C,H`, which its own palette is generated from; the default theme's when absent. */
+  brand?: string
+  /** The currency it sells and takes gifts in, an ISO 4217 code. */
+  currency: string
+  /** Its default language, one of `locales`. */
+  defaultLocale: string
+  /** The languages it publishes in, as BCP 47 codes. */
+  locales: readonly string[]
+  /** Its package's name. */
+  name: string
+  /** Its IANA time zone. */
+  timeZone: string
+}
+
+/** Returns `text` as a single-quoted TypeScript string. */
+const quoted = (text: string) =>
+  `'${text.replaceAll('\\', '\\\\').replaceAll("'", "\\'")}'`
+
+/**
+ * Returns a locale's badge for compact switchers: its language subtag, where
+ * that is two or three letters (core allows three) and no other locale
+ * chosen shares it; otherwise none, and the switcher shows the code.
+ */
+const badgeOf = (
+  code: string,
+  codes: readonly string[],
+): string | undefined => {
+  const language = code.split('-')[0]!
+  const shared = codes.filter((other) => other.split('-')[0] === language)
+  return language.length <= 3 && shared.length === 1
+    ? language.toUpperCase()
+    : undefined
+}
+
+const label = (code: string) =>
+  new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
+
+/** Returns the site's palette entry, as `theme.palettes` lists it. */
+const paletteEntry = ({ colors, label, value }: OwnPalette['declared']) =>
+  `      {
+        value: ${quoted(value)},
+        label: ${quoted(label)},
+        colors: {
+${Object.entries(colors)
+  .map(
+    ([token, hex]) =>
+      `          ${/^[a-z]+$/.test(token) ? token : quoted(token)}: ${quoted(hex)},`,
+  )
+  .join('\n')}
+        },
+      },`
+
+/** `pravaha.config.ts`: the site's languages, zone, currency and theme, its own palette declared. */
+export const pravahaConfigFile = (
+  site: Site,
+  palette: OwnPalette['declared'],
+): string => `import { defineConfig } from '@pravahaone/core'
+
+/**
+ * This site's structural configuration: what the compiler can know
+ * about: locales, the currency, the theme, legal thresholds. Secrets and
+ * per-environment values stay in the environment; editorial content stays
+ * in the CMS. \`payload.config.ts\` composes the platform from this file.
+ */
+export default defineConfig({
+  site: {
+    locales: [
+${site.locales
+  .map((code) => {
+    const badge = badgeOf(code, site.locales)
+    return `      { code: ${quoted(code)}, label: ${quoted(label(code))}${badge ? `, badge: ${quoted(badge)}` : ''} },`
+  })
+  .join('\n')}
+    ],
+    defaultLocale: '${site.defaultLocale}',
+    timeZone: '${site.timeZone}',
+  },
+  currency: '${site.currency}',
+  theme: {
+    identity: 'civic',
+    palette: ${quoted(palette.value)},
+    // Its CSS is src/app/(frontend)/palette.css; mail reads these colors.
+    palettes: [
+${paletteEntry(palette)}
+    ],
+  },
+})
+`
+
+const staticDir = (folder: string) =>
+  `staticDir: path.resolve(dirname, '../${folder}')`
+
+/** `payload.config.ts`: the platform and every installed module's plugin. */
+export const payloadConfigFile = (installed: Installed): string => {
+  const has = (name: Parameters<Installed['has']>[0]) => installed.has(name)
+  // The modules whose collections translation keeps in sync, as installed.
+  const translated = (
+    ['content', 'location', 'publication', 'reservation', 'store'] as const
+  ).filter(has)
+  const plugins = [
+    `...pravaha(config, { media: { ${staticDir('public/media')} }, storage }),`,
+    `messagingPlugin({ mail: { afterResponse: after, bulk: bulkMailer, sender: { address: process.env.EMAIL_FROM_ADDRESS, name: process.env.EMAIL_FROM_NAME }, sink: process.env.MAIL_SINK_DIR }, site: mailSite(config) }),`,
+    // No SMS plugin without a gateway, so the account page says texts are off;
+    // no log, which would hold every code sent.
+    '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',
+    has('payment') &&
+      `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}stripe: process.env.STRIPE_SECRET_KEY ? stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET }) : undefined, currency: config.currency }),`,
+    `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, requireTwoFactor: twoFactorByRoles }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry() }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy: { collectBirthdate: false, minimumAgeYears: 18, restrictMinorAccounts: true }, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
+    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} } }),`,
+    has('publication') &&
+      `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
+    has('subscription') &&
+      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ['posts'] }),`,
+    has('location') &&
+      `locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS), revalidate: nextRevalidate, address: { defaultCountry: defaultCountry(), google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'], crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) } }),`,
+    has('donation') &&
+      `donationPlugin({ access: fromRoles(DONATION_PERMISSIONS), captcha: { verify }, currency: config.currency, notify: { failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments) }, letter: { logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+    has('reservation') &&
+      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt), stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+    has('store') &&
+      `storePlugin({ access: fromRoles(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) } }),`,
+    'searchIndex,',
+    has('translate') &&
+      `translatePlugin({ collections: { ${translated.map((name) => `...PRAVAHA_TRANSLATABLE.${name}.collections`).join(', ')} }, globals: { ...PRAVAHA_TRANSLATABLE.core.globals, ...PRAVAHA_TRANSLATABLE.content.globals }, provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim() ? googleCloudTranslate({ credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON, projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim() }) : undefined }),`,
+  ].filter(Boolean)
+  const imports = [
+    "import path from 'path'",
+    "import { fileURLToPath } from 'url'",
+    "import { after } from 'next/server'",
+    "import config from '@/pravaha.config'",
+    "import { ADMIN_ROUTE } from '@/routes'",
+    '',
+    "import { smsPlugin } from '@elghaied/payload-plugin-sms'",
+    '',
+    "import { bnIn } from '@payloadcms/translations/languages/bnIn'",
+    "import { en } from '@payloadcms/translations/languages/en'",
+    "import { es } from '@payloadcms/translations/languages/es'",
+    "import { fr } from '@payloadcms/translations/languages/fr'",
+    "import { buildConfig } from 'payload'",
+    '',
+    "import { CONTENT_PERMISSIONS, content, publishedTermsVersion, searchIndex } from '@pravahaone/payload-content'",
+    has('subscription') &&
+      "import { contentEmailBlocks } from '@pravahaone/payload-content/email'",
+    "import { audiencesByRoles, fromRoles, twoFactorByRoles } from '@pravahaone/core/access'",
+    "import { turnstileCaptcha } from '@pravahaone/core/captcha'",
+    "import { defaultEditor } from '@pravahaone/core/editor'",
+    `import { defaultCountry, envBoolean, ${has('reservation') ? 'envCount, ' : ''}envList, envNumber, envRedirectPath, envZone, googleAddressUspsCass, googleMapsApiKey, payloadServerUrlFrom, siteOriginsFrom } from '@pravahaone/core/env'`,
+    `import { holdersOf, mailSite, policyOf, pravaha, PRAVAHA_INCIDENTAL_RECORDS, PRAVAHA_RECORD_LABELS, PRAVAHA_RECORDS${has('translate') ? ', PRAVAHA_TRANSLATABLE' : ''}, reservedPathOwner, siteIdentityOf } from '@pravahaone/core/plugin'`,
+    has('donation') &&
+      `import { DONATION_PERMISSIONS, ${has('reservation') ? 'DONATION_SEGMENT, ' : ''}donationPlugin } from '@pravahaone/payload-donation'`,
+    has('location') &&
+      `import { LOCATION_PERMISSIONS, locationPlugin${has('payment') ? ', organizationIdentity' : ''} } from '@pravahaone/payload-location'`,
+    "import { nextRevalidate } from '@pravahaone/next/revalidate'",
+    "import { messagingPlugin } from '@pravahaone/payload-messaging'",
+    has('payment') &&
+      "import { PAYMENT_PERMISSIONS, paymentPlugin, stripeAdapter } from '@pravahaone/payload-payment'",
+    "import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'",
+    has('publication') &&
+      "import { PUBLICATION_PERMISSIONS, publicationPlugin } from '@pravahaone/payload-publication'",
+    has('reservation') &&
+      "import { RESERVATION_PERMISSIONS, RESERVATION_LOCATION_PERMISSIONS, reservationPlugin } from '@pravahaone/payload-reservation'",
+    has('store') &&
+      "import { STORE_PERMISSIONS, storePlugin } from '@pravahaone/payload-store'",
+    has('subscription') &&
+      "import { SUBSCRIPTION_PERMISSIONS, subscriptionPlugin } from '@pravahaone/payload-subscription'",
+    has('translate') &&
+      "import { googleCloudTranslate, translatePlugin } from '@pravahaone/payload-translate'",
+    '',
+    "import { bulkMailer, databaseAdapter, emailAdapter, smsAdapter, storage } from '@/adapters/adapters'",
+    has('reservation') &&
+      "import { appleWallet, googleWallet } from '@/adapters/wallets'",
+  ].filter((line) => line !== false)
+  return `${imports.join('\n')}
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+// Turnstile on \`TURNSTILE_SECRET_KEY\`, the captcha the plugins take as the
+// site's: Better Auth's options for sign-up, and the check a visitor's forms
+// answer.
+const { auth: signUpCaptcha, verify } = turnstileCaptcha({ origins: siteOriginsFrom(process.env), secretKey: process.env.TURNSTILE_SECRET_KEY })
+
+// The site's address, and a preview's second one, which accounts are served
+// at too.
+const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
+
+/** A sign-in provider, on only with both of its values. */
+const oauth = (clientId?: string, clientSecret?: string) =>
+  clientId && clientSecret ? { clientId, clientSecret } : undefined
+
+export default buildConfig({
+  admin: {
+    importMap: { baseDir: path.resolve(dirname) },
+    livePreview: {
+      breakpoints: [
+        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
+      ],
+    },
+  },
+  // The staff panel's path, which the proxy and the route directory
+  // (\`app/(payload)/admin\`) read too.
+  routes: { admin: ADMIN_ROUTE },
+  // The panel's languages: English, the fallback, and those both Payload
+  // and the plugins word the panel in (Payload ships no Hindi).
+  i18n: {
+    fallbackLanguage: 'en',
+    supportedLanguages: { 'bn-IN': bnIn, en, es, fr },
+  },
+  editor: defaultEditor({ linkCollections: ['pages', 'posts'] }),
+  db: databaseAdapter,
+  serverURL: payloadServerUrlFrom(process.env),
+  cors: siteOriginsFrom(process.env),
+  // The origins a signed-in request may come from; the session cookie from
+  // any other reads as signed out.
+  csrf: siteOriginsFrom(process.env),
+  email: emailAdapter,
+  // Each plugin declares where it runs, so the list is in no load-bearing
+  // order.
+  plugins: [
+${plugins.map((plugin) => `    ${plugin}`).join('\n')}
+  ],
+  secret: process.env.PAYLOAD_SECRET,
+  // Payload sends its makers no usage data; remove the line to send it.
+  telemetry: false,
+  typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+})
+`
+}
+
+/** Returns `renderers.ts`: how the site's blocks are drawn, by block slug. */
+export const renderersFile = (
+  installed: Installed,
+  renderers: readonly OwnedRenderer[] = [],
+): string => {
+  const location = installed.has('location')
+  const entries = (kind: OwnedRenderer['kind']) =>
+    renderers.filter((renderer) => renderer.kind === kind)
+  const blocks = [
+    ...(location ? ['locationHeader: LocationHeaderBlock'] : []),
+    ...entries('blocks').map(
+      (renderer) => `${renderer.key}: ${renderer.export}`,
+    ),
+  ]
+  const heros = entries('heros').map(
+    (renderer) => `${renderer.key}: ${renderer.export}`,
+  )
+  const variants = new Map<string, string[]>()
+  for (const renderer of entries('listingViews')) {
+    variants.set(renderer.key, [
+      ...(variants.get(renderer.key) ?? []),
+      `${renderer.variant}: ${renderer.export}`,
+    ])
+  }
+  const views = [...variants].map(
+    ([view, rows]) => `${view}: { ${rows.join(', ')} }`,
+  )
+  const map = (name: string, rows: readonly string[]) =>
+    rows.length
+      ? `  ${name}: {\n${rows.map((row) => `    ${row},`).join('\n')}\n  },\n`
+      : ''
+  const imports = renderers
+    .map(
+      (renderer) => `import { ${renderer.export} } from '${renderer.module}'\n`,
+    )
+    .sort()
+    .join('')
+  return `import { defineRenderers } from '@pravahaone/next/content'
+${location ? "import { LocationHeaderBlock } from '@pravahaone/next/location'\n" : ''}${imports ? `\n${imports}` : ''}
+/**
+ * How this site's blocks are drawn: a block named here draws with
+ * the component given, and every other as the content module draws it.
+ * Every route that renders content hands this registry to the views.${renderers.length ? "\n * The renderers under `@/components/pravaha` are the site's own copies." : ''}
+ */
+export const sections = defineRenderers({
+${map('blocks', blocks) || '  blocks: {},\n'}${map('heros', heros)}${map('listingViews', views)}})
+`
+}
+
+/**
+ * Returns `tsconfig.json` for an app two levels under the workspace's root. The
+ * Payload command line runs through `tsx`, which applies these options
+ * only to files the list matches, so the packages the config loads (the
+ * platform's and the installed modules') are listed for their JSX; the
+ * binding is not, since the config never loads it, and `tsc` reaches what
+ * the app imports of it. `folderOf` gives a package's folder from the app,
+ * wherever the workspace keeps it.
+ */
+export const tsconfigFile = (
+  installed: Installed,
+  folderOf: (name: string) => string,
+): string => {
+  const folders = [
+    '@pravahaone/core',
+    '@pravahaone/theme',
+    '@pravahaone/ui',
+    ...MODULE_NAMES.filter((name) => installed.has(name)).map(
+      (name) => MODULES[name].package,
+    ),
+  ]
+    .map(folderOf)
+    .sort()
+  return `${JSON.stringify(
+    {
+      extends: '@pravahaone/typescript-config/nextjs.json',
+      compilerOptions: {
+        paths: {
+          '@/*': ['./src/*'],
+          '@payload-config': ['./src/payload.config.ts'],
+          '@pravahaone/ui/*': ['../../packages/ui/src/*'],
+        },
+      },
+      include: [
+        'next-env.d.ts',
+        '.next/types/**/*.ts',
+        '.next/dev/types/**/*.ts',
+        'src/**/*.ts',
+        'src/**/*.tsx',
+        '*.ts',
+        ...folders.map((folder) => `${folder}/src/**/*.tsx`),
+      ],
+      exclude: ['node_modules'],
+    },
+    null,
+    2,
+  )}\n`
+}
+
+/** Returns the empty import map, which `payload generate:importmap` fills. */
+export const importMapFile = (): string => 'export const importMap = {}\n'
+
+/**
+ * Returns the empty migrations index, which `payload migrate:create` adds to.
+ */
+export const migrationsFile = (): string => 'export const migrations = []\n'
+
+/** The scripts every app has, as the reference app runs them. */
+const SCRIPTS: Readonly<Record<string, string>> = {
+  build:
+    'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap && cross-env NODE_OPTIONS=--no-deprecation payload build',
+  check:
+    'pnpm run check:types && pnpm run check:types:generated && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations',
+  'check:access': 'pnpm run payload access:check',
+  'check:migrations': 'pnpm run payload migrate:check',
+  'check:routes': 'pnpm run payload routes:check',
+  'check:types':
+    'rm -rf .next/types .next/dev/types && cross-env NODE_OPTIONS=--no-deprecation next typegen && tsc --noEmit',
+  'check:types:generated': 'pnpm run payload types:check',
+  dev: 'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation next dev',
+  'generate:importmap':
+    'cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap',
+  'generate:types':
+    'cross-env NODE_OPTIONS=--no-deprecation payload generate:types',
+  lint: 'oxlint',
+  payload: 'cross-env NODE_OPTIONS=--no-deprecation payload',
+  start: 'cross-env NODE_OPTIONS=--no-deprecation next start',
+}
+
+/** The development tools every app lists. */
+const DEV_DEPENDENCIES: readonly string[] = [
+  '@pravahaone/oxlint-config',
+  '@pravahaone/typescript-config',
+  '@tailwindcss/postcss',
+  '@types/node',
+  '@types/react',
+  '@types/react-dom',
+  '@typescript/native',
+  'babel-plugin-react-compiler',
+  'oxlint',
+  'oxlint-tsgolint',
+  'postcss',
+  'tailwindcss',
+  'typescript',
+]
+
+/** Every package the app lists for what it installs, in name order. */
+export const dependenciesOf = (installed: Installed): string[] =>
+  [
+    ...APP_DEPENDENCIES,
+    ...MODULE_NAMES.filter((name) => installed.has(name)).flatMap((name) => [
+      MODULES[name].package,
+      ...MODULES[name].appDependencies,
+    ]),
+  ].sort()
+
+/**
+ * Returns `package.json`, its ranges read from `specifiers` (the reference
+ * app's inside the workspace), opted in to every workspace check
+ * (`pravaha.guards: 'all'`). Throws for a package with no range.
+ */
+export const packageJsonFile = (
+  installed: Installed,
+  site: Site,
+  specifiers: Readonly<Record<string, string>>,
+  owned: readonly string[] = [],
+): string => {
+  const range = (name: string) => {
+    const specifier = specifiers[name]
+    if (!specifier) throw new Error(`No range for ${name}.`)
+    return specifier
+  }
+  const manifest = {
+    name: site.name,
+    version: '0.1.0',
+    private: true,
+    type: 'module',
+    scripts: SCRIPTS,
+    // An owned renderer imports its libraries itself, so the app lists them.
+    dependencies: Object.fromEntries(
+      [...new Set([...dependenciesOf(installed), ...owned])]
+        .sort()
+        .map((name) => [name, range(name)]),
+    ),
+    devDependencies: Object.fromEntries(
+      DEV_DEPENDENCIES.map((name) => [name, range(name)]),
+    ),
+    pravaha: { guards: 'all' },
+  }
+  return `${JSON.stringify(manifest, null, 2)}\n`
+}

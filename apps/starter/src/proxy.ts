@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { getSessionCookie } from 'better-auth/cookies'
+import { hasLocale } from 'next-intl'
+import createMiddleware from 'next-intl/middleware'
+import { defineRouting } from 'next-intl/routing'
 
 import { signInPath } from '@pravahaone/payload-profile/lib'
 
-import { defaultLocale, isLocale } from '@/i18n/locales'
+import { defaultLocale, locales } from '@/i18n/locales'
 import { needsSession } from '@/lib/auth/protected-routes'
 import { ADMIN_ROUTE } from '@/routes'
 
@@ -18,17 +21,16 @@ const UNPREFIXED = new Set(['_next', '_vercel', 'media'])
 // back to the page the link names (`?error=TOKEN_EXPIRED`).
 const LINK_ERROR = /^[A-Z_]+$/
 
-function detectPreferredLocale(request: NextRequest) {
-  const header = request.headers.get('accept-language')
-  if (!header) return undefined
-
-  const preferred = header
-    .split(',')
-    .map((part) => part.split(';')[0]?.trim().toLowerCase())
-    .map((tag) => tag?.split('-')[0])
-
-  return preferred.find((code) => isLocale(code))
-}
+// next-intl's matcher, for an unprefixed path; no cookie, no `Link` header.
+const prefixLocale = createMiddleware(
+  defineRouting({
+    alternateLinks: false,
+    defaultLocale,
+    localeCookie: false,
+    localePrefix: 'always',
+    locales,
+  }),
+)
 
 /**
  * Prefixes every page path with a locale, and sends a visitor without a
@@ -56,7 +58,7 @@ export function proxy(request: NextRequest) {
   // only, no database read: an expired cookie meets the page's own gate. A
   // failed email link to such a page goes to the auth screens' error view,
   // which words the code.
-  if (isLocale(firstSegment)) {
+  if (hasLocale(locales, firstSegment)) {
     const path = pathname.slice(firstSegment.length + 1) || '/'
     if (
       needsSession(path, request.nextUrl.searchParams) &&
@@ -84,13 +86,8 @@ export function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  // Every locale, the default included, is prefixed: an unprefixed path goes
-  // to the visitor's Accept-Language locale, else the default.
-  const locale = detectPreferredLocale(request) ?? defaultLocale
-  const url = request.nextUrl.clone()
-  url.pathname = `/${locale}${pathname === '/' ? '' : pathname}`
-
-  return NextResponse.redirect(url)
+  // Every locale, the default included, is prefixed.
+  return prefixLocale(request)
 }
 
 /**

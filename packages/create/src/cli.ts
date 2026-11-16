@@ -1,0 +1,262 @@
+#!/usr/bin/env node
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { dirname, join, relative, resolve } from 'node:path'
+import { createInterface } from 'node:readline/promises'
+import { parseArgs } from 'node:util'
+
+import { closureOf, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
+import { isBrandColor } from './palette'
+import { databaseOf, scaffold } from './scaffold'
+import type { Site } from './site'
+
+const USAGE = `Usage: create-pravahaone <directory> [options]
+
+  --modules <a,b>        modules to install beside the base (${MODULE_NAMES.filter((name) => !MODULES[name].base).join(', ')})
+  --locales <en,es>      the languages the site publishes in
+  --default-locale <en>  its default language, one of --locales
+  --time-zone <zone>     its IANA time zone (required)
+  --brand <#rrggbb>      its brand color, which its own palette is generated from
+  --currency <USD>       the currency it sells and takes gifts in
+  --name <name>          the app's package name (the directory's by default)
+  --own <a,b>            renderers to own, copied and named in renderers.ts
+                         (content-renderer-block-cta, content-renderer-listing-cards, …)
+  --yes                  take the defaults for whatever is not given
+  --cwd <path>           where a relative <directory> is read from`
+
+/**
+ * Returns the nearest folder at or above `from` that holds a workspace with
+ * the reference app (`apps/starter`), or undefined.
+ */
+const workspaceAbove = (from: string): string | undefined => {
+  for (let at = from; ; at = dirname(at)) {
+    if (
+      existsSync(join(at, 'pnpm-workspace.yaml')) &&
+      existsSync(join(at, 'apps/starter/package.json'))
+    ) {
+      return at
+    }
+    if (dirname(at) === at) return undefined
+  }
+}
+
+/** An npm package name, scoped or not, as npm accepts a new one. */
+const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/
+
+/** Returns a folder's name as a package name: `My Site` is `my-site`. */
+const packageNameOf = (folder: string) =>
+  folder
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, '-')
+    .replace(/^[-._]+|[-._]+$/g, '')
+
+/**
+ * Returns the names of the workspace's packages under `apps/`, `packages/` and
+ * `tools/`.
+ */
+const namesIn = (root: string): string[] =>
+  ['apps', 'packages', 'tools'].flatMap((group) =>
+    existsSync(join(root, group))
+      ? readdirSync(join(root, group))
+          .map((folder) => join(root, group, folder, 'package.json'))
+          .filter((manifest) => existsSync(manifest))
+          .map(
+            (manifest) =>
+              (JSON.parse(readFileSync(manifest, 'utf8')) as { name: string })
+                .name,
+          )
+      : [],
+  )
+
+const list = (value: string) =>
+  value
+    .split(',')
+    .map((each) => each.trim())
+    .filter(Boolean)
+
+const isTimeZone = (zone: string) => {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
+}
+
+const fail = (message: string): never => {
+  console.error(`create-pravahaone: ${message}`)
+  process.exit(1)
+}
+
+const main = async () => {
+  const { positionals, values } = parseArgs({
+    allowPositionals: true,
+    options: {
+      brand: { type: 'string' },
+      currency: { type: 'string' },
+      cwd: { type: 'string' },
+      'default-locale': { type: 'string' },
+      help: { short: 'h', type: 'boolean' },
+      locales: { type: 'string' },
+      modules: { type: 'string' },
+      name: { type: 'string' },
+      own: { type: 'string' },
+      'time-zone': { type: 'string' },
+      yes: { short: 'y', type: 'boolean' },
+    },
+  })
+  if (values.help || positionals.length !== 1) {
+    console.log(USAGE)
+    process.exit(values.help ? 0 : 1)
+  }
+
+  const target = resolve(values.cwd ?? process.cwd(), positionals[0]!)
+  if (existsSync(target) && !statSync(target).isDirectory()) {
+    fail(`${target} is a file.`)
+  }
+  // A folder Finder has shown holds its `.DS_Store` and is still empty.
+  if (
+    existsSync(target) &&
+    readdirSync(target).some((entry) => entry !== '.DS_Store')
+  ) {
+    fail(`${target} is not empty.`)
+  }
+  const root = workspaceAbove(dirname(target))
+  if (!root) {
+    fail(
+      'it writes an app inside a Pravaha workspace, beside the reference app, until the platform’s packages are published.',
+    )
+  }
+  // An app sits in `apps/`, where the workspace's checks look for one; a
+  // package under `packages/` would be held to a module's rules.
+  const [group, folder, ...deeper] = relative(root!, target).split(/[\\/]/)
+  if (group !== 'apps' || !folder || deeper.length > 0) {
+    fail(`write the app as apps/<name> under ${root}.`)
+  }
+  const name = values.name ?? packageNameOf(folder!)
+  if (!PACKAGE_NAME.test(name) || name.length > 214) {
+    fail(
+      `${name || folder} is not a package name: lowercase letters, digits, dots, hyphens and underscores (--name).`,
+    )
+  }
+  if (namesIn(root!).includes(name)) {
+    fail(`the workspace already has a package named ${name} (--name).`)
+  }
+
+  // Read line by line rather than by `question`, so answers piped in ahead
+  // of their questions are kept.
+  const prompt = createInterface({ input: process.stdin })
+  const lines = prompt[Symbol.asyncIterator]()
+  const ask = async (question: string, fallback: string) => {
+    if (values.yes) return fallback
+    process.stdout.write(`${question} (${fallback}): `)
+    const { done, value } = await lines.next()
+    const answer = done ? '' : String(value).trim()
+    return answer || fallback
+  }
+
+  const offered = MODULE_NAMES.filter((name) => !MODULES[name].base)
+  if (values.modules === undefined && !values.yes) {
+    console.log('Modules beside the base (content, profile, messaging):')
+    for (const name of offered) {
+      console.log(`  ${name.padEnd(13)} ${MODULES[name].summary}`)
+    }
+  }
+  const modules = list(values.modules ?? (await ask('Modules', '')))
+  const unknown = modules.filter(
+    (name) => !offered.some((module) => module === name),
+  )
+  if (unknown.length > 0) fail(`no module named ${unknown.join(', ')}.`)
+
+  const given = list(values.locales ?? (await ask('Languages', 'en')))
+  // Written as BCP 47 writes them: `EN,pt-br` is `en, pt-BR`.
+  const canonical = (codes: string[]) => {
+    try {
+      return Intl.getCanonicalLocales(codes)
+    } catch {
+      return fail(`${codes.join(', ')} are not language codes.`)
+    }
+  }
+  const locales = canonical(given)
+  // Core's `pravaha.config.ts` takes a code of two to eight characters.
+  const long = locales.filter((code) => code.length < 2 || code.length > 8)
+  if (long.length > 0) {
+    fail(`${long.join(', ')}: a language code is two to eight characters.`)
+  }
+  const [defaultLocale = ''] = canonical([
+    values['default-locale'] ?? (await ask('Default language', locales[0]!)),
+  ])
+  if (!locales.includes(defaultLocale)) {
+    fail(
+      `the default language ${defaultLocale} is not among ${locales.join(', ')}.`,
+    )
+  }
+  const timeZone =
+    values['time-zone'] ??
+    (await ask('Time zone, as an IANA name like America/New_York', ''))
+  // No default: the machine the site is made on may be in another zone.
+  if (!timeZone) fail('the site needs its time zone (--time-zone).')
+  if (!isTimeZone(timeZone)) fail(`${timeZone} is not a time zone.`)
+  const currency = (
+    values.currency ?? (await ask('Currency', 'USD'))
+  ).toUpperCase()
+  if (!/^[A-Z]{3}$/.test(currency)) fail(`${currency} is not a currency code.`)
+  // The palette is the site's own either way; with no color it
+  // starts from the default theme's seeds.
+  const brand =
+    values.brand ??
+    (await ask('Brand color, #rrggbb (none: the default theme)', ''))
+  if (brand && !isBrandColor(brand)) {
+    fail(`${brand} is not a color: give #rrggbb, or OKLCH as L,C,H.`)
+  }
+  prompt.close()
+
+  const site: Site = {
+    ...(brand ? { brand } : {}),
+    currency,
+    defaultLocale,
+    locales,
+    name,
+    timeZone,
+  }
+  let written: string[] = []
+  try {
+    written = scaffold({
+      plan: {
+        modules: modules as ModuleName[],
+        own: list(values.own ?? ''),
+        site,
+        workspace: true,
+      },
+      reference: join(root!, 'apps/starter'),
+      target,
+    })
+  } catch (error) {
+    fail((error as Error).message)
+  }
+  console.log(
+    `\nWrote ${written.length} files for ${closureOf(modules as ModuleName[]).join(', ')} into ${relative(root!, target)}.
+
+Its .env.local holds a generated value for each secret and the database
+${databaseOf(name)} on this machine, which Payload creates when it first
+connects, and a mail sink (.mail-sink); every other setting is commented out,
+and .env.example says what each does. The access floor's two files list every module's operations and
+endpoints until access:check --prune fits them to those installed.
+
+Next:
+  pnpm install
+  pnpm --filter ${name} payload access:check --prune
+  pnpm --filter ${name} payload generate:types
+  pnpm --filter ${name} payload migrate:regenerate
+  pnpm --filter ${name} payload migrate
+  pnpm --filter ${name} dev
+
+Then sign up on the site, open the verification link from the newest file
+in .mail-sink, and make that account the superuser:
+  pnpm --filter ${name} payload users:grant-role you@example.org core:superuser
+The staff panel (/admin) has no first-account form: accounts are the site's.
+Then make a page whose slug is "home": until there is one, the site's root
+answers 404.`,
+  )
+}
+
+await main()

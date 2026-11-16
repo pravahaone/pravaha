@@ -32,7 +32,7 @@ export const localeBadges = Object.fromEntries(
   config.site.locales.map((locale) => [locale.code, badgeOf(locale)]),
 ) as Record<Locale, string>
 
-export function isLocale(value: unknown): value is Locale {
+function isLocale(value: unknown): value is Locale {
   return (
     typeof value === 'string' && (locales as readonly string[]).includes(value)
   )

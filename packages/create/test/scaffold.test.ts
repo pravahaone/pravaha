@@ -1,0 +1,331 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, relative } from 'node:path'
+import { format } from 'oxfmt'
+import { afterAll, describe, expect, it } from 'vitest'
+
+import oxfmtConfig from '../../../oxfmt.config'
+import {
+  closureOf,
+  MODULE_NAMES,
+  MODULES,
+  type ModuleName,
+} from '../src/catalog'
+import { ENV_SECTIONS, envExampleFile, envFile } from '../src/env'
+import { SCAFFOLD_WRITES } from '../src/files'
+import { ownedLooks, renderersOf } from '../src/own'
+import { isBrandColor, ownPalette, paletteNameOf } from '../src/palette'
+import { databaseOf, scaffold, scaffoldWrites } from '../src/scaffold'
+import { dependenciesOf, pravahaConfigFile } from '../src/site'
+import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
+
+const APP = join(ROOT, 'apps/starter')
+
+/** A palette entry as the generator gives one. */
+const DECLARED = {
+  colors: { brand: '#0369da', ink: '#1b1d1f', surface: '#fbfcfd' },
+  label: 'scaffolded',
+  value: 'scaffolded',
+}
+
+const SITE = {
+  currency: 'USD',
+  defaultLocale: 'en',
+  locales: ['en', 'es'],
+  name: 'scaffolded',
+  timeZone: 'America/New_York',
+}
+
+/** `text` as oxfmt writes it at `path` in the reference app. */
+const formatted = async (path: string, text: string) =>
+  (await format(join(APP, path), text, oxfmtConfig)).code
+
+const targets: string[] = []
+afterAll(() => {
+  for (const target of targets) rmSync(target, { force: true, recursive: true })
+})
+
+const scaffolded = (modules: ModuleName[]) => {
+  const target = mkdtempSync(join(tmpdir(), 'pravaha-scaffold-'))
+  targets.push(target)
+  const written = scaffold({
+    plan: { modules, site: SITE, workspace: true },
+    reference: APP,
+    target,
+  })
+  return { target, written }
+}
+
+describe('the scaffold', () => {
+  it("writes, for the reference app's modules, the reference app's files", async () => {
+    const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
+      workspace: true,
+    })
+    expect(Object.keys(files).sort()).toEqual([...SCAFFOLD_WRITES].sort())
+    for (const [path, text] of Object.entries(files)) {
+      // A template changed: `pnpm write:reference` gives the app the change.
+      expect(await formatted(path, text), path).toBe(
+        readFileSync(join(APP, path), 'utf8'),
+      )
+    }
+  })
+
+  it('lists, for the reference app, the reference app’s dependencies', () => {
+    const manifest = JSON.parse(
+      readFileSync(join(APP, 'package.json'), 'utf8'),
+    ) as { dependencies: Record<string, string> }
+    expect(dependenciesOf(new Set(closureOf(MODULE_NAMES)))).toEqual(
+      Object.keys(manifest.dependencies).sort(),
+    )
+  })
+
+  for (const modules of [
+    [],
+    ['store'],
+    ['reservation'],
+    ['publication', 'subscription'],
+  ] as ModuleName[][]) {
+    it(`reaches only what it installs, for ${modules.join(' and ') || 'the base'}`, () => {
+      const { target, written } = scaffolded(modules)
+      const allowed = new Set([
+        ...PLATFORM,
+        ...closureOf(modules).map((name) =>
+          MODULES[name].package.slice(SCOPE.length),
+        ),
+      ])
+      for (const path of written.filter((file) => /\.(ts|tsx)$/.test(file))) {
+        const outside = [...packagesReached(join(target, path))].filter(
+          (name) => !allowed.has(name),
+        )
+        expect(outside, path).toEqual([])
+      }
+    })
+  }
+
+  it('says who may call every route handler it writes, under its own path', () => {
+    const { target, written } = scaffolded(['store'])
+    const listed = Object.keys(
+      JSON.parse(readFileSync(join(target, 'access-routes.json'), 'utf8')),
+    )
+    const prefix = `${relative(ROOT, target)}/`
+    for (const path of written.filter((file) =>
+      /^src\/app\/.*\/route\.tsx?$/.test(file),
+    )) {
+      expect(
+        listed.some((key) => key.startsWith(`${prefix}${path} `)),
+        path,
+      ).toBe(true)
+    }
+    expect(listed.some((key) => key.includes('/locations/'))).toBe(true)
+    expect(listed.some((key) => key.startsWith('apps/starter/'))).toBe(false)
+  })
+
+  it('turns off the usage data Payload sends its makers', () => {
+    const { target } = scaffolded(['content'])
+    expect(
+      readFileSync(join(target, 'src/payload.config.ts'), 'utf8'),
+    ).toContain('\n  telemetry: false,\n')
+  })
+
+  it('gives a regional language a badge core accepts', () => {
+    expect(
+      pravahaConfigFile({ ...SITE, locales: ['en', 'pt-BR'] }, DECLARED),
+    ).toContain("{ code: 'pt-BR', label: 'português (Brasil)', badge: 'PT' }")
+  })
+
+  it('gives no badge where two languages would share one', () => {
+    const config = pravahaConfigFile(
+      { ...SITE, locales: ['en', 'zh-Hans', 'zh-Hant'] },
+      DECLARED,
+    )
+    expect(config).toContain("{ code: 'en', label: 'English', badge: 'EN' }")
+    expect(config).not.toContain("badge: 'ZH'")
+  })
+
+  it('writes .env.local with generated secrets and every other setting off', () => {
+    const example = readFileSync(join(APP, '.env.example'), 'utf8')
+    const env = envFile(example, { database: 'scaffolded' })
+    const set = Object.fromEntries(
+      env
+        .split('\n')
+        .filter((line) => /^[A-Z][A-Z0-9_]*=/.test(line))
+        .map((line) => line.split(/=(.*)/s).slice(0, 2)),
+    )
+    expect(Object.keys(set).sort()).toEqual([
+      'BETTER_AUTH_SECRET',
+      'CRON_SECRET',
+      'DATABASE_URL',
+      'FIELD_ENCRYPTION_KEYS',
+      'MAIL_SINK_DIR',
+      'NEXT_PUBLIC_SERVER_URL',
+      'PAYLOAD_SECRET',
+      'PREVIEW_SECRET',
+    ])
+    expect(set.DATABASE_URL).toBe('postgresql://127.0.0.1:5432/scaffolded')
+    // The first sign-up's verification link, readable with no mail provider.
+    expect(set.MAIL_SINK_DIR).toBe('.mail-sink')
+    const secrets = [
+      'BETTER_AUTH_SECRET',
+      'CRON_SECRET',
+      'FIELD_ENCRYPTION_KEYS',
+      'PAYLOAD_SECRET',
+      'PREVIEW_SECRET',
+    ]
+    for (const name of secrets) {
+      expect(set[name], name).toMatch(/^[0-9a-f]{64}$/)
+    }
+    expect(new Set(secrets.map((name) => set[name])).size).toBe(5)
+    expect(env).toContain('# RESEND_API_KEY=')
+  })
+
+  it('writes the example with the installed modules’ sections only', () => {
+    const example = readFileSync(join(APP, '.env.example'), 'utf8')
+    expect(envExampleFile(example, new Set(closureOf(MODULE_NAMES)))).toBe(
+      example,
+    )
+    const base = envExampleFile(example, new Set(closureOf([])))
+    expect(base).toContain('# --- Outbound email')
+    expect(base).not.toContain('STRIPE_SECRET_KEY')
+    expect(base).not.toContain('# --- Booking')
+    expect(base).not.toContain('GOOGLE_TRANSLATE_PROJECT_ID')
+    expect(base).not.toContain('RESEND_WEBHOOK_SECRET')
+    expect(base).not.toContain('EMAIL_REPLY_TO')
+    expect(
+      envExampleFile(example, new Set(closureOf(['subscription']))),
+    ).toContain('RESEND_WEBHOOK_SECRET=')
+    expect(envExampleFile(example, new Set(closureOf(['store'])))).toContain(
+      'STRIPE_SECRET_KEY',
+    )
+  })
+
+  it('stops on a section the table does not name', () => {
+    expect(Object.keys(ENV_SECTIONS)).not.toContain('Fax')
+    expect(() =>
+      envExampleFile('A=1\n# --- Fax ----\nFAX=1', new Set()),
+    ).toThrow(/Fax/)
+  })
+
+  it('writes the site’s own palette and declares it', () => {
+    const { target, written } = scaffolded([])
+    expect(written).toContain('src/app/(frontend)/palette.css')
+    const css = readFileSync(
+      join(target, 'src/app/(frontend)/palette.css'),
+      'utf8',
+    )
+    expect(css).toContain("[data-palette='scaffolded']")
+    const config = readFileSync(join(target, 'src/pravaha.config.ts'), 'utf8')
+    expect(config).toContain("palette: 'scaffolded',")
+    expect(config).toMatch(/palettes: \[\s+\{\s+value: 'scaffolded',/)
+  })
+
+  it('generates the palette from a brand color, and refuses one that fails contrast', () => {
+    const palette = ownPalette({
+      brand: '#8b1a1a',
+      label: 'Site',
+      name: 'site',
+      root: ROOT,
+    })
+    expect(palette.declared.colors.brand).toBe('#8b1a1a')
+    expect(() =>
+      ownPalette({ brand: '#f5e050', label: 'Site', name: 'site', root: ROOT }),
+    ).toThrow(/brand on surface/)
+    expect(isBrandColor('#8B1A1A')).toBe(true)
+    expect(isBrandColor('0.54,0.19,257')).toBe(true)
+    expect(isBrandColor('crimson')).toBe(false)
+    expect(paletteNameOf('@org/My.Site')).toBe('my-site')
+  })
+
+  it('offers every renderer the binding draws by default, each naming its key', () => {
+    const renderers = renderersOf(ROOT).map((item) => item.meta!.renderer!)
+    expect(
+      renderers
+        .filter((renderer) => renderer.kind === 'heros')
+        .map((renderer) => renderer.key)
+        .sort(),
+    ).toEqual(['highImpact', 'lowImpact', 'mediumImpact'])
+    expect(renderers).toContainEqual(
+      expect.objectContaining({
+        key: 'calendar',
+        kind: 'listingViews',
+        variant: 'month',
+      }),
+    )
+    expect(renderers).toContainEqual(
+      expect.objectContaining({
+        export: 'CallToActionBlock',
+        key: 'cta',
+        kind: 'blocks',
+      }),
+    )
+  })
+
+  it('copies an owned renderer where the registry puts it and names it in renderers.ts', () => {
+    const target = mkdtempSync(join(tmpdir(), 'pravaha-scaffold-'))
+    targets.push(target)
+    const written = scaffold({
+      plan: {
+        modules: [],
+        own: [
+          'content-renderer-block-cta',
+          'content-renderer-listing-calendar-month',
+        ],
+        site: SITE,
+        workspace: true,
+      },
+      reference: APP,
+      target,
+    })
+    expect(written).toContain(
+      'src/components/pravaha/content/blocks/call-to-action.tsx',
+    )
+    const copy = readFileSync(
+      join(target, 'src/components/pravaha/content/blocks/call-to-action.tsx'),
+      'utf8',
+    )
+    // Pravaha's kit stays Pravaha's: no second set of primitives.
+    expect(copy).not.toMatch(/from '@\/components\/ui\//)
+    const sections = readFileSync(join(target, 'src/renderers.ts'), 'utf8')
+    expect(sections).toContain(
+      "import { CallToActionBlock } from '@/components/pravaha/content/blocks/call-to-action'",
+    )
+    expect(sections).toContain('cta: CallToActionBlock,')
+    expect(sections).toContain('calendar: { month: MonthView },')
+    const { dependencies } = JSON.parse(
+      readFileSync(join(target, 'package.json'), 'utf8'),
+    ) as { dependencies: Record<string, string> }
+    for (const name of ownedLooks(['content-renderer-block-cta'], ROOT)
+      .dependencies) {
+      expect(dependencies, name).toHaveProperty([name])
+    }
+    expect(() => ownedLooks(['content-renderer-nothing'], ROOT)).toThrow(
+      /not a renderer to own/,
+    )
+  })
+
+  it('names the database for the package', () => {
+    expect(databaseOf('@org/site-a')).toBe('site_a')
+    expect(databaseOf('my.site')).toBe('my_site')
+    // Named as the palette is, in lower case: capitals are not dropped.
+    expect(databaseOf('@org/My.Site')).toBe('my_site')
+  })
+
+  it('writes the access floor’s files and its own environment', () => {
+    const { written } = scaffolded([])
+    expect(written).toEqual(
+      expect.arrayContaining([
+        '.env.local',
+        'access-check.json',
+        'access-endpoints.json',
+      ]),
+    )
+  })
+
+  it('writes no store, donation or reservation route for the base', () => {
+    const { written } = scaffolded([])
+    expect(written.some((path) => path.includes('/store/'))).toBe(false)
+    expect(written.some((path) => path.includes('/donation/'))).toBe(false)
+    expect(written.some((path) => path.includes('/events/'))).toBe(false)
+    expect(written).toContain('src/app/(frontend)/[locale]/[...slug]/page.tsx')
+    expect(written).not.toContain('src/providers/providers.tsx')
+  })
+})

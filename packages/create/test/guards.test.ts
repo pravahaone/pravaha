@@ -1,0 +1,40 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, describe, expect, it } from 'vitest'
+
+import { ROOT } from './reach'
+
+type GuardedApps = (root: string, guard: string) => string[]
+
+// The workspace's own reader of the opt-in, which every guard asks.
+const GUARDED = join(ROOT, 'tools/scripts/lib/guarded.mjs')
+const { guardedApps } = (await import(GUARDED)) as { guardedApps: GuardedApps }
+
+const root = mkdtempSync(join(tmpdir(), 'pravaha-guards-'))
+afterAll(() => rmSync(root, { force: true, recursive: true }))
+
+const app = (name: string, pravaha?: unknown) => {
+  mkdirSync(join(root, 'apps', name), { recursive: true })
+  writeFileSync(
+    join(root, 'apps', name, 'package.json'),
+    JSON.stringify({ name, ...(pravaha ? { pravaha } : {}) }),
+  )
+  return join(root, 'apps', name)
+}
+
+describe("the guards' reach into a site's app", () => {
+  const every = app('every', { guards: 'all' })
+  const listed = app('listed', { guards: ['ui-strings'] })
+  app('silent')
+
+  it('takes an app that opts in, to all or to the one named, and no other', () => {
+    expect(guardedApps(root, 'ui-strings').sort()).toEqual([every, listed])
+    expect(guardedApps(root, 'link-roles')).toEqual([every])
+  })
+
+  it('stops on a guard it does not know', () => {
+    app('typo', { guards: ['ui-string'] })
+    expect(() => guardedApps(root, 'ui-strings')).toThrow(/ui-string/)
+  })
+})
