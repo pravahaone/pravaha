@@ -90,9 +90,8 @@ type RegistrationProps = {
  * goes to their account page with the event chosen; a visitor registers
  * here by name and address with their party and a bed where the event
  * offers one, answers the page's challenge, and is sent their ticket. A
- * bed paid online, or a payment from a card on file, is asked from an
- * account, so an event whose every registration books one sends a
- * visitor to sign in.
+ * bed paid online is asked from an account, so an event whose every
+ * registration books one sends a visitor to sign in.
  */
 export const EventRegistration = (props: RegistrationProps) => {
   const t = useTranslations('reservation.event')

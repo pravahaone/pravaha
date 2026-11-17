@@ -1,0 +1,369 @@
+---
+title: Messaging
+description: Delivering a site's messages with @pravahaone/payload-messaging. Payload's email adapter with the sender read from the site, a bulk seam for mailings, the SMS plugin, the sinks and the mail kit, so every message a module sends looks like one site.
+---
+
+`@pravahaone/payload-messaging` is delivery. Email is Payload's own: the site sets
+`config.email` with one of the two adapters Payload ships and the plugin wraps
+it so the sender falls back to the site's own name and address. A mailing to
+many people goes through a bulk seam the transactional adapter does not cover.
+Text messages go through `@elghaied/payload-plugin-sms`'s `payload.sendSMS`,
+which the site installs beside messaging with its gateway. Both channels
+have a development sink. And the mail kit (the bridge from the site's theme
+to values a mail client can use, the shell, the primitives, a rich-text
+renderer and `renderEmail`) is the `./email` entry every module's message is
+rendered with.
+Exports are listed in the [API reference](/docs/reference/api/messaging).
+
+Every message goes through the same three calls, whichever module sends it:
+
+```ts
+const context = await siteEmailContext(payload, locale)
+const { html, text } = await renderEmail(<Message context={context} />)
+await deliverEmail(payload, { to, subject, html, text })
+```
+
+## The plugin and its options
+
+`messagingPlugin(options)` is `definePlugin({ slug: '@pravahaone/payload-messaging' })`;
+it imports nothing of the platform and reads nothing from the environment. A Pravaha site builds Payload's `email` adapter, the bulk
+mailer and the SMS gateway from its variables in `src/adapters/delivery.ts`,
+reads the rest inline, hands it the site as the platform keeps it,
+`mailSite(config)` from `@pravahaone/core/plugin`, and installs the SMS plugin
+over the gateway beside it:
+
+```ts
+import { smsPlugin } from '@elghaied/payload-plugin-sms'
+
+import { bulkMailer, emailAdapter, smsAdapter } from '@/adapters/adapters'
+
+export default buildConfig({
+  email: emailAdapter,
+  plugins: [
+    ...pravaha(config, …),
+    messagingPlugin({
+      mail: {
+        bulk: bulkMailer,
+        sender: {
+          address: process.env.EMAIL_FROM_ADDRESS,
+          name: process.env.EMAIL_FROM_NAME,
+        },
+        sink: process.env.MAIL_SINK_DIR,
+      },
+      site: mailSite(config),
+    }),
+    // No SMS plugin without a gateway, so the account page says texts are off.
+    ...(smsAdapter
+      ? [
+          smsPlugin({
+            adapter: smsAdapter,
+            collections: { logs: false },
+            widgets: false,
+          }),
+        ]
+      : []),
+    …
+  ],
+})
+```
+
+The adapter is Payload's own `email` key, not a plugin option; the site
+installs the one it builds. Every option is optional.
+
+| Option            | Type                                  | Default                       | What it is                                                                                                                                                                                                                  |
+| ----------------- | ------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mail.afterResponse` | `(task: () => Promise<void>) => void` | none                       | Runs a task once the response to the current request is out: Next's `after`, which the reference app passes. Mail queued inside a write is sent by it; without it the scheduled run of the job queue sends it (see [Mail written inside a write](#mail-written-inside-a-write)). |
+| `mail.sink`       | `string`                              | none                          | A directory every outbound message is also written to, one JSON file each, so a test can read the link or code it carries. The files are live credentials: development only, and the boot report warns whenever it is on.   |
+| `mail.sender`     | `{ name?, address? }`                 | `site.identity`'s, else the adapter's | Who a message comes from when it names nobody. Deliverability is infrastructure (an editor cannot know which domains are verified), so this wins over the site's contact address.                                     |
+| `mail.bulk`       | `BulkMailer`                          | none                          | What sends a mailing: `resendBulk({ apiKey })`, or a site's own `{ name, batchMax, sendBatch }`. None: a mailing has nowhere to go, unless the sink stands in.                                                                |
+| `site.identity`   | `(payload, locale) => Promise<{ name?, address? }>` | none            | The site's name and contact address as the site keeps them, read at send time; `mailSite(config)` reads the `meta` global.                                                                                              |
+| `site.name` | `string` | the origin's host | What a message says about the site it comes from, over `site.identity`'s name. Every link is built on Payload's `serverURL`, said missing once at init where it is not set. |
+| `site.theme`      | `MailTheme`, or `(now: Date) => MailTheme` | `NEUTRAL_THEME`           | The look mail wears; `mailSite(config)` gives the site's theme at the moment of sending, seasons included.                                                                                                          |
+
+`messagingOptions(payload)` is the resolved options wherever code runs with a
+hand on Payload; they are held on the config, never on a process global.
+
+## The environment
+
+| Variable                                                                          | Effect                                                                                                                                                                                                                                                                                                 |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `EMAIL_ADAPTER`                                                                   | `resend` or `nodemailer`, the way a site names its database adapter. Unset: `resend` when its key is set, otherwise no adapter and Payload logs mail instead of sending it.                                                                                                                       |
+| `RESEND_API_KEY`                                                                  | Resend's key. With it the bulk mailer is Resend's batch endpoint too.                                                                                                                                                                                                                                  |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_SECURE`                 | The SMTP server Nodemailer sends through; the port defaults to 587 and `secure` to true on 465. `nodemailer` named without a host is refused at boot: given none, the adapter would open a test account on a stranger's server. Nothing batches over SMTP, so a mailing needs the sink, or waits.       |
+| `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME`                                           | The `mail.sender` option.                                                                                                                                                                                                                                                                              |
+| `MAIL_SINK_DIR`                                                                   | The `mail.sink` option. Leave it unset in production.                                                                                                                                                                                                                                                  |
+| `SMS_PROVIDER`                                                                    | `none` (default), `sink`, or `twilio`.                                                                                                                                                                                                                                                                 |
+| `SMS_SINK_DIR`                                                                    | Where the sink writes, `.sms-sink` unless said.                                                                                                                                                                                                                                                        |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `TWILIO_MESSAGING_SERVICE_SID` | The plugin's Twilio adapter: the account, and a sender: a number, or a Messaging Service Twilio picks the number from. `twilio` named with any of them missing is refused at boot. The sender is the site's to register; the [deployment guide](/docs/deployment#text-messages) says how.   |
+
+The boot report's `email` and `sms` domains say what was read, never a key.
+
+## Sending
+
+`deliverEmail(payload, { to, subject, text, html, attachments })` is the one
+transactional send path. It writes the message to the sink first, so the sink
+captures it whatever happens next; refuses an address on a reserved domain
+(`isUndeliverable`: `.invalid`, `.test`, `.example`, `.localhost` and the
+`example.com` family) by logging the body instead of bouncing, since a hard
+bounce degrades sending for every real recipient; then calls
+`payload.sendEmail`. A reserved recipient is logged and returned, not thrown,
+because callers often send as a background task. The adapter the site
+set is wrapped so a message that names no `from` gets `emailSender(payload)`:
+the `mail.sender` option, then `site.identity` in the default locale (the
+`meta` global's `siteName` and `contactEmail` under Pravaha, read at send
+time so a rename needs no deploy), then the adapter's own defaults.
+
+`deliverBatch(payload, { from, replyTo, listId, idempotencyKey, messages })`
+sends one chunk of a mailing through the `BulkMailer`, the same guards in
+front: every message to the sink, reserved recipients kept back and counted
+accepted, at most `batchMaxOf(payload)` messages a chunk. Without a mailer the
+sink is the delivery; with neither the chunk is refused, which
+`hasBulkTransport(payload)` lets a job check before it starts. A mailer reports
+rate limiting as retryable rather than throwing, so the caller keeps its
+cursor and retries the same chunk with the same idempotency key. Resend's
+implementation sends the `List-Unsubscribe`, `List-Unsubscribe-Post`,
+`List-Id` and `Precedence: bulk` headers compliant bulk mail needs; the
+[subscription](/docs/modules/subscription) module's issues are its caller.
+
+A text goes out with `sendSms(payload, { to, body })`, which calls
+`payload.sendSMS`, the method the SMS plugin adds: E.164 enforced, the sender
+the plugin's `defaultFrom` or the gateway's. Messaging depends on nothing of
+that plugin; the site installs it with its gateway (`twilioAdapter(…)`
+from `@elghaied/payload-plugin-sms/twilio`, the development
+`sinkSmsAdapter(dir)`, or its own) and leaves it out where it has none. Then
+`sendSms` refuses (never a silent success, since a member told a code was
+sent would wait forever), and a screen that offers the channel asks
+`smsConfigured(payload)` first. The plugin's log collection, dashboard widget
+and status webhooks stay off: a log would hold every one-time code sent. The
+site lists it before `content`, whose legal check asks `smsConfigured`
+once at boot, before a plugin listed after it has set `payload.sendSMS`.
+
+<Callout type="warn">
+The SMS plugin still declares `payload ^3.0.0` as its peer (0.5.0). Until a
+release names Payload 4, a Payload 4 deployment overrides that peer to its own
+Payload, or npm refuses the install (`ERESOLVE`) and pnpm warns of an unmet
+peer. pnpm, in `pnpm-workspace.yaml` (`pnpm.overrides` in `package.json` before
+pnpm 10): `overrides: { '@elghaied/payload-plugin-sms>payload': <the payload version> }`,
+with the plugin pinned exactly, as the reference app does; npm, in
+`package.json`: `"overrides": { "@elghaied/payload-plugin-sms": { "payload": "$payload" } }`.
+The Payload 4 range is asked for
+[upstream](https://github.com/elghaied/payload-plugin-sms/issues).
+</Callout>
+
+Every segment is billed, so `smsSegments(text)` says what a body costs: a
+message wholly in the GSM-7 alphabet fits 160 characters in one segment
+(153 a segment once split, an extension character such as `€` counting
+two), and one character outside it (an accent GSM-7 lacks, a typographic
+apostrophe, any Indic script) sends the whole message as UCS-2, 70 to a
+segment and 67 once split. The profile module's code messages are worded
+to fit one segment in every language, and its test fails the day one does
+not.
+
+## The theme bridge
+
+Mail clients read none of the site's CSS: no custom properties, no `oklch()`,
+no `rem`, and in most of them no web fonts. What reaches mail of a site's
+theme is a `MailTheme`, which the site gives: `colors` as light-mode sRGB
+hex (`surface`, `surface-raised`, `surface-sunken`, `ink`, `ink-muted`,
+`brand`, `brand-ink`, `rule`), serif or sans headings, and `radius` and
+`ruleWidth` in pixels. Under Pravaha it is the theme package's
+`mailTheme(choice, now)` over the site's `theme`, seasons included,
+which `mailSite(config)` passes; elsewhere `NEUTRAL_THEME`. `emailTheme(look)`
+turns it into an `EmailTheme`, whose `fonts.display` and `fonts.body` are
+stacks of installed faces that keep the look's shape, each ending in its
+generic family. Every component reads the result; none holds a literal color.
+
+## Context is passed, not provided
+
+`EmailContext` is `{ site, theme }`, where `EmailSite` is the site's `name`,
+absolute `url` and the message's `locale`. It is passed explicitly rather than
+through React context because messages render inside Next's server layer,
+where `react` ships without `createContext`, and the same tree must render
+under plain React in tests and the preview server. `siteEmailContext(payload,
+locale)` builds it at send time: the name from the `site` option, else
+`site.identity` in the message's locale (the `meta` global's `siteName`
+under Pravaha), else the origin's host; the theme from `site.theme`.
+
+`emailKit(context)` binds the primitives to one message's context, so a
+template names the theme once and destructures what it uses; it is built per
+render, since the components exist only for the tree being rendered.
+
+## The shell and the primitives
+
+The kit's `Layout` is the document: a 600px card on the
+palette's sunken surface, the site's name linked above, the children, and an
+optional `footer` below a rule at the identity's thickness. It takes a
+`preview` line for the inbox. Tables and inline styles throughout, with one
+small style block for the mobile width rule; the `lang` attribute follows the
+locale. Two footers fit it. `AccountFooter` says why the recipient got a
+message about their own account and, unless `ignorable` is false, that
+ignoring it is safe. `NewsletterFooter` gives the reason for an issue and the
+`unsubscribeUrl` and optional `preferencesUrl` links, printed in the reader's
+language because the footer is the one part everyone has to be able to read.
+Both take the shell's own strings from `emailMessages(locale)`, the package's
+`messages/*.json`, falling back to English.
+
+| Primitive      | Role                                                                                                                                                                                                                                 |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Heading`      | The display face; `as` is `h1` to `h4`, `h1` once.                                                                                                                                                                                   |
+| `Paragraph`    | Body copy at 16px; `muted` uses the palette's muted ink, which keeps 4.5:1. Accepts `style`.                                                                                                                                          |
+| `Link`         | An inline link in the accent, underlined so color is not the only cue.                                                                                                                                                              |
+| `ActionButton` | The one call to action: a bulletproof button with a solid accent fill and the accent's ink, readable without images or CSS.                                                                                                          |
+| `Divider`      | A rule in the palette's rule color at the identity's thickness.                                                                                                                                                                     |
+| `Facts`        | The particulars a message confirms, as `{ label, value }` items on the sunken surface; a value may be an array of lines. The text part gets label over value in order. `CONTENT_WIDTH` is the width the card leaves for content. |
+| `Badges` | A centered row of linked badges, a wallet's or a store's own "Add to" art, each `{ alt, height, href, src, width }`; the alt text is the link's words where images are blocked. |
+
+## Rich text for mail
+
+`RichText` lays out a Lexical rich-text field for mail: every node in the
+palette's colors and the identity's faces, styles inline, images sized to
+the card from the smallest generated size that covers the column twice
+(`emailImageSource`), and every link absolute. Internal links resolve through
+`hrefFor`, which defaults to `defaultHrefFor` (pages at the locale root,
+other collections under their slug); a module passes its own. Blocks in the
+value render through `blocks`, a map from block slug to `BlockRenderer`, a
+function of the block's fields and a `BlockContext` holding `site`, `theme`
+and `richText`, the walker for rich text inside the block. A block with no
+renderer is left out, so a sender checks `unrenderedBlockTypes(content,
+blocks)` before rendering and refuses the send when it names any; the content
+module ships `contentEmailBlocks` from `@pravahaone/payload-content/email` for the blocks
+it allows in a post. A node the renderer cannot lay out surfaces its words as
+a paragraph rather than disappearing.
+
+## Rendering and messages
+
+`renderEmail(element)` returns `{ html, text }`. The text part is not
+optional: it is the plain-text alternative with every link's URL written out,
+and clients and filters that read it exist.
+
+Copy is ICU MessageFormat, the syntax next-intl formats for the page.
+`formatMessage(locale, message, values)` fills in a string's placeholders and
+formats dates and numbers for the locale; `@pravahaone/payload-messaging/server` exports
+it too, for a module that words a sentence on the server without the kit. A
+module keeps its own strings in locale JSON files beside its messages, keyed
+by message kind, and keeps them apart from its UI strings, which are merged
+into the browser bundle. A module's own template lives with the module: the
+newsletter issue is `@pravahaone/payload-subscription`'s.
+
+## Previewing
+
+`pnpm --filter @pravahaone/payload-messaging dev` starts the `react-email` preview
+server on port 3030 over `plugins/packages/messaging/emails/`, where
+`account-notice.tsx` renders the shell with one of everything; the fixture
+carries a diacritic name and a Devanagari quotation as the check that both
+render. `pnpm --filter @pravahaone/payload-messaging test` refuses a template with an
+external stylesheet or without a table layout, and proves the Nodemailer
+adapter against an SMTP server the suite runs.
+
+## In a site that is not Pravaha
+
+The plugin imports nothing of the platform and lists none of it as a
+dependency. What it would tell a platform (its two domains of the
+configuration report and the text-message feature legal documents name),
+it declares as data on the config, which `pravaha()` registers and any
+other site leaves unread. Without `site.identity` the sender is the
+`mail.sender` option or the adapter's defaults, and the site the `site`
+option or the origin's host; without `site.theme`, the look is
+`NEUTRAL_THEME`. `dev/standalone.config.ts` in the source tree is that site,
+with its own adapter, sender and site and no SMS plugin; its suite is what the
+shape is held to, and `pnpm check:install` installs the packed tarball into
+a bare project and sends one mail through a site's adapter.
+
+## Mail written inside a write
+
+A Payload hook runs inside its write's transaction, before the commit, and
+Payload has no hook after it. A message sent from a hook would go out for a
+write that may still roll back (a later hook throwing, a lock lost), and
+the visitor's answer would wait on the provider. So a sender that tells of
+a write passes the write's `req`:
+
+```ts
+await deliverEmail(payload, { to, subject, html, text }, { req })
+```
+
+With a transaction on `req`, `deliverEmail` queues the rendered message as
+a `messagingDeliverEmail` job on the `mail` queue, in that transaction: the
+job row commits or rolls back with the write, as the reservation module's
+reminders always have. Without one (an endpoint after its own commit, a
+job, a webhook) it sends at once, and so do the sign-in mails, which tell
+of no write. The message is rendered when it is queued, so it says what the
+write did whatever has changed since.
+
+The queue is sent two ways. `mail.afterResponse` runs `deliverQueuedMail`
+once the response is out, once per request however many messages it
+queued: in the reference app that is Next's `after`, which a serverless
+site keeps alive for it. And the site's scheduled run of the job
+queue, `GET /api/payload-jobs/run?allQueues=true` every minute, sends what
+a request did not: mail queued outside a request (a script, the seed, a
+job), and a message the provider refused, tried again five times over a
+quarter of an hour. Payload leases each job to one runner, so the two never
+send a message twice. The job's input is the message itself, readable by
+staff in the jobs collection until it is sent and the job is deleted.
+
+What stays at once: Better Auth's sign-in mails (the code, the link, the
+reset), every send from an endpoint or a job after its commit, and the
+form builder's own `emails`, which Payload's plugin sends from its own
+hook. Every module's hook sends queue: reservation's registration, stay,
+vouch, cancellation and bed notices; the store's shipped and collected
+mails; the form routes' notices; profile's password-changed,
+sign-in-added and email-change notices.
+
+A test reads the sink after `await deliverQueuedMail(payload)`, the run a
+response would have made.
+
+## Writing a message in a module
+
+A module's message is a component that takes `context` and the values the
+copy needs, and a sender that builds the context, renders and delivers. This
+hypothetical stay confirmation has the shape of the account messages in
+`@pravahaone/payload-profile` and the donation receipt in the reference app:
+
+```tsx
+import type { BasePayload } from 'payload'
+import { emailKit, formatMessage, renderEmail, type EmailContext } from '@pravahaone/payload-messaging/email'
+import { deliverEmail, siteEmailContext } from '@pravahaone/payload-messaging/server'
+import { stayMessages } from './messages' // locale JSON, falling back to English
+
+type Stay = { arrives: Date; nights: number; url: string }
+
+const StayConfirmed = ({
+  context,
+  email,
+  stay,
+}: { context: EmailContext; email: string; stay: Stay }) => {
+  const { AccountFooter, ActionButton, Facts, Heading, Layout, Paragraph } =
+    emailKit(context)
+  const { locale, name } = context.site
+  const copy = stayMessages(locale).confirmed
+  const text = (template: string) =>
+    formatMessage(locale, template, { site: name, nights: stay.nights })
+  return (
+    <Layout footer={<AccountFooter email={email} />} preview={text(copy.preview)}>
+      <Heading>{text(copy.heading)}</Heading>
+      <Paragraph>{text(copy.body)}</Paragraph>
+      <Facts items={[{ label: copy.arrives, value: stay.arrives.toDateString() }]} />
+      <ActionButton href={stay.url}>{copy.button}</ActionButton>
+    </Layout>
+  )
+}
+
+export const sendStayConfirmed = async (
+  payload: BasePayload,
+  { locale, stay, to }: { locale: string; stay: Stay; to: string },
+) => {
+  const context = await siteEmailContext(payload, locale)
+  const { html, text } = await renderEmail(
+    <StayConfirmed context={context} email={to} stay={stay} />,
+  )
+  const subject = formatMessage(locale, stayMessages(locale).confirmed.subject, {
+    site: context.site.name,
+  })
+  await deliverEmail(payload, { html, subject, text, to })
+}
+```
+
+The locale is the recipient's, chosen by the sender and checked against the
+site's current locales; the subject is formatted with the same values as the
+body; a message with a button also writes the link out in a muted paragraph
+for clients that drop buttons; and a message that must not be ignored (a
+revert link after an address change) passes `ignorable={false}` to the footer.

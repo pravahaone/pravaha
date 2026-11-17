@@ -1,0 +1,158 @@
+---
+title: Publication
+description: "Long-form publications with @pravahaone/payload-publication: periodicals and the kinds a site names as trees of entries, a role-gated wall, series across issues and a generated ePub."
+---
+
+`@pravahaone/payload-publication` publishes long-form work on the content model: an
+issue of a periodical, or of a kind the site names (a book, a course, a
+report), is a `publication`, read on the
+web one `publication-entry` at a time, with a `series` as the axis that crosses
+issues. A publication names who may read it, and an ePub of its published
+entries is generated when it publishes. It runs after
+[content](/docs/modules/content), whose media and meta tab its collections use,
+and before the `searchIndex` and `translate` plugins, which read what it registers.
+It requires nothing of the platform: under Pravaha, [core](/docs/modules/core)
+declares its capabilities, its roles, the reader's path, deny-by-default access and the
+private files.
+Exports are listed in the [API reference](/docs/reference/api/publication).
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import {
+  PUBLICATION_PERMISSIONS,
+  publicationPlugin,
+} from '@pravahaone/payload-publication'
+
+plugins: [
+  ...content({
+    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+  }),
+  publicationPlugin({
+    access: fromRoles(PUBLICATION_PERMISSIONS),
+    files: { staticDir: path.resolve(dirname, '../publication-files') },
+  }),
+  subscriptionPlugin({
+    access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+    collections: ['posts'],
+  }),
+  searchIndex,
+  translate(),
+]
+```
+
+| Option | Effect |
+| --- | --- |
+| `kinds` | The kinds a publication may be, each `{ label, value }`, in place of the plugin's own (`PUBLICATION_KINDS`: `periodical`); the first is a new publication's. Stored as text and checked against the list, so a site changes its list without a migration. A label is a plain string or a key of the `publication` namespace the site words in `i18n.translations`; the reader shows the message `publication.kind.<value>` where the site's messages have one, else a plain label. |
+| `epub` | Which kinds get a generated ePub and in which site languages, by a kind's `value`: `true` for all, `false` for none, `{ locales: ['en'] }` for some. Default: every kind in every language. A key that names no kind is refused at boot. A digitized publication generates none whatever its kind. |
+| `files.staticDir` | Where local storage keeps the generated and uploaded files. Default: Payload's, `publication-files/` beside the working directory. Never under the app's `public/`: the files are served only through Payload's file route, which runs the wall on every request. |
+| `basePath` | The site path the reader's pages are mounted under, which the search and listing entries link to and the module reserves. Default `/publications`. |
+| `slugs.media`, `slugs.users`, `slugs.biographies` | The site's collections a cover, the `authors` and a byline point at. Defaults `media`, `users`, `biographies`. |
+| `overrides.*` | The four collections as the site would have them (`publications`, `entries`, `series`, `files`): a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one, the slug kept. |
+| `access` | Required: the site's staff permissions, `managePublications`, `managePublicationFiles`, `deletePublicationFiles` and `readRestrictedPublications` (reads what is marked restricted; anyone signed in reads what is marked for members), each `({ req }) => boolean`. Under Pravaha, `fromRoles(PUBLICATION_PERMISSIONS)` answers them from the roles. |
+
+The plugin is `publicationPlugin` in the first-party shape, and a Pravaha
+site lists it as any site does. A site that is not Pravaha installs it beside the content plugin; the package README has the
+options table and the subpaths by tier.
+
+## What it installs
+
+| Installed | Detail |
+| --- | --- |
+| `publications` | The document readers land on: kind, cover, summary, volume and edition, authors, the wall, and the download settings. Drafts and versions. |
+| `publication-entries` | An article, chapter or lesson. Nested through Payload's hierarchy with a stored `path` from the parent chain, unique per publication; `order` among siblings; a rich-text body with headings to `h4`, lists, quotes, rules and uploads; a byline, authors, a series and part number; provenance and page range. Drafts and versions. |
+| `series` | A feature that runs across issues: title, slug, description. |
+| `publication-files` | A private upload collection: the ePub the platform generates per language, and the original file of a digitized edition. Registered with the storage layer as private. |
+| Job | `publicationGenerateEpub`, queued per language when a publication or one of its entries publishes; one running and one pending per publication and language. |
+| Reserved path | `/publications`, exported as `PUBLICATION_PATHS`; the app mounts the reader there. |
+| Search | `publications` and `publication-entries`, an entry's row named by `<publication slug>/<path>`, every row carrying the wall. |
+| Translation | The localized fields of all three collections, publications and entries after publication. |
+
+## The wall
+
+A publication's `access` is `public`, `member` (anyone signed in) or
+`restricted`, which is read by whoever holds `publication.readRestrictedPublications`. That
+capability works on nothing: a site bundles it into a role of its own, for the
+people a restricted publication is for (trustees, a committee). Before
+capabilities the third value was three of the
+platform's legacy names (`admin`, `editor`, `author`), which no site
+could grant; the migration turns them into `restricted`. Whoever keeps
+publications (`publication.managePublications`) reads everything, drafts included;
+whoever keeps files (`publication.managePublicationFiles`) reads every file. The other
+capabilities: `publication.managePublications` creates, changes, publishes and
+removes publications, entries and series and sets the wall;
+`publication.managePublicationFiles` adds and replaces files; `publication.deletePublicationFiles`, which
+no role bundles, removes one. The preset roles are
+`publication:administrator` and `publication:librarian` (files only; shipped,
+not offered). The value is copied
+onto the publication's entries and files at every save, so each collection's
+read access decides on its own row without a join, and a changed wall reaches
+every row through a re-save. A reader who may not open a publication does not
+see it listed, cannot open an entry by URL, cannot fetch the file, and does not
+find it in search: the index carries the same value, and the module tells the
+index which values a reader passes (`registerSearchAccess`), so nobody reads a
+restricted publication's index row by working on something else.
+
+The reader's pages run as the request's user. They are dynamic, since a static
+page cannot know who is asking; `readerContext` in the app resolves the user
+from the request and the readers in `@pravahaone/payload-publication/server` pass it to
+Payload with access enforced. Nothing about the wall is decided in a page.
+
+## The tree and the path
+
+Entries nest through Payload's `hierarchy`, whose own slug path is virtual. The
+module stores a `path` (the parent's path and the entry's slug) at every
+save, indexed uniquely with the publication, because the reader's URL and the
+search row need a stored value to query. The helpers are the content
+module's, shared with `pages` ([content](/docs/modules/content#pages-posts-and-legal-documents)),
+with paths scoped to a publication: a parent must belong to the same
+publication, and a tree never spans two. Moving or renaming an entry rewrites
+its descendants' paths and never re-saves them; until 2026-09-21 it re-saved
+them, which published any change an editor had pending on a published entry.
+
+The reader gets the contents as a nested list, a breadcrumb, previous and
+next in reading order, the other parts of an entry's series, and an in-page
+table of the entry's own headings. A heading's anchor is derived from its
+text (the content module's `headingAnchors`, a repeat numbered), never
+stored: Lexical's heading node keeps no id of its own, and one written onto
+the stored JSON was dropped the next time the editor saved. The page, the
+table and the ePub derive the same anchors; a renamed heading gets a new
+one. Only the scroll-spy runs on the client.
+
+## The ePub
+
+Publishing a publication, or an entry of one, queues `publicationGenerateEpub` for
+each language the site's `epub` option gives its kind (every site
+language by default; a kind may be switched off or limited to some). The
+job renders the published entries in tree order to XHTML through Payload's
+own `convertLexicalToHTML`, with two converters of the module's over it
+(a heading carries its derived anchor, an upload becomes the image embedded
+in the book) fetches the images the bodies and the cover reference, and
+zips the package by hand: the uncompressed `mimetype`
+first, the container, the package document, the navigation document with
+the tree as nested lists, a stylesheet, one file per entry. No fonts are
+embedded; the site ships none and the ePub inherits the reader's. The file
+is stored in `publication-files` with the wall and a digest of its sources,
+and the previous file of that language is deleted once the new one exists.
+
+Between an entry change and the next generation the publication is marked
+stale and the download withheld, rather than served out of date; the
+Download tab shows the flag. A digitized publication (`provenance:
+digitized`) generates nothing and offers its `original` file instead. The
+package's unit tests check the package structurally and, when
+`EPUBCHECK_JAR` names an `epubcheck` jar, run the full EPUB 3 check; without
+it the test skips with a message rather than passing silently.
+
+## The package entries
+
+`@pravahaone/payload-publication/server` is the readers: `readPublications`,
+`readPublication`, `readEntries` (the tree), `readEntry` by path, `neighbors`
+and `ancestors` over the tree, `readDownload` (the original, or the ePub in
+the reader's language, else the default language, nothing while stale) and
+`readSeriesParts`. `@pravahaone/next/publication`, in the binding to Next.js,
+is the reader's components:
+`Contents`, `Breadcrumb`, `EntryNavigation`, `InPageToc`, `SeriesParts`,
+`PublicationCard` and `DownloadLink`. `@pravahaone/payload-publication/lib` is the pure
+part: `buildEpub`, `richTextToXhtml`, `extractHeadings`, `entryTree` and
+`flattenTree`. `@pravahaone/payload-publication/messages` ships the `publication`
+namespace for the app to merge.

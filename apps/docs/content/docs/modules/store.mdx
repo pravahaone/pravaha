@@ -1,0 +1,345 @@
+---
+title: Store
+description: 'The storefront with @pravahaone/payload-store: the ecommerce plugin wrapped once, products with variants and per-location stock, merchandising collections, a cart and checkout on the account model, orders and transactions, and the pages that sell.'
+---
+
+`@pravahaone/payload-store` is the storefront: Payload's ecommerce plugin, registered
+once by the module with the platform's access helpers and the module's own
+collection overrides.
+A customer is an account where there is one (the plugin's customer
+collection is `users`), and a guest otherwise: a cart opened with no account
+is held by the secret the plugin hands back, a guest checks out with the
+address the order is sent to, and their order opens by a link whose key only
+the server makes. The plugin's flat
+stock count is replaced by stock per location; the product taxonomy (`categories`) and the merchandising groups are the
+store's own, and a site without the store has neither: what is written is
+filed under the [content](/docs/modules/content) module's `tags`; a [location](/docs/modules/location) gains the flag
+that says orders can be collected there. The location plugin is optional: a
+site without it ships every order and keeps no stock count. Payment is the
+plugin's Stripe
+adapter with the module's own steps, on the platform's keys and the
+platform's one webhook route; the customer's orders are an account
+section. It runs after the site's accounts, content and
+locations, and before the search and translation plugins that read what it
+registers. It requires nothing of the platform: under Pravaha,
+[core](/docs/modules/core) declares its capabilities, its roles, its paths,
+the account's entry, deny-by-default access and its collections' access. Exports are listed in the [API reference](/docs/reference/api/store).
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { holdersOf } from '@pravahaone/core/plugin'
+import {
+  LOCATION_PERMISSIONS,
+  locationPlugin,
+} from '@pravahaone/payload-location'
+import {
+  PAYMENT_PERMISSIONS,
+  paymentPlugin,
+} from '@pravahaone/payload-payment'
+import { STORE_PERMISSIONS, storePlugin } from '@pravahaone/payload-store'
+
+plugins: [
+  profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+  paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), stripe }),
+  ...content({
+    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+  }),
+  locationPlugin({
+    access: fromRoles(LOCATION_PERMISSIONS),
+    collections: ['pages', 'posts'],
+  }),
+  storePlugin({
+    access: fromRoles(STORE_PERMISSIONS),
+    notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) },
+  }),
+  searchIndex,
+  translate(),
+]
+```
+
+| Option                                                                                                 | Effect                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `payAtPickup`                                                                                          | Whether an order collected in person may be paid when it is collected; off by default. Turning it on installs a second payment method beside the card, and is a schema change for the site; it needs the location plugin, and refuses the boot without it.                                                                                                                                       |
+| `captcha.verify` | The site's captcha check on a guest's payment before it is opened, given the token and the action `checkout`; `ok: false` refuses. Absent, nothing is enforced; a Pravaha site passes Turnstile's (`turnstileCaptcha`). A signed-in customer is never asked. |
+| `currency`                                                                                             | The one currency the store sells in, a three-letter ISO 4217 code in either case: the site's `currency`. The plugin's `Currency` (decimals, name, symbol) is read from it through `Intl` (`currencyFor`). US dollars by default. Prices are whole numbers in its smallest unit. Pass the same code to `StoreProvider`.                                   |
+| `weightUnit`                                                                                           | The unit every weight is entered in (product and variant weights, the shipping bands, the weight an order records) as whole numbers: `'g'` (the default) or `'oz'` for a site that thinks in ounces and pounds. The arithmetic never converts, so the field descriptions name the unit and nothing else changes.                                         |
+| `slugs.users`, `slugs.media`                                                                           | The site's auth collection a customer is an account of (the ecommerce plugin's customers, extended here with the cart join) and the upload collection a product's images come from. Defaults `users`, `media`. The location module's collection is named by that module.                                                                                       |
+| `overrides.categories`, `overrides.productCollections`, `overrides.coupons`, `overrides.storeSettings` | The store's own collections and its global as the site would have them: a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one (the global's `({ defaultGlobal })`), the slug kept. The ecommerce plugin's collections take the module's own overrides and are not re-exposed.                                     |
+| `access`                                                                                               | Required: the site's staff permissions, `manageProducts`, `manageInventory`, `manageOrders` and `manageStoreSettings`, each `({ req }) => boolean`, asked by the module's rules and the ecommerce plugin's `access` alike. A customer keeps their own carts, addresses and orders whatever they say. Under Pravaha, `fromRoles(STORE_PERMISSIONS)` answers them from the roles. |
+| `notify.orders`                                                                                        | Required: who is told of an order to fulfil, a card hold to charge and a card payment that did not match its order, as addresses; `() => []` tells nobody. Under Pravaha, `holdersOf(STORE_PERMISSIONS.manageOrders)` names whoever holds the capability.                                                                                                         |
+| `revalidate` | How the site refreshes what it cached of a page that changed, `{ path, tag }`: the store works out a product's pages in every locale and the checkout's, and calls these. None purges nothing. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`. |
+
+The plugin is `storePlugin` in the first-party shape, the
+ecommerce plugin wrapped inside it, and a Pravaha site lists it as any
+site does. It needs the
+[payment](/docs/modules/payment) plugin before it (the card processor,
+the account's customer, the webhook route and the inbox are its), and
+refuses to boot without it; with it and an auth collection whose accounts
+are its customers, it installs in a site that is not Pravaha, with the
+location and content plugins or without. Content is an optional peer: under
+Pravaha, core puts products in content's search.
+
+## What it installs
+
+| Installed                                      | Detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `products`                                     | Title, slug, description, an image gallery with one primary, `categories` (the nested tree) and `collections` (the flat groups), identifiers (ISBN, UPC, ASIN…), a scan code with its admin preview, a bundle of other products, stock per pickup location while the product has no variants, the plugin's prices and variants join, and plugin-seo's meta group where the site runs it. Drafts; the public reads what is published, `store.manageProducts` and `store.manageInventory` the drafts too. Searchable and translatable through the registry.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `variants`, `variantTypes`, `variantOptions`   | The plugin's variants with a description and images of their own, identifiers, a scan code and stock per location; types and options without versions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `categories`                                   | The product taxonomy: a nested tree, title and slug, kept by `store.manageProducts`. Translatable. It lived in the content module until 2026-09-21, where a site without a store had it for nothing.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `product-collections`                          | The flat merchandising groups: title, description, image, slug. Translatable.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `coupons`                                      | A code worth a percentage or a fixed amount, `active`, redeemable once, `maxRedemptions` times or without limit, inside `validFrom`/`validUntil`; `redemptions` is counted at confirmation. One with a `customer` belongs to that account: it applies itself at their checkout and nobody else may enter it. Admin-only.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `store-settings`                               | The rules, `store.manageStoreSettings`'s alone: `volumeTiers` (a subtotal threshold and a percentage; the highest tier reached applies to the whole order), `shippingRates` (a label in each language, the countries covered (none means everywhere else), weight bands of an upper bound in the store's unit and a flat amount, and an optional `freeAbove` subtotal), and `taxRates` (country, optional region, percent: the destination's rate, the region's over the country's, nothing where none matches).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `carts`, `orders`, `transactions`, `addresses` | The plugin's, without versions. An order and its transaction carry `lines`: subtotal, the discounts taken with the coupon each redeemed (a volume discount with its percentage, which the order page words), tax, shipping with the rate's label in the language the order was placed in and the weight as shipped, total. They are frozen when the payment is opened. The quote the checkout shows says what it applied as data the page words (a volume discount's `percent`, a pickup's `pickup`) and reads a rate's label in the language it is asked in (`?locale=`). Both carry the customer's choice: `fulfillmentMethod` (ship or pickup), `pickupLocation` (a location that `offersPickup`), `contactPhone` (required to ship, optional to collect) and the `shippingAddress` as chosen, so the order can be written from the transaction alone. Both carry the buyer too: the plugin's `customerEmail` (required on the order, and filled from the account where one is linked and none is given), `customerName`, `preferredLocale`, the language it was placed in, and `deviceTimezone`, the zone of the browser it was placed from; the customer's mails go to the linked account's address where there is one, else to the order's, with their times on the account's zone, else that browser's, else the site's. The order adds `payment`, which is where the money stands (`status`: due, authorized, paid, failed, released, refunded), when the hold was placed and when the job charges it, when it was paid, the method, and a card's brand and last four, what a statement shows and all the customer may see (the transaction holds the Stripe ids and is staff's; a pay-again adds a second transaction to the order), and `fulfillment` (`status` pending, shipped or collected, `trackingReference`, `fulfilledAt`), which staff record by hand; marking an order shipped or collected charges the hold and mails the customer. A guest's order has no customer and is opened by its link's key: `GET /api/orders/:id/view?key=`, and the same key on `cancel`, `pay-again` and `paid`. |
+| `users` extension                              | The `cart` join the plugin's checkout reads.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| `locations` extension                          | `offersPickup`: the location can hand out orders, so stock may be kept there and an order collected there.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Endpoints                                      | `POST /api/carts/quote`: the lines the signed-in customer's cart would be charged for a fulfillment (a `fulfillment` of `method: 'pickup'` with a `pickupLocationId`, or `method: 'ship'` with an `addressId` or, before an address is chosen, a `country`; and an optional `coupon` code), the coupon applied, or why the code was refused. The plugin's `/api/payments/stripe/initiate` and `/api/payments/stripe/confirm-order`, running the module's own steps (below); a guard in front of `initiate` answers a refused checkout (no delivery chosen, an address that is not the customer's, a shipment without a phone) as a 400 with its reason, where the plugin's own handler would log a stack and answer 500; `confirm-order` is answered by the module's handler outright, since the plugin's handler owns a settlement (the transaction marked succeeded, stock decremented) that is not the store's. The customer's own routes on their orders: `POST /api/orders/:id/cancel` while the order is pending (answers whether the hold was `released` or the money `refunded`), `POST /api/orders/:id/pay-again` after a decline (answers the `clientSecret` for the Payment Element) and `POST /api/orders/:id/paid` with the `paymentIntentID` paid. The adapter's own webhook route is not mounted; the store's `payment_intent.amount_capturable_updated`, `payment_intent.succeeded` and `payment_intent.canceled` handlers register on the payment plugin's `/api/payment/webhooks/stripe`, and the payment module reads a refund, asking the store which order a payment paid for (`storeRefunds`).                                                                                                                                                                                                                                                                                                                                      |
+| Jobs                                           | `storeCaptureHold`, `storeRemindStaff` and `storeLapseOrder`, queued per order with `waitUntil` and run by the scheduler (`/api/payload-jobs/run` with `CRON_SECRET`); without a scheduler no hold is charged on the sixth day and no reminder is sent.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Reserved paths                                 | `/store` and `/account/orders`, exported as `STORE_PATHS`: the catalog is the landing page, and a reservation claims everything beneath its path, so the product pages and the checkout are covered with it; the orders are an account section, with the navigation entry `STORE_ACCOUNT_NAV` registered under the `store` message namespace (`@pravahaone/payload-store/messages`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+
+## Who may do what
+
+The module declares its capabilities and preset roles; `payload roles:describe` and
+the admin's Roles view say what each role may do. None carries a location:
+the store is one operation for the whole organization, and its people work
+every location's shelf and counter.
+
+| Capability        | Its holder                                                                                                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `store.manageProducts` | Creates, changes, publishes and removes products, variants and their types and options, prices, images and product collections; reads a product not yet published.                                                                                        |
+| `store.manageInventory`     | Changes how many of a product or a variant each location holds, and nothing else about it: every other field, one added later included, is the catalog's, and a save keeps the status the product had. Reads a product not yet published.               |
+| `store.manageOrders`    | Reads every order and what was paid for it, marks one shipped or collected, records a payment taken at pickup, settles an order from the payments inbox, and is who the store's mail to staff goes to. A customer reads and cancels their own without it. |
+| `store.manageStoreSettings`    | Coupons, shipping rates and the other settings; removes an order; reads and corrects customers' carts, saved addresses and payment records.                                                                                                               |
+
+The preset roles are `store:administrator` (all four), `store:merchandiser`
+(catalog and stock, with core's `media.upload` for a product's pictures;
+reads no order and no customer, so it asks for no
+two-step verification), `store:fulfillment` (orders, with `profile.find` since
+an order is handed to a person) and `store:inventory-manager` (stock alone), which
+is shipped and not offered until a site enables it. `offersPickup` on a
+location is still written by whoever keeps locations. `store.resupply`, the
+administrator's alone, comes with stock movements, not built yet.
+
+Every member is a customer, staff included when they shop: a new address is
+its maker's own, unless whoever holds `store.manageStoreSettings` names whose it is.
+
+## Weight, shipping, discounts and tax
+
+Every product carries a `weight` in the store's unit, which a variant may override;
+the cart's weight is the sum of its lines' weights by quantity, packaging
+ignored. Shipping is the band that weight falls in under the rate whose
+countries include the destination (the rate naming no countries covers
+everywhere else), free at or above the rate's `freeAbove`, measured on the
+discounted subtotal; a cart heavier than the rate's last band cannot be
+shipped there and the checkout says so; a pickup ships nothing. The volume
+discount is taken first, on the subtotal, and the coupon from what
+remains, each its own line; a fixed coupon never exceeds what is left. Tax
+is the destination's rate on the discounted goods: the destination is the
+shipping address's country and region, or the pickup location's, and the
+table's rate for the region wins over the country's, with nothing where
+neither is named. The total is the discounted goods plus tax plus
+shipping. `quote` in `@pravahaone/payload-store/lib` is the arithmetic, pure and
+unit-tested; `resolveFulfillment` in `@pravahaone/payload-store/server` turns the
+checkout's choice (a saved address that must be the customer's own, or a
+location that must offer pickup) into the destination; `quoteCart` runs
+the arithmetic on a real cart with the settings and the coupon, once for
+the estimate the checkout shows and again when the payment is opened.
+
+## Payment
+
+The payment step is the plugin's Stripe adapter with the module's two
+steps in place of the plugin's. `initiatePayment` resolves the fulfillment,
+prices the cart as the estimate did and opens a PaymentIntent for the
+order's total (never the cart's subtotal) on the account's Stripe
+customer from `@pravahaone/payload-payment`, as a hold (`capture_method:
+'manual'`), repricing the intent already open for
+the cart when the customer changes their mind rather than opening
+another; the transaction it records carries the items, the lines, the
+delivery, the contact and the address. A cart that cannot be completed as
+chosen is refused before Stripe is asked. The browser confirms the intent
+in Stripe's Payment Element, so the card never reaches the platform (the
+element is drawn in the site's colors, corners and type, from
+`useThemeTokens()`, and in the page's language where Stripe has it: it has no
+Hindi, Bengali, Tamil or Telugu, and follows the browser there), and
+`confirmOrder` asks Stripe whether the hold stands and records the order
+from the transaction: `recordOrder` creates the order with its payment
+authorized, closes the cart, links the transaction (pending while the
+hold stands), counts each coupon redeemed, mails the confirmation, queues
+the hold's jobs and mails staff (whoever may work the order, the holders of
+`store.manageOrders`, and nobody by where it is collected)
+under a lock on the transaction row so the browser and the
+`payment_intent.amount_capturable_updated` webhook, arriving together,
+write one order between them and the second finds it. A Stripe payment
+whose amount or currency differs from the transaction's (changed at
+Stripe after checkout) records no order: the transaction is marked
+failed, staff are mailed once with both amounts and a link to it, the
+customer is refused (`store.refusals.paymentMismatch`), and the webhook
+answers the event as handled, so Stripe does not send it again.
+
+The hold is charged once, by whichever comes first: staff marking the
+order shipped or collected (the capture is made before the status is
+saved, so an order is never marked fulfilled unpaid), or the
+`storeCaptureHold` job on the sixth day after the authorization, inside
+the seven days every card brand holds one; `storeRemindStaff` mails staff
+on the third and fifth days while the order is still pending, and the
+job's capture tells both sides. A hold that declines at capture leaves
+the order unpaid and unshippable: the payment is `failed`, the customer is
+mailed a three-day deadline to pay again from their orders (a new
+PaymentIntent charged at once, on the same Payment Element, recorded as
+a second transaction on the order), staff are told, and `storeLapseOrder`
+cancels the order at the deadline if nobody pays. While an order is
+pending the customer may cancel it from their orders: the hold is
+released, or the money refunded once charged, and both sides are mailed; a
+change of quantity or address is a cancel and a new order. The webhooks
+keep the order right whichever side acted: `payment_intent.succeeded`
+marks a capture made from the Stripe dashboard or records a pay-again the
+browser did not report; `payment_intent.canceled` cancels the order when
+the hold is released from the dashboard or expires on Stripe's side;
+a whole refund of an order's charge, which the payment module reads for
+every module, marks the order and its transaction refunded and tells the
+customer, and a part of one refunded is raised in the payments inbox for
+a person; a failed refund is a person's to undo, since what the order was
+before is not kept. `lib/hold.ts` holds the clock and the rules of
+each state, and `payments/hold.ts` exposes `storeStripe.client` so a test
+stands in a fake Stripe. The keys are the platform's three; without a
+publishable key the checkout's payment step says payment is not set up.
+An order whose total is nothing (fully discounted) cannot be placed,
+since Stripe has nothing to hold.
+
+With `payAtPickup` on, an order collected in person may instead be paid
+when it is collected, by any means. It is a second
+payment method on the plugin's adapter seam, `pickup`, with the same two
+steps behind the same guards: `initiatePayment` prices the cart as the
+estimate did and records a `pending` transaction with no PaymentIntent,
+refusing anything but a pickup whatever a page sent; `confirmOrder` writes
+the order from it, once, with `payment.status` `due`. The quote says
+whether it is offered (`payAtPickup`: the option is on and the order is
+collected), and the checkout then asks how the customer would like to pay;
+shipping stays card-only. No hold means none of the hold's jobs: nothing
+is captured, staff are not reminded and nothing lapses, since with no
+stock held an order nobody collects costs attention only. The customer is
+mailed the ways to pay the site wrote under Payment instructions,
+and staff that the order is unpaid. What makes it paid is the ledger on
+the order, `payment.entries` (core's payment entries, in the platform's
+one payment-method list, a check carrying its number), which whoever works
+orders (`store.manageOrders`) fills in at the counter and the payments inbox fills in for money sent
+ahead (`store.orders` is registered as an allocation target: a known
+member's orders still owing, a typed payment to attach to, or for a payer
+nobody knows the orders whose open due is exactly the amount). Once the
+entries cover the total the order is `paid`, by the last entry's method,
+and its transaction succeeded; until then it cannot be marked collected,
+though the payment and the handing over may be one save: at a counter the
+goods do not leave on trust. The customer may cancel while nothing has
+been paid, with nothing to give back; once money has been taken the order
+is staff's to cancel, since a person took it and a person returns it.
+
+## Stock, and what is not enforced
+
+Stock is a count per pickup-enabled location that staff keep, on the
+product or on each variant. A location left out of the list is not tracked
+there at all, which is a stronger statement than zero; a site without the
+location plugin keeps no count. Nothing checks the
+count when an item is added to a cart and nothing decrements it when an
+order is confirmed: at a small site's scale, oversell is a correction staff
+make, not a lock the platform takes. The plugin's own decrement after an
+order runs against a column the product no longer has and changes nothing;
+the package's integration test proves it.
+
+## The pages
+
+`storeServer(getPayload)` binds the catalog readers to the site's
+Payload: `getPublishedProducts`, `getProductCategories` and
+`getProductCollections` for the catalog, `getProductBySlug` for a
+product's page, each running as an anonymous visitor so the collection's
+own access rule decides what is published. `StoreCatalog` filters the lists
+in the browser by category (a category matches itself and every
+descendant), or by collection, with the filter in the URL. `ProductDetail`
+is a product's page: the gallery, the description, the identifiers, what a
+bundle includes, and `AddToCartSection`, the picker derived from the
+product's real variants and "add to cart", for a member or a guest, whose
+cart the plugin opens with a secret it keeps in the browser, and which a
+guest who signs in finds in their account, merged into any they had.
+`Checkout` is the cart with its quantities; a guest's address and name,
+with the page's challenge, which every payment a guest opens spends;
+the delivery
+step (collect at a location that offers pickup, or ship to an address from
+the plugin's own address book, prefilled from the profile, or for a guest
+to one given for the order alone, with a contact phone prefilled from the
+account's primary phone), the summary the server prices through the quote
+endpoint, with the coupon box, shown before any card is asked for; and the
+payment step, opened by "Continue to payment" once the total is known and
+closed again by any change that would move it, so the card is held for
+what is on screen. Once the hold stands, the customer lands on their
+orders, the one just placed greeted by its reference; a guest on the
+order's own page, `/<locale>/store/orders/<id>?key=`, which their mails
+link too, and the cart is let go. The checkout page
+passes it the pickup locations from `getPickupLocations` and the
+platform's publishable key; a location that starts or stops offering
+pickup, opens or closes, or is renamed while it offers it, rebuilds the
+checkout in every language. `OrdersSection` is the account section: each
+order's reference, date, items, total and standing (placed with the card
+held, paid, payment needed, shipped with the carrier's reference,
+collected, cancelled, refunded), and, opened, its details: every line
+charged, the delivery address or pickup location with the contact phone,
+and the payment as a statement shows it, with when the hold is charged,
+or for an order to be paid at pickup the organization's ways to pay
+offered for orders (`PaymentWays` in `@pravahaone/next/payment`, as a booking
+settled on arrival shows them).
+A pending order has a "Cancel order" button, confirmed in place; a
+declined one a "Pay again" button that opens the same Payment Element
+under the details, so the orders page takes the publishable key too, and
+the store's currency (`storeOptions(payload).currency.code`) for an order
+that names none. `GuestOrderSection` is the same card for a guest's one
+order, opened by its key, which every act on it carries; paying ahead of
+collection is reported from an account only. `StoreLink` is the header's slot: a link
+to the catalog everywhere, the cart with its count inside the store.
+
+`StoreProvider` mounts the plugin's client provider only while the route is
+inside the store, above the site shell, so the header's cart icon and the
+page share it. Crossing the store boundary remounts what is beneath; a
+storefront is expected to feel like its own section.
+
+## The package entries
+
+`@pravahaone/payload-store/server` is `storeServer` and its readers,
+`quoteCart`, `resolveCoupon`, `readStoreRules` and `resolveFulfillment`,
+`recordOrder`, and the two mails. `@pravahaone/payload-store/api` is the
+requests the sections make beyond the ecommerce plugin's own hooks (`quoteCart` for the cart priced as it would be ordered,
+`ordersOf`, `cancelOrder`, `payAgain` and `markPaid` for the customer's orders),
+each a function on the site's API with no React; `QuoteResponse` and `OrderRow`
+are what the API answers. `@pravahaone/payload-store/client/react` is the
+headless tier: the reads a section keeps on screen as queries over them, and
+`STORE_PAYMENT_METHODS`, the two payment methods the provider is given.
+`@pravahaone/next/store`, in the binding to Next.js, is the provider, the store
+link, the catalog, the product page, the checkout with its steps and the
+orders section, each reaching the module only through its entries, so
+`registry.json` carries them as `store-*` items.
+`@pravahaone/payload-store/types` is the document types (the plugin's eight
+collections as the module shapes them, its own three and its global, the site's
+`User` reduced to what a customer is read for, `StoreLocation` (a location with
+the pickup flag the module adds), `PickupLocation` as the checkout offers one),
+the site's generated types where it has them, the plugin's fallbacks
+(`src/types.fallback.ts`, derived from `scripts/fallback-types.config.mjs` and
+never edited by hand) where not; `pnpm check` holds every tier against both.
+`@pravahaone/payload-store/client` is the admin scan-code preview.
+`@pravahaone/payload-store/messages` is the `store` namespace for next-intl.
+
+The staff panel's own strings (every label, description and select option
+the module adds to the ecommerce plugin's collections and puts on its own,
+the fields it adds to accounts and locations included) are the `store`
+translation namespace under `src/translations`, merged into the site's
+`i18n.translations` for the languages it enabled, English the fallback,
+the site's own value for a key winning; the plugin's
+own collections keep the plugin's strings. A select over one of the lists
+in `@pravahaone/payload-store/lib` (the fulfillment methods and statuses, the payment
+statuses, the identifier types, the scan code formats, the coupon kinds)
+keeps the list's values and is worded by the namespace at render time,
+while a section words the same values from its messages; a description
+that names the store's weight unit names it in the panel's language too.
+The roles' descriptions and the inbox target's label stay text.
+`@pravahaone/payload-store/lib` is the pure part: the category-tree
+helpers, `priceOf`, `quote` and its pieces, the fulfillment
+methods and statuses with `FulfillmentRequest` and its guard,
+`IDENTIFIER_TYPE_OPTIONS`, `PICKUP_PAYMENT_METHOD`, `orderNumberOf`,
+`STORE_SEGMENT`, `storePath`, `productPath`, `checkoutPath` and
+`ordersPath`.

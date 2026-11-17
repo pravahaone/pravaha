@@ -1,0 +1,502 @@
+---
+title: Profile
+description: Accounts and authentication with @pravahaone/payload-profile, from sign-in methods to erasure.
+---
+
+`@pravahaone/payload-profile` is the account model: the `users` collection
+(`publicId`, `name`, and the preferences `preferredLocale`, `timezone` and
+`deviceTimezone` in a panel group a module adds to with `addUserPreferences`),
+Better Auth on it, the profile fields (names, verified emails, phones,
+addresses, birthdate, relationships) and the account lifecycle from
+verification to closure, erasure and memorialization. It makes `users` on
+every site and runs ahead of every module that adds to it; under Pravaha,
+[core](/docs/modules/core)'s closing plugin adds the grants, the access and
+the color scheme once every module has run.
+Exports are listed in the [API reference](/docs/reference/api/profile).
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
+
+plugins: [
+  ...pravaha(config, { media: { staticDir } }),
+  profilePlugin({
+    access: fromRoles(PROFILE_PERMISSIONS),
+    currentTermsVersion: publishedTermsVersion,
+  }),
+]
+```
+
+| Option | Effect |
+| --- | --- |
+| `access` | Required: the site's staff permissions on people's accounts (`readUsers`, `updateUsers`, `manageCredentials`, `writeUserRecords`, `manageUserRecords`, `mergeUsers`, `eraseUsers`, `memorializeUsers`, `reassignUserRecords`), each `({ req }) => boolean`. A member keeps their own record whatever they say. Under Pravaha, `fromRoles(PROFILE_PERMISSIONS)` answers them from the roles, and the accounts collection's own read, find, create and update are the platform's people access, asked of the roles; the permissions answer the module's fields and actions on it. |
+| `currentTermsVersion` | A function of the Payload instance returning the version of the terms in force, stamped on an account made by the email sign-up form, whose tick is the acceptance, and asked of members who accepted another or none, such as an account a Google or Apple sign-in made. `@pravahaone/payload-content`'s `publishedTermsVersion` reads the published terms document, so one saved and not yet published asks nobody. Omit it when the site has no terms document; signups are then unstamped. |
+| `locales` | The languages a member may choose for the site's mail and screens: the site's `localization` unless said, English where it has none. |
+| `auth.*` | `baseUrl`, the absolute origin auth links are made against (relative without it, which mail cannot carry); `trustedOrigins`, the site's other origins, such as a preview's branch address; `secret`, Better Auth's, which it reads from `BETTER_AUTH_SECRET` itself where none is given, a placeholder stopping a production run; `translations`, Better Auth's error messages by Payload language code, merged over its own dictionaries, to override a message or add one of Payload's languages Better Auth lacks, such as Tamil. Errors are worded in the language Payload resolves for the request. |
+| `captcha` | Better Auth's captcha on email/password sign-up, the provider and its secret the site's; `endpoints` is sign-up alone unless given, since the panel's login sends no token. Without it, sign-up is unprotected. |
+| `crypto.encryptionKeys` | Keys for Payload's `encrypt` on what a member writes about themselves, the first writing and every one reading. Without them, nothing is encrypted. |
+| `documents.staticDir` | Where local storage keeps the documents staff upload for members, outside `public/`; `user-documents` beside the working directory unless said. A storage adapter, where the site has one, keeps them instead. |
+| `honorifics` | Titles beyond the platform's own (Mr, Mrs, Ms, Dr, Rev, Prof), each a lowercase code and a label, offered after them; a code the platform has, or one given twice, refuses the boot. |
+| `memberPolicy` | Legal age thresholds, `memberPolicyDefaults` where not said: whether a birthdate is asked, the age below which an account is restricted, and whether it is. |
+| `records` | The site's records a person holds by their address, `{ collection, email, link, where? }`: an address an account verifies links the rows at it that no account holds yet, and a sweep every quarter hour links rows written later. A collection the site lacks is passed over. |
+| `recordLabels` | What a member is told each of their records is, by `collection.field`: a plural message key, shown where the account counts what a member holds. |
+| `incidentalRecords` | Rows that point at a person without being theirs to lose, by `collection.field`: moved on a merge, never counted as held. |
+| `recovery.windowDays` | How long an address a member gave up may be reclaimed by them; 30 days unless said. |
+| `signup.*` | `defaultPostLoginPath`, a locale-agnostic landing page for a member with nowhere more specific to go (the locale home page unless said); `defaultTimezone`, the zone a new account gets when none was captured; `requireFirstName`, whether sign-up demands a first name. |
+| `address.google` | Google's place search and Address Validation on a member's addresses, with the site's browser key; without a key, neither shows. |
+| `site.defaultCountry` | The country a phone number is read in when it names none, `US` unless said. |
+| `social.*` | `google` and `apple`, each `{ clientId, clientSecret }`: a provider with both values is offered for sign-in. |
+| `overrides.*` | The collections the plugin owns as the site would have them (`pendingEmailLinks`, `userDocuments`, `userJournal`, `userMergeRequests`, `userNotes`): a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one, the slug kept. `users` is the site's own. |
+
+## What it installs
+
+| Installed | Detail |
+| --- | --- |
+| `users` extension | `trash: true` for soft delete, the Better Auth strategy replacing local auth (a request whose `Origin` is not one of the config's `csrf` origins reads as signed out), the profile fields, the hooks that keep them consistent, and the endpoints below. |
+| Better Auth collections | `sessions`, `accounts`, `verifications`, `passkeys`, `rateLimits` (the sign-in limit's counts, shared by every instance) and the two-factor table, generated from the auth options. Admin-only read and delete; never hand-created or edited, and never versioned. |
+| `pending-email-links` | Bearer tokens for adding a secondary address. |
+| `user-documents` | Private files staff upload for one member: PDF, `.docx`, and JPEG, PNG or WebP photos kept at their own size without their metadata; served through the access check under every storage provider. |
+| `user-journal` | Append-only account-lifecycle audit trail. Nobody, admins included, can edit or delete an entry. Who acted is Payload's `createdBy`, shown; an entry written from a mailed link names nobody. |
+| `user-notes` | Mutable staff commentary about a person, visible to the subject unless a note is flagged otherwise. |
+| `user-merge-requests` | The dual-confirmation state machine for merging duplicate accounts. |
+| `profileClaimRecords` task | Where `records` names collections: links the rows at an address an account newly verified, run by the site's job runner. |
+| `profileClaimNewRecords` task | Where `records` names collections, every quarter hour: links the rows written in the last day at an address an account already holds. |
+| Reserved paths | `/login` and its views (`/login/*`), `/auth/error`, `/auth/verify-email` and `/account` with its sub-pages; the app mounts a page at each. |
+| Account navigation | Profile, Security, Notifications, Documents and Preferences, with other modules slotting in between by `order`. |
+
+## Who may do what
+
+Core owns the account: what signs in, what grants hang off. This module owns
+the person, and the acts on a person that a role may need. Its checks
+name capabilities and its roles bundle them; `payload roles:describe` and the
+admin's Roles view say what each role may do.
+
+| Capability | Its holder |
+| --- | --- |
+| `profile.find` | Finds a person and sees their name, email address and primary phone number, to attach a record to them or see whose it is. Nothing else of their record, and they cannot filter by what they cannot see. |
+| `profile.readUsers` | Reads a person's whole record. Not who holds which role, which is read by whoever assigns roles. |
+| `profile.updateUsers` | Corrects another person's record: name and how to address them, language and time zone, birthdate, relationships, addresses and phone numbers. A phone number changed this way is unverified until its owner verifies it. |
+| `profile.create` | Creates an account for a person who has none, after looking for them. They fill in the email address and what an editor could change afterwards; the address is unverified until its owner signs in by it, one that any account already holds is refused, and no role comes with the account. |
+| `profile.writeUserRecords` | Writes notes about a person and uploads documents for them, reads every note, document and journal entry, and resends a verification email. |
+| `profile.mergeUsers` | Starts a merge of two accounts that are one person, carries it out once both mailboxes have confirmed, cancels a stale request. |
+| `profile.manageUserRecords` | Deletes a note or a document, changes a colleague's note, clears out merge requests. |
+| `profile.manageCredentials`, `profile.eraseUsers`, `profile.memorializeUsers`, `profile.reassignUserRecords` | What proves who a person is and how they sign in; erasing, memorializing, moving records between accounts. No role bundles them: they are the superuser's, and a check still names a capability and never a role. |
+
+The preset roles are `profile:registrar`, who keeps the register (read, edit,
+records, merge), and `profile:administrator`, who also holds `profile.manageUserRecords`
+and `profile.create`. Creating an account is the administrator's alone to
+begin with: a second account for one person is hard to undo, and names that
+mismatch or look alike make it easy.
+Both open the admin panel and ask for two-step verification.
+
+A role of a module that attaches records to people bundles the capability
+`profile.find`: the donation module's
+roles, the reservation module's bookings roles and its stay coordinator. It
+depends on this module already. The front desk does not find people: its pages
+are served what the desk needs.
+
+The lists fail closed, and core keeps them on its collection: a field on
+`users` that is not a find field is hidden from a finder, one that is not an
+edit field is out of an editor's reach, and one that is not a create field is
+not a creator's to fill in, including a field some module adds later. The person themselves reads and changes their own record as before.
+
+## The identity model
+
+One human is one `users` row. Everything a person can have several of hangs
+off it as a 1:n attribute with its own uniqueness rule: `emails`, `phones`
+and `addresses` are arrays on the document, social `accounts` and `passkeys`
+are Better Auth's tables.
+Nothing is a competing identity for the same person.
+
+Every row in `emails` is verified; an unverified address is never an
+identity and may not be mailed. Exactly one row is primary, mirrored onto
+`users.email`, and only the primary signs in by an email-keyed method
+(password, magic link, emailed code). A member promotes another verified
+address to primary from the account page. Changing the primary to a new
+address verifies the new address and mails the old one a revert link.
+Opening it makes that address the only one again and removes the password,
+two-factor, and the passkeys and sign-in connections made since the change;
+every session ends and a reset link goes to the restored address. A
+change to how an account is reached or recovered (an address added, promoted
+or removed, the primary changed, a phone promoted, a request to close the
+account, a Google or Apple sign-in linked, a passkey removed, two-factor
+turned on or off, its secret or new backup codes read) takes the account's password where it has one and the form asks for
+it, else a sign-in made in the last ten minutes (Better Auth's
+`session.freshAge`, which its own unlink and passkey routes read too);
+nobody is asked for a password they do not have. Removing an address also
+removes the Google or Apple sign-in that came through it, said before the
+member confirms, unless that sign-in is the account's only connection by
+Better Auth's count, when the address stays. Addresses are unique across every profile, so a sign-up or
+social link that would claim an address another profile holds is refused.
+
+A gift, a registration, an order or a subscription carries the address it
+was made with, and an account is an optional link on it. The `records` option names the site's collections a person
+holds this way (each with the field its address is in and the field that
+links it), and under Pravaha `PRAVAHA_RECORDS` (`@pravahaone/core/plugin`)
+names the platform's; `recordLabels` and `incidentalRecords` word them and
+name the rows kept about a person, `PRAVAHA_RECORD_LABELS` and
+`PRAVAHA_INCIDENTAL_RECORDS` under Pravaha. An address an account verifies, at sign-up, added
+later or brought by a merge, claims the rows at it that no account holds:
+a job queued beside the change, outside its transaction so it never undoes
+the verification, links them once the account holds the address, and is
+tried again until it does. A row written later at an address an account
+already holds (a gift given signed out, an order placed as a guest, a
+booking a visitor or the desk made) is linked by a sweep every quarter
+hour, which reads from the start of its last whole run (a day back, the
+first time), kept in Payload's key-value store, so a job runner that was
+down links at its first run back. It writes the link alone, so the row keeps
+the address and name it was made with. A row a link would make a second of
+a kind its collection allows once (a registration for an event the account
+already holds) stays unclaimed. Erasure leaves a claimed row linked to the
+tombstone, so no later account at the address claims it again.
+
+A postal address follows its country. The account's address
+dialogs and the
+store's checkout share one set of fields (`PostalAddressFields`), driven by
+Google's address metadata through `lib-address`: the country comes first,
+and after it the parts that country's address has, in its order, named as it
+names them (a state, a prefecture, a county; a ZIP code, a PIN code, an
+Eircode), required where it requires them, with a state picked from the
+country's list and stored by its ISO 3166-2 code, and an example postal code.
+The server holds the postal code to the row's country's pattern; everything
+else in a row stays free text, so staff can enter any address in the panel.
+
+After the country's rules, Google's Address Validation checks the address
+where `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is set, and never blocks a save: an
+address it cannot confirm is shown beside its suggestion, and the member
+chooses. `NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS=true` adds USPS's own check
+(CASS) for US and Puerto Rico addresses, so an address USPS cannot deliver
+to, or a building missing its apartment, is held for that choice too. It is
+off by default: confirm how Google bills it before turning it on.
+
+## Sign-in methods
+
+| Method | Notes |
+| --- | --- |
+| Email and password | `requireEmailVerification` is on; an unverified password account cannot sign in. |
+| Google | Signs up and signs in. Links to an existing verified account with the same address. |
+| Apple | Sign-in and linking only, never a fresh account. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set. |
+| Passkey | A first factor once registered; registration is gated like a second factor. |
+| Magic link, emailed code | Sign-in only (`disableSignUp`); an unknown address gets the same response as a known one. The code's mail says what it is for, from the type Better Auth sends it with: signing in, confirming an address, or resetting a password. |
+
+Duplicate sign-up returns the same response as a real one and mails the
+existing owner instead; the sign-up screen says "check your email" and never
+claims an account was created. The `lastLoginMethod` plugin records the
+method used in a client-readable cookie so the form can say so next time.
+A changed password, by the reset link or on the Security tab, is mailed to
+the account's owner with a link to the reset screen; the hooks that notice
+it sit on the `accounts` collection, where every path that writes a
+password ends. A reset signs the account out on every device
+(`revokeSessionsOnPasswordReset`); a change on the Security tab signs out
+every session but the one that made it.
+
+A sign-in from a browser the account has not used before is mailed to its
+owner (`newSignIn`: when, in their time zone; the browser and system; the
+network address; and the reset link). A browser is known by a signed
+cookie per account, set at every sign-in and kept for 400 days
+(`newDeviceNoticePlugin`, the shape of Better Auth's trust-device cookie).
+Not mailed: an account under ten minutes old, which is being set up; a
+sign-in by magic link, emailed code or the verification link, which proves
+the mailbox the notice would go to; and a sign-in still owed its second
+factor, which is mailed once the code is given. The cost is noise for a
+member who clears cookies or uses private windows: each such sign-in is
+new. The mail says what a reset does not do: it leaves passkeys, connected
+sign-ins and added addresses in place.
+
+A way in added to an account is mailed to its primary address
+(`signInAdded`: what was added, and when): a password, a passkey or a
+provider's sign-in, from hooks on the `accounts` and `passkeys` collections
+that see every route that creates one. An address confirmed through the
+add-address link gets its own mail (`addressAdded`), which does not call it
+a way in: it signs in only once someone signed in makes it the sign-in
+address. An account under ten minutes old is not mailed.
+
+Second factors are TOTP, a one-time code (by email, or by SMS to a verified
+primary phone when the member chooses `twoFactorOtpChannel: sms`, and by
+email again where the site has no SMS gateway) and backup codes; the sign-in challenge opens on the authenticator app, with a switch
+to the emailed code or a backup code. Enrolling a
+second factor or a passkey needs a verified email and a first factor that is
+not mailbox possession, because magic link and emailed code reduce to
+"controls the mailbox", which is also the recovery channel. The Security tab
+says why in the card's place, and `enrollmentGuardPlugin` refuses the
+enrollment endpoints on the server with `ENROLLMENT_EMAIL_UNVERIFIED` or
+`ENROLLMENT_NO_FIRST_FACTOR` (403) for any caller. Magic link, emailed
+code and a social provider pass no two-factor challenge: for a member,
+whoever controls the mailbox controls the account. An account the site says
+signs in with two factors (`auth.requireTwoFactor`; a Pravaha site passes
+`twoFactorByRoles`, the holders of a role that asks for two-step
+verification where that is enforced) gets no session by those ways. The
+link or code is sent as anyone's is, and once the person has proven the
+mailbox or the provider they are told the account signs in with a password
+and a code, or with a passkey, with "Forgot password?" for one that has no
+password yet. Nothing is refused before that proof, so the sign-in screen
+never says which addresses are staff.
+
+Captcha is Better Auth's captcha plugin on `/sign-up/email` only, with the
+options the site passes as `captcha` (the provider and its secret), and none
+without them, which the boot report's sign-in section warns of. A Pravaha
+site passes Turnstile on `TURNSTILE_SECRET_KEY`; the widget and that
+configuration are [core](/docs/modules/core)'s, shared with every anonymous
+form on the site. Sign-in and password reset rely on
+Better Auth's rate limiting, which is in-memory and per process.
+
+## Phones, addresses, birthdate, relationships
+
+Phones follow the email model:
+up to `MAX_PHONE_NUMBERS` rows, E.164 on write, unique across profiles, a
+verified primary mirrored onto `phoneNumber` and `phoneNumberVerified`.
+Verification is a six-digit SMS code requested from the account page through
+`POST /api/users/request-phone-verification` and `verify-phone`; Better
+Auth's own phone routes are disabled, so phone sign-in does not exist. The
+code goes out through the [messaging](/docs/modules/messaging) module's
+`sendSms`, over the SMS plugin the site installs; without one the
+account page says verification is unavailable.
+
+Addresses are up to `MAX_ADDRESSES` labeled rows of
+`@pravahaone/payload-fields/address`'s parts, at most one primary, with
+`country` defaulting to `site.defaultCountry` (`DEFAULT_COUNTRY`); a Google
+Maps key (`address.google`, from `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`) adds the
+search and validation in the admin panel and the add-address dialog. Phones
+are labeled rows of the package's `./phone` number: a number is a claim,
+unique across accounts, only a verified one may be primary, and its
+verification is this module's.
+
+The birthdate is off unless `memberPolicy.collectBirthdate` is true in the
+plugin's options, which requires `FIELD_ENCRYPTION_KEYS`. It is one
+column, encrypted with Payload's `encrypt` under those keys rather than
+`PAYLOAD_SECRET`, so it cannot be searched or sorted. A write must be the full
+date; the subject may add precision but not change what they gave, and staff
+can correct it. Under the threshold in `memberPolicy.minimumAgeYears`, the
+`enforceMinorRestriction` hook sets `minorRestrictedAt` and journals it; see
+[compliance](/docs/compliance) for what that restricts.
+
+`relationships` is staff-only descriptive metadata (spouse, parent, sibling,
+`handles-affairs`) with inverse edges maintained automatically. It grants
+nothing: no shared view, no session, no role inheritance.
+
+## Closure, erasure, memorialization
+
+| Operation | Who | What happens |
+| --- | --- | --- |
+| Closure | The member, from `/account/delete-account` | Two gates: re-enter the password (and a second factor if enrolled), then confirm an emailed link within 24 hours. Soft delete (`deletedAt`); data intact and restorable. |
+| Erasure | An admin, `POST /api/users/:id/erase` | Personal fields scrubbed, `email` replaced by a tombstone, credentials and notes deleted, journal detail cleared, `erasedAt` set. Other modules react to `erasedAt` in the same write (the store deletes the saved addresses, mailing suppresses the address, core ends the roles), each adding a line to `req.context.erasedAlso` that the journal entry names. Idempotent. |
+| Memorialization | An admin, `POST /api/users/:id/memorialize` | `memorializedAt` set, grants ended, sessions deleted, sign-in blocked at session creation, journal entry written. History retained. |
+| Reassign records | An admin, `POST /api/users/:id/reassign-records` | Moves records to another live user; neither account is touched. |
+| Merge | Staff start it from the user document | Both accounts confirm by emailed token; the loser is hard-deleted after its records move. Its addresses, postal addresses and phones the survivor lacks are added, never as primary; a name, birthdate, zone or language the survivor lacks is filled, and where both differ the survivor's stands and the journal records the loser's. The survivor's password stands, else the loser's moves to it. |
+
+A closed account keeps its address for `ACCOUNT_RECOVERY_WINDOW_DAYS`
+(default 30), after which the address is released lazily the next time
+someone claims it. An erased account releases its address at
+once; holding it would be retention. The mailing suppression that survives
+erasure governs mail only, never whether the person may sign up again.
+Within the window, an address of a closed account typed at sign-up,
+sign-in, the emailed link or code, a reset or a resent verification, or
+brought by a Google or Apple sign-in, is mailed (once a day at most) when it
+was closed, until when staff can restore it, and how; the screen answers as
+it does for anyone. An address a live account holds as an added address,
+not its sign-in address, is mailed at the same doors that it does not sign
+in, and how to sign in or make it the sign-in address. Nothing deletes a
+closed account's data on its own: it stays until staff erase it.
+
+Two questions are asked of the relationships that point at a profile.
+*What moves with this person* (a merge, a reassignment) is every one of
+them, the journal and the second-factor row included. Roles do not move: a
+merge carries none of the loser's grants to the survivor, since only a
+superuser assigns a role and a merge must not be a way round that; what the
+loser held is listed in the merge's result, to grant again if it should stand. *What does this
+person hold* is the same list without what the platform and staff keep
+about them (the journal, staff notes, the second-factor row, named in
+`incidentalRecords`), and it answers two things: the list on
+"Delete your account", and whether a closed account's secondary address is
+released once the window has passed or waits for staff because records
+would be orphaned. Closing an account writes to its own journal, so the
+journal cannot count there.
+
+## Account UI and messages
+
+`@pravahaone/next/profile`, in the binding to Next.js, exports the client
+components the app composes into
+its account and auth pages: `AuthUIView` (one of the sign-in screens,
+better-auth-ui's views under `/<locale>/login/<view>`, set up by
+`AuthUIProvider`), `AccountShell`, `AccountSettingsNav`, `ProfileClient`,
+`SecurityClient`, the sections (`EmailManagementSection`, `PhoneSection`,
+`AddressSection`, `BirthdateSection`, `TwoFactorChannelSection`,
+`DeleteAccountSection`, `UserDocumentsSection` and others), and
+`PreferencesMenu` with `LocaleSync` and `ColorSchemeSync`.
+The Security tab is better-auth-ui's cards (active sessions, change
+password, two-factor with backup codes, passkeys, linked accounts where a
+provider is configured) beside the code channel and closing the account;
+`@pravahaone/payload-profile/auth/client` is the Better Auth
+React client with every plugin registered. `@pravahaone/payload-profile/api` is every
+request the sections make, as plain functions with no React, named for the
+record each reads or changes: `saveAccount` for the account's own fields
+(addresses, phones, the name, the birthdate, the preferences),
+`pendingEmailsOf` and the address actions, the phone's code and verification,
+`documentsOf`, the closing of the account with its `StepUp`, the merge's
+confirmation and `acceptTerms`. `@pravahaone/payload-profile/client/react` is the
+headless tier the sections stand on, over those requests: `useCurrentUser`
+and `useEnrollmentEligibility`, each a query in the site's query client (a
+`refresh()` of the user from any caller reaches every other, so a name
+saved on the account page shows in the header), Better Auth's `useSession`
+and `signOut`, and `setNames` over its client. A site
+that draws its own account pages needs that entry, `./api` and `./types`
+alone (the package's README, "Building your own account UI");
+`avatarImageSrc` and `gravatarUrl`, which avatar source wins, are in
+`./lib`.
+The reads a section keeps on screen are queries in the site's TanStack
+Query client (`useDocuments`, `useEmails`, `useDeletionImpact`, and
+`useSignInMethods` under better-auth-ui's own keys), `useEmailChange` makes one
+change to an address and reads the list again, and `useEmailLink` redeems a
+mailed link that adds an address or undoes a change, and reads the addresses
+again, so the account page the link leads back to shows it. `@pravahaone/payload-profile/client` holds the admin-panel
+components referenced from field configs by import-map path.
+
+### The signed-in user, read twice
+
+The site holds the signed-in user in two reads, by design. better-auth-ui's
+cards read Better Auth's session through the library's own queries.
+Everything else, the header included, reads the user's Payload document
+through `useCurrentUser` (`/api/users/me`), which carries what the session
+never does: the capabilities, the terms accepted and the facts the
+checklist counts. The session is not widened to carry them. Both reads
+live in the one TanStack Query client the app mounts for every page
+(`QueryProvider` from `@pravahaone/core/react`); the library takes that
+client from context rather than making its own, and every module's
+account sections read through it too.
+
+The two are kept in step one way. `CurrentUserSync`, inside
+`AuthUIProvider`, watches the mutation cache: when a Better Auth mutation
+succeeds (every one is keyed under `authMutationKeys.all`, the plugins'
+too: two-factor turned on, a name changed, a passkey added), it
+invalidates the document's query (`CURRENT_USER_KEY`), so the checklist,
+the avatar and Pravaha's own sections follow what the cards did without a
+reload. It never touches the library's cache entries. A change made in
+another tab shows here when this tab is focused again.
+
+### Signed-in areas
+
+A page that needs an account is gated twice. The app's proxy
+holds the list of signed-in-only areas (`PROTECTED_ROUTES` in
+`apps/starter/src/lib/auth/protected-routes.ts`: `/account`, the event
+desk and the house desk) and sends a request with no Better Auth session cookie
+to `/<locale>/login/sign-in?redirectTo=<the path and its query>` before the
+page is served. It checks that the cookie is present and nothing more,
+with no database read, so the pages stay static. The pages an email link
+lands on stay open, since that browser may not be signed in; they are
+each area's `publicSubpaths` (under `/account`: `add-email`,
+`revert-email`, `merge/confirm`, `delete-account/confirm`), and each
+checks its link's token. A cookie that is present but no longer a session
+reaches the page, and `RouteAuthGate` says so there, in the area's own
+words, with the way back to sign in: `AccountGate` is it in the account's
+words, with the member's context for the tabs. A new area is one list
+entry and one `RouteAuthGate`. The give page and the store's checkout are
+not areas: a guest gives or orders with no account.
+
+### What Better Auth refuses
+
+Better Auth names every refusal with a `code` and words it in English. The
+pages never show that sentence. A code a member's own action can produce
+has a message in every locale under `profile.authErrors.codes`, and
+`useAuthErrorMessage()` returns `(error, fallback) => string`: that message,
+or the caller's own failure sentence for a code that has none. The rate
+limiter answers 429 with no code and is worded too. A page that wants a
+fuller sentence for one code tests the code first and hands the rest to
+the hook. The sign-in screens word their own refusals through the strings
+under `profile.authUI`.
+
+A link from an email that fails (an expired or used verification or
+change-of-address link) is sent back to its `callbackURL`, any page, with
+`?error=<CODE>`. `LinkErrorToast`, mounted once in the site shell, words
+a code that has a message as a toast in the page's language and takes the
+parameter out of the address; `/auth/error` and the sign-in screens word
+it on the page themselves, and an `error` that is not a code is left
+alone.
+
+`lib/auth-errors.ts` lists the codes left unworded, by reason: a fault on
+the server, the site's configuration, a request the pages never make.
+`test/auth-errors.test.ts` reads the codes from the plugins the options
+register and fails for one that is neither worded nor listed, for one that
+is both, for one that no longer exists, and for a locale that lacks one.
+
+### What is outstanding on an account
+
+Two things can be required of a member (accepting terms that changed, and
+acknowledging that their saved language is no longer offered), and a
+checklist of optional steps (a name, a passkey, two-factor sign-in, and
+whatever other modules add) is theirs to finish or not. `AccountNudgesProvider` makes one reading of all of it and three
+components show it, so they cannot disagree:
+
+| Where | What |
+| --- | --- |
+| `AccountNudges`, in `AccountShell`'s `nudges` slot | Above every account page: the required notices with their actions, and the checklist as one card listing every step the member is eligible for, done ones ticked, open ones with an action. Open on the Profile tab, folded to its heading on the others. Gone once every step is done. |
+| `AccountNav`, the header's avatar | A number: the required notices plus the open steps. The menu names each. |
+| `AccountNudgeToasts` | Outside the account area only, once per browser session: a toast per required notice, and one for the open steps with "Remind me later" (a week) and "Don't remind me". |
+
+A condition lives in the page and a toast points at it; the toast is never
+the only place a member can learn something. "Don't remind me" silences the
+steps' toast and takes them off the avatar's number, and never touches what
+is required. The answer is kept in the browser per member, so it does not
+follow them to another device; storing it on the account is a schema change.
+
+Mount the provider once around the site header and the pages, with the
+published terms' version:
+
+```tsx
+<AccountNudgesProvider
+  currentTermsVersion={currentTermsVersion}
+  items={DONATION_ENRICHMENT_ITEMS}
+  useModules={useDonationFacts}
+>
+  <AccountNudgeToasts defaultLocale={defaultLocale} locale={locale} locales={locales} />
+  <Header />
+  {children}
+</AccountNudgesProvider>
+```
+
+The checklist's facts cost three requests for a signed-in visitor (Better
+Auth's linked accounts and passkeys, and each `useModules` fact). They are
+made once per page load, after the browser is idle, and not again on
+client-side navigation. A module's item is a `ProfileEnrichmentItem` whose
+`title`, `description` and `actionLabel` are message keys in the module's
+own namespace, with `isEligible` and `isComplete` computed from live data;
+nothing about completion is stored.
+
+### Profile badges
+
+`ProfileBadges`, on the Profile tab's details card, shows what a member has
+earned: a staff role, five years with the site (`LONG_TIME_MEMBER_YEARS`), a
+finished checklist. Each is a `ProfileBadge` (an icon, message keys for its
+name and the sentence behind it, and `isEarned` over live data) computed on
+every visit and never stored. Another module registers its own through the
+provider's `badges` and reads its facts from `modules`; the donation module
+ships `donorBadge({ years })`. Badges are shown to the member alone: not on
+a byline, not on the header's avatar, which carries only the number of
+things to do.
+
+`profileMessages(locale)` from `@pravahaone/payload-profile/messages` returns the UI
+strings under the `profile` namespace for the app to merge into next-intl;
+email copy is separate and rendered through `@pravahaone/payload-messaging/email`. Both fall back
+to English for a locale the module does not ship.
+
+## Environment
+
+The plugin reads none of these: a Pravaha site's `payload.config.ts`
+reads them inline, with core's parsers (`@pravahaone/core/env`), and the boot
+report says how it read each.
+
+| Variable | Effect |
+| --- | --- |
+| `NEXT_PUBLIC_SERVER_URL` | The site's origin, Better Auth's base URL with it (a Vercel preview's addresses come from the deployment). `NEXT_PUBLIC_BETTER_AUTH_URL` is not read; the boot report warns where it is set. |
+| `BETTER_AUTH_SECRET` | Signs sessions. Required in production. |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign in with Google; unset turns it off, and the boot report's sign-in section warns. |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET` | Sign in with Apple; the secret is a short-lived ES256 JWT. Unset turns it off, as for Google. |
+| `AUTH_REQUIRE_FIRST_NAME` | Puts a required first name on the sign-up form. Default false. |
+| `AUTH_DEFAULT_TIMEZONE` | Fallback `timezone` stamped on a new account when none arrived. Unset by default. |
+| `AUTH_DEFAULT_POST_LOGIN_PATH` | Locale-agnostic landing path after sign-in. Default is the locale home page. |
+| `ACCOUNT_RECOVERY_WINDOW_DAYS` | Days a closed account keeps its address. Default 30. |
+| `SMS_PROVIDER`, `SMS_SINK_DIR` | The [messaging](/docs/modules/messaging) module's, not this plugin's: the gateway a code goes through, `none` (default), `sink` or `twilio`. |
+| `FIELD_ENCRYPTION_KEYS` | Birthdate encryption: random secrets, the first writing and every one reading. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Address autocomplete and validation. Optional. |
+
+Every value appears in the boot report with its source, and a misspelled or
+unparseable one is flagged there rather than silently defaulting.

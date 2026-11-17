@@ -1,0 +1,219 @@
+---
+title: UI
+description: The component kit in @pravahaone/ui, from the generated shadcn primitives to the layout components and the seam a private fork swaps renderers through.
+---
+
+`@pravahaone/ui` is the UI kit: official shadcn primitives on Base UI, generated
+by the CLI and never hand-edited; the handful of layout and feedback
+components the platform composes on top of them; and the Tailwind entry
+stylesheet that binds both to the tokens in [`@pravahaone/theme`](/docs/theme).
+It is a workspace package with no plugin and no collections; every app and
+module imports from it by subpath.
+
+```ts
+import { Button } from '@pravahaone/ui/components/ui/button'
+import { Section } from '@pravahaone/ui/components/layout/section'
+import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
+import { cn } from 'cn'
+```
+
+## What it exports
+
+| Subpath | Contents |
+| --- | --- |
+| `@pravahaone/ui/globals.css` | The Tailwind entry: `tailwindcss`, `tw-animate-css`, `shadcn/tailwind.css`, the typography plugin, then the theme layer from `@pravahaone/theme/css/*` in order. An app imports this one file from its root layout. |
+| `@pravahaone/ui/components/ui/*` | The generated primitives: `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `button`, `calendar`, `card`, `carousel`, `checkbox`, `collapsible`, `combobox`, `dialog`, `dropdown-menu`, `empty`, `field`, `input`, `input-group`, `input-otp`, `item`, `kbd`, `label`, `native-select`, `navigation-menu`, `pagination`, `popover`, `progress`, `radio-group`, `select`, `separator`, `skeleton`, `slider`, `sonner`, `spinner`, `switch`, `tabs`, `textarea`, `tooltip`. The `carousel` does not yet scroll or take arrow keys right to left. |
+| `@pravahaone/ui/components/layout/*` | `Section`, `Prose`, `PageHeader`, `CardGrid`, `SettingsCard`, `SettingsRow`. |
+| `@pravahaone/ui/components/feedback/*` | `FormStatus`, `DialogBody`, `ToastRegion`. |
+| `@pravahaone/ui/components/form/*` | `usePravahaForm`, `withFieldGroup`, `refuseForm` and `useFormValues` (`form`): a Pravaha form of several inputs and one submit. |
+| `@pravahaone/ui/components/*` | `alertTone` (`alert-tone`) and `onMediaButton` (`on-media`), class sets applied to a primitive. |
+| `@pravahaone/ui/lib/utils` | The shadcn `utils` registry item; re-exports `cn`. |
+
+## Primitives come from the CLI
+
+`packages/ui/components.json` is the package's own shadcn configuration:
+style `base-nova`, `rtl: true`, `iconLibrary: lucide`, `cssVariables: true`,
+with the `ui` alias at `@pravahaone/ui/components/ui` and `utils` at
+`@pravahaone/ui/lib/utils`. `apps/starter/components.json` points its `ui` and
+`utils` aliases at the package and its `css` at the package's stylesheet.
+That split decides how a component is added:
+
+```sh
+# a primitive every app shares: the sync, from the repository root
+node tools/scripts/shadcn-ui.mjs --sync <shadcn-ui/ui checkout> tabs
+
+# an app-local component (a block, a page section): run in the app
+cd apps/starter && pnpm dlx shadcn@latest add sidebar
+```
+
+The sync builds shadcn's registry in a shadcn-ui/ui checkout at the tag of
+the CLI `packages/ui` installs, adds the items its lock lists and any named
+in a scratch project, puts the primitives in place, and records each file's
+sha-256 in `packages/ui/src/components/ui/registry.lock.json`; `pnpm check`
+fails on a file that differs from the lock.
+
+Nothing under `packages/ui/src/components/ui/` is hand-edited. A primitive
+that needs different behavior is regenerated, wrapped, or given a class set
+like `alertTone` and `onMediaButton`; an edit inside the file vanishes at the
+next regeneration and, worse, survives until then. `shadcn init` is never run
+again either: it writes the class-based dark variant and a scaffold of ninety
+literal colors, and this project's dark mode is the `data-theme` attribute
+with every role color an alias of a theme token. `add` leaves `globals.css`
+alone.
+
+`cn` comes from the `cn` package, imported as `import { cn } from 'cn'` in
+every file, as the registry now emits it. `@pravahaone/ui/lib/utils` exists so
+`components.json` has a `utils` alias to point at. Stock `cn` merges the stock
+scale only: it passes the theme utilities (`py-section*`, `max-w-measure*`)
+through, and when one meets a stock utility of the same group the cascade
+decides. That is why rhythm and measure are chosen through props, never
+through a `className` override.
+
+## The composed components
+
+The layout components own the decisions the primitives cannot: rhythm,
+measure, containment and heading structure.
+
+| Component | Role |
+| --- | --- |
+| `Section` | The vertical rhythm primitive; every band of page content sits in one. `space` is `tight`, `normal`, `loose` or `none`, mapped to `py-section*` so the identity's `--rhythm` applies; `flush` drops the padding where a section meets the page edge or a neighbor; `bleed` escapes the container while the inner wrapper keeps constraining text. Pass `as="div"` when there is no heading, because an anonymous `section` is a nameless landmark. |
+| `Prose` | Body copy at the identity's measure: `prose dark:prose-invert` plus `max-w-measure`, which overrides the typography plugin's fixed 65ch. `width="full"` opts out for prose that already has a column; `size="lede"` is a standfirst, `size="small"` is `prose-sm`. |
+| `PageHeader` | Eyebrow, `h1` in the display face at the identity's weight and tracking, and a lede. Renders its own `Section` with `flush="bottom"` so only the following section pays for the gap. |
+| `CardGrid` | A list of equal-width cards, `columns` 2, 3 or 4, always one on a phone; callers pass `li` children. |
+| `SettingsCard`, `SettingsRow` | The account page's sections: a `Card` with an `h2` title, a description, the fields and a footer for the action; a row with an icon, label, badge and trailing actions. Presentation only; a section that submits keeps its own form around the card. |
+| `FormStatus` | The outcome of a submission. Two `sr-only` live regions are always in the DOM (`role="alert"` for an error, `role="status"` for a notice) and the visible `Alert` is `aria-hidden`, so a message is announced once. |
+| `DialogBody` | `DialogContent` with a close control named by the caller (`closeLabel`). The generated primitive names its own control "Close" and the kit ships no messages, so a module's dialog uses this and passes a message; `check-ui-strings` reports a `DialogContent` that keeps the generated control. |
+| `usePravahaForm` | A form of several inputs and one submit, on TanStack Form (better-auth-ui's screens already load it) with the kit's `Field`. Its field components are `TextField`, `TextareaField`, `SelectField` (the kit's `NativeSelect`: the browser's own `select`, reached by its label) and `CheckboxField` (the kit's `Checkbox`); `form.Field` takes a composite of the module's own. `FormRoot` is the `<form>`, where the browser's own checks (`required`, `type`, a range) run before the form's validators, `FormMessage` the form's one `FormStatus` (what `validators.onSubmit` refused, else what the server refused through `refuseForm`, else the caller's notice), and `SubmitButton` waits while the submit runs. `withFieldGroup` is a group of fields two forms share; `useFormValues` reads the values a form's other fields depend on. |
+| `ToastRegion` | The site's one toast region: the generated sonner `Toaster` in the site's color scheme, with the region and its close control named by the caller (`label`, and `dismissLabel`: the action it performs, "Dismiss", where sonner says "Close toast"), in the visitor's language. The app mounts it once; `toast()` from the same module reaches it, better-auth-ui's screens included. `check-ui-strings` reports a `Toaster` rendered anywhere else. |
+
+`alertTone.success` and `alertTone.warning` give a default `Alert` the theme's
+state colors the way the stock `destructive` variant uses `--destructive`.
+`onMediaButton.default` and `onMediaButton.outline` recolor a `Button`
+placed over a photograph with the brand pinned for media, so it does not
+flip with the visitor's scheme; the hero sets `--on-media-veil` for the
+outline's fill.
+
+## The stylesheet
+
+`globals.css` declares the dark variant on the attribute the palettes are
+written against, `@custom-variant dark (&:where([data-theme=dark],
+[data-theme=dark] *))`, and the `container` utility. Its `@theme inline`
+block maps the identity onto Tailwind's namespaces: `font-sans` is the body
+face and `font-heading` the display face; the radii scale multiplicatively
+from `--radius` so they stay correct at zero; `--spacing-section*` and
+`--container-measure*` make `py-section` and `max-w-measure` real utilities;
+and every `--color-*` is an alias of a token, so a palette flips every
+component by redefining eleven values rather than ninety. The file holds no
+literal color. Tailwind scans `apps/*/src` and `packages/*/src` from it, so a
+new workspace needs no configuration to have its classes generated.
+
+## Where components come from, and under what licence
+
+Primitives come from official shadcn at `base-nova` and nowhere else. When
+official lacks something, a single component may be ported from a
+third-party source, each with its own trigger:
+
+- **Dice UI**: Base UI by default, MIT. Install an item through the CLI so
+  the `rtl: true` conversion applies, and read it first: each item pulls a
+  few small hook packages, and one maintainer carries the project.
+- **Coss UI**: MIT for `apps/ui/` and `apps/origin/` only, under an AGPLv3
+  root; confirm per file.
+- **`Ducksss/payload-components`** (MIT): Payload block configs with
+  renderers, adapted from Tailark's free sections. Ported by hand; its CLI
+  can't target this repository.
+- **`tailark/blocks`** (MIT) and **ReUI**: markup references. Tailark's
+  sections bring Radix and `motion`, so they are rewritten, not copied.
+
+Two licence rules, and they differ:
+
+1. **Code copied into the repository**, whether a registry item, a port or
+   a vendored file, is MIT.
+2. **npm dependencies** may be MIT, Apache-2.0, ISC, BSD-2-Clause,
+   BSD-3-Clause or 0BSD, and fonts SIL OFL. The repository already ships
+   BSD code this way (`intl-messageformat`, `entities`, `dotenv`), and
+   MapLibre and PMTiles would join them. A licence outside the list, such as
+   `react-leaflet`'s Hippocratic-2.1, is a reject.
+
+Premium code of any licence stays in a private fork (below).
+
+## The open-core seam
+
+Pravaha is MIT; an implementation built on it may be closed and may buy
+premium sections. Where those go is settled: build open first,
+premium is additive, and the swappable layer is sections, never primitives.
+
+A block or hero has two halves. Its `config.ts`, the Payload field
+definition, ships in `@pravahaone/payload-content` and stays upstream: it owns the
+content model, so an implementation that swaps a renderer keeps its content
+and one that walks away can fall back to the open renderer with data intact.
+Its component is the swappable unit: the section registry, `defineRenderers`
+from `@pravahaone/next/content`, says how a block is drawn by slug, a hero by
+its type and a listing view by its variant, and a renderer named for a key
+the content module draws itself replaces it. The reference app registers
+its own `address` block into the footer's set in `payload.config.ts` and
+names its component in `renderers.ts`, the one file a fork touches, which
+every route that renders content hands to the renderers
+([Blocks and heros](/docs/modules/content#blocks-and-heros)). A site
+that means to own a look rather than name a replacement copies the section
+with the shadcn CLI: every self-contained section is an item of the
+registry at the repository root, listed with its install command in the
+[sections gallery](/docs/reference/sections), and the copy imports the
+module for everything that is not a look.
+
+The rules that keep a fork portable: a fork may replace the renderer for an
+existing key and may add an additive optional field it owns; adding a new
+block or hero key is a content-model change and goes upstream. No premium
+file enters this repository, and `components.json` upstream carries no
+`registries` entry. The theme guards run in the fork too; a premium block that
+hardcodes `zinc` or physical `ml-` is a different design system wearing the
+content model, and `check:rtl` and `check:css` are what turn token
+compliance into a mechanical check.
+
+## Motion
+
+Route transitions use React's `<ViewTransition>`, which the App Router runs
+on every navigation with no configuration. The rules, from Next's
+[view-transitions guide](https://nextjs.org/docs/app/guides/view-transitions):
+
+- **Timing is the identity's.** `--motion-duration` and `--motion-ease` in
+  the token contract time every transition group; an identity changes them,
+  a component never hard-codes a duration.
+- **Reduced motion removes the movement,** not the navigation. The kit's
+  stylesheet sets `animation: none` on every view-transition pseudo-element
+  under `prefers-reduced-motion: reduce`, and the snapshot overlay never
+  takes pointer events.
+- **A named boundary takes `default="none"`** with an explicit `share` or
+  `enter`. Without it, it animates whenever any transition runs on the page,
+  and Pravaha runs unrelated ones (`router.refresh()` on the account desk,
+  the search palette).
+- **Names are unique on the page and prefixed by collection**:
+  `post-<id>`, `event-<id>`. A duplicate name makes the browser skip the
+  transition, and the same document can appear twice on a page (two listing
+  blocks, or a listing and related posts), so name only the instance that
+  was chosen.
+- **Directional wrappers go in `page.tsx`, not a layout,** and a directional
+  navigation carries its type on the link (`<Link transitionTypes>`). The
+  browser's Back button carries none.
+- **The header is anchored,** named `site-header` in the reference app's
+  stylesheet with its animations off, so it stays still while the page
+  moves.
+- **A shared-element morph plays only when the destination commits in one
+  pass.** A `force-dynamic` page without `loading.tsx` animates only after
+  its server round-trip.
+
+The megamenu keeps Base UI's CSS transitions: they can be interrupted, a
+view transition can't.
+
+## RTL and logical properties
+
+The primitives are generated with `rtl: true`, so their spacing and alignment
+use logical utilities and their directional icons carry `rtl:rotate-180`.
+Everything authored in the package and the apps follows the same rule, and
+`check:rtl` enforces it: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`,
+`text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e` in
+place of their physical forms, and `rtl:rotate-180` on any `Chevron`, `Arrow`
+or `Caret` icon whose glyph points along the inline axis, because logical
+padding mirrors the box and not the glyph. The generated files are excluded
+from the first rule, since regeneration fixes them, and never from the
+second, since regeneration silently drops the class. Block-axis utilities
+(`pt-`, `border-t`) keep their names; the block axis does not flip.

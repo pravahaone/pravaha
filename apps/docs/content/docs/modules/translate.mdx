@@ -1,0 +1,311 @@
+---
+title: Translate
+description: The locale model every module shares, and the auto-translate engine in @pravahaone/payload-translate.
+---
+
+`@pravahaone/payload-translate` fills empty locales from the default one. It adds sync
+tracking to the collections and globals other modules register, a job that
+translates what is missing, reading what to translate from the field config,
+and a provider seam with a Google Cloud Translation implementation behind it.
+Exports are listed in the [API reference](/docs/reference/api/translate).
+
+It is a Payload plugin in the shape of the first-party ones:
+`translatePlugin = definePlugin({ slug: '@pravahaone/payload-translate', order: PLUGIN_ORDER.overAll })`,
+which runs after every module whatever its place in the list, so every
+module's declaration is in when it reads them. A Pravaha site lists it
+the same way, building the vendor's adapter from its environment:
+
+```ts
+import { googleCloudTranslate, translatePlugin } from '@pravahaone/payload-translate'
+
+plugins: [
+  ...pravaha(config, { media: { staticDir } }),
+  ...content({
+    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+  }),
+  translatePlugin({
+    collections: { 'product-collections': {} },
+    provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim()
+      ? googleCloudTranslate({
+          credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON,
+          projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim(),
+        })
+      : undefined,
+  }),
+]
+```
+
+| Option        | Type                                     | Default | What it is                                                                                                                                                                                                              |
+| ------------- | ---------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collections` | `Record<slug, { requiresPublished?, translate? }>` | none    | The site's own translatable collections, added over the modules' declarations; a site entry wins over a module's for the same slug.                                                                                    |
+| `globals`     | `Record<slug, { translate? }>`              | none    | The same for globals.                                                                                                                                                                                                   |
+| `provider`    | `TranslationProvider`                    | none    | The vendor, as an adapter carrying its own keys: `googleCloudTranslate({ projectId, credentials })`, or a site's own `{ name, translate }`. Without one every listed document has its locales kept in sync and nothing is queued. |
+
+`translateOptions(payload)` is the resolved options.
+
+## How a collection opts in
+
+The app lists every collection and global in the `translatePlugin()` call,
+as a Payload app lists `plugin-search`'s collections. `PRAVAHA_TRANSLATABLE`
+from `@pravahaone/core/plugin` holds each module's under its default slugs, so
+the app spreads the lists of the modules it installs and adds its own. Each
+entry is an optional `requiresPublished` and an optional `translate`.
+
+An entry (`{}`) gets sync tracking and the translation job over every
+localized text it has (the next section says which). An entry with
+`translate: false` gets sync tracking only: an editor still sees that a locale
+has drifted, and nothing is machine-translated. That is how legal documents
+are listed. Machine-translated legal text can misstate an obligation the
+organization is then bound by and nobody proofreads a terms page, so the
+staleness signal is kept and the rewriting is not. The store's categories are
+listed the same way: a taxonomy's names are curated by hand.
+
+`requiresPublished` holds the job back until a document publishes. Pages and
+posts autosave every hundred milliseconds, and a billed API call per keystroke
+is not a trade worth making; globals have no drafts and queue on every
+default-locale save.
+
+## What it adds to a document
+
+Four fields, in the sidebar, from `translationStatusFields()`:
+
+| Field | Meaning |
+| --- | --- |
+| `sourceUpdatedAt` | When the document was last saved in the default locale. Not localized. |
+| `localeSyncedAt` | When this locale was last written, by a person or by the job. Localized. |
+| `needsReviewNotice` | A UI-only badge comparing the two for the locale the admin panel is showing. |
+| `refreshTranslation` | A UI-only "Re-translate from …" button, where there is a provider (the job section says what it does). |
+
+Both timestamps are stamped by one `beforeChange` hook, and which one it writes
+depends on the locale of the request, not on who is writing. A save in the
+default locale moves the source stamp; a save in any other locale moves that
+locale's stamp, which is why the job's own writes clear the stale flag with no
+special case. Staleness is derived from the two timestamps rather than stored
+as a boolean, so it cannot drift out of step with the data it describes.
+
+The `afterChange` hook queues the job after a default-locale save only. A save
+in another locale is a person writing that locale directly and is never
+translated over, and a write carrying `disableAutoTranslate` in its request
+context (the job's own writes, and every seed write) queues nothing.
+
+## What is translated
+
+What gets translated is read from the field config as Payload sanitized it,
+each time the job runs, the way Payload's own copy-to-locale decides which
+values belong to a locale (Payload's v4 guide tells
+plugin code to decide localization through `fieldShouldBeLocalized` rather
+than a reading of its own). Nothing is declared by hand, so nothing drifts
+when a `localized: true` field is added: the schemas the modules once kept
+had fallen behind their own fields.
+
+The rule: a `text`, `textarea` or `richText` field is translated where it says
+`localized: true` itself, wherever it sits. Beneath a localized group or array,
+or inside a block that a localized rich text embeds, Payload stores the whole
+value once per locale, and the flag on a leaf there is the author's word that
+the text differs by locale rather than being an identifier or a code (v4 keeps
+the flag on nested fields for exactly this reading; the banner block's text is
+marked so, the code block's code is not). A rich-text field is one leaf,
+translated whole, its embedded blocks' fields read from the Lexical adapter's
+own `getSubFields`, its text a sentence at a time (below). Rows, collapsibles and unnamed tabs are flattened; a named
+tab is a group. A group, array or blocks field that Payload stores per locale is
+filled whole where the target locale has none, its rows given fresh ids as
+copy-to-locale gives them; one shared across locales has only its localized
+leaves filled, row by row.
+
+A field a site does not want translated is one it did not localize. The
+one exception is the localized field a machine must not fill (a proper noun
+an editor renders by hand) marked `custom: { translate: false }`, Payload's
+extension point on a field; the `meta` global's `siteName` and `siteNameShort`
+carry it. Such a field falls back to the default locale until a person types a
+value.
+
+`deriveSchema(fields, config)` is exported for a site that wants to see what
+the job would walk.
+
+Rich text's text is translated a run at a time: the text nodes of one
+paragraph, heading or list item that follow one another, a link's among them,
+until a line break or an inline block ends the run. A sentence with a bold
+word is three text nodes; sent one by one the provider sees "Visit our",
+"donation page", "today" and cannot move a word across them. A run of several
+pieces goes as one text with a marker before each piece
+(`⟦0⟧Visit our ⟦1⟧donation page⟦2⟧ today`), and each piece takes back the words
+its marker came back with, keeping its own format and its own leading and
+trailing spaces. The pieces stay where they stand in the document whatever
+order the markers come back in. A translation that lost, doubled or moved a
+marker ahead of the words is not used: the pieces are asked for one by one, as
+they always were.
+
+## The job
+
+`translateContent` is a Payload task with two retries. For each locale
+other than the default it reads the source document in the default locale,
+reads the target locale with `fallbackLocale: false`, walks the leaves, and
+asks the provider for every text that locale needs in one batch, each text once
+(a second batch follows only for the pieces of a run whose markers did not come
+back). Reading without the fallback is the only way to tell "never
+translated" from "reads back the default locale's value"; with it, every
+locale looks translated already.
+
+One rule governs everything: a value already present in the target locale is
+never overwritten, whether a person wrote it or an earlier run did. Only empty
+leaves are filled, so re-running the job is a no-op for anything already there.
+Rich text is one leaf, translated whole or not at all, because Payload stores a
+separate document per locale, and so is a group, array or blocks field stored
+per locale; a shared container is patched leaf by leaf. A changed field is written back in full, cloned from the existing
+value with the new leaves filled in, because the Local API replaces whichever
+fields are present and a sparse patch would drop an array's shared data.
+
+Writes go out with `disableAutoTranslate` in their context, so translating into
+one locale never re-triggers the job. The task returns the locales it wrote.
+
+The one exception is an editor's. After a substantial edit in the default
+language, an editor viewing another locale of a document may ask for it to
+be translated anew: the sidebar's "Re-translate from …" (the
+`refreshTranslation` field, shown where there is a provider and to whoever
+may save the document) calls `POST /api/translate/refresh` with the
+document and the locale, which queues the job for that locale alone with
+`mode: 'refresh'`. A refresh translates every leaf the source has, over what
+is there. Where the document keeps drafts the translation is written as a
+draft, which the editor compares with what is published under Versions and
+publishes; where it has none the write is live, and the action asks before
+it asks. The fill-only default stays: a refresh is only ever asked for.
+
+Nothing runs until the job queue does. The queue is `GET /api/payload-jobs/run`,
+open to admins or to a scheduler presenting `CRON_SECRET` as a bearer token;
+`apps/starter/vercel.json` ships a cron that calls it every minute, so an
+editor's re-translation arrives within a minute or two of the ask.
+
+## The provider
+
+Everything above talks to one method:
+
+```ts
+export type TranslationProvider = {
+  name: string
+  translate(
+    texts: readonly string[],
+    from: string,
+    to: string,
+  ): Promise<string[]>
+}
+```
+
+A batch comes back in the same order, one translation per text; a vendor with
+a request limit splits the batch itself. A text may carry run markers, which
+must come back each once, beside the words they went with; a vendor that
+cannot keep them costs a second request for the pieces, never wrong text. The
+`name` is what the boot report prints.
+
+Swapping vendors, or choosing one per locale, is a change to the `provider`
+option and nothing else. `googleCloudTranslate({ projectId, credentials })`
+is Cloud Translation Advanced (v3) against the global endpoint, an adapter
+carrying its own keys, as the first-party adapters do;
+the plugin reads nothing from the environment. Its client is constructed on
+first use rather than when the adapter is made, because the Payload config is
+re-evaluated on almost every request in development and an eager client runs
+credential detection each time. It sends a batch in as few requests as the
+API's limits allow (1,024 texts and 30,000 code points a request): plain texts
+as `text/plain`, and texts with run markers as `text/html` with each marker in
+`<span translate="no">`, which Google documents as the way to keep something
+untranslated; the answer's markers are unwrapped and its entities decoded.
+
+A Pravaha site keeps the keys in its environment:
+
+| Variable | Effect |
+| --- | --- |
+| `GOOGLE_TRANSLATE_PROJECT_ID` | The project the v3 API is called against. Unset, no adapter is built: locales are kept in sync and nothing is translated, which the boot report says. |
+| `GOOGLE_TRANSLATE_CREDENTIALS_JSON` | A service-account key as one line of JSON, not a file path, so the same value works locally, on Vercel and in a container. Unset falls back to Application Default Credentials. The adapter takes it as the object or as this text, and refuses text that is not JSON at boot, without echoing it, rather than inside a job hours later. |
+
+The boot report's `translation` domain, which core reads from the plugin's
+resolved options, names the vendor, or that there is none, and how many
+collections and globals are kept in sync.
+
+## In a site that is not Pravaha
+
+The plugin reads nothing of the platform in any site: the site's own
+`collections` and `globals` are all it keeps in sync. `dev/standalone.config.ts` in the
+source tree is that site: one localized collection and one global, a vendor
+that upper-cases, and its suite proves the sync fields, the fill of an empty
+locale, and that a locale already written is left alone.
+
+## The locale model
+
+Every frontend route is locale-prefixed, including the default locale's:
+`/en/about`, `/bn/about`. Slugs are not localized, so one slug serves every
+locale and only the rendered content differs. Payload's localization is
+configured by `pravaha()` from `site.locales` and `site.defaultLocale` with
+`fallback: true`, so a field with no value in the visitor's locale renders the
+default language's rather than a blank.
+
+Two locale sets exist, and they are not the same thing. `PLATFORM_LOCALES` in
+`@pravahaone/core`, read from `packages/core/platform-locales.json`, is the set
+the platform ships strings for. A site's own locales are the subset it
+authors content in, listed in `pravaha.config.ts` with a code, a display label
+and an optional badge:
+
+```ts
+site: {
+  locales: [
+    { code: 'en', label: 'English', badge: 'EN' },
+    { code: 'es', label: 'Español', badge: 'ES' },
+  ],
+  defaultLocale: 'en',
+}
+```
+
+A site may name a locale outside the platform set; its own content is
+authored normally and the modules' own strings fall back to English until it
+supplies them.
+
+## Message files
+
+Each package that ships UI strings ships them under its own `messages/`
+directory and exports a loader from its `./messages` entry:
+`contentMessages(locale)`, `profileMessages(locale)` and so on; `@pravahaone/payload-messaging`
+keeps its own set for mail, and `@pravahaone/core` ships none: a core component
+that shows text takes it as a prop. The app merges them per request in `apps/starter/src/i18n/request.ts`, where
+each module contributes its namespace and the app's own messages win on a
+clash. A locale a package does not ship falls back to English.
+
+`node tools/scripts/check-locales.mjs`, part of `pnpm check`, guards the whole
+set. It finds every `messages/` directory holding an `en.json`, nested ones
+included, and for each one requires a file per platform locale, the same keys
+as English, an ICU message that compiles, the same arguments as the English
+message, and no value that is still the English text. A missing translation is
+a failed check, not a silent fallback in production.
+
+`node tools/scripts/check-ui-strings.mjs`, also part of `pnpm check`, guards
+the other half: that a component reads its text from a message at all. It
+parses every `.tsx` a visitor's page can render and reports text written in
+the source: between JSX tags, in `aria-label`, `alt`, `placeholder`, `title`
+and their like, in a toast, in a constant named as a map of labels
+(`STATUS_LABELS`), or any literal that reads as a phrase. The admin,
+mail and PDF templates and the generated primitives are outside it. A literal
+that is not language (a key cap, a brand) is marked where it stands with
+`// ui-string: <reason>`. Code older than the check is listed with its
+count in `tools/scripts/ui-strings-allowance.json`; a count only falls, and
+`--lower` records the fall. Upstream's list is empty: every module reads its
+text from messages. `--list <part of a path>` prints every string in
+the modules it matches, the worklist for emptying one. A generated
+`DialogContent` that keeps its own "Close" control is a finding too, as is
+sonner's `Toaster` asked for its "Close toast" control unnamed, or rendered
+anywhere but `ToastRegion`; `DialogBody` and `ToastRegion` from
+`@pravahaone/ui` take the name as a message.
+
+In a server component, pass the locale: `getTranslations({ locale, namespace })`.
+Without it next-intl reads the request locale, which only the `[locale]` layout
+sets; where that layout has not run in the same render it reads request headers
+instead, which makes the route dynamic and, behind this repo's own locale proxy,
+finds no locale. The same check reports a call without one. A client component
+uses `useTranslations`, fed by the layout's provider.
+
+A sentence a server answers with is outside both checks above and inside a
+third, `check-server-strings`: the server names what it refused by a message
+key and the page words it (`@pravahaone/core`'s page has the API).
+Better Auth's refusals are worded the same way from their `code`
+(`@pravahaone/payload-profile`'s page).
+
+A registry label is a message key, not text: an account navigation entry and a
+searchable collection both carry `label: '<namespace>.<key>'`, and the surface
+that shows it translates it.

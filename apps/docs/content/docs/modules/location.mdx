@@ -1,0 +1,182 @@
+---
+title: Location
+description: "The places an organization operates from with @pravahaone/payload-location: a public locations collection, the location relationship other modules attach to their content, a landing page each, the footer listing and a vCard."
+---
+
+`@pravahaone/payload-location` is the places the organization operates from, as public
+content. A `location` is a name, a hero image, a localized description, one
+street address and its phone numbers; every active location has a landing
+page and a footer link, and the collection reads for everyone while only
+staff write. The module exports the `location` relationship other modules
+attach to their own collections, so a page can say which place it is about,
+a room which site it belongs to, and an order where it is collected. It
+runs after the modules whose collections it extends, and requires nothing
+of the platform: under Pravaha, [core](/docs/modules/core) declares its
+capabilities, its role, its paths, deny-by-default access, and the image cleaner a new
+signature goes through. A site with two offices and no member
+accounts installs it without the profile module. `organizationIdentity`,
+the main location's legal entity, is what a site passes the payment
+plugin as its `payee`. Exports are listed in the
+[API reference](/docs/reference/api/location).
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { LOCATION_PERMISSIONS, locationPlugin } from '@pravahaone/payload-location'
+
+plugins: [
+  ...content({
+    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+  }),
+  locationPlugin({
+    access: fromRoles(LOCATION_PERMISSIONS),
+    collections: ['pages', 'posts'],
+  }),
+]
+```
+
+| Option | Effect |
+| --- | --- |
+| `access` | Required: the site's staff permissions, `manageLocations`, `manageLegalEntities`, `manageActivities` and `updateTimeZones` (a saved location's zone, which moves the clock of every session there), each `({ req }) => boolean`. Anyone reads the places. Under Pravaha, `fromRoles(LOCATION_PERMISSIONS)` answers them from the roles. |
+| `revalidate` | How the site refreshes what it cached of a page that changed, `{ path, tag }`: the plugin works out a location's pages in every locale and its tags, and calls these. None purges nothing. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`. |
+| `collections` | Collections given the optional `location` relationship, so an editor can say which place a document is about. Each must already be in the config. |
+| `address` | `defaultCountry`, the country a new location's address and a legal entity's mailing address start in, and whose postal code pattern holds where an address names none (`US` unless said); `google`, `{ apiKey, uspsCass }`, Google's place search and Address Validation on the address with the site's browser key, neither shown without a key. |
+| `pages` | Who renders `/locations/<slug>`: `module`, the default, from the record; or `tree`, the site's own page tree, where the plugin reserves only the contact card beneath each page and holds the landing page's slug to the location's. |
+| `crypto.encryptionKeys` | The keys a legal entity's signature is encrypted under, never `PAYLOAD_SECRET`: random secrets of at least 32 characters, the first writing and every one reading. Under Pravaha, `FIELD_ENCRYPTION_KEYS`, the same keys as the profile's birthdate. Without one, saving a signature throws, and the plugin warns at boot. |
+| `signatures.normalize` | The site's processing of a new signature image, `(bytes, mimeType) => Promise<{ bytes, mimeType }>`, its result checked again. Under Pravaha, core passes the cleaner every upload goes through, which strips what a camera wrote. |
+| `slugs.*` | The site's collections the plugin reaches for, where they are not the content plugin's: `biographies`, an activity's leaders (without it, an activity names none); `media`, a location's hero image; `pages` and `forms`, the landing pages in `tree` mode and the `pages` join, and the forms whose routes may name a location. |
+| `overrides.*` | The three collections as the site would have them (`locations`, `legalEntities`, `activities`): a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one, the slug kept. |
+
+## What it installs
+
+| Installed | Detail |
+| --- | --- |
+| `locations` | Name, `active`, hero image, description, one `address` (`@pravahaone/payload-fields/address`'s parts with place ids and coordinates, which the panel's address search fills from the place chosen; its country starts at the `address.defaultCountry` option, and the search and validation run on the `address.google` key the site passes) and `phones` (up to five), an `email` where the location is written to (read by whoever keeps the locations, never published: a contact form's route may name the location, and its notice goes there), a slug, and what every site needs of a place in schema.org's terms: `alternateName`, `containedInPlace` and `hours` (rows of days, `HH:MM` open and close, a note). A `timeZone`, the zone the place keeps, chosen from Payload's own `admin.timezones` list: a new location starts in its `defaultTimezone` (under Pravaha, `site.timeZone`), a save that would clear it is refused, and a row stored without one reads as that default; once saved, only whoever holds `location.updateTimeZones`, which no role bundles, corrects it. The reservation module writes its events' and stays' times in it, and `timeZoneOf(location)` from `@pravahaone/payload-location/lib` reads it: undefined only for a location not in hand (a bare id), where the caller writes the time on the site's clock (`siteZoneOf(payload)` from `@pravahaone/core/plugin` on the server, next-intl's `useTimeZone()` in a view), never the renderer's. A site that is not Pravaha sets `admin.timezones.defaultTimezone` or names a zone on each create. Orderable: editors set the footer's order by dragging in the admin list. Where `pages` carries the `location` relationship, a join field lists the pages about each location. |
+| `main` and `legalEntity` on a location | Exactly one location is the main one: the first created, until another is marked; the mark moves, is never simply taken off, and the main location is not deleted while others exist. A location names the legal entity it belongs to; one that names none belongs to the main location's. `mainLocationOf`, `legalEntityOf` and `legalEntitiesByLocation` answer by that rule. |
+| `legal-entities` | Who, in law, receives the money: legal name, EIN (format-checked), mailing address, the signatory's signature image, a PNG, JPEG or WebP of at most 128 KiB kept in its row as an encrypted data URL, which only whoever keeps the legal entities reads, no location or receipt that populates the entity carries, and the letter's stamp is composited from on the server; name and title, and what it says of itself: `taxStatement`, its own sentence about its tax status per language; `taxStatus` (`us-501c3`, which the platform words in every language where the entity wrote nothing, or `other`, which says only what the entity wrote; none chosen, nothing said); and `acknowledgment`, what a receipt says of goods or services given in return, defaulting for `us-501c3` to the usual sentence, with "except for intangible religious benefits" when `religiousBenefitsOnly` is set. `taxStatementOf(entity, locale)` and `acknowledgmentOf(entity)` answer by those rules. The wording is a legal claim and the organization's counsel's to approve. Public to read, since all of it but the signature is printed on documents handed to the public. An entity a location still names is not deleted. |
+| `location` field | On each collection in `collections`, optional, in the sidebar. `locationField({ required: true })` is the form for a collection that must have one. |
+| Form routes | Where a form builder's forms carry `routes` (the content module's), each route's recipients may name a location as well as an address. |
+| `locationHeader` block | Registered into the `page` set (the block registry): the address with directions, the phones, the hours, "Save to Contacts" and the `Place` structured data of the location it names. The app registers `LocationHeaderBlock` from `@pravahaone/next/location` as its renderer. |
+| Reserved path | In `module` mode `/locations/*` (`LOCATION_PATHS`): everything beneath `/locations` is the module's, the landing page at `/locations` stays editorial. In `tree` mode `/locations/*/vcard` (`LOCATION_TREE_PATHS`): the pages are the editors', the card beneath each is the module's. |
+
+## Who may do what
+
+The module's checks name its permissions; under Pravaha each is a capability, and core's role for the module bundles them.
+
+| Capability | Its holder |
+| --- | --- |
+| `location.manageLocations` | Creates and changes locations, including what other modules keep on one (who coordinates stays there, whether orders are collected there), which legal entity it belongs to and which location is main. |
+| `location.manageLegalEntities` | Creates and changes legal entities. |
+
+The preset role is `location:administrator`, with both. The donation
+module's administrator bundles `location.manageLegalEntities` too, because the
+letters are theirs to answer for. Revenue is counted by location: a donation
+names one, a stay or an event has its room's or its own, and a store order is
+the revenue of the location that hands it over, or of the main location,
+which ships, when it is shipped.
+
+The treasury is one: one Stripe account, one bank. Every
+payment the platform starts says at the processor what kind it is
+(`paymentType`: `donation`, `event`, `stay` or `store`) and which location it
+is for (`location`, the slug; a store payment also says `fulfillment`, `ship`
+or `pickup`), on the payment itself, so the processor's
+balance and payout reports can be split by both and the back office moves
+the money. `revenueLocationSlug` answers the second for a module that takes
+money.
+
+## What a location carries, and what it does not
+
+The collection holds what every site needs of a place and nothing a
+particular module needs of it. Who may approve a booking at a location and
+the self-service deadline there are the reservation module's fields, added
+to `locations` as Payload's plugins add theirs; whether store orders can be collected
+there is the store's. Each field's meaning lives with the module that reads
+it, and a site without that module has a location without that field.
+
+## Whose page it is: `module` or `tree`
+
+A location's page at `/locations/<slug>` is rendered by one of two owners,
+chosen once per site with `pages` in `LocationOptions`. `module`, the
+default, is the built-in page below, from the record alone. `tree` hands the
+segment to editors: the pages beneath `/locations` are pages in the one tree, the page at `/locations/<slug>` is the one whose `location` is
+the record and whose parent is the `/locations` hub, and beneath it an
+editor writes what one page cannot hold: a history, a stay page, hours in
+prose. A site in `tree` mode does not mount the module's
+`locations/[slug]` page route (`payload routes:check` says so if it does);
+the catch-all serves the tree, and the vCard route stays mounted in both.
+
+Three rules hold the two modes together. The record is the meaning and the
+page is the view of it: events, rooms and stays hang on the record in
+either mode, and a grant names the locations a role holds at. The landing page's slug is the location's, checked
+when a page beneath the hub names a location, so the card is served beneath
+it. And the parts of the page that come from the record are one component,
+`LocationHeader`, which the built-in page and the `locationHeader` block
+both render, so the two cannot drift. In `tree` mode a location with no
+published page yet is named in the footer without a link
+(`LocationLink.hasPage`), and the record's join field shows an editor which
+have none. `locationPagesMode(payload)` answers which mode a site is
+in.
+
+## The landing page and the footer
+
+`locationServer(getPayload)` binds the readers to the site's Payload:
+`getCachedLocations(locale)` is the footer's list of active locations with
+their town, cached under the `locations` tag that every write to the
+collection busts; `getActiveLocationSlugs` feeds static generation;
+`getLocationBySlug` finds one active location; `getRelatedDocuments`
+returns the published documents that name it, one group per collection.
+Which collections those are is read from the config rather than an option:
+every collection carrying the `location` relationship that is also
+registered for search, because the search registration is where a document's
+site path comes from, and a collection without one (a room, say) has no page
+to link to. Each group is labeled with the collection's search registration label, a
+message key the page translates.
+
+`LocationDetail` in `@pravahaone/next/location` is the built-in page: the name
+and town, the hero image, `LocationHeader` (the address with its "Get
+Directions" link, the phone numbers, the hours, "Save to Contacts"), the
+description, and the related documents. `LocationHeader` carries the
+schema.org `Place` structured data for search engines, built from the same
+record: the address, the primary phone, `alternateName`, `containedInPlace`
+as a `Place`, the coordinates as `GeoCoordinates`, and each row of hours with
+both times as an `OpeningHoursSpecification`. The directions link opens the visitor's own maps app,
+chosen on the client from the user agent; the address helpers and the
+renderers are [core](/docs/modules/core)'s, beside the field factories.
+
+In `module` mode the landing page is found the way a page is. The module
+registers `locations` for search (`LOCATION_SEARCHABLE`): the palette and
+the `/search` page find a location by its name and its description, the
+sitemap lists its page in each language, the page names its canonical
+address, and a redirect may point at it. A
+location does not publish, so the registration names what makes one public
+(`publicWhere`: it is active) and where its title is (`titleField`:
+`name`); an inactive location is found nowhere and its index row has no
+address. Where the content module is installed the panel previews a
+location on its landing page, refreshed on every save, for whoever may
+edit locations. In `tree` mode the landing page is an editor's page and is
+found, previewed and indexed as a page.
+
+The description is registered for machine translation in both modes; a
+language it was never translated into is a copy of the default one, so the
+landing page names the default language's page as canonical there.
+
+## The vCard
+
+Structured data does not make a phone offer to save a contact; a vCard
+(RFC 6350) does. `vCardResponse` serves an active location as a version 3.0
+card (the version every phone's contacts app imports), as an organization
+card with one `TEL` per number, `PREF` on the primary, one work `ADR`, and
+the page's URL; the app mounts it at `/locations/<slug>/vcard` beside the
+page. Values are escaped and lines folded at 75 octets, measured in UTF-8
+bytes and folded on code points, so a long or non-Latin name never produces
+a card a device refuses. `buildVCard` in `@pravahaone/payload-location/lib` is the pure
+builder.
+
+## The package entries
+
+`@pravahaone/payload-location/server` is `locationServer` and its readers. The
+sections are in `@pravahaone/next/location`, the binding to Next.js:
+`LocationDetail`, `LocationHeader` and `LocationHeaderBlock`. `@pravahaone/payload-location/lib` is the pure part:
+`buildVCard`, `vCardFilename`, `placeJsonLd`, `jsonLdScript`,
+`LOCATION_SEGMENT`, `locationPath`, `locationSitePath` and `VCARD_SEGMENT`. `@pravahaone/payload-location/messages` ships the
+`location` namespace for the app to merge.

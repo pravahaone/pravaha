@@ -1,0 +1,438 @@
+---
+title: Payment
+description: "The platform's payments with @pravahaone/payload-payment: the card processor as an adapter a site configures, the account's one processor customer, and the webhook route every module's handlers register on."
+---
+
+`@pravahaone/payload-payment` is the seam between the modules that charge and the
+processor. It holds what donation, reservation
+and store share: the Stripe adapter the site configures, with its keys as
+options and never a read of the environment by the plugin; the account's
+one Stripe customer on the site's auth collection, created on the first need
+and shared so a card saved for one module is there for the others; and
+the one webhook route, `/api/payment/webhooks/stripe`, that verifies each
+event's signature and runs the handlers each module registered for that
+event type. It also holds the payments inbox (money that reaches the
+organization outside the processor, read from a bank's export and allocated
+by a person), and
+the ways to pay a site publishes.
+It runs before every module that charges (`PLUGIN_ORDER.payments`), whatever
+its place in the list, so what a module extends (the customer on users, the
+ways to pay) is there when it runs; a module that charges checks the plugin
+is among the site's plugins and refuses to boot without it. The plugin
+requires nothing of the platform: under Pravaha, [core](/docs/modules/core)
+declares its capabilities, the bookkeeper, deny-by-default access, its line of the boot
+report and what a policy says of the bank feed.
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { organizationIdentity } from '@pravahaone/payload-location'
+import {
+  PAYMENT_PERMISSIONS,
+  paymentPlugin,
+  stripeAdapter,
+  type BankProfile,
+} from '@pravahaone/payload-payment'
+
+// The site's bank, as its activity export writes a payment:
+//   Direction,Posted,Description,Amount,Type,Balance,Slip
+//   CREDIT,09/18/2026,"Zelle payment from JANE Q PUBLIC 2ZK0K9HFGHWB",150.00,P2P_CREDIT,1200.00,,
+const exampleBank: BankProfile = {
+  key: 'example-bank',
+  label: 'Example Bank checking',
+  currency: 'usd',
+  // Rows before the first transaction, then the columns by position, from
+  // zero: a header may have fewer cells than a row has fields.
+  headerRows: 1,
+  columns: { direction: 0, postingDate: 1, description: 2, amount: 3, type: 4 },
+  // What the direction column says on a row of money coming in.
+  creditValue: 'CREDIT',
+  dateFormat: 'MM/DD/YYYY',
+  // Which credits are a payment, by the bank's own type, and what the
+  // description yields: a first group is the payer's name, a second the
+  // payment's reference. The first rule a row matches names its method.
+  methods: [
+    {
+      method: 'zelle',
+      types: ['P2P_CREDIT'],
+      pattern: /^zelle payment from\s+(.+?)\s+([A-Za-z0-9]{10,14})$/i,
+    },
+    // A row with no reference is still a payment: the name alone.
+    {
+      method: 'zelle',
+      types: ['P2P_CREDIT'],
+      pattern: /^zelle payment from\s+(.+)$/i,
+    },
+  ],
+}
+
+plugins: [
+  ...pravaha(config, { media: { staticDir } }),
+  paymentPlugin({
+    access: fromRoles(PAYMENT_PERMISSIONS),
+    bank: { profiles: [exampleBank] },
+    payee: organizationIdentity,
+    stripe: process.env.STRIPE_SECRET_KEY
+      ? stripeAdapter({
+          publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+          secretKey: process.env.STRIPE_SECRET_KEY,
+          webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+        })
+      : undefined,
+  }),
+  // ...the modules that charge
+]
+```
+
+| Option | Effect |
+| --- | --- |
+| `stripe` | The processor, `stripeAdapter({ secretKey, webhookSecret, publishableKey, appInfo })`. None: nothing charges, the flows that would say so, and the webhook route is not mounted. A Pravaha site builds it from `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PUBLISHABLE_KEY`. |
+| `currency` | The site's currency, a three-letter code in either case: what a payment entered by hand in the inbox is in. A bank profile names its own account's currency. Under Pravaha the site passes its own `currency`. Default `usd`. |
+| `bank.profiles` | The bank exports the payments inbox reads, each a `BankProfile` of one bank's format, which a site writes for its own bank. None by default: the inbox then offers no import, and the import endpoint and command refuse. |
+| `bank.feed` | The site's own bank account read without a person, `stripeBankFeed({ profile, days? })`: Stripe Financial Connections, on `bank.schedule.read` and after Stripe's refresh event, the last `days` (30). Needs `stripe`, with Stripe's approval for transactions. Off by default; see [the bank feed](#the-bank-feed). |
+| `bank.unfoundAfterBusinessDays` | With a feed, how many business days a reported Zelle waits for it before it is flagged unfound. Default 3. |
+| `bank.schedule` | With a feed, when its jobs run, as Payload's job schedules write a time (seconds first): `read`, the feed (`'0 7 * * * *'`, hourly at seven past), and `flagUnfound`, the unfound reports (`'0 45 14 * * *'`, daily at 14:45 UTC). |
+| `slugs.users`, `slugs.media` | The site's auth collection, whose accounts pay and on which the processor's customer is kept, and the upload collection a Zelle code's image comes from. Defaults `users`, `media`. |
+| `overrides.incomingPayments`, `overrides.payerPairings`, `overrides.paymentReports` | The plugin's collections as the site would have them: a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one, the slug kept. |
+| `access` | Required: the site's staff permissions, `managePaymentInstructions` (says where money is sent outside the card processor, links the organization's bank account) and `reconcilePayments` (reconciles payments in the payments inbox), each `({ req }) => boolean`. Allocating a payment also asks the module the money is for. Under Pravaha, `fromRoles(PAYMENT_PERMISSIONS)` answers them from the roles. |
+| `payee` | Who the organization is when the ways to pay are worded, `(payload, req?) => Promise<{ name?, addressLines? } \| null>`: whom a check row that names no payee is made out to, and where it is mailed. None, or a read that fails, and only what the row says is printed. A site with the location module passes its `organizationIdentity`, the main location's legal entity. |
+
+## What a module reads
+
+`stripeOf(payload)` is the site's client, throwing where no adapter
+was configured; `stripeConfigured(payload)` says whether one was, so a
+flow refuses before it reaches the client; `stripePublishableKeyOf(payload)`
+is what a page mounts Stripe.js with. `ensureStripeCustomer` and
+`adoptStripeCustomer` keep the account's customer. `registerStripeWebhooks(config,
+owner, handlers)` declares the events a module handles; two modules may
+handle the same event, and each handler runs. A failing handler answers
+500 so Stripe retries; a bad signature is 400 and no retry; with no webhook
+secret the route answers 500 and does nothing, and the boot report warns.
+
+`stripePaidWith(stripe, intent)` reads the charge behind a payment intent
+and says what paid: the platform's method (`paymentMethodOf` maps Stripe's
+type: a card or a wallet over one is a `card`, any bank debit a
+`bank-transfer`, PayPal `paypal`, the rest `other`), Stripe's own name for
+the instrument, a card's brand and last four, the charge and when it was
+made. Every module records a Stripe payment through it, so the ledger says
+what paid rather than what the event implied, and keeps the processor's
+name beside the reference the Dashboard finds. What a payer may pay with
+is never a list in a module: the site's Stripe Dashboard settings
+decide, and Stripe offers what is enabled there for each session's mode,
+currency and amount. The one exception is a flow that holds an amount to
+capture later, which names a card, since only a card can be held.
+
+Every call goes out on `STRIPE_API_VERSION`, the version the installed
+`stripe` SDK pins and its types describe (`Stripe.API_VERSION`); the boot
+report prints it, and a site's webhook endpoint is created on it. A
+`stripe` major is a Stripe API major: the catalog's pin moves with a
+reading of that release's breaking changes against what the modules send
+and read, and the endpoint is recreated on the new version.
+
+## The vocabulary of money
+
+Every module's money is written in payment's words. `formatAmount` in
+`@pravahaone/payload-payment/lib` formats an amount in the smallest unit of
+its currency for any module's display. The same entry point holds the
+platform's one payment-method list: `PAYMENT_METHODS`
+(`cash`, `check`, `card`, `bank-transfer`, `zelle`, `paypal`, `other`, each
+with its UN/EDIFACT 4461 payment-means code) names the instrument and never
+the processor, so a donation, a booking's payment and an order's say the same
+thing the same way; `COUNTER_PAYMENT_METHODS` is what a person at a desk or a
+counter is offered; `paymentReferenceRequired` is true for a check alone,
+whose number an entry must carry. `paymentEntriesField` in
+`@pravahaone/payload-payment` is the ledger a module puts on what it is owed:
+one row per payment with its amount, method, moment, reference, note, `source`
+(`staff`, `processor`, `inbox`) and who entered it, stamped on the way in; the
+module derives what the entries add up to. `instructionsToShow` picks the
+declared method's row of the worded ways to pay, or all of them. `PaymentWays`
+in `@pravahaone/next/payment` shows them; each module owns its own forms.
+
+## What it installs
+
+| Installed | Detail |
+| --- | --- |
+| `incoming-payments` and `payer-pairings` collections | The payments inbox: what a source read, and what the inbox remembers of a payer. Read and worked by `payment.reconcilePayments`; unversioned; empty where a site names no source. |
+| `payment-reports` collection | The payments members say they sent by Zelle or check, a claim and never money: read by its member, by `payment.reconcilePayments` and by whoever looks after what it is for; written only through its endpoints. |
+| `payment-instructions` global | The ways to pay outside the processor, one row per method, worded by the platform for whoever asks; readable by anyone, written by `payment.managePaymentInstructions`. |
+| `stripeCustomerId` | On the site's auth collection: the account's Stripe customer, read by `payment.reconcilePayments`, never edited by hand. |
+| Endpoints | `POST /api/payment/webhooks/stripe` when an adapter is given; `GET /api/payment-instructions?for=&locale=`; on the inbox, `POST /api/incoming-payments/import`, `GET …/:id/suggestions[?member=]`, `POST …/:id/allocate`, `…/set-aside`, `…/reopen`, and the bank feed's `GET …/bank-feed`, `POST …/bank-feed/link`, `POST …/bank-feed/read` (answering 404 where no feed is set); on reports, `POST /api/payment-reports/report` and `…/:id/withdraw` for the member, `…/:id/receive` and `…/:id/close` for staff. |
+| Jobs | With a bank feed: `paymentImportBankFeed`, every hour and on Stripe's refresh event, one at a time; `paymentFlagUnfoundReports`, daily. |
+| CLI | `payload payment:import-bank-csv <profile> <file>`: a bank's activity export into the inbox from a shell; the same file twice records nothing twice. With a bank feed, `payload payment:import-bank-feed` reads it now. |
+| Capabilities and roles | Under Pravaha, core's: `payment.reconcilePayments` works the inbox; `payment.managePaymentInstructions` says where money is sent and links the organization's own bank account, and no role carries it. `payment:bookkeeper` is shipped and not offered until a site enables it. |
+
+## The ways to pay
+
+The plugin installs the `payment-instructions` global: one row
+per method the organization takes outside the processor, and each method the
+fields that are true of it (a check's payee and where to mail it, a Zelle
+address, the name the payer's bank will show and a code to scan, a PayPal
+link, bank details given on request or published, where cash is taken, and
+for anything else a name), with one short note per language. Few fields are
+compulsory: a PayPal row needs its link, a Zelle row an address or a code,
+an `other` row its name. **The platform words the sentences round them, in
+every language** (`plugins/packages/payment/messages`), so an address is an argument of
+a sentence and is never translated. A row says what it is offered for (donations,
+registrations and stays, store orders; none named is all). Readable by
+anyone; written by `payment.managePaymentInstructions`, which no role carries, since a
+changed address redirects money, and the global keeps who changed it last
+and its history. `paymentInstructionsFor(payload, locale, req, purpose)` gives a mail the worded rows, and `GET
+/api/payment-instructions?for=&locale=` gives a page the same; each has the
+method, its `label`, the `lines`, and where the row has them a `link`, a
+`qr` and a `note`, and `instructions`, all of it as plain text.
+`instructionsToShow` in `@pravahaone/payload-payment/lib` picks the declared
+method's row or all of them. A method with no row is not offered. A check
+with no payee or address typed takes them from the site's `payee` option;
+a site with the location module passes its `organizationIdentity`, the
+main location's legal entity.
+
+## The payments inbox
+
+Money that reaches the organization outside the processor is read, never
+typed twice. A *source* writes rows to
+`incoming-payments` through `recordIncomingPayments`: one row per payment,
+keyed by the source and the source's own key under a unique index, so
+reading the same export twice records nothing twice. The first source is a
+bank's activity export. A `BankProfile` is data: the
+columns by position, the date format, which rows are credits, and per
+method which transaction types and which description pattern yield the
+payer's name and the reference. A site writes the profile of each
+bank it uses, as the example above does, and passes them as
+`bank.profiles`. A row's key is its posting date, its amount and its description with
+whitespace collapsed (and a count where one file holds the same three
+twice), never the parsed reference, which a row may lack. The statement's
+other credits are counted back to the person importing, never recorded.
+`POST /api/incoming-payments/import` takes `{ profile, csv }`;
+`payload payment:import-bank-csv <profile> <file>` does the same from a
+shell.
+
+A module says what a payment can be by registering *allocation targets*
+(`registerAllocationTargets`): a key, who may allocate to it, `suggest`
+and `allocate`, and, for a target that settles what is owed, `reverse`,
+which takes an allocation's entry back when the bank voids its money, or,
+for one that never takes back, `standing`, which says what such an
+allocation leaves standing (a gift's receipt). The inbox reads the payer first (the member a confirmed
+`payer-pairings` row names for the payer's identity (the method and the
+payer's name in one spelling), else the one member whose verified email
+the source gave), and asks every target what it offers: `attach` to a
+payment a person already typed in (same method and amount, within
+`ATTACH_WINDOW_DAYS`), `settle` something owed, or `create` a new record.
+With no member, a target can offer only what an amount fits. A row with
+anything on offer is `suggested`; nothing is allocated without a person but
+by the one rule [reported payments](#reported-payments) describe. `POST /api/incoming-payments/:id/allocate` takes the parts (the
+whole amount, split across as many targets as it was for), and runs each
+target's `allocate` as that person inside one transaction, under a row
+lock, all or nothing; with `remember` it pairs the payer with the member
+so the next payment matches itself. A pairing marked `intermediary` (a
+fund sponsor, a giving platform) is never paired with a member and its
+payments always wait for a person. `…/set-aside` closes a row with a
+reason and `…/reopen` takes it up again. `GET …/suggestions` answers
+what the payment could be, for the payer as the inbox read them or for
+the member a person chose (`?member=`), and only from the targets the
+caller may allocate to. `reconcilePayments` is the one gate: `payment.reconcilePayments`,
+which `payment:bookkeeper` carries (shipped, and not offered until a site
+enables it). A target adds its own, so an allocation takes both: working
+the inbox lets a person see money arrive, not write a donation. Each role
+that may allocate to a target already finds people (`profile.find`), which
+choosing the member needs.
+
+The screen is Payload's own. The
+`incoming-payments` list is the inbox: newest first, searchable by payer,
+reference and memo, amounts shown as money (`AmountCell`). "Read a bank
+export", in the list's menu where the import-export plugin puts its own,
+opens a drawer that takes the bank and the file and posts the file's text
+to the import (`ReadBankExport`, offered where `bank.profiles` names one).
+Nothing is kept but the rows, each stamped with whoever read the export.
+Each row's edit view carries the Allocate panel (`AllocatePanel`, a `ui`
+field):
+- who the payer is as far as the inbox can tell;
+- "Choose the member", Payload's list drawer over people, which offers
+  "create" to whoever may create a person;
+- what the payment could be, each ticked with its share, until the parts
+  add up to the whole;
+- "Remember this payer";
+- confirm;
+- set aside with a reason, or take it up again.
+
+A refund row offers setting aside alone. The panel shows the endpoints'
+refusals as they are worded. Undoing an allocation waits.
+
+The inbox also holds the refunds a person must look at. A row's `kind` is `payment` (money in) or `refund` (money
+back out through the processor). The module registers its own handlers for
+Stripe's `charge.refunded`, `refund.failed` and `charge.dispute.created`,
+`.funds_withdrawn`, `.funds_reinstated` and `.closed` on the one route, and
+asks every module that registered with `registerRefunds` which of its
+records the payment paid for (`find`). A module marks its own record
+through the hooks it names wherever what stands of the record is certain,
+whatever else the payment paid for: a dispute of the payment, the whole of
+it refunded, and a part refunded where it paid for that record alone. A
+part of a payment two records shared (a booking and the gift beside it) is
+a person's, since nothing says whose it was; so is any refund of a payment
+whose records do not add up to what it took.
+
+- **A whole refund** is marked by `markRefunded` on every record whose
+  module names it (the store's order, a donation), each by its own share.
+  It raises nothing where that is every record, and else a row saying what
+  was recorded and that the rest is to decide.
+- **A part refunded** of a payment that paid for one record is given to
+  `markPartRefunded` with what went back so far (a donation keeps it as
+  `refundedAmount`), and is written by `recordRefund` as a refund row,
+  keyed by the charge and the amount refunded so far as the event carries
+  it, saying what was recorded.
+- **A failed refund** is given to `markPartRefunded` the same way, the
+  charge counting it no more, and of a shared payment once nothing is left
+  gone back of it. It is raised either way. A module that marks the whole
+  alone (the store) leaves it to a person.
+- **An inquiry** (`charge.dispute.created` with a status beginning
+  `warning_`) takes no money: it is raised saying so, and marks nothing.
+- **A dispute** (a chargeback: any status but an inquiry's) is given to
+  `markDisputed` for every record the payment paid for, and raised once,
+  keyed by the dispute. An inquiry that
+  becomes a dispute is raised again as one.
+- **A dispute's end** is its status, whichever of its events is handled,
+  never money having moved: Stripe reinstates the part already refunded of
+  a dispute that is lost. Won, `unmarkDisputed` takes the mark back, of
+  one that was lost before too; lost, the record stays disputed. Either
+  is raised once.
+- **Telling of a dispute** is the module's (`tellOfDispute`): asked when a
+  dispute's row is raised as opened, won or lost, for every record the
+  payment paid for, with the dispute and the row. Only the delivery that wrote the row asks, and the row's
+  key is unique, so a module that mails its people there mails them once
+  for each. An inquiry asks nobody.
+
+An event carries what was so when it was sent, and Stripe delivers events
+late, more than once and out of order. So a record is never marked from the
+event itself: for a payment a module knows, the route reads the charge with
+its refunds (`charges.retrieve`) or the dispute (`disputes.retrieve`), one
+call an event, and marks by what Stripe holds then; every hook that marks
+changes nothing where that is already so. What went back of a charge is
+its refunds less those that failed or were cancelled. A read that fails is
+thrown, nothing written, and Stripe delivers the event again. A row names what
+it `reverses` and says in its memo what happened and what is left to
+decide. It is offered nothing, cannot be allocated, and is closed with
+`…/set-aside`, the reason saying what was done. A payment no module
+recognizes is left alone.
+
+## Reported payments
+
+A member may say they sent a payment outside the processor: a Zelle with its transaction number, or a check
+with its number, its date, the bank's routing number and the last four
+digits of the account, never the whole account number. A target takes
+reports through `AllocationTarget.reports` (`open`, `mark`, `purpose`): what
+is owing on the member's record, and the link from the record to its open
+report, so a booking shows "reported" and no reminder asks for the money
+meanwhile. A gift has no record until its money arrives. The sections, in
+`@pravahaone/next/payment`: `ReportPayment` is the form ("Paid by Zelle or check?"), `ReportedPayment`
+what a record shows while its report is open, `ReportedGifts` the gifts on
+their way; the requests are in `./api`, their queries in `./client/react`.
+
+A report is a claim and never money. The inbox offers an open report first
+on the row whose reference is its number, case and spaces aside (twelve
+letters and digits by their last nine: another bank's Zelle reaches the
+statement behind its three-character code, which some banks never show
+their sender), then
+reports of the same method and amount. From the bank's own record (the
+statement import, or the feed), a row whose number exactly one open report
+carries, for a record still taking payments and paying no more than it
+owes (a gift: exactly the amount reported), is allocated by itself, the
+rule named on the row (`allocatedRule: reported-reference`), whichever came
+first: a report made after its row reached the inbox meets that row at once
+(`reportPayment`), as a row arriving after a report does. Anything else
+waits for a person, offered the report: a member may report more than is
+owing, and staff say what the rest is for. A number settles one payment
+once. Toward a record, a member who sends more than it owes may say the
+rest is a gift (`restIsGift` on the report); the inbox shows the wish
+beside the surplus, and the split is still staff's. Staff record a check in
+hand as received, or close a report nothing
+came for; the member may take theirs back while it is open, and reporting
+again toward the same record replaces it. A record paid another way settles
+its open report (`reportEndsWhenPaid`).
+
+With a bank feed, a Zelle report the feed has not shown
+`bank.unfoundAfterBusinessDays` business days (three by default, counted on
+the site's zone's calendar) after the member made or last corrected it
+(`reportedAt`; a note staff add does not restart it), while the feed has
+shown later money so it was reading, is marked `notFoundAt` by the daily
+`paymentFlagUnfoundReports`: its record's link is cleared, so the record
+owes again and its reminders run, and the member is mailed in their language
+to check the number. A report whose amount waits unmatched in the inbox,
+received from a week before the report to the day it fell due, is held
+instead, for the person the inbox offers it to: some banks show their
+sender a confirmation number the statement never prints (Citizens does). The
+report stays open; its number turning up later still settles it. A check is
+never flagged.
+
+A report meets the rows already in the inbox when it is made: the row
+carrying its number first, however many of its amount came in around it,
+then the newest of its amount. The one rule settles it only when the row is
+the amount the member reported and no more than the record owes; anything
+else is offered to a person. A booking or an order is offered, and
+settled, only by a payment in its own currency.
+
+The statement and the feed report the same money, so a row whose number,
+amount and method another source recorded within a week is left out, and
+the inbox's log says which row it was. A source's own repeat is its key's to
+catch, so a payer's second gift of the same amount is never taken for the
+first.
+
+## The bank feed
+
+`bank.feed: stripeBankFeed({ profile })` reads the site's own bank
+account through Stripe Financial Connections. It reads every active account linked with the `transactions`
+permission under the Stripe customer marked `OWN_ACCOUNT_METADATA`, never an
+account a member linked to pay. Each account is subscribed to Stripe's daily
+refresh the first time it is read, and each read asks Stripe to fetch it
+again when Stripe allows (about an hour after the last); the refresh's
+event, `financial_connections.account.refreshed_transactions`, queues a
+read. A read lists only what Stripe's refreshes after the last one read in
+full added or changed (`transaction_refresh[after]`), keeping that refresh
+per account in `payload.kv` (`payment:bank-feed:<account>`); with none
+kept, or once a day, it reads the last 30 days whole. It records each
+credit the profile's
+descriptions recognize (`matchBankDescription`: a feed has no type column)
+when it shows, pending or posted, keyed by the transaction's id, which stays
+the same when it posts. A row whose number, amount and method another source
+already recorded is a duplicate, so the statement and the feed never count
+one payment twice. A pending credit the bank voids is set aside; once
+allocated, it is taken back as a returned debit is (`voidIncomingPayment`):
+each part whose target can take its entry back does (`AllocationTarget.reverse`:
+a booking or an order owes again, and a booking's guest is mailed that the
+payment did not go through), the reports it settled are closed saying the
+bank voided it, the row is set aside, and a refund-kind row tells staff what
+was undone and what is theirs to decide. A gift is never taken back by
+itself: its line says whether its receipt is already out. The refund-kind
+row is written after the reversal; if it cannot be, the next read of the
+source raises it, naming everything the payment had paid for.
+
+The inbox's list menu has "Bank feed" (`BankFeedMenu`): the linked
+accounts, whether each is read and when Stripe last fetched it, "Link a bank
+account" for whoever holds `payment.managePaymentInstructions` (a Financial Connections
+session for transactions only, opened in Stripe's own window through
+Stripe.js, so the bank's login never reaches the site), and "Read it now".
+Above the list, `BankFeedNotice` says when no account is read, when one is no
+longer read (the bank's consent lapsed, or the link was cut), or when
+Stripe's last fetch failed. A `BankFeed` is an interface (`accounts`,
+`link`, `transactions`), so another aggregator is another adapter behind the
+same inbox. Setting it up for a site is in
+[Deployment](/docs/deployment#the-bank-feed).
+
+## The package entries
+
+`@pravahaone/payload-payment` is the server side: the plugin, the options and the
+adapter, the customer, the webhook registrations, the inbox's functions and
+registries, the instructions' readers and the wording, the bank profiles.
+`@pravahaone/payload-payment/types` is `IncomingPayment`, `PayerPairing`,
+`PaymentInstructions` and `User`: the site's generated types where it has
+them, the plugin's fallbacks where not. `@pravahaone/payload-payment/api` is
+`paymentInstructions({ locale, purpose })`, the worded ways to pay a page
+asks for, and the reports' requests, as plain functions with no React, for
+any site to build its own section on; `@pravahaone/payload-payment/client/react` is
+`usePaymentInstructions` and the reports' reads, the same requests as
+queries in the site's TanStack Query client. The panel's strings are the `payment` translation namespace, each
+overridable from `config.i18n.translations`.
+
+## In a site that is not Pravaha
+
+The plugin registers nothing with a platform: it installs the inbox, the
+global and the customer field on the site's collections under `slugs`, the
+route for the adapter given, and the site's `access` answers every check. `dev/standalone.config.ts` in
+the source tree is that site, and its suite is what the shape is held to.

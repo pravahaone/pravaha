@@ -39,7 +39,7 @@ const postgres = postgresAdapter({
     The migration is the schema's source of truth: dev push would reshape
     columns rather than migrate values, destructive once localized fields
     hold content. A schema change is `payload migrate:regenerate` and
-    `payload migrate` until production.
+    `payload migrate:fresh` until production.
   */
   push: false,
 })

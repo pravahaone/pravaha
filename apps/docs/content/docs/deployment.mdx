@@ -582,10 +582,13 @@ signs sessions, and unset it falls back to a value that is neither stable
 across processes nor secret. `NEXT_PUBLIC_SERVER_URL` is the site's origin
 and Better Auth's base URL both, so it must agree with the redirect URIs
 registered with each OAuth provider; a malformed value throws at startup
-inside the captcha plugin with a stack that blames Turnstile. On Vercel the
-deployment supplies it: a preview answers at its deployment address and its
-branch address, links go to the first, sign-in is accepted at both, and
-Payload is given no `serverURL` there, so the panel calls whichever address
+inside the captcha plugin with a stack that blames Turnstile. On Vercel,
+Vercel's own variables come first. A preview's address is `VERCEL_URL`, any
+other build's is `VERCEL_PROJECT_PRODUCTION_URL`, and `NEXT_PUBLIC_SERVER_URL`
+is read only where neither is set. This is the reverse of Payload's website
+template, where `NEXT_PUBLIC_SERVER_URL` wins. A preview answers at its
+deployment address and its branch address, links go to the first, sign-in is
+accepted at both, and Payload is given no `serverURL` there, so the panel calls whichever address
 it was opened at. `FIELD_ENCRYPTION_KEYS` is
 required once `memberPolicy.collectBirthdate` is on and before a legal entity's
 signature is saved; losing the encryption keys loses
@@ -616,8 +619,9 @@ the new one. A package's migrations and the site's own are merged and
 ordered by name, so one command applies both.
 
 Until a site is in production its schema is one migration,
-regenerated whole on every schema change (`payload migrate:regenerate`), and
-its database is made fresh from it. The commit that goes to production first
+regenerated whole on every schema change (`payload migrate:regenerate`, which
+keeps the migration's name), and its database is made fresh from it
+(`payload migrate:fresh`). The commit that goes to production first
 cuts the baseline with `payload migrate:baseline`, and commits the
 `.baseline` file it writes beside the migration. From then on a schema change
 is a new migration (`payload migrate:create`), `migrate:regenerate` refuses,
