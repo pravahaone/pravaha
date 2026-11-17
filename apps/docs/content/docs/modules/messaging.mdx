@@ -266,8 +266,9 @@ other site leaves unread. Without `site.identity` the sender is the
 option or the origin's host; without `site.theme`, the look is
 `NEUTRAL_THEME`. `dev/standalone.config.ts` in the source tree is that site,
 with its own adapter, sender and site and no SMS plugin; its suite is what the
-shape is held to, and `pnpm check:install` installs the packed tarball into
-a bare project and sends one mail through a site's adapter.
+shape is held to, and the plugins repository's `pnpm check:install` installs
+the packed tarball into a bare project and sends one mail through a site's
+adapter.
 
 ## Mail written inside a write
 

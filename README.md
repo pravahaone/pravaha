@@ -51,6 +51,9 @@ them on port 3100. Start with `getting-started.mdx` for a local setup and
 a release is cut. `AI_POLICY.md` is the policy on AI tools, and
 `SECURITY.md` says how to report a vulnerability.
 
+`AGENTS.md` is the guide for coding agents: the layout, the commands and the
+rules the code follows.
+
 ## License
 
 MIT; see `LICENSE`.
