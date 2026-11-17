@@ -85,6 +85,6 @@ describe('the look mail wears', () => {
     expect(look.display).toBe('serif')
     expect(look.radius).toBe(6)
     expect(look.ruleWidth).toBe(1)
-    expect(look.colors.brand).toBe('#005a58')
+    expect(look.colors.brand).toBe('#005957')
   })
 })

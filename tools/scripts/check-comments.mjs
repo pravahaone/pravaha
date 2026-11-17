@@ -35,12 +35,13 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 
+import { packageDirs } from './lib/guarded.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 const ROOTS = [
-  ...['packages', 'apps'].flatMap((top) =>
-    readdirSync(join(ROOT, top)).map((name) => join(ROOT, top, name)),
-  ),
+  ...packageDirs(ROOT),
+  ...readdirSync(join(ROOT, 'apps')).map((name) => join(ROOT, 'apps', name)),
   join(ROOT, 'tools'),
 ].filter((dir) => existsSync(dir))
 

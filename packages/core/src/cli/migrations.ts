@@ -8,6 +8,7 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 
 import { type Payload, strictObject, writeMigrationIndex, z } from 'payload'
 import { type CLIRuntime, defineCLICommand } from 'payload/cli'
@@ -104,14 +105,63 @@ const readBaseline = (dir: string): Baseline | undefined => {
   return baseline as Baseline
 }
 
+/** A drizzle adapter's schema and the kit that writes its snapshots. */
+type DrizzleKitAdapter = {
+  requireDrizzleKit: () => Promise<{
+    generateDrizzleJson: (schema: unknown) => Promise<Record<string, unknown>>
+    upSnapshot?: (snapshot: Record<string, unknown>) => Record<string, unknown>
+  }>
+  schema: unknown
+}
+
+/** A snapshot without the ids that differ on every generation. */
+const getSchemaOfSnapshot = ({
+  id: _id,
+  prevId: _prevId,
+  ...schema
+}: Record<string, unknown>) => schema
+
 /**
- * Whether the config has changed since the newest migration's snapshot.
+ * Whether a drizzle adapter's schema, as the config builds it, differs from
+ * the newest migration's snapshot. Comparing the two needs no migration, so
+ * nothing asks whether a table dropped and another added are one renamed;
+ * drizzle-kit asks that while it generates one, with no terminal to answer.
+ */
+const hasDrizzleDrift = async (
+  db: DrizzleKitAdapter,
+  dir: string,
+): Promise<boolean> => {
+  const snapshots = readdirSync(dir)
+    .filter((name) => name.endsWith('.json'))
+    .sort()
+  const newest = snapshots.at(-1)
+  if (!newest) return true
+  const { generateDrizzleJson, upSnapshot } = await db.requireDrizzleKit()
+  // As the snapshot is written: JSON drops a key whose value is undefined.
+  const now = JSON.parse(
+    JSON.stringify(await generateDrizzleJson(db.schema)),
+  ) as Record<string, unknown>
+  let then = JSON.parse(readFileSync(join(dir, newest), 'utf8')) as Record<
+    string,
+    unknown
+  >
+  if (upSnapshot && Number(then.version) < Number(now.version))
+    then = upSnapshot(then)
+  return !isDeepStrictEqual(getSchemaOfSnapshot(then), getSchemaOfSnapshot(now))
+}
+
+/**
+ * Whether the config has changed since the newest migration's snapshot. On
+ * a drizzle adapter the two schemas are compared. Elsewhere,
  * `createMigration` with `skipEmpty` writes nothing when they agree; a file
  * it does write is the drift, removed again with its snapshot and the
  * index written without it (whether the probe returns or throws), so the
  * directory is as it was.
  */
 const detectDrift = async (payload: Payload, dir: string): Promise<boolean> => {
+  const db = payload.db as unknown as Partial<DrizzleKitAdapter>
+  if (typeof db.requireDrizzleKit === 'function')
+    return hasDrizzleDrift(db as DrizzleKitAdapter, dir)
   const before = migrationsIn(dir)
   const left = (existsSync(dir) ? readdirSync(dir) : []).find((name) =>
     DRIFT_PROBE.test(name),

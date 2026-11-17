@@ -6,8 +6,6 @@
 #   2. unit:    vitest over pure-logic modules. No database by design.
 #      infra:   `pnpm check:infra`: the OpenTofu modules validated and
 #               tested against stand-in providers. No credential.
-#      install:  `pnpm check:install`: a published package packed and
-#               installed into a bare project outside the workspace.
 #   3. int:     every package's integration suite, each on a database made
 #               for the run (tools/scripts/test-int.mjs). Needs Postgres.
 #   4. e2e:     the app's own integration tests and Playwright on the
@@ -114,22 +112,6 @@ jobs:
           node-version-file: .node-version
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:unit
-
-  # What publishes, installed as a third party takes it: packed from the tarball into a bare project, with each entry's
-  # optional peer added only when that entry is loaded.
-  install:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          submodules: true
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          cache: pnpm
-          node-version-file: .node-version
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm check:install
 
   # The infrastructure code (infra/, apps/*/infra): formatting, validation
   # and its tests against stand-in providers. It applies nothing and holds

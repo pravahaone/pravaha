@@ -225,3 +225,55 @@ describe('regenerating the one migration', () => {
     )
   })
 })
+
+describe('the drift check on a drizzle adapter', () => {
+  /** A drizzle adapter whose config builds `now`, and whose probe would ask. */
+  const drizzle = (now: object) => {
+    const { add, dir, payload, run } = setUp()
+    writeFileSync(
+      join(dir, `${FIRST}.json`),
+      `${JSON.stringify({ id: 'a', prevId: 'z', tables: { pages: {} }, version: '7' })}\n`,
+    )
+    const db = payload.db as unknown as Record<string, unknown>
+    const create = db.createMigration as (args: {
+      migrationName: string
+    }) => Promise<unknown>
+    db.schema = {}
+    db.requireDrizzleKit = async () => ({
+      generateDrizzleJson: async () => ({ ...now, id: 'b', prevId: 'y' }),
+    })
+    // drizzle-kit asks on a table dropped and another added; here it would hang.
+    db.createMigration = async (args: { migrationName: string }) => {
+      if (args.migrationName !== 'initial')
+        throw new Error('the drift check generated a migration')
+      return create(args)
+    }
+    return { add, dir, run }
+  }
+
+  it('compares the config with the snapshot, and finds none where only ids differ', async () => {
+    const { run } = drizzle({ tables: { pages: {} }, version: '7' })
+    await expect(run(migrateRegenerate)).resolves.toMatchObject({
+      result: { migration: `${FIRST}.ts`, written: false },
+    })
+  })
+
+  it('finds none where the built schema holds keys its written snapshot leaves out', async () => {
+    const { run } = drizzle({
+      tables: { pages: {} },
+      // A key with no value, as drizzle-kit builds it; JSON drops it from the file.
+      uniqueConstraints: undefined,
+      version: '7',
+    })
+    await expect(run(migrateRegenerate)).resolves.toMatchObject({
+      result: { migration: `${FIRST}.ts`, written: false },
+    })
+  })
+
+  it('finds a table dropped and another added without generating a migration', async () => {
+    const { run } = drizzle({ tables: { posts: {} }, version: '7' })
+    await expect(run(migrateRegenerate)).resolves.toMatchObject({
+      result: { migration: `${REGENERATED}.ts`, written: true },
+    })
+  })
+})

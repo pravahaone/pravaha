@@ -21,6 +21,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, normalize, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { packageDirs } from './lib/guarded.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SUBTREES = ['src', 'test', 'dev', 'emails', 'messages', 'scripts']
 const APP = 'apps/starter'
@@ -73,8 +75,7 @@ const walk = (dir, entries, out = []) => {
 }
 
 const findings = [
-  ...readdirSync(join(ROOT, 'packages')).flatMap((pkg) => {
-    const dir = join(ROOT, 'packages', pkg)
+  ...packageDirs(ROOT).flatMap((dir) => {
     const entries = entriesOf(dir)
     return SUBTREES.map((sub) => join(dir, sub))
       .filter((sub) => existsSync(sub))

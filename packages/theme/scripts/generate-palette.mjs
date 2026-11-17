@@ -38,6 +38,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { parseArgs } from 'node:util'
 /* ------------------------------------------------------------------ color */
 
 // One contrast implementation, shared with the runtime scrim maths.
@@ -154,12 +155,26 @@ const check = (mode, tokens) =>
 
 /* -------------------------------------------------------------------- cli */
 
-const args = process.argv.slice(2)
-const flag = (name, fallback = null) => {
-  const i = args.indexOf(`--${name}`)
-  return i === -1 ? fallback : args[i + 1]
-}
-const has = (name) => args.includes(`--${name}`)
+const { values: options } = parseArgs({
+  options: Object.fromEntries([
+    ...[
+      'accent',
+      'brand',
+      'label',
+      'name',
+      'out',
+      'rule-mode',
+      'surface-chroma',
+      'surface-hue',
+    ].map((name) => [name, { type: 'string' }]),
+    ...['declare', 'force', 'json', 'stdout'].map((name) => [
+      name,
+      { type: 'boolean' },
+    ]),
+  ]),
+})
+const flag = (name, fallback = null) => options[name] ?? fallback
+const has = (name) => options[name] === true
 
 const name = flag('name')
 

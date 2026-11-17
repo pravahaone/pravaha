@@ -1,0 +1,13 @@
+{
+  "packages/next/src/content/blocks/code/code.tsx": 2,
+  "packages/next/src/content/blocks/video-embed.tsx": 5,
+  "packages/next/src/content/command-palette.tsx": 1,
+  "packages/next/src/content/media/video-media.tsx": 2,
+  "packages/next/src/donation/donations-section.tsx": 1,
+  "packages/next/src/donation/donate-client.tsx": 1,
+  "packages/next/src/donation/verify-client.tsx": 2,
+  "packages/next/src/payment/payment-ways.tsx": 1,
+  "packages/next/src/profile/lib/identicon.tsx": 1,
+  "packages/next/src/reservation/ticket-scanner.tsx": 1,
+  "packages/next/src/reservation/ticket.tsx": 1
+}

@@ -8,13 +8,14 @@
   "type": "module",
   "scripts": {
     "build": "turbo run build",
-    "check": "turbo run check lint && node tools/scripts/check-format.mjs && node tools/scripts/check-file-names.mjs && node tools/scripts/check-comments.mjs && node tools/scripts/check-knip.mjs",
+    "check": "turbo run check lint && node tools/scripts/check-format.mjs && node tools/scripts/check-client-boundaries.mjs && node tools/scripts/check-file-names.mjs && node tools/scripts/check-locales.mjs && node tools/scripts/check-panel-keys.mjs && node tools/scripts/check-option-tables.mjs && node tools/scripts/check-payload-peers.mjs && node tools/scripts/check-ui-strings.mjs && node tools/scripts/check-literal-colors.mjs && node tools/scripts/check-link-roles.mjs && node tools/scripts/check-form-state.mjs && node tools/scripts/check-url-reads.mjs && node tools/scripts/check-zone-reads.mjs && node tools/scripts/check-endpoint-answers.mjs && node tools/scripts/check-server-strings.mjs && node tools/scripts/check-access.mjs && node tools/scripts/check-comments.mjs && knip --no-progress --no-config-hints && node tools/scripts/generate-registry.mjs --check && node tools/scripts/better-auth-ui.mjs --check && node tools/scripts/shadcn-ui.mjs --check",
     "check:infra": "sh infra/scripts/check.sh",
     "check:types": "turbo run check:types",
     "clean": "turbo run clean && rm -rf node_modules/.cache",
     "dev": "turbo run dev",
     "format": "oxfmt",
     "format:check": "node tools/scripts/check-format.mjs",
+    "generate:registry": "node tools/scripts/generate-registry.mjs",
     "lint": "turbo run lint",
     "lint:fix": "turbo run lint:fix",
     "release": "node tools/scripts/release.mjs",
@@ -22,9 +23,11 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "test:int": "turbo run test:int",
+    "test:int:fresh": "node tools/scripts/test-int.mjs",
     "test:unit": "turbo run test:unit"
   },
   "devDependencies": {
+    "intl-messageformat": "catalog:",
     "knip": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

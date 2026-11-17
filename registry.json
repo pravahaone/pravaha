@@ -57,7 +57,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 456
+        "lines": 455
       }
     },
     {
@@ -91,7 +91,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 199
+        "lines": 202
       }
     },
     {
@@ -157,7 +157,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 646
+        "lines": 655
       }
     },
     {
@@ -191,7 +191,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 292
+        "lines": 300
       }
     },
     {
@@ -350,14 +350,14 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1704
+        "lines": 1721
       }
     },
     {
       "name": "content-blocks-render-blocks",
       "type": "registry:block",
       "title": "RenderBlocks",
-      "description": "Renders a page layout.",
+      "description": "A page's layout of blocks, each drawn by the renderer the site's registry names for its slug (defineRenderers), else by the module's own; components overrides both for one call.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
@@ -662,7 +662,7 @@
       ],
       "meta": {
         "files": 54,
-        "lines": 3739
+        "lines": 3783
       }
     },
     {
@@ -727,7 +727,7 @@
       ],
       "meta": {
         "files": 8,
-        "lines": 706
+        "lines": 710
       }
     },
     {
@@ -798,14 +798,14 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 735
+        "lines": 739
       }
     },
     {
       "name": "content-command-palette",
       "type": "registry:block",
       "title": "CommandPalette",
-      "description": "⌘K palette over pages, posts and legal documents.",
+      "description": "The ⌘K search palette over pages, posts and legal documents, built on Base UI's Autocomplete: a palette runs an action and holds no selected value, so neither Combobox nor the UI package's combobox wrappers fit.",
       "dependencies": [
         "@base-ui/react",
         "@pravahaone/payload-content",
@@ -826,7 +826,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 248
+        "lines": 247
       }
     },
     {
@@ -858,7 +858,7 @@
       "name": "content-error-page",
       "type": "registry:block",
       "title": "ErrorPage",
-      "description": "The site's error boundary under [locale]: a page that throws keeps the site's header and footer and offers a retry, worded in the reader's language.",
+      "description": "The site's error boundary under [locale]: a page that throws keeps the site's header and footer and offers a retry in the reader's language.",
       "dependencies": [
         "@pravahaone/payload-content",
         "next",
@@ -884,7 +884,7 @@
       "name": "content-heros-background",
       "type": "registry:block",
       "title": "HeroBackground, headerOverlayAttrs, heroTextTreatment",
-      "description": "Everything behind a hero's text: the image or video, and the measured scrim.",
+      "description": "Everything behind a hero's text: the image or video, and the scrim, an overlay measured from the region the text covers so the text keeps its contrast.",
       "dependencies": [
         "@pravahaone/payload-content",
         "@pravahaone/theme",
@@ -933,7 +933,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 539
+        "lines": 538
       }
     },
     {
@@ -1025,14 +1025,14 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 719
+        "lines": 722
       }
     },
     {
       "name": "content-heros-render-hero",
       "type": "registry:block",
       "title": "DEFAULT_HEROS, RenderHero",
-      "description": "A page's hero, drawn by the renderer the deployment's registry names for its type, else by this module's own (the open-core seam's hero half).",
+      "description": "A page's hero, drawn by the renderer the site's registry names for its type, else by the module's own.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
@@ -1204,7 +1204,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 1941
+        "lines": 1955
       }
     },
     {
@@ -1232,7 +1232,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 209
+        "lines": 214
       }
     },
     {
@@ -1259,7 +1259,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 71
+        "lines": 76
       }
     },
     {
@@ -1340,7 +1340,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 769
+        "lines": 778
       }
     },
     {
@@ -1409,7 +1409,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 668
+        "lines": 672
       }
     },
     {
@@ -1458,7 +1458,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 323
+        "lines": 333
       }
     },
     {
@@ -1505,7 +1505,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 437
+        "lines": 445
       }
     },
     {
@@ -1549,7 +1549,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 361
+        "lines": 372
       }
     },
     {
@@ -1598,14 +1598,14 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 333
+        "lines": 343
       }
     },
     {
       "name": "content-live-preview-listener",
       "type": "registry:block",
       "title": "LivePreviewListener",
-      "description": "Refreshes the route while the admin panel edits the document it shows, so a draft page redraws as an editor types; mounted on a route only in draft mode.",
+      "description": "A listener that refreshes the route while the admin panel edits the document it shows, so a draft page redraws as an editor types; mounted on a route only in draft mode.",
       "dependencies": [
         "@payloadcms/live-preview-react",
         "@pravahaone/payload-content",
@@ -1671,7 +1671,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 409
+        "lines": 408
       }
     },
     {
@@ -1875,7 +1875,7 @@
       ],
       "meta": {
         "files": 25,
-        "lines": 1612,
+        "lines": 1629,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2032,7 +2032,7 @@
       ],
       "meta": {
         "files": 24,
-        "lines": 1575,
+        "lines": 1592,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2069,7 +2069,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 112,
+        "lines": 118,
         "renderer": {
           "kind": "blocks",
           "key": "documents",
@@ -2304,7 +2304,7 @@
       ],
       "meta": {
         "files": 38,
-        "lines": 2472,
+        "lines": 2500,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2370,7 +2370,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 444,
+        "lines": 443,
         "renderer": {
           "kind": "blocks",
           "key": "gallery",
@@ -2386,7 +2386,7 @@
       "name": "content-renderer-block-media-block",
       "type": "registry:block",
       "title": "MediaBlock",
-      "description": "A media block renders its image or video and caption, and does not contain itself.",
+      "description": "The media block: its image or video and caption, with no container of its own.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
@@ -2527,7 +2527,7 @@
       ],
       "meta": {
         "files": 24,
-        "lines": 1575,
+        "lines": 1592,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2591,7 +2591,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 478,
+        "lines": 477,
         "renderer": {
           "kind": "blocks",
           "key": "videoEmbed",
@@ -2764,7 +2764,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1815,
+        "lines": 1832,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -2926,7 +2926,7 @@
       ],
       "meta": {
         "files": 25,
-        "lines": 1597,
+        "lines": 1614,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3088,7 +3088,7 @@
       ],
       "meta": {
         "files": 25,
-        "lines": 1647,
+        "lines": 1660,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3142,7 +3142,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 342,
+        "lines": 350,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3199,7 +3199,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 396,
+        "lines": 404,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3290,7 +3290,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 769,
+        "lines": 778,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3369,7 +3369,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 668,
+        "lines": 672,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -3428,7 +3428,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 323,
+        "lines": 333,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -3485,7 +3485,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 437,
+        "lines": 445,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3539,7 +3539,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 361,
+        "lines": 372,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -3598,7 +3598,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 333,
+        "lines": 343,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -3615,7 +3615,7 @@
       "name": "content-request-defaults",
       "type": "registry:block",
       "title": "RequestDefaults",
-      "description": "Hands every plugin's requests on the page Payload's API route and the page's language, before any is made: rendered at the top of the site's frame, it runs ahead of every effect that fetches.",
+      "description": "A component that hands every plugin's requests on the page Payload's API route and the page's language before any is made: rendered at the top of the site's frame, it runs ahead of every effect that fetches.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-content"
@@ -3637,7 +3637,7 @@
       "name": "content-rich-text",
       "type": "registry:block",
       "title": "RichText",
-      "description": "A rich-text field rendered with the site's converters: headings, links that resolve a document's site path, uploads, and the blocks an editor embedded, drawn by the deployment's registry over this module's own.",
+      "description": "A rich-text field rendered with the site's converters: headings, links that resolve a document's site path, uploads, and the blocks an editor embedded, drawn by the site's registry over this module's own.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
@@ -3778,7 +3778,7 @@
       ],
       "meta": {
         "files": 24,
-        "lines": 1575
+        "lines": 1592
       }
     },
     {
@@ -3801,7 +3801,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 116
+        "lines": 119
       }
     },
     {
@@ -3987,14 +3987,14 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1853
+        "lines": 1879
       }
     },
     {
       "name": "content-site-header",
       "type": "registry:block",
       "title": "SiteHeader",
-      "description": "The sticky site header: notification strip, logo, navigation and the deployment's utility controls.",
+      "description": "The sticky site header: notification strip, logo, navigation and the site's utility controls.",
       "dependencies": [
         "@base-ui/react",
         "@icons-pack/react-simple-icons",
@@ -4116,14 +4116,14 @@
       ],
       "meta": {
         "files": 20,
-        "lines": 2445
+        "lines": 2441
       }
     },
     {
       "name": "content-site-panel-layouts",
       "type": "registry:block",
       "title": "DEFAULT_PANEL_LAYOUTS, DescribedLayout, LinksLayout, TilesLayout",
-      "description": "Upstream's layouts by preset name; a deployment's own override or extend them.",
+      "description": "The module's own layouts by preset name; a site's own override or extend them.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@pravahaone/payload-content",
@@ -4185,14 +4185,48 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1044
+        "lines": 1047
+      }
+    },
+    {
+      "name": "donation-donate-client",
+      "type": "registry:block",
+      "title": "DonateClient",
+      "description": "The donate page, generated, and for a visitor: a few words of the organization's own, the card form (which alone asks for an account), the other ways to donate, each worded by the platform from what the organization filled in, and what the ",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/next",
+        "@pravahaone/payload-donation",
+        "@pravahaone/payload-payment",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "lucide-react",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "alert",
+        "button",
+        "ui-feedback-form-status",
+        "ui-form-form"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/donation/donate-client.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/donation/donate-client.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 567
       }
     },
     {
       "name": "donation-donations-section",
       "type": "registry:block",
       "title": "DonationsSection",
-      "description": "The donor's own giving on the account page: the ledger's rows for the signed-in member, by year, with the receipt and the annual letter as downloads.",
+      "description": "The donor's own donations on the account page: the ledger's rows for the signed-in member, by year, with the receipt and the annual letter as downloads.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -4238,48 +4272,14 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 954
-      }
-    },
-    {
-      "name": "donation-give-client",
-      "type": "registry:block",
-      "title": "DonateClient",
-      "description": "The give page, generated, and for a visitor: a few words of the organization's own, the card form — which alone asks for an account — the other ways to give, each worded by the platform from what the organization filled in, and what the leg",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/next",
-        "@pravahaone/payload-donation",
-        "@pravahaone/payload-payment",
-        "@pravahaone/payload-profile",
-        "@tanstack/react-query",
-        "lucide-react",
-        "next",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "alert",
-        "button",
-        "ui-feedback-form-status",
-        "ui-form-form"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/donation/give-client.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/donation/give-client.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 567
+        "lines": 931
       }
     },
     {
       "name": "donation-recurring-donation-hold",
       "type": "registry:block",
       "title": "RecurringDonationHold",
-      "description": "Around the page that closes the account: while the member has a recurring donation still running, the server refuses the closing, so the reason and the way to the page that cancels it stand in the page's place, and no link is mailed that wo",
+      "description": "A wrapper for the page that closes the account.",
       "dependencies": [
         "@pravahaone/payload-donation",
         "@pravahaone/payload-profile",
@@ -4306,7 +4306,7 @@
       "name": "donation-recurring-donation-section",
       "type": "registry:block",
       "title": "RecurringDonationSection",
-      "description": "\"Manage or cancel my recurring donation\": the current plan, and a hand-off to the processor's own billing portal for anything that changes it — no cancel or change-payment-method form of the module's own.",
+      "description": "\"Manage or cancel my recurring donation\": the current plan, and a hand-off to the processor's own billing portal for anything that changes it: no cancel or change-payment-method form of the module's own.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-donation",
@@ -4336,7 +4336,7 @@
       "name": "donation-verify-client",
       "type": "registry:block",
       "title": "VerifyClient",
-      "description": "The public verification page for the code printed on a receipt or an annual letter: whoever holds a letter, signed out, lands here and reads the server's answer inside the organization's own site chrome, which is what says the answer is the",
+      "description": "The public verification page for the code printed on a receipt or an annual letter.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-donation",
@@ -4354,7 +4354,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 119
+        "lines": 118
       }
     },
     {
@@ -4483,7 +4483,7 @@
       "name": "location-location-detail",
       "type": "registry:block",
       "title": "LocationDetail",
-      "description": "A location's built-in landing page (module mode): its name and town, the hero image, the location header — address, phones, hours, the contact card and the structured data, the same component the locationHeader block renders on an editor's ",
+      "description": "A location's built-in page, when the location plugin's pages is 'module': its name and town, the hero image, the location header (the same component the locationHeader block renders on an editor's page), the description, and the documents o",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -4509,7 +4509,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 246
+        "lines": 247
       }
     },
     {
@@ -4532,7 +4532,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 145
+        "lines": 147
       }
     },
     {
@@ -4550,7 +4550,7 @@
           "type": "registry:file"
         }
       ],
-      "docs": "Import the stylesheet it copied after @pravahaone/ui/globals.css, and declare it under `theme.palettes` in pravaha.config.ts: {\"value\":\"cool-teal\",\"label\":\"Cool gray and teal\",\"description\":\"Cool neutrals, deep teal. Pairs naturally with Civic.\",\"colors\":{\"surface\":\"#f9fcff\",\"surface-raised\":\"#ffffff\",\"surface-sunken\":\"#eff4f8\",\"ink\":\"#191e21\",\"ink-muted\":\"#565c60\",\"brand\":\"#005a58\",\"brand-ink\":\"#f9fcff\",\"rule\":\"#dadfe2\"}}.",
+      "docs": "Import the stylesheet it copied after @pravahaone/ui/globals.css, and declare it under `theme.palettes` in pravaha.config.ts: {\"value\":\"cool-teal\",\"label\":\"Cool gray and teal\",\"description\":\"Cool neutrals, deep teal. Pairs naturally with Civic.\",\"colors\":{\"surface\":\"#f9fcff\",\"surface-raised\":\"#ffffff\",\"surface-sunken\":\"#eff4f8\",\"ink\":\"#191e21\",\"ink-muted\":\"#565c60\",\"brand\":\"#005957\",\"brand-ink\":\"#f9fcff\",\"rule\":\"#dadfe2\"}}.",
       "meta": {
         "declare": {
           "value": "cool-teal",
@@ -4562,7 +4562,7 @@
             "surface-sunken": "#eff4f8",
             "ink": "#191e21",
             "ink-muted": "#565c60",
-            "brand": "#005a58",
+            "brand": "#005957",
             "brand-ink": "#f9fcff",
             "rule": "#dadfe2"
           }
@@ -4618,20 +4618,20 @@
           "type": "registry:file"
         }
       ],
-      "docs": "Import the stylesheet it copied after @pravahaone/ui/globals.css, and declare it under `theme.palettes` in pravaha.config.ts: {\"value\":\"sand-saffron\",\"label\":\"Sand and saffron\",\"description\":\"Warmer paper, saffron accent. More opinionated.\",\"colors\":{\"surface\":\"#fffbf3\",\"surface-raised\":\"#ffffff\",\"surface-sunken\":\"#fbf2e6\",\"ink\":\"#201c17\",\"ink-muted\":\"#5f5a54\",\"brand\":\"#8d4917\",\"brand-ink\":\"#fffbf3\",\"rule\":\"#e5ddd2\"}}.",
+      "docs": "Import the stylesheet it copied after @pravahaone/ui/globals.css, and declare it under `theme.palettes` in pravaha.config.ts: {\"value\":\"sand-saffron\",\"label\":\"Sand and saffron\",\"description\":\"Warmer paper, saffron accent. More opinionated.\",\"colors\":{\"surface\":\"#fffbf6\",\"surface-raised\":\"#ffffff\",\"surface-sunken\":\"#fbf2e6\",\"ink\":\"#201c17\",\"ink-muted\":\"#5f5a54\",\"brand\":\"#8d4917\",\"brand-ink\":\"#fffbf6\",\"rule\":\"#e5ddd2\"}}.",
       "meta": {
         "declare": {
           "value": "sand-saffron",
           "label": "Sand and saffron",
           "description": "Warmer paper, saffron accent. More opinionated.",
           "colors": {
-            "surface": "#fffbf3",
+            "surface": "#fffbf6",
             "surface-raised": "#ffffff",
             "surface-sunken": "#fbf2e6",
             "ink": "#201c17",
             "ink-muted": "#5f5a54",
             "brand": "#8d4917",
-            "brand-ink": "#fffbf3",
+            "brand-ink": "#fffbf6",
             "rule": "#e5ddd2"
           }
         }
@@ -4689,7 +4689,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 54
+        "lines": 52
       }
     },
     {
@@ -4814,7 +4814,7 @@
       "name": "profile-account-account-nudge-toasts",
       "type": "registry:block",
       "title": "AccountNudgeToasts",
-      "description": "The reminder outside the account area: once per browser session, a toast that points at what AccountNudges shows on the account pages.",
+      "description": "The reminder outside the account area: once per browser session, a toast pointing at what AccountNudges shows on the account pages.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -4844,7 +4844,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 416
+        "lines": 404
       }
     },
     {
@@ -4888,14 +4888,14 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 687
+        "lines": 684
       }
     },
     {
       "name": "profile-account-account-nudges-context",
       "type": "registry:block",
       "title": "AccountNudgesProvider, useAccountNudges",
-      "description": "One reading of what is outstanding on the signed-in member's account, for everything that shows it: the number on the header's avatar, the box on the account pages and the reminder outside them.",
+      "description": "One reading of what is outstanding on the signed-in member's account, for everything that shows it: the number on the header's avatar, the box on the account pages and the reminder outside them, so the three agree.",
       "dependencies": [
         "@pravahaone/payload-profile"
       ],
@@ -4914,7 +4914,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 255
+        "lines": 250
       }
     },
     {
@@ -4944,7 +4944,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 196
+        "lines": 188
       }
     },
     {
@@ -4979,14 +4979,14 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 227
+        "lines": 219
       }
     },
     {
       "name": "profile-account-add-email-client",
       "type": "registry:block",
       "title": "AddEmailClient",
-      "description": "Redeems the \"add a secondary email\" link requestAddEmailEndpoint mails.",
+      "description": "The page that redeems the \"add a secondary email\" link requestAddEmailEndpoint mails.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5012,7 +5012,7 @@
       "name": "profile-account-add-email-dialog",
       "type": "registry:block",
       "title": "AddEmailDialog",
-      "description": "\"Add another\": adds a new secondary email address, no password.",
+      "description": "The \"Add another\" dialog for a new secondary email address, with no password: it posts to /api/users/request-add-email, and the emailed link redeems it at /account/add-email.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5036,7 +5036,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 122
+        "lines": 126
       }
     },
     {
@@ -5073,7 +5073,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 708
+        "lines": 710
       }
     },
     {
@@ -5119,7 +5119,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 973
+        "lines": 975
       }
     },
     {
@@ -5190,14 +5190,14 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 347
+        "lines": 344
       }
     },
     {
       "name": "profile-account-both-names-dialog",
       "type": "registry:block",
       "title": "BothNamesDialog",
-      "description": "Asks for the first and the last name, both, for a form that names its guest by them (a booking) when the account holds fewer; written through Better Auth's /update-user.",
+      "description": "A dialog that asks for both the first and the last name, for a form that names its guest by them (a booking) when the account holds fewer; written through Better Auth's /update-user.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5227,7 +5227,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 146
+        "lines": 145
       }
     },
     {
@@ -5295,7 +5295,8 @@
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "button",
@@ -5330,14 +5331,14 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 436
+        "lines": 426
       }
     },
     {
       "name": "profile-account-delete-account-section",
       "type": "registry:block",
       "title": "DeleteAccountSection",
-      "description": "The Security tab's \"danger zone\": a small card that only links to /account/delete-account, the dedicated page that runs the flow.",
+      "description": "The Security tab's \"danger zone\": a small card that links to /account/delete-account, the page that runs the flow.",
       "dependencies": [
         "@pravahaone/payload-profile",
         "next",
@@ -5361,7 +5362,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 67
+        "lines": 61
       }
     },
     {
@@ -5428,14 +5429,14 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 560
+        "lines": 564
       }
     },
     {
       "name": "profile-account-nav",
       "type": "registry:block",
       "title": "AccountNav",
-      "description": "Header account control: a sign-in icon when signed out, an avatar menu when signed in, so signing out is reachable from every page.",
+      "description": "The header's account control: a sign-in icon when signed out, an avatar menu when signed in, so signing out is reachable from every page.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5480,14 +5481,14 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 612
+        "lines": 624
       }
     },
     {
       "name": "profile-account-phone-dialog",
       "type": "registry:block",
       "title": "PhoneDialog",
-      "description": "Adds a phone number to PhoneSection's rows, or edits one, through the whole-array PATCH the row actions use.",
+      "description": "The dialog that adds a phone number to PhoneSection's list or edits one, through the whole-array PATCH the row actions use.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5511,14 +5512,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 185
+        "lines": 182
       }
     },
     {
       "name": "profile-account-phone-section",
       "type": "registry:block",
       "title": "PhoneSection",
-      "description": "Self-service editing for the user's phones array, structured like AddressSection: a row list with a kebab menu per row, not a form, and kebab actions fire immediately.",
+      "description": "The member's phone numbers (phones on the user), laid out as AddressSection is: a list with a menu of actions per number, each saving at once.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5558,7 +5559,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 695
+        "lines": 671
       }
     },
     {
@@ -5585,7 +5586,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 359
+        "lines": 361
       }
     },
     {
@@ -5626,7 +5627,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 324
+        "lines": 319
       }
     },
     {
@@ -5686,9 +5687,9 @@
           "target": "components/pravaha/profile/account/profile-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/auth-kit-provider.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-ui-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/auth-kit-provider.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-ui-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-provider.tsx",
@@ -5731,24 +5732,24 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/current-user-sync.tsx",
+          "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/current-user-sync.tsx"
+          "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/name-fields.tsx",
+          "path": "packages/next/src/profile/auth-ui/name-fields.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/name-fields.tsx"
+          "target": "components/pravaha/profile/auth-ui/name-fields.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/additional-field.tsx",
@@ -5868,7 +5869,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5180,
+        "lines": 5154,
         "betterAuthUi": {
           "files": 12,
           "lines": 1488
@@ -5936,7 +5937,7 @@
       "name": "profile-account-security-client",
       "type": "registry:block",
       "title": "SecurityClient",
-      "description": "The Security tab: the sessions signed in now (with when and from where this one signed in), the password, the second factor and passkeys, where one-time codes go, the accounts linked, and closing the account.",
+      "description": "The Security tab: the sessions signed in now (with when and from where this one signed in), the password, the second factor and passkeys, where one-time codes go, the linked accounts, and closing the account.",
       "dependencies": [
         "@better-auth-ui/core",
         "@better-auth-ui/react",
@@ -5992,9 +5993,9 @@
           "target": "components/pravaha/profile/account/security-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/auth-kit-provider.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-ui-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/auth-kit-provider.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-ui-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-provider.tsx",
@@ -6037,19 +6038,19 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/current-user-sync.tsx",
+          "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/current-user-sync.tsx"
+          "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkeys.tsx",
@@ -6209,7 +6210,7 @@
       ],
       "meta": {
         "files": 44,
-        "lines": 4675,
+        "lines": 4664,
         "betterAuthUi": {
           "files": 32,
           "lines": 3939
@@ -6220,7 +6221,7 @@
       "name": "profile-account-two-factor-channel-section",
       "type": "registry:block",
       "title": "TwoFactorChannelSection",
-      "description": "Where the one-time code for the second factor is sent: a channel for the existing code factor, not a new factor, so it shows once two-factor is on.",
+      "description": "Where the second factor's one-time code is sent, shown once two-factor is on.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6247,7 +6248,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 128
+        "lines": 125
       }
     },
     {
@@ -6278,7 +6279,7 @@
       "name": "profile-account-verify-phone-dialog",
       "type": "registry:block",
       "title": "VerifyPhoneDialog",
-      "description": "Verifies one phone number by the one-time code requestPhoneVerificationEndpoint sends.",
+      "description": "The dialog that verifies one phone number by the one-time code requestPhoneVerificationEndpoint sends.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6303,7 +6304,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 231
+        "lines": 230
       }
     },
     {
@@ -6334,11 +6335,58 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 117
+        "lines": 116
       }
     },
     {
-      "name": "profile-auth-kit-auth-kit-provider",
+      "name": "profile-auth-link-error-toast",
+      "type": "registry:block",
+      "title": "LinkErrorToast",
+      "description": "The toast a failed email link shows.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "ui-feedback-toast-region"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth/link-error-toast.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth/link-error-toast.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 38
+      }
+    },
+    {
+      "name": "profile-auth-route-auth-gate",
+      "type": "registry:block",
+      "title": "RouteAuthGate",
+      "description": "The page's half of a signed-in-only area.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth/route-auth-gate.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth/route-auth-gate.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 56
+      }
+    },
+    {
+      "name": "profile-auth-ui-auth-ui-provider",
       "type": "registry:block",
       "title": "AuthUIProvider",
       "description": "The provider every sign-in screen and account card renders inside: the library's, given the site's router, links, paths and profile's strings for locale.",
@@ -6357,9 +6405,9 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "packages/next/src/profile/auth-kit/auth-kit-provider.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-ui-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/auth-kit-provider.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-ui-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-provider.tsx",
@@ -6402,24 +6450,24 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/current-user-sync.tsx",
+          "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/current-user-sync.tsx"
+          "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         }
       ],
       "meta": {
         "files": 12,
-        "lines": 490,
+        "lines": 488,
         "betterAuthUi": {
           "files": 8,
           "lines": 262
@@ -6427,7 +6475,7 @@
       }
     },
     {
-      "name": "profile-auth-kit-auth-kit-view",
+      "name": "profile-auth-ui-auth-ui-view",
       "type": "registry:block",
       "title": "AuthUIView",
       "description": "One of the sign-in screens (path is the segment under /<locale>/login/), inside the library's provider, with what the page knows from the server.",
@@ -6468,9 +6516,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/profile/auth-kit/auth-kit-view.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-ui-view.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/auth-kit-view.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-ui-view.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth.tsx",
@@ -6568,9 +6616,9 @@
           "target": "components/pravaha/profile/better-auth-ui/components/auth/verify-email.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/auth-kit-provider.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-ui-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/auth-kit-provider.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-ui-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-provider.tsx",
@@ -6613,24 +6661,24 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/current-user-sync.tsx",
+          "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/current-user-sync.tsx"
+          "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-kit/name-fields.tsx",
+          "path": "packages/next/src/profile/auth-ui/name-fields.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-kit/name-fields.tsx"
+          "target": "components/pravaha/profile/auth-ui/name-fields.tsx"
         },
         {
           "path": "packages/next/src/profile/honorifics.tsx",
@@ -6640,7 +6688,7 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 3991,
+        "lines": 3989,
         "betterAuthUi": {
           "files": 27,
           "lines": 3498
@@ -6648,57 +6696,10 @@
       }
     },
     {
-      "name": "profile-auth-link-error-toast",
-      "type": "registry:block",
-      "title": "LinkErrorToast",
-      "description": "What a link from an email says when it fails.",
-      "dependencies": [
-        "@pravahaone/payload-profile",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "ui-feedback-toast-region"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/profile/auth/link-error-toast.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth/link-error-toast.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 40
-      }
-    },
-    {
-      "name": "profile-auth-route-auth-gate",
-      "type": "registry:block",
-      "title": "RouteAuthGate",
-      "description": "The page's half of a signed-in-only area.",
-      "dependencies": [
-        "@pravahaone/payload-profile",
-        "next",
-        "next-intl"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/profile/auth/route-auth-gate.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth/route-auth-gate.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 56
-      }
-    },
-    {
       "name": "profile-honorifics",
       "type": "registry:block",
       "title": "HonorificsProvider, useHonorificPrefixOptions",
-      "description": "The titles the deployment declared beside the platform's own, for the client components that offer or label one; the site's frame mounts it once.",
+      "description": "The titles the site declared beside the platform's own, for the client components that offer or label one; the site's frame mounts it once.",
       "dependencies": [
         "@pravahaone/payload-profile"
       ],
@@ -6756,7 +6757,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 70
+        "lines": 76
       }
     },
     {
@@ -6785,7 +6786,7 @@
       "name": "profile-preferences-color-scheme-sync",
       "type": "registry:block",
       "title": "ColorSchemeSync",
-      "description": "Applies a signed-in member's saved color scheme once per browser tab per sign-in.",
+      "description": "A component that applies a signed-in member's saved color scheme once per browser tab per sign-in.",
       "dependencies": [
         "@pravahaone/payload-profile",
         "@pravahaone/theme"
@@ -6807,7 +6808,7 @@
       "name": "profile-preferences-locale-sync",
       "type": "registry:block",
       "title": "LocaleSync",
-      "description": "Takes a signed-in member to the language their account prefers, once per browser tab per sign-in.",
+      "description": "A component that takes a signed-in member to the language their account prefers, once per browser tab per sign-in.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6855,7 +6856,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 268
+        "lines": 264
       }
     },
     {
@@ -6907,7 +6908,7 @@
       "name": "publication-download-link",
       "type": "registry:block",
       "title": "DownloadLink",
-      "description": "The download of a publication.",
+      "description": "The download link of a publication.",
       "dependencies": [
         "@pravahaone/payload-publication",
         "lucide-react"
@@ -6994,7 +6995,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 47
+        "lines": 50
       }
     },
     {
@@ -7020,31 +7021,7 @@
       }
     },
     {
-      "name": "reservation-code-jump",
-      "type": "registry:block",
-      "title": "CodeJump",
-      "description": "A ticket code typed or pasted at the desk opens what its QR would have: the registration's desk screen.",
-      "dependencies": [
-        "@pravahaone/payload-reservation",
-        "next"
-      ],
-      "registryDependencies": [
-        "button"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/reservation/code-jump.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/code-jump.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 49
-      }
-    },
-    {
-      "name": "reservation-desk-home",
+      "name": "reservation-check-in-home",
       "type": "registry:block",
       "title": "CheckInHome",
       "description": "The desk's front page: the events that are on or coming, each opening its desk list, and a box for a code read off a phone or a printout when the camera is not the way in.",
@@ -7061,9 +7038,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/reservation/desk-home.tsx",
+          "path": "packages/next/src/reservation/check-in-home.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/desk-home.tsx"
+          "target": "components/pravaha/reservation/check-in-home.tsx"
         },
         {
           "path": "packages/next/src/reservation/code-jump.tsx",
@@ -7077,10 +7054,10 @@
       }
     },
     {
-      "name": "reservation-desk-list",
+      "name": "reservation-check-in-list",
       "type": "registry:block",
       "title": "CheckInList",
-      "description": "One event's desk list: every registration that is not cancelled, searched by name, party, email or desk code, each row opening its desk screen; a desk code typed whole opens that screen at once.",
+      "description": "One event's desk list: every registration that is not cancelled, searched by name, party, email or desk code, each opening its desk screen; a desk code typed whole opens that screen at once.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-payment",
@@ -7103,9 +7080,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/reservation/desk-list.tsx",
+          "path": "packages/next/src/reservation/check-in-list.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/desk-list.tsx"
+          "target": "components/pravaha/reservation/check-in-list.tsx"
         },
         {
           "path": "packages/next/src/reservation/print-button.tsx",
@@ -7130,11 +7107,11 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 1147
+        "lines": 1164
       }
     },
     {
-      "name": "reservation-desk-screen",
+      "name": "reservation-check-in-screen",
       "type": "registry:block",
       "title": "CheckInScreen",
       "description": "The desk's view of one registration: who it brings, ticked per session as they arrive, the money and a way to take it, the waiver as accepted, and the codes read back.",
@@ -7159,14 +7136,14 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/reservation/desk-screen.tsx",
+          "path": "packages/next/src/reservation/check-in-screen.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/desk-screen.tsx"
+          "target": "components/pravaha/reservation/check-in-screen.tsx"
         },
         {
-          "path": "packages/next/src/reservation/desk-payment-form.tsx",
+          "path": "packages/next/src/reservation/check-in-payment-form.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/desk-payment-form.tsx"
+          "target": "components/pravaha/reservation/check-in-payment-form.tsx"
         },
         {
           "path": "packages/next/src/reservation/session-name.ts",
@@ -7176,7 +7153,31 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 748
+        "lines": 818
+      }
+    },
+    {
+      "name": "reservation-code-jump",
+      "type": "registry:block",
+      "title": "CodeJump",
+      "description": "The box at the desk where a ticket code, typed or pasted, opens what its QR code would have: the registration's desk screen.",
+      "dependencies": [
+        "@pravahaone/payload-reservation",
+        "next"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/reservation/code-jump.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/code-jump.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 49
       }
     },
     {
@@ -7261,7 +7262,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 2510
+        "lines": 2544
       }
     },
     {
@@ -7320,32 +7321,6 @@
       }
     },
     {
-      "name": "reservation-house-desk-home",
-      "type": "registry:block",
-      "title": "StayCheckInHome",
-      "description": "The house desk's front page: the houses whose desk the reader works, each opening its day.",
-      "dependencies": [
-        "@pravahaone/payload-reservation",
-        "next",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "ui-layout-page-header",
-        "ui-layout-section"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/reservation/house-desk-home.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/house-desk-home.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 47
-      }
-    },
-    {
       "name": "reservation-house-stay-sheet",
       "type": "registry:block",
       "title": "HouseStaySheet",
@@ -7376,14 +7351,14 @@
           "target": "components/pravaha/reservation/house-stay-sheet.tsx"
         },
         {
-          "path": "packages/next/src/reservation/desk-payment-form.tsx",
+          "path": "packages/next/src/reservation/check-in-payment-form.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/desk-payment-form.tsx"
+          "target": "components/pravaha/reservation/check-in-payment-form.tsx"
         }
       ],
       "meta": {
         "files": 2,
-        "lines": 481
+        "lines": 499
       }
     },
     {
@@ -7412,7 +7387,7 @@
       "name": "reservation-pay-now-button",
       "type": "registry:block",
       "title": "PayNowButton",
-      "description": "Opens the Stripe page for a booking's money — to pay what is due, to save the card it will be charged from, or to replace a declined one: startCheckout on the headless tier, then the browser goes to the page Stripe returns.",
+      "description": "Opens the Stripe page for a booking's money: to pay what is due, to save the card it will be charged from, or to replace a declined one: startCheckout on the headless tier, then the browser goes to the page Stripe returns.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-payment",
@@ -7438,7 +7413,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 346
+        "lines": 349
       }
     },
     {
@@ -7465,10 +7440,83 @@
       }
     },
     {
+      "name": "reservation-registrations-section",
+      "type": "registry:block",
+      "title": "RegistrationsSection",
+      "description": "The member's registrations on the account page: the form that asks for a place at an open event (its sessions, the party, a bed where the event offers one, the waiver and the price chosen) and each registration held, with its status, its st",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/next",
+        "@pravahaone/payload-location",
+        "@pravahaone/payload-payment",
+        "@pravahaone/payload-profile",
+        "@pravahaone/payload-reservation",
+        "@tanstack/react-query",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "field",
+        "input",
+        "ui-feedback-dialog-body",
+        "ui-feedback-form-status",
+        "ui-form-form",
+        "ui-layout-settings-card"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/reservation/registrations-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/registrations-section.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/cancel-confirm.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/cancel-confirm.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/edit-registration-party-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/edit-registration-party-dialog.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/party-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/party-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/how-to-pay.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/how-to-pay.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/nights-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/nights-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/pay-now-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/pay-now-button.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/price-chooser.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/price-chooser.tsx"
+        }
+      ],
+      "meta": {
+        "files": 8,
+        "lines": 1783
+      }
+    },
+    {
       "name": "reservation-reservations-section",
       "type": "registry:block",
       "title": "ReservationsSection",
-      "description": "The member's stays on the account page: each with its room, nights, party and money, the dialogs that request a new one and edit one held, and cancellation within the location's window.",
+      "description": "The member's stays on the account page: the details a coordinator needs on file (name, a primary address, a phone number, each addable in place), each stay with its room, nights, party and money, the dialogs that request a new one and edit ",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -7539,87 +7587,40 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1726
+        "lines": 1723
       }
     },
     {
-      "name": "reservation-registrations-section",
+      "name": "reservation-stay-check-in-home",
       "type": "registry:block",
-      "title": "RegistrationsSection",
-      "description": "The member's registrations on the account page: the form that asks for a place at an open event — its sessions, the party, a bed where the event offers one, the waiver and the price chosen — and each registration held, with its ticket, its ",
+      "title": "StayCheckInHome",
+      "description": "The house desk's front page: the houses whose desk the reader works, each opening its day.",
       "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/next",
-        "@pravahaone/payload-location",
-        "@pravahaone/payload-payment",
-        "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
-        "@tanstack/react-query",
         "next",
         "next-intl"
       ],
       "registryDependencies": [
-        "button",
-        "dialog",
-        "field",
-        "input",
-        "ui-feedback-dialog-body",
-        "ui-feedback-form-status",
-        "ui-form-form",
-        "ui-layout-settings-card"
+        "ui-layout-page-header",
+        "ui-layout-section"
       ],
       "files": [
         {
-          "path": "packages/next/src/reservation/registrations-section.tsx",
+          "path": "packages/next/src/reservation/stay-check-in-home.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/registrations-section.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/cancel-confirm.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/cancel-confirm.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/edit-registration-party-dialog.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/edit-registration-party-dialog.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/party-fields.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/party-fields.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/how-to-pay.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/how-to-pay.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/nights-fields.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/nights-fields.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/pay-now-button.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/pay-now-button.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/price-chooser.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/price-chooser.tsx"
+          "target": "components/pravaha/reservation/stay-check-in-home.tsx"
         }
       ],
       "meta": {
-        "files": 8,
-        "lines": 1761
+        "files": 1,
+        "lines": 47
       }
     },
     {
       "name": "reservation-ticket",
       "type": "registry:block",
       "title": "Ticket",
-      "description": "The registration's ticket: the QR the desk scans, the code and the desk code beneath it for typing, the particulars the desk will read back, the waiver as the guest accepted it, the event's own links and the deployment's donate link.",
+      "description": "The registration's ticket: the QR the desk scans, the code and the desk code beneath it for typing, the particulars the desk will read back, the waiver as the guest accepted it, the event's own links and the site's donate link.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -7667,14 +7668,14 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 648
+        "lines": 668
       }
     },
     {
       "name": "reservation-ticket-scanner",
       "type": "registry:block",
       "title": "TicketScanner",
-      "description": "Tickets scanned at an event's desk list: the camera in the page, and the party a ticket names shown over it.",
+      "description": "The ticket scanner on an event's desk list: the camera in the page, with the party a ticket names shown over it.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-payment",
@@ -7710,14 +7711,14 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 527
+        "lines": 538
       }
     },
     {
       "name": "reservation-visitor-stay-section",
       "type": "registry:block",
       "title": "VisitorStaySection",
-      "description": "A visitor's stay, opened by the link its mails carry: the nights on the house's clock, the house, how many stay, the status and the money, how to pay what is owed on arrival, and a cancel the window allows.",
+      "description": "A visitor's stay, opened by the link its mails carry: the nights on the house's clock, the house, how many stay, the status and the money, how to pay what is owed on arrival, and a cancel button while the window allows.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -7793,14 +7794,14 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 1859
+        "lines": 1857
       }
     },
     {
       "name": "store-add-to-cart-section",
       "type": "registry:block",
       "title": "AddToCartSection",
-      "description": "The variant picker and \"add to cart\" of a product's page, for a member or a guest, whose cart the ecommerce plugin opens with a secret; it waits for the session to be read, so a member's first item goes in their own cart.",
+      "description": "The variant picker and \"add to cart\" of a product's page, for a member or a guest, whose cart the ecommerce plugin opens with a secret.",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
         "@pravahaone/payload-profile",
@@ -7824,7 +7825,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 192
+        "lines": 198
       }
     },
     {
@@ -7906,7 +7907,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1986
+        "lines": 1990
       }
     },
     {
@@ -7997,7 +7998,7 @@
       "name": "store-checkout-payment-step",
       "type": "registry:block",
       "title": "CheckoutPaymentStep",
-      "description": "The payment step: Stripe's Payment Element for the PaymentIntent the server opened — a hold at checkout, a charge when paying again after a decline — confirmed in the browser, then recorded by the server.",
+      "description": "The payment step: Stripe's Payment Element for the PaymentIntent the server opened (a hold at checkout, a charge when paying again after a decline), confirmed in the browser, then recorded by the server.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-store",
@@ -8027,7 +8028,7 @@
       "name": "store-checkout-summary",
       "type": "registry:block",
       "title": "CheckoutSummary",
-      "description": "The estimate before the card is asked for: the coupon box and the lines the server priced — subtotal, each discount, tax, shipping and the total — or why the order cannot be completed yet.",
+      "description": "The estimate before the card is asked for: the coupon box and the lines the server priced (subtotal, each discount, tax, shipping and the total), or why the order cannot be completed yet.",
       "dependencies": [
         "@pravahaone/payload-store",
         "next-intl"
@@ -8088,7 +8089,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 958
+        "lines": 990
       }
     },
     {
@@ -8161,7 +8162,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 361
+        "lines": 367
       }
     },
     {
@@ -8278,7 +8279,7 @@
       "name": "subscription-confirm-client",
       "type": "registry:block",
       "title": "ConfirmClient",
-      "description": "Completes a double opt-in subscription from an emailed link.",
+      "description": "The page that completes a double opt-in subscription from an emailed link.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-subscription",
@@ -8301,7 +8302,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 113
+        "lines": 116
       }
     },
     {
@@ -8374,7 +8375,7 @@
       "name": "subscription-signup",
       "type": "registry:block",
       "title": "NewsletterSignup",
-      "description": "The signup form with the subscribable tags resolved on the server, so the list is correct on first paint: a server-rendered section, reading through ./server.",
+      "description": "The signup form with the subscribable tags read on the server, so the list is right on first paint.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-subscription",
@@ -8432,21 +8433,25 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 164
+        "lines": 165
       }
     },
     {
       "name": "subscription-unsubscribe-client",
       "type": "registry:block",
       "title": "UnsubscribeClient",
-      "description": "The unsubscribe landing page: one click, no confirmation step.",
+      "description": "The page an issue's unsubscribe link opens: one button, and no confirmation step after it.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-subscription",
         "@tanstack/react-query",
         "next",
         "next-intl"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "button",
+        "ui-feedback-form-status"
+      ],
       "files": [
         {
           "path": "packages/next/src/subscription/unsubscribe-client.tsx",
@@ -8456,7 +8461,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 52
+        "lines": 64
       }
     },
     {
@@ -8499,7 +8504,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 39
+        "lines": 37
       }
     },
     {
@@ -8523,7 +8528,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 46
+        "lines": 44
       }
     },
     {
@@ -8532,7 +8537,6 @@
       "title": "ToastRegion",
       "description": "The site's one toast region: the generated sonner Toaster, named and drawn for this site.",
       "dependencies": [
-        "@pravahaone/theme",
         "sonner"
       ],
       "registryDependencies": [
@@ -8547,14 +8551,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 41
+        "lines": 33
       }
     },
     {
       "name": "ui-form-form",
       "type": "registry:component",
       "title": "usePravahaForm, withFieldGroup, refuseForm, useFormValues",
-      "description": "A Pravaha form of several inputs and one submit: TanStack Form, which better-auth-ui's screens already load, with the kit's Field.",
+      "description": "Returns a form of several inputs and one submit: TanStack Form, which better-auth-ui's screens already load, with the kit's Field.",
       "dependencies": [
         "@tanstack/react-form",
         "cn"
@@ -8577,7 +8581,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 273
+        "lines": 276
       }
     },
     {
@@ -8598,7 +8602,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 38
+        "lines": 45
       }
     },
     {
@@ -8629,7 +8633,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 161
+        "lines": 159
       }
     },
     {
@@ -8650,14 +8654,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 57
+        "lines": 58
       }
     },
     {
       "name": "ui-layout-section",
       "type": "registry:component",
       "title": "Section",
-      "description": "The vertical rhythm primitive: every band of page content sits in one.",
+      "description": "A band of page content, with the page container inside and padding scaled by the identity's --rhythm (py-section; a fixed py-16 ignores it).",
       "dependencies": [
         "cn"
       ],
@@ -8671,14 +8675,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 56
+        "lines": 55
       }
     },
     {
       "name": "ui-layout-settings-card",
       "type": "registry:component",
       "title": "SettingsCard",
-      "description": "The shell of one settings section: a bordered card with a title, an optional description, the fields, and an optional footer strip that holds the section's action, right-aligned.",
+      "description": "A card for one settings section: a title, an optional description, the fields, and an optional footer that holds the section's action at the end.",
       "dependencies": [],
       "registryDependencies": [
         "card"
@@ -8692,7 +8696,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 43
+        "lines": 40
       }
     },
     {
@@ -8711,7 +8715,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 23
+        "lines": 20
       }
     }
   ]

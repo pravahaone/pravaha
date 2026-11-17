@@ -21,7 +21,7 @@
     // regenerated, never edited.
     "packages/ui/src/components/ui/**": ["exports", "types"],
     "packages/next/src/profile/better-auth-ui/**": ["exports", "types"],
-    // Read by `tools/scripts/fallback-types.mjs`, by path.
+    // Read by the plugins' `tools/scripts/fallback-types.mjs`, by path.
     "plugins/packages/*/scripts/fallback-types.config.mjs": ["exports"],
   },
   "ignoreWorkspaces": [],
