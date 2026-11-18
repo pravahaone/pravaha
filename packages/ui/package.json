@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/ui",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Pravaha's UI kit: official shadcn primitives on Base UI (untouched), the layout primitives, and the Tailwind entry stylesheet that binds them to @pravahaone/theme.",
   "license": "MIT",
