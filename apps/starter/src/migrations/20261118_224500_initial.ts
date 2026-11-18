@@ -198,22 +198,11 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_stay_types_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
   CREATE TYPE "public"."enum_stay_types_pricing_settlement" AS ENUM('now', 'on-arrival');
   CREATE TYPE "public"."enum_stay_types_waiver_rule" AS ENUM('ask', 'none');
-  CREATE TYPE "public"."enum__stay_types_v_version_duration_type" AS ENUM('fixed', 'flexible', 'full-day');
-  CREATE TYPE "public"."enum__stay_types_v_version_allow_guest_booking" AS ENUM('inherit', 'enabled', 'disabled');
-  CREATE TYPE "public"."enum__stay_types_v_version_pricing_mode" AS ENUM('free', 'fixed', 'sliding');
-  CREATE TYPE "public"."enum__stay_types_v_version_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
-  CREATE TYPE "public"."enum__stay_types_v_version_pricing_settlement" AS ENUM('now', 'on-arrival');
-  CREATE TYPE "public"."enum__stay_types_v_version_waiver_rule" AS ENUM('ask', 'none');
   CREATE TYPE "public"."enum_stay_rooms_capacity_mode" AS ENUM('per-reservation', 'per-guest');
   CREATE TYPE "public"."enum_stay_rooms_resource_type" AS ENUM('staff', 'equipment', 'room');
-  CREATE TYPE "public"."enum__stay_rooms_v_version_capacity_mode" AS ENUM('per-reservation', 'per-guest');
-  CREATE TYPE "public"."enum__stay_rooms_v_version_resource_type" AS ENUM('staff', 'equipment', 'room');
   CREATE TYPE "public"."enum_schedules_recurring_slots_day" AS ENUM('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun');
   CREATE TYPE "public"."enum_schedules_exceptions_type" AS ENUM('vacation', 'sick', 'personal', 'closure', 'other');
   CREATE TYPE "public"."enum_schedules_schedule_type" AS ENUM('recurring', 'manual');
-  CREATE TYPE "public"."enum__schedules_v_version_recurring_slots_day" AS ENUM('mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun');
-  CREATE TYPE "public"."enum__schedules_v_version_exceptions_type" AS ENUM('vacation', 'sick', 'personal', 'closure', 'other');
-  CREATE TYPE "public"."enum__schedules_v_version_schedule_type" AS ENUM('recurring', 'manual');
   CREATE TYPE "public"."enum_reservations_party_age_group" AS ENUM('adult', 'minor');
   CREATE TYPE "public"."enum_reservations_party_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_reservations_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
@@ -223,15 +212,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_reservations_payment_status" AS ENUM('none', 'due', 'processing', 'reported', 'paid');
   CREATE TYPE "public"."enum_reservations_payment_settlement" AS ENUM('now', 'on-arrival');
   CREATE TYPE "public"."enum_reservations_payment_declared_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
-  CREATE TYPE "public"."enum__reservations_v_version_party_age_group" AS ENUM('adult', 'minor');
-  CREATE TYPE "public"."enum__reservations_v_version_party_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
-  CREATE TYPE "public"."enum__reservations_v_version_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
-  CREATE TYPE "public"."enum__reservations_v_version_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
-  CREATE TYPE "public"."enum__reservations_v_version_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'no-show');
-  CREATE TYPE "public"."enum__reservations_v_version_purpose" AS ENUM('personal-retreat', 'family-visit', 'volunteer-work', 'event-attendance', 'other');
-  CREATE TYPE "public"."enum__reservations_v_version_payment_status" AS ENUM('none', 'due', 'processing', 'reported', 'paid');
-  CREATE TYPE "public"."enum__reservations_v_version_payment_settlement" AS ENUM('now', 'on-arrival');
-  CREATE TYPE "public"."enum__reservations_v_version_payment_declared_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_coupons_kind" AS ENUM('percent', 'fixed');
   CREATE TYPE "public"."enum_addresses_country" AS ENUM('US', 'GB', 'CA', 'AU', 'AT', 'BE', 'BR', 'BG', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HK', 'HU', 'IN', 'IE', 'IT', 'JP', 'LV', 'LT', 'LU', 'MY', 'MT', 'MX', 'NL', 'NZ', 'NO', 'PL', 'PT', 'RO', 'SG', 'SK', 'SI', 'ES', 'SE', 'CH');
   CREATE TYPE "public"."enum_variants_identifiers_type" AS ENUM('isbn', 'upc', 'ean', 'asin', 'gtin', 'mpn', 'other');
@@ -309,6 +289,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"filesize" numeric,
   	"width" numeric,
   	"height" numeric,
+  	"_stored" boolean,
+  	"_transforms" jsonb,
   	"original_filename" varchar,
   	"original_url" varchar,
   	"original_mime_type" varchar,
@@ -317,6 +299,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"original_height" numeric,
   	"original_prefix" varchar,
   	"original__objectkey" varchar,
+  	"original__stored" boolean,
   	"focal_x" numeric,
   	"focal_y" numeric,
   	"variants_thumbnail_url" varchar,
@@ -327,6 +310,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_thumbnail_filename" varchar,
   	"variants_thumbnail_prefix" varchar,
   	"variants_thumbnail__objectkey" varchar,
+  	"variants_thumbnail__stored" boolean,
   	"variants_square_url" varchar,
   	"variants_square_width" numeric,
   	"variants_square_height" numeric,
@@ -335,6 +319,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_square_filename" varchar,
   	"variants_square_prefix" varchar,
   	"variants_square__objectkey" varchar,
+  	"variants_square__stored" boolean,
   	"variants_small_url" varchar,
   	"variants_small_width" numeric,
   	"variants_small_height" numeric,
@@ -343,6 +328,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_small_filename" varchar,
   	"variants_small_prefix" varchar,
   	"variants_small__objectkey" varchar,
+  	"variants_small__stored" boolean,
   	"variants_medium_url" varchar,
   	"variants_medium_width" numeric,
   	"variants_medium_height" numeric,
@@ -351,6 +337,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_medium_filename" varchar,
   	"variants_medium_prefix" varchar,
   	"variants_medium__objectkey" varchar,
+  	"variants_medium__stored" boolean,
   	"variants_large_url" varchar,
   	"variants_large_width" numeric,
   	"variants_large_height" numeric,
@@ -359,6 +346,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_large_filename" varchar,
   	"variants_large_prefix" varchar,
   	"variants_large__objectkey" varchar,
+  	"variants_large__stored" boolean,
   	"variants_xlarge_url" varchar,
   	"variants_xlarge_width" numeric,
   	"variants_xlarge_height" numeric,
@@ -367,6 +355,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_xlarge_filename" varchar,
   	"variants_xlarge_prefix" varchar,
   	"variants_xlarge__objectkey" varchar,
+  	"variants_xlarge__stored" boolean,
   	"variants_og_url" varchar,
   	"variants_og_width" numeric,
   	"variants_og_height" numeric,
@@ -374,7 +363,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_og_filesize" numeric,
   	"variants_og_filename" varchar,
   	"variants_og_prefix" varchar,
-  	"variants_og__objectkey" varchar
+  	"variants_og__objectkey" varchar,
+  	"variants_og__stored" boolean
   );
   
   CREATE TABLE "media_locales" (
@@ -563,6 +553,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"filesize" numeric,
   	"width" numeric,
   	"height" numeric,
+  	"_stored" boolean,
+  	"_transforms" jsonb,
   	"original_filename" varchar,
   	"original_url" varchar,
   	"original_mime_type" varchar,
@@ -571,6 +563,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"original_height" numeric,
   	"original_prefix" varchar,
   	"original__objectkey" varchar,
+  	"original__stored" boolean,
   	"focal_x" numeric,
   	"focal_y" numeric
   );
@@ -1766,6 +1759,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"filesize" numeric,
   	"width" numeric,
   	"height" numeric,
+  	"_stored" boolean,
+  	"_transforms" jsonb,
   	"original_filename" varchar,
   	"original_url" varchar,
   	"original_mime_type" varchar,
@@ -1774,6 +1769,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"original_height" numeric,
   	"original_prefix" varchar,
   	"original__objectkey" varchar,
+  	"original__stored" boolean,
   	"focal_x" numeric,
   	"focal_y" numeric,
   	"variants_thumbnail_url" varchar,
@@ -1784,6 +1780,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_thumbnail_filename" varchar,
   	"variants_thumbnail_prefix" varchar,
   	"variants_thumbnail__objectkey" varchar,
+  	"variants_thumbnail__stored" boolean,
   	"variants_square_url" varchar,
   	"variants_square_width" numeric,
   	"variants_square_height" numeric,
@@ -1792,6 +1789,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_square_filename" varchar,
   	"variants_square_prefix" varchar,
   	"variants_square__objectkey" varchar,
+  	"variants_square__stored" boolean,
   	"variants_small_url" varchar,
   	"variants_small_width" numeric,
   	"variants_small_height" numeric,
@@ -1800,6 +1798,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_small_filename" varchar,
   	"variants_small_prefix" varchar,
   	"variants_small__objectkey" varchar,
+  	"variants_small__stored" boolean,
   	"variants_medium_url" varchar,
   	"variants_medium_width" numeric,
   	"variants_medium_height" numeric,
@@ -1808,6 +1807,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_medium_filename" varchar,
   	"variants_medium_prefix" varchar,
   	"variants_medium__objectkey" varchar,
+  	"variants_medium__stored" boolean,
   	"variants_large_url" varchar,
   	"variants_large_width" numeric,
   	"variants_large_height" numeric,
@@ -1816,6 +1816,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_large_filename" varchar,
   	"variants_large_prefix" varchar,
   	"variants_large__objectkey" varchar,
+  	"variants_large__stored" boolean,
   	"variants_xlarge_url" varchar,
   	"variants_xlarge_width" numeric,
   	"variants_xlarge_height" numeric,
@@ -1823,7 +1824,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"variants_xlarge_filesize" numeric,
   	"variants_xlarge_filename" varchar,
   	"variants_xlarge_prefix" varchar,
-  	"variants_xlarge__objectkey" varchar
+  	"variants_xlarge__objectkey" varchar,
+  	"variants_xlarge__stored" boolean
   );
   
   CREATE TABLE "album_photos_locales" (
@@ -2794,6 +2796,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"filesize" numeric,
   	"width" numeric,
   	"height" numeric,
+  	"_stored" boolean,
+  	"_transforms" jsonb,
   	"original_filename" varchar,
   	"original_url" varchar,
   	"original_mime_type" varchar,
@@ -2802,6 +2806,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"original_height" numeric,
   	"original_prefix" varchar,
   	"original__objectkey" varchar,
+  	"original__stored" boolean,
   	"focal_x" numeric,
   	"focal_y" numeric
   );
@@ -3505,52 +3510,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" uuid
   );
   
-  CREATE TABLE "_stay_types_v" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"parent_id" uuid,
-  	"version_image_id" uuid,
-  	"version_duration" numeric DEFAULT 1440 NOT NULL,
-  	"version_duration_type" "enum__stay_types_v_version_duration_type" DEFAULT 'flexible' NOT NULL,
-  	"version_price" numeric,
-  	"version_buffer_time_before" numeric DEFAULT 0,
-  	"version_buffer_time_after" numeric DEFAULT 0,
-  	"version_allow_guest_booking" "enum__stay_types_v_version_allow_guest_booking" DEFAULT 'inherit',
-  	"version_active" boolean DEFAULT true,
-  	"version_pricing_mode" "enum__stay_types_v_version_pricing_mode" DEFAULT 'free' NOT NULL,
-  	"version_pricing_currency" varchar DEFAULT 'usd',
-  	"version_pricing_unit" "enum__stay_types_v_version_pricing_unit" DEFAULT 'per-person',
-  	"version_pricing_amount" numeric,
-  	"version_pricing_minimum" numeric,
-  	"version_pricing_maximum" numeric,
-  	"version_pricing_settlement" "enum__stay_types_v_version_pricing_settlement" DEFAULT 'on-arrival',
-  	"version_pricing_payment_reminder_days" numeric,
-  	"version_pricing_invites_gift" boolean DEFAULT false,
-  	"version_night_value" numeric,
-  	"version_waiver_rule" "enum__stay_types_v_version_waiver_rule",
-  	"version_waiver_id" uuid,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "_stay_types_v_locales" (
-  	"version_name" varchar NOT NULL,
-  	"version_description" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "_stay_types_v_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"stay_rooms_id" uuid,
-  	"users_id" uuid
-  );
-  
   CREATE TABLE "stay_rooms" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"image_id" uuid,
@@ -3574,40 +3533,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "stay_rooms_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"stay_types_id" uuid,
-  	"users_id" uuid
-  );
-  
-  CREATE TABLE "_stay_rooms_v" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"parent_id" uuid,
-  	"version_image_id" uuid,
-  	"version_active" boolean DEFAULT true,
-  	"version_quantity" numeric DEFAULT 1 NOT NULL,
-  	"version_capacity_mode" "enum__stay_rooms_v_version_capacity_mode" DEFAULT 'per-reservation',
-  	"version_timezone" varchar,
-  	"version_resource_type" "enum__stay_rooms_v_version_resource_type" DEFAULT 'staff',
-  	"version_booking_lock" varchar,
-  	"version_location_id" uuid NOT NULL,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "_stay_rooms_v_locales" (
-  	"version_name" varchar NOT NULL,
-  	"version_description" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "_stay_rooms_v_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -3655,58 +3580,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "schedules_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" uuid
-  );
-  
-  CREATE TABLE "_schedules_v_version_recurring_slots" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"day" "enum__schedules_v_version_recurring_slots_day",
-  	"start_time" varchar,
-  	"end_time" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_schedules_v_version_manual_slots" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"date" timestamp(3) with time zone,
-  	"start_time" varchar,
-  	"end_time" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_schedules_v_version_exceptions" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"date" timestamp(3) with time zone NOT NULL,
-  	"end_date" timestamp(3) with time zone,
-  	"type" "enum__schedules_v_version_exceptions_type",
-  	"reason" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_schedules_v" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"parent_id" uuid,
-  	"version_name" varchar NOT NULL,
-  	"version_resource_id" uuid NOT NULL,
-  	"version_schedule_type" "enum__schedules_v_version_schedule_type" DEFAULT 'recurring',
-  	"version_active" boolean DEFAULT true,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "_schedules_v_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -3804,109 +3677,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "reservations_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" uuid
-  );
-  
-  CREATE TABLE "_reservations_v_version_items" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"resource_id" uuid NOT NULL,
-  	"service_id" uuid,
-  	"start_time" timestamp(3) with time zone,
-  	"end_time" timestamp(3) with time zone,
-  	"guest_count" numeric,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_reservations_v_version_party" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
-  	"age_group" "enum__reservations_v_version_party_age_group" NOT NULL,
-  	"gender" "enum__reservations_v_version_party_gender",
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_reservations_v_version_payment_entries" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"amount" numeric NOT NULL,
-  	"method" "enum__reservations_v_version_payment_entries_method" NOT NULL,
-  	"received_at" timestamp(3) with time zone,
-  	"reference" varchar,
-  	"note" varchar,
-  	"source" "enum__reservations_v_version_payment_entries_source" DEFAULT 'staff',
-  	"processor_method" varchar,
-  	"entered_by_id" uuid,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_reservations_v" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"parent_id" uuid,
-  	"version_service_id" uuid NOT NULL,
-  	"version_resource_id" uuid NOT NULL,
-  	"version_customer_id" uuid,
-  	"version_guest_name" varchar,
-  	"version_guest_email" varchar,
-  	"version_guest_phone" varchar,
-  	"version_guest_honorific" varchar,
-  	"version_guest_address" varchar,
-  	"version_guest_locale" varchar,
-  	"version_guest_notes" varchar,
-  	"version_cancellation_token" varchar,
-  	"version_start_time" timestamp(3) with time zone NOT NULL,
-  	"version_end_time" timestamp(3) with time zone,
-  	"version_status" "enum__reservations_v_version_status" DEFAULT 'pending',
-  	"version_cancellation_reason" varchar,
-  	"version_guest_count" numeric DEFAULT 1,
-  	"version_notes" varchar,
-  	"version_idempotency_key" varchar,
-  	"version_location_id" uuid,
-  	"version_booked_by_id" uuid,
-  	"version_purpose" "enum__reservations_v_version_purpose",
-  	"version_purpose_other" varchar,
-  	"version_reference" varchar,
-  	"version_travel_notes" varchar,
-  	"version_waiver_accepted" boolean DEFAULT false,
-  	"version_waiver_accepted_at" timestamp(3) with time zone,
-  	"version_waiver_accepted_by_id" uuid,
-  	"version_coordinator_id" uuid,
-  	"version_payment_status" "enum__reservations_v_version_payment_status" DEFAULT 'none',
-  	"version_payment_settlement" "enum__reservations_v_version_payment_settlement",
-  	"version_payment_currency" varchar DEFAULT 'usd',
-  	"version_payment_amount_agreed" numeric DEFAULT 0,
-  	"version_payment_amount_paid" numeric DEFAULT 0,
-  	"version_payment_declared_method" "enum__reservations_v_version_payment_declared_method",
-  	"version_payment_reminder_sent_at" timestamp(3) with time zone,
-  	"version_payment_report_id" uuid,
-  	"version_payment_gift" numeric DEFAULT 0,
-  	"version_payment_gift_given" boolean DEFAULT false,
-  	"version_payment_discount_reason" varchar,
-  	"version_payment_stripe_checkout_session_id" varchar,
-  	"version_payment_stripe_payment_intent_id" varchar,
-  	"version_payment_stripe_processing_payment_intent_id" varchar,
-  	"version_free_stay" boolean DEFAULT false,
-  	"version_checked_in_at" timestamp(3) with time zone,
-  	"version_checked_in_by_id" uuid,
-  	"version_checked_out_at" timestamp(3) with time zone,
-  	"version_checked_out_by_id" uuid,
-  	"version_waiver_snapshot_id" uuid,
-  	"version_registration_id" uuid,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "_reservations_v_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -5723,39 +5493,18 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "stay_types_rels" ADD CONSTRAINT "stay_types_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."stay_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_types_rels" ADD CONSTRAINT "stay_types_rels_stay_rooms_fk" FOREIGN KEY ("stay_rooms_id") REFERENCES "public"."stay_rooms"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_types_rels" ADD CONSTRAINT "stay_types_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_types_v" ADD CONSTRAINT "_stay_types_v_parent_id_stay_types_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."stay_types"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_types_v" ADD CONSTRAINT "_stay_types_v_version_image_id_media_id_fk" FOREIGN KEY ("version_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_types_v" ADD CONSTRAINT "_stay_types_v_version_waiver_id_legal_documents_id_fk" FOREIGN KEY ("version_waiver_id") REFERENCES "public"."legal_documents"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_types_v_locales" ADD CONSTRAINT "_stay_types_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_stay_types_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_types_v_rels" ADD CONSTRAINT "_stay_types_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_stay_types_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_types_v_rels" ADD CONSTRAINT "_stay_types_v_rels_stay_rooms_fk" FOREIGN KEY ("stay_rooms_id") REFERENCES "public"."stay_rooms"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_types_v_rels" ADD CONSTRAINT "_stay_types_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_rooms" ADD CONSTRAINT "stay_rooms_image_id_media_id_fk" FOREIGN KEY ("image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "stay_rooms" ADD CONSTRAINT "stay_rooms_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "stay_rooms_locales" ADD CONSTRAINT "stay_rooms_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."stay_rooms"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_rooms_rels" ADD CONSTRAINT "stay_rooms_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."stay_rooms"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_rooms_rels" ADD CONSTRAINT "stay_rooms_rels_stay_types_fk" FOREIGN KEY ("stay_types_id") REFERENCES "public"."stay_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "stay_rooms_rels" ADD CONSTRAINT "stay_rooms_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v" ADD CONSTRAINT "_stay_rooms_v_parent_id_stay_rooms_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v" ADD CONSTRAINT "_stay_rooms_v_version_image_id_media_id_fk" FOREIGN KEY ("version_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v" ADD CONSTRAINT "_stay_rooms_v_version_location_id_locations_id_fk" FOREIGN KEY ("version_location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v_locales" ADD CONSTRAINT "_stay_rooms_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_stay_rooms_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v_rels" ADD CONSTRAINT "_stay_rooms_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_stay_rooms_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v_rels" ADD CONSTRAINT "_stay_rooms_v_rels_stay_types_fk" FOREIGN KEY ("stay_types_id") REFERENCES "public"."stay_types"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_stay_rooms_v_rels" ADD CONSTRAINT "_stay_rooms_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "schedules_recurring_slots" ADD CONSTRAINT "schedules_recurring_slots_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."schedules"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "schedules_manual_slots" ADD CONSTRAINT "schedules_manual_slots_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."schedules"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "schedules_exceptions" ADD CONSTRAINT "schedules_exceptions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."schedules"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "schedules" ADD CONSTRAINT "schedules_resource_id_stay_rooms_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "schedules_rels" ADD CONSTRAINT "schedules_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."schedules"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "schedules_rels" ADD CONSTRAINT "schedules_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_schedules_v_version_recurring_slots" ADD CONSTRAINT "_schedules_v_version_recurring_slots_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_schedules_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_schedules_v_version_manual_slots" ADD CONSTRAINT "_schedules_v_version_manual_slots_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_schedules_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_schedules_v_version_exceptions" ADD CONSTRAINT "_schedules_v_version_exceptions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_schedules_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_schedules_v" ADD CONSTRAINT "_schedules_v_parent_id_schedules_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."schedules"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_schedules_v" ADD CONSTRAINT "_schedules_v_version_resource_id_stay_rooms_id_fk" FOREIGN KEY ("version_resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_schedules_v_rels" ADD CONSTRAINT "_schedules_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_schedules_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_schedules_v_rels" ADD CONSTRAINT "_schedules_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_resource_id_stay_rooms_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_service_id_stay_types_id_fk" FOREIGN KEY ("service_id") REFERENCES "public"."stay_types"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
@@ -5776,27 +5525,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "reservations" ADD CONSTRAINT "reservations_registration_id_registrations_id_fk" FOREIGN KEY ("registration_id") REFERENCES "public"."registrations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_rels" ADD CONSTRAINT "reservations_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "reservations_rels" ADD CONSTRAINT "reservations_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_items" ADD CONSTRAINT "_reservations_v_version_items_resource_id_stay_rooms_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_items" ADD CONSTRAINT "_reservations_v_version_items_service_id_stay_types_id_fk" FOREIGN KEY ("service_id") REFERENCES "public"."stay_types"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_items" ADD CONSTRAINT "_reservations_v_version_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_reservations_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_party" ADD CONSTRAINT "_reservations_v_version_party_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_reservations_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_payment_entries" ADD CONSTRAINT "_reservations_v_version_payment_entries_entered_by_id_users_id_fk" FOREIGN KEY ("entered_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v_version_payment_entries" ADD CONSTRAINT "_reservations_v_version_payment_entries_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_reservations_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_parent_id_reservations_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."reservations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_service_id_stay_types_id_fk" FOREIGN KEY ("version_service_id") REFERENCES "public"."stay_types"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_resource_id_stay_rooms_id_fk" FOREIGN KEY ("version_resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_customer_id_users_id_fk" FOREIGN KEY ("version_customer_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_location_id_locations_id_fk" FOREIGN KEY ("version_location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_booked_by_id_users_id_fk" FOREIGN KEY ("version_booked_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_waiver_accepted_by_id_users_id_fk" FOREIGN KEY ("version_waiver_accepted_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_coordinator_id_users_id_fk" FOREIGN KEY ("version_coordinator_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_payment_report_id_payment_reports_id_fk" FOREIGN KEY ("version_payment_report_id") REFERENCES "public"."payment_reports"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_checked_in_by_id_users_id_fk" FOREIGN KEY ("version_checked_in_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_checked_out_by_id_users_id_fk" FOREIGN KEY ("version_checked_out_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_waiver_snapshot_id_waiver_snapshots_id_fk" FOREIGN KEY ("version_waiver_snapshot_id") REFERENCES "public"."waiver_snapshots"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v" ADD CONSTRAINT "_reservations_v_version_registration_id_registrations_id_fk" FOREIGN KEY ("version_registration_id") REFERENCES "public"."registrations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_reservations_v_rels" ADD CONSTRAINT "_reservations_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_reservations_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_reservations_v_rels" ADD CONSTRAINT "_reservations_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "categories" ADD CONSTRAINT "categories_parent_id_categories_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."categories"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "categories_locales" ADD CONSTRAINT "categories_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "categories_rels" ADD CONSTRAINT "categories_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
@@ -7089,19 +6817,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "stay_types_rels_path_idx" ON "stay_types_rels" USING btree ("path");
   CREATE INDEX "stay_types_rels_stay_rooms_id_idx" ON "stay_types_rels" USING btree ("stay_rooms_id");
   CREATE INDEX "stay_types_rels_users_id_idx" ON "stay_types_rels" USING btree ("users_id");
-  CREATE INDEX "_stay_types_v_parent_idx" ON "_stay_types_v" USING btree ("parent_id");
-  CREATE INDEX "_stay_types_v_version_version_image_idx" ON "_stay_types_v" USING btree ("version_image_id");
-  CREATE INDEX "_stay_types_v_version_version_waiver_idx" ON "_stay_types_v" USING btree ("version_waiver_id");
-  CREATE INDEX "_stay_types_v_version_version_updated_at_idx" ON "_stay_types_v" USING btree ("version_updated_at");
-  CREATE INDEX "_stay_types_v_version_version_created_at_idx" ON "_stay_types_v" USING btree ("version_created_at");
-  CREATE INDEX "_stay_types_v_created_at_idx" ON "_stay_types_v" USING btree ("created_at");
-  CREATE INDEX "_stay_types_v_updated_at_idx" ON "_stay_types_v" USING btree ("updated_at");
-  CREATE UNIQUE INDEX "_stay_types_v_locales_parent_id_locale_unique" ON "_stay_types_v_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_stay_types_v_rels_order_idx" ON "_stay_types_v_rels" USING btree ("order");
-  CREATE INDEX "_stay_types_v_rels_parent_idx" ON "_stay_types_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_stay_types_v_rels_path_idx" ON "_stay_types_v_rels" USING btree ("path");
-  CREATE INDEX "_stay_types_v_rels_stay_rooms_id_idx" ON "_stay_types_v_rels" USING btree ("stay_rooms_id");
-  CREATE INDEX "_stay_types_v_rels_users_id_idx" ON "_stay_types_v_rels" USING btree ("users_id");
   CREATE INDEX "stay_rooms_image_idx" ON "stay_rooms" USING btree ("image_id");
   CREATE INDEX "stay_rooms_location_idx" ON "stay_rooms" USING btree ("location_id");
   CREATE INDEX "stay_rooms_updated_at_idx" ON "stay_rooms" USING btree ("updated_at");
@@ -7112,19 +6827,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "stay_rooms_rels_path_idx" ON "stay_rooms_rels" USING btree ("path");
   CREATE INDEX "stay_rooms_rels_stay_types_id_idx" ON "stay_rooms_rels" USING btree ("stay_types_id");
   CREATE INDEX "stay_rooms_rels_users_id_idx" ON "stay_rooms_rels" USING btree ("users_id");
-  CREATE INDEX "_stay_rooms_v_parent_idx" ON "_stay_rooms_v" USING btree ("parent_id");
-  CREATE INDEX "_stay_rooms_v_version_version_image_idx" ON "_stay_rooms_v" USING btree ("version_image_id");
-  CREATE INDEX "_stay_rooms_v_version_version_location_idx" ON "_stay_rooms_v" USING btree ("version_location_id");
-  CREATE INDEX "_stay_rooms_v_version_version_updated_at_idx" ON "_stay_rooms_v" USING btree ("version_updated_at");
-  CREATE INDEX "_stay_rooms_v_version_version_created_at_idx" ON "_stay_rooms_v" USING btree ("version_created_at");
-  CREATE INDEX "_stay_rooms_v_created_at_idx" ON "_stay_rooms_v" USING btree ("created_at");
-  CREATE INDEX "_stay_rooms_v_updated_at_idx" ON "_stay_rooms_v" USING btree ("updated_at");
-  CREATE UNIQUE INDEX "_stay_rooms_v_locales_parent_id_locale_unique" ON "_stay_rooms_v_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_stay_rooms_v_rels_order_idx" ON "_stay_rooms_v_rels" USING btree ("order");
-  CREATE INDEX "_stay_rooms_v_rels_parent_idx" ON "_stay_rooms_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_stay_rooms_v_rels_path_idx" ON "_stay_rooms_v_rels" USING btree ("path");
-  CREATE INDEX "_stay_rooms_v_rels_stay_types_id_idx" ON "_stay_rooms_v_rels" USING btree ("stay_types_id");
-  CREATE INDEX "_stay_rooms_v_rels_users_id_idx" ON "_stay_rooms_v_rels" USING btree ("users_id");
   CREATE INDEX "schedules_recurring_slots_order_idx" ON "schedules_recurring_slots" USING btree ("_order");
   CREATE INDEX "schedules_recurring_slots_parent_id_idx" ON "schedules_recurring_slots" USING btree ("_parent_id");
   CREATE INDEX "schedules_manual_slots_order_idx" ON "schedules_manual_slots" USING btree ("_order");
@@ -7138,22 +6840,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "schedules_rels_parent_idx" ON "schedules_rels" USING btree ("parent_id");
   CREATE INDEX "schedules_rels_path_idx" ON "schedules_rels" USING btree ("path");
   CREATE INDEX "schedules_rels_users_id_idx" ON "schedules_rels" USING btree ("users_id");
-  CREATE INDEX "_schedules_v_version_recurring_slots_order_idx" ON "_schedules_v_version_recurring_slots" USING btree ("_order");
-  CREATE INDEX "_schedules_v_version_recurring_slots_parent_id_idx" ON "_schedules_v_version_recurring_slots" USING btree ("_parent_id");
-  CREATE INDEX "_schedules_v_version_manual_slots_order_idx" ON "_schedules_v_version_manual_slots" USING btree ("_order");
-  CREATE INDEX "_schedules_v_version_manual_slots_parent_id_idx" ON "_schedules_v_version_manual_slots" USING btree ("_parent_id");
-  CREATE INDEX "_schedules_v_version_exceptions_order_idx" ON "_schedules_v_version_exceptions" USING btree ("_order");
-  CREATE INDEX "_schedules_v_version_exceptions_parent_id_idx" ON "_schedules_v_version_exceptions" USING btree ("_parent_id");
-  CREATE INDEX "_schedules_v_parent_idx" ON "_schedules_v" USING btree ("parent_id");
-  CREATE INDEX "_schedules_v_version_version_resource_idx" ON "_schedules_v" USING btree ("version_resource_id");
-  CREATE INDEX "_schedules_v_version_version_updated_at_idx" ON "_schedules_v" USING btree ("version_updated_at");
-  CREATE INDEX "_schedules_v_version_version_created_at_idx" ON "_schedules_v" USING btree ("version_created_at");
-  CREATE INDEX "_schedules_v_created_at_idx" ON "_schedules_v" USING btree ("created_at");
-  CREATE INDEX "_schedules_v_updated_at_idx" ON "_schedules_v" USING btree ("updated_at");
-  CREATE INDEX "_schedules_v_rels_order_idx" ON "_schedules_v_rels" USING btree ("order");
-  CREATE INDEX "_schedules_v_rels_parent_idx" ON "_schedules_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_schedules_v_rels_path_idx" ON "_schedules_v_rels" USING btree ("path");
-  CREATE INDEX "_schedules_v_rels_users_id_idx" ON "_schedules_v_rels" USING btree ("users_id");
   CREATE INDEX "reservations_items_order_idx" ON "reservations_items" USING btree ("_order");
   CREATE INDEX "reservations_items_parent_id_idx" ON "reservations_items" USING btree ("_parent_id");
   CREATE INDEX "reservations_items_resource_idx" ON "reservations_items" USING btree ("resource_id");
@@ -7187,42 +6873,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "reservations_rels_parent_idx" ON "reservations_rels" USING btree ("parent_id");
   CREATE INDEX "reservations_rels_path_idx" ON "reservations_rels" USING btree ("path");
   CREATE INDEX "reservations_rels_users_id_idx" ON "reservations_rels" USING btree ("users_id");
-  CREATE INDEX "_reservations_v_version_items_order_idx" ON "_reservations_v_version_items" USING btree ("_order");
-  CREATE INDEX "_reservations_v_version_items_parent_id_idx" ON "_reservations_v_version_items" USING btree ("_parent_id");
-  CREATE INDEX "_reservations_v_version_items_resource_idx" ON "_reservations_v_version_items" USING btree ("resource_id");
-  CREATE INDEX "_reservations_v_version_items_service_idx" ON "_reservations_v_version_items" USING btree ("service_id");
-  CREATE INDEX "_reservations_v_version_party_order_idx" ON "_reservations_v_version_party" USING btree ("_order");
-  CREATE INDEX "_reservations_v_version_party_parent_id_idx" ON "_reservations_v_version_party" USING btree ("_parent_id");
-  CREATE INDEX "_reservations_v_version_payment_entries_order_idx" ON "_reservations_v_version_payment_entries" USING btree ("_order");
-  CREATE INDEX "_reservations_v_version_payment_entries_parent_id_idx" ON "_reservations_v_version_payment_entries" USING btree ("_parent_id");
-  CREATE INDEX "_reservations_v_version_payment_entries_entered_by_idx" ON "_reservations_v_version_payment_entries" USING btree ("entered_by_id");
-  CREATE INDEX "_reservations_v_parent_idx" ON "_reservations_v" USING btree ("parent_id");
-  CREATE INDEX "_reservations_v_version_version_service_idx" ON "_reservations_v" USING btree ("version_service_id");
-  CREATE INDEX "_reservations_v_version_version_resource_idx" ON "_reservations_v" USING btree ("version_resource_id");
-  CREATE INDEX "_reservations_v_version_version_customer_idx" ON "_reservations_v" USING btree ("version_customer_id");
-  CREATE INDEX "_reservations_v_version_version_cancellation_token_idx" ON "_reservations_v" USING btree ("version_cancellation_token");
-  CREATE INDEX "_reservations_v_version_version_idempotency_key_idx" ON "_reservations_v" USING btree ("version_idempotency_key");
-  CREATE INDEX "_reservations_v_version_version_location_idx" ON "_reservations_v" USING btree ("version_location_id");
-  CREATE INDEX "_reservations_v_version_version_booked_by_idx" ON "_reservations_v" USING btree ("version_booked_by_id");
-  CREATE INDEX "_reservations_v_version_version_waiver_accepted_by_idx" ON "_reservations_v" USING btree ("version_waiver_accepted_by_id");
-  CREATE INDEX "_reservations_v_version_version_coordinator_idx" ON "_reservations_v" USING btree ("version_coordinator_id");
-  CREATE INDEX "_reservations_v_version_payment_version_payment_report_idx" ON "_reservations_v" USING btree ("version_payment_report_id");
-  CREATE INDEX "_reservations_v_version_payment_version_payment_stripe_c_idx" ON "_reservations_v" USING btree ("version_payment_stripe_checkout_session_id");
-  CREATE INDEX "_reservations_v_version_payment_version_payment_stripe_p_idx" ON "_reservations_v" USING btree ("version_payment_stripe_payment_intent_id");
-  CREATE INDEX "_reservations_v_version_version_checked_in_at_idx" ON "_reservations_v" USING btree ("version_checked_in_at");
-  CREATE INDEX "_reservations_v_version_version_checked_in_by_idx" ON "_reservations_v" USING btree ("version_checked_in_by_id");
-  CREATE INDEX "_reservations_v_version_version_checked_out_at_idx" ON "_reservations_v" USING btree ("version_checked_out_at");
-  CREATE INDEX "_reservations_v_version_version_checked_out_by_idx" ON "_reservations_v" USING btree ("version_checked_out_by_id");
-  CREATE INDEX "_reservations_v_version_version_waiver_snapshot_idx" ON "_reservations_v" USING btree ("version_waiver_snapshot_id");
-  CREATE INDEX "_reservations_v_version_version_registration_idx" ON "_reservations_v" USING btree ("version_registration_id");
-  CREATE INDEX "_reservations_v_version_version_updated_at_idx" ON "_reservations_v" USING btree ("version_updated_at");
-  CREATE INDEX "_reservations_v_version_version_created_at_idx" ON "_reservations_v" USING btree ("version_created_at");
-  CREATE INDEX "_reservations_v_created_at_idx" ON "_reservations_v" USING btree ("created_at");
-  CREATE INDEX "_reservations_v_updated_at_idx" ON "_reservations_v" USING btree ("updated_at");
-  CREATE INDEX "_reservations_v_rels_order_idx" ON "_reservations_v_rels" USING btree ("order");
-  CREATE INDEX "_reservations_v_rels_parent_idx" ON "_reservations_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_reservations_v_rels_path_idx" ON "_reservations_v_rels" USING btree ("path");
-  CREATE INDEX "_reservations_v_rels_users_id_idx" ON "_reservations_v_rels" USING btree ("users_id");
   CREATE INDEX "categories_parent_idx" ON "categories" USING btree ("parent_id");
   CREATE UNIQUE INDEX "categories_slug_idx" ON "categories" USING btree ("slug");
   CREATE INDEX "categories_updated_at_idx" ON "categories" USING btree ("updated_at");
@@ -7917,35 +7567,19 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "stay_types" CASCADE;
   DROP TABLE "stay_types_locales" CASCADE;
   DROP TABLE "stay_types_rels" CASCADE;
-  DROP TABLE "_stay_types_v" CASCADE;
-  DROP TABLE "_stay_types_v_locales" CASCADE;
-  DROP TABLE "_stay_types_v_rels" CASCADE;
   DROP TABLE "stay_rooms" CASCADE;
   DROP TABLE "stay_rooms_locales" CASCADE;
   DROP TABLE "stay_rooms_rels" CASCADE;
-  DROP TABLE "_stay_rooms_v" CASCADE;
-  DROP TABLE "_stay_rooms_v_locales" CASCADE;
-  DROP TABLE "_stay_rooms_v_rels" CASCADE;
   DROP TABLE "schedules_recurring_slots" CASCADE;
   DROP TABLE "schedules_manual_slots" CASCADE;
   DROP TABLE "schedules_exceptions" CASCADE;
   DROP TABLE "schedules" CASCADE;
   DROP TABLE "schedules_rels" CASCADE;
-  DROP TABLE "_schedules_v_version_recurring_slots" CASCADE;
-  DROP TABLE "_schedules_v_version_manual_slots" CASCADE;
-  DROP TABLE "_schedules_v_version_exceptions" CASCADE;
-  DROP TABLE "_schedules_v" CASCADE;
-  DROP TABLE "_schedules_v_rels" CASCADE;
   DROP TABLE "reservations_items" CASCADE;
   DROP TABLE "reservations_party" CASCADE;
   DROP TABLE "reservations_payment_entries" CASCADE;
   DROP TABLE "reservations" CASCADE;
   DROP TABLE "reservations_rels" CASCADE;
-  DROP TABLE "_reservations_v_version_items" CASCADE;
-  DROP TABLE "_reservations_v_version_party" CASCADE;
-  DROP TABLE "_reservations_v_version_payment_entries" CASCADE;
-  DROP TABLE "_reservations_v" CASCADE;
-  DROP TABLE "_reservations_v_rels" CASCADE;
   DROP TABLE "categories" CASCADE;
   DROP TABLE "categories_locales" CASCADE;
   DROP TABLE "categories_rels" CASCADE;
@@ -8264,22 +7898,11 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_stay_types_pricing_unit";
   DROP TYPE "public"."enum_stay_types_pricing_settlement";
   DROP TYPE "public"."enum_stay_types_waiver_rule";
-  DROP TYPE "public"."enum__stay_types_v_version_duration_type";
-  DROP TYPE "public"."enum__stay_types_v_version_allow_guest_booking";
-  DROP TYPE "public"."enum__stay_types_v_version_pricing_mode";
-  DROP TYPE "public"."enum__stay_types_v_version_pricing_unit";
-  DROP TYPE "public"."enum__stay_types_v_version_pricing_settlement";
-  DROP TYPE "public"."enum__stay_types_v_version_waiver_rule";
   DROP TYPE "public"."enum_stay_rooms_capacity_mode";
   DROP TYPE "public"."enum_stay_rooms_resource_type";
-  DROP TYPE "public"."enum__stay_rooms_v_version_capacity_mode";
-  DROP TYPE "public"."enum__stay_rooms_v_version_resource_type";
   DROP TYPE "public"."enum_schedules_recurring_slots_day";
   DROP TYPE "public"."enum_schedules_exceptions_type";
   DROP TYPE "public"."enum_schedules_schedule_type";
-  DROP TYPE "public"."enum__schedules_v_version_recurring_slots_day";
-  DROP TYPE "public"."enum__schedules_v_version_exceptions_type";
-  DROP TYPE "public"."enum__schedules_v_version_schedule_type";
   DROP TYPE "public"."enum_reservations_party_age_group";
   DROP TYPE "public"."enum_reservations_party_gender";
   DROP TYPE "public"."enum_reservations_payment_entries_method";
@@ -8289,15 +7912,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_reservations_payment_status";
   DROP TYPE "public"."enum_reservations_payment_settlement";
   DROP TYPE "public"."enum_reservations_payment_declared_method";
-  DROP TYPE "public"."enum__reservations_v_version_party_age_group";
-  DROP TYPE "public"."enum__reservations_v_version_party_gender";
-  DROP TYPE "public"."enum__reservations_v_version_payment_entries_method";
-  DROP TYPE "public"."enum__reservations_v_version_payment_entries_source";
-  DROP TYPE "public"."enum__reservations_v_version_status";
-  DROP TYPE "public"."enum__reservations_v_version_purpose";
-  DROP TYPE "public"."enum__reservations_v_version_payment_status";
-  DROP TYPE "public"."enum__reservations_v_version_payment_settlement";
-  DROP TYPE "public"."enum__reservations_v_version_payment_declared_method";
   DROP TYPE "public"."enum_coupons_kind";
   DROP TYPE "public"."enum_addresses_country";
   DROP TYPE "public"."enum_variants_identifiers_type";

@@ -78,7 +78,6 @@ export function FormBlock({
         }
 
         // The indicator shows only for a request that takes over a second.
-        // oxlint-disable-next-line react/immutability -- a flag for a later callback, reported by oxlint 1.91 only
         loadingTimerID = setTimeout(() => {
           setIsLoading(true)
         }, 1000)

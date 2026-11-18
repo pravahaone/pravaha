@@ -198,7 +198,6 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
             const text = await read(video).catch(() => null)
             if (text && !stopped) await onRead(text)
           }
-          // oxlint-disable-next-line react/immutability -- a flag for a later callback, reported by oxlint 1.91 only
           if (!stopped) timer = setTimeout(() => void frame(), FRAME_MS)
         }
         void frame()
@@ -208,7 +207,6 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
     }
     void start()
     return () => {
-      // oxlint-disable-next-line react/immutability -- a flag for a later callback, reported by oxlint 1.91 only
       stopped = true
       if (timer) clearTimeout(timer)
       for (const track of stream?.getTracks() ?? []) track.stop()

@@ -16,9 +16,9 @@
     "test:unit": "node --test test/"
   },
   "dependencies": {
-    "fumadocs-core": "16.18.0",
-    "fumadocs-mdx": "15.5.0",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.18.0",
+    "fumadocs-core": "16.19.4",
+    "fumadocs-mdx": "15.6.3",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.19.4",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
