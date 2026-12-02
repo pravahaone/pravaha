@@ -2259,18 +2259,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "phone": {
-          "name": "phone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "notes": {
-          "name": "notes",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -43141,12 +43129,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "cancellation_token": {
-          "name": "cancellation_token",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "start_time": {
           "name": "start_time",
           "type": "timestamp(3) with time zone",
@@ -43441,21 +43423,6 @@
           "columns": [
             {
               "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "reservations_cancellation_token_idx": {
-          "name": "reservations_cancellation_token_idx",
-          "columns": [
-            {
-              "expression": "cancellation_token",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -66394,6 +66361,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "7482e310-d896-4c15-ace4-294751f0f82c",
+  "id": "f39cbf37-bd6d-47c9-878f-0fe7387eed90",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

@@ -329,6 +329,93 @@ test.describe('paying outside the processor', () => {
     }
   })
 
+  test('a stay is shown how to pay once it is confirmed', async ({
+    context,
+    page,
+  }) => {
+    const payload = await getPayloadClient()
+    const stamp = Date.now().toString(36)
+    const room = await payload.create({
+      collection: 'stay-rooms',
+      data: {
+        active: true,
+        location: locationId,
+        name: `Pay room ${stamp}`,
+        quantity: 1,
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('stay-rooms', room.id)
+    const stayType = await payload.create({
+      collection: 'stay-types',
+      data: {
+        active: true,
+        duration: 1_440,
+        durationType: 'flexible',
+        name: `Pay stay ${stamp}`,
+        waiver: waiverId,
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('stay-types', stayType.id)
+
+    const member = await auth.createUser()
+    const start = new Date(Date.now() + 40 * 24 * 60 * 60 * 1000)
+    const stay = await payload.create({
+      collection: 'reservations',
+      data: {
+        customer: member.id,
+        endTime: new Date(start.getTime() + 24 * 60 * 60 * 1000).toISOString(),
+        party: [],
+        payment: {
+          amountAgreed: 6000,
+          currency: 'usd',
+          settlement: 'on-arrival',
+        },
+        purpose: 'family-visit',
+        resource: room.id,
+        service: stayType.id,
+        startTime: start.toISOString(),
+        status: 'pending',
+        waiverAccepted: true,
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('reservations', stay.id)
+
+    await auth.signIn(context, member)
+    await page.goto('/en/account/reservations')
+    // The member's one stay, by its location; a room is staff's to read,
+    // so not by its name.
+    const row = page.getByRole('listitem').filter({ hasText: '$60.00' })
+    await expect(row).toContainText('Awaiting approval')
+    await expect(row).toContainText(locationName)
+    await expect(row).not.toContainText('Location TBD')
+    // Nothing is owed while a coordinator may still decline it.
+    await expect(row).not.toContainText('to pay.')
+
+    const admin = await auth.createAdmin()
+    await payload.update({
+      collection: 'reservations',
+      id: stay.id,
+      data: { status: 'confirmed' } as never,
+      user: await payload.findByID({
+        collection: 'users',
+        id: admin.id,
+        depth: 0,
+        overrideAccess: true,
+      }),
+      overrideAccess: true,
+    })
+
+    await page.reload()
+    await expect(row).toContainText('Confirmed')
+    // No method was declared, so every method's instructions are shown.
+    await expect(row).toContainText('$60.00 to pay')
+    await expect(row).toContainText(ZELLE)
+    await expect(row).toContainText(CHECK)
+  })
+
   test('an order paid at pickup is placed at a location an admin opened, and shown how to pay', async ({
     context,
     page,

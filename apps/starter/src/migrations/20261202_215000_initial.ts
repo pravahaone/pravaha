@@ -510,8 +510,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"step_up_attempts" numeric DEFAULT 0,
   	"step_up_lock_until" timestamp(3) with time zone,
   	"stripe_customer_id" varchar,
-  	"phone" varchar,
-  	"notes" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"deleted_at" timestamp(3) with time zone
@@ -3633,7 +3631,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"guest_address" varchar,
   	"guest_locale" varchar,
   	"guest_notes" varchar,
-  	"cancellation_token" varchar,
   	"start_time" timestamp(3) with time zone NOT NULL,
   	"end_time" timestamp(3) with time zone,
   	"status" "enum_reservations_status" DEFAULT 'pending',
@@ -6852,7 +6849,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "reservations_service_idx" ON "reservations" USING btree ("service_id");
   CREATE INDEX "reservations_resource_idx" ON "reservations" USING btree ("resource_id");
   CREATE INDEX "reservations_customer_idx" ON "reservations" USING btree ("customer_id");
-  CREATE INDEX "reservations_cancellation_token_idx" ON "reservations" USING btree ("cancellation_token");
   CREATE UNIQUE INDEX "reservations_idempotency_key_idx" ON "reservations" USING btree ("idempotency_key");
   CREATE INDEX "reservations_location_idx" ON "reservations" USING btree ("location_id");
   CREATE INDEX "reservations_booked_by_idx" ON "reservations" USING btree ("booked_by_id");

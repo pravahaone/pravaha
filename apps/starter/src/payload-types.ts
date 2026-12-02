@@ -1871,8 +1871,6 @@ export interface User {
    * Stripe’s Customer id for this account, created when a module first needs one. Not card data; never edited by hand.
    */
   stripeCustomerId?: string | null;
-  phone?: string | null;
-  notes?: string | null;
   bookings?: {
     docs?: (string | Reservation)[];
     hasNextPage?: boolean;
@@ -2752,7 +2750,6 @@ export interface Reservation {
      */
     notes?: string | null;
   };
-  cancellationToken?: string | null;
   startTime: string;
   endTime?: string | null;
   status?: ('pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show') | null;
@@ -3388,7 +3385,7 @@ export interface Event {
    */
   selfServiceDeadlineHours?: number | null;
   /**
-   * Who works this event’s front desk, by name, among those whose Front desk role holds at its location. Empty: all of them. The location’s event coordinators and whoever looks after bookings work it whatever this says.
+   * Who checks people in at this event, by name, among those who have the Front desk role at its location. Empty: all of them. The location’s event coordinators and staff who manage bookings check people in whatever this list says.
    */
   checkInStaff?: (string | User)[] | null;
   /**
@@ -8002,8 +7999,6 @@ export interface UsersSelect<T extends boolean = true> {
         id?: T;
       };
   stripeCustomerId?: T;
-  phone?: T;
-  notes?: T;
   bookings?: T;
   cart?: T;
   createdBy?: T;
@@ -9743,7 +9738,6 @@ export interface ReservationsSelect<T extends boolean = true> {
         locale?: T;
         notes?: T;
       };
-  cancellationToken?: T;
   startTime?: T;
   endTime?: T;
   status?: T;
