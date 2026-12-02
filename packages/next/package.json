@@ -74,6 +74,11 @@
         "import": "./dist/profile/index.js",
         "default": "./dist/profile/index.js"
       },
+      "./profile/better-auth-ui/*": {
+        "types": "./dist/profile/better-auth-ui/*.d.ts",
+        "import": "./dist/profile/better-auth-ui/*.js",
+        "default": "./dist/profile/better-auth-ui/*.js"
+      },
       "./publication": {
         "types": "./dist/publication/index.d.ts",
         "import": "./dist/publication/index.js",
