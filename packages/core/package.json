@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Pravaha's composing layer: the deployment configuration (defineConfig), typed environment readers with the boot report, and the plugin that assembles the platform into a Payload config.",
   "license": "MIT",
