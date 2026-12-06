@@ -21905,6 +21905,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "address": {
+          "name": "address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "locale_synced_at": {
           "name": "locale_synced_at",
           "type": "timestamp(3) with time zone",
@@ -22493,6 +22499,12 @@
         },
         "version_description": {
           "name": "version_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_address": {
+          "name": "version_address",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -66361,6 +66373,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "f39cbf37-bd6d-47c9-878f-0fe7387eed90",
+  "id": "296ca0d0-64f1-4a4f-907a-4309e397c33e",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

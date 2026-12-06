@@ -32,19 +32,35 @@ const hostOf = (style: string): string => {
 /**
  * The map view: the items with coordinates as pins, each kind with its
  * icon, a popup linking where the item says. The base map is a third
- * party's request, so nothing of it loads until the visitor asks, and the
- * same places are listed beneath as links, for a reader who never opens
- * the map or cannot see it. Needs coordinates: the block offers it only to
+ * party's request, so nothing of it loads until the visitor asks, unless
+ * the site said not to ask: then it loads as it nears the screen. The same
+ * places are listed beneath as links, for a reader who never opens the map
+ * or cannot see it. Needs coordinates: the block offers it only to
  * collections that have them.
  */
 export function MapView({ items, map }: ListingViewProps) {
   const t = useTranslations('content.listing.map')
   const [shown, setShown] = useState(false)
+  const unasked = map?.ask === false
   // The button that showed the map is gone: focus goes to the map instead.
+  // A map that showed itself takes no focus from where the reader is.
   const placed = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (shown) placed.current?.focus()
-  }, [shown])
+    if (shown && !unasked) placed.current?.focus()
+  }, [shown, unasked])
+  // Unasked, the map loads once it nears the screen, not with the page.
+  const waiting = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!unasked || shown || !waiting.current) return
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setShown(true)
+      },
+      { rootMargin: '200px' },
+    )
+    near.observe(waiting.current)
+    return () => near.disconnect()
+  }, [unasked, shown])
   const pinned = items.filter((item) => item.coordinates)
   if (!map || pinned.length === 0) return null
 
@@ -54,6 +70,11 @@ export function MapView({ items, map }: ListingViewProps) {
         <div aria-label={t('title')} ref={placed} role="region" tabIndex={-1}>
           <MapCanvas items={pinned} styles={map} />
         </div>
+      ) : unasked ? (
+        <div
+          className="aspect-4/3 w-full rounded-lg bg-muted sm:aspect-video"
+          ref={waiting}
+        />
       ) : (
         <div className="flex aspect-4/3 w-full flex-col items-center justify-center gap-3 rounded-lg bg-muted p-6 text-center sm:aspect-video">
           <Button onClick={() => setShown(true)} type="button">
@@ -76,6 +97,11 @@ export function MapView({ items, map }: ListingViewProps) {
               </CMSLink>
             ) : (
               <span>{item.title}</span>
+            )}
+            {item.location && (
+              <span className="text-sm text-muted-foreground">
+                {item.location}
+              </span>
             )}
             {item.summary && (
               <span className="line-clamp-2 text-sm text-muted-foreground">

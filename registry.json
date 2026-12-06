@@ -157,7 +157,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 655
+        "lines": 658
       }
     },
     {
@@ -662,7 +662,7 @@
       ],
       "meta": {
         "files": 54,
-        "lines": 3782
+        "lines": 3819
       }
     },
     {
@@ -1505,7 +1505,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 445
+        "lines": 476
       }
     },
     {
@@ -1598,7 +1598,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 343
+        "lines": 346
       }
     },
     {
@@ -3485,7 +3485,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 445,
+        "lines": 476,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3598,7 +3598,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 343,
+        "lines": 346,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",

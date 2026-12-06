@@ -1962,6 +1962,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "places_locales" (
   	"name" varchar,
   	"description" varchar,
+  	"address" varchar,
   	"locale_synced_at" timestamp(3) with time zone,
   	"_status" "enum_places_status" DEFAULT 'draft',
   	"id" serial PRIMARY KEY NOT NULL,
@@ -2001,6 +2002,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "_places_v_locales" (
   	"version_name" varchar,
   	"version_description" varchar,
+  	"version_address" varchar,
   	"version_locale_synced_at" timestamp(3) with time zone,
   	"version__status" "enum__places_v_version_status" DEFAULT 'draft',
   	"id" serial PRIMARY KEY NOT NULL,

@@ -35,6 +35,8 @@ export type PersonFacts = {
   nameInScript?: { lang: string; text: string }
   portrait?: MediaDocument
   role?: string
+  /** The biography's slug, so a site's look may word a person's facts by who they are. */
+  slug?: string
   tenure?: string
 }
 
@@ -101,6 +103,7 @@ const readPersonFacts = async (
         ? (portrait as MediaDocument)
         : undefined,
     role: text(document.role),
+    slug: text(document.slug),
     tenure: text(document.tenure),
   }
 }

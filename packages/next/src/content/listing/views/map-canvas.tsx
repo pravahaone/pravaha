@@ -124,6 +124,11 @@ export default function MapCanvas({
               ) : (
                 <span className="font-medium">{open.title}</span>
               )}
+              {open.location && (
+                <span className="text-sm text-muted-foreground">
+                  {open.location}
+                </span>
+              )}
               {open.summary && (
                 <span className="line-clamp-3 text-sm text-muted-foreground">
                   {open.summary}

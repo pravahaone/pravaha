@@ -34,6 +34,9 @@ export function TimelineView({ items, locale }: ListingViewProps) {
               item.title
             )}
           </h3>
+          {item.location && (
+            <p className="text-sm text-muted-foreground">{item.location}</p>
+          )}
           {item.summary && (
             <p className="mt-1 text-muted-foreground">{item.summary}</p>
           )}

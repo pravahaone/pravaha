@@ -4780,7 +4780,7 @@ export interface VideoEmbedBlock {
    */
   title: string;
   /**
-   * What stands in for the video until the visitor plays it. Without one, a plain control.
+   * What is shown in place of the video until the visitor plays it. Without one, a plain control.
    */
   poster?: (string | null) | Media;
   id?: string | null;
@@ -5187,6 +5187,10 @@ export interface Place {
    */
   kind?: ('building' | 'campus' | 'town' | 'city') | null;
   /**
+   * Where it is, as far as it is known: a street, a town, or both.
+   */
+  address?: string | null;
+  /**
    * For a pin on a map. Decimal degrees; north and east are positive.
    */
   coordinates?: {
@@ -5224,7 +5228,7 @@ export interface Place {
   _h_titlePath?: string | null;
 }
 /**
- * Something that stands on the organization’s own ground — a hall, a building, a course, a ride — that other documents name. Not a location: no address of its own, nothing is booked at it, and it is not in the footer.
+ * Something on the organization’s own ground (a hall, a building, a course, a ride) that other documents name. Not a location: no address of its own, nothing is booked at it, and it is not in the footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "facilities".
@@ -5251,7 +5255,7 @@ export interface Facility {
     longitude?: number | null;
   };
   /**
-   * When it is open, where that differs from the location it stands in.
+   * When it is open, where that differs from the location it is in.
    */
   hours?:
     | {
@@ -8672,6 +8676,7 @@ export interface PlacesSelect<T extends boolean = true> {
   picture?: T;
   description?: T;
   kind?: T;
+  address?: T;
   coordinates?:
     | T
     | {
