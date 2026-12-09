@@ -83,8 +83,12 @@ export function SignIn({
   const { mutateAsync: signInEmail, isPending: signInEmailPending } =
     useSignInEmail(authClient, {
       meta: { errorPresentation: "inline" },
-      onError: () => resetFetchOptions(),
-      onSuccess: (data) => continueSignIn(data)
+      onError: () => {
+        resetFetchOptions()
+      },
+      onSuccess: (data) => {
+        continueSignIn(data)
+      }
     })
 
   const signInMutating = useIsMutating({
@@ -95,8 +99,8 @@ export function SignIn({
   })
   const isPending = signInMutating + signUpMutating > 0
 
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
+  const Captcha = plugins.find((plugin) =>
+    Boolean(plugin.captchaComponent)
   )?.captchaComponent
 
   const passkeyAutoFill = isPasskeyAutoFillEnabled(plugins)
@@ -110,7 +114,7 @@ export function SignIn({
         await signInEmail({
           email,
           password: value.password,
-          ...(emailAndPassword?.rememberMe
+          ...(emailAndPassword.rememberMe
             ? { rememberMe: value.rememberMe }
             : {}),
           fetchOptions
@@ -130,7 +134,7 @@ export function SignIn({
   })
 
   const showSeparator =
-    emailAndPassword?.enabled && socialProviders && socialProviders.length > 0
+    emailAndPassword.enabled && socialProviders && socialProviders.length > 0
 
   return (
     <Card className={cn("w-full max-w-sm", className)}>
@@ -158,7 +162,7 @@ export function SignIn({
             </>
           )}
 
-          {emailAndPassword?.enabled && (
+          {emailAndPassword.enabled && (
             <form.AppForm>
               <form.AuthFormRoot
                 serverErrorMessage={localization.errors.generic}
@@ -195,9 +199,9 @@ export function SignIn({
                             disabled={isPending}
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(event) =>
+                            onChange={(event) => {
                               field.handleChange(event.target.value)
-                            }
+                            }}
                             aria-invalid={isInvalid}
                           />
                           <field.AuthFormFieldError />
@@ -211,15 +215,15 @@ export function SignIn({
                     validators={{
                       onChange: ({ value }) =>
                         validateStringLength(value, {
-                          maxLength: emailAndPassword?.maxPasswordLength,
+                          maxLength: emailAndPassword.maxPasswordLength,
                           maxLengthMessage: localization.auth.tooLong.replace(
                             "{{max}}",
-                            String(emailAndPassword?.maxPasswordLength)
+                            String(emailAndPassword.maxPasswordLength)
                           ),
-                          minLength: emailAndPassword?.minPasswordLength,
+                          minLength: emailAndPassword.minPasswordLength,
                           minLengthMessage: localization.auth.tooShort.replace(
                             "{{min}}",
-                            String(emailAndPassword?.minPasswordLength)
+                            String(emailAndPassword.minPasswordLength)
                           ),
                           requiredMessage: localization.auth.fieldRequired
                         })
@@ -244,15 +248,15 @@ export function SignIn({
                               )}
                               value={field.state.value}
                               onBlur={field.handleBlur}
-                              onChange={(event) =>
+                              onChange={(event) => {
                                 field.handleChange(event.target.value)
-                              }
+                              }}
                               placeholder={
                                 localization.auth.passwordPlaceholder
                               }
                               required
-                              minLength={emailAndPassword?.minPasswordLength}
-                              maxLength={emailAndPassword?.maxPasswordLength}
+                              minLength={emailAndPassword.minPasswordLength}
+                              maxLength={emailAndPassword.maxPasswordLength}
                               disabled={isPending}
                               aria-invalid={isInvalid}
                             />
@@ -295,9 +299,11 @@ export function SignIn({
                               name={field.name}
                               checked={field.state.value}
                               disabled={isPending}
-                              onCheckedChange={(checked) =>
-                                field.handleChange(checked === true)
-                              }
+                              onCheckedChange={(checked) => {
+                                field.handleChange(
+                                  typeof checked === "boolean" && checked
+                                )
+                              }}
                             />
 
                             <FieldLabel
@@ -359,7 +365,7 @@ export function SignIn({
         </div>
 
         <div className="flex flex-col gap-3 items-center w-full mt-4">
-          {emailAndPassword?.enabled && emailAndPassword?.forgotPassword && (
+          {emailAndPassword.enabled && emailAndPassword.forgotPassword && (
             <Link
               href={`${basePaths.auth}/${viewPaths.auth.forgotPassword}`}
               className="self-center text-sm underline-offset-4 hover:underline"
@@ -368,7 +374,7 @@ export function SignIn({
             </Link>
           )}
 
-          {emailAndPassword?.enabled && (
+          {emailAndPassword.enabled && (
             <FieldDescription className="text-center">
               {localization.auth.needToCreateAnAccount}{" "}
               <Link

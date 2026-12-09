@@ -46,7 +46,7 @@ export function SizedImage({
       height={fill ? undefined : height}
       loader={({ width: wanted }) => closest(sources, wanted)}
       loading={loading}
-      priority={priority}
+      preload={priority}
       sizes={sizes}
       src={closest(sources, Number.POSITIVE_INFINITY)}
       width={fill ? undefined : width}

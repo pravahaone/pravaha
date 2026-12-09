@@ -31,42 +31,50 @@ function AuthResultView({ className, fallbackIntent }: AuthResultProps) {
   )
 
   useEffect(() => {
+    // oxlint-disable-next-line react/no-deriving-state-in-effects -- Reads the URL after hydration so server and client markup match.
     setResult(parseAuthResult(window.location.search, fallbackIntent))
   }, [fallbackIntent])
 
   const message = getAuthResultMessage(result, localization)
   const action = (() => {
     switch (result.action) {
-      case "accountSettings":
+      case "accountSettings": {
         return {
           label: localization.auth.callbackViewAccountSettings,
           to: `${basePaths.settings}/${viewPaths.settings.security}`
         }
-      case "continue":
+      }
+      case "continue": {
         return {
           label: localization.auth.callbackContinue,
           to: result.redirectTo ?? "/"
         }
-      case "forgotPassword":
+      }
+      case "forgotPassword": {
         return {
           label: localization.auth.forgotPassword,
           to: `${basePaths.auth}/${viewPaths.auth.forgotPassword}`
         }
-      case "signUp":
+      }
+      case "signUp": {
         return {
           label: localization.auth.signUp,
           to: `${basePaths.auth}/${viewPaths.auth.signUp}`
         }
-      case "verifyEmail":
+      }
+      case "verifyEmail": {
         return {
           label: localization.auth.verifyEmail,
           to: `${basePaths.auth}/${viewPaths.auth.verifyEmail}`
         }
-      default:
+      }
+      case "signIn":
+      default: {
         return {
           label: localization.auth.signIn,
           to: `${basePaths.auth}/${viewPaths.auth.signIn}`
         }
+      }
     }
   })()
   const Icon =
@@ -94,7 +102,12 @@ function AuthResultView({ className, fallbackIntent }: AuthResultProps) {
         <CardDescription>{message.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <Button className="w-full" onClick={() => navigate({ to: action.to })}>
+        <Button
+          className="w-full"
+          onClick={() => {
+            navigate({ to: action.to })
+          }}
+        >
           {action.label}
         </Button>
       </CardContent>

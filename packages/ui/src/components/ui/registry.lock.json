@@ -1,6 +1,6 @@
 {
-  "tag": "shadcn@4.23.0",
-  "commit": "96da9cc7f1aa10580a3741664e2a77c721206c00",
+  "tag": "shadcn@4.24.1",
+  "commit": "a3ba5d44947e53034ac124f728e20b3b5b20e53f",
   "style": "base-nova",
   "items": [
     "alert",
@@ -62,7 +62,7 @@
     "input-group.tsx": "f72e2043fa2e8cf0a800a03f54b4213675bb051fc7a95de31e893ae23294deab",
     "input-otp.tsx": "f67860f344ff7ba691dab22057ca8e041afc8af7494ea704adfa924128f136af",
     "input.tsx": "dab990dfefa0ba78854ab6602ad074270dba9d7d1262184d9bfbb62bd990903b",
-    "item.tsx": "da341576db9cd77d856db1f5dcc853b8556cad154377fdf5961b3207cb1a3b8a",
+    "item.tsx": "4e4f21d38ee13f15a5c128a56a65ac7c2f823578a5ad7f603db9947a50ec8e9a",
     "kbd.tsx": "d17724eb15923ea4f0432cd1cf22538addb14a386f4f9326661efcce7f97e33b",
     "label.tsx": "b3b7b21d2877838fc73713df48a47248392de04a3b3fafa8961369f33ab14530",
     "native-select.tsx": "787c761bfa42fdef693658301a886b64eb3bb43d2a4a8e95810c9adca777a71d",

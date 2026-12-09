@@ -208,33 +208,33 @@ export type LexicalNodes_CB1B467E =
   | SerializedLinkNode<LexicalNodes_CB1B467E, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_13EFAC31".
+ * via the `definition` "LexicalNodes_37FC8F43".
  */
-export type LexicalNodes_13EFAC31 =
+export type LexicalNodes_37FC8F43 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_13EFAC31>
+  | SerializedParagraphNode<LexicalNodes_37FC8F43>
   | SerializedUploadNode<'media'>
   | SerializedUploadNode<'user-documents'>
   | SerializedUploadNode<'album-photos'>
   | SerializedUploadNode<'publication-files'>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_13EFAC31>
-  | SerializedListNode<LexicalNodes_13EFAC31>
-  | SerializedListItemNode<LexicalNodes_13EFAC31>
-  | SerializedHeadingNode<LexicalNodes_13EFAC31, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_13EFAC31, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_13EFAC31, LexicalLinkFields>;
+  | SerializedQuoteNode<LexicalNodes_37FC8F43>
+  | SerializedListNode<LexicalNodes_37FC8F43>
+  | SerializedListItemNode<LexicalNodes_37FC8F43>
+  | SerializedHeadingNode<LexicalNodes_37FC8F43, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_37FC8F43, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_37FC8F43, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_ABAF64FB".
+ * via the `definition` "LexicalNodes_47CB319F".
  */
-export type LexicalNodes_ABAF64FB =
+export type LexicalNodes_47CB319F =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_ABAF64FB>
+  | SerializedParagraphNode<LexicalNodes_47CB319F>
   | SerializedBlockNode<
       | BannerBlock
       | CodeBlock
@@ -249,12 +249,12 @@ export type LexicalNodes_ABAF64FB =
   | SerializedUploadNode<'album-photos'>
   | SerializedUploadNode<'publication-files'>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_ABAF64FB>
-  | SerializedListNode<LexicalNodes_ABAF64FB>
-  | SerializedListItemNode<LexicalNodes_ABAF64FB>
-  | SerializedHeadingNode<LexicalNodes_ABAF64FB, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_ABAF64FB, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_ABAF64FB, LexicalLinkFields>;
+  | SerializedQuoteNode<LexicalNodes_47CB319F>
+  | SerializedListNode<LexicalNodes_47CB319F>
+  | SerializedListItemNode<LexicalNodes_47CB319F>
+  | SerializedHeadingNode<LexicalNodes_47CB319F, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_47CB319F, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_47CB319F, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_2DF92351".
@@ -379,6 +379,9 @@ export interface Config {
     'payload-migrations': PayloadMigration;
   };
   collectionsJoins: {
+    'media-folders': {
+      _h_contents: 'media-folders' | 'media';
+    };
     users: {
       bookings: 'reservations';
       cart: 'carts';
@@ -740,7 +743,7 @@ export interface Post {
    */
   kind: string;
   heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_ABAF64FB>;
+  content: LexicalRichText<LexicalNodes_47CB319F>;
   relatedPosts?: (string | Post)[] | null;
   tags?: (string | Tag)[] | null;
   meta?: {
@@ -967,6 +970,20 @@ export interface MediaFolder {
   createdAt: string;
   _h_slugPath?: string | null;
   _h_titlePath?: string | null;
+  _h_contents?: {
+    docs?: (
+      | {
+          relationTo?: 'media-folders';
+          value: string | MediaFolder;
+        }
+      | {
+          relationTo?: 'media';
+          value: string | Media;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4594,7 +4611,7 @@ export interface ContentBlock {
   columns?:
     | {
         size?: ('oneQuarter' | 'oneThird' | 'half' | 'twoThirds' | 'threeQuarters' | 'full') | null;
-        richText?: LexicalRichText<LexicalNodes_13EFAC31> | null;
+        richText?: LexicalRichText<LexicalNodes_37FC8F43> | null;
         enableLink?: boolean | null;
         link?: {
           type?: ('reference' | 'custom') | null;
@@ -6251,7 +6268,7 @@ export interface PublicationEntry {
    * The line under the title: what the piece is about.
    */
   standfirst?: string | null;
-  body?: LexicalRichText<LexicalNodes_13EFAC31> | null;
+  body?: LexicalRichText<LexicalNodes_37FC8F43> | null;
   /**
    * Whose names the entry is printed under.
    */
@@ -7901,6 +7918,7 @@ export interface MediaFoldersSelect<T extends boolean = true> {
   createdAt?: T;
   _h_slugPath?: T;
   _h_titlePath?: T;
+  _h_contents?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

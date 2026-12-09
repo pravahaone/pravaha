@@ -26,7 +26,7 @@ import {
   FieldLabel
 } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { emailOtpPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/email-otp-plugin"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import {
   RESEND_COOLDOWN_SECONDS,
   useResendCooldown
@@ -64,11 +64,11 @@ export function VerifyEmailOtp({ className }: VerifyEmailOtpProps) {
     redirectTo,
     viewPaths,
     Link
-  } = useAuth()
+  } = useAuth<EmailOtpAuthClient>()
   const { localization: emailOtpLocalization, otpLength } =
     useAuthPlugin(emailOtpPlugin)
 
-  const otpClient = authClient as EmailOtpAuthClient
+  const otpClient = authClient
   const isHydrated = useIsHydrated()
 
   const [email, setEmail] = useState(
@@ -99,7 +99,9 @@ export function VerifyEmailOtp({ className }: VerifyEmailOtpProps) {
 
   const { mutateAsync: verifyEmailOtp, isPending: isVerifying } =
     useVerifyEmailOtp(otpClient, {
-      onError: () => form.setFieldValue("code", ""),
+      onError: () => {
+        form.setFieldValue("code", "")
+      },
       onSuccess: () => {
         sessionStorage.removeItem(VERIFY_EMAIL_STORAGE_KEY)
         toast.success(emailOtpLocalization.emailVerified)
@@ -155,7 +157,6 @@ export function VerifyEmailOtp({ className }: VerifyEmailOtpProps) {
                 <form.AppField name="code">
                   {(field) => (
                     <OtpField
-                      autoFocus
                       disabled={isPending}
                       label={emailOtpLocalization.code}
                       length={otpLength}
@@ -184,9 +185,9 @@ export function VerifyEmailOtp({ className }: VerifyEmailOtpProps) {
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                       />
 
                       <field.AuthFormFieldError />

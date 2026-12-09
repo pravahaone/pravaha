@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@pravahaone/ui/components/ui/card"
 import { FieldDescription } from "@pravahaone/ui/components/ui/field"
-import { magicLinkPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/magic-link-plugin"
+import { magicLinkPlugin } from "@better-auth-ui/core/plugins/magic-link"
 import { cn } from "cn"
 import { OpenEmailButton } from "./open-email-button"
 import { useIsHydrated } from "./use-is-hydrated"
@@ -64,7 +64,7 @@ export function MagicLinkSent({ className }: MagicLinkSentProps) {
           {email && <OpenEmailButton email={email} />}
         </div>
 
-        {emailAndPassword?.enabled && (
+        {emailAndPassword.enabled && (
           <div className="flex flex-col gap-3 items-center w-full mt-4">
             <FieldDescription className="text-center">
               {localization.auth.needToCreateAnAccount}{" "}

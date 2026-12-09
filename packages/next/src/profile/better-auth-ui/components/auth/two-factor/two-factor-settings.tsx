@@ -15,7 +15,7 @@ import {
   EmptyTitle
 } from "@pravahaone/ui/components/ui/empty"
 import { Skeleton } from "@pravahaone/ui/components/ui/skeleton"
-import { twoFactorPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-plugin"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { cn } from "cn"
 import { DisableTwoFactorDialog } from "./disable-two-factor-dialog"
 import { EnableTwoFactorDialog } from "./enable-two-factor-dialog"
@@ -42,9 +42,9 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
   } = useAuthPlugin(twoFactorPlugin)
 
   const { data: session, isPending } = useSession(authClient)
+  const user = session?.user
   const isEnabled = Boolean(
-    (session?.user as { twoFactorEnabled?: boolean } | undefined)
-      ?.twoFactorEnabled
+    user && "twoFactorEnabled" in user && user.twoFactorEnabled
   )
 
   const [enableOpen, setEnableOpen] = useState(false)
@@ -63,9 +63,13 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
           size="sm"
           variant={isEnabled ? "destructive" : "default"}
           disabled={isPending}
-          onClick={() =>
-            isEnabled ? setDisableOpen(true) : setEnableOpen(true)
-          }
+          onClick={() => {
+            if (isEnabled) {
+              setDisableOpen(true)
+            } else {
+              setEnableOpen(true)
+            }
+          }}
         >
           {isEnabled
             ? twoFactorLocalization.disableTwoFactor
@@ -89,7 +93,12 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
                 </EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
-                <Button size="sm" onClick={() => setEnableOpen(true)}>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setEnableOpen(true)
+                  }}
+                >
                   {twoFactorLocalization.enableTwoFactor}
                 </Button>
               </EmptyContent>
@@ -116,7 +125,9 @@ export function TwoFactorSettings({ className }: TwoFactorSettingsProps) {
                 className="self-start"
                 size="sm"
                 variant="outline"
-                onClick={() => setRegenerateOpen(true)}
+                onClick={() => {
+                  setRegenerateOpen(true)
+                }}
               >
                 {twoFactorLocalization.regenerateBackupCodes}
               </Button>

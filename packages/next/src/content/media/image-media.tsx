@@ -97,7 +97,7 @@ export function ImageMedia(props: MediaProps) {
         // ui-string: next/image's placeholder mode, not a field hint
         placeholder="blur"
         blurDataURL={blurDataURL}
-        priority={priority}
+        preload={priority}
         quality={100}
         loading={loading}
         sizes={sizes}

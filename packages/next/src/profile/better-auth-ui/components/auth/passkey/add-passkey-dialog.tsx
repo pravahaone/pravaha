@@ -1,6 +1,9 @@
 "use client"
 
-import { isReauthenticationRequiredError } from "@better-auth-ui/core"
+import {
+  getAuthErrorBodyMessage,
+  isReauthenticationRequiredError
+} from "@better-auth-ui/core"
 import type {
   AddPasskeyParams,
   PasskeyAuthClient
@@ -20,7 +23,7 @@ import {
 } from "@pravahaone/ui/components/ui/dialog"
 import { Field, FieldError, FieldLabel } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { passkeyPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/passkey-plugin"
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 import { useAuthForm } from "../auth-form"
 import { ReauthenticationAction } from "../reauthentication"
 
@@ -46,7 +49,9 @@ export function AddPasskeyDialog({
       ...request,
       fetchOptions: {
         ...request?.fetchOptions,
-        onSuccess: () => handleOpenChange(false)
+        onSuccess: () => {
+          handleOpenChange(false)
+        }
       }
     }
     await addPasskey.mutateAsync(requestWithCallbacks)
@@ -59,7 +64,7 @@ export function AddPasskeyDialog({
       await submitRequest({
         ...(name ? { name } : {}),
         ...(authenticatorAttachment ? { authenticatorAttachment } : {})
-      } as AddPasskeyParams<PasskeyAuthClient>)
+      })
     }
   })
 
@@ -110,20 +115,18 @@ export function AddPasskeyDialog({
                     <Input
                       id="passkey-name"
                       name={field.name}
-                      autoFocus
                       placeholder={localization.settings.optional}
                       disabled={addPasskey.isPending}
                       value={field.state.value}
                       onBlur={field.handleBlur}
-                      onChange={(event) =>
+                      onChange={(event) => {
                         field.handleChange(event.target.value)
-                      }
+                      }}
                       aria-invalid={addPasskey.isError}
                     />
                     {addPasskey.error && (
                       <FieldError>
-                        {addPasskey.error.error?.message ??
-                          addPasskey.error.message}
+                        {getAuthErrorBodyMessage(addPasskey.error)}
                       </FieldError>
                     )}
                   </Field>

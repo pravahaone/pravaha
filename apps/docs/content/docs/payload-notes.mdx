@@ -205,8 +205,8 @@ sees it. Both are regenerated after every schema change.
 ## The admin
 
 A custom admin component is named by a path-and-export string, resolved through
-the import map that `payload generate:importmap` writes into the app, which is
-why the app's build runs that first. A package names its components by its own
+the import map that `payload generate:importmap` writes into the app;
+`payload build` writes it before it runs the Next.js build. A package names its components by its own
 published entry, such as `@pravahaone/payload-translate/client#NeedsReviewBadge`, so the
 specifier is valid from any site. A `ui` field puts a component in a
 document's form without adding a column: it stores nothing and renders whatever

@@ -34,7 +34,7 @@ import {
   readTwoFactorMethods,
   type TwoFactorMethod
 } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-methods"
-import { twoFactorPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-plugin"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import {
   RESEND_COOLDOWN_SECONDS,
   useResendCooldown
@@ -70,7 +70,7 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
     redirectTo,
     viewPaths,
     Link
-  } = useAuth()
+  } = useAuth<TwoFactorAuthClient>()
   const {
     backupCodes: backupCodesEnabled,
     codeLength,
@@ -78,7 +78,7 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
     trustDevice: trustDeviceEnabled
   } = useAuthPlugin(twoFactorPlugin)
 
-  const twoFactorClient = authClient as TwoFactorAuthClient
+  const twoFactorClient = authClient
   const session = useSession(authClient)
   const queryClient = useQueryClient()
   const isHydrated = useIsHydrated()
@@ -117,14 +117,18 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
   const { mutateAsync: verifyTotp, isPending: isVerifyingTotp } = useVerifyTotp(
     twoFactorClient,
     {
-      onError: () => form.setFieldValue("code", ""),
+      onError: () => {
+        form.setFieldValue("code", "")
+      },
       onSuccess: onVerified
     }
   )
 
   const { mutateAsync: verifyTwoFactorOtp, isPending: isVerifyingOtp } =
     useVerifyTwoFactorOtp(twoFactorClient, {
-      onError: () => form.setFieldValue("code", ""),
+      onError: () => {
+        form.setFieldValue("code", "")
+      },
       onSuccess: onVerified
     })
 
@@ -234,14 +238,13 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
                         id="backupCode"
                         name={field.name}
                         autoComplete="one-time-code"
-                        autoFocus
                         required
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                       />
                     </Field>
                   )}
@@ -250,7 +253,6 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
                 <form.AppField name="code">
                   {(field) => (
                     <OtpField
-                      autoFocus
                       disabled={isPending || needsOtpRequest}
                       label={
                         method === "otp"
@@ -276,9 +278,11 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
                         name={field.name}
                         checked={field.state.value}
                         disabled={isPending}
-                        onCheckedChange={(checked) =>
-                          field.handleChange(checked === true)
-                        }
+                        onCheckedChange={(checked) => {
+                          field.handleChange(
+                            typeof checked === "boolean" && checked
+                          )
+                        }}
                       />
 
                       <FieldLabel htmlFor="trustDevice" className="font-normal">
@@ -344,7 +348,9 @@ export function TwoFactorChallenge({ className }: TwoFactorChallengeProps) {
                     variant="ghost"
                     key={alternative.key}
                     disabled={isPending}
-                    onClick={() => switchMethod(alternative.key)}
+                    onClick={() => {
+                      switchMethod(alternative.key)
+                    }}
                   >
                     {alternative.label}
                   </Button>

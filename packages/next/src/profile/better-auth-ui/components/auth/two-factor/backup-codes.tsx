@@ -14,7 +14,7 @@ import { Check, Copy, Download, Printer } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@pravahaone/ui/components/ui/button"
-import { twoFactorPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-plugin"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 
 export type BackupCodesProps = {
   codes: string[]
@@ -33,7 +33,9 @@ export function BackupCodes({ codes }: BackupCodesProps) {
   const { localization } = useAuth()
   const { localization: twoFactorLocalization } = useAuthPlugin(twoFactorPlugin)
   const { copied, copy } = useCopyToClipboard({
-    onError: () => toast.error(twoFactorLocalization.backupCodesCopyFailed)
+    onError: () => {
+      toast.error(twoFactorLocalization.backupCodesCopyFailed)
+    }
   })
   const getBackupCodesText = () =>
     formatBackupCodesText(codes, twoFactorLocalization, window.location.origin)
@@ -64,7 +66,7 @@ export function BackupCodes({ codes }: BackupCodesProps) {
               ? twoFactorLocalization.backupCodesCopied
               : localization.settings.copyToClipboard
           }
-          onClick={copyCodes}
+          onClick={() => void copyCodes()}
         >
           {copied ? (
             <Check data-icon="inline-start" />
@@ -78,9 +80,9 @@ export function BackupCodes({ codes }: BackupCodesProps) {
           type="button"
           size="sm"
           variant="outline"
-          onClick={() =>
+          onClick={() => {
             downloadTextFile(getBackupCodesText(), "backup-codes.txt")
-          }
+          }}
         >
           <Download data-icon="inline-start" />
           {twoFactorLocalization.downloadBackupCodes}
@@ -90,7 +92,9 @@ export function BackupCodes({ codes }: BackupCodesProps) {
           type="button"
           size="sm"
           variant="outline"
-          onClick={() => printTextFile(getBackupCodesText())}
+          onClick={() => {
+            printTextFile(getBackupCodesText())
+          }}
         >
           <Printer data-icon="inline-start" />
           {twoFactorLocalization.printBackupCodes}

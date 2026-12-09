@@ -15,7 +15,7 @@ import {
   InputGroupInput
 } from "@pravahaone/ui/components/ui/input-group"
 import { Spinner } from "@pravahaone/ui/components/ui/spinner"
-import { usernamePlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/username-plugin"
+import { usernamePlugin } from "@better-auth-ui/core/plugins/username"
 
 /**
  * Renderer for the `username` additional field. Owns availability checking,
@@ -108,10 +108,12 @@ export function UsernameField({
           readOnly={field.readOnly}
           value={username}
           onBlur={onBlur}
-          onChange={(e) => handleChange(e.target.value)}
+          onChange={(e) => {
+            handleChange(e.target.value)
+          }}
           onInvalid={(e) => {
             e.preventDefault()
-            const el = e.target as HTMLInputElement
+            const el = e.currentTarget
             const msg = el.validity.valueMissing
               ? authLocalization.auth.fieldRequired
               : el.validity.tooShort

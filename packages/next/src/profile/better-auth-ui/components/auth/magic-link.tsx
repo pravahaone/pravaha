@@ -22,7 +22,7 @@ import {
   FieldSeparator
 } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { magicLinkPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/magic-link-plugin"
+import { magicLinkPlugin } from "@better-auth-ui/core/plugins/magic-link"
 import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "./auth-form"
 import { MAGIC_LINK_SENT_STORAGE_KEY } from "./magic-link-sent"
@@ -87,7 +87,7 @@ export function MagicLink({
   const form = useAuthForm({
     defaultValues: { email: getSsoFallbackEmail() },
     onSubmit: async ({ value }) =>
-      await signInMagicLink({
+      signInMagicLink({
         callbackURL: getAuthCallbackURL(baseURL, redirectTo),
         email: value.email
       })
@@ -151,9 +151,9 @@ export function MagicLink({
                           autoComplete="email"
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             field.handleChange(event.target.value)
-                          }
+                          }}
                           placeholder={localization.auth.emailPlaceholder}
                           required
                           disabled={isPending}
@@ -202,7 +202,7 @@ export function MagicLink({
           )}
         </div>
 
-        {emailAndPassword?.enabled && (
+        {emailAndPassword.enabled && (
           <div className="flex flex-col gap-3 items-center w-full mt-4">
             <FieldDescription className="text-center">
               {localization.auth.needToCreateAnAccount}{" "}

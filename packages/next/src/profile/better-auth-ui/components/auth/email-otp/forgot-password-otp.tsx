@@ -14,7 +14,7 @@ import {
   FieldLabel
 } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { emailOtpPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/email-otp-plugin"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import { cn } from "cn"
 import { isAuthFormFieldInvalid, useAuthForm } from "../auth-form"
 
@@ -47,15 +47,17 @@ export function ForgotPasswordOtp({ className }: ForgotPasswordOtpProps) {
     redirectTo,
     viewPaths,
     Link
-  } = useAuth()
+  } = useAuth<EmailOtpAuthClient>()
   const { localization: emailOtpLocalization } = useAuthPlugin(emailOtpPlugin)
 
   const { fetchOptions, resetFetchOptions } = useFetchOptions()
 
   const { mutateAsync: requestPasswordResetOtp, isPending } =
-    useRequestPasswordResetOtp(authClient as EmailOtpAuthClient, {
+    useRequestPasswordResetOtp(authClient, {
       meta: { errorPresentation: "inline" },
-      onError: () => resetFetchOptions(),
+      onError: () => {
+        resetFetchOptions()
+      },
       onSuccess: (_data, { email }) => {
         sessionStorage.setItem(RESET_PASSWORD_OTP_STORAGE_KEY, email)
         navigate({ to: `${basePaths.auth}/${viewPaths.auth.resetPassword}` })
@@ -65,11 +67,11 @@ export function ForgotPasswordOtp({ className }: ForgotPasswordOtpProps) {
   const form = useAuthForm({
     defaultValues: { email: "" },
     onSubmit: async ({ value }) =>
-      await requestPasswordResetOtp({ email: value.email, fetchOptions })
+      requestPasswordResetOtp({ email: value.email, fetchOptions })
   })
 
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
+  const Captcha = plugins.find((plugin) =>
+    Boolean(plugin.captchaComponent)
   )?.captchaComponent
 
   return (
@@ -115,9 +117,9 @@ export function ForgotPasswordOtp({ className }: ForgotPasswordOtpProps) {
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                         aria-invalid={isInvalid}
                       />
                       <field.AuthFormFieldError id={emailErrorId} />

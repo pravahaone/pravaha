@@ -19,7 +19,7 @@ import {
 } from "@pravahaone/ui/components/ui/alert-dialog"
 import { Field, FieldError, FieldLabel } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { twoFactorPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-plugin"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@pravahaone/next/profile/better-auth-ui/lib/auth/use-two-factor-password"
 import { useAuthForm } from "../auth-form"
 import { BackupCodes } from "./backup-codes"
@@ -42,7 +42,7 @@ export function RegenerateBackupCodesDialog({
   open,
   onOpenChange
 }: RegenerateBackupCodesDialogProps) {
-  const { authClient, localization } = useAuth()
+  const { authClient, localization } = useAuth<TwoFactorAuthClient>()
   const { localization: twoFactorLocalization } = useAuthPlugin(twoFactorPlugin)
   const { isPending: isResolvingPasswordRequirement, requiresPassword } =
     useTwoFactorPasswordRequirement()
@@ -53,7 +53,7 @@ export function RegenerateBackupCodesDialog({
     mutateAsync: generateBackupCodes,
     isPending: isGenerating,
     reset: resetGeneration
-  } = useGenerateBackupCodes(authClient as TwoFactorAuthClient, {
+  } = useGenerateBackupCodes(authClient, {
     onSuccess: (data) => {
       setCodes(data.backupCodes)
       toast.success(twoFactorLocalization.backupCodesRegenerated)
@@ -65,7 +65,7 @@ export function RegenerateBackupCodesDialog({
   const form = useAuthForm({
     defaultValues: { password: "" },
     onSubmit: async ({ value }) => {
-      if (codes.length) {
+      if (codes.length > 0) {
         handleOpenChange(false)
         return
       }
@@ -101,13 +101,13 @@ export function RegenerateBackupCodesDialog({
               </AlertDialogTitle>
 
               <AlertDialogDescription>
-                {codes.length || !requiresPassword
+                {codes.length > 0 || !requiresPassword
                   ? twoFactorLocalization.backupCodesDescription
                   : twoFactorLocalization.passwordConfirmation}
               </AlertDialogDescription>
             </AlertDialogHeader>
 
-            {codes.length ? (
+            {codes.length > 0 ? (
               <BackupCodes codes={codes} />
             ) : (
               requiresPassword && (
@@ -123,15 +123,14 @@ export function RegenerateBackupCodesDialog({
                         name={field.name}
                         type="password"
                         autoComplete="current-password"
-                        autoFocus
                         required
                         placeholder={localization.auth.passwordPlaceholder}
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                       />
 
                       <FieldError />
@@ -142,7 +141,7 @@ export function RegenerateBackupCodesDialog({
             )}
 
             <AlertDialogFooter>
-              {!codes.length && (
+              {codes.length === 0 && (
                 <AlertDialogCancel disabled={isPending}>
                   {localization.settings.cancel}
                 </AlertDialogCancel>
@@ -152,7 +151,7 @@ export function RegenerateBackupCodesDialog({
                 isPending={isPending}
                 disabled={isPending}
               >
-                {codes.length
+                {codes.length > 0
                   ? twoFactorLocalization.done
                   : twoFactorLocalization.regenerateBackupCodes}
               </form.AuthFormSubmitButton>

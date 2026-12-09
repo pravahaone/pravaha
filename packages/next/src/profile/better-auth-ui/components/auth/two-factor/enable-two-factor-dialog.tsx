@@ -36,7 +36,7 @@ import {
   InputGroupInput
 } from "@pravahaone/ui/components/ui/input-group"
 import { Tabs, TabsList, TabsTrigger } from "@pravahaone/ui/components/ui/tabs"
-import { twoFactorPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/two-factor-plugin"
+import { twoFactorPlugin } from "@better-auth-ui/core/plugins/two-factor"
 import { useTwoFactorPasswordRequirement } from "@pravahaone/next/profile/better-auth-ui/lib/auth/use-two-factor-password"
 import { submitAuthForm, useAuthForm } from "../auth-form"
 import { OtpField } from "../otp-field"
@@ -62,7 +62,7 @@ export function EnableTwoFactorDialog({
   open,
   onOpenChange
 }: EnableTwoFactorDialogProps) {
-  const { authClient, localization } = useAuth()
+  const { authClient, localization } = useAuth<TwoFactorAuthClient>()
   const {
     codeLength,
     enrollmentMethods,
@@ -71,7 +71,7 @@ export function EnableTwoFactorDialog({
   const { isPending: isResolvingPasswordRequirement, requiresPassword } =
     useTwoFactorPasswordRequirement()
 
-  const twoFactorClient = authClient as TwoFactorAuthClient
+  const twoFactorClient = authClient
 
   const [step, setStep] = useState<EnrollmentStep>("password")
   const [method, setMethod] = useState<TwoFactorMethod>(
@@ -84,7 +84,9 @@ export function EnableTwoFactorDialog({
     copy: copySetupKeyValue,
     reset: resetSetupKeyCopy
   } = useCopyToClipboard({
-    onError: () => toast.error(twoFactorLocalization.setupKeyCopyFailed)
+    onError: () => {
+      toast.error(twoFactorLocalization.setupKeyCopyFailed)
+    }
   })
 
   const qrCode = useMemo(
@@ -131,10 +133,12 @@ export function EnableTwoFactorDialog({
   const { mutateAsync: verifyTotp, isPending: isVerifying } = useVerifyTotp(
     twoFactorClient,
     {
-      onError: () => form.setFieldValue("code", ""),
+      onError: () => {
+        form.setFieldValue("code", "")
+      },
       onSuccess: () => {
         toast.success(twoFactorLocalization.twoFactorEnabled)
-        if (backupCodes.length) setStep("backupCodes")
+        if (backupCodes.length > 0) setStep("backupCodes")
         else handleOpenChange(false)
       }
     }
@@ -214,9 +218,12 @@ export function EnableTwoFactorDialog({
                 {enrollmentMethods.length > 1 && (
                   <Tabs
                     value={method}
-                    onValueChange={(value) =>
-                      setMethod(value as TwoFactorMethod)
-                    }
+                    onValueChange={(value) => {
+                      const nextMethod = enrollmentMethods.find(
+                        (enrollmentMethod) => enrollmentMethod === value
+                      )
+                      if (nextMethod) setMethod(nextMethod)
+                    }}
                   >
                     <TabsList
                       aria-label={twoFactorLocalization.chooseEnrollmentMethod}
@@ -263,15 +270,14 @@ export function EnableTwoFactorDialog({
                           name={field.name}
                           type="password"
                           autoComplete="current-password"
-                          autoFocus
                           required
                           placeholder={localization.auth.passwordPlaceholder}
                           disabled={isPending}
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             field.handleChange(event.target.value)
-                          }
+                          }}
                         />
 
                         <FieldError />
@@ -326,7 +332,7 @@ export function EnableTwoFactorDialog({
                               ? twoFactorLocalization.setupKeyCopied
                               : localization.settings.copyToClipboard
                           }
-                          onClick={copySetupKey}
+                          onClick={() => void copySetupKey()}
                           size="icon-xs"
                         >
                           {setupKeyCopied ? <Check /> : <Copy />}
@@ -339,7 +345,6 @@ export function EnableTwoFactorDialog({
                 <form.AppField name="code">
                   {(field) => (
                     <OtpField
-                      autoFocus
                       className="w-full"
                       disabled={isPending}
                       label={twoFactorLocalization.authenticatorCode}

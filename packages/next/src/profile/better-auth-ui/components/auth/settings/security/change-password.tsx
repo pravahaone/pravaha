@@ -110,7 +110,9 @@ function SetPassword({ className }: { className?: string }) {
 
   const { mutate: requestPasswordResetOtp, isPending: isOtpPending } =
     useRequestPasswordResetOtp(authClient, {
-      onError: () => resetFetchOptions(),
+      onError: () => {
+        resetFetchOptions()
+      },
       onSuccess: (_data, { email }) => {
         sessionStorage.setItem("better-auth-ui.reset-password-otp", email)
         navigate({
@@ -123,8 +125,8 @@ function SetPassword({ className }: { className?: string }) {
     })
   const isPending = isLinkPending || isOtpPending
 
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
+  const Captcha = plugins.find((plugin) =>
+    Boolean(plugin.captchaComponent)
   )?.captchaComponent
 
   const handleSetPassword = () => {
@@ -154,7 +156,7 @@ function SetPassword({ className }: { className?: string }) {
       <Card className={cn(className)}>
         <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-medium leading-tight">
+            <p className="text-sm/tight font-medium">
               {localization.settings.setPassword}
             </p>
 
@@ -290,7 +292,9 @@ function ChangePasswordForm({
                           }
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(e) => {
+                            field.handleChange(e.target.value)
+                          }}
                           disabled={isPending}
                           required
                           aria-invalid={isAuthFormFieldInvalid(
@@ -390,9 +394,9 @@ function ChangePasswordForm({
                                   ? localization.auth.hidePassword
                                   : localization.auth.showPassword
                               }
-                              onClick={() =>
+                              onClick={() => {
                                 setIsNewPasswordVisible((visible) => !visible)
-                              }
+                              }}
                             >
                               {isNewPasswordVisible ? <EyeOff /> : <Eye />}
                             </InputGroupButton>
@@ -466,7 +470,9 @@ function ChangePasswordForm({
                             }
                             value={field.state.value}
                             onBlur={field.handleBlur}
-                            onChange={(e) => field.handleChange(e.target.value)}
+                            onChange={(e) => {
+                              field.handleChange(e.target.value)
+                            }}
                             minLength={emailAndPassword.minPasswordLength}
                             maxLength={emailAndPassword.maxPasswordLength}
                             disabled={isPending}
@@ -484,11 +490,11 @@ function ChangePasswordForm({
                                   ? localization.auth.hidePassword
                                   : localization.auth.showPassword
                               }
-                              onClick={() =>
+                              onClick={() => {
                                 setIsConfirmPasswordVisible(
                                   (visible) => !visible
                                 )
-                              }
+                              }}
                             >
                               {isConfirmPasswordVisible ? <EyeOff /> : <Eye />}
                             </InputGroupButton>

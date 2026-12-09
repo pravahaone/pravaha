@@ -35,7 +35,7 @@ import {
   InputGroupButton,
   InputGroupInput
 } from "@pravahaone/ui/components/ui/input-group"
-import { emailOtpPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/email-otp-plugin"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import { cn } from "cn"
 import {
   isAuthFormFieldInvalid,
@@ -74,7 +74,7 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
     redirectTo,
     viewPaths,
     Link
-  } = useAuth()
+  } = useAuth<EmailOtpAuthClient>()
   const { localization: emailOtpLocalization, otpLength } =
     useAuthPlugin(emailOtpPlugin)
 
@@ -85,7 +85,7 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false)
 
   const { mutateAsync: resetPasswordOtp, isPending } = useResetPasswordOtp(
-    authClient as EmailOtpAuthClient,
+    authClient,
     {
       onError: (error) => {
         // The haveIBeenPwned plugin rejects on the password itself, so it
@@ -109,15 +109,15 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
 
   const validatePassword = (value: string) =>
     validateStringLength(value, {
-      maxLength: emailAndPassword?.maxPasswordLength,
+      maxLength: emailAndPassword.maxPasswordLength,
       maxLengthMessage: localization.auth.tooLong.replace(
         "{{max}}",
-        String(emailAndPassword?.maxPasswordLength)
+        String(emailAndPassword.maxPasswordLength)
       ),
-      minLength: emailAndPassword?.minPasswordLength,
+      minLength: emailAndPassword.minPasswordLength,
       minLengthMessage: localization.auth.tooShort.replace(
         "{{min}}",
-        String(emailAndPassword?.minPasswordLength)
+        String(emailAndPassword.minPasswordLength)
       ),
       requiredMessage: localization.auth.fieldRequired
     })
@@ -203,7 +203,6 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
               >
                 {(field) => (
                   <OtpField
-                    autoFocus={hasStoredEmail}
                     disabled={isPending}
                     label={emailOtpLocalization.code}
                     length={otpLength}
@@ -237,14 +236,14 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
                         autoComplete="new-password"
                         placeholder={localization.auth.newPasswordPlaceholder}
                         required
-                        minLength={emailAndPassword?.minPasswordLength}
-                        maxLength={emailAndPassword?.maxPasswordLength}
+                        minLength={emailAndPassword.minPasswordLength}
+                        maxLength={emailAndPassword.maxPasswordLength}
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                         aria-invalid={isAuthFormFieldInvalid(field.state.meta)}
                       />
 
@@ -261,9 +260,9 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
                               ? localization.auth.hidePassword
                               : localization.auth.showPassword
                           }
-                          onClick={() =>
+                          onClick={() => {
                             setIsPasswordVisible((visible) => !visible)
-                          }
+                          }}
                         >
                           {isPasswordVisible ? <EyeOff /> : <Eye />}
                         </InputGroupButton>
@@ -277,7 +276,7 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
                 )}
               </form.AppField>
 
-              {emailAndPassword?.confirmPassword && (
+              {emailAndPassword.confirmPassword && (
                 <form.AppField
                   name="confirmPassword"
                   validators={{
@@ -307,14 +306,14 @@ export function ResetPasswordOtp({ className }: ResetPasswordOtpProps) {
                           localization.auth.confirmPasswordPlaceholder
                         }
                         required
-                        minLength={emailAndPassword?.minPasswordLength}
-                        maxLength={emailAndPassword?.maxPasswordLength}
+                        minLength={emailAndPassword.minPasswordLength}
+                        maxLength={emailAndPassword.maxPasswordLength}
                         disabled={isPending}
                         value={field.state.value}
                         onBlur={field.handleBlur}
-                        onChange={(event) =>
+                        onChange={(event) => {
                           field.handleChange(event.target.value)
-                        }
+                        }}
                         aria-invalid={isAuthFormFieldInvalid(field.state.meta)}
                       />
 

@@ -345,7 +345,7 @@ export const migrationsFile = (): string => 'export const migrations = []\n'
 /** The scripts every app has, as the reference app runs them. */
 const SCRIPTS: Readonly<Record<string, string>> = {
   build:
-    'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap && cross-env NODE_OPTIONS=--no-deprecation payload build',
+    'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload build',
   check:
     'pnpm run check:types && pnpm run check:types:generated && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations',
   'check:access': 'pnpm run payload access:check',

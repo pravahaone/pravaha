@@ -12,7 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle
 } from "@pravahaone/ui/components/ui/empty"
-import { passkeyPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/passkey-plugin"
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 
 export type PasskeysEmptyProps = {
   onAddPress: () => void

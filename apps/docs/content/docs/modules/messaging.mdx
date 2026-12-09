@@ -138,17 +138,8 @@ and status webhooks stay off: a log would hold every one-time code sent. The
 site lists it before `content`, whose legal check asks `smsConfigured`
 once at boot, before a plugin listed after it has set `payload.sendSMS`.
 
-<Callout type="warn">
-The SMS plugin still declares `payload ^3.0.0` as its peer (0.5.0). Until a
-release names Payload 4, a Payload 4 deployment overrides that peer to its own
-Payload, or npm refuses the install (`ERESOLVE`) and pnpm warns of an unmet
-peer. pnpm, in `pnpm-workspace.yaml` (`pnpm.overrides` in `package.json` before
-pnpm 10): `overrides: { '@elghaied/payload-plugin-sms>payload': <the payload version> }`,
-with the plugin pinned exactly, as the reference app does; npm, in
-`package.json`: `"overrides": { "@elghaied/payload-plugin-sms": { "payload": "$payload" } }`.
-The Payload 4 range is asked for
-[upstream](https://github.com/elghaied/payload-plugin-sms/issues).
-</Callout>
+Use version 0.6.0 or later of the SMS plugin: it is the first whose peer
+range names Payload 4.
 
 Every segment is billed, so `smsSegments(text)` says what a body costs: a
 message wholly in the GSM-7 alphabet fits 160 characters in one segment

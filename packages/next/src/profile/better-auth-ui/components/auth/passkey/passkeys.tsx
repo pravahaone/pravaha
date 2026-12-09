@@ -8,7 +8,7 @@ import { Fragment, useState } from "react"
 import { Button } from "@pravahaone/ui/components/ui/button"
 import { Card, CardContent } from "@pravahaone/ui/components/ui/card"
 import { ItemGroup, ItemSeparator } from "@pravahaone/ui/components/ui/item"
-import { passkeyPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/passkey-plugin"
+import { passkeyPlugin } from "@better-auth-ui/core/plugins/passkey"
 import { cn } from "cn"
 
 import { AddPasskeyDialog } from "./add-passkey-dialog"
@@ -39,7 +39,9 @@ export function Passkeys({ className }: PasskeysProps) {
           className="shrink-0"
           size="sm"
           disabled={isPending}
-          onClick={() => setAddOpen(true)}
+          onClick={() => {
+            setAddOpen(true)
+          }}
         >
           {passkeyLocalization.addPasskey}
         </Button>
@@ -50,7 +52,11 @@ export function Passkeys({ className }: PasskeysProps) {
           {isPending ? (
             <PasskeySkeleton />
           ) : !passkeys?.length ? (
-            <PasskeysEmpty onAddPress={() => setAddOpen(true)} />
+            <PasskeysEmpty
+              onAddPress={() => {
+                setAddOpen(true)
+              }}
+            />
           ) : (
             <ItemGroup className="gap-0">
               {passkeys.map((passkey, index) => (

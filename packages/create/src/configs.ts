@@ -183,7 +183,8 @@ const IMAGE_ORIGINS = [
 
 const nextConfig: NextConfig = {
   // A repository keeps its own rules for coding agents; \`next dev\` would
-  // otherwise write a managed file of them beside this one.
+  // otherwise write a managed file of them beside this one, and of upgrade
+  // reminders too (\`experimental.agentUpgrade\` below).
   agentRules: false,
   // Framed by this site alone, since Payload's live preview frames the site
   // in the panel; and a response's type is the one it declares.
@@ -201,6 +202,7 @@ const nextConfig: NextConfig = {
 ${transpiled.map((name) => `    '${name}',`).join('\n')}
   ],
   experimental: {
+    agentUpgrade: false,
     // lucide-react is in Next's own default list; react-simple-icons is not,
     // and its ESM entry re-exports every brand icon from one barrel, though
     // content's link component (\`packages/next/src/content/link.tsx\`) names

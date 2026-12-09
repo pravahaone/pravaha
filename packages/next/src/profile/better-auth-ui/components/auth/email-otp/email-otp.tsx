@@ -28,7 +28,7 @@ import {
   FieldSeparator
 } from "@pravahaone/ui/components/ui/field"
 import { Input } from "@pravahaone/ui/components/ui/input"
-import { emailOtpPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/email-otp-plugin"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import { useResendCooldown } from "@pravahaone/next/profile/better-auth-ui/lib/auth/use-resend-cooldown"
 import { useSignInContinuation } from "@pravahaone/next/profile/better-auth-ui/lib/auth/use-sign-in-continuation"
 import { cn } from "cn"
@@ -74,15 +74,15 @@ export function EmailOtp({
     socialProviders,
     viewPaths,
     Link
-  } = useAuth()
+  } = useAuth<EmailOtpAuthClient>()
   const { localization: emailOtpLocalization, otpLength } =
     useAuthPlugin(emailOtpPlugin)
 
   const { fetchOptions, resetCaptcha } = useFetchOptions()
-  const Captcha = plugins.find(
-    (plugin) => plugin.captchaComponent
+  const Captcha = plugins.find((plugin) =>
+    Boolean(plugin.captchaComponent)
   )?.captchaComponent
-  const otpClient = authClient as EmailOtpAuthClient
+  const otpClient = authClient
   const continueSignIn = useSignInContinuation()
   const { cooldown, isCoolingDown, startCooldown } = useResendCooldown()
 
@@ -90,7 +90,9 @@ export function EmailOtp({
 
   const { mutateAsync: sendVerificationOtp, isPending: isSending } =
     useSendVerificationOtp(otpClient, {
-      onError: () => resetCaptcha(),
+      onError: () => {
+        resetCaptcha()
+      },
       onSuccess: () => {
         resetCaptcha()
         setCodeSent(true)
@@ -104,7 +106,9 @@ export function EmailOtp({
         form.setFieldValue("code", "")
         resetCaptcha()
       },
-      onSuccess: (data) => continueSignIn(data)
+      onSuccess: (data) => {
+        continueSignIn(data)
+      }
     })
 
   const signInMutating = useIsMutating({
@@ -116,7 +120,7 @@ export function EmailOtp({
   const isPending = signInMutating + signUpMutating > 0 || isSending
 
   const sendCode = async () =>
-    await sendVerificationOtp({
+    sendVerificationOtp({
       email: form.state.values.email,
       type: "sign-in",
       fetchOptions
@@ -190,7 +194,6 @@ export function EmailOtp({
                   <form.AppField name="code">
                     {(field) => (
                       <OtpField
-                        autoFocus
                         disabled={isPending || isSigningIn}
                         label={emailOtpLocalization.code}
                         length={otpLength}
@@ -234,9 +237,9 @@ export function EmailOtp({
                           autoComplete="email"
                           value={field.state.value}
                           onBlur={field.handleBlur}
-                          onChange={(event) =>
+                          onChange={(event) => {
                             field.handleChange(event.target.value)
-                          }
+                          }}
                           placeholder={localization.auth.emailPlaceholder}
                           required
                           disabled={isPending}
@@ -325,7 +328,7 @@ export function EmailOtp({
           )}
         </div>
 
-        {emailAndPassword?.enabled && (
+        {emailAndPassword.enabled && (
           <div className="flex flex-col gap-3 items-center w-full mt-4">
             <FieldDescription className="text-center">
               {localization.auth.needToCreateAnAccount}{" "}

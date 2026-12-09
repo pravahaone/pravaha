@@ -7,7 +7,7 @@
   "type": "module",
   "scripts": {
     "apple:client-secret": "node scripts/generate-apple-client-secret.mjs",
-    "build": "node scripts/copy-maplibre-worker.mjs && rm -rf .next/cache/fetch-cache && cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap && cross-env NODE_OPTIONS=--no-deprecation payload build",
+    "build": "node scripts/copy-maplibre-worker.mjs && rm -rf .next/cache/fetch-cache && cross-env NODE_OPTIONS=--no-deprecation payload build",
     "check": "pnpm run check:types && pnpm run check:types:generated && pnpm run check:fonts && pnpm run check:rtl && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations",
     "check:access": "pnpm run payload access:check",
     "check:fonts": "node scripts/check-font-literals.mjs",
@@ -91,7 +91,7 @@
     "twilio": "catalog:"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "catalog:",
     "@pravahaone/oxlint-config": "workspace:*",
     "@pravahaone/typescript-config": "workspace:*",
@@ -100,7 +100,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@typescript/native": "catalog:",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "babel-plugin-react-compiler": "catalog:",
     "jose": "catalog:",
     "oxlint": "catalog:",

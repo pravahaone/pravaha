@@ -10,7 +10,7 @@ import { useIsMutating } from "@tanstack/react-query"
 import { KeyRound, Lock } from "lucide-react"
 
 import { buttonVariants } from "@pravahaone/ui/components/ui/button"
-import { emailOtpPlugin } from "@pravahaone/next/profile/better-auth-ui/lib/auth/email-otp-plugin"
+import { emailOtpPlugin } from "@better-auth-ui/core/plugins/email-otp"
 import { cn } from "cn"
 
 export type EmailOtpButtonProps = {
@@ -47,7 +47,7 @@ export function EmailOtpButton({ view }: EmailOtpButtonProps) {
 
   // On the code view this button switches back to password sign-in. With
   // password auth disabled there's nowhere to switch to, so hide it.
-  if (isEmailOtpView && !emailAndPassword?.enabled) return null
+  if (isEmailOtpView && !emailAndPassword.enabled) return null
 
   return (
     <Link
