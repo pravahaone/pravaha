@@ -4,13 +4,14 @@ import { getTranslations } from 'next-intl/server'
 
 import { DonateClient, VerifyClient } from '@pravahaone/next/donation'
 import { donationOptions } from '@pravahaone/payload-donation'
+import { checkoutStateOf } from '@pravahaone/payload-donation/server'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import type { LayoutArgs, ViewArgs } from '../shared/args'
-import { localeIn, pageMetadata } from '../shared/site'
+import { localeIn, pageMetadata, readerOf } from '../shared/site'
 
 /**
- * The give page's chrome: its heading. It is a route of its own, not a
+ * The donate page's chrome: its heading. It is a route of its own, not a
  * block on the editable donation page.
  */
 export async function DonateLayout({ children, config, params }: LayoutArgs) {
@@ -51,21 +52,43 @@ export async function DonatePage({ config, params }: ViewArgs) {
 }
 
 /**
- * Where Stripe's checkout comes back to, under the give page's chrome. It
- * says nothing of the gift: the webhook alone writes the record, and later,
- * so the page confirms the checkout and points at the account, which shows
- * the gift once the webhook has run.
+ * Where Stripe's checkout comes back to, under the donate page's chrome. The
+ * webhook alone writes the record, and later, so the page says only where
+ * the money stands (a card's is in, a bank debit's takes days, and the
+ * receipt follows it) and points a signed-in donor at their donations; a
+ * guest has no account to go to.
  */
-export async function DonateSuccessPage({ config, params }: ViewArgs) {
+export async function DonateSuccessPage({
+  config,
+  params,
+  searchParams,
+}: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
+  const { payload, user } = await readerOf(config, locale)
+  const sessionId = (await searchParams)?.session_id
+  const state =
+    typeof sessionId === 'string'
+      ? await checkoutStateOf(payload, sessionId)
+      : undefined
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-sm opacity-70">{t('thanksBody')}</p>
+      <p className="text-sm opacity-70">
+        {t(
+          state === 'paid'
+            ? 'thanksBody'
+            : state === 'processing'
+              ? 'thanksProcessing'
+              : 'thanksUnknown',
+        )}
+      </p>
       <div>
-        <Link className={buttonVariants()} href={`/${locale}/account`}>
-          {t('toAccount')}
+        <Link
+          className={buttonVariants()}
+          href={`/${locale}${user ? donationOptions(await config).accountPath : ''}`}
+        >
+          {t(user ? 'toAccount' : 'toSite')}
         </Link>
       </div>
     </div>
