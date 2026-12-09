@@ -86,8 +86,8 @@ as a boolean, so it cannot drift out of step with the data it describes.
 
 The `afterChange` hook queues the job after a default-locale save only. A save
 in another locale is a person writing that locale directly and is never
-translated over, and a write carrying `disableAutoTranslate` in its request
-context (the job's own writes, and every seed write) queues nothing.
+translated over, and a write carrying `disableSideEffects` or
+`disableAutoTranslate` in its request context (the job's own writes, and every seed write) queues nothing.
 
 ## What is translated
 

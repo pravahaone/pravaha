@@ -10,7 +10,7 @@ import type {
 /** A product's description, as its field types it. */
 type Description = RequiredDataFromCollectionSlug<'products'>['description']
 
-const SEED_CONTEXT = { disableAutoTranslate: true, disableRevalidate: true }
+const SEED_CONTEXT = { disableSideEffects: true }
 
 // Products and variants keep drafts, so a create without `_status` stays a
 // draft the storefront never shows.

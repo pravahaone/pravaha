@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-const SEED_CONTEXT = { disableAutoTranslate: true, disableRevalidate: true }
+const SEED_CONTEXT = { disableSideEffects: true }
 
 /**
  * Seeds the shop's `categories`: `Books` with two children, and `Apparel` at

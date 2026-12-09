@@ -892,5 +892,6 @@ site. It clears the collections it owns
 and reseeds home, the site pages, three posts, tags, the contact form, the
 header and footer, the legal documents and the product catalog. It never
 clears `users` or `suppressions`, because those hold real subscribers and a
-do-not-mail list, and every write passes `disableAutoTranslate` so a reseed
-never bills the translation provider.
+do-not-mail list, and every write passes `disableSideEffects`, so a reseed
+never bills the translation provider, purges no cache and mails no
+subscriber.

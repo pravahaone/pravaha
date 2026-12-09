@@ -67,9 +67,9 @@ const collections: CollectionSlug[] = [
 /**
  * Clears the demo collections and seeds them afresh. Only the `payload seed`
  * command calls it, never a route, since whoever can call it can wipe the
- * site. Every write passes `disableAutoTranslate`, so a reseed calls no
- * translation API, and `disableRevalidate`, since outside a request
- * `revalidateTag` throws from an `afterChange` hook and fails the write.
+ * site. Every write passes `disableSideEffects`, so a reseed calls no
+ * translation API, mails no subscriber and purges no cache, which outside
+ * a request would throw from an `afterChange` hook and fail the write.
  */
 export const seed = async ({
   payload,
@@ -191,7 +191,7 @@ export const seed = async ({
     payload.logger.info(`Seeding the main location (there was none)...`)
     mainLocation = await payload.create({
       collection: 'locations',
-      context: { disableAutoTranslate: true, disableRevalidate: true },
+      context: { disableSideEffects: true },
       data: { active: true, main: true, name: 'Main location', slug: 'main' },
       overrideAccess: true,
     })
@@ -303,7 +303,7 @@ export const seed = async ({
   // author's account.
   const demoByline = await payload.create({
     collection: 'biographies',
-    context: { disableAutoTranslate: true, disableRevalidate: true },
+    context: { disableSideEffects: true },
     data: {
       name: 'Demo Author',
       slug: 'demo-author',
@@ -317,10 +317,7 @@ export const seed = async ({
   const post1Doc = await payload.create({
     collection: 'posts',
     depth: 0,
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: post1({
       byline: demoByline,
       heroImage: image1Doc,
@@ -335,10 +332,7 @@ export const seed = async ({
   const post2Doc = await payload.create({
     collection: 'posts',
     depth: 0,
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: post2({
       byline: demoByline,
       heroImage: image2Doc,
@@ -353,10 +347,7 @@ export const seed = async ({
   const post3Doc = await payload.create({
     collection: 'posts',
     depth: 0,
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: post3({
       byline: demoByline,
       heroImage: image3Doc,
@@ -371,10 +362,7 @@ export const seed = async ({
   await payload.update({
     id: post1Doc.id,
     collection: 'posts',
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: {
       relatedPosts: [post2Doc.id, post3Doc.id],
     },
@@ -384,10 +372,7 @@ export const seed = async ({
   await payload.update({
     id: post2Doc.id,
     collection: 'posts',
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: {
       relatedPosts: [post1Doc.id, post3Doc.id],
     },
@@ -397,10 +382,7 @@ export const seed = async ({
   await payload.update({
     id: post3Doc.id,
     collection: 'posts',
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: {
       relatedPosts: [post1Doc.id, post2Doc.id],
     },
@@ -414,7 +396,7 @@ export const seed = async ({
   // the album pages have something to show.
   const album = await payload.create({
     collection: 'albums',
-    context: { disableAutoTranslate: true, disableRevalidate: true },
+    context: { disableSideEffects: true },
     data: {
       access: 'public',
       date: '2026-06-14',
@@ -441,7 +423,7 @@ export const seed = async ({
     albumPhotos.push(
       await payload.create({
         collection: 'album-photos',
-        context: { disableAutoTranslate: true, disableRevalidate: true },
+        context: { disableSideEffects: true },
         data: {
           access: 'public',
           album: album.id,
@@ -456,7 +438,7 @@ export const seed = async ({
   }
   await payload.update({
     collection: 'albums',
-    context: { disableAutoTranslate: true, disableRevalidate: true },
+    context: { disableSideEffects: true },
     data: { _status: 'published', cover: albumPhotos[0]!.id },
     depth: 0,
     id: album.id,
@@ -481,7 +463,7 @@ export const seed = async ({
 
   // Drafts, for a person to make the organization's and publish. One at a
   // time: the `type` validator reads the documents saved before it.
-  const legalContext = { disableRevalidate: true, disableAutoTranslate: true }
+  const legalContext = { disableSideEffects: true }
   for (const { data, locale, translations } of await legalDocuments(payload, {
     contactEmail,
     name: siteName,
@@ -526,10 +508,7 @@ export const seed = async ({
   await payload.create({
     collection: 'pages',
     depth: 0,
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: home({
       demoByline,
       galleryImages: [image1Doc, image2Doc, image3Doc],
@@ -547,10 +526,7 @@ export const seed = async ({
   await payload.create({
     collection: 'pages',
     depth: 0,
-    context: {
-      disableRevalidate: true,
-      disableAutoTranslate: true,
-    },
+    context: { disableSideEffects: true },
     data: contactPageData({ contactForm, markdown }),
     overrideAccess: true,
   })
@@ -565,10 +541,7 @@ export const seed = async ({
     const created = await payload.create({
       collection: 'pages',
       depth: 0,
-      context: {
-        disableRevalidate: true,
-        disableAutoTranslate: true,
-      },
+      context: { disableSideEffects: true },
       data: buildPage(
         spec,
         index,
@@ -597,10 +570,7 @@ export const seed = async ({
         siteTwitterHandle,
         contactEmail,
       },
-      context: {
-        disableRevalidate: true,
-        disableAutoTranslate: true,
-      },
+      context: { disableSideEffects: true },
       depth: 0,
       overrideAccess: true,
     }),
@@ -608,20 +578,14 @@ export const seed = async ({
       slug: 'header',
       // Derived from the created pages, so a menu link is never a 404.
       data: seededHeader(sitePages, image3Doc, markdown),
-      context: {
-        disableRevalidate: true,
-        disableAutoTranslate: true,
-      },
+      context: { disableSideEffects: true },
       depth: 0,
       overrideAccess: true,
     }),
     payload.updateGlobal({
       slug: 'footer',
       data: seededFooter(sitePages, siteName, markdown),
-      context: {
-        disableRevalidate: true,
-        disableAutoTranslate: true,
-      },
+      context: { disableSideEffects: true },
       depth: 0,
       overrideAccess: true,
     }),

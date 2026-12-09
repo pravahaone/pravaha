@@ -21,8 +21,8 @@ const outsideARequestNothing = (act: () => void): void => {
  * with `{ expire: 0 }`, since Next's `'max'` profile is the longest expiry,
  * not the hardest purge, no profile logs a deprecation on each save, and
  * `updateTag` is refused outside a Server Action, which a hook is not.
- * Outside a request each is a no-op; `context: { disableRevalidate: true }`
- * is the cheaper way to skip one.
+ * Outside a request each is a no-op; `context: { disableSideEffects: true }`
+ * (or `disableRevalidate`) is the cheaper way to skip one.
  */
 export const nextRevalidate = {
   path: (path: string): void =>

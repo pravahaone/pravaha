@@ -96,7 +96,10 @@ something is phrased as "x changed", comparing `data.x` to `originalDoc.x`; a
 rule about stored state reads `originalDoc` and ignores `data`.
 
 `req.context` carries the flags that turn a hook off for one write, each for a
-reason the hook cannot infer. `disableAutoTranslate` keeps a seed from queueing
+reason the hook cannot infer. `disableSideEffects` turns off every plugin's
+hook that acts beyond the write, so a seed purges no cache and queues no
+translation, newsletter or ePub; the older keys still turn off their own.
+`disableAutoTranslate` keeps a seed from queueing
 paid translation work; `disableRevalidate` keeps a cache hint from being tried
 where there is no Next.js request to hint to, and since
 `revalidatePath`/`revalidateTag` throw outside a request and are called from
