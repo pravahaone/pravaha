@@ -525,6 +525,7 @@ export interface Config {
       reservationBookLinkedStay: TaskReservationBookLinkedStay;
       reservationRemindRegistration: TaskReservationRemindRegistration;
       reservationRemindPayment: TaskReservationRemindPayment;
+      reservationCancelLapsedStay: TaskReservationCancelLapsedStay;
       storeCaptureHold: TaskStoreCaptureHold;
       storeRemindStaff: TaskStoreRemindStaff;
       storeCancelLapsedOrder: TaskStoreCancelLapsedOrder;
@@ -763,6 +764,15 @@ export interface Post {
    * Whose names the post is shown under.
    */
   byline?: (string | Biography)[] | null;
+  /**
+   * For an author who has no biography: the name as it is shown, after any biographies above.
+   */
+  printedByline?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
   slug: string;
   /**
    * The post’s address on the site, from its kind and its slug. Changing either changes it, and the old address redirects.
@@ -3349,11 +3359,11 @@ export interface Event {
   title: string;
   slug: string;
   /**
-   * Which site it is held at, whose clock its sessions keep. Optional: a venue in words does instead.
+   * Which site organizes it, whose clock its sessions keep. It is held there unless a venue below says where.
    */
   location?: (string | null) | Location;
   /**
-   * Where it is held, in words, as its page and its messages say it: a hall, an address. Beside the site, or instead of one.
+   * Where it is held, in words, as its page and its messages say it: a hall, an address. With a site above, the event is held here and the site is named as its organizer; without one, this alone says where.
    */
   venue?: string | null;
   /**
@@ -3545,7 +3555,7 @@ export interface Event {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A hand-edited status records nothing, and a hand-edited party or sessions is refused.
+ * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A hand-edited status records nothing, and a hand-edited party or sessions is refused. Cancel a registration rather than delete it: a deletion tells nobody and lets nobody in from the waitlist.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "registrations".
@@ -7370,6 +7380,7 @@ export interface PayloadJob {
           | 'reservationBookLinkedStay'
           | 'reservationRemindRegistration'
           | 'reservationRemindPayment'
+          | 'reservationCancelLapsedStay'
           | 'storeCaptureHold'
           | 'storeRemindStaff'
           | 'storeCancelLapsedOrder'
@@ -7423,6 +7434,7 @@ export interface PayloadJob {
                 | 'reservationBookLinkedStay'
                 | 'reservationRemindRegistration'
                 | 'reservationRemindPayment'
+                | 'reservationCancelLapsedStay'
                 | 'storeCaptureHold'
                 | 'storeRemindStaff'
                 | 'storeCancelLapsedOrder'
@@ -7453,6 +7465,7 @@ export interface PayloadJob {
         | 'reservationBookLinkedStay'
         | 'reservationRemindRegistration'
         | 'reservationRemindPayment'
+        | 'reservationCancelLapsedStay'
         | 'storeCaptureHold'
         | 'storeRemindStaff'
         | 'storeCancelLapsedOrder'
@@ -8404,6 +8417,12 @@ export interface PostsSelect<T extends boolean = true> {
   publishedAt?: T;
   authors?: T;
   byline?: T;
+  printedByline?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
   slug?: T;
   path?: T;
   newsletter?:
@@ -12292,6 +12311,18 @@ export interface TaskReservationRemindPayment {
   };
   output: {
     result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationCancelLapsedStay".
+ */
+export interface TaskReservationCancelLapsedStay {
+  input: {
+    id: string;
+  };
+  output: {
+    lapsed?: boolean | null;
   };
 }
 /**

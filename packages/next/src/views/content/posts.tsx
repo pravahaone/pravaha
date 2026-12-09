@@ -19,7 +19,11 @@ import {
   type RendererRegistry,
 } from '@pravahaone/next/content'
 import { contentSlugsOf } from '@pravahaone/payload-content'
-import { articleJsonLd, postPath } from '@pravahaone/payload-content/lib'
+import {
+  articleJsonLd,
+  bylineNames,
+  postPath,
+} from '@pravahaone/payload-content/lib'
 import {
   feedPath,
   getImageURL,
@@ -258,9 +262,7 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
   ])
   const article = meta?.siteName
     ? articleJsonLd({
-        authors: (post.byline ?? []).flatMap((entry) =>
-          typeof entry === 'object' && entry?.name ? [entry.name] : [],
-        ),
+        authors: bylineNames(post),
         dateModified: post.updatedAt,
         datePublished: post.publishedAt,
         headline: post.title,

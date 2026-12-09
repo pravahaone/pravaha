@@ -53,9 +53,11 @@ plugins: [
 | `site.identity` | The site's name, description and default share image in a language, which titles, descriptions and share images fall back to; core's `siteIdentityOf` under Pravaha. |
 | `records` | The editorial records' own options less their access and slugs: `overrides`, and `kinds`, the site's kinds of place and of facility in place of the plugin's (see [Editorial records](#editorial-records)); pass the same to `editorialRecords`. |
 | `albums.*` | `staticDir`, where the album photos are kept when no storage adapter claims them (see [Albums](#albums)); `transformer`, whether the module adds the Sharp transformer that re-encodes the photos and makes their variants (`pravaha-content-albums`), `false` leaving them to the site's own. |
+| `byline.posts` | How a post credits its authors: `linked`, each a biography (the default); `printed`, names typed as they are shown, with no record behind them; `mixed`, both, the printed names after the linked ones. The mode decides which fields a post has, so changing it takes a migration. |
 | `captcha.verify` | The site's captcha check on a form submission from a visitor who is not signed in, given the token and the action `form`; `ok: false` refuses. None enforces no challenge. |
 | `map` | The listing block's base map, `{ style, darkStyle }`: OpenFreeMap's Positron and its dark style unless said; a dark style of the default's comes only with the default style, and `darkStyle: null` draws none. |
 | `preview.secret` | The secret a preview link carries and the preview route checks. Without it, a route that requires one refuses the link. |
+| `overrides` | `pages`, `posts`, `tags`, `legalDocuments`, `albums`, `albumPhotos`: each `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes, the plugin's collection in and the site's out, a field or a hook added by spreading the plugin's own. What it returns is the collection; the slug stays. The editorial records' are `records.overrides`; the globals take none. |
 | `revalidate` | `{ path, tag }`, how the site refreshes what it cached of a page that changed: the module works out the paths in every locale and the tags and calls these, and without it purges nothing. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`. |
 | `slugs` | The slug of each collection and global the plugin installs, and of the two it reaches for (`media`, `users`), where the site's differ; `editorialRecords` takes its slugs from here. |
 
@@ -68,7 +70,7 @@ registering it into a set; see [Blocks and heros](#blocks-and-heros).
 | Installed | Detail |
 | --- | --- |
 | `pages` | Site structure: a hero, a `layout` of blocks, an SEO tab. Editors and admins only; authors deliberately have none, and only `content.publishContent` publishes one or schedules it. Drafts with autosave and scheduled publish, 50 versions per document. |
-| `posts` | Articles: hero image, rich-text body, related posts, tags, a byline of biographies. `authors` says who may edit and is never shown. Any content creator may write one; only editors touch a post they do not author, and only `content.publishContent` publishes one. |
+| `posts` | Articles: hero image, rich-text body, related posts, tags, a byline of biographies, of names printed with no biography, or of both, as `byline.posts` says (`linked`, the default; `printed`; `mixed`). `authors` says who may edit and is never shown. Any content creator may write one; only editors touch a post they do not author, and only `content.publishContent` publishes one. |
 | `tags` | The blog taxonomy, a nested tree through Payload's `hierarchy` field. |
 | `legal-documents` | Terms, privacy, cookie policy and anything else, one row per document. Drafts; published by `content.publishContent`. |
 | `biographies`, `places`, `facilities` | The editorial records: thin public records of a person, of somewhere the story mentions, and of what stands on the organization's own ground. Drafts; written by whoever works on pages or posts and published by `content.publishContent`; read by anyone once published. Installed by the `editorialRecords` plugin, which `content()` lists with the module's access. |
@@ -277,6 +279,7 @@ document. None has a page of its own.
 | A member, a donor, a guest, a staff login | `users` |
 | The speaker at next month's conference, even one with an account | `biographies` |
 | The byline on a post or a publication entry; who said a quote | `biographies` |
+| A one-time contributor's name on a post, with no record behind it | The post's printed names, where its `byline` mode is `mixed` or `printed` |
 | A full page about a founder | A page in the tree, **and** a biography whose link points at it |
 | A new branch that holds events | `locations` |
 | The hall the organization first met in; a town that appears in three essays | `places` |
@@ -758,7 +761,7 @@ page once `meta` has a site name, with the footer's social links as its
 profiles, as an `Organization` unless the site's footer passes
 `organizationJsonLd` another schema.org type (`type: 'NGO'`); a page below
 another gives its trail (`BreadcrumbList`) of the
-published pages above it; a post is an `Article` with its byline, dates
+published pages above it; a post is an `Article` with its byline (each name a `Person`, with no URL), dates
 and image. The reservation module's event page gives an `Event` held at
 its location's `Place`, and nothing for an event with no place or date,
 since Google shows only events held somewhere on a day. Each object
@@ -865,7 +868,7 @@ grabs a frame from the chosen video. `@pravahaone/payload-content/email` exports
 which the app hands to `subscriptionPlugin()` so a post can be mailed. `@pravahaone/payload-content/search`
 is the server-side search surface, and `@pravahaone/payload-content/lib` the client-safe
 helpers: `localizeHref`, the nav icon list, the social labels, the search
-config, `formatByline` (the byline's names as one phrase in the page's language), `personJsonLd` and `breakpoints`.
+config, `bylineNames` and `formatByline` (a document's names, its biographies then its printed names, as a list or as one phrase in the page's language), `personJsonLd` and `breakpoints`.
 
 ## Routes and seed content
 

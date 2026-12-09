@@ -242,10 +242,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_transactions_status" AS ENUM('pending', 'processing', 'succeeded', 'failed', 'cancelled', 'expired', 'refunded');
   CREATE TYPE "public"."enum_transactions_currency" AS ENUM('USD');
   CREATE TYPE "public"."enum_transactions_fulfillment_method" AS ENUM('ship', 'pickup');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
   CREATE TYPE "public"."enum_payment_instructions_methods_offered_for" AS ENUM('donations', 'bookings', 'orders');
   CREATE TYPE "public"."enum_payment_instructions_methods_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_payment_instructions_methods_bank_details" AS ENUM('on-request', 'published');
@@ -1477,6 +1477,19 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" uuid
   );
   
+  CREATE TABLE "posts_printed_byline" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL
+  );
+  
+  CREATE TABLE "posts_printed_byline_locales" (
+  	"name" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" varchar NOT NULL
+  );
+  
   CREATE TABLE "posts" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"kind" varchar DEFAULT 'article',
@@ -1516,6 +1529,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"tags_id" uuid,
   	"users_id" uuid,
   	"biographies_id" uuid
+  );
+  
+  CREATE TABLE "_posts_v_version_printed_byline" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "_posts_v_version_printed_byline_locales" (
+  	"name" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" uuid NOT NULL
   );
   
   CREATE TABLE "_posts_v" (
@@ -5195,6 +5222,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_album_photos_fk" FOREIGN KEY ("album_photos_id") REFERENCES "public"."album_photos"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_activities_fk" FOREIGN KEY ("activities_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_rels" ADD CONSTRAINT "_pages_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "posts_printed_byline" ADD CONSTRAINT "posts_printed_byline_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "posts_printed_byline_locales" ADD CONSTRAINT "posts_printed_byline_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."posts_printed_byline"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts" ADD CONSTRAINT "posts_hero_image_id_media_id_fk" FOREIGN KEY ("hero_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "posts" ADD CONSTRAINT "posts_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "posts" ADD CONSTRAINT "posts_event_id_events_id_fk" FOREIGN KEY ("event_id") REFERENCES "public"."events"("id") ON DELETE set null ON UPDATE no action;
@@ -5205,6 +5234,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "posts_rels" ADD CONSTRAINT "posts_rels_tags_fk" FOREIGN KEY ("tags_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts_rels" ADD CONSTRAINT "posts_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "posts_rels" ADD CONSTRAINT "posts_rels_biographies_fk" FOREIGN KEY ("biographies_id") REFERENCES "public"."biographies"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_posts_v_version_printed_byline" ADD CONSTRAINT "_posts_v_version_printed_byline_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_posts_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_posts_v_version_printed_byline_locales" ADD CONSTRAINT "_posts_v_version_printed_byline_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_posts_v_version_printed_byline"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_posts_v" ADD CONSTRAINT "_posts_v_parent_id_posts_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."posts"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_posts_v" ADD CONSTRAINT "_posts_v_version_hero_image_id_media_id_fk" FOREIGN KEY ("version_hero_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_posts_v" ADD CONSTRAINT "_posts_v_version_location_id_locations_id_fk" FOREIGN KEY ("version_location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
@@ -6156,6 +6187,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_rels_album_photos_id_idx" ON "_pages_v_rels" USING btree ("album_photos_id");
   CREATE INDEX "_pages_v_rels_activities_id_idx" ON "_pages_v_rels" USING btree ("activities_id");
   CREATE INDEX "_pages_v_rels_users_id_idx" ON "_pages_v_rels" USING btree ("users_id");
+  CREATE INDEX "posts_printed_byline_order_idx" ON "posts_printed_byline" USING btree ("_order");
+  CREATE INDEX "posts_printed_byline_parent_id_idx" ON "posts_printed_byline" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "posts_printed_byline_locales_parent_id_locale_unique" ON "posts_printed_byline_locales" USING btree ("_parent_id","_locale");
   CREATE INDEX "posts_hero_image_idx" ON "posts" USING btree ("hero_image_id");
   CREATE UNIQUE INDEX "posts_slug_idx" ON "posts" USING btree ("slug");
   CREATE UNIQUE INDEX "posts_path_idx" ON "posts" USING btree ("path");
@@ -6173,6 +6207,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "posts_rels_tags_id_idx" ON "posts_rels" USING btree ("tags_id");
   CREATE INDEX "posts_rels_users_id_idx" ON "posts_rels" USING btree ("users_id");
   CREATE INDEX "posts_rels_biographies_id_idx" ON "posts_rels" USING btree ("biographies_id");
+  CREATE INDEX "_posts_v_version_printed_byline_order_idx" ON "_posts_v_version_printed_byline" USING btree ("_order");
+  CREATE INDEX "_posts_v_version_printed_byline_parent_id_idx" ON "_posts_v_version_printed_byline" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "_posts_v_version_printed_byline_locales_parent_id_locale_uni" ON "_posts_v_version_printed_byline_locales" USING btree ("_parent_id","_locale");
   CREATE INDEX "_posts_v_parent_idx" ON "_posts_v" USING btree ("parent_id");
   CREATE INDEX "_posts_v_version_version_hero_image_idx" ON "_posts_v" USING btree ("version_hero_image_id");
   CREATE INDEX "_posts_v_version_version_slug_idx" ON "_posts_v" USING btree ("version_slug");
@@ -7404,9 +7441,13 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_pages_v" CASCADE;
   DROP TABLE "_pages_v_locales" CASCADE;
   DROP TABLE "_pages_v_rels" CASCADE;
+  DROP TABLE "posts_printed_byline" CASCADE;
+  DROP TABLE "posts_printed_byline_locales" CASCADE;
   DROP TABLE "posts" CASCADE;
   DROP TABLE "posts_locales" CASCADE;
   DROP TABLE "posts_rels" CASCADE;
+  DROP TABLE "_posts_v_version_printed_byline" CASCADE;
+  DROP TABLE "_posts_v_version_printed_byline_locales" CASCADE;
   DROP TABLE "_posts_v" CASCADE;
   DROP TABLE "_posts_v_locales" CASCADE;
   DROP TABLE "_posts_v_rels" CASCADE;

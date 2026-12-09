@@ -31,10 +31,11 @@ export async function PostHero({
   post: Post
 }) {
   const t = await getTranslations({ locale, namespace: 'content.posts' })
-  const { byline, heroImage, publishedAt, title, tags } = post
+  const { heroImage, publishedAt, title, tags } = post
 
-  // The names come from the biographies the post is shown under, populated by the read; bare ids name nobody.
-  const names = formatByline(byline, locale)
+  // The biographies the post is shown under, populated by the read (bare
+  // ids name nobody), then its printed names.
+  const names = formatByline(post, locale)
   const hasAuthors = names !== ''
 
   const hasImage = Boolean(heroImage && typeof heroImage === 'object')

@@ -18,6 +18,8 @@ export const post3: (
   kind: 'report',
   authors: [author],
   byline: [byline],
+  // A guest writer with no biography, printed after the linked author.
+  printedByline: [{ name: 'Morgan Ellis' }],
   content: markdown(`<banner style="info">
   **Disclaimer:** This content is fabricated and for demonstration purposes only. To edit this post, [navigate to the admin dashboard.](${ADMIN_ROUTE})
 </banner>

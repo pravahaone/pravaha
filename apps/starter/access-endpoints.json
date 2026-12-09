@@ -54,6 +54,7 @@
   "collections.registrations GET /wallet/badge/:wallet": "public — the wallets' own \"Add to\" badges, which the ticket page and the messages show; nothing about any ticket",
   "collections.registrations GET /wallet/icon": "public — the site's own square art, which Google fetches as a pass's logo with no session; nothing about any ticket",
   "collections.registrations POST /:id/approve": "reservation.manageBookings — or reservation.coordinateEventsAt, at the events of the locations the grant names",
+  "collections.registrations POST /:id/cancel": "owner — a visitor holding their ticket link's key, within the window a member is held to",
   "collections.registrations POST /:id/check-in": "reservation.checkInGuestsAt — at the events of the locations the grant names, narrowed to an event's checkInStaff when it names any; the event coordinator's role bundles it",
   "collections.registrations POST /:id/checkout": "owner — or, for a visitor's registration, which has no account, the ticket link's key",
   "collections.registrations POST /:id/check-in-payment": "reservation.checkInGuestsAt — at the events of the locations the grant names, narrowed to an event's checkInStaff when it names any; the event coordinator's role bundles it",

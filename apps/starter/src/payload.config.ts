@@ -339,6 +339,9 @@ export default buildConfig({
       site: { identity: siteIdentityOf },
       preview: { secret: process.env.PREVIEW_SECRET },
       albums: { staticDir: path.resolve(dirname, '../album-photos') },
+      // A post names its authors by their biographies, by a printed name
+      // for a contributor who has none, or both.
+      byline: { posts: 'mixed' },
     }),
     // This site's own block, offered in the footer's rich text; its
     // renderer is named in `renderers.ts`.

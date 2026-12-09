@@ -71,9 +71,9 @@ export async function EntryPage(args: EntryArgs) {
   const trail = ancestors(tree, path)
   const { next, previous } = neighbors(tree, path)
   const headings = extractHeadings(entry.body)
-  // The names come from the entry's biographies, never from `authors`,
-  // which says who may edit.
-  const byline = formatByline(entry.byline, locale)
+  // The names come from the entry's biographies and printed names, never
+  // from `authors`, which says who may edit.
+  const byline = formatByline(entry, locale)
 
   return (
     <article>
