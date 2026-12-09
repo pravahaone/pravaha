@@ -3,7 +3,7 @@ import { getTimeZone, getTranslations } from 'next-intl/server'
 
 import { formatDateTime } from '@pravahaone/core/lib'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
-import { eventPath } from '@pravahaone/payload-reservation/lib'
+import { eventPath, eventPlace } from '@pravahaone/payload-reservation/lib'
 import type { Event } from '@pravahaone/payload-reservation/types'
 
 /** Upcoming events, soonest first, each linking to its page. */
@@ -28,6 +28,7 @@ export async function EventList({
             ? event.location
             : null
         const first = event.sessions?.[0]
+        const { heldAt } = eventPlace(event)
         return (
           <li className="flex flex-col gap-1" key={event.id}>
             <Link
@@ -49,7 +50,7 @@ export async function EventList({
                     },
                   )
                 : ''}
-              {location ? ` · ${location.name}` : ''}
+              {heldAt ? ` · ${heldAt}` : ''}
               {(event.sessions?.length ?? 0) > 1
                 ? ` · ${t('list.sessions', { count: event.sessions.length })}`
                 : ''}

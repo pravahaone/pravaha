@@ -50,6 +50,8 @@ export type Plan = {
   databaseUrl?: string
   /** What the site says about itself. */
   site: Site
+  /** Whether the reservation module takes stay requests (overnight bookings); off unless asked. */
+  stays?: boolean
   /** Whether the app sits two levels under a Pravaha workspace's root. */
   workspace: boolean
 }
@@ -57,7 +59,11 @@ export type Plan = {
 /** The files the scaffold writes from the catalog, by path, for `installed`. */
 export const scaffoldWrites = (
   installed: Installed,
-  { agents = false, workspace }: { agents?: boolean; workspace: boolean },
+  {
+    agents = false,
+    stays,
+    workspace,
+  }: { agents?: boolean; stays?: boolean; workspace: boolean },
 ): Record<string, string> => ({
   'next.config.ts': nextConfigFile(installed, { agents, workspace }),
   'src/app/(frontend)/[locale]/layout.tsx': layoutFile(installed),
@@ -71,11 +77,16 @@ export const scaffoldWrites = (
   'src/components/site/header.tsx': headerFile(installed),
   'src/i18n/messages.d.ts': messagesTypesFile(installed),
   'src/i18n/request.ts': requestFile(installed),
-  'src/lib/auth/protected-routes.ts': protectedRoutesFile(installed),
+  'src/lib/auth/protected-routes.ts': protectedRoutesFile(installed, {
+    stays,
+  }),
   ...(hasProviders(installed)
     ? { 'src/providers/providers.tsx': providersFile() }
     : {}),
 })
+
+/** The stays' pages, written only for a site that takes stays. */
+const STAYS_PAGES = 'src/app/(frontend)/[locale]/stays/'
 
 /** The app's database, named for its package: `@org/site-a` is `site_a`. */
 export const databaseOf = (name: string): string => slugOf(name, '_')
@@ -160,6 +171,7 @@ export const scaffold = ({
   const files: Record<string, string> = {
     ...scaffoldWrites(installed, {
       agents: Boolean(plan.site.agents),
+      stays: plan.stays,
       workspace: plan.workspace,
     }),
     '.env.example': example,
@@ -178,10 +190,10 @@ export const scaffold = ({
     'src/migrations/index.ts': migrationsFile(),
     'src/app/(frontend)/palette.css': paletteFile(palette),
     'src/pravaha.config.ts': pravahaConfigFile(plan.site, palette.declared),
-    'src/payload.config.ts': payloadConfigFile(
-      installed,
-      Boolean(plan.site.agents),
-    ),
+    'src/payload.config.ts': payloadConfigFile(installed, {
+      agents: Boolean(plan.site.agents),
+      stays: plan.stays,
+    }),
     'src/renderers.ts': renderersFile(installed, owned.renderers),
     // The reference app's install links each workspace package to its folder.
     'tsconfig.json': tsconfigFile(installed, (name) =>
@@ -206,7 +218,11 @@ export const scaffold = ({
     .filter(Boolean)
   for (const path of tracked) {
     const file = classify(path, readFileSync(join(reference, path), 'utf8'))
-    if (file.kind === 'packed' && installed.has(file.module)) {
+    if (
+      file.kind === 'packed' &&
+      installed.has(file.module) &&
+      (plan.stays || !path.startsWith(STAYS_PAGES))
+    ) {
       write(path, (to) => copyFileSync(join(reference, path), to))
     }
   }

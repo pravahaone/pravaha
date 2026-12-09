@@ -50,13 +50,20 @@ afterAll(() => {
   for (const target of targets) rmSync(target, { force: true, recursive: true })
 })
 
-const scaffolded = (modules: ModuleName[], agents?: { publish: boolean }) => {
+const scaffolded = (
+  modules: ModuleName[],
+  {
+    agents,
+    stays = false,
+  }: { agents?: { publish: boolean }; stays?: boolean } = {},
+) => {
   const target = mkdtempSync(join(tmpdir(), 'pravaha-scaffold-'))
   targets.push(target)
   const written = scaffold({
     plan: {
       modules,
       site: { ...SITE, ...(agents ? { agents } : {}) },
+      stays,
       workspace: true,
     },
     reference: APP,
@@ -69,6 +76,7 @@ describe('the scaffold', () => {
   it("writes, for the reference app's modules with agents on, the reference app's files", async () => {
     const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
       agents: true,
+      stays: true,
       workspace: true,
     })
     expect(Object.keys(files).sort()).toEqual([...SCAFFOLD_WRITES].sort())
@@ -135,6 +143,25 @@ describe('the scaffold', () => {
     expect(
       readFileSync(join(target, 'src/payload.config.ts'), 'utf8'),
     ).toContain('\n  telemetry: false,\n')
+  })
+
+  it('offers stays only when asked', () => {
+    const read = (target: string, path: string) =>
+      readFileSync(join(target, path), 'utf8')
+    const without = scaffolded(['reservation'])
+    expect(read(without.target, 'src/payload.config.ts')).not.toContain('stays')
+    expect(
+      read(without.target, 'src/lib/auth/protected-routes.ts'),
+    ).not.toContain('/stays/check-in')
+    expect(without.written.some((path) => path.includes('/stays/'))).toBe(false)
+    const asked = scaffolded(['reservation'], { stays: true })
+    expect(read(asked.target, 'src/payload.config.ts')).toContain('stays: true')
+    expect(read(asked.target, 'src/lib/auth/protected-routes.ts')).toContain(
+      '/stays/check-in',
+    )
+    expect(
+      asked.written.some((path) => path.includes('[locale]/stays/check-in/')),
+    ).toBe(true)
   })
 
   it('gives a regional language a badge core accepts', () => {
@@ -325,7 +352,7 @@ describe('the scaffold', () => {
     expect(read(off, 'package.json')).not.toContain('@payloadcms/plugin-mcp')
     expect(read(off, 'next.config.ts')).not.toContain('/.well-known/')
 
-    const drafts = scaffolded([], { publish: false }).target
+    const drafts = scaffolded([], { agents: { publish: false } }).target
     expect(read(drafts, 'src/pravaha.config.ts')).toContain(
       "agents: { write: ['posts'], read: ['tags', 'media'] },",
     )
@@ -339,7 +366,7 @@ describe('the scaffold', () => {
     )
 
     const publish = read(
-      scaffolded([], { publish: true }).target,
+      scaffolded([], { agents: { publish: true } }).target,
       'src/pravaha.config.ts',
     )
     expect(publish).toContain("publish: ['posts'],")

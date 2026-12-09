@@ -1,0 +1,53 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useMutation } from '@tanstack/react-query'
+import { useTranslations } from 'next-intl'
+
+import {
+  formError,
+  FormRefusal,
+  useRefusalMessage,
+} from '@pravahaone/core/react'
+import { cancelVisitorRegistration } from '@pravahaone/payload-reservation/api'
+import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
+
+import { CancelConfirm } from './cancel-confirm'
+
+/**
+ * A visitor's way to cancel their registration from its ticket, opened by
+ * the link their mail carries: the link's key stands in for the account
+ * they do not have, and the cancellation window a member has applies. The
+ * page is read again once it is done, showing the cancellation.
+ */
+export function TicketCancel({
+  id,
+  linkKey,
+}: {
+  id: number | string
+  linkKey: string
+}) {
+  const t = useTranslations('reservation.registrations')
+  const tCommon = useTranslations('reservation.common')
+  const refusal = useRefusalMessage()
+  const router = useRouter()
+  const cancel = useMutation({
+    mutationFn: async () => {
+      const outcome = await cancelVisitorRegistration(id, linkKey)
+      if (!outcome.ok) {
+        throw new FormRefusal(refusal(outcome.refused, t('errors.cancel')))
+      }
+    },
+    onSuccess: () => router.refresh(),
+  })
+  return (
+    <div className="flex flex-col items-center gap-2 print:hidden">
+      <CancelConfirm
+        busy={cancel.isPending}
+        onConfirm={() => cancel.mutate()}
+        question={t('list.confirmCancel')}
+      />
+      <FormStatus error={formError(cancel.error, tCommon('unreachable'))} />
+    </div>
+  )
+}

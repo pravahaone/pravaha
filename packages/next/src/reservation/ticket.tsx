@@ -6,6 +6,7 @@ import { RichText } from '@pravahaone/next/content'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
+  CANCELLABLE_STATUSES,
   walletBadgePath,
   type Wallet,
 } from '@pravahaone/payload-reservation/lib'
@@ -15,6 +16,7 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 
 import { PrintButton } from './print-button'
+import { TicketCancel } from './ticket-cancel'
 import { TicketPay } from './ticket-pay'
 
 /**
@@ -34,7 +36,8 @@ export type TicketProps = {
   location?: null | { name: string; timeZone?: null | string }
   /**
    * The link key a visitor opened the ticket with, where the registration
-   * has no account: what pays it when payment is due online.
+   * has no account: what pays it when payment is due online, and cancels
+   * it.
    */
   payKey?: string
   registration: Registration
@@ -155,6 +158,11 @@ export async function Ticket({
         payment.status === 'due' ? (
           <div className="mt-4">
             <TicketPay id={registration.id} linkKey={payKey} locale={locale} />
+          </div>
+        ) : null}
+        {payKey && CANCELLABLE_STATUSES.includes(registration.status) ? (
+          <div className="mt-4">
+            <TicketCancel id={registration.id} linkKey={payKey} />
           </div>
         ) : null}
       </Section>

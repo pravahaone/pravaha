@@ -5869,7 +5869,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5196,
+        "lines": 5236,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6335,7 +6335,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 116
+        "lines": 119
       }
     },
     {
@@ -6688,7 +6688,7 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 4052,
+        "lines": 4071,
         "betterAuthUi": {
           "files": 27,
           "lines": 3561
@@ -6713,7 +6713,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 24
+        "lines": 39
       }
     },
     {
@@ -7262,7 +7262,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 2544
+        "lines": 2566
       }
     },
     {
@@ -7287,7 +7287,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 60
+        "lines": 61
       }
     },
     {
@@ -7575,6 +7575,11 @@
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
         },
         {
+          "path": "packages/next/src/reservation/house-clock.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/house-clock.ts"
+        },
+        {
           "path": "packages/next/src/reservation/price-chooser.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/price-chooser.tsx"
@@ -7586,8 +7591,8 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 1723
+        "files": 10,
+        "lines": 1748
       }
     },
     {
@@ -7651,6 +7656,16 @@
           "target": "components/pravaha/reservation/print-button.tsx"
         },
         {
+          "path": "packages/next/src/reservation/ticket-cancel.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/ticket-cancel.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/cancel-confirm.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/cancel-confirm.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/ticket-pay.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/ticket-pay.tsx"
@@ -7667,8 +7682,8 @@
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 668
+        "files": 7,
+        "lines": 795
       }
     },
     {
@@ -7787,14 +7802,19 @@
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
         },
         {
+          "path": "packages/next/src/reservation/house-clock.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/house-clock.ts"
+        },
+        {
           "path": "packages/next/src/reservation/pay-now-button.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/pay-now-button.tsx"
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 1857
+        "files": 11,
+        "lines": 1882
       }
     },
     {

@@ -8,6 +8,7 @@ import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
   eventCalendarPath,
+  eventPlace,
   REGISTRATIONS_PATH,
 } from '@pravahaone/payload-reservation/lib'
 import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
@@ -124,19 +125,37 @@ export async function EventDetail({
     event.registrationOpen !== false &&
     sessions.some((session) => new Date(session.endTime).getTime() > now)
   const price = priceLine(event, currency, locale, t)
-  // Where it is held: its location, else the venue in words.
+  // Where it is held, and the location that organizes it where the venue
+  // is elsewhere.
+  const { heldAt, organizer } = eventPlace(event)
+  // A bed is a room at the location, wherever the event is held.
   const venue = location?.name ?? event.venue ?? t('venue')
 
   return (
     <article>
       <PageHeader
         lede={
-          location?.slug ? (
+          organizer ? (
+            <>
+              {heldAt} ·{' '}
+              {t.rich('organizedBy', {
+                link: (chunks) =>
+                  organizer.slug ? (
+                    <Link href={locationPath(locale, organizer.slug)}>
+                      {chunks}
+                    </Link>
+                  ) : (
+                    chunks
+                  ),
+                name: organizer.name,
+              })}
+            </>
+          ) : location?.slug ? (
             <Link href={locationPath(locale, location.slug)}>
               {location.name}
             </Link>
           ) : (
-            (location?.name ?? event.venue)
+            heldAt
           )
         }
         title={event.title}
@@ -144,7 +163,10 @@ export async function EventDetail({
 
       {heroImage && (
         <Section as="div" flush="top">
-          <Media resource={heroImage} />
+          {/* `Event` is the plugin's fallback type in an app with `stays`
+              off, so `heroImage` needs the cast; the document holds the
+              site's media. */}
+          <Media resource={heroImage as never} />
         </Section>
       )}
 

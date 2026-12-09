@@ -87,7 +87,10 @@ declare module 'use-intl' {
 /**
  * Returns the signed-in-only areas the proxy checks, each module's included.
  */
-export const protectedRoutesFile = (installed: Installed): string => {
+export const protectedRoutesFile = (
+  installed: Installed,
+  { stays = false }: { stays?: boolean } = {},
+): string => {
   const reservation = installed.has('reservation')
   return `${reservation ? "import { TICKET_LINK_PARAM } from '@pravahaone/payload-reservation/lib'\n\n" : ''}${docComment("A signed-in-only area, as the proxy checks it: a prefix of the path after its locale, and the sub-paths beneath it that an emailed link opens in a browser that may have no session, each page checking the link's token. `openWith` names a query parameter that does the same for any page of the area. A new area is one entry, with its own carve-outs.")}
 type ProtectedRoute = {
@@ -111,9 +114,13 @@ ${
     ? `  // The event check-in desk and tickets: signing in first reveals nothing a
   // 404 would not. A guest's ticket link carries a key the page checks.
   { openWith: TICKET_LINK_PARAM, prefix: '/events/check-in' },
-  // The stay check-in desk, for a house's coordinators; the page decides who.
+${
+  stays
+    ? `  // The stay check-in desk, for a house's coordinators; the page decides who.
   { prefix: '/stays/check-in' },
 `
+    : ''
+}`
     : ''
 }]
 

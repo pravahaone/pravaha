@@ -63,7 +63,7 @@ options table and the subpaths by tier.
 | `publications` | The document readers land on: kind, cover, summary, volume and edition, authors, the wall, and the download settings. Drafts and versions. |
 | `publication-entries` | An article, chapter or lesson. Nested through Payload's hierarchy with a stored `path` from the parent chain, unique per publication; `order` among siblings; a rich-text body with headings to `h4`, lists, quotes, rules and uploads; a byline, authors, a series and part number; provenance and page range. Drafts and versions. |
 | `series` | A feature that runs across issues: title, slug, description. |
-| `publication-files` | A private upload collection: the ePub the platform generates per language, and the original file of a digitized edition. Registered with the storage layer as private. |
+| `publication-files` | A private upload collection: the ePub the platform generates per language, and the original file of a digitized edition. Registered with the storage layer as private. A publication is not deleted while it has files; the refusal says how many. |
 | Job | `publicationGenerateEpub`, queued per language when a publication or one of its entries publishes; one running and one pending per publication and language. |
 | Reserved path | `/publications`, exported as `PUBLICATION_PATHS`; the app mounts the reader there. |
 | Search | `publications` and `publication-entries`, an entry's row named by `<publication slug>/<path>`, every row carrying the wall. |

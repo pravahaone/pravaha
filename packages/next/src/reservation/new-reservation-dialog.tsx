@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useTimeZone, useTranslations } from 'next-intl'
 
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
@@ -28,6 +28,7 @@ import {
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
 
+import { nowOnClock, onClock } from './house-clock'
 import { DeclaredMethodField } from './how-to-pay'
 import { PriceChooser, PriceSummary } from './price-chooser'
 import {
@@ -37,12 +38,6 @@ import {
   stayDetailsProblem,
   type StayDetails,
 } from './stay-details-fields'
-
-const nowForDatetimeLocalInput = () => {
-  const now = new Date()
-  const tzOffsetMs = now.getTimezoneOffset() * 60000
-  return new Date(now.getTime() - tzOffsetMs).toISOString().slice(0, 16)
-}
 
 /** A new stay's request as the guest fills it in. */
 type StayRequest = {
@@ -96,6 +91,12 @@ export const NewReservationDialog = ({
   const stayTypesAt = (locationId: string) =>
     (locations ?? []).find((location) => String(location.id) === locationId)
       ?.stayTypes ?? []
+  // The dates a guest types are on the house's clock, wherever they are;
+  // the browser's only until a house is chosen.
+  const browserZone = useTimeZone() ?? 'UTC'
+  const zoneAt = (locationId: string) =>
+    (locations ?? []).find((location) => String(location.id) === locationId)
+      ?.timeZone ?? browserZone
 
   const form = usePravahaForm({
     defaultValues: NO_REQUEST,
@@ -106,10 +107,10 @@ export const NewReservationDialog = ({
           ...stayDetailsBody(value.details),
           chosenAmount: several ? null : value.chosenAmount,
           declaredMethod: (!several && value.declaredMethod) || undefined,
-          endTime: new Date(value.checkOut).toISOString(),
+          endTime: onClock(value.checkOut, zoneAt(value.locationId)),
           gift: value.gift > 0 ? value.gift : undefined,
           locationId: value.locationId,
-          startTime: new Date(value.checkIn).toISOString(),
+          startTime: onClock(value.checkIn, zoneAt(value.locationId)),
           waiverAccepted: value.waiverAccepted,
         })
         if (!outcome.ok) {
@@ -131,13 +132,11 @@ export const NewReservationDialog = ({
         if (!value.locationId || !value.checkIn || !value.checkOut) {
           return t('errors.locationAndDates')
         }
-        if (new Date(value.checkIn).getTime() < Date.now()) {
+        const zone = zoneAt(value.locationId)
+        if (Date.parse(onClock(value.checkIn, zone)) < Date.now()) {
           return t('errors.checkInPast')
         }
-        if (
-          new Date(value.checkOut).getTime() <=
-          new Date(value.checkIn).getTime()
-        ) {
+        if (value.checkOut <= value.checkIn) {
           return t('errors.checkOutBeforeCheckIn')
         }
         return (
@@ -165,7 +164,11 @@ export const NewReservationDialog = ({
   const waiverSlug = stayTypes[0]?.waiverSlug
   const several = stayTypes.length > 1
   const pricing = stayTypes.length === 1 ? stayTypes[0]!.pricing : null
-  const minCheckIn = nowForDatetimeLocalInput()
+  const zone = zoneAt(values.locationId)
+  const house = (locations ?? []).find(
+    (location) => String(location.id) === values.locationId,
+  )
+  const minCheckIn = nowOnClock(zone)
   const noLocationsOpen = locations?.length === 0
 
   return (
@@ -233,6 +236,12 @@ export const NewReservationDialog = ({
                 </form.AppField>
               </div>
 
+              {house ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('houseClock', { location: house.name, zone })}
+                </p>
+              ) : null}
+
               <StayDetailsFields
                 fields="details"
                 form={form}
@@ -269,8 +278,8 @@ export const NewReservationDialog = ({
                   nights={
                     values.checkIn && values.checkOut
                       ? nightsBetween(
-                          new Date(values.checkIn).toISOString(),
-                          new Date(values.checkOut).toISOString(),
+                          onClock(values.checkIn, zone),
+                          onClock(values.checkOut, zone),
                         )
                       : 1
                   }

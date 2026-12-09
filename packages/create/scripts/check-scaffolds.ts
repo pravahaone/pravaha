@@ -36,13 +36,14 @@ type ScaffoldSet = {
   agents?: { publish: boolean }
   modules: readonly ModuleName[]
   own?: readonly string[]
+  stays?: boolean
 }
 
 const SETS: Readonly<Record<string, ScaffoldSet>> = {
   base: { modules: [] },
   // The base with the agent endpoint, publishing included.
   agents: { agents: { publish: true }, modules: [] },
-  every: { modules: MODULE_NAMES },
+  every: { modules: MODULE_NAMES, stays: true },
   // Every renderer owned at once: each copy type-checks where the registry's
   // add puts it, named in renderers.ts.
   owned: { modules: [], own: renderersOf(ROOT).map((item) => item.name) },
@@ -52,6 +53,7 @@ const SETS: Readonly<Record<string, ScaffoldSet>> = {
       { modules: [name] },
     ]),
   ),
+  stays: { modules: ['reservation'], stays: true },
 }
 
 /**
@@ -104,7 +106,10 @@ const run = (bin: string, args: readonly string[], cwd: string) =>
   })
 
 /** Scaffolds one set and checks it, saying which step failed, if one did. */
-const check = async (name: string, { agents, modules, own }: ScaffoldSet) => {
+const check = async (
+  name: string,
+  { agents, modules, own, stays }: ScaffoldSet,
+) => {
   const target = join(ROOT, '.scaffolds', name)
   rmSync(target, { force: true, recursive: true })
   mkdirSync(target, { recursive: true })
@@ -120,6 +125,7 @@ const check = async (name: string, { agents, modules, own }: ScaffoldSet) => {
         name: `scaffold-${name}`,
         timeZone: 'America/New_York',
       },
+      stays,
       workspace: true,
     },
     reference: REFERENCE,

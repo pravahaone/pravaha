@@ -141,7 +141,7 @@ const staticDir = (folder: string) =>
  */
 export const payloadConfigFile = (
   installed: Installed,
-  agents = false,
+  { agents = false, stays = false }: { agents?: boolean; stays?: boolean } = {},
 ): string => {
   const has = (name: Parameters<Installed['has']>[0]) => installed.has(name)
   // The modules whose collections translation keeps in sync, as installed.
@@ -167,7 +167,7 @@ export const payloadConfigFile = (
     has('donation') &&
       `donationPlugin({ access: fromRoles(DONATION_PERMISSIONS), captcha: { verify }, currency: config.currency, notify: { failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments) }, letter: { logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('reservation') &&
-      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt), stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt)${stays ? ', stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true' : ' }'}, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('store') &&
       `storePlugin({ access: fromRoles(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) } }),`,
     'searchIndex,',

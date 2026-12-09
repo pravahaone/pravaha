@@ -26,6 +26,7 @@ import {
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
+import type { RESERVATIONS_SLUG } from '@pravahaone/payload-reservation'
 import { cancelStay, type StayRow } from '@pravahaone/payload-reservation/api'
 import {
   useStayLocations,
@@ -319,7 +320,7 @@ const ReservationsContent = ({
                     ) : null}
                     {moneyAction(reservation.status, reservation.payment) && (
                       <PayNowButton
-                        collection="reservations"
+                        collection={'reservations' as typeof RESERVATIONS_SLUG}
                         id={reservation.id}
                         action={moneyAction(
                           reservation.status,

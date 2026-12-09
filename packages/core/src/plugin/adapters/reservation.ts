@@ -256,7 +256,8 @@ const eventsListable = (places: boolean): ListableEntry => ({
   fields: {
     date: 'startTime',
     image: 'heroImage',
-    location: 'location.name',
+    // Where it is held: the venue in words, else its location.
+    location: ['venue', 'location.name'],
     schedule: { end: 'endTime', start: 'startTime' },
     // A session's clock is its venue's.
     timeZone: 'location.timeZone',

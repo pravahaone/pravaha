@@ -20,6 +20,7 @@ const USAGE = `Usage: create-pravahaone <directory> [options]
   --db-connection-string <url>
                          its PostgreSQL database
   --name <name>          the app's package name (the directory's by default)
+  --stays                with reservation, take stay requests (overnight bookings)
   --own <a,b>            renderers to own, copied and named in renderers.ts
                          (content-renderer-block-cta, content-renderer-listing-cards, …)
   --agents               let signed-in staff connect an AI agent (MCP), which drafts
@@ -110,6 +111,7 @@ const main = async () => {
       modules: { type: 'string' },
       name: { type: 'string' },
       own: { type: 'string' },
+      stays: { type: 'boolean' },
       'time-zone': { type: 'string' },
       yes: { short: 'y', type: 'boolean' },
     },
@@ -176,6 +178,15 @@ const main = async () => {
     (name) => !offered.some((module) => module === name),
   )
   if (unknown.length > 0) fail(`no module named ${unknown.join(', ')}.`)
+
+  // Stays are off unless asked for, and asked about only with reservation.
+  const stays =
+    closureOf(modules as ModuleName[]).includes('reservation') &&
+    (values.stays ??
+      /^y(es)?$/i.test(
+        await ask('Take stay requests (overnight bookings)? yes or no', 'no'),
+      ))
+  if (values.stays && !stays) fail('--stays needs the reservation module.')
 
   const given = list(values.locales ?? (await ask('Languages', 'en')))
   // Written as BCP 47 writes them: `EN,pt-br` is `en, pt-BR`.
@@ -252,6 +263,7 @@ const main = async () => {
         modules: modules as ModuleName[],
         own: list(values.own ?? ''),
         site,
+        stays,
         workspace: true,
       },
       reference: join(root!, 'apps/starter'),

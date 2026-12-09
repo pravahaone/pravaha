@@ -80,7 +80,7 @@ registering it into a set; see [Blocks and heros](#blocks-and-heros).
 | Search index | `@payloadcms/plugin-search` over every collection registered as searchable, through the `searchIndex` plugin the app lists after the modules. |
 | Redirects | `@payloadcms/plugin-redirects`, 307 and 308 only, with an `active` checkbox and an `origin`; a destination may be any collection with a registered address. |
 | SEO | `@payloadcms/plugin-seo` with a title generator that writes the site identity's name after the title, and the title alone where there is none. |
-| Forms | `@payloadcms/plugin-form-builder` with the payment field off; forms and submissions are unversioned. |
+| Forms | `@payloadcms/plugin-form-builder` with the payment field off; forms and submissions are unversioned. A form is not deleted while it has submissions; the refusal says how many. |
 | Paths | `/albums`, `/feeds`, `/legal`, `/posts`, `/search` and each post kind's segment, exported as `CONTENT_PATHS`; under Pravaha, core reserves them. |
 
 ## Who may do what
@@ -763,7 +763,8 @@ profiles, as an `Organization` unless the site's footer passes
 another gives its trail (`BreadcrumbList`) of the
 published pages above it; a post is an `Article` with its byline (each name a `Person`, with no URL), dates
 and image. The reservation module's event page gives an `Event` held at
-its location's `Place`, and nothing for an event with no place or date,
+its location's `Place`, or at its venue with the location as its
+`organizer` where it names both, and nothing for an event with no place or date,
 since Google shows only events held somewhere on a day. Each object
 carries only the members that have a value.
 

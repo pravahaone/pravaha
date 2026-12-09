@@ -12,10 +12,15 @@ import { placeJsonLd } from '@pravahaone/payload-location/lib'
 import { locationServer } from '@pravahaone/payload-location/server'
 import { memberPolicy } from '@pravahaone/payload-profile/account'
 import { reservationOptions } from '@pravahaone/payload-reservation'
-import { eventJsonLd, eventPath } from '@pravahaone/payload-reservation/lib'
+import {
+  eventJsonLd,
+  eventPath,
+  eventPlace,
+} from '@pravahaone/payload-reservation/lib'
 import { eventServer, heldSeats } from '@pravahaone/payload-reservation/server'
 import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
 
+import { seatsLeftOf } from '../../reservation/seats-left'
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import { bound, contentOf, localeIn, payloadOf } from '../shared/site'
 
@@ -73,33 +78,40 @@ export async function EventPage({ config, params }: EventArgs) {
     findNaming(config, albumsSlug, event, locale),
     bound(config, locationServer).getCachedLocations(locale)(),
   ])
-  const seatsLeft = new Map(
-    (event.sessions ?? []).map((session) => [
-      session.id ?? '',
-      Math.max(0, session.capacity - (held.get(session.id ?? '') ?? 0)),
-    ]),
-  )
+  const seatsLeft = seatsLeftOf(event, held)
 
   const origin = payload.config.serverURL
   const place = typeof event.location === 'object' ? event.location : null
   const placeHasPage = locations.some(
     (row) => row.hasPage && row.slug === place?.slug,
   )
+  const placeUrl =
+    place && placeHasPage
+      ? `${origin}${locationPath(locale, place.slug ?? '')}`
+      : null
+  const { heldAt, organizer } = eventPlace(event)
   const structured = eventJsonLd({
     cancelled: event.cancelled,
     endDate: event.endTime,
-    image: getImageURL(payload, event.heroImage),
-    // The location's own `Place`, else the venue the event names in words.
-    place: place
-      ? placeJsonLd({
-          ...place,
-          url: placeHasPage
-            ? `${origin}${locationPath(locale, place.slug ?? '')}`
-            : null,
-        })
-      : event.venue
-        ? { '@type': 'Place', name: event.venue }
-        : null,
+    // `Event` is the plugin's fallback type in an app with `stays` off, so
+    // `heroImage` needs the cast; the document holds the site's media.
+    image: getImageURL(payload, event.heroImage as never),
+    // Held at the venue the event names in words, organized by its
+    // location; else at the location's own `Place`.
+    organizer: organizer
+      ? {
+          '@type': 'Organization',
+          name: organizer.name,
+          ...(placeUrl ? { url: placeUrl } : {}),
+        }
+      : null,
+    place: organizer
+      ? { '@type': 'Place', name: heldAt }
+      : place
+        ? placeJsonLd({ ...place, url: placeUrl })
+        : heldAt
+          ? { '@type': 'Place', name: heldAt }
+          : null,
     name: event.title,
     startDate: event.startTime,
     url: `${origin}${eventPath(locale, event.slug)}`,
@@ -137,7 +149,7 @@ export async function generateEventMetadata({
   if (!event) return {}
   return contentOf(config).generateMeta({
     collection: 'events',
-    doc: event,
+    doc: event as never,
     locale,
   })
 }
