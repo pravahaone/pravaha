@@ -6,7 +6,7 @@ import { parseArgs } from 'node:util'
 
 import { closureOf, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
 import { isBrandColor } from './palette'
-import { databaseOf, scaffold } from './scaffold'
+import { databaseUrlOf, scaffold } from './scaffold'
 import type { Site } from './site'
 
 const USAGE = `Usage: create-pravahaone <directory> [options]
@@ -17,6 +17,8 @@ const USAGE = `Usage: create-pravahaone <directory> [options]
   --time-zone <zone>     its IANA time zone (required)
   --brand <#rrggbb>      its brand color, which its own palette is generated from
   --currency <USD>       the currency it sells and takes gifts in
+  --db-connection-string <url>
+                         its PostgreSQL database
   --name <name>          the app's package name (the directory's by default)
   --own <a,b>            renderers to own, copied and named in renderers.ts
                          (content-renderer-block-cta, content-renderer-listing-cards, …)
@@ -94,6 +96,7 @@ const main = async () => {
       brand: { type: 'string' },
       currency: { type: 'string' },
       cwd: { type: 'string' },
+      'db-connection-string': { type: 'string' },
       'default-locale': { type: 'string' },
       help: { short: 'h', type: 'boolean' },
       locales: { type: 'string' },
@@ -208,6 +211,9 @@ const main = async () => {
   if (brand && !isBrandColor(brand)) {
     fail(`${brand} is not a color: give #rrggbb, or OKLCH as L,C,H.`)
   }
+  const databaseUrl =
+    values['db-connection-string'] ??
+    (await ask('PostgreSQL connection string', databaseUrlOf(name)))
   prompt.close()
 
   const site: Site = {
@@ -222,6 +228,7 @@ const main = async () => {
   try {
     written = scaffold({
       plan: {
+        databaseUrl,
         modules: modules as ModuleName[],
         own: list(values.own ?? ''),
         site,
@@ -236,9 +243,9 @@ const main = async () => {
   console.log(
     `\nWrote ${written.length} files for ${closureOf(modules as ModuleName[]).join(', ')} into ${relative(root!, target)}.
 
-Its .env.local holds a generated value for each secret and the database
-${databaseOf(name)} on this machine, which Payload creates when it first
-connects, and a mail sink (.mail-sink); every other setting is commented out,
+Its .env.local holds a generated value for each secret, the database's
+connection string (DATABASE_URL; Payload creates the database when it first
+connects), and a mail sink (.mail-sink); every other setting is commented out,
 and .env.example says what each does. The access floor's two files list every module's operations and
 endpoints until access:check --prune fits them to those installed.
 

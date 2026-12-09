@@ -15,7 +15,12 @@ import { ENV_SECTIONS, envExampleFile, envFile } from '../src/env'
 import { SCAFFOLD_WRITES } from '../src/files'
 import { ownedLooks, renderersOf } from '../src/own'
 import { isBrandColor, ownPalette, paletteNameOf } from '../src/palette'
-import { databaseOf, scaffold, scaffoldWrites } from '../src/scaffold'
+import {
+  databaseOf,
+  databaseUrlOf,
+  scaffold,
+  scaffoldWrites,
+} from '../src/scaffold'
 import { dependenciesOf, pravahaConfigFile } from '../src/site'
 import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
 
@@ -144,7 +149,9 @@ describe('the scaffold', () => {
 
   it('writes .env.local with generated secrets and every other setting off', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
-    const env = envFile(example, { database: 'scaffolded' })
+    const env = envFile(example, {
+      databaseUrl: databaseUrlOf('scaffolded'),
+    })
     const set = Object.fromEntries(
       env
         .split('\n')
@@ -161,7 +168,9 @@ describe('the scaffold', () => {
       'PAYLOAD_SECRET',
       'PREVIEW_SECRET',
     ])
-    expect(set.DATABASE_URL).toBe('postgresql://127.0.0.1:5432/scaffolded')
+    expect(set.DATABASE_URL).toBe(
+      'postgres://postgres:<password>@127.0.0.1:5432/scaffolded',
+    )
     // The first sign-up's verification link, readable with no mail provider.
     expect(set.MAIL_SINK_DIR).toBe('.mail-sink')
     const secrets = [

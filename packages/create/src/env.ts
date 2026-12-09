@@ -66,8 +66,8 @@ const SECRETS = [
   'PREVIEW_SECRET',
 ] as const
 
-const ENV_HEADER = `# Written by create-pravahaone: a generated value for each secret, this
-# app's own database on this machine, a mail sink for development, and every
+const ENV_HEADER = `# Written by create-pravahaone: a generated value for each secret, the
+# database's connection string, a mail sink for development, and every
 # other setting commented out as the example gives it. It holds secrets:
 # never commit it.
 #
@@ -75,19 +75,19 @@ const ENV_HEADER = `# Written by create-pravahaone: a generated value for each s
 
 /**
  * `.env.local` from the site's `.env.example`: a generated value
- * for each secret, the app's own database on this machine, the site's
+ * for each secret, the database's connection string, the site's
  * address in development, the mail sink, and every other assignment commented out,
  * since the example's values are placeholders a reader takes as set.
  */
 export const envFile = (
   example: string,
   {
-    database,
+    databaseUrl,
     secret = () => randomBytes(32).toString('hex'),
-  }: { database: string; secret?: () => string },
+  }: { databaseUrl: string; secret?: () => string },
 ): string => {
   const written: Record<string, string> = {
-    DATABASE_URL: `postgresql://127.0.0.1:5432/${database}`,
+    DATABASE_URL: databaseUrl,
     // The first sign-up's verification link, with no mail provider yet.
     MAIL_SINK_DIR: '.mail-sink',
     NEXT_PUBLIC_SERVER_URL: 'http://localhost:3000',

@@ -15,23 +15,24 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
   --modules store,donation --locales en,es --time-zone America/New_York
 ```
 
-| Option                  | What                                                                                                                                                                                                            |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--modules <a,b>`       | The modules beside the base (content, profile and messaging, which every site has); what they need is added                                                                                                     |
-| `--locales <en,es>`     | The languages the site publishes in, written as BCP 47 writes them (`pt-br` is `pt-BR`); `en` by default                                                                                                        |
-| `--default-locale <en>` | Its default language, one of `--locales`; the first by default                                                                                                                                                  |
-| `--time-zone <zone>`    | Its IANA time zone; required, since the site's zone is its own to say                                                                                                                                           |
-| `--brand <#rrggbb>`     | Its brand color, which its own palette is generated from (or OKLCH `L,C,H`); the default theme's seeds when absent; a color that fails the generator's contrast checks is refused                               |
-| `--currency <USD>`      | The currency it sells and takes gifts in; `USD` by default                                                                                                                                                      |
-| `--name <name>`         | The app's package name; the directory's, lowercased and hyphenated, by default                                                                                                                                  |
-| `--own <a,b>`           | Renderers the site owns: the registry's `content-renderer-*` items (a block, a hero or a listing view), copied under `src/components/pravaha/` and named in `renderers.ts`, so they draw in place of upstream's |
-| `--yes`                 | Takes the defaults for whatever is not given, where otherwise it asks                                                                                                                                           |
+| Option                         | What                                                                                                                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--modules <a,b>`              | The modules beside the base (content, profile and messaging, which every site has); what they need is added                                                                                                     |
+| `--locales <en,es>`            | The languages the site publishes in, written as BCP 47 writes them (`pt-br` is `pt-BR`); `en` by default                                                                                                        |
+| `--default-locale <en>`        | Its default language, one of `--locales`; the first by default                                                                                                                                                  |
+| `--time-zone <zone>`           | Its IANA time zone; required, since the site's zone is its own to say                                                                                                                                           |
+| `--brand <#rrggbb>`            | Its brand color, which its own palette is generated from (or OKLCH `L,C,H`); the default theme's seeds when absent; a color that fails the generator's contrast checks is refused                               |
+| `--currency <USD>`             | The currency it sells and takes gifts in; `USD` by default                                                                                                                                                      |
+| `--db-connection-string <url>` | Its PostgreSQL database, written as `DATABASE_URL`; `postgres://postgres:<password>@127.0.0.1:5432/<name>` by default, the shape `create-payload-app` offers, with the app's name as the database's             |
+| `--name <name>`                | The app's package name; the directory's, lowercased and hyphenated, by default                                                                                                                                  |
+| `--own <a,b>`                  | Renderers the site owns: the registry's `content-renderer-*` items (a block, a hero or a listing view), copied under `src/components/pravaha/` and named in `renderers.ts`, so they draw in place of upstream's |
+| `--yes`                        | Takes the defaults for whatever is not given, where otherwise it asks                                                                                                                                           |
 
 It writes into an empty directory, with a `.env.local` that holds a
 generated value for each secret (`PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`,
 `PREVIEW_SECRET`, `CRON_SECRET`, as `create-payload-app` generates its
-own), a database named for the app on this machine and a mail sink
-(`.mail-sink`), every other setting commented out. It prints what to run
+own), the database's connection string and a mail sink (`.mail-sink`),
+every other setting commented out. It prints what to run
 next: install, fit the access floor's files to the modules installed
 (`payload access:check --prune`), generate the types, write the one
 migration (`payload migrate:regenerate`, run again after each schema change

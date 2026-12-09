@@ -1,4 +1,4 @@
-import { plugin } from '@pravahaone/oxlint-config/base'
+import { localApiAccess, plugin } from '@pravahaone/oxlint-config/base'
 import { next } from '@pravahaone/oxlint-config/next'
 
 const config = next()
@@ -15,6 +15,11 @@ export default {
   overrides: [
     ...(config.overrides ?? []),
     {
+      files: ['src/**/*.{ts,tsx}'],
+      jsPlugins: [plugin.syntax],
+      rules: { 'pravaha/restricted-syntax': ['error', localApiAccess] },
+    },
+    {
       // A route refuses an unknown param with `notFound()`, never with
       // `dynamicParams = false`: without that fallback a stale static page
       // answers each prefetch of it with a redirect to itself, for ever.
@@ -29,6 +34,8 @@ export default {
             selector:
               "ExportNamedDeclaration VariableDeclarator[id.name='dynamicParams'][init.value=false]",
           },
+          // This override's options replace the one above's for these files.
+          localApiAccess,
         ],
       },
     },

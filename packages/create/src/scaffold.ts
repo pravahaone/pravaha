@@ -46,6 +46,8 @@ export type Plan = {
   modules: readonly ModuleName[]
   /** The registry's renderers the site owns, copied and named in `renderers.ts`. */
   own?: readonly string[]
+  /** The database's connection string; `databaseUrlOf` the site's name when absent. */
+  databaseUrl?: string
   /** What the site says about itself. */
   site: Site
   /** Whether the app sits two levels under a Pravaha workspace's root. */
@@ -77,6 +79,10 @@ export const scaffoldWrites = (
 
 /** The app's database, named for its package: `@org/site-a` is `site_a`. */
 export const databaseOf = (name: string): string => slugOf(name, '_')
+
+/** The connection string offered for the app's database, in `create-payload-app`'s shape. */
+export const databaseUrlOf = (name: string): string =>
+  `postgres://postgres:<password>@127.0.0.1:5432/${databaseOf(name)}`
 
 /** The reference app's ranges, which a scaffold inside the workspace takes. */
 const specifiersOf = (reference: string): Record<string, string> => {
@@ -154,7 +160,9 @@ export const scaffold = ({
   const files: Record<string, string> = {
     ...scaffoldWrites(installed, plan),
     '.env.example': example,
-    '.env.local': envFile(example, { database: databaseOf(plan.site.name) }),
+    '.env.local': envFile(example, {
+      databaseUrl: plan.databaseUrl ?? databaseUrlOf(plan.site.name),
+    }),
     '.gitignore':
       '.next/\nnode_modules/\npublic/maplibre/\nprivate-uploads/\n.mail-sink/\n.sms-sink/\n.env\n.env*.local\n',
     'package.json': packageJsonFile(
