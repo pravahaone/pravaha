@@ -87,7 +87,7 @@ export const CheckoutAddressStep = ({
   const { addresses: fetchedAddresses, createAddress } = useAddresses()
   const addresses = fetchedAddresses ?? NO_ADDRESSES
 
-  const titles = useHonorificPrefixOptions()
+  const titles = useHonorificPrefixOptions(user?.honorificPrefix)
   const prefill = useMemo(
     () => prefillCheckoutAddress(user, SHIPPING_COUNTRIES, titles),
     [titles, user],

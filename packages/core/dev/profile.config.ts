@@ -48,6 +48,13 @@ export default buildConfig({
       documents: {
         staticDir: path.resolve(dirname, 'private-uploads/documents'),
       },
+      // Two tiers with a parent, so the suite exercises the field and its
+      // closure upward.
+      tiers: [
+        { label: 'Member', value: 'member' },
+        { label: { en: 'Volunteer', fr: 'Bénévole' }, value: 'volunteer' },
+        { label: 'Coordinator', parent: 'volunteer', value: 'coordinator' },
+      ],
     }),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',

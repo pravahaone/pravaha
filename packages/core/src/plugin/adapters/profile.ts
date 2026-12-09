@@ -167,8 +167,8 @@ const FIND_FIELDS = ['name', 'email', 'phoneNumber']
 
 /**
  * What an editor may change on another person's record: how to address and
- * reach them, and what the organization keeps about them; not what proves
- * who they are.
+ * reach them, and what the organization keeps about them, their tiers among
+ * it; not what proves who they are.
  */
 const EDIT_FIELDS = [
   'name',
@@ -184,6 +184,7 @@ const EDIT_FIELDS = [
   'relationships',
   'addresses',
   'phones',
+  'tiers',
 ]
 
 /** Registers what the platform knows of profile; `pravaha()` calls it where profile is installed. */
@@ -239,6 +240,10 @@ export const withProfile = (config: Config): void => {
       googleSignIn: {
         label: tr('core:profile.policy.googleSignIn'),
         on: (payload) => Boolean(profileOptions(payload).social.google),
+      },
+      tiers: {
+        label: tr('core:profile.policy.tiers'),
+        on: (payload) => profileOptions(payload).tiers.length > 0,
       },
       // Cloudflare's check keeps its own storage in the browser.
       turnstile: {

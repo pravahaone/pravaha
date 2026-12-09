@@ -321,6 +321,8 @@ export const hiTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.sessionDays': 'सत्र कितने दिन चलता है',
     'profile.policy.trustedDeviceDays':
       'भरोसेमंद डिवाइस कितने दिन दूसरा चरण छोड़ता है',
+    'profile.policy.tiers':
+      'संस्था में किसी व्यक्ति की स्थिति (स्वयंसेवक जैसा कोई स्तर), जिसे स्टाफ़ दर्ज करता है',
     'profile.policy.turnstile': 'साइन-अप पर स्पैम से सुरक्षा (Cloudflare Turnstile)',
   },
 }

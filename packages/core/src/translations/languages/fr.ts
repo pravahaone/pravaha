@@ -328,6 +328,8 @@ export const frTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.sessionDays': 'Durée d’une session, en jours',
     'profile.policy.trustedDeviceDays':
       'Jours pendant lesquels un appareil de confiance dispense du second facteur',
+    'profile.policy.tiers':
+      'La place d’une personne dans l’organization (un niveau comme bénévole), enregistrée par l’équipe',
     'profile.policy.turnstile':
       'Protection contre le spam à l’inscription (Cloudflare Turnstile)',
   },

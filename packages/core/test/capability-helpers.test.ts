@@ -160,12 +160,12 @@ describe('twoFactorByRoles', () => {
   }
   const clerk = { grants: [{ role: 'shop:clerk' }] }
 
-  it('says yes for the holder of a role that asks for two-step verification, enrolled or not, where the site enforces it', () => {
+  it('says yes for the holder of a role that asks for two-step verification, enrolled or not, enforced or not', () => {
     expect(twoFactorByRoles(asking(clerk, true))).toBe(true)
     expect(
       twoFactorByRoles(asking({ ...clerk, twoFactorEnabled: true }, true)),
     ).toBe(true)
-    expect(twoFactorByRoles(asking(clerk, false))).toBe(false)
+    expect(twoFactorByRoles(asking(clerk, false))).toBe(true)
   })
 
   it('says no for a member with no such role, whatever they turned on, and for a grant that has lapsed', () => {

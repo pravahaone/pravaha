@@ -327,6 +327,8 @@ export const enTranslations = {
     'profile.policy.sessionDays': 'Days a session lasts',
     'profile.policy.trustedDeviceDays':
       'Days a trusted device skips the second factor',
+    'profile.policy.tiers':
+      "A person's standing with the organization (a tier such as volunteer), recorded by staff",
     'profile.policy.turnstile':
       'Spam protection on sign-up (Cloudflare Turnstile)',
   },

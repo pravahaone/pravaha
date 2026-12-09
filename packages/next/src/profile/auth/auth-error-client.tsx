@@ -32,6 +32,9 @@ const ERROR_KEYS = {
   unable_to_link_account: 'oauthErrors.linkFailed',
   email_does_not_match: 'oauthErrors.emailMismatch',
   account_already_linked_to_different_user: 'oauthErrors.alreadyLinked',
+  // An account holds the address but Better Auth will not link the provider
+  // to it, as when that account has not confirmed its address.
+  account_not_linked: 'oauthErrors.notLinked',
   email_not_found: 'oauthErrors.emailNotFound',
   email_not_verified: 'oauthErrors.emailNotVerified',
   internal_server_error: 'oauthErrors.serverError',

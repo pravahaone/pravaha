@@ -4,6 +4,7 @@ import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
 import { profileOptions } from '@pravahaone/payload-profile'
+import { authOf } from '@pravahaone/payload-profile/auth'
 
 import config from '../../dev/profile.config'
 import { accessOf, declareRoles } from '../../src/access'
@@ -698,5 +699,233 @@ describe('who creates an account for someone', () => {
     await expect(
       createAs(administrator, { email: holder.email }),
     ).rejects.toThrow()
+  })
+})
+
+describe('a person’s tiers', () => {
+  const stamp = `${Date.now().toString(36)}t`
+  const account = async (
+    name: string,
+    data: Record<string, unknown> = {},
+    roles: string[] = [],
+  ) =>
+    payload.create({
+      collection: 'users',
+      data: {
+        email: `${name}-${stamp}@example.test`,
+        grants: roles.map((role) => ({ note: 'test', role })),
+        name,
+        password: 'int-test-password-1',
+        ...data,
+      } as never,
+      context: GRANTING,
+      overrideAccess: true,
+    })
+  const tiersOf = async (id: number | string) =>
+    (
+      (await payload.findByID({
+        collection: 'users',
+        id,
+        depth: 0,
+        overrideAccess: true,
+        // An erased account is in the trash.
+        trash: true,
+      })) as unknown as { tiers?: string[] }
+    ).tiers
+  const setAs = (user: unknown, id: number | string, tiers: string[]) =>
+    payload.update({
+      collection: 'users',
+      id,
+      data: { tiers } as never,
+      overrideAccess: false,
+      user: user as never,
+    })
+
+  beforeAll(() => {
+    declareRoles(accessOf(payload), 'tierstest', [
+      {
+        key: 'finder',
+        label: 'Finder',
+        description: 'Finds people, for this test.',
+        grants: ['profile.find'],
+      },
+    ])
+  })
+
+  it('are an edit field, and on the privacy policy where the site lists any', () => {
+    expect(fieldsOf('editFields')).toContain('tiers')
+    expect(fieldsOf('findFields')).not.toContain('tiers')
+  })
+
+  it('are set by a registrar, stored with the tiers each implies, and journaled with who set them', async () => {
+    const person = await account('held')
+    const registrar = await account('tier-registrar', {}, ['profile:registrar'])
+    await setAs(registrar, person.id, ['coordinator'])
+    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+
+    const { docs } = await payload.find({
+      collection: 'user-journal',
+      depth: 0,
+      overrideAccess: true,
+      where: {
+        and: [
+          { user: { equals: person.id } },
+          { event: { equals: 'tiers-changed' } },
+        ],
+      },
+    })
+    expect(docs).toHaveLength(1)
+    const [entry] = docs as unknown as {
+      createdBy?: { value?: unknown } | unknown
+      detail?: string
+    }[]
+    expect(entry!.detail).toBe('Tiers now volunteer, coordinator (were none).')
+    expect(JSON.stringify(entry!.createdBy)).toContain(String(registrar.id))
+
+    // Taking the parent from a coordinator does nothing: the child brings it.
+    await setAs(registrar, person.id, ['coordinator'])
+    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+    // Taking the child keeps the parent.
+    await setAs(registrar, person.id, ['volunteer'])
+    expect(await tiersOf(person.id)).toEqual(['volunteer'])
+
+    // A query for the parent finds the child's holders, with no helper.
+    const coordinator = await account('coord')
+    await setAs(registrar, coordinator.id, ['coordinator', 'member'])
+    const found = await payload.find({
+      collection: 'users',
+      depth: 0,
+      overrideAccess: false,
+      user: registrar as never,
+      where: {
+        and: [{ tiers: { in: ['volunteer'] } }, { email: { like: stamp } }],
+      },
+    })
+    expect(found.docs.map((doc) => doc.id).sort()).toEqual(
+      [person.id, coordinator.id].sort(),
+    )
+  })
+
+  it('are never the person’s own to set, by Payload or by Better Auth', async () => {
+    const owner = await account('self', { tiers: ['member'] })
+    await setAs(owner, owner.id, ['coordinator'])
+    expect(await tiersOf(owner.id)).toEqual(['member'])
+    // Read as their own.
+    const own = (await payload.findByID({
+      collection: 'users',
+      id: owner.id,
+      depth: 0,
+      overrideAccess: false,
+      user: owner as never,
+    })) as unknown as { tiers?: string[] }
+    expect(own.tiers).toEqual(['member'])
+
+    const auth = authOf(payload)
+    const email = `ba-${stamp}@example.test`
+    const password = 'int-test-password-1'
+    await auth.api
+      .signUpEmail({
+        body: { email, name: 'Signs Up', password, tiers: ['member'] } as never,
+      })
+      .catch(() => null)
+    const person = (
+      await payload.find({
+        collection: 'users',
+        depth: 0,
+        overrideAccess: true,
+        where: { email: { equals: email } },
+      })
+    ).docs[0]!
+    expect(await tiersOf(person.id)).toEqual([])
+    await payload.update({
+      collection: 'users',
+      data: { emailVerified: true } as never,
+      id: person.id,
+      overrideAccess: true,
+    })
+    const signedIn = await auth.api.signInEmail({
+      body: { email, password },
+      returnHeaders: true,
+    })
+    const cookie = signedIn.headers
+      .getSetCookie()
+      .map((each) => each.split(';')[0])
+      .join('; ')
+    await auth.api
+      .updateUser({
+        body: { name: 'Signs Up', tiers: ['coordinator'] } as never,
+        headers: new Headers({ cookie }),
+      })
+      .catch(() => null)
+    expect(await tiersOf(person.id)).toEqual([])
+  })
+
+  it('are hidden from a finder and from anyone signed out, who cannot filter by them either', async () => {
+    const person = await account('hidden', { tiers: ['member'] })
+    const finder = await account('tier-finder', {}, ['tierstest:finder'])
+    const seen = (await payload.findByID({
+      collection: 'users',
+      id: person.id,
+      depth: 0,
+      overrideAccess: false,
+      user: finder as never,
+    })) as unknown as { name?: string; tiers?: string[] }
+    expect(seen.name).toBe('hidden')
+    expect(seen.tiers ?? []).toEqual([])
+    await expect(
+      payload.find({
+        collection: 'users',
+        overrideAccess: false,
+        user: finder as never,
+        where: { tiers: { in: ['member'] } },
+      }),
+    ).rejects.toThrow(/cannot be queried/)
+    await expect(
+      payload.find({
+        collection: 'users',
+        overrideAccess: false,
+        where: { tiers: { in: ['member'] } },
+      }),
+    ).rejects.toThrow()
+    await expect(
+      payload.findByID({
+        collection: 'users',
+        id: person.id,
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('are cleared by an erasure, which journals no change of tiers', async () => {
+    const person = await account('erased', { tiers: ['coordinator'] })
+    const superuser = await account('tier-eraser', {}, ['core:superuser'])
+    const changes = async () =>
+      (
+        await payload.count({
+          collection: 'user-journal',
+          overrideAccess: true,
+          where: {
+            and: [
+              { user: { equals: person.id } },
+              { event: { equals: 'tiers-changed' } },
+            ],
+          },
+        })
+      ).totalDocs
+    // The account made with tiers stores them closed upward, and journals them.
+    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+    expect(await changes()).toBe(1)
+    const eraseEndpoint = (
+      payload.collections.users!.config.endpoints || []
+    ).find((candidate) => candidate.path === '/:id/erase')!
+    const req = await createPayloadRequest({
+      payload,
+      user: { ...superuser, collection: 'users' } as never,
+    })
+    req.routeParams = { id: String(person.id) }
+    const response = (await eraseEndpoint.handler(req)) as Response
+    expect(response.status).toBe(200)
+    expect(await tiersOf(person.id)).toEqual([])
+    expect(await changes()).toBe(1)
   })
 })

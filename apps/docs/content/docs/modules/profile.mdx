@@ -36,7 +36,8 @@ plugins: [
 | `captcha` | Better Auth's captcha on email/password sign-up, the provider and its secret the site's; `endpoints` is sign-up alone unless given, since the panel's login sends no token. Without it, sign-up is unprotected. |
 | `crypto.encryptionKeys` | Keys for Payload's `encrypt` on what a member writes about themselves, the first writing and every one reading. Without them, nothing is encrypted. |
 | `documents.staticDir` | Where local storage keeps the documents staff upload for members, outside `public/`; `user-documents` beside the working directory unless said. A storage adapter, where the site has one, keeps them instead. |
-| `honorifics` | Titles beyond the platform's own (Mr, Mrs, Ms, Dr, Rev, Prof), each a lowercase code and a label, offered after them; a code the platform has, or one given twice, refuses the boot. |
+| `honorifics` | Titles beyond the platform's own (Mr, Mrs, Ms, Dr, Rev, Prof), each a lowercase code and a label, offered after them; a code the platform has, or one given twice, refuses the boot. `staffOnly: true` (`{ label: 'Chair', staffOnly: true, value: 'chair' }`) leaves a title off a member's own choices and refuses it to their own write (`profile.refusals.titleStaffOnly`); staff who edit people give it, and a member who holds one keeps it. |
+| `tiers` | The standings a person may hold with the organization (member, volunteer, coordinator), each `{ value, label, parent? }`, the label a string or one per language and `parent` a tier the child implies. None unless said, and with none `users` has no such field. A code that is not one or is given twice, an empty label, a parent that is not listed, and parents that lead back to the same tier refuse the boot. |
 | `memberPolicy` | Legal age thresholds, `memberPolicyDefaults` where not said: whether a birthdate is asked, the age below which an account is restricted, and whether it is. |
 | `records` | The site's records a person holds by their address, `{ collection, email, link, where? }`: an address an account verifies links the rows at it that no account holds yet, and a sweep every quarter hour links rows written later. A collection the site lacks is passed over. |
 | `recordLabels` | What a member is told each of their records is, by `collection.field`: a plural message key, shown where the account counts what a member holds. |
@@ -116,7 +117,9 @@ address to primary from the account page. Changing the primary to a new
 address verifies the new address and mails the old one a revert link.
 Opening it makes that address the only one again and removes the password,
 two-factor, and the passkeys and sign-in connections made since the change;
-every session ends and a reset link goes to the restored address. A
+every session ends and a reset link goes to the restored address. While
+the link is live, the old address cannot be removed and the account cannot
+be closed, asked or confirmed (`profile.refusals.undoLinkHoldsClosing`). A
 change to how an account is reached or recovered (an address added, promoted
 or removed, the primary changed, a phone promoted, a request to close the
 account, a Google or Apple sign-in linked, a passkey removed, two-factor
@@ -225,7 +228,9 @@ code and a social provider pass no two-factor challenge: for a member,
 whoever controls the mailbox controls the account. An account the site says
 signs in with two factors (`auth.requireTwoFactor`; a Pravaha site passes
 `twoFactorByRoles`, the holders of a role that asks for two-step
-verification where that is enforced) gets no session by those ways. The
+verification, whether or not `access.enforceTwoFactor` is on) gets no
+session by those ways; a password sign-in still opens one before
+enrollment where enforcement is off, as in local development. The
 link or code is sent as anyone's is, and once the person has proven the
 mailbox or the provider they are told the account signs in with a password
 and a code, or with a passkey, with "Forgot password?" for one that has no
@@ -273,6 +278,19 @@ can correct it. Under the threshold in `memberPolicy.minimumAgeYears`, the
 `relationships` is staff-only descriptive metadata (spouse, parent, sibling,
 `handles-affairs`) with inverse edges maintained automatically. It grants
 nothing: no shared view, no session, no role inheritance.
+
+`tiers` is there only where the plugin's `tiers` option lists some. It is
+a person's standing with the organization (member, volunteer, coordinator):
+a select of several, set by those who edit people (`profile.updateUsers`) and never
+by the person, read by the person and by those who read people
+(`profile.readUsers`), and not by a finder, the desk or anyone signed out. A tier
+with a `parent` brings it: the stored list holds every tier each held one
+implies, so a filter on `volunteer` finds coordinators, and taking
+`volunteer` from a coordinator means removing `coordinator` first. Each
+change is a `tiers-changed` journal entry, an erasure clears the tiers, and
+a merge reports the loser's. The account page shows the person their most
+specific tiers. A tier grants nothing: give a role for access. Where tiers
+are listed, the policy feature `tiers` is on for the privacy policy.
 
 ## Closure, erasure, memorialization
 

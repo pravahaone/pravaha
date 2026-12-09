@@ -28,6 +28,12 @@ describe('the page a refused sign-in lands on', () => {
     expect(html).toMatch(/<a[^>]*href="\/en\/login\/sign-in"/)
   })
 
+  it('tells a person whose address has an account not linked to the provider what to do', () => {
+    const html = draw('account_not_linked')
+    expect(html).toContain('not connected to this sign-in yet')
+    expect(html).toContain('Security tab')
+  })
+
   it('offers only the way back for any other refusal', () => {
     expect(draw('email_not_found')).not.toContain('forgot-password')
   })

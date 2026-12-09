@@ -330,6 +330,8 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.sessionDays': 'Días que dura una sesión',
     'profile.policy.trustedDeviceDays':
       'Días que un dispositivo de confianza omite el segundo factor',
+    'profile.policy.tiers':
+      'La posición de una persona en la organización (un nivel como voluntario), registrada por el personal',
     'profile.policy.turnstile':
       'Protección contra spam en el registro (Cloudflare Turnstile)',
   },

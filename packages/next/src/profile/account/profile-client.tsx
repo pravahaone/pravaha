@@ -4,7 +4,11 @@ import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
-import { avatarImageSrc } from '@pravahaone/payload-profile/lib'
+import {
+  avatarImageSrc,
+  mostSpecificTiers,
+  type TierLabel,
+} from '@pravahaone/payload-profile/lib'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import {
   Avatar,
@@ -43,6 +47,8 @@ export const ProfileClient = (props: {
   defaultCountry: CountryCode
   locale: string
   ageOfMajority: number
+  /** The site's tiers, labeled in the page's language; none where it lists none. */
+  tiers?: readonly TierLabel[]
 }) => (
   <AccountGate locale={props.locale}>
     <ProfileAuthUI locale={props.locale}>
@@ -59,7 +65,8 @@ const ProfileAuthUI = ({
   children: ReactNode
   locale: string
 }) => {
-  const nameFields = useNameFields(false)
+  const { user } = useAccountUser()
+  const nameFields = useNameFields(false, user.honorificPrefix)
   return (
     <AuthUIProvider additionalFields={nameFields} locale={locale}>
       {children}
@@ -72,11 +79,13 @@ const ProfileContent = ({
   defaultCountry,
   locale,
   ageOfMajority,
+  tiers = [],
 }: {
   collectBirthdate: boolean
   defaultCountry: CountryCode
   locale: string
   ageOfMajority: number
+  tiers?: readonly TierLabel[]
 }) => {
   const t = useTranslations('profile.details')
   const { refresh, user } = useAccountUser()
@@ -86,6 +95,12 @@ const ProfileContent = ({
   const pronounsKey = `pronouns.${user.pronouns ?? ''}`
   const pronounsLabel =
     user.pronouns && t.has(pronounsKey) ? t(pronounsKey) : null
+  // Each tier the person holds that no other they hold implies: a
+  // coordinator reads "Coordinator", not "Coordinator, Volunteer".
+  const held = mostSpecificTiers(
+    (user as { tiers?: null | string[] }).tiers ?? [],
+    tiers,
+  )
 
   return (
     <div className="flex flex-col gap-8">
@@ -130,6 +145,12 @@ const ProfileContent = ({
                   <span className="opacity-70">{t('notSet')}</span>
                 )}
               </p>
+              {held.length > 0 ? (
+                <p className="text-sm">
+                  <span className="opacity-70">{t('tiers')}</span>{' '}
+                  <strong>{held.join(', ')}</strong>
+                </p>
+              ) : null}
             </div>
 
             <ProfileBadges />

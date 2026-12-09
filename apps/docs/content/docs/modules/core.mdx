@@ -207,7 +207,10 @@ refused and the boot log names the accounts it would affect. The variable is
 for a production build that is not production (the end-to-end tests run
 against one, with superusers nobody enrolls), and the boot report warns when a
 production build runs without it. It needs the profile module, which is where
-two-step verification lives. On a new site the first superuser signs in on the
+two-step verification lives. Enforcement does not decide how such a role's
+holder signs in: `twoFactorByRoles` refuses them an emailed link, an emailed
+code and a provider's sign-in everywhere, so a developer with such a role
+signs in locally by password (or passkey), enrolled or not. On a new site the first superuser signs in on the
 site, enrolls from their account's security page, and then opens the panel.
 
 An account holds `grants`: rows of `{ role, locations, until, note, grantedBy,

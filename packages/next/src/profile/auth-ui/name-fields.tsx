@@ -83,14 +83,18 @@ const OptionalSelectField = ({
  * title, suffix and pronouns on the card alone, each option shown through
  * its message in the visitor's language (the option list's English label
  * where a code has none), the titles the site declared after the
- * platform's. `requireFirstName` is the site's sign-up
+ * platform's, a staff-only one only where it is `heldTitle`, the title the
+ * member holds. `requireFirstName` is the site's sign-up
  * policy; on the card an account keeps a first or a last name, which the
  * users collection holds at both doors.
  */
-export const useNameFields = (requireFirstName: boolean): AdditionalFields => {
+export const useNameFields = (
+  requireFirstName: boolean,
+  heldTitle?: null | string,
+): AdditionalFields => {
   const t = useTranslations('profile.details')
   const tFields = useTranslations('profile.auth.fields')
-  const titles = useHonorificPrefixOptions()
+  const titles = useHonorificPrefixOptions(heldTitle)
 
   return useMemo(() => {
     const optionsOf = (

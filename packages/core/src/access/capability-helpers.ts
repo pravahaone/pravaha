@@ -29,16 +29,14 @@ export type Permission = (args: { req: CapabilityRequest }) => boolean
 
 /**
  * Whether the request's person holds a role that asks for two-step
- * verification, where the site enforces it: what a site passes a
- * module that must know who signs in with two factors.
+ * verification: what a site passes a module that must know who signs in
+ * with two factors. Whatever `access.enforceTwoFactor` says, which decides
+ * only whether such a role grants anything before its holder enrolls.
  */
-export const twoFactorByRoles: Permission = ({ req }) => {
-  const access = accessOf(req.payload.config)
-  return (
-    access.enforceTwoFactor &&
-    rolesHeld(access, req.user).some((role) => role.requires.twoFactor)
+export const twoFactorByRoles: Permission = ({ req }) =>
+  rolesHeld(accessOf(req.payload.config), req.user).some(
+    (role) => role.requires.twoFactor,
   )
-}
 
 /**
  * A permission a site answers by location: `true` everywhere,

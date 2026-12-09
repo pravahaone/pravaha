@@ -317,6 +317,8 @@ export const bnTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.sessionDays': 'একটি সেশন কত দিন থাকে',
     'profile.policy.trustedDeviceDays':
       'বিশ্বস্ত ডিভাইস কত দিন দ্বিতীয় ধাপ এড়িয়ে যায়',
+    'profile.policy.tiers':
+      'প্রতিষ্ঠানে একজন ব্যক্তির অবস্থান (স্বেচ্ছাসেবকের মতো একটি স্তর), যা কর্মীরা নথিভুক্ত করেন',
     'profile.policy.turnstile': 'সাইন-আপে স্প্যাম সুরক্ষা (Cloudflare Turnstile)',
   },
 }
