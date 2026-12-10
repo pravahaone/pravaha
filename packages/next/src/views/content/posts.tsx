@@ -34,13 +34,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import {
-  contentOf,
-  localeIn,
-  localeParams,
-  payloadOf,
-  pravahaOf,
-} from '../shared/site'
+import { contentOf, localeIn, localeParams, payloadOf } from '../shared/site'
 import { pageDocument, publishedSlugs } from './read'
 
 /*
@@ -107,18 +101,14 @@ export async function PostIndexPage({ config, kind, params }: IndexArgs) {
   const segment = await segmentOf(config, kind)
   if (!segment || !Number.isInteger(page) || page < 1) notFound()
 
-  const [payload, { section: title }, { site }, collection] = await Promise.all(
-    [
-      payloadOf(config),
-      titlesOf(config, kind, locale),
-      pravahaOf(config),
-      postsSlugOf(config),
-    ],
-  )
+  const [payload, { section: title }, collection] = await Promise.all([
+    payloadOf(config),
+    titlesOf(config, kind, locale),
+    postsSlugOf(config),
+  ])
   const posts = await payload.find({
     collection: collection as never,
     depth: 1,
-    fallbackLocale: site.defaultLocale as TypedLocale,
     limit: PER_PAGE,
     locale: locale as TypedLocale,
     overrideAccess: false,
@@ -358,22 +348,17 @@ export async function PostLinkPage({
 }: ViewArgs<{ locale: string; slug?: string }>) {
   const { locale: raw, slug = '' } = await params
   const locale = await localeIn(config, raw)
-  const [payload, { site }, collection] = await Promise.all([
+  const [payload, collection] = await Promise.all([
     payloadOf(config),
-    pravahaOf(config),
     postsSlugOf(config),
   ])
-  const { docs } = await payload.find({
+  const post = (await payload.findOne({
     collection: collection as never,
-    fallbackLocale: site.defaultLocale as TypedLocale,
-    limit: 1,
     locale: locale as TypedLocale,
     overrideAccess: false,
-    pagination: false,
     select: { path: true, slug: true } as never,
     where: { slug: { equals: slug } },
-  })
-  const post = docs[0] as Pick<Post, 'path' | 'slug'> | undefined
+  })) as Pick<Post, 'path' | 'slug'> | null
   if (post?.path) permanentRedirect(`/${locale}${postPath(post)}`)
   const { Redirects } = contentOf(config)
   return <Redirects locale={locale} url={`/${locale}${EVERY_POST}/${slug}`} />

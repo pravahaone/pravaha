@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { Payload } from 'payload'
+import { sanitizeFallbackLocale, type Payload } from 'payload'
 
 import {
   knownDate,
@@ -80,6 +80,50 @@ describe('a person’s facts', () => {
     expect(findByID).toHaveBeenCalledWith(
       expect.objectContaining({ collection: 'people', id: '3' }),
     )
+  })
+
+  it('read the biography in the language the app falls back to, not one it names', async () => {
+    // `es-MX` falls back to `es`; an app may also turn fallback off.
+    const locales = [
+      { code: 'en' },
+      { code: 'es' },
+      { code: 'es-MX', fallbackLocale: 'es' },
+    ]
+    for (const [fallback, expected] of [
+      [true, 'es'],
+      [false, false],
+    ] as const) {
+      const localization = {
+        defaultLocale: 'en',
+        fallback,
+        localeCodes: locales.map(({ code }) => code),
+        locales,
+      }
+      const findByID = vi.fn(async (_read: object) => ({ name: 'Elin Hart' }))
+      await PersonFactsBlock({
+        biography: '3',
+        locale: 'es-MX',
+        payload: {
+          config: { custom: {}, localization },
+          findByID,
+        } as unknown as Payload,
+        View: Look,
+      })
+      const read = findByID.mock.calls[0]![0] as {
+        fallbackLocale?: string
+        locale: string
+      }
+      expect(read.locale).toBe('es-MX')
+      // What Payload's Local API makes of the read's arguments.
+      expect(
+        sanitizeFallbackLocale({
+          // Passed on as it is, `undefined` included, as the Local API does.
+          fallbackLocale: read.fallbackLocale as never,
+          locale: read.locale,
+          localization: localization as never,
+        }),
+      ).toBe(expected)
+    }
   })
 
   it('draw nothing where the biography cannot be read', async () => {

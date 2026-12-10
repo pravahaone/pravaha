@@ -220,15 +220,12 @@ export const seed = async ({
     },
   })
 
-  const donorMatch = await payload.find({
+  const demoDonor = await payload.findOne({
     collection: 'users',
     depth: 0,
-    limit: 1,
     overrideAccess: true,
     where: { email: { equals: 'demo-donor@example.com' } },
   })
-
-  const demoDonor = donorMatch.docs[0]
 
   if (!demoDonor) {
     throw new Error('Seed: signUpEmail did not create demo-donor@example.com.')

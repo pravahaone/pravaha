@@ -3,14 +3,14 @@ import { draftMode, headers } from 'next/headers'
 import type { CollectionSlug, TypedLocale, Where } from 'payload'
 
 import type { ConfigArg } from '../shared/args'
-import { payloadOf, pravahaOf } from '../shared/site'
+import { payloadOf } from '../shared/site'
 
 /**
- * The document a page shows: the first `where` finds in `collection`, in
- * the route's language with the default language's words where it has
- * none. In draft mode it is read as the signed-in editor, drafts included,
- * under the collection's own access rules; without a session, as the
- * public reads it.
+ * Returns the document a page shows: the first `where` finds in
+ * `collection`, in the route's language with the words of the language it
+ * falls back to where it has none. In draft mode it is read as the
+ * signed-in editor, drafts included, under the collection's own access
+ * rules; without a session, as the public reads it.
  */
 export const pageDocument = async <T>(
   config: ConfigArg,
@@ -18,10 +18,9 @@ export const pageDocument = async <T>(
   where: Where,
   locale: string,
 ): Promise<null | T> => {
-  const [{ isEnabled: draft }, payload, { site }] = await Promise.all([
+  const [{ isEnabled: draft }, payload] = await Promise.all([
     draftMode(),
     payloadOf(config),
-    pravahaOf(config),
   ])
   // A session that fails to verify reads as the public, not as an error.
   const user = draft
@@ -30,18 +29,14 @@ export const pageDocument = async <T>(
         () => null,
       )
     : null
-  const result = await payload.find({
+  return (await payload.findOne({
     collection: collection as CollectionSlug,
     draft: Boolean(user),
-    fallbackLocale: site.defaultLocale as TypedLocale,
-    limit: 1,
     locale: locale as TypedLocale,
     overrideAccess: false,
-    pagination: false,
     user,
     where,
-  })
-  return (result.docs[0] as T | undefined) ?? null
+  })) as T | null
 }
 
 /**

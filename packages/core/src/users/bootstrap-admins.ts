@@ -23,16 +23,12 @@ import { GRANT_SUPERUSER_CONTEXT } from './grants'
 export const bootstrapAdmins = async (payload: Payload): Promise<void> => {
   for (const email of bootstrapAdminEmails()) {
     try {
-      const { docs } = await payload.find({
+      const user = await payload.findOne({
         collection: 'users',
         depth: 0,
-        limit: 1,
-        pagination: false,
         where: { email: { equals: email } },
         overrideAccess: true,
       })
-
-      const user = docs[0]
 
       if (!user) {
         payload.logger.warn(

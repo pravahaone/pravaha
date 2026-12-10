@@ -14,8 +14,10 @@ describe('BOOTSTRAP_ADMIN_EMAILS', () => {
     const update = vi.fn()
     const warn = vi.fn()
     const payload = {
-      find: async () => ({
-        docs: [{ email: 'owner@example.org', emailVerified: false, id: 1 }],
+      findOne: async () => ({
+        email: 'owner@example.org',
+        emailVerified: false,
+        id: 1,
       }),
       logger: { error: vi.fn(), warn },
       update,

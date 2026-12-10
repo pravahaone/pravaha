@@ -45,14 +45,11 @@ export async function seedProducts({
   // Stock goes to an existing `offersPickup` location; the seed never creates
   // or clears `locations`, which staff curate. Without one, a product has no
   // `inventoryByLocation` rows, which means its stock is not tracked.
-  const pickupLocation = (
-    await payload.find({
-      collection: 'locations',
-      where: { offersPickup: { equals: true } },
-      limit: 1,
-      overrideAccess: true,
-    })
-  ).docs[0]
+  const pickupLocation = await payload.findOne({
+    collection: 'locations',
+    where: { offersPickup: { equals: true } },
+    overrideAccess: true,
+  })
 
   const stockRows = (quantity: number) =>
     pickupLocation ? [{ location: pickupLocation.id, quantity }] : undefined

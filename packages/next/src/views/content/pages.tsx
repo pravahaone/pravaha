@@ -18,13 +18,7 @@ import { breadcrumbJsonLd, pagePath } from '@pravahaone/payload-content/lib'
 import type { Page } from '@pravahaone/payload-content/types'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import {
-  contentOf,
-  localeIn,
-  localeParams,
-  payloadOf,
-  pravahaOf,
-} from '../shared/site'
+import { contentOf, localeIn, localeParams, payloadOf } from '../shared/site'
 import { pageDocument } from './read'
 
 type SitePageArgs = ViewArgs<{ locale: string; slug?: string | string[] }> & {
@@ -90,15 +84,13 @@ const trailOf = async (
   const above = segments
     .slice(0, -1)
     .map((_, index) => segments.slice(0, index + 1).join('/'))
-  const [payload, { site }, collection] = await Promise.all([
+  const [payload, collection] = await Promise.all([
     payloadOf(config),
-    pravahaOf(config),
     pagesSlugOf(config),
   ])
   const { docs } = await payload.find({
     collection: collection as never,
     depth: 0,
-    fallbackLocale: site.defaultLocale as TypedLocale,
     locale: locale as TypedLocale,
     overrideAccess: false,
     pagination: false,

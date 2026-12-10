@@ -80,9 +80,6 @@ const readPersonFacts = async (
     collection: keptSlugsOf(payload.config).biographies as never,
     depth: 1,
     disableErrors: true,
-    fallbackLocale: (payload.config.localization
-      ? payload.config.localization.defaultLocale
-      : 'en') as never,
     id,
     locale: locale as never,
     overrideAccess: false,

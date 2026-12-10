@@ -173,15 +173,12 @@ export const grantRole = defineCLICommand({
       return 1
     }
 
-    const { docs } = await payload.find({
+    const user = await payload.findOne({
       collection: 'users',
       depth: 0,
-      limit: 1,
-      pagination: false,
       where: { email: { equals: args.email } },
       overrideAccess: true,
     })
-    const user = docs[0]
     if (!user) {
       payload.logger.error(`No user found with email "${args.email}".`)
       return 1
@@ -299,15 +296,12 @@ export const revokeRole = defineCLICommand({
       }
       at = ids.map(String)
     }
-    const { docs } = await payload.find({
+    const user = await payload.findOne({
       collection: 'users',
       depth: 0,
-      limit: 1,
-      pagination: false,
       where: { email: { equals: args.email } },
       overrideAccess: true,
     })
-    const user = docs[0]
     if (!user) {
       payload.logger.error(`No user found with email "${args.email}".`)
       return 1
