@@ -19,6 +19,7 @@ import {
   describeRoles,
   grantRole,
   listUsers,
+  localesCheck,
   migrateBaseline,
   migrateCheck,
   migrateRegenerate,
@@ -339,6 +340,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       commands: {
         'access:check': accessCheck,
         'config:show': configShow,
+        'locales:check': localesCheck,
         'migrate:baseline': migrateBaseline,
         'migrate:check': migrateCheck,
         'migrate:regenerate': migrateRegenerate,

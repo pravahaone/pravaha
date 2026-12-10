@@ -482,9 +482,6 @@ importers:
 
   .:
     devDependencies:
-      intl-messageformat:
-        specifier: 'catalog:'
-        version: 12.2.1
       knip:
         specifier: 'catalog:'
         version: 6.54.0
@@ -880,6 +877,9 @@ importers:
       cn:
         specifier: 'catalog:'
         version: 0.5.2
+      intl-messageformat:
+        specifier: 'catalog:'
+        version: 12.2.1
       lib-address:
         specifier: 'catalog:'
         version: 0.7.0

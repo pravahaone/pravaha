@@ -208,14 +208,12 @@ export const accessCheck = defineCLICommand({
       )
     }
 
-    if (
-      fresh.length ||
-      (!args.write && gone.length) ||
-      endpointFindings.length
-    ) {
-      process.exitCode = 1
-    }
+    const failed =
+      fresh.length > 0 ||
+      (!args.write && gone.length > 0) ||
+      endpointFindings.length > 0
     return {
+      exitCode: failed ? 1 : undefined,
       result: { endpointFindings, entries, findings, fresh, gone },
     }
   },

@@ -145,9 +145,10 @@ export const routesCheck = defineCLICommand({
       )
     }
 
-    if (unreserved.length || shadowing.length || unmounted.length) {
-      process.exitCode = 1
+    const failed = unreserved.length + shadowing.length + unmounted.length > 0
+    return {
+      exitCode: failed ? 1 : undefined,
+      result: { reserved, shadowing, unmounted, unreserved },
     }
-    return { result: { reserved, shadowing, unmounted, unreserved } }
   },
 })

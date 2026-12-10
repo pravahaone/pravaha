@@ -1,5 +1,6 @@
 export { accessCheck } from './access-check'
 export { configShow } from './config-show'
+export { localesCheck } from './locales-check'
 export { migrateBaseline, migrateCheck, migrateRegenerate } from './migrations'
 export { routesCheck } from './routes-check'
 export { typesCheck } from './types'

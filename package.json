@@ -27,7 +27,6 @@
     "test:unit": "turbo run test:unit"
   },
   "devDependencies": {
-    "intl-messageformat": "catalog:",
     "knip": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

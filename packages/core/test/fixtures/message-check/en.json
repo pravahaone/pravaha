@@ -1,0 +1,7 @@
+{
+  "shop": {
+    "basket": "{count, plural, one {# item} other {# items}} in your basket",
+    "greeting": "Hello, {name}",
+    "title": "Our shop"
+  }
+}

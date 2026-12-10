@@ -68,6 +68,7 @@
     "@pravahaone/theme": "workspace:*",
     "@pravahaone/ui": "workspace:*",
     "cn": "catalog:",
+    "intl-messageformat": "catalog:",
     "lib-address": "catalog:",
     "libphonenumber-js": "catalog:",
     "lucide-react": "catalog:",

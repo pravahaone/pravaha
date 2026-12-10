@@ -391,8 +391,9 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   build:
     'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload build',
   check:
-    'pnpm run check:types && pnpm run check:types:generated && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations',
+    'pnpm run check:types && pnpm run check:types:generated && pnpm run check:locales && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations',
   'check:access': 'pnpm run payload access:check',
+  'check:locales': 'pnpm run payload locales:check',
   'check:migrations': 'pnpm run payload migrate:check',
   'check:routes': 'pnpm run payload routes:check',
   'check:types':

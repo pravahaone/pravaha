@@ -1,0 +1,7 @@
+{
+  "shop": {
+    "greeting": "Hallo, {nom}",
+    "color": "Farbe",
+    "title": "Our shop"
+  }
+}
