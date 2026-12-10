@@ -4803,11 +4803,16 @@
           "path": "packages/next/src/profile/account/sign-in-again-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/sign-in-again-dialog.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 181
+        "files": 4,
+        "lines": 205
       }
     },
     {
@@ -5327,11 +5332,16 @@
           "path": "packages/next/src/profile/account/sign-in-again-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/sign-in-again-dialog.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 426
+        "files": 5,
+        "lines": 450
       }
     },
     {
@@ -5737,9 +5747,9 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -5869,7 +5879,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5236,
+        "lines": 5212,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6043,9 +6053,9 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6210,7 +6220,7 @@
       ],
       "meta": {
         "files": 44,
-        "lines": 4771,
+        "lines": 4747,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -6328,14 +6338,19 @@
           "target": "components/pravaha/profile/auth/auth-error-client.tsx"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
+        },
+        {
           "path": "packages/next/src/profile/hooks/use-auth-error-message.ts",
           "type": "registry:hook",
           "target": "components/pravaha/profile/hooks/use-auth-error-message.ts"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 119
+        "files": 3,
+        "lines": 136
       }
     },
     {
@@ -6389,7 +6404,7 @@
       "name": "profile-auth-ui-auth-ui-provider",
       "type": "registry:block",
       "title": "AuthUIProvider",
-      "description": "The provider every sign-in screen and account card renders inside: the library's, given the site's router, links, paths and profile's strings for locale.",
+      "description": "The provider every sign-in screen and account card renders inside: the library's, given the site's router, links, paths and the strings of the AuthLocaleProvider above it: upstream's translation where one matches, under profile's and the si",
       "dependencies": [
         "@better-auth-ui/core",
         "@better-auth-ui/react",
@@ -6398,7 +6413,6 @@
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "next",
-        "next-intl",
         "payload",
         "sonner"
       ],
@@ -6455,9 +6469,9 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6467,7 +6481,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 491,
+        "lines": 465,
         "betterAuthUi": {
           "files": 8,
           "lines": 265
@@ -6666,9 +6680,9 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.ts",
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.ts"
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6688,11 +6702,33 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 4071,
+        "lines": 4045,
         "betterAuthUi": {
           "files": 27,
           "lines": 3561
         }
+      }
+    },
+    {
+      "name": "profile-auth-ui-locale",
+      "type": "registry:block",
+      "title": "AuthLocaleProvider",
+      "description": "Gives the screens below it the locale authLocaleFor resolved on the server.",
+      "dependencies": [
+        "@better-auth-ui/core",
+        "@pravahaone/payload-profile"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/locale.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 22
       }
     },
     {

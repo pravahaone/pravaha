@@ -187,6 +187,9 @@ catalogs:
     '@better-auth-ui/core':
       specifier: 1.7.35
       version: 1.7.35
+    '@better-auth-ui/locales':
+      specifier: 1.7.35
+      version: 1.7.35
     '@better-auth-ui/react':
       specifier: 1.7.35
       version: 1.7.35
@@ -992,6 +995,9 @@ importers:
       '@better-auth-ui/core':
         specifier: catalog:auth
         version: 1.7.35(@better-auth/agent-auth@0.6.2)(@better-auth/api-key@1.7.30)(@better-auth/passkey@1.7.30)(@mikkelscheike/email-provider-links@6.0.2)(@tanstack/query-core@5.108.7)(better-auth@1.7.30)
+      '@better-auth-ui/locales':
+        specifier: catalog:auth
+        version: 1.7.35(@better-auth-ui/core@1.7.35)
       '@better-auth-ui/react':
         specifier: catalog:auth
         version: 1.7.35(@better-auth-ui/core@1.7.35)(@better-auth/api-key@1.7.30)(@better-auth/passkey@1.7.30)(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7)(better-auth@1.7.30)(cn@0.5.2)(react-dom@19.3.1)(react-email@6.11.19)(react@19.3.1)(tailwindcss@4.3.5)(zod@4.6.7)
@@ -2619,6 +2625,11 @@ packages:
         optional: true
       autumn-js:
         optional: true
+
+  '@better-auth-ui/locales@1.7.35':
+    resolution: {integrity: sha512-pJ/7nQEVD6+RTgmFkeEC8B9JgnyKzzsR3a7MzH5ppv/C5xdPLPVL4ALZCCCCICGdFdqpoMmhktakal6ehjPMjQ==}
+    peerDependencies:
+      '@better-auth-ui/core': '*'
 
   '@better-auth-ui/react@1.7.35':
     resolution: {integrity: sha512-Jwo3qUmzHjiMC7yCK3qPn4Nc3i5G+BUeQN2hbSVi4CI7NiC1yre/QbK7z7oG7xwVBbVhgf6RyGhE4GCqlW67IA==}
@@ -10940,6 +10951,10 @@ snapshots:
     optionalDependencies:
       '@better-auth/api-key': 1.7.30(@better-auth/core@1.7.30)(@better-auth/utils@0.5.2)(better-auth@1.7.30)(better-call@1.4.6)
       '@better-auth/passkey': 1.7.30(@better-auth/core@1.7.30)(@better-auth/utils@0.5.2)(@better-fetch/fetch@1.3.3)(better-auth@1.7.30)(better-call@1.4.6)(nanostores@1.5.4)
+
+  '@better-auth-ui/locales@1.7.35(@better-auth-ui/core@1.7.35)':
+    dependencies:
+      '@better-auth-ui/core': 1.7.35(@better-auth/agent-auth@0.6.2)(@better-auth/api-key@1.7.30)(@better-auth/passkey@1.7.30)(@mikkelscheike/email-provider-links@6.0.2)(@tanstack/query-core@5.108.7)(better-auth@1.7.30)
 
   '@better-auth-ui/react@1.7.35(@better-auth-ui/core@1.7.35)(@better-auth/api-key@1.7.30)(@better-auth/passkey@1.7.30)(@tanstack/query-core@5.108.7)(@tanstack/react-query@5.108.7)(better-auth@1.7.30)(cn@0.5.2)(react-dom@19.3.1)(react-email@6.11.19)(react@19.3.1)(tailwindcss@4.3.5)(zod@4.6.7)':
     dependencies:

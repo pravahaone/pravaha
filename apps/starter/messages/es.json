@@ -1,0 +1,10 @@
+{
+  "content": {
+    "search": {
+      "dialog": "Buscar en el sitio",
+      "keepTyping": "Siga escribiendo…",
+      "nothing": "Nada coincide con «{query}». Pruebe la búsqueda avanzada.",
+      "prompt": "Escriba para buscar en páginas, entradas y documentos legales."
+    }
+  }
+}

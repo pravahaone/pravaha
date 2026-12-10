@@ -24,6 +24,7 @@ import {
   nextConfigFile,
   protectedRoutesFile,
   requestFile,
+  siteMessagesFile,
 } from './configs'
 import { envExampleFile, envFile } from './env'
 import { classify } from './files'
@@ -189,6 +190,7 @@ export const scaffold = ({
     'src/app/(payload)/admin/importMap.js': importMapFile(),
     'src/migrations/index.ts': migrationsFile(),
     'src/app/(frontend)/palette.css': paletteFile(palette),
+    'src/i18n/site-messages.ts': siteMessagesFile(),
     'src/pravaha.config.ts': pravahaConfigFile(plan.site, palette.declared),
     'src/payload.config.ts': payloadConfigFile(installed, {
       agents: Boolean(plan.site.agents),

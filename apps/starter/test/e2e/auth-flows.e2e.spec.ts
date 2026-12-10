@@ -135,10 +135,15 @@ test.describe('email-borne auth flows', () => {
     await expect(
       page.getByText(`Se acaba de crear una cuenta con ${email}.`),
     ).toBeVisible()
-    await page
-      .getByRole('button', { name: 'Sí, confirmar esta dirección' })
-      .click()
-    await expect(page).toHaveURL(/\/es\/account$/)
+    // A press before the page hydrates is dropped: pressed until it leaves.
+    await expect(async () => {
+      if (page.url().includes('/es/auth/verify-email')) {
+        await page
+          .getByRole('button', { name: 'Sí, confirmar esta dirección' })
+          .click({ timeout: 2_000 })
+      }
+      await expect(page).toHaveURL(/\/es\/account$/, { timeout: 5_000 })
+    }).toPass({ timeout: 30_000 })
 
     const payload = await getPayloadClient()
     await payload.delete({

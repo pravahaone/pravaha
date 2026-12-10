@@ -20,6 +20,8 @@ import {
   DialogTitle,
 } from '@pravahaone/ui/components/ui/dialog'
 
+import { useAuthLocale } from '../auth-ui/locale'
+
 /**
  * The one answer, on every account tab, to a change refused for want of a
  * recent sign-in: sign in again, by whichever way the account has, and come
@@ -29,6 +31,7 @@ import {
  */
 export const SignInAgainDialog = ({ locale }: { locale: string }) => {
   const t = useTranslations('profile')
+  const { localization } = useAuthLocale()
   const pathname = usePathname()
   const { asked, dismiss } = useSignInAgain()
 
@@ -52,7 +55,7 @@ export const SignInAgainDialog = ({ locale }: { locale: string }) => {
       <DialogBody closeLabel={t('dialog.close')} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
-            {t('authUI.core.settings.reauthenticationTitle')}
+            {localization.settings.reauthenticationTitle}
           </DialogTitle>
           <DialogDescription>{t('refusals.signInAgain')}</DialogDescription>
         </DialogHeader>
@@ -62,7 +65,7 @@ export const SignInAgainDialog = ({ locale }: { locale: string }) => {
             onClick={() => leave.mutate()}
             type="button"
           >
-            {t('authUI.core.settings.reauthenticationAction')}
+            {localization.settings.reauthenticationAction}
           </Button>
         </DialogFooter>
       </DialogBody>

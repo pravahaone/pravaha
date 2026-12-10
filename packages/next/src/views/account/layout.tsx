@@ -1,8 +1,13 @@
 import { getTranslations } from 'next-intl/server'
 
 import { accountNavOf } from '@pravahaone/core/plugin'
-import { AccountNudges, AccountShell } from '@pravahaone/next/profile'
+import {
+  AccountNudges,
+  AccountShell,
+  AuthLocaleProvider,
+} from '@pravahaone/next/profile'
 
+import { authLocaleFor } from '../../profile/auth-ui/library'
 import type { LayoutArgs } from '../shared/args'
 import { contentOf, localeIn, pageMetadata, pravahaOf } from '../shared/site'
 
@@ -16,28 +21,31 @@ import { contentOf, localeIn, pageMetadata, pravahaOf } from '../shared/site'
 export async function AccountLayout({ children, config, params }: LayoutArgs) {
   const locale = await localeIn(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'profile.pages' })
-  const [termsSlug, resolved, pravaha] = await Promise.all([
+  const [termsSlug, resolved, pravaha, authLocale] = await Promise.all([
     contentOf(config).getCachedLegalDocumentSlug('terms')(),
     config,
     pravahaOf(config),
+    authLocaleFor(locale),
   ])
 
   return (
-    <AccountShell
-      locale={locale}
-      nav={accountNavOf(resolved, 'account')}
-      nudges={
-        <AccountNudges
-          defaultLocale={pravaha.site.defaultLocale}
-          locale={locale}
-          locales={pravaha.site.locales}
-          termsSlug={termsSlug}
-        />
-      }
-      title={t('account')}
-    >
-      {children}
-    </AccountShell>
+    <AuthLocaleProvider locale={authLocale}>
+      <AccountShell
+        locale={locale}
+        nav={accountNavOf(resolved, 'account')}
+        nudges={
+          <AccountNudges
+            defaultLocale={pravaha.site.defaultLocale}
+            locale={locale}
+            locales={pravaha.site.locales}
+            termsSlug={termsSlug}
+          />
+        }
+        title={t('account')}
+      >
+        {children}
+      </AccountShell>
+    </AuthLocaleProvider>
   )
 }
 

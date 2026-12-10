@@ -1,17 +1,30 @@
+import { defaultAuthLocale } from '@better-auth-ui/core'
 import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import {
+  profileMessages,
+  type ProfileMessages,
+} from '@pravahaone/payload-profile/messages'
 
+import { authLocaleFrom } from '../../src/profile/auth-ui/library'
+import { AuthLocaleProvider } from '../../src/profile/auth-ui/locale'
 import { AuthErrorClient } from '../../src/profile/auth/auth-error-client'
 
 const en = (await profileMessages('en')) as AbstractIntlMessages
+const authLocale = authLocaleFrom(
+  'en',
+  defaultAuthLocale,
+  (en as unknown as ProfileMessages).profile.authUI,
+)
 
 const draw = (code: string) =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <AuthErrorClient code={code} locale="en" />
+      <AuthLocaleProvider locale={authLocale}>
+        <AuthErrorClient code={code} locale="en" />
+      </AuthLocaleProvider>
     </NextIntlClientProvider>,
   )
 
@@ -28,10 +41,30 @@ describe('the page a refused sign-in lands on', () => {
     expect(html).toMatch(/<a[^>]*href="\/en\/login\/sign-in"/)
   })
 
-  it('tells a person whose address has an account not linked to the provider what to do', () => {
-    const html = draw('account_not_linked')
-    expect(html).toContain('not connected to this sign-in yet')
-    expect(html).toContain('Security tab')
+  it('words a link conflict with the sentence the library has', () => {
+    for (const code of [
+      'account_already_linked_to_different_user',
+      'email_does_not_match',
+    ])
+      expect(draw(code)).toContain(
+        authLocale.localization.auth.callbackAccountLinkConflictDescription,
+      )
+  })
+
+  it("points a member's own account not yet connected to the Security tab", () => {
+    expect(draw('account_not_linked')).toContain('Security tab')
+  })
+
+  it("words a code the library knows in the library's words", () => {
+    const html = draw('state_mismatch')
+    expect(html).toContain(authLocale.localization.auth.callbackFailedTitle)
+    expect(html).toContain(
+      authLocale.localization.auth.callbackFailedDescription,
+    )
+    expect(html).not.toContain(
+      authLocale.localization.auth.callbackGenericErrorDescription,
+    )
+    expect(html).not.toContain('Something went wrong signing you in')
   })
 
   it('offers only the way back for any other refusal', () => {

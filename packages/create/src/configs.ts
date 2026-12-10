@@ -23,6 +23,15 @@ const withMessages = (installed: Installed) =>
   MODULE_NAMES.filter((name) => installed.has(name) && MODULES[name].messages)
 
 /**
+ * Returns `site-messages.ts`: the site's own strings by locale, none at first.
+ */
+export const siteMessagesFile = (): string =>
+  `${docComment("The site's own strings by locale, `messages/<locale>.json`, which `src/i18n/request.ts` merges over the modules': a language the modules do not ship, or one of their strings reworded. A key a file leaves out reads the modules' string, in English where they do not ship the language. `payload locales:check` holds the files to the modules' English.")}
+export const siteMessages: Record<string, () => Promise<{ default: object }>> =
+  {}
+`
+
+/**
  * Returns next-intl's request config: the locale, every module's messages,
  * and the site's time zone.
  */
@@ -30,6 +39,7 @@ export const requestFile = (installed: Installed): string => {
   const modules = withMessages(installed)
   return `import { locale as routeLocale } from 'next/root-params'
 import { localeOf } from '@/i18n/locales'
+import { siteMessages } from '@/i18n/site-messages'
 import pravahaConfig from '@/pravaha.config'
 import { getRequestConfig } from 'next-intl/server'
 
@@ -42,12 +52,13 @@ ${docComment("next-intl's per-request configuration: the locale, its messages an
 export default getRequestConfig(async ({ locale: named }) => {
   const locale = localeOf(named ?? (await routeLocale()))
 
-  // Each module ships its own namespace. A site's own strings, when
-  // it has any, are merged last so they win on a clash.
+  // Each module ships its own namespace; the site's own strings are
+  // merged last, so they win on a clash.
   const modules = await Promise.all([
 ${modules.map((name) => `    ${name}Messages(locale),`).join('\n')}
   ])
-  const messages = modules.reduce<object>(
+  const own = (await siteMessages[locale]?.())?.default ?? {}
+  const messages = [...modules, own].reduce<object>(
     (merged, namespace) => deepMerge(merged, namespace),
     {},
   )

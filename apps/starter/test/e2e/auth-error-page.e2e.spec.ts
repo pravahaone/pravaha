@@ -2,8 +2,9 @@ import { expect, test } from './fixtures/test'
 
 /**
  * The page a failed OAuth callback lands on words the code in the visitor's
- * language, falls back to a generic message for a code it does not know
- * (a provider's own error passes through as one), never shows the
+ * language: the profile plugin's own codes itself, every other as Better
+ * Auth's UI library does, and one it does not know as a generic failure (a
+ * provider's own error passes through as one). It never shows the
  * provider's `error_description`, and leads back to sign-in.
  */
 test.describe('the sign-in problem page', () => {
@@ -19,14 +20,21 @@ test.describe('the sign-in problem page', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
-        'Ese enlace de inicio de sesión ha caducado o ya se usó. Intenta iniciar sesión de nuevo.',
+        'No se pudo verificar la respuesta. Vuelve a la pantalla de inicio de sesión e inténtalo de nuevo.',
       ),
     ).toBeVisible()
     await expect(page.getByText(RAW)).toHaveCount(0)
-    await expect(page.getByText(/expired or already been used/)).toHaveCount(0)
+    await expect(page.getByText(/could not be verified/)).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click()
-    await expect(page).toHaveURL(/\/es\/login\/sign-in/)
+    // A press before the page hydrates is dropped: pressed until it leaves.
+    await expect(async () => {
+      if (page.url().includes('/es/auth/error')) {
+        await page
+          .getByRole('link', { name: 'Volver al inicio de sesión' })
+          .click({ timeout: 2_000 })
+      }
+      await expect(page).toHaveURL(/\/es\/login\/sign-in/, { timeout: 5_000 })
+    }).toPass({ timeout: 30_000 })
   })
 
   test('a code it does not know gets the generic message', async ({ page }) => {
@@ -34,7 +42,7 @@ test.describe('the sign-in problem page', () => {
 
     await expect(
       page.getByText(
-        'Something went wrong signing you in. Please try again, or use another sign-in method.',
+        'We could not finish this request. Return to sign in and try again.',
       ),
     ).toBeVisible()
     await expect(page.getByText('access_denied_by_the_provider')).toHaveCount(0)

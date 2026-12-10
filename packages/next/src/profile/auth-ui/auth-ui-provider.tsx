@@ -5,12 +5,10 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { AdditionalFields, AuthSocialProvider } from '@better-auth-ui/core'
 import { captchaPlugin } from '@better-auth-ui/react/plugins/captcha'
-import { useMessages } from 'next-intl'
 
 import { getSafeRedirect } from 'payload/shared'
 
 import { authClient } from '@pravahaone/payload-profile/auth/client'
-import type { ProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { AuthProvider } from '../better-auth-ui/components/auth/auth-provider'
 // The copied components read the plugin type this module widens; it is
@@ -22,7 +20,7 @@ import { magicLinkPlugin } from '../better-auth-ui/lib/auth/magic-link-plugin'
 import { passkeyPlugin } from '../better-auth-ui/lib/auth/passkey-plugin'
 import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
 import { CurrentUserSync } from './current-user-sync'
-import { authLocaleFrom } from './locale'
+import { useAuthLocale } from './locale'
 import { SignUpTurnstile } from './sign-up-turnstile'
 
 /**
@@ -64,8 +62,9 @@ const NO_SOCIAL_PROVIDERS: AuthSocialProvider[] = []
 
 /**
  * The provider every sign-in screen and account card renders inside: the
- * library's, given the site's router, links, paths and profile's strings
- * for `locale`. `redirectTo` is where a sign-in without a `?redirectTo=` of
+ * library's, given the site's router, links, paths and the strings of the
+ * `AuthLocaleProvider` above it: upstream's translation where one matches,
+ * under profile's and the site's own. `redirectTo` is where a sign-in without a `?redirectTo=` of
  * its own lands; `additionalFields` are what the sign-up form and the
  * profile card carry; `signUp` says the sign-up screen is the one rendered.
  * What the library's cards change reaches the page through
@@ -89,11 +88,7 @@ export const AuthUIProvider = ({
   socialProviders?: AuthSocialProvider[]
 }) => {
   const router = useRouter()
-  const messages = useMessages() as unknown as ProfileMessages
-  const authLocale = useMemo(
-    () => authLocaleFrom(locale, messages.profile.authUI),
-    [locale, messages],
-  )
+  const authLocale = useAuthLocale()
   const pluginList = useMemo(() => plugins(signUp), [signUp])
   const basePaths = useMemo(
     () => ({ auth: `/${locale}/login`, settings: `/${locale}/account` }),

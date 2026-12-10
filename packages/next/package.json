@@ -184,6 +184,7 @@
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@better-auth-ui/core": "catalog:auth",
+    "@better-auth-ui/locales": "catalog:auth",
     "@better-auth-ui/react": "catalog:auth",
     "@icons-pack/react-simple-icons": "catalog:",
     "@react-pdf/renderer": "^4.9.2",

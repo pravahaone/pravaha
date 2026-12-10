@@ -38,6 +38,7 @@ export const SITE_WRITES: readonly string[] = [
   'package.json',
   'src/app/(frontend)/palette.css',
   'src/app/(payload)/admin/importMap.js',
+  'src/i18n/site-messages.ts',
   'src/pravaha.config.ts',
   'src/payload.config.ts',
   'src/renderers.ts',
@@ -86,6 +87,8 @@ const PACKED_FOLDERS: Readonly<Record<string, ModuleName>> = {
 const REFERENCE: readonly RegExp[] = [
   // Written by the app's access test for its own config.
   /^access-matrix\.md$/,
+  // The site's own strings, an example a scaffolded site does not take.
+  /^messages\//,
   /^README\.md$/,
   /^playwright\.config\.ts$/,
   /^scripts\/(check-e2e-skips|check-font-literals|check-logical-properties|e2e|generate-apple-client-secret|stripe-sandbox)\.mjs$/,

@@ -7,6 +7,7 @@
 export { AccountNav } from './account-nav'
 export { AuthUIProvider } from './auth-ui/auth-ui-provider'
 export { AuthUIView } from './auth-ui/auth-ui-view'
+export { AuthLocaleProvider } from './auth-ui/locale'
 export { useAccountUser, AccountGate } from './account/account-gate'
 export { AccountNudgeToasts } from './account/account-nudge-toasts'
 export { DeviceZone } from './account/device-zone'

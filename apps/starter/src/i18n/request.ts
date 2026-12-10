@@ -13,6 +13,7 @@ import { storeMessages } from '@pravahaone/payload-store/messages'
 import { subscriptionMessages } from '@pravahaone/payload-subscription/messages'
 
 import { localeOf } from '@/i18n/locales'
+import { siteMessages } from '@/i18n/site-messages'
 import pravahaConfig from '@/pravaha.config'
 
 /**
@@ -29,8 +30,8 @@ import pravahaConfig from '@/pravaha.config'
 export default getRequestConfig(async ({ locale: named }) => {
   const locale = localeOf(named ?? (await routeLocale()))
 
-  // Each module ships its own namespace. A site's own strings, when
-  // it has any, are merged last so they win on a clash.
+  // Each module ships its own namespace; the site's own strings are
+  // merged last, so they win on a clash.
   const modules = await Promise.all([
     contentMessages(locale),
     donationMessages(locale),
@@ -42,7 +43,8 @@ export default getRequestConfig(async ({ locale: named }) => {
     storeMessages(locale),
     subscriptionMessages(locale),
   ])
-  const messages = modules.reduce<object>(
+  const own = (await siteMessages[locale]?.())?.default ?? {}
+  const messages = [...modules, own].reduce<object>(
     (merged, namespace) => deepMerge(merged, namespace),
     {},
   )

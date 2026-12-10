@@ -1,7 +1,11 @@
 import { notFound, redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { AuthErrorClient, AuthUIView } from '@pravahaone/next/profile'
+import {
+  AuthErrorClient,
+  AuthUIView,
+  AuthLocaleProvider,
+} from '@pravahaone/next/profile'
 import {
   defaultPostLoginPath,
   getConfiguredSocialProviders,
@@ -11,6 +15,7 @@ import {
 import { authViewPaths, signInPath } from '@pravahaone/payload-profile/lib'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 
+import { authLocaleFor } from '../../profile/auth-ui/library'
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import {
   contentOf,
@@ -23,9 +28,10 @@ import {
 /**
  * Where Better Auth sends a failed OAuth callback instead of its own
  * unstyled screen. `?error=` may hold any code, a provider's own text
- * included, so the client words the known ones and a generic message the
- * rest; `?error_description=` is never shown. Rendered per request with
- * the code in hand, so the prerendered page and the first render agree.
+ * included, so the client words the profile plugin's codes itself and the
+ * rest as Better Auth's UI library does; `?error_description=` is never
+ * shown. Rendered per request with the code in hand, so the prerendered
+ * page and the first render agree.
  */
 export async function AuthErrorPage({
   config,
@@ -33,12 +39,17 @@ export async function AuthErrorPage({
   searchParams,
 }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
-  const t = await getTranslations({ locale, namespace: 'profile.pages' })
+  const [t, authLocale] = await Promise.all([
+    getTranslations({ locale, namespace: 'profile.pages' }),
+    authLocaleFor(locale),
+  ])
   const code = searchParam((await searchParams)?.error)
 
   return (
     <PageHeader title={t('signInProblem')}>
-      <AuthErrorClient code={code} locale={locale} />
+      <AuthLocaleProvider locale={authLocale}>
+        <AuthErrorClient code={code} locale={locale} />
+      </AuthLocaleProvider>
     </PageHeader>
   )
 }
@@ -84,24 +95,27 @@ export async function LoginViewPage({
   if (!authViewPaths().includes(path)) notFound()
 
   const content = contentOf(config)
-  const [termsSlug, privacySlug, resolved] = await Promise.all([
+  const [termsSlug, privacySlug, resolved, authLocale] = await Promise.all([
     content.getCachedLegalDocumentSlug('terms')(),
     content.getCachedLegalDocumentSlug('privacy')(),
     config,
+    authLocaleFor(locale),
   ])
 
   return (
     <div className="container flex max-w-md justify-center py-16">
-      <AuthUIView
-        locale={locale}
-        path={path}
-        privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
-        redirectTo={defaultPostLoginPath(resolved)}
-        requireFirstName={requireFirstNameOnSignup(resolved)}
-        socialProviders={getConfiguredSocialProviders(resolved)}
-        socialSignUpDisabled={getSocialProviderDisableSignUp()}
-        termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
-      />
+      <AuthLocaleProvider locale={authLocale}>
+        <AuthUIView
+          locale={locale}
+          path={path}
+          privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
+          redirectTo={defaultPostLoginPath(resolved)}
+          requireFirstName={requireFirstNameOnSignup(resolved)}
+          socialProviders={getConfiguredSocialProviders(resolved)}
+          socialSignUpDisabled={getSocialProviderDisableSignUp()}
+          termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
+        />
+      </AuthLocaleProvider>
     </div>
   )
 }

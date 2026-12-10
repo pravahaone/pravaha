@@ -194,12 +194,16 @@ catalogs:
     # version, its latest.
     '@better-auth-ui/core': 1.7.35
     '@better-auth-ui/react': 1.7.35
+    # Upstream's translations of those screens, one pack per language.
+    '@better-auth-ui/locales': 1.7.35
 
 # What each dependency may do; pnpm writes here when a package is approved.
 # Install scripts (pnpm >= 10 blocks the rest), and the agent skills a
 # package ships, which are declined: an install links none.
 permissions:
   '@better-auth-ui/core':
+    skills: false
+  '@better-auth-ui/locales':
     skills: false
   '@better-auth-ui/react':
     skills: false
