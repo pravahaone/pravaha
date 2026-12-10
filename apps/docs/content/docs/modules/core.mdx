@@ -288,8 +288,8 @@ below take it first.
 
 Payload keeps a document's `_status` per language wherever its collection has
 a localized field; nobody chooses that, it follows from the fields. A page
-published in English then has no status in Hindi, and a query for published
-pages in Hindi finds nothing, though every field of it would have fallen back
+published in English then has no status in Spanish, and a query for published
+pages in Spanish finds nothing, though every field of it would have fallen back
 to English had it been found. The platform's rule is the other one, every
 locale path falls back to the default locale: a document exists in a language
 once it is published in that
@@ -443,8 +443,8 @@ the `revalidate` its site passes, `nextRevalidate` from
 request (a seed, a CLI command, the job queue). Locale helpers
 are `isLocaleCode`, `localeLabelOf` and `swapLocaleInPath` on the config's
 locale list, and `siteLocaleCodesOf`, `defaultLocaleOf` and `isSiteLocale` on
-a Payload instance; a locale outside `PLATFORM_LOCALES` falls back to English
-for the platform's own strings.
+a Payload instance. A string the platform does not ship in a locale reads in
+English.
 
 ## Email
 

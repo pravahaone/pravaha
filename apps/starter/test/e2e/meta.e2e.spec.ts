@@ -28,19 +28,19 @@ test.describe('Open Graph metadata', () => {
     const doc = await fixtures.page({ bodyText: 'canonical url fixture' })
 
     /*
-      `bn` gets its own published translation, so its page is its own: a
+      `es` gets its own published translation, so its page is its own: a
       language the page was never written in names the default language's
       page instead (the next spec). `title` is required and localized on
       `pages`, so the translation carries one or fails validation.
     */
     await fixtures.translate({
       collection: 'pages',
-      data: { title: 'বাংলা শিরোনাম' },
+      data: { title: 'Título en español' },
       id: doc.id,
-      locale: 'bn',
+      locale: 'es',
     })
 
-    for (const locale of ['en', 'bn'] as const) {
+    for (const locale of ['en', 'es'] as const) {
       await page.goto(`/${locale}/${doc.slug}`)
 
       // The exact URL, locale included: a non-empty check would pass with
@@ -56,20 +56,11 @@ test.describe('Open Graph metadata', () => {
     page,
   }) => {
     const doc = await fixtures.page({ bodyText: 'untranslated fixture' })
-    await fixtures.translate({
-      collection: 'pages',
-      data: { title: 'বাংলা শিরোনাম' },
-      id: doc.id,
-      locale: 'bn',
-    })
     const canonical = () =>
       page.locator('link[rel="canonical"]').first().getAttribute('href')
 
-    // Written in Bengali: its own page.
-    await page.goto(`/bn/${doc.slug}`)
-    expect(await canonical()).toBe(`${baseURL}/bn/${doc.slug}`)
-    // Never written in French: the English words, and the English page.
-    await page.goto(`/fr/${doc.slug}`)
+    // Never written in Spanish: the English words, and the English page.
+    await page.goto(`/es/${doc.slug}`)
     expect(await canonical()).toBe(`${baseURL}/en/${doc.slug}`)
     expect(await content(page, 'meta[property="og:url"]')).toBe(
       `${baseURL}/en/${doc.slug}`,

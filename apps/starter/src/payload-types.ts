@@ -474,12 +474,7 @@ export interface Config {
   db: {
     defaultIDType: string;
   };
-  fallbackLocale:
-    | ('false' | 'none' | 'null')
-    | false
-    | null
-    | ('en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te')
-    | ('en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te')[];
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'es') | ('en' | 'es')[];
   globals: {
     meta: Meta;
     'payment-instructions': PaymentInstruction;
@@ -496,7 +491,7 @@ export interface Config {
     'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
-  locale: 'en' | 'es' | 'fr' | 'hi' | 'bn' | 'ta' | 'te';
+  locale: 'en' | 'es';
   widgets: {
     'reservation-todays-reservations': ReservationTodaysReservationsWidget;
     'alt-text-health': AltTextHealthWidget;
@@ -6586,7 +6581,7 @@ export interface Donation {
    */
   publicId?: string | null;
   /**
-   * The account the donation is linked to, where the donor has one. A guest gives with none; the email and name are the record either way.
+   * The account the donation is linked to, where the donor has one. A guest donates with none; the email and name are the record either way.
    */
   donor?: (string | null) | User;
   /**
@@ -6598,7 +6593,7 @@ export interface Donation {
    */
   name?: string | null;
   /**
-   * The language the donor gave in, which their mail is in where their account says none.
+   * The language the donor donated in, which their mail is in where their account says none.
    */
   preferredLocale?: string | null;
   /**
@@ -6646,7 +6641,7 @@ export interface Donation {
    */
   donatedAt: string;
   /**
-   * Where the donation was given, as a time zone (Europe/Madrid): the receipt and the annual letter date it by the day there. The donor’s own when they gave online; the location’s for one taken in person or entered here, when left empty.
+   * Where the donation was made, as a time zone (Europe/Madrid): the receipt and the annual letter date it by the day there. The donor’s own when they donated online; the location’s for one taken in person or entered here, when left empty.
    */
   timeZone?: string | null;
   /**
@@ -6700,7 +6695,7 @@ export interface Donation {
 export interface RecurringDonation {
   id: string;
   /**
-   * The account giving recurringly, where the donor has one.
+   * The account donating recurringly, where the donor has one.
    */
   donor?: (string | null) | User;
   /**
@@ -6712,7 +6707,7 @@ export interface RecurringDonation {
    */
   name?: string | null;
   /**
-   * The language the donor gave in, which their mail is in where their account says none.
+   * The language the donor donated in, which their mail is in where their account says none.
    */
   preferredLocale?: string | null;
   /**
@@ -6743,7 +6738,7 @@ export interface RecurringDonation {
   status: 'active' | 'trialing' | 'past_due' | 'unpaid' | 'canceled' | 'incomplete' | 'incomplete_expired' | 'paused';
   startedAt: string;
   /**
-   * The time zone the donor gave from, which each charge’s receipt is dated in.
+   * The time zone the donor donated from, which each charge’s receipt is dated in.
    */
   timeZone?: string | null;
   canceledAt?: string | null;

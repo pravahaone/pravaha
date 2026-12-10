@@ -5,8 +5,8 @@ import { expect, test } from './fixtures/test'
  * `/search` against the plugin-search index. The sync runs once per locale
  * into one row, so an index field not marked `localized` holds whichever
  * language synced last: the index looks full and English search works while
- * a Bengali reader finds nothing. No English-only or count-based check sees
- * that, so the Bengali spec checks it both ways.
+ * a Spanish reader finds nothing. No English-only or count-based check sees
+ * that, so the Spanish spec checks it both ways.
  *
  * A document is findable only after its sync hook has run, so every
  * assertion polls rather than sleeping: a fixed wait long enough for CI is
@@ -91,10 +91,10 @@ test.describe('/search over the index', () => {
       .toBeGreaterThan(0)
   })
 
-  test('⚠️ A BENGALI QUERY FINDS BENGALI BODY TEXT', async ({ page }) => {
+  test('⚠️ A SPANISH QUERY FINDS SPANISH BODY TEXT', async ({ page }) => {
     // The check from the file header: it fails if an index field loses
     // `localized: true`.
-    const bengaliNeedle = 'পরীক্ষামূলক'
+    const spanishNeedle = uniqueSlug('búsqueda')
     const englishNeedle = uniqueSlug('english')
 
     const doc = await fixtures.post({
@@ -106,30 +106,30 @@ test.describe('/search over the index', () => {
       collection: 'posts',
       data: {
         content: (await import('./fixtures/content')).richText(
-          `বাংলা বিষয়বস্তু ${bengaliNeedle} এখানে আছে।`,
+          `Contenido en español con ${spanishNeedle} aquí.`,
         ),
-        title: 'বাংলা শিরোনাম',
+        title: 'Título en español',
       },
       id: doc.id,
-      locale: 'bn',
+      locale: 'es',
     })
 
-    // The Bengali text must be findable in the Bengali locale.
+    // The Spanish text must be findable in the Spanish locale.
     await expect
       .poll(
         async () => {
-          await page.goto(`/bn/search?q=${encodeURIComponent(bengaliNeedle)}`)
-          return page.getByText('বাংলা শিরোনাম').count()
+          await page.goto(`/es/search?q=${encodeURIComponent(spanishNeedle)}`)
+          return page.getByText('Título en español').count()
         },
         {
           ...POLL,
-          message: '⚠️ CLOBBER: bn bodyText is missing or holds English',
+          message: '⚠️ CLOBBER: es bodyText is missing or holds English',
         },
       )
       .toBeGreaterThan(0)
 
     // And the converse: the English needle is still found in English, since
-    // Bengali overwriting English would leave the first assertion passing.
+    // Spanish overwriting English would leave the first assertion passing.
     await expect
       .poll(async () => {
         await page.goto(`/en/search?q=${englishNeedle}`)

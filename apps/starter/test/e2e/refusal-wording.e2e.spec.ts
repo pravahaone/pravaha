@@ -15,28 +15,33 @@ test.describe('what an endpoint refuses, in the visitor’s language', () => {
     await auth.cleanup()
   })
 
-  test('a refusal reads in Hindi on a Hindi page, never in English', async ({
+  test('a refusal reads in Spanish on a Spanish page, never in English', async ({
     context,
     page,
   }) => {
     const user = await auth.createUser()
     await auth.signIn(context, user)
 
-    await page.goto('/hi/account')
+    await page.goto('/es/account')
     await page
       .locator('[data-slot=card]', {
-        has: page.getByRole('heading', { exact: true, name: 'ईमेल पते' }),
+        has: page.getByRole('heading', {
+          exact: true,
+          name: 'Direcciones de correo electrónico',
+        }),
       })
-      .getByRole('button', { name: 'एक और जोड़ें' })
+      .getByRole('button', { name: 'Añadir otra' })
       .click()
 
     const dialog = page.getByRole('dialog')
     await dialog.getByRole('textbox').fill(user.email)
-    await dialog.getByRole('button', { name: 'पुष्टि लिंक भेजें' }).click()
+    await dialog
+      .getByRole('button', { name: 'Enviar enlace de confirmación' })
+      .click()
 
     // `FormStatus` says it twice: the visible alert and a live region.
     await expect(dialog.locator('[data-slot=alert-description]')).toHaveText(
-      'वह पता आपके खाते में पहले से है।',
+      'Esa dirección ya está en tu cuenta.',
     )
     await expect(dialog.getByText(/already on your account/i)).toHaveCount(0)
   })

@@ -30,10 +30,10 @@ test.describe('a page beneath a page', () => {
     expect(nested?.status()).toBe(200)
     await expect(page.getByText('Told beneath the hub.')).toBeVisible()
 
-    // Published in English only: there in Hindi too, in English's words.
-    const hindi = await page.request.get(`/hi/${parent.slug}/${child.slug}`)
-    expect(hindi.status()).toBe(200)
-    expect(await hindi.text()).toContain('Told beneath the hub.')
+    // Published in English only: there in Spanish too, in English's words.
+    const spanish = await page.request.get(`/es/${parent.slug}/${child.slug}`)
+    expect(spanish.status()).toBe(200)
+    expect(await spanish.text()).toContain('Told beneath the hub.')
 
     const flat = await page.request.get(`/en/${child.slug}`)
     expect(flat.status()).toBe(404)

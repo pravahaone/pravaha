@@ -8,7 +8,6 @@ export {
   defineConfig,
   isLocaleCode,
   localeLabelOf,
-  PLATFORM_LOCALES,
   swapLocaleInPath,
   type PravahaConfig,
   type LocaleOf,

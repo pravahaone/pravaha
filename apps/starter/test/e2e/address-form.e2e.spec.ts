@@ -146,16 +146,13 @@ test.describe('an address form that follows the country', () => {
     expect(labels.indexOf('Postal code')).toBeLessThan(labels.indexOf('City'))
   })
 
-  test('the names are the reader’s language’s, where the data has them', async ({
-    context,
-    page,
-  }) => {
+  test('the labels are the reader’s language’s', async ({ context, page }) => {
     const user = await auth.createUser()
     await auth.signIn(context, user)
-    const dialog = await openAddDialog(page, 'hi', 'एक पता जोड़ें')
+    const dialog = await openAddDialog(page, 'es', 'Añadir una dirección')
 
-    await choose(dialog, 'देश', 'भारत')
-    await expect(dialog.getByLabel('पिन कोड', { exact: true })).toBeVisible()
-    await choose(dialog, 'राज्य', 'पश्चिम बंगाल')
+    await choose(dialog, 'País', 'India')
+    await expect(dialog.getByLabel('Código PIN', { exact: true })).toBeVisible()
+    await choose(dialog, 'Estado', 'West Bengal')
   })
 })

@@ -115,9 +115,9 @@ test.describe('account deletion impact counts', () => {
       page.getByRole('listitem').filter({ hasText: /^1 donation$/ }),
     ).toBeVisible()
 
-    await page.goto('/fr/account/delete-account')
+    await page.goto('/es/account/delete-account')
     await expect(
-      page.getByRole('listitem').filter({ hasText: /^1 don$/ }),
+      page.getByRole('listitem').filter({ hasText: /^1 donativo$/ }),
     ).toBeVisible()
   })
 

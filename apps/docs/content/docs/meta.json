@@ -1,4 +1,4 @@
 {
   "title": "Guides",
-  "pages": ["index", "getting-started", "configuration", "agents", "deployment", "infrastructure", "modules", "theme", "compliance", "payload-notes", "reference"]
+  "pages": ["index", "getting-started", "configuration", "languages", "agents", "deployment", "infrastructure", "modules", "theme", "compliance", "payload-notes", "reference"]
 }

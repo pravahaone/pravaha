@@ -232,17 +232,15 @@ locale, and that a locale already written is left alone.
 ## The locale model
 
 Every frontend route is locale-prefixed, including the default locale's:
-`/en/about`, `/bn/about`. Slugs are not localized, so one slug serves every
+`/en/about`, `/es/about`. Slugs are not localized, so one slug serves every
 locale and only the rendered content differs. Payload's localization is
 configured by `pravaha()` from `site.locales` and `site.defaultLocale` with
 `fallback: true`, so a field with no value in the visitor's locale renders the
 default language's rather than a blank.
 
-Two locale sets exist, and they are not the same thing. `PLATFORM_LOCALES` in
-`@pravahaone/core`, read from `packages/core/platform-locales.json`, is the set
-the platform ships strings for. A site's own locales are the subset it
-authors content in, listed in `pravaha.config.ts` with a code, a display label
-and an optional badge:
+The platform ships its strings in English and Spanish. A site's own locales
+are the ones it authors content in, listed in `pravaha.config.ts` with a code,
+a display label and an optional badge:
 
 ```ts
 site: {
@@ -254,9 +252,9 @@ site: {
 }
 ```
 
-A site may name a locale outside the platform set; its own content is
-authored normally and the modules' own strings fall back to English until it
-supplies them.
+A site may name any other locale. Its content is authored normally, and a
+string the modules do not ship in that locale reads in English until the site
+supplies it, as [Add a language](/docs/languages) shows.
 
 ## Message files
 

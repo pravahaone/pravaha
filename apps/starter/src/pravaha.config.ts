@@ -11,11 +11,6 @@ export default defineConfig({
     locales: [
       { code: 'en', label: 'English', badge: 'EN' },
       { code: 'es', label: 'Español', badge: 'ES' },
-      { code: 'fr', label: 'Français', badge: 'FR' },
-      { code: 'hi', label: 'हिन्दी', badge: 'हि' },
-      { code: 'bn', label: 'বাংলা', badge: 'অ' },
-      { code: 'ta', label: 'தமிழ்', badge: 'த' },
-      { code: 'te', label: 'తెలుగు', badge: 'తె' },
     ],
     defaultLocale: 'en',
     timeZone: 'America/New_York',

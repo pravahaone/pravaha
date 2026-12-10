@@ -9,24 +9,24 @@ import { expect, test } from './fixtures/test'
 test.describe('the sign-in problem page', () => {
   const RAW = 'raw provider text that must not show'
 
-  test('a known code reads in Hindi on a Hindi page', async ({ page }) => {
+  test('a known code reads in Spanish on a Spanish page', async ({ page }) => {
     await page.goto(
-      `/hi/auth/error?error=invalid_code&error_description=${encodeURIComponent(RAW)}`,
+      `/es/auth/error?error=invalid_code&error_description=${encodeURIComponent(RAW)}`,
     )
 
     await expect(
-      page.getByRole('heading', { name: 'साइन इन में समस्या' }),
+      page.getByRole('heading', { name: 'Problema al iniciar sesión' }),
     ).toBeVisible()
     await expect(
       page.getByText(
-        'उस साइन-इन लिंक की अवधि समाप्त हो चुकी है या वह पहले ही उपयोग हो चुका है। कृपया फिर से साइन इन करने का प्रयास करें।',
+        'Ese enlace de inicio de sesión ha caducado o ya se usó. Intenta iniciar sesión de nuevo.',
       ),
     ).toBeVisible()
     await expect(page.getByText(RAW)).toHaveCount(0)
     await expect(page.getByText(/expired or already been used/)).toHaveCount(0)
 
-    await page.getByRole('link', { name: 'साइन इन पर वापस जाएँ' }).click()
-    await expect(page).toHaveURL(/\/hi\/login\/sign-in/)
+    await page.getByRole('link', { name: 'Volver al inicio de sesión' }).click()
+    await expect(page).toHaveURL(/\/es\/login\/sign-in/)
   })
 
   test('a code it does not know gets the generic message', async ({ page }) => {

@@ -3,10 +3,8 @@ import { fileURLToPath } from 'url'
 import { after } from 'next/server'
 import { smsPlugin } from '@elghaied/payload-plugin-sms'
 
-import { bnIn } from '@payloadcms/translations/languages/bnIn'
 import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
-import { fr } from '@payloadcms/translations/languages/fr'
 import { buildConfig } from 'payload'
 
 import {
@@ -195,12 +193,11 @@ export default buildConfig({
   // route directory too (`app/(payload)/admin`), so the two move together;
   // links read `config.routes.admin`.
   routes: { admin: ADMIN_ROUTE },
-  // The panel's languages: English, the fallback,
-  // and those both Payload and the plugins word the panel in. Hindi waits
-  // for a table of Payload's own, which it does not ship.
+  // The panel's languages: English, the fallback, and Spanish, which
+  // Payload and the plugins both word the panel in.
   i18n: {
     fallbackLanguage: 'en',
-    supportedLanguages: { 'bn-IN': bnIn, en, es, fr },
+    supportedLanguages: { en, es },
   },
   editor: defaultEditor({ linkCollections: ['pages', 'posts'] }),
   db: databaseAdapter,

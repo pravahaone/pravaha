@@ -1,0 +1,148 @@
+---
+title: Add a language
+description: "Languages on a Pravaha site: add one the platform does not ship, or reword its strings, from your site's own files"
+---
+
+The platform ships its strings in English and Spanish. Your site adds
+another language, or rewords a string in one of those two, in files of its
+own, and a key it leaves out reads the platform's string, else English.
+
+- Pages: `messages/<locale>.json`, merged over the modules' messages.
+- Mail and text messages: the messaging plugin's `messages` option.
+- The sign-in and security screens: their library's translation where it has
+  one, under your page messages' `profile.authUI`.
+- Better Auth's error messages: the profile plugin's `auth.translations`.
+- The admin panel: Payload's `i18n.translations`.
+- A check after every upgrade, `check:locales`.
+
+The Spanish messages were translated by the project and have not been
+reviewed by a native speaker. Spanish also differs from one region to
+another, so some wording may not read naturally where you are. Corrections
+are welcome. Your site can put its own words in place of any of them: see
+[Word the pages](#word-the-pages) and
+[Word mail and text messages](#word-mail-and-text-messages).
+
+## Offer the language
+
+Add the language to `site.locales` in `pravaha.config.ts`, with its own name
+for the language switcher:
+
+```ts title="src/pravaha.config.ts"
+site: {
+  locales: [
+    { code: 'en', label: 'English', badge: 'EN' },
+    { code: 'es', label: 'Español', badge: 'ES' },
+    { code: 'de', label: 'Deutsch', badge: 'DE' },
+  ],
+  defaultLocale: 'en',
+}
+```
+
+Content is then authored in it, and every page has a `/de/` path. A new
+locale changes the schema: generate a migration, as for any change to
+`site.locales`.
+
+## Word the pages
+
+Write `messages/de.json` at your site's root, in the shape of the modules'
+English files: each module's strings under its namespace (`content`,
+`profile`, `donation` and so on). Register it in `src/i18n/site-messages.ts`:
+
+```ts title="src/i18n/site-messages.ts"
+export const siteMessages: Record<string, () => Promise<{ default: object }>> =
+  {
+    de: () => import('../../messages/de.json'),
+  }
+```
+
+`src/i18n/request.ts` merges the file over the modules' messages for that
+locale. A key the file leaves out reads the module's string: in English, for
+a language the modules do not ship. To reword a few strings in English or
+Spanish, the file holds only those keys:
+
+```json title="messages/es.json"
+{
+  "content": {
+    "search": {
+      "keepTyping": "Siga escribiendo…"
+    }
+  }
+}
+```
+
+A message is ICU MessageFormat, as next-intl reads it: keep each `{name}`
+the English message has.
+
+## Word mail and text messages
+
+Mail and text messages are written on the server, outside the page's
+messages. Give them to the messaging plugin's `messages` option in
+`payload.config.ts`, by kind, then locale, then plugin:
+
+```ts title="src/payload.config.ts"
+import deEmail from '../messages/email/de.json' with { type: 'json' }
+import deSms from '../messages/sms/de.json' with { type: 'json' }
+
+messagingPlugin({
+  // ...
+  messages: { email: { de: deEmail }, sms: { de: deSms } },
+})
+```
+
+`messages/email/de.json` holds one part for each plugin that sends mail
+(`profile`, `payment`, `reservation`, `subscription`), each in the shape of
+that plugin's `messages/email/en.json`, and `messaging` for the header and
+footer every message shares, in the shape of the messaging plugin's
+`messages/en.json`. `messages/sms/de.json` holds `profile`, in the shape of
+its `messages/sms/en.json`. As for pages, a key you leave out reads the
+plugin's string, else English.
+
+## The sign-in and security screens
+
+The screens come from better-auth-ui. Their strings are the library's
+English, then its own translation where `@better-auth-ui/locales` has one
+for the page's language (German, Spanish, French and Brazilian Portuguese
+today), then your page messages' `profile.authUI` over them. For a language
+the library has no translation for, give the strings under `profile.authUI`
+in `messages/<locale>.json`: `core` for the library's own and `plugins` for
+each sign-in method's, as the library names them.
+
+## Better Auth's error messages
+
+Better Auth words a refused sign-in in the page's language where it has a
+dictionary for it, which it has for 22 languages. For another, give the
+messages by error code in the profile plugin's `auth.translations`:
+
+```ts
+profilePlugin({
+  // ...
+  auth: { translations: { ta: { INVALID_EMAIL_OR_PASSWORD: '…' } } },
+})
+```
+
+## The admin panel
+
+The admin panel stays in the languages Payload's
+[`i18n.supportedLanguages`](https://payloadcms.com/docs/configuration/i18n)
+names. To offer it in another, add Payload's own language there and give the
+platform's strings in `i18n.translations`, under each namespace; your value
+for a key wins over a module's, and a key you leave out reads English.
+
+## Check after an upgrade
+
+An upgrade can add a string, rename one or change its arguments. Run the
+check from your app, here the starter:
+
+```sh
+pnpm starter check:locales
+```
+
+It compares your page files and the `messages` option with the installed
+plugins' English, and lists:
+
+- each key English has that neither your files nor the plugins give in
+  that language
+- each key English lacks
+- each message that does not compile or names other arguments
+
+`pnpm check` runs it too.

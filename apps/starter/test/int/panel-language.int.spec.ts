@@ -48,7 +48,6 @@ describe("a plugin's field refusal", () => {
     for (const [language, sameLabel, slashed] of [
       ['en', 'Another number already has this label.', /^Enter only the last/],
       ['es', 'Otro número ya tiene esta etiqueta.', /^Escriba solo el último/],
-      ['bn-IN', 'এই লেবেল আগে থেকেই অন্য একটি নম্বরের।', /^পথের শুধু শেষ/],
     ] as const) {
       const { t } = await initI18n({
         config: config.i18n,

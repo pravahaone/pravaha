@@ -3,11 +3,11 @@ import { Fixtures, getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
 /**
- * The give page is generated, and is for a visitor:
+ * The donate page is generated, and is for a visitor:
  * the card form takes a visitor's gift with no account, and the other ways to give, worded by the platform from what the
  * organization filled in, are there for whoever comes.
  */
-test.describe('the give page, for a visitor', () => {
+test.describe('the donate page, for a visitor', () => {
   let previous: Record<string, unknown>
 
   test.beforeAll(async () => {
@@ -50,7 +50,7 @@ test.describe('the give page, for a visitor', () => {
     })
   })
 
-  test('a visitor reads the ways to give, and gives with no account', async ({
+  test('a visitor reads the ways to donate, and donates with no account', async ({
     page,
   }) => {
     await page.goto('/en/donation/donate')
@@ -80,20 +80,20 @@ test.describe('the give page, for a visitor', () => {
     await expect(ways.locator('[data-way="cash"]')).toHaveCount(0)
   })
 
-  test('the same page in French words the same address, untranslated', async ({
+  test('the same page in Spanish words the same address, untranslated', async ({
     page,
   }) => {
-    await page.goto('/fr/donation/donate')
+    await page.goto('/es/donation/donate')
     await expect(
       page.locator('[data-ways-to-donate] [data-way="zelle"]'),
-    ).toContainText('Envoyez par Zelle à give@example.test.', {
+    ).toContainText('Envíe por Zelle a give@example.test.', {
       timeout: 20_000,
     })
   })
 })
 
 /**
- * The card form's flow: how often, how much, then give. A visitor chooses
+ * The card form's flow: how often, how much, then donate. A visitor chooses
  * as a member does, and a link may set the choice; a donor who already
  * gives monthly is told so beside monthly alone, and a second monthly gift
  * is named as one.

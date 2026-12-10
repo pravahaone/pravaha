@@ -10,14 +10,14 @@ test.describe('what Better Auth refuses, in the visitor’s language', () => {
   const follow = (locale: string) =>
     `/api/auth/magic-link/verify?token=not-a-token&errorCallbackURL=${encodeURIComponent(`/${locale}/auth/error`)}`
 
-  test('a refusal reads in Hindi on a Hindi page, never in English', async ({
+  test('a refusal reads in Spanish on a Spanish page, never in English', async ({
     page,
   }) => {
-    await page.goto(follow('hi'))
+    await page.goto(follow('es'))
 
-    await expect(page).toHaveURL(/\/hi\/auth\/error\?error=INVALID_TOKEN/)
+    await expect(page).toHaveURL(/\/es\/auth\/error\?error=INVALID_TOKEN/)
     await expect(
-      page.getByText('यह लिंक मान्य नहीं है। नया लिंक माँगें।'),
+      page.getByText('Este enlace no es válido. Solicita uno nuevo.'),
     ).toBeVisible()
     await expect(page.getByText(/not valid/i)).toHaveCount(0)
   })

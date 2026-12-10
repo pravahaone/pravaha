@@ -54,7 +54,7 @@ test.describe('a moved page', () => {
     expect(rules.docs[0]?.type).toBe('307')
     for (const rule of rules.docs) fixtures.track('redirects', rule.id)
 
-    for (const locale of ['en', 'hi']) {
+    for (const locale of ['en', 'es']) {
       const response = await page.request.get(`/${locale}${oldPath}`, {
         maxRedirects: 0,
       })

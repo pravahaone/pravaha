@@ -11,7 +11,7 @@ import { expect, test } from './fixtures/test'
  * `CMSLink`, rich text) and only the rendered page shows them all.
  */
 
-const LOCALES = ['en', 'es', 'fr', 'hi', 'bn', 'ta', 'te'] as const
+const LOCALES = ['en', 'es'] as const
 
 /** Paths that are not localized content: the admin panel, APIs, assets. */
 const OUTSIDE_LOCALE = /^\/(?:admin|api|_next|media|og)(?:\/|$)/

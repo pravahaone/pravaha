@@ -184,10 +184,8 @@ export const payloadConfigFile = (
     '',
     "import { smsPlugin } from '@elghaied/payload-plugin-sms'",
     '',
-    "import { bnIn } from '@payloadcms/translations/languages/bnIn'",
     "import { en } from '@payloadcms/translations/languages/en'",
     "import { es } from '@payloadcms/translations/languages/es'",
-    "import { fr } from '@payloadcms/translations/languages/fr'",
     "import { buildConfig } from 'payload'",
     '',
     "import { CONTENT_PERMISSIONS, content, publishedTermsVersion, searchIndex } from '@pravahaone/payload-content'",
@@ -255,11 +253,11 @@ export default buildConfig({
   // The staff panel's path, which the proxy and the route directory
   // (\`app/(payload)/admin\`) read too.
   routes: { admin: ADMIN_ROUTE },
-  // The panel's languages: English, the fallback, and those both Payload
-  // and the plugins word the panel in (Payload ships no Hindi).
+  // The panel's languages: English, the fallback, and Spanish, which
+  // Payload and the plugins both word the panel in.
   i18n: {
     fallbackLanguage: 'en',
-    supportedLanguages: { 'bn-IN': bnIn, en, es, fr },
+    supportedLanguages: { en, es },
   },
   editor: defaultEditor({ linkCollections: ['pages', 'posts'] }),
   db: databaseAdapter,

@@ -62038,12 +62038,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum_users_relationships_type": {
@@ -62330,12 +62325,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum_users_timezone": {
@@ -62768,12 +62758,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum_users_two_factor_otp_channel": {
@@ -63210,12 +63195,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__pages_v_version_status": {
@@ -63257,12 +63237,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__posts_v_version_status": {
@@ -63315,12 +63290,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__legal_documents_v_version_status": {
@@ -63344,12 +63314,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__albums_v_version_status": {
@@ -63467,12 +63432,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__biographies_v_version_status": {
@@ -63534,12 +63494,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__places_v_version_status": {
@@ -63627,12 +63582,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__facilities_v_version_status": {
@@ -63692,12 +63642,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__timeline_entries_v_version_status": {
@@ -63743,12 +63688,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__quotes_v_version_status": {
@@ -63850,12 +63790,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__publications_v_version_status": {
@@ -63913,12 +63848,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__publication_entries_v_version_status": {
@@ -65153,12 +65083,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__events_v_version_status": {
@@ -65559,12 +65484,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__variants_v_version_status": {
@@ -65634,12 +65554,7 @@
       "schema": "public",
       "values": [
         "en",
-        "es",
-        "fr",
-        "hi",
-        "bn",
-        "ta",
-        "te"
+        "es"
       ]
     },
     "public.enum__products_v_version_status": {
@@ -66695,6 +66610,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "4249763a-83f7-415f-84a6-46d2078fc236",
+  "id": "b42b71f8-dbb1-4910-a714-ea5e93e3dc57",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

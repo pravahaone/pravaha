@@ -10,6 +10,5 @@ export {
   AUTO_LOCALE,
   isLocaleCode,
   localeLabelOf,
-  PLATFORM_LOCALES,
   swapLocaleInPath,
 } from './locales'

@@ -97,17 +97,17 @@ test.describe('a form’s country and state', () => {
     )
   }
 
-  test('in Hindi, India’s states are listed in Hindi and sent as the post reads them', async ({
+  test('in Spanish, a country reads by its Spanish name and its state is sent as the post reads it', async ({
     page,
   }) => {
     await stubTurnstile(page)
-    await page.goto(`/hi/${slug}`)
+    await page.goto(`/es/${slug}`)
     await page.getByLabel('Name').fill('A Visitor')
-    await choose(page, 'Country', 'भारत')
-    await choose(page, 'State', 'पश्चिम बंगाल')
+    await choose(page, 'Country', 'México')
+    await choose(page, 'State', 'Nuevo León')
     expect(await send(page)).toMatchObject({
-      country: 'IN',
-      state: 'West Bengal',
+      country: 'MX',
+      state: 'Nuevo León',
     })
   })
 

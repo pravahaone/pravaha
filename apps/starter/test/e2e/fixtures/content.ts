@@ -389,7 +389,7 @@ export class Fixtures {
   /**
    * Write a translation of an existing document: the way to test that an
    * unlocalized index field is not overwritten by whichever locale synced
-   * last, which leaves the Bengali row in English and looks fine in English.
+   * last, which leaves the Spanish row in English and looks fine in English.
    */
   async translate({
     collection,

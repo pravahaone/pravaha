@@ -1,4 +1,3 @@
-import platformLocales from '../../platform-locales.json'
 import type { SiteLocale } from './define'
 
 /** The stored value meaning "follow the browser", never a real locale code. */
@@ -35,11 +34,3 @@ export const swapLocaleInPath = (
 
   return `/${locale}${pathname === '/' ? '' : pathname}`
 }
-
-/**
- * The locales the platform ships strings for, English first. A site
- * picks its subset in `pravaha.config.ts`; a locale outside this set falls
- * back to English until the site supplies its own strings. The set is
- * data rather than code so that `check:locales` reads the same list.
- */
-export const PLATFORM_LOCALES: readonly string[] = platformLocales.locales

@@ -4,7 +4,6 @@
     "types": ["node"]
   },
   "include": [
-    "platform-locales.json",
     "src/**/*.ts",
     "src/**/*.tsx",
     "dev/**/*.ts",

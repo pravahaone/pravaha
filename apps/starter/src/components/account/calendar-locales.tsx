@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { bn, es, fr, hi, ta, te } from 'react-day-picker/locale'
+import { es } from 'react-day-picker/locale'
 
 import { CalendarLocalesProvider } from '@pravahaone/next/profile'
 
@@ -11,7 +11,7 @@ import { CalendarLocalesProvider } from '@pravahaone/next/profile'
  * added here too, from `react-day-picker/locale`, or its calendar reads in
  * English.
  */
-const locales = { bn, es, fr, hi, ta, te }
+const locales = { es }
 
 export const CalendarLocales = ({ children }: { children: ReactNode }) => (
   <CalendarLocalesProvider locales={locales}>
