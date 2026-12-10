@@ -217,7 +217,7 @@ describe('content() under pravaha()', () => {
     ).toBe('180')
     const legal = payload.collections['legal-documents' as never]!.config
     expect(
-      (legal.custom?.pravahaLegalFeatures as { value: string }[]).map(
+      (legal.custom!.pravahaLegalFeatures as { value: string }[]).map(
         ({ value }) => value,
       ),
     ).toEqual(['addressLookup', 'altText', 'formsKeptForever'])

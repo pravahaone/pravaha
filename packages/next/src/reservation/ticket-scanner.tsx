@@ -78,17 +78,17 @@ const qrReader = async (): Promise<ReadFrame> => {
       : (loaded as unknown as { default: typeof loaded }).default
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  return async (video) => {
-    if (!context || !video.videoWidth) return null
+  return (video) => {
+    if (!context || !video.videoWidth) return Promise.resolve(null)
     const scale = Math.min(1, READ_WIDTH / video.videoWidth)
     canvas.width = Math.round(video.videoWidth * scale)
     canvas.height = Math.round(video.videoHeight * scale)
     context.drawImage(video, 0, 0, canvas.width, canvas.height)
     const frame = context.getImageData(0, 0, canvas.width, canvas.height)
-    return (
+    return Promise.resolve(
       jsQR(frame.data, frame.width, frame.height, {
         inversionAttempts: 'dontInvert',
-      })?.data ?? null
+      })?.data ?? null,
     )
   }
 }

@@ -144,7 +144,7 @@ export async function LocationHeader({
  * renders its blocks in. Given a bare id, which a read at depth 0 would
  * leave, it shows nothing rather than guess.
  */
-export async function LocationHeaderBlock({
+export function LocationHeaderBlock({
   locale,
   location,
 }: {

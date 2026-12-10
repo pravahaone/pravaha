@@ -1,12 +1,13 @@
 /**
- * Guard against directional styling that breaks under an RTL locale.
+ * Guard against directional styling that breaks under an RTL locale, where
+ * the class lint cannot see it. A physical class (`ml-`, `text-left`, …) is
+ * `better-tailwindcss/enforce-logical-properties`'s, in the lint config.
  *
  * Two rules with different scopes:
  *
- * 1. Physical utilities (`ml-`, `pl-`, `left-`, `text-left`, …) must be their
- *    logical equivalents (`ms-`, `ps-`, `start-`, `text-start`). Generated
- *    shadcn primitives are excluded: they are regenerated with `rtl: true`, so
- *    regeneration fixes them and a hand edit would be overwritten.
+ * 1. Inline styles name the logical property (`paddingInlineStart`), not
+ *    the physical one (`paddingLeft`). Generated shadcn primitives are
+ *    excluded: they are regenerated, and a hand edit would be overwritten.
  * 2. Icons whose glyph points along the inline axis (`ChevronLeft`,
  *    `ArrowRight`, …) must carry `rtl:rotate-180`. Logical padding mirrors the
  *    box, not the glyph. This rule is NOT excluded for generated primitives,
@@ -19,25 +20,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
-const REPLACEMENTS = [
-  [/(?<![\w-])-?ml-[\w./[\]-]+/g, 'ms-*'],
-  [/(?<![\w-])-?mr-[\w./[\]-]+/g, 'me-*'],
-  [/(?<![\w-])-?pl-[\w./[\]-]+/g, 'ps-*'],
-  [/(?<![\w-])-?pr-[\w./[\]-]+/g, 'pe-*'],
-  [/(?<![\w-])-?left-[\w./[\]-]+/g, 'start-*'],
-  [/(?<![\w-])-?right-[\w./[\]-]+/g, 'end-*'],
-  [/(?<![\w-])text-left(?![\w-])/g, 'text-start'],
-  [/(?<![\w-])text-right(?![\w-])/g, 'text-end'],
-  [/(?<![\w-])border-l(?![\w-])/g, 'border-s'],
-  [/(?<![\w-])border-r(?![\w-])/g, 'border-e'],
-  [/(?<![\w-])rounded-l(?![\w-])/g, 'rounded-s'],
-  [/(?<![\w-])rounded-r(?![\w-])/g, 'rounded-e'],
-  // Inline styles the class rules can't see: `style={{ paddingLeft: … }}`.
-  [
-    /(?<![\w-])(?:padding|margin|border)(?:Left|Right)(?=\s*:)/g,
-    'the *InlineStart / *InlineEnd property',
-  ],
-]
+/** Inline styles the class rule can't see: `style={{ paddingLeft: … }}`. */
+const PHYSICAL_STYLE =
+  /(?<![\w-])(?:padding|margin|border)(?:Left|Right)(?=\s*:)/g
 
 /**
  * Icons whose glyph points along the inline axis. Vertical ones are absent on
@@ -121,11 +106,15 @@ const checkLogicalProperties = ({
 
       code = code.replace(/\/\/.*$/, '')
 
-      for (const [pattern, fix] of REPLACEMENTS) {
-        pattern.lastIndex = 0
-        const match = pattern.exec(code)
-        if (match)
-          physical.push({ file, fix, found: match[0], line: index + 1 })
+      PHYSICAL_STYLE.lastIndex = 0
+      const match = PHYSICAL_STYLE.exec(code)
+      if (match) {
+        physical.push({
+          file,
+          fix: 'the *InlineStart / *InlineEnd property',
+          found: match[0],
+          line: index + 1,
+        })
       }
     })
   }
@@ -139,14 +128,14 @@ export const runLogicalPropertiesCheck = (options) => {
 
   if (physical.length === 0 && icons.length === 0) {
     console.log(
-      'RTL: no physical directional utilities, and every inline-axis icon is mirrored.',
+      'RTL: no physical inline styles, and every inline-axis icon is mirrored.',
     )
     return
   }
 
   if (physical.length > 0) {
     console.error(
-      `\n${physical.length} physical directional utility/utilities found. These break under an RTL locale:\n`,
+      `\n${physical.length} physical inline style(s) found. These break under an RTL locale:\n`,
     )
     for (const p of physical)
       console.error(`  ${p.file}:${p.line}  ${p.found}  ->  use ${p.fix}`)

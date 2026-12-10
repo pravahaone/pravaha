@@ -1,8 +1,10 @@
 /**
  * The custom utilities and theme keys this kit's stylesheet compiles: every
  * name in `@pravahaone/theme`'s dialect, held to the declarations, and the
- * stock classes below, grouped by where they are used so a failure points
- * at the right file. The mechanism lives in `@pravahaone/theme/check/classes`.
+ * stock classes below, which sit where the lint's `no-unknown-classes` does
+ * not read (a constant, an option object), grouped by where they are used
+ * so a failure points at the right file. The mechanism lives in
+ * `@pravahaone/theme/check/classes`.
  */
 import { runClassesCheck } from '@pravahaone/theme/check/classes'
 import { BASELINE, DIALECT } from '@pravahaone/theme/dialect'
@@ -21,15 +23,8 @@ const EXPECTED = {
     'dark:bg-[rgb(var(--on-media-veil,0_0_0)/0.12)]',
     'dark:hover:bg-[rgb(var(--on-media-veil,0_0_0)/0.22)]',
   ],
+  // A sonner `classNames` entry (components/feedback/toast-region.tsx).
   'typography (globals.css @theme inline)': ['font-sans'],
-  // Deliberately not palette-based: a fixed dark veil with a light glyph holds
-  // over footage of any brightness, and a video cannot be measured.
-  'video pause control (VideoMedia)': [
-    'bg-black/55',
-    'hover:bg-black/70',
-    'text-on-media-light',
-    'focus-visible:ring-on-media-light',
-  ],
 }
 
 await runClassesCheck({

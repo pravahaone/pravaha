@@ -100,8 +100,8 @@ const run = (bin: string, args: readonly string[], cwd: string) =>
       },
     })
     let output = ''
-    child.stdout.on('data', (chunk: Buffer) => (output += chunk))
-    child.stderr.on('data', (chunk: Buffer) => (output += chunk))
+    child.stdout.on('data', (chunk: Buffer) => (output += String(chunk)))
+    child.stderr.on('data', (chunk: Buffer) => (output += String(chunk)))
     child.on('close', (code) => done({ output, passed: code === 0 }))
   })
 

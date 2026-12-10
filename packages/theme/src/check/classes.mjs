@@ -1,18 +1,14 @@
 /**
- * Guard against Tailwind classes that compile to nothing.
+ * A check that the Tailwind classes the lint cannot see compile to CSS: the
+ * theme's dialect, whose names may have no user yet, and classes kept in a
+ * constant or an option object. A class written in `className`, `cn`, `clsx`
+ * or `cva` is the lint's (`better-tailwindcss/no-unknown-classes`). Each
+ * class is compiled with `tailwindcss`'s `compile()` against the stylesheet.
  *
- * A class can be syntactically valid, look exactly like the working classes
- * beside it, and emit no CSS: a custom theme key that was renamed, a token
- * namespace Tailwind does not have, a utility dropped by a regeneration. No
- * type checker, linter or formatter can see it. The only authority on "is this
- * a utility" is the compiler, so this runs the expected classes through
- * `tailwindcss`'s `compile()` against the real stylesheet and asserts each one
- * produced a rule.
+ * The classes are a list kept by hand: add one with a new custom utility,
+ * and remove it with the utility's last user.
  *
- * It is a regression guard over a hand-maintained list, not a sweep: it does
- * not use the native Oxide scanner (so it runs on any platform) and it cannot
- * find an arbitrary typo in a component. Add a class when adding a custom
- * utility; remove it in the commit that removes the last consumer.
+ * @packageDocumentation
  */
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -24,7 +20,10 @@ import { compile } from 'tailwindcss'
 
 const require = createRequire(import.meta.url)
 
-/** Match an `exports` key or pattern (`./css/*`) against a subpath. */
+/**
+ * Returns the `exports` entry for a subpath, matching keys and patterns
+ * (`./css/*`), or undefined when none matches.
+ */
 const resolveExport = (exportsMap, subpath) => {
   if (!exportsMap || typeof exportsMap !== 'object') return undefined
   if (subpath in exportsMap) return exportsMap[subpath]

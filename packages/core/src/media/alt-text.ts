@@ -34,14 +34,16 @@ import { MEDIA_SLUG } from '../slugs'
  */
 export const unconfiguredResolver: AltTextResolver = {
   key: 'unconfigured',
-  resolve: async () => ({
-    error: 'No vision provider is configured for alt text.',
-    success: false,
-  }),
-  resolveBulk: async () => ({
-    error: 'No vision provider is configured for alt text.',
-    success: false,
-  }),
+  resolve: () =>
+    Promise.resolve({
+      error: 'No vision provider is configured for alt text.',
+      success: false,
+    }),
+  resolveBulk: () =>
+    Promise.resolve({
+      error: 'No vision provider is configured for alt text.',
+      success: false,
+    }),
   supportedMimeTypes: [],
 }
 

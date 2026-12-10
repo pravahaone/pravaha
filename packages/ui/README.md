@@ -172,5 +172,6 @@ app and never here.
 The package has no build step; every subpath resolves to `src/`. `pnpm
 check` runs the types, `check:css` (the theme's class guard over this
 kit's custom utilities and class sets) and `check:rtl` (logical
-properties everywhere but the generated primitives, directional icons
-everywhere); `pnpm lint`.
+properties in inline styles everywhere but the generated primitives,
+directional icons everywhere); `pnpm lint`, which also refuses a physical
+class such as `ml-2`.

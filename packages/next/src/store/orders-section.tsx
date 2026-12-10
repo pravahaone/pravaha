@@ -39,8 +39,11 @@ import {
   useReaderZone,
   useRefusalMessage,
 } from '@pravahaone/core/react'
-import { PaymentWays } from '@pravahaone/next/payment'
-import { ReportedPayment, ReportPayment } from '@pravahaone/next/payment'
+import {
+  PaymentWays,
+  ReportedPayment,
+  ReportPayment,
+} from '@pravahaone/next/payment'
 import { AccountGate, useAccountUser } from '@pravahaone/next/profile'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import {

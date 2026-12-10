@@ -208,8 +208,10 @@ view transition can't.
 
 The primitives are generated with `rtl: true`, so their spacing and alignment
 use logical utilities and their directional icons carry `rtl:rotate-180`.
-Everything authored in the package and the apps follows the same rule, and
-`check:rtl` enforces it: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`,
+Everything authored in the package and the apps follows the same rule. The
+lint config's `better-tailwindcss/enforce-logical-properties` refuses a
+physical class, and `check:rtl` a physical inline style and an unmirrored
+icon: `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`,
 `text-start`, `text-end`, `border-s`, `border-e`, `rounded-s`, `rounded-e` in
 place of their physical forms, and `rtl:rotate-180` on any `Chevron`, `Arrow`
 or `Caret` icon whose glyph points along the inline axis, because logical

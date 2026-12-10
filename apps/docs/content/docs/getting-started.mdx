@@ -184,10 +184,10 @@ types (`next typegen`) first, so the check never reads a previous build's
 types against a route that has since moved. `@pravahaone/theme` adds `check:colors`, which
 verifies the generated light-mode hex table still matches the shipped CSS;
 `@pravahaone/ui` adds `check:css` (every authored utility and theme key is
-declared) and `check:rtl` (logical properties, not `left`/`right`).
+declared) and `check:rtl` (logical inline styles and mirrored icons).
 `apps/starter` adds `check:fonts` (a `next/font` option must be a literal the
-bundler can read), `check:rtl` (over the app and every module package's `src`,
-inline styles included) and `check:routes`, which is `payload routes:check`:
+bundler can read), `check:rtl` (over the app and every module package's `src`)
+and `check:routes`, which is `payload routes:check`:
 every top-level route directory has a reservation, every path the app serves a
 page at is itself reserved (a page at `/events` beside a `/events/*` reservation
 shadows the editors' landing page), and every reservation has a route.

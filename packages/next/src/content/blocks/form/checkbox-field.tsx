@@ -26,7 +26,7 @@ export function Checkbox({
   errors: Partial<FieldErrorsImpl>
   register: UseFormRegister<FieldValues>
 }) {
-  const props = register(name, { required: required })
+  const props = register(name, { required })
   const { setValue } = useFormContext()
 
   return (

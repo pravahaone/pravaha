@@ -733,8 +733,8 @@ const CheckoutForm = ({
             clientSecret={payment.clientSecret}
             dark={colorScheme === 'dark'}
             locale={locale}
-            onPaid={async (paymentIntentID) =>
-              pay.mutate({ kind: 'card', paymentIntentID })
+            onPaid={(paymentIntentID) =>
+              Promise.resolve(pay.mutate({ kind: 'card', paymentIntentID }))
             }
             publishableKey={stripePublishableKey}
             returnUrl={payment.returnUrl}

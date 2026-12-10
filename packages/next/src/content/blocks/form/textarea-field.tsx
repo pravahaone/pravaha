@@ -81,7 +81,7 @@ export function Textarea({
         id={name}
         rows={rows}
         {...invalidProps(name, errors)}
-        {...register(name, { required: required })}
+        {...register(name, { required })}
       />
 
       {form?.suggestPages && control ? (

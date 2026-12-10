@@ -2,8 +2,11 @@ import { randomUUID } from 'node:crypto'
 
 import configPromise from '@payload-config'
 import type { Post, PublicationEntry } from '@/payload-types'
-import { getPayload, type Payload } from 'payload'
-import type { RequiredDataFromCollectionSlug } from 'payload'
+import {
+  getPayload,
+  type Payload,
+  type RequiredDataFromCollectionSlug,
+} from 'payload'
 
 import type { Locale } from '@/i18n/locales'
 

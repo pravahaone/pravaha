@@ -46,7 +46,7 @@ export const normalizePath = (path: string): ReservedPath => {
     .replace(/^\/+|\/+$/g, '')}`
   if (!PATH.test(normalized)) {
     throw new Error(
-      `"${path}" is not a reservable path: use lower-case static segments such as /store or /account/donations, /locations/* for everything beneath a path, or /locations/*\/vcard for one route beneath every document.`,
+      `"${path}" is not a reservable path: use lower-case static segments such as /store or /account/donations, /locations/* for everything beneath a path, or /locations/*/vcard for one route beneath every document.`,
     )
   }
   return normalized

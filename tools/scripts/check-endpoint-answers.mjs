@@ -7,7 +7,8 @@
 //
 // So every `Response.json(…)` and `NextResponse.json(…)` in the packages'
 // and the app's source answers with one of:
-//   - `readAsCaller(…)`, the document as the caller may read it, or
+//   - `readAsCaller(…)` or a Local API read with `overrideAccess: false`,
+//     the document as the caller may read it, or
 //     `checkInAnswer(…)` and `checkInAnswerForCode(…)`, the reservation desk's
 //     view of a registration, or `houseDay(…)` and `houseStay(…)`, the
 //     house desk's view of a day and of a stay, or a
@@ -145,6 +146,20 @@ const declarationOf = (identifier, at) => {
   return found
 }
 
+/** `req.payload.findByID({ …, overrideAccess: false })`: a Local API call that applies the caller's access. */
+const readsAsCaller = (call) =>
+  isLocalApiCall(call) &&
+  call.arguments.some(
+    (argument) =>
+      ts.isObjectLiteralExpression(argument) &&
+      argument.properties.some(
+        (property) =>
+          ts.isPropertyAssignment(property) &&
+          property.name.getText() === 'overrideAccess' &&
+          property.initializer.kind === ts.SyntaxKind.FalseKeyword,
+      ),
+  )
+
 /**
  * Whether a value in an answer is held as it was awaited, or is a Local API
  * result: either may be a document. An answer made for the caller is not.
@@ -158,7 +173,9 @@ const holdsDocument = (node, at, depth = 0) => {
     value = value.expression
   }
   if (ts.isCallExpression(value)) {
-    if (ANSWERS.has(calleeName(value) ?? '')) return false
+    if (ANSWERS.has(calleeName(value) ?? '') || readsAsCaller(value)) {
+      return false
+    }
     return awaited || isLocalApiCall(value)
   }
   if (ts.isIdentifier(value)) {
@@ -181,7 +198,9 @@ const isSafeAnswer = (node, at, depth = 0) => {
   ) {
     return true
   }
-  if (ts.isCallExpression(value)) return ANSWERS.has(calleeName(value) ?? '')
+  if (ts.isCallExpression(value)) {
+    return ANSWERS.has(calleeName(value) ?? '') || readsAsCaller(value)
+  }
   if (
     ts.isBinaryExpression(value) &&
     (value.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
@@ -314,6 +333,16 @@ const CASES = [
     'the document as the caller may read it',
     `const h = async (req) => Response.json(await readAsCaller(req, 'registrations', 1))`,
     0,
+  ],
+  [
+    'a Local API read with the caller’s access',
+    `const h = async (req) => Response.json(await req.payload.findByID({ collection: 'registrations', id: 1, overrideAccess: false, req, disableErrors: true }))`,
+    0,
+  ],
+  [
+    'a Local API read past access, returned whole',
+    `const h = async (req) => Response.json(await req.payload.findByID({ collection: 'registrations', id: 1, overrideAccess: true }))`,
+    1,
   ],
   [
     'a spread of the caller’s read, with a fallback',

@@ -14,7 +14,7 @@ export function LivePreviewListener() {
   const router = useRouter()
   return (
     <PayloadLivePreview
-      refresh={router.refresh}
+      refresh={() => router.refresh()}
       serverURL={typeof window === 'undefined' ? '' : window.location.origin}
     />
   )

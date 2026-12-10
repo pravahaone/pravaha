@@ -2,8 +2,11 @@
 
 import { useTranslations } from 'next-intl'
 
-import { PaymentWays } from '@pravahaone/next/payment'
-import { ReportedPayment, ReportPayment } from '@pravahaone/next/payment'
+import {
+  PaymentWays,
+  ReportedPayment,
+  ReportPayment,
+} from '@pravahaone/next/payment'
 import {
   formatAmount,
   instructionsToShow,

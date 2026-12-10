@@ -247,7 +247,7 @@ describe('the storage adapter', () => {
     // The private bucket's answers are marked once its adapter is in place.
     const docs = out.collections?.find((c) => c.slug === 'user-documents')
     const marked = (
-      docs?.upload as {
+      docs!.upload as {
         modifyResponseHeaders?: (args: { headers: Headers }) => Headers
       }
     ).modifyResponseHeaders!({ headers: new Headers() })
