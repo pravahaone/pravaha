@@ -102,6 +102,11 @@
   "root GET /donation-letters/signature-stamp": "owner",
   "root GET /donation-letters/verify": "token — a letter's verification code, which carries the server's own tag; it answers whether the letter is genuine and nothing about the donor",
   "root GET /form-suggestions": "public — suggests published documents only, and the results do not depend on who asks",
+  "root GET /mcp": "core.panel — @payloadcms/plugin-mcp: answers a signed-in caller with 405, an agent speaks through POST",
+  "root GET /mcp/oauth-protected-resource": "public — @payloadcms/plugin-mcp: the OAuth metadata (RFC 9728) an agent's 401 points to",
+  "root GET /mcp/oauth/.well-known/openid-configuration": "public — @payloadcms/plugin-mcp: the authorization server's discovery document",
+  "root GET /mcp/oauth/authorize": "signed-in — @payloadcms/plugin-mcp: sends the browser to the panel's Allow page, which shows only to a holder of core.panel once a collection is listed",
+  "root GET /mcp/oauth/jwks": "public — @payloadcms/plugin-mcp: an empty key set, since no ID token is issued",
   "root GET /payment-instructions": "public — what the organization publishes so that people can pay it, worded; the global it reads is public too",
   "root GET /quick-search": "public — searches published documents only, and the results do not depend on who asks",
   "root GET /reservation-customer-search": "reservation.manageBookings — payload-reserve's customer search, or reservation.coordinateStaysAt (core's predicate, given to the plugin as `staff.isStaff`), read under the accounts' own access",
@@ -113,6 +118,10 @@
   "root POST /alt-text/generate": "media.upload — @jhb.software/payload-alt-text-plugin, narrowed by core: or any capability a module names for its collections' alt text (media.manage, content.manageAlbums, content.addPhotos), and only for images the caller may read",
   "root POST /alt-text/generate/bulk": "media.upload — @jhb.software/payload-alt-text-plugin, narrowed by core: or any capability a module names for its collections' alt text (media.manage, content.manageAlbums, content.addPhotos), and only for images the caller may read",
   "root POST /auth/:path*": "public — Better Auth's router (@delmaredigital/payload-better-auth): sign-up, sign-in and the rest, each answering for the caller's own session or a token it was sent, rate-limited",
+  "root POST /mcp": "core.panel — @payloadcms/plugin-mcp, through core's agents(): the token is the person's own session, the plugin's access asks core.panel and a listed collection, and deny-by-default access and core's guard hold every tool to access.agents within the person's own access",
+  "root POST /mcp/oauth/authorize": "core.panel — @payloadcms/plugin-mcp: the Allow click, from the panel's own page in the person's browser; it makes a session for them",
+  "root POST /mcp/oauth/register": "public — @payloadcms/plugin-mcp: dynamic client registration; the client is sealed into its id and nothing is stored",
+  "root POST /mcp/oauth/token": "token — @payloadcms/plugin-mcp: trades the one-minute code for the session's sealed token, bound to its client by PKCE",
   "root POST /payment/webhooks/stripe": {
     "who": "signature",
     "when": "STRIPE_SECRET_KEY is set: the payment module mounts it with a Stripe adapter"

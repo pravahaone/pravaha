@@ -162,6 +162,35 @@ const themeSchema = z
     }),
   )
 
+const slugs = z._default(z.array(z.string()), [])
+
+const agentsSchema = z
+  .strictObject({
+    /** Collections an agent may create and change drafts in, and read. */
+    write: slugs,
+    /** Collections it may only read, beyond those it writes. */
+    read: slugs,
+    /** Collections in `write` where its save may publish or unpublish, where its person may. */
+    publish: slugs,
+    /** Collections in `write` where it may delete, where its person may. */
+    delete: slugs,
+  })
+  .check(
+    z.superRefine((agents, ctx) => {
+      for (const list of ['publish', 'delete'] as const) {
+        agents[list].forEach((slug, index) => {
+          if (agents.write.includes(slug)) return
+          ctx.addIssue({
+            code: 'custom',
+            input: slug,
+            message: `${slug} is not in agents.write; an agent can only ${list} where it writes`,
+            path: [list, index],
+          })
+        })
+      }
+    }),
+  )
+
 // Which of the roles modules ship are offered, and how strictly.
 const accessSchema = z.strictObject({
   /**
@@ -182,6 +211,18 @@ const accessSchema = z.strictObject({
    * the floor alone would have refused.
    */
   denyByDefault: z._default(z.enum(['enforce', 'report']), 'enforce'),
+  /**
+   * What an AI agent (MCP) reaches, as the signed-in person who connects it
+   * and never beyond that person's own access. Collection slugs; none means
+   * agents are off. `agents()` from `@pravahaone/core/agents` mounts the
+   * endpoint.
+   */
+  agents: z._default(agentsSchema, {
+    delete: [],
+    publish: [],
+    read: [],
+    write: [],
+  }),
 })
 
 /** The configuration schema, also the source of the generated reference docs. */
@@ -201,6 +242,7 @@ export const pravahaConfigSchema = z.strictObject({
   theme: z._default(themeSchema, {}),
   /** Which preset roles are offered, and how strictly roles are held. */
   access: z._default(accessSchema, {
+    agents: { delete: [], publish: [], read: [], write: [] },
     denyByDefault: 'enforce',
     roles: {},
   }),

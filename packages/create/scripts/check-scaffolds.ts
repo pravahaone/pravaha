@@ -1,5 +1,6 @@
-// Scaffolds the base alone, every module, each optional module alone (with
-// what it needs) and the base with every renderer owned into the workspace's
+// Scaffolds the base alone, the base with agents on, every module, each
+// optional module alone (with what it needs) and the base with every
+// renderer owned into the workspace's
 // `.scaffolds/`, two levels under the root as an app sits, three at a
 // time. Each generates its Payload types as a new site does first,
 // fits the access floor's files to its modules and holds it (`access:check
@@ -31,10 +32,16 @@ const AT_ONCE = 3
 
 const BINDING_MODULES = join(ROOT, 'packages/next/node_modules')
 
-type ScaffoldSet = { modules: readonly ModuleName[]; own?: readonly string[] }
+type ScaffoldSet = {
+  agents?: { publish: boolean }
+  modules: readonly ModuleName[]
+  own?: readonly string[]
+}
 
 const SETS: Readonly<Record<string, ScaffoldSet>> = {
   base: { modules: [] },
+  // The base with the agent endpoint, publishing included.
+  agents: { agents: { publish: true }, modules: [] },
   every: { modules: MODULE_NAMES },
   // Every renderer owned at once: each copy type-checks where the registry's
   // add puts it, named in renderers.ts.
@@ -97,7 +104,7 @@ const run = (bin: string, args: readonly string[], cwd: string) =>
   })
 
 /** Scaffolds one set and checks it, saying which step failed, if one did. */
-const check = async (name: string, { modules, own }: ScaffoldSet) => {
+const check = async (name: string, { agents, modules, own }: ScaffoldSet) => {
   const target = join(ROOT, '.scaffolds', name)
   rmSync(target, { force: true, recursive: true })
   mkdirSync(target, { recursive: true })
@@ -106,6 +113,7 @@ const check = async (name: string, { modules, own }: ScaffoldSet) => {
       modules,
       own,
       site: {
+        ...(agents ? { agents } : {}),
         currency: 'USD',
         defaultLocale: 'en',
         locales: ['en', 'es'],

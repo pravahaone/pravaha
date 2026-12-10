@@ -22,6 +22,10 @@ const USAGE = `Usage: create-pravahaone <directory> [options]
   --name <name>          the app's package name (the directory's by default)
   --own <a,b>            renderers to own, copied and named in renderers.ts
                          (content-renderer-block-cta, content-renderer-listing-cards, …)
+  --agents               let signed-in staff connect an AI agent (MCP), which drafts
+                         posts as its person (--no-agents: off, the default)
+  --agents-publish       let that agent also publish and delete posts where its
+                         person may (--no-agents-publish: drafts only, the default)
   --yes                  take the defaults for whatever is not given
   --cwd <path>           where a relative <directory> is read from`
 
@@ -91,8 +95,11 @@ const fail = (message: string): never => {
 
 const main = async () => {
   const { positionals, values } = parseArgs({
+    allowNegative: true,
     allowPositionals: true,
     options: {
+      agents: { type: 'boolean' },
+      'agents-publish': { type: 'boolean' },
       brand: { type: 'string' },
       currency: { type: 'string' },
       cwd: { type: 'string' },
@@ -214,9 +221,22 @@ const main = async () => {
   const databaseUrl =
     values['db-connection-string'] ??
     (await ask('PostgreSQL connection string', databaseUrlOf(name)))
+  const yes = async (question: string, flag: boolean | undefined) =>
+    flag ?? /^y(es)?$/i.test(await ask(`${question} y/n`, 'n'))
+  const agents = await yes(
+    'Let signed-in staff connect an AI agent (MCP)?',
+    values.agents,
+  )
+  const publish =
+    agents &&
+    (await yes(
+      'Let that agent also publish and delete posts, where its person may?',
+      values['agents-publish'],
+    ))
   prompt.close()
 
   const site: Site = {
+    ...(agents ? { agents: { publish } } : {}),
     ...(brand ? { brand } : {}),
     currency,
     defaultLocale,

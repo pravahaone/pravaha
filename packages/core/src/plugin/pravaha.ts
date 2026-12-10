@@ -67,6 +67,7 @@ import { closeReservation, withReservation } from './adapters/reservation'
 import { closeStore, withStore } from './adapters/store'
 import { closeSubscription, withSubscription } from './adapters/subscription'
 import { withTranslate } from './adapters/translate'
+import { guardAgentWrites, recordUpdatedVia } from './agents'
 import { withPravahaDashboard } from './dashboard'
 import {
   installDefaultAccess,
@@ -142,8 +143,11 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     registry.describers.push(
       describePlatform,
       describeAccess({
+        agents: config.access.agents,
         configured: config.access.enforceTwoFactor,
         denyByDefault: config.access.denyByDefault,
+        // The endpoint is mounted by `agents()`; the closing plugin lists it.
+        mounted: () => registry.endpoints.includes('root POST /mcp'),
       }),
       describeDefaultCountry,
       describeStorage,
@@ -353,6 +357,10 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     const onInit = payloadConfig.onInit
     payloadConfig.onInit = async (payload) => {
       logEffectiveConfig(payload.logger, describeConfig(registry.describers))
+      // By slug as the config names it, whatever slugs a site generates.
+      const collections: Partial<
+        Record<string, { config: { versions?: unknown } }>
+      > = payload.collections
       // Every plugin has run: what the roles grant and what the site
       // switches must name something a module declared. A misspelled key
       // would otherwise grant nothing, silently.
@@ -364,9 +372,25 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
             (key) =>
               `pravaha.config.ts access.roles names "${key}", which no module declares`,
           ),
+        ...Object.values(config.access.agents)
+          .flat()
+          .filter((slug) => !collections[slug])
+          .map(
+            (slug) =>
+              `pravaha.config.ts access.agents names "${slug}", which is no collection`,
+          ),
       ]
       if (findings.length > 0) {
         throw new Error(`Roles and capabilities:\n  ${findings.join('\n  ')}`)
+      }
+      const live = config.access.agents.write.filter(
+        (slug) =>
+          !(collections[slug]!.config.versions as { drafts?: unknown })?.drafts,
+      )
+      if (live.length > 0) {
+        payload.logger.warn(
+          `agents: ${live.join(', ')} keep no drafts, so an agent's save there is live at once`,
+        )
       }
       reportDefaultAccess(payload, registry)
       await bootstrapAdmins(payload)
@@ -401,8 +425,9 @@ const oneSiteZone = (
  * storage adapters over every upload collection, the alt-text plugin over
  * the collections that exist, the steps modules asked for
  * (`registerAfterPlugins`), then the platform's part of the users
- * collection (`withPlatformUsers`), the people fields' guard and the
- * floor's survey of each collection's own access as the last plugin left
+ * collection (`withPlatformUsers`), the people fields' guard, the guard on
+ * what an agent saves and deletes with the record of which API saved, and
+ * the deny-by-default survey of each collection's own access as the last plugin left
  * it, before Payload wraps it, with the endpoints mounted by then.
  */
 const pravahaClosePlugin = definePlugin({
@@ -435,6 +460,8 @@ const pravahaClosePlugin = definePlugin({
     if (plugins[PAYMENT_PLUGIN_SLUG]) closePayment(config)
     withPlatformUsers(config)
     guardUsersFields(config)
+    guardAgentWrites(config, registry.config.access.agents)
+    recordUpdatedVia(config, registry.config.access.agents)
     surveyAccess(config, registry)
     registry.endpoints = mountedEndpoints(config)
     return config

@@ -3,6 +3,9 @@ import type { PluginDefaultTranslationsObject, PluginLanguage } from '../types'
 /** The platform's panel strings in Bengali, key for key with `en.ts`. */
 export const bnTranslations: PluginDefaultTranslationsObject = {
   core: {
+    'agents.updatedVia.description':
+      'শেষবার সংরক্ষণ কীভাবে এসেছে: REST মানে প্যানেল বা সাইট, MCP মানে “হালনাগাদ করেছেন”-এ থাকা ব্যক্তির হয়ে কাজ করা একটি AI এজেন্ট, local মানে সার্ভার নিজেই (সিড, আমদানি বা কোনো জব)। এটি নথিভুক্ত হওয়ার আগের সংরক্ষণের জন্য ফাঁকা।',
+    'agents.updatedVia.label': 'শেষবার সংরক্ষণের মাধ্যম',
     'capabilities.assignRoles':
       'সাইটের যেকোনো জায়গায়, যে কারও ভূমিকা দেওয়া ও শেষ করা। সুপারইউজারের ভূমিকা ছাড়া আর কোনো ভূমিকায় এটি নেই।',
     'capabilities.manage':

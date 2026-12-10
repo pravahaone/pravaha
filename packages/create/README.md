@@ -26,6 +26,8 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
 | `--db-connection-string <url>` | Its PostgreSQL database, written as `DATABASE_URL`; `postgres://postgres:<password>@127.0.0.1:5432/<name>` by default, the shape `create-payload-app` offers, with the app's name as the database's             |
 | `--name <name>`                | The app's package name; the directory's, lowercased and hyphenated, by default                                                                                                                                  |
 | `--own <a,b>`                  | Renderers the site owns: the registry's `content-renderer-*` items (a block, a hero or a listing view), copied under `src/components/pravaha/` and named in `renderers.ts`, so they draw in place of upstream's |
+| `--agents`                     | Lets signed-in staff connect an AI agent (MCP), which drafts posts and reads tags and media as its person; off by default, and asked when not given (`--no-agents` answers no)                                  |
+| `--agents-publish`             | With `--agents`, lets that agent also publish and delete posts where its person may; drafts only by default, asked only after a yes to agents                                                                   |
 | `--yes`                        | Takes the defaults for whatever is not given, where otherwise it asks                                                                                                                                           |
 
 It writes into an empty directory, with a `.env.local` that holds a

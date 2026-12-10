@@ -1503,6 +1503,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"location_id" uuid,
   	"event_id" uuid,
   	"source_updated_at" timestamp(3) with time zone,
+  	"updated_via" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -1559,6 +1560,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_location_id" uuid,
   	"version_event_id" uuid,
   	"version_source_updated_at" timestamp(3) with time zone,
+  	"version_updated_via" varchar,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,

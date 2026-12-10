@@ -57,9 +57,9 @@ export type Plan = {
 /** The files the scaffold writes from the catalog, by path, for `installed`. */
 export const scaffoldWrites = (
   installed: Installed,
-  { workspace }: { workspace: boolean },
+  { agents = false, workspace }: { agents?: boolean; workspace: boolean },
 ): Record<string, string> => ({
-  'next.config.ts': nextConfigFile(installed, { workspace }),
+  'next.config.ts': nextConfigFile(installed, { agents, workspace }),
   'src/app/(frontend)/[locale]/layout.tsx': layoutFile(installed),
   ...(hasAccountEnrichment(installed)
     ? {
@@ -158,7 +158,10 @@ export const scaffold = ({
     installed,
   )
   const files: Record<string, string> = {
-    ...scaffoldWrites(installed, plan),
+    ...scaffoldWrites(installed, {
+      agents: Boolean(plan.site.agents),
+      workspace: plan.workspace,
+    }),
     '.env.example': example,
     '.env.local': envFile(example, {
       databaseUrl: plan.databaseUrl ?? databaseUrlOf(plan.site.name),
@@ -175,7 +178,10 @@ export const scaffold = ({
     'src/migrations/index.ts': migrationsFile(),
     'src/app/(frontend)/palette.css': paletteFile(palette),
     'src/pravaha.config.ts': pravahaConfigFile(plan.site, palette.declared),
-    'src/payload.config.ts': payloadConfigFile(installed),
+    'src/payload.config.ts': payloadConfigFile(
+      installed,
+      Boolean(plan.site.agents),
+    ),
     'src/renderers.ts': renderersFile(installed, owned.renderers),
     // The reference app's install links each workspace package to its folder.
     'tsconfig.json': tsconfigFile(installed, (name) =>

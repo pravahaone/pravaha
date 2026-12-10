@@ -808,6 +808,10 @@ export interface Post {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
+  /**
+   * How the last save arrived: REST is the panel or the site, MCP an AI agent acting for the person in Updated by, local the server itself (a seed, an import, a job). Empty for a save from before it was recorded.
+   */
+  updatedVia?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -3402,9 +3406,9 @@ export interface Event {
     endTime: string;
     endTime_tz: SupportedTimezones;
     /**
-     * People, the requester and party counted.
+     * People, the requester and party counted. Needed while the event takes registrations.
      */
-    capacity: number;
+    capacity?: number | null;
     id?: string | null;
   }[];
   /**
@@ -5935,6 +5939,7 @@ export interface UserJournal {
     | 'records-reassigned'
     | 'age-restricted'
     | 'sar-answered'
+    | 'tiers-changed'
     | 'other';
   /**
    * What happened and why: how the request arrived, how identity was checked, who authorized it. This is personal data, disclosable on a subject access request, and it is cleared on erasure while the entry itself is kept.
@@ -8436,6 +8441,7 @@ export interface PostsSelect<T extends boolean = true> {
   event?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
+  updatedVia?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -12818,6 +12824,7 @@ export interface LegalFeatureBlock {
     | 'birthdate'
     | 'firstNameRequired'
     | 'googleSignIn'
+    | 'tiers'
     | 'turnstile'
     | 'addressLookup'
     | 'altText'

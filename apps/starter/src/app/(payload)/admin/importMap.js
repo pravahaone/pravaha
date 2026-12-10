@@ -88,6 +88,7 @@ import { TagIcon as TagIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms
 import { RolesView as RolesView_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { LoginViewWrapper as LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e } from '@delmaredigital/payload-better-auth/rsc'
 import { AvailabilityOverview as AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84 } from 'payload-reserve/client'
+import { MCPAuthorizeView as MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2 } from '@payloadcms/plugin-mcp/rsc'
 import { DashboardWidgetServer as DashboardWidgetServer_a3268819f203bc0d60b3365fc0e43e66 } from 'payload-reserve/rsc'
 import { AltTextHealthWidget as AltTextHealthWidget_a35949d21b38efe8500764b5b0b3638b } from '@jhb.software/payload-alt-text-plugin/server'
 import { RoleDashboard as RoleDashboard_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
@@ -190,6 +191,7 @@ export const importMap = {
   "@pravahaone/core/admin#RolesView": RolesView_f448b322898e8bf25d64ce4bcfc69a52,
   "@delmaredigital/payload-better-auth/rsc#LoginViewWrapper": LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e,
   "payload-reserve/client#AvailabilityOverview": AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84,
+  "@payloadcms/plugin-mcp/rsc#MCPAuthorizeView": MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2,
   "payload-reserve/rsc#DashboardWidgetServer": DashboardWidgetServer_a3268819f203bc0d60b3365fc0e43e66,
   "@jhb.software/payload-alt-text-plugin/server#AltTextHealthWidget": AltTextHealthWidget_a35949d21b38efe8500764b5b0b3638b,
   "@pravahaone/core/admin#RoleDashboard": RoleDashboard_f448b322898e8bf25d64ce4bcfc69a52,

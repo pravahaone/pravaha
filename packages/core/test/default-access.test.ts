@@ -7,6 +7,7 @@ import {
   declareRoles,
   defaultAccessVerdict,
 } from '../src/access'
+import { agentReaches } from '../src/access/default-access'
 import { accessForTests, userWith } from '../src/access/testing'
 import { defineConfig } from '../src/config'
 import {
@@ -277,5 +278,67 @@ describe('deny-by-default access as baseAccess', () => {
       'forgotten.read',
       'forgotten.update',
     ])
+  })
+})
+
+describe('an agent on deny-by-default access', () => {
+  const agents = {
+    delete: ['notes'],
+    publish: [],
+    read: ['tags'],
+    write: ['posts', 'notes'],
+  }
+
+  it('reaches only the collections listed, as each list says', () => {
+    const reaches = (
+      slug: string,
+      operation: Parameters<typeof agentReaches>[3],
+    ) => agentReaches(agents, 'collections', slug, operation)
+    expect(reaches('posts', 'create')).toBe(true)
+    expect(reaches('posts', 'update')).toBe(true)
+    expect(reaches('posts', 'readVersions')).toBe(true)
+    expect(reaches('tags', 'read')).toBe(true)
+    expect(reaches('tags', 'update')).toBe(false)
+    expect(reaches('users', 'read')).toBe(false)
+    expect(reaches('posts', 'delete')).toBe(false)
+    expect(reaches('notes', 'delete')).toBe(true)
+    expect(reaches('posts', 'unlock')).toBe(false)
+    expect(agentReaches(agents, 'globals', 'header', 'read')).toBe(false)
+  })
+
+  it('refuses the superuser’s agent outside the lists, in report mode too, and leaves everyone else to deny-by-default access', async () => {
+    const config = {
+      collections: [{ slug: 'posts', fields: [] }],
+    } as unknown as Config
+    const registry = createRegistry(
+      config,
+      defineConfig({
+        access: { agents: { write: ['posts'] }, denyByDefault: 'report' },
+        site: {
+          defaultLocale: 'en',
+          timeZone: 'UTC',
+          locales: [{ code: 'en', label: 'English' }],
+        },
+      }),
+    )
+    registry.access = access
+    surveyAccess(config, registry)
+    const args = (payloadAPI: string, slug: string) =>
+      ({
+        req: {
+          payload: { logger: { warn: vi.fn() } },
+          payloadAPI,
+          user: superuser,
+        },
+        slug,
+      }) as never
+    const del = defaultAccessFor(registry, 'collections', 'delete')
+    const update = defaultAccessFor(registry, 'collections', 'update')
+    const global = defaultAccessFor(registry, 'globals', 'read')
+    expect(await del(args('MCP', 'posts'))).toBe(false)
+    expect(await update(args('MCP', 'posts'))).toBe(true)
+    expect(await update(args('MCP', 'pages'))).toBe(false)
+    expect(await global(args('MCP', 'header'))).toBe(false)
+    expect(await del(args('REST', 'posts'))).toBe(true)
   })
 })

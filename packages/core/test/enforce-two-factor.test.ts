@@ -14,6 +14,11 @@ const env = (values: Record<string, string | undefined>) => {
   }
 }
 
+const AGENTS_OFF = {
+  agents: { delete: [], publish: [], read: [], write: [] },
+  mounted: () => false,
+}
+
 describe('enforceTwoFactor', () => {
   it('is on in production and off elsewhere when nothing says otherwise', () => {
     env({ ENFORCE_TWO_FACTOR: undefined, NODE_ENV: 'production' })
@@ -42,6 +47,7 @@ describe('enforceTwoFactor', () => {
     env({ ENFORCE_TWO_FACTOR: 'nope', NODE_ENV: 'production' })
     expect(enforceTwoFactor(undefined)).toBe(true)
     const report = describeAccess({
+      ...AGENTS_OFF,
       configured: undefined,
       denyByDefault: 'report',
     })({})
@@ -51,9 +57,37 @@ describe('enforceTwoFactor', () => {
 })
 
 describe('the boot report', () => {
+  it('says what an agent reaches, and whether the endpoint is mounted', () => {
+    const agents = {
+      delete: [],
+      publish: ['posts'],
+      read: ['tags', 'media'],
+      write: ['posts'],
+    }
+    const line = (mounted: boolean) =>
+      describeAccess({
+        agents,
+        configured: undefined,
+        denyByDefault: 'enforce',
+        mounted: () => mounted,
+      })({}).entries[2]?.value
+    expect(line(true)).toBe(
+      'write posts; read tags, media; publish posts; delete none at /api/mcp',
+    )
+    expect(line(false)).toMatch(/not mounted/)
+    expect(
+      describeAccess({
+        ...AGENTS_OFF,
+        configured: undefined,
+        denyByDefault: 'enforce',
+      })({}).entries[2]?.value,
+    ).toBe('off')
+  })
+
   it('warns when a production build does not enforce it, however that came about', () => {
     env({ ENFORCE_TWO_FACTOR: 'false', NODE_ENV: 'production' })
     const byEnv = describeAccess({
+      ...AGENTS_OFF,
       configured: undefined,
       denyByDefault: 'report',
     })({})
@@ -63,6 +97,7 @@ describe('the boot report', () => {
 
     env({ ENFORCE_TWO_FACTOR: undefined })
     const byConfig = describeAccess({
+      ...AGENTS_OFF,
       configured: false,
       denyByDefault: 'report',
     })({})
@@ -73,6 +108,7 @@ describe('the boot report', () => {
   it('says nothing when it is enforced in production, or off in development', () => {
     env({ ENFORCE_TWO_FACTOR: undefined, NODE_ENV: 'production' })
     const on = describeAccess({
+      ...AGENTS_OFF,
       configured: undefined,
       denyByDefault: 'enforce',
     })({})
@@ -83,6 +119,7 @@ describe('the boot report', () => {
 
     env({ NODE_ENV: 'development' })
     const off = describeAccess({
+      ...AGENTS_OFF,
       configured: undefined,
       denyByDefault: 'report',
     })({})

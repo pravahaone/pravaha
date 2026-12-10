@@ -17,6 +17,7 @@ const APP = resolve(
 )
 
 const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
+  agents: true,
   workspace: true,
 })
 for (const [path, text] of Object.entries(files)) {

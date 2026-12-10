@@ -25,4 +25,10 @@ export default defineConfig({
     identity: 'civic',
     palette: 'graphite-cobalt',
   },
+  access: {
+    // An AI agent a person connects drafts posts and reads tags and media,
+    // as that person; it publishes and deletes nothing (`agents()` in
+    // payload.config.ts mounts it).
+    agents: { write: ['posts'], read: ['tags', 'media'] },
+  },
 })

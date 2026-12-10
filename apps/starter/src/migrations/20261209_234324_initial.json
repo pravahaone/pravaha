@@ -15550,6 +15550,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "updated_via": {
+          "name": "updated_via",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -16358,6 +16364,12 @@
         "version_source_updated_at": {
           "name": "version_source_updated_at",
           "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_updated_via": {
+          "name": "version_updated_via",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -66683,6 +66695,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "9f46172b-9355-49c8-8562-e8157d8aa58a",
+  "id": "4249763a-83f7-415f-84a6-46d2078fc236",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

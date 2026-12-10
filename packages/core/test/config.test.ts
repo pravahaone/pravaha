@@ -23,6 +23,27 @@ const site = {
 } as const
 
 describe('defineConfig', () => {
+  it('lets no agent in unless the site lists where, and publishes or deletes only where it writes', () => {
+    expect(defineConfig({ site }).access.agents).toEqual({
+      delete: [],
+      publish: [],
+      read: [],
+      write: [],
+    })
+    expect(
+      defineConfig({
+        site,
+        access: { agents: { write: ['posts'], publish: ['posts'] } },
+      }).access.agents.publish,
+    ).toEqual(['posts'])
+    expect(() =>
+      defineConfig({
+        site,
+        access: { agents: { read: ['posts'], delete: ['posts'] } },
+      }),
+    ).toThrow(/access\.agents\.delete\.0: posts is not in agents\.write/)
+  })
+
   it('applies defaults', () => {
     const config = defineConfig({ site })
     expect(config.theme).toEqual({})

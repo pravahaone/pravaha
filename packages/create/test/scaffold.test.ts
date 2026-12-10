@@ -50,11 +50,15 @@ afterAll(() => {
   for (const target of targets) rmSync(target, { force: true, recursive: true })
 })
 
-const scaffolded = (modules: ModuleName[]) => {
+const scaffolded = (modules: ModuleName[], agents?: { publish: boolean }) => {
   const target = mkdtempSync(join(tmpdir(), 'pravaha-scaffold-'))
   targets.push(target)
   const written = scaffold({
-    plan: { modules, site: SITE, workspace: true },
+    plan: {
+      modules,
+      site: { ...SITE, ...(agents ? { agents } : {}) },
+      workspace: true,
+    },
     reference: APP,
     target,
   })
@@ -62,8 +66,9 @@ const scaffolded = (modules: ModuleName[]) => {
 }
 
 describe('the scaffold', () => {
-  it("writes, for the reference app's modules, the reference app's files", async () => {
+  it("writes, for the reference app's modules with agents on, the reference app's files", async () => {
     const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
+      agents: true,
       workspace: true,
     })
     expect(Object.keys(files).sort()).toEqual([...SCAFFOLD_WRITES].sort())
@@ -75,11 +80,11 @@ describe('the scaffold', () => {
     }
   })
 
-  it('lists, for the reference app, the reference app’s dependencies', () => {
+  it('lists, for the reference app with agents on, the reference app’s dependencies', () => {
     const manifest = JSON.parse(
       readFileSync(join(APP, 'package.json'), 'utf8'),
     ) as { dependencies: Record<string, string> }
-    expect(dependenciesOf(new Set(closureOf(MODULE_NAMES)))).toEqual(
+    expect(dependenciesOf(new Set(closureOf(MODULE_NAMES)), true)).toEqual(
       Object.keys(manifest.dependencies).sort(),
     )
   })
@@ -309,6 +314,36 @@ describe('the scaffold', () => {
     expect(() => ownedLooks(['content-renderer-nothing'], ROOT)).toThrow(
       /not a renderer to own/,
     )
+  })
+
+  it('writes no agent endpoint unless asked, and only drafts unless asked for more', () => {
+    const read = (target: string, path: string) =>
+      readFileSync(join(target, path), 'utf8')
+    const off = scaffolded([]).target
+    expect(read(off, 'src/pravaha.config.ts')).not.toContain('agents')
+    expect(read(off, 'src/payload.config.ts')).not.toContain('agents')
+    expect(read(off, 'package.json')).not.toContain('@payloadcms/plugin-mcp')
+    expect(read(off, 'next.config.ts')).not.toContain('/.well-known/')
+
+    const drafts = scaffolded([], { publish: false }).target
+    expect(read(drafts, 'src/pravaha.config.ts')).toContain(
+      "agents: { write: ['posts'], read: ['tags', 'media'] },",
+    )
+    expect(read(drafts, 'src/payload.config.ts')).toContain(
+      "import { agents } from '@pravahaone/core/agents'",
+    )
+    expect(read(drafts, 'src/payload.config.ts')).toContain('    agents(),')
+    expect(read(drafts, 'package.json')).toContain('@payloadcms/plugin-mcp')
+    expect(read(drafts, 'next.config.ts')).toContain(
+      "source: '/.well-known/oauth-authorization-server/api/mcp/oauth',",
+    )
+
+    const publish = read(
+      scaffolded([], { publish: true }).target,
+      'src/pravaha.config.ts',
+    )
+    expect(publish).toContain("publish: ['posts'],")
+    expect(publish).toContain("delete: ['posts'],")
   })
 
   it('names the database for the package', () => {

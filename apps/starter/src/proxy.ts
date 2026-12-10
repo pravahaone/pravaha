@@ -13,9 +13,10 @@ import { ADMIN_ROUTE } from '@/routes'
 // A literal file (favicon.ico, robots.txt, sitemap.xml) is never prefixed.
 const HAS_FILE_EXTENSION = /\.[^/]+$/
 
-// First segments that serve a machine rather than a reader: media and the
-// site's and Next's internals.
-const UNPREFIXED = new Set(['_next', '_vercel', 'media'])
+// First segments that serve a machine rather than a reader: media, the
+// site's and Next's internals, and the well-known URIs (RFC 8615), where an
+// agent's OAuth client looks for metadata first and must meet a plain 404.
+const UNPREFIXED = new Set(['.well-known', '_next', '_vercel', 'media'])
 
 // A Better Auth error code, as a link from an email that failed brings it
 // back to the page the link names (`?error=TOKEN_EXPIRED`).

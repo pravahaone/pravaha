@@ -88,3 +88,41 @@ export const defaultAccessVerdict = ({
       : `it is ${entry.kind} and nobody is signed in`,
   }
 }
+
+/** What `pravaha.config.ts` lets an agent reach (`access.agents`). */
+export type AgentReach = Record<
+  'delete' | 'publish' | 'read' | 'write',
+  readonly string[]
+>
+
+/** Whether a request came through Payload's MCP endpoint: an agent acting as its person. */
+export const isAgentRequest = (req: { payloadAPI?: string }): boolean =>
+  req.payloadAPI === 'MCP'
+
+/**
+ * Whether an agent may attempt `operation` on a collection or global, before
+ * its person's own access is asked: the listed collections only, never a
+ * global, never an edit lock, and a delete only where the site listed one.
+ * It only takes away, as the rest of deny-by-default access does, the superuser's agent
+ * included.
+ */
+export const agentReaches = (
+  agents: AgentReach,
+  kind: 'collections' | 'globals',
+  slug: string | undefined,
+  operation: DefaultAccessOperation,
+): boolean => {
+  if (kind === 'globals' || !slug) return false
+  switch (operation) {
+    case 'read':
+    case 'readVersions':
+      return agents.write.includes(slug) || agents.read.includes(slug)
+    case 'create':
+    case 'update':
+      return agents.write.includes(slug)
+    case 'delete':
+      return agents.delete.includes(slug)
+    default:
+      return false
+  }
+}

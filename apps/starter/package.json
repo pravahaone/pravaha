@@ -49,6 +49,7 @@
     "@payloadcms/next": "catalog:payload",
     "@payloadcms/plugin-ecommerce": "catalog:payload",
     "@payloadcms/plugin-form-builder": "catalog:payload",
+    "@payloadcms/plugin-mcp": "catalog:payload",
     "@payloadcms/plugin-redirects": "catalog:payload",
     "@payloadcms/plugin-search": "catalog:payload",
     "@payloadcms/plugin-seo": "catalog:payload",

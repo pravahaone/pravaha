@@ -10,6 +10,9 @@ import type { PluginLanguage } from '../types'
  */
 export const enTranslations = {
   core: {
+    'agents.updatedVia.description':
+      'How the last save arrived: REST is the panel or the site, MCP an AI agent acting for the person in Updated by, local the server itself (a seed, an import, a job). Empty for a save from before it was recorded.',
+    'agents.updatedVia.label': 'Last saved through',
     'capabilities.assignRoles':
       "Grant and end anyone's roles, anywhere on the site. No role but the superuser's carries it.",
     'capabilities.manage':

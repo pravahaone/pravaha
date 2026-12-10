@@ -5,6 +5,9 @@ import type { PluginDefaultTranslationsObject } from '../types'
 /** The platform's panel strings in Hindi, key for key with `en.ts`. */
 export const hiTranslations: PluginDefaultTranslationsObject = {
   core: {
+    'agents.updatedVia.description':
+      'अंतिम बार सहेजना कैसे हुआ: REST यानी पैनल या साइट, MCP यानी “द्वारा अपडेट किया गया” में दिए व्यक्ति की ओर से काम करने वाला AI एजेंट, local यानी स्वयं सर्वर (सीड, आयात या कोई जॉब)। इसके दर्ज होने से पहले के सहेजने के लिए खाली।',
+    'agents.updatedVia.label': 'अंतिम बार सहेजने का माध्यम',
     'capabilities.assignRoles':
       'साइट पर कहीं भी, किसी की भी भूमिकाएँ देना और समाप्त करना। सुपरयूज़र की भूमिका के सिवा कोई भूमिका इसे नहीं रखती।',
     'capabilities.manage':

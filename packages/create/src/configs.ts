@@ -141,7 +141,7 @@ export const needsSession = (
  */
 export const nextConfigFile = (
   installed: Installed,
-  { workspace }: { workspace: boolean },
+  { agents = false, workspace }: { agents?: boolean; workspace: boolean },
 ): string => {
   const transpiled = [
     ...MODULE_NAMES.filter(
@@ -197,7 +197,24 @@ const nextConfig: NextConfig = {
       source: '/:path*',
     },
   ],
-  // Workspace packages ship TypeScript source.
+${
+  agents
+    ? `  // The agent endpoint's OAuth metadata, which Payload's MCP plugin serves
+  // under /api, answered too where RFC 8414 and RFC 9728 place it, at the
+  // root, for a client that looks only there.
+  rewrites: async () => [
+    {
+      destination: '/api/mcp/oauth/.well-known/openid-configuration',
+      source: '/.well-known/oauth-authorization-server/api/mcp/oauth',
+    },
+    {
+      destination: '/api/mcp/oauth-protected-resource',
+      source: '/.well-known/oauth-protected-resource/api/mcp',
+    },
+  ],
+`
+    : ''
+}  // Workspace packages ship TypeScript source.
   transpilePackages: [
 ${transpiled.map((name) => `    '${name}',`).join('\n')}
   ],

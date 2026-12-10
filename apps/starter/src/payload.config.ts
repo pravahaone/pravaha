@@ -14,6 +14,7 @@ import {
   fromRoles,
   twoFactorByRoles,
 } from '@pravahaone/core/access'
+import { agents } from '@pravahaone/core/agents'
 import { turnstileCaptcha } from '@pravahaone/core/captcha'
 import { defaultEditor } from '@pravahaone/core/editor'
 import {
@@ -469,6 +470,9 @@ export default buildConfig({
           })
         : undefined,
     }),
+    // The agent endpoint (`/api/mcp`), reaching what `access.agents` in
+    // pravaha.config.ts lists; a site's own tools go in `tools`.
+    agents(),
   ],
   secret: process.env.PAYLOAD_SECRET,
   // Payload sends its makers no usage data; remove the line to send it.

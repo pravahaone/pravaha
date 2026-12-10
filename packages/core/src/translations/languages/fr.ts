@@ -3,6 +3,9 @@ import type { PluginDefaultTranslationsObject, PluginLanguage } from '../types'
 /** The platform's panel strings in French, key for key with `en.ts`. */
 export const frTranslations: PluginDefaultTranslationsObject = {
   core: {
+    'agents.updatedVia.description':
+      'Comment est arrivé le dernier enregistrement : REST pour le panneau ou le site, MCP pour un agent d’IA agissant pour la personne de « Mis à jour par », local pour le serveur lui-même (un amorçage, une importation, une tâche). Vide pour un enregistrement antérieur à ce relevé.',
+    'agents.updatedVia.label': 'Dernier enregistrement via',
     'capabilities.assignRoles':
       'Attribuer et retirer les rôles de quiconque, partout sur le site. Seul le rôle de super-utilizateur la comporte.',
     'capabilities.manage':

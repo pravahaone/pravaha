@@ -62,18 +62,20 @@ stops when a role grants a capability no module declared or
 
 `pravaha.config.ts`, through `defineConfig`:
 
-| Option                            | Type                        | Default              | What it is                                                                                                                     |
-| --------------------------------- | --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `site.locales`                    | `{ code, label, badge? }[]` | required             | The languages content is authored in, in display order.                                                                        |
-| `site.defaultLocale`              | `string`                    | required             | The language content falls back to; one of `site.locales`.                                                                     |
-| `site.reservedPaths`              | `string[]`                  | `[]`                 | Site paths the site's own routes occupy, so no module and no editor can take them.                                             |
-| `site.crawlers.refuseTraining`    | `boolean`                   | `false`              | Whether `robots.txt` asks the model-training crawlers to stay away; search crawlers are always welcome.                        |
-| `currency`                        | `string`                    | `'USD'`              | The site's currency, a three-letter ISO 4217 code, which the site passes to every module that takes money.                     |
-| `theme.identity`, `theme.palette` | `Identity`, `Palette`       | the theme's defaults | The look, from `@pravahaone/theme`'s registry.                                                                                 |
-| `theme.seasons`                   | `{ from, to, palette }[]`   | none                 | Palette windows, `MM-DD`, that override `palette` while open.                                                                  |
-| `access.roles`                    | `Record<string, boolean>`   | `{}`                 | Preset roles switched on or off by `<module>:<role>`.                                                                          |
-| `access.enforceTwoFactor`         | `boolean`                   | on in production     | Whether a role that asks for two-step verification grants nothing until its holder enrolls. `ENFORCE_TWO_FACTOR` overrides it. |
-| `access.floor`                    | `'refuse' \| 'report'`      | `'refuse'`           | The deny-by-default floor: refuse, or refuse nothing and log what it would have refused.                                       |
+| Option                                          | Type                        | Default              | What it is                                                                                                                     |
+| ----------------------------------------------- | --------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `site.locales`                                  | `{ code, label, badge? }[]` | required             | The languages content is authored in, in display order.                                                                        |
+| `site.defaultLocale`                            | `string`                    | required             | The language content falls back to; one of `site.locales`.                                                                     |
+| `site.reservedPaths`                            | `string[]`                  | `[]`                 | Site paths the site's own routes occupy, so no module and no editor can take them.                                             |
+| `site.crawlers.refuseTraining`                  | `boolean`                   | `false`              | Whether `robots.txt` asks the model-training crawlers to stay away; search crawlers are always welcome.                        |
+| `currency`                                      | `string`                    | `'USD'`              | The site's currency, a three-letter ISO 4217 code, which the site passes to every module that takes money.                     |
+| `theme.identity`, `theme.palette`               | `Identity`, `Palette`       | the theme's defaults | The look, from `@pravahaone/theme`'s registry.                                                                                 |
+| `theme.seasons`                                 | `{ from, to, palette }[]`   | none                 | Palette windows, `MM-DD`, that override `palette` while open.                                                                  |
+| `access.roles`                                  | `Record<string, boolean>`   | `{}`                 | Preset roles switched on or off by `<module>:<role>`.                                                                          |
+| `access.enforceTwoFactor`                       | `boolean`                   | on in production     | Whether a role that asks for two-step verification grants nothing until its holder enrolls. `ENFORCE_TWO_FACTOR` overrides it. |
+| `access.floor`                                  | `'refuse' \| 'report'`      | `'refuse'`           | The deny-by-default floor: refuse, or refuse nothing and log what it would have refused.                                       |
+| `access.agents.write`, `access.agents.read`     | `string[]`                  | `[]`                 | Collections an AI agent (MCP) may draft in, and those it may only read, as its person; none keeps agents off.                  |
+| `access.agents.publish`, `access.agents.delete` | `string[]`                  | `[]`                 | Collections of `write` where an agent may also publish, or delete, where its person may.                                       |
 
 `pravaha(config, options)` returns two plugins, spread into `plugins`: one
 that runs before every module and one that closes after all of them, where
@@ -136,6 +138,7 @@ and nested-docs plugins do.
 | `@pravahaone/core/agents`         | server  | `agents({ tools })`: Payload's MCP endpoint for an agent signed in as its person, by a Better Auth session, within `access.agents`                                                                                                                                                                                                                         |
 | `@pravahaone/core/admin`          | admin   | The Roles view, its nav link, the role dashboard and the grant field, server components                                                                                                                                                                                                                                                                    |
 | `@pravahaone/core/tokens`         | server  | `createToken`, `confirmationExpiry`: bearer tokens for links that act without a session; `safeEqual`: a presented secret compared in constant time                                                                                                                                                                                                         |
+| `@pravahaone/core/captcha`        | server  | `turnstileCaptcha({ origins, secretKey })`: Turnstile as the plugins take it, profile's Better Auth options and the others' `captcha.verify`; `verifyCaptcha`                                                                                                                                                                                              |
 
 Of these, what a plugin calls without the platform lives in
 `@pravahaone/shared` and is re-exported here: the refusal helpers, the

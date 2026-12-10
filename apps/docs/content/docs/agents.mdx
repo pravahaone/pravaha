@@ -1,0 +1,290 @@
+---
+title: AI agents
+description: "AI agents for a Pravaha site: connect a person's agent through Payload's MCP plugin to draft content as that person"
+---
+
+A site can let the people who work in its admin panel connect an AI agent,
+such as Claude. The agent talks to the site through Payload's MCP plugin
+(`@payloadcms/plugin-mcp`) at `/api/mcp`, and acts as the person who
+connected it, with that person's roles and nothing more. Agents are off
+until your site turns them on.
+
+- [What an agent can do](#what-an-agent-can-and-cannot-do)
+- [Turn it on](#turning-it-on)
+- [Connect an agent](#how-a-person-connects)
+- [See and end a connection](#seeing-and-ending-a-connection)
+- [Add your own tools](#a-sites-own-tools)
+- [Limit the rate](#limiting-the-rate)
+
+## What an agent can and cannot do
+
+An agent reaches only the collections your site lists in
+`pravaha.config.ts`, and within them only what its person may do in the
+admin panel.
+
+| Collections            | An agent may                                      | An agent may not                                                                                        |
+| ---------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| In `write`             | Read, create and change drafts, as its person may | Publish or unpublish, unless the collection is also in `publish`. Delete, unless it is also in `delete` |
+| In `read`              | Read what its person may read                     | Create, change or delete                                                                                |
+| Every other collection | Nothing                                           | Read or change anything, however much its person may                                                    |
+| Globals                | Nothing                                           | Read or change the site's identity, header, footer or any other global                                  |
+
+An agent's saves are drafts for a person to publish in the admin panel.
+Every way a save could publish, or change what is published, is refused:
+
+- a save with the status `published`
+- a save without `draft: true`, which on a published document changes the
+  live text
+- publishing or unpublishing every language at once
+- duplicating a published document
+- restoring an old version without `draft: true`
+- a tool of your site's that turns access off
+
+<Callout type="warn">
+  A collection that keeps no drafts has no such step. An agent's save there
+  is live at once. The boot log names each listed collection where this is
+  so.
+</Callout>
+
+Every save names the person in the document's history (`createdBy`,
+`updatedBy`). The **Last saved through** field in the edit view's sidebar
+says how the last save came: `REST` from the admin panel or the site, `MCP`
+from an agent, `local` from the server.
+
+An agent can take over a draft someone has open in the admin panel
+(Payload's `overrideLock`), as a second browser tab could.
+
+## Turning it on
+
+The scaffold asks "Let signed-in staff connect an AI agent (MCP)?" and
+writes all of this on a yes (`--agents`, and `--agents-publish` to let the
+agent also publish and delete posts). By hand:
+
+1. List the collections in `pravaha.config.ts`:
+
+   ```ts title="src/pravaha.config.ts"
+   export default defineConfig({
+     // site, currency, theme…
+     access: {
+       agents: { write: ['posts'], read: ['tags', 'media'] },
+     },
+   })
+   ```
+
+2. Add the endpoint in `payload.config.ts`, after the other plugins:
+
+   ```ts title="src/payload.config.ts"
+   import { agents } from '@pravahaone/core/agents'
+
+   export default buildConfig({
+     plugins: [
+       ...pravaha(config, { media, storage }),
+       // the modules…
+       agents(),
+     ],
+   })
+   ```
+
+   With `pravaha()` or the profile plugin disabled, `agents()` mounts no
+   endpoint.
+
+3. Add `@payloadcms/plugin-mcp` to the app's dependencies, at the version of
+   Payload the app runs.
+4. Run `payload generate:importmap`, so the import map finds the plugin's
+   Allow page.
+5. Add two rewrites to `next.config.ts`. The plugin serves its OAuth
+   metadata under `/api`, and most agents find it there. A client that
+   looks only at the site's root, where RFC 8414 and RFC 9728 place it, is
+   sent on by these:
+
+   ```ts title="next.config.ts"
+   rewrites: async () => [
+     {
+       destination: '/api/mcp/oauth/.well-known/openid-configuration',
+       source: '/.well-known/oauth-authorization-server/api/mcp/oauth',
+     },
+     {
+       destination: '/api/mcp/oauth-protected-resource',
+       source: '/.well-known/oauth-protected-resource/api/mcp',
+     },
+   ],
+   ```
+
+   The site's proxy does not add a locale to `/.well-known/` paths, so a
+   path nobody serves there answers a plain 404.
+
+6. Generate a migration. Each collection in `write` gets a column for
+   **Last saved through**, on the collection and its versions. Existing
+   rows keep it empty. For posts:
+
+   ```sql
+   ALTER TABLE "posts" ADD COLUMN "updated_via" varchar;
+   ALTER TABLE "_posts_v" ADD COLUMN "version_updated_via" varchar;
+   ```
+
+| Option                  | What it is                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
+| `access.agents.write`   | Collections an agent may read and draft in                                                 |
+| `access.agents.read`    | Collections it may only read, beyond those in `write`                                      |
+| `access.agents.publish` | Collections in `write` where its save may also publish and unpublish, where its person may |
+| `access.agents.delete`  | Collections in `write` where it may delete, where its person may                           |
+
+All four are empty by default. Where `publish` lists a collection, an agent
+publishes as the admin panel does, by saving with the status `published`.
+`publish` and `delete` lift only the refusal an agent meets for being an
+agent: an author whose role cannot publish still cannot.
+
+A slug in `publish` or `delete` that is not in `write` stops the config
+from loading. A slug that names no collection stops the start.
+`payload config:show` prints what an agent reaches, under **access**.
+
+## How a person connects
+
+Anyone with the admin panel capability (`core.panel`) may connect an agent,
+once the site lists a collection. Anyone else is told on the Allow page that
+their account cannot use MCP clients.
+
+1. Sign in to the admin panel, at `/admin`, in the browser.
+2. In the agent, add a connector (Claude calls it a custom connector) with
+   the address `https://<your site>/api/mcp`, and connect.
+3. The browser opens the site's Allow page. It names the agent and the
+   address it will return to.
+4. Click **Allow**. The browser returns to the agent, which is now
+   connected as you.
+
+<Callout type="warn">
+  Allow only an agent you started connecting, returning where you expect.
+  The name on the Allow page is the agent's own claim, and any program can
+  register under any name.
+</Callout>
+
+Sign in first. If the browser is not signed in when the agent opens the
+Allow page, the site sends it to the admin panel's sign-in, and afterwards
+it lands in the admin panel, not on the Allow page. Go back to the agent and
+connect again: the Allow page then opens at once.
+
+The Allow page is Payload's own, and it is in English whatever the admin
+panel's language.
+
+## Seeing and ending a connection
+
+With the profile plugin, an agent's token is a Better Auth session of its
+person's (`agentSessionTokens` from `@pravahaone/payload-profile/agents`).
+On a site without profile, it is Payload's own login token, from the users
+collection's password sign-in. The rest of this section is about the first
+kind.
+
+- The connection is listed on the account page, under **Security**,
+  **Active sessions**, by the agent's name, beside the person's browsers.
+- **Revoke** ends it. The agent's next request is refused, and it must be
+  connected again.
+- It also ends wherever every session of the person's ends: a password
+  reset, signing out of every other session, and closing the account.
+- It lasts seven days, renewed while it is used. An agent unused for longer
+  asks its person to connect again.
+
+## A site's own tools
+
+Payload's own tools (find, create, update and the like, for each listed
+collection) cover most work. Add your own through `agents({ tools })`, in
+Payload's shape: `defineTool` from `@payloadcms/plugin-mcp`, with an input
+schema and a handler.
+
+A tool runs as the agent's person, with the `req` it is given:
+
+- Pass `overrideAccess: false` to every Local API call. The Local API skips
+  access by default.
+- Pass `draft: true` to every save where the collection keeps drafts.
+
+This tool drafts a post from a title and an outline, one paragraph for each
+line:
+
+```ts title="src/agents/draft-post.ts"
+import { defineTool } from '@payloadcms/plugin-mcp'
+import * as z from 'zod'
+
+/** One Lexical paragraph for each line. */
+const paragraphs = (lines: string[]) => ({
+  root: {
+    children: lines.map((text) => ({
+      children: [
+        { detail: 0, format: 0, mode: 'normal', style: '', text, type: 'text', version: 1 },
+      ],
+      direction: null,
+      format: '',
+      indent: 0,
+      textFormat: 0,
+      textStyle: '',
+      type: 'paragraph',
+      version: 1,
+    })),
+    direction: null,
+    format: '',
+    indent: 0,
+    type: 'root',
+    version: 1,
+  },
+})
+
+export const draftPostFromOutline = defineTool({
+  description:
+    'Drafts a post from a title and an outline, one paragraph for each line. A person publishes it.',
+  input: z.object({
+    outline: z.array(z.string().min(1)).min(1),
+    title: z.string().min(1),
+  }),
+}).handler(async ({ input, req }) => {
+  const post = await req.payload.create({
+    collection: 'posts',
+    data: { content: paragraphs(input.outline), title: input.title },
+    draft: true,
+    overrideAccess: false,
+    req,
+  })
+  return { content: [{ text: `Drafted post ${post.id}.`, type: 'text' }] }
+})
+```
+
+```ts title="src/payload.config.ts"
+agents({ tools: { draftPostFromOutline } }),
+```
+
+A tool is offered to every person who may connect. Give it `access`
+(`({ req }) => boolean`) to offer it to fewer.
+
+In every collection the site listed, the refusals above hold inside a tool
+too, even one that turns access off: it cannot publish or delete there
+unless `publish` or `delete` says so. A collection the site did not list is
+held by access alone. A tool that turns access off reaches it as any server
+code does, and so do the hooks that keep other records in step with a
+save, such as the search index.
+
+A tool that writes through a request of its own (`createPayloadRequest`) or
+through the database adapter no longer acts as the agent, and none of these
+refusals hold.
+
+## Limiting the rate
+
+Neither Payload's plugin nor the platform limits how often an agent may
+call. Put a limit in front of the site, as a rule of your hosting
+provider's firewall or proxy, so a runaway agent is turned away before it
+reaches the database. Neither Better Auth's limiter, which counts only
+`/api/auth/`, nor the site's proxy, which leaves `/api` alone, counts these
+paths.
+
+One way is a fixed-window limit counted per client IP address, answering
+429 above it until the window ends, with a window for each kind of request:
+
+| Path                           | Limit        | Why                                                            |
+| ------------------------------ | ------------ | -------------------------------------------------------------- |
+| `POST /api/mcp`                | 300 a minute | Each tool call is one request, and an agent at work makes many |
+| `POST /api/mcp/oauth/register` | 30 a minute  | An agent registers once for each new connection                |
+| `POST /api/mcp/oauth/token`    | 30 a minute  | It exchanges one code for each new connection                  |
+
+Hosted agents such as Claude reach the site from a few shared addresses and
+register again for each connection. Size each limit for everyone who
+connects at once, not for one browser, or your second and third editors are
+turned away.
+
+Vercel's firewall and Cloudflare each have a rate-limit rule on a path. In
+nginx, use `limit_req_zone` with `limit_req` in a `location` block.

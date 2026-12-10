@@ -41,6 +41,7 @@ const ask = async (
   config: unknown,
   user: unknown,
   letter: string,
+  payloadAPI = 'REST',
 ) => {
   if (!access) return '!'
   try {
@@ -50,6 +51,7 @@ const ask = async (
         headers: new Headers(),
         // The config is what deny-by-default access is read from; there is no database.
         payload: { config, logger: { warn: () => undefined } },
+        payloadAPI,
         query: {},
         user,
       },
@@ -80,7 +82,13 @@ describe('the access matrix', () => {
       .map((role) => role.key)
       .sort()
 
-    const people: [string, unknown][] = [
+    const superuser = {
+      collection: 'users',
+      grants: [{ role: 'core:superuser' }],
+      id: 'matrix',
+      twoFactorEnabled: true,
+    }
+    const people: [string, unknown, string?][] = [
       ['visitor', null],
       ['account holder', { collection: 'users', grants: [], id: 'matrix' }],
       ...roles.map((role): [string, unknown] => [
@@ -97,6 +105,8 @@ describe('the access matrix', () => {
           twoFactorEnabled: true,
         },
       ]),
+      // The most any agent reaches: the superuser's, through `/api/mcp`.
+      ['agent of core:superuser', superuser, 'MCP'],
     ]
 
     const header = `| | ${people.map(([name]) => name).join(' | ')} |`
@@ -107,15 +117,15 @@ describe('the access matrix', () => {
       a.slug.localeCompare(b.slug),
     )) {
       const cells: string[] = []
-      for (const [, user] of people) {
+      for (const [, user, api] of people) {
         const access = collection.access as Record<string, Access | undefined>
         cells.push(
           (
             await Promise.all([
-              ask(access.create, config, user, 'C'),
-              ask(access.read, config, user, 'R'),
-              ask(access.update, config, user, 'U'),
-              ask(access.delete, config, user, 'D'),
+              ask(access.create, config, user, 'C', api),
+              ask(access.read, config, user, 'R', api),
+              ask(access.update, config, user, 'U', api),
+              ask(access.delete, config, user, 'D', api),
             ])
           ).join(''),
         )
@@ -126,13 +136,13 @@ describe('the access matrix', () => {
       a.slug.localeCompare(b.slug),
     )) {
       const cells: string[] = []
-      for (const [, user] of people) {
+      for (const [, user, api] of people) {
         const access = global.access as Record<string, Access | undefined>
         cells.push(
           (
             await Promise.all([
-              ask(access.read, config, user, 'R'),
-              ask(access.update, config, user, 'U'),
+              ask(access.read, config, user, 'R', api),
+              ask(access.update, config, user, 'U', api),
             ])
           ).join(''),
         )
@@ -155,7 +165,9 @@ describe('the access matrix', () => {
       'record the database holds. A role granted per location is asked',
       'as granted at one. It covers collections and globals. Fields, endpoints (the',
       'site’s `access-endpoints.json`; an app’s routes in its own',
-      '`access-routes.json`) and jobs are not in it.',
+      '`access-routes.json`) and jobs are not in it. The last column is an AI',
+      'agent acting for the superuser through `/api/mcp`, the most any agent',
+      'reaches: `access.agents` in `pravaha.config.ts`, within its person’s access.',
       '',
       `Deny-by-default access is in \`${(config.custom as { pravaha: { config: { access: { denyByDefault: string } } } }).pravaha.config.access.denyByDefault}\` mode. Roles shipped and off, which grant nothing: ${off.length ? off.map((role) => `\`${role}\``).join(', ') : 'none'}.`,
       '',

@@ -1,3 +1,4 @@
+import type { AgentReach } from '../access/default-access'
 import {
   resolveEntry,
   type ConfigDescriber,
@@ -5,6 +6,17 @@ import {
 } from './report'
 
 const ENFORCE_VAR = 'ENFORCE_TWO_FACTOR'
+
+/** `write posts; read tags, media; publish none; delete none at /api/mcp`, or `off`. */
+const describeAgents = (agents: AgentReach, mounted: boolean): string => {
+  if (agents.write.length + agents.read.length === 0) return 'off'
+  const lists = (['write', 'read', 'publish', 'delete'] as const)
+    .map((list) => `${list} ${agents[list].join(', ') || 'none'}`)
+    .join('; ')
+  return mounted
+    ? `${lists} at /api/mcp`
+    : `${lists}; not mounted: agents() is not in payload.config.ts`
+}
 
 const parseSwitch = (raw: string | undefined): boolean | undefined => {
   const value = raw?.trim().toLowerCase()
@@ -35,11 +47,16 @@ export const enforceTwoFactor = (configured: boolean | undefined): boolean =>
 /** The boot report's lines for who may do what. */
 export const describeAccess =
   ({
+    agents,
     configured,
     denyByDefault,
+    mounted,
   }: {
+    agents: AgentReach
     configured: boolean | undefined
     denyByDefault: 'enforce' | 'report'
+    /** Whether `agents()` mounted the endpoint. */
+    mounted: () => boolean
   }): ConfigDescriber =>
   () => {
     const production = process.env.NODE_ENV === 'production'
@@ -80,6 +97,11 @@ export const describeAccess =
             denyByDefault === 'enforce'
               ? 'enforce'
               : 'report: refuses nothing, logs what it alone would change',
+        },
+        {
+          name: 'agents (MCP)',
+          source: 'default',
+          value: describeAgents(agents, mounted()),
         },
       ],
       knownEnvVars: [ENFORCE_VAR],

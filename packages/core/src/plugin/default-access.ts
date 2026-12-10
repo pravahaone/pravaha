@@ -3,8 +3,10 @@ import type { Access, Config, Payload } from 'payload'
 import { bothAllow, type AccessRule } from '../access/both-allow'
 import { rolesInForce } from '../access/capabilities'
 import {
+  agentReaches,
   DEFAULT_ACCESS_OPERATIONS,
   defaultAccessVerdict,
+  isAgentRequest,
   type DefaultAccessEntry,
   type DefaultAccessOperation,
 } from '../access/default-access'
@@ -62,6 +64,7 @@ const whoIs = (registry: PravahaRegistry, user: unknown): string => {
  * reported, so the first run of a site is a list worth reading.
  * The platform was built in `report` and refuses since the last module's
  * checks named capabilities; `report` stays for a site's own additions.
+ * An agent's request is refused in both modes outside `access.agents`.
  */
 export const defaultAccessFor = (
   registry: PravahaRegistry,
@@ -71,6 +74,13 @@ export const defaultAccessFor = (
   return async (args) => {
     const { req } = args
     const slug = (args as { slug?: string }).slug
+    // An agent's request, in either mode: only what the site listed.
+    if (
+      isAgentRequest(req) &&
+      !agentReaches(registry.config.access.agents, kind, slug, operation)
+    ) {
+      return false
+    }
     const verdict = defaultAccessVerdict({
       access: registry.access,
       entry: slug ? registry.defaultAccess[kind].get(slug) : undefined,

@@ -8,7 +8,11 @@ import { expect, test } from './fixtures/test'
  */
 test.describe('a path no locale owns', () => {
   test('is a 404', async ({ request }) => {
-    for (const path of ['/wp-login.php', '/x.jpg']) {
+    for (const path of [
+      '/wp-login.php',
+      '/x.jpg',
+      '/.well-known/openid-configuration/api/mcp/oauth',
+    ]) {
       expect((await request.get(path)).status(), path).toBe(404)
     }
   })

@@ -3,9 +3,18 @@ import type { Installed } from './chrome'
 import type { OwnedRenderer } from './own'
 import type { OwnPalette } from './palette'
 
-/** What a site says about itself when it is scaffolded. */
+/** The settings a site is scaffolded with. */
 export type Site = {
-  /** Its brand color, `#rrggbb` or OKLCH `L,C,H`, which its own palette is generated from; the default theme's when absent. */
+  /**
+   * Whether signed-in staff may connect an AI agent (MCP), which drafts posts
+   * as its person, and whether it may also publish and delete them where its
+   * person may; absent, agents are off.
+   */
+  agents?: { publish: boolean }
+  /**
+   * Its brand color, `#rrggbb` or OKLCH `L,C,H`, which its own palette is
+   * generated from; the default theme's when absent.
+   */
   brand?: string
   /** The currency it sells and takes gifts in, an ISO 4217 code. */
   currency: string
@@ -57,7 +66,36 @@ ${Object.entries(colors)
         },
       },`
 
-/** `pravaha.config.ts`: the site's languages, zone, currency and theme, its own palette declared. */
+/**
+ * Returns `access.agents`: what an agent a person connects reaches, as that
+ * person.
+ */
+const agentsEntry = ({ publish }: { publish: boolean }) =>
+  publish
+    ? `  access: {
+    // An AI agent a person connects drafts, publishes and deletes posts and
+    // reads tags and media, as that person and only where that person may
+    // (\`agents()\` in payload.config.ts mounts it).
+    agents: {
+      write: ['posts'],
+      read: ['tags', 'media'],
+      publish: ['posts'],
+      delete: ['posts'],
+    },
+  },
+`
+    : `  access: {
+    // An AI agent a person connects drafts posts and reads tags and media,
+    // as that person; it publishes and deletes nothing (\`agents()\` in
+    // payload.config.ts mounts it).
+    agents: { write: ['posts'], read: ['tags', 'media'] },
+  },
+`
+
+/**
+ * Returns `pravaha.config.ts`: the site's languages, time zone, currency and
+ * theme, its own palette declared, and what an agent reaches.
+ */
 export const pravahaConfigFile = (
   site: Site,
   palette: OwnPalette['declared'],
@@ -91,14 +129,20 @@ ${site.locales
 ${paletteEntry(palette)}
     ],
   },
-})
+${site.agents ? agentsEntry(site.agents) : ''}})
 `
 
 const staticDir = (folder: string) =>
   `staticDir: path.resolve(dirname, '../${folder}')`
 
-/** `payload.config.ts`: the platform and every installed module's plugin. */
-export const payloadConfigFile = (installed: Installed): string => {
+/**
+ * Returns `payload.config.ts`: the platform, every installed module's
+ * plugin, and the agent endpoint when agents are on.
+ */
+export const payloadConfigFile = (
+  installed: Installed,
+  agents = false,
+): string => {
   const has = (name: Parameters<Installed['has']>[0]) => installed.has(name)
   // The modules whose collections translation keeps in sync, as installed.
   const translated = (
@@ -129,6 +173,7 @@ export const payloadConfigFile = (installed: Installed): string => {
     'searchIndex,',
     has('translate') &&
       `translatePlugin({ collections: { ${translated.map((name) => `...PRAVAHA_TRANSLATABLE.${name}.collections`).join(', ')} }, globals: { ...PRAVAHA_TRANSLATABLE.core.globals, ...PRAVAHA_TRANSLATABLE.content.globals }, provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim() ? googleCloudTranslate({ credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON, projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim() }) : undefined }),`,
+    agents && 'agents(),',
   ].filter(Boolean)
   const imports = [
     "import path from 'path'",
@@ -149,6 +194,7 @@ export const payloadConfigFile = (installed: Installed): string => {
     has('subscription') &&
       "import { contentEmailBlocks } from '@pravahaone/payload-content/email'",
     "import { audiencesByRoles, fromRoles, twoFactorByRoles } from '@pravahaone/core/access'",
+    agents && "import { agents } from '@pravahaone/core/agents'",
     "import { turnstileCaptcha } from '@pravahaone/core/captcha'",
     "import { defaultEditor } from '@pravahaone/core/editor'",
     `import { defaultCountry, envBoolean, ${has('reservation') ? 'envCount, ' : ''}envList, envNumber, envRedirectPath, envZone, googleAddressUspsCass, googleMapsApiKey, payloadServerUrlFrom, siteOriginsFrom } from '@pravahaone/core/env'`,
@@ -381,10 +427,18 @@ const DEV_DEPENDENCIES: readonly string[] = [
   'typescript',
 ]
 
-/** Every package the app lists for what it installs, in name order. */
-export const dependenciesOf = (installed: Installed): string[] =>
+/**
+ * Returns every package the app lists for what it installs, in name order;
+ * with agents, Payload's MCP plugin, which the agent endpoint's import map
+ * resolves from the app.
+ */
+export const dependenciesOf = (
+  installed: Installed,
+  agents = false,
+): string[] =>
   [
     ...APP_DEPENDENCIES,
+    ...(agents ? ['@payloadcms/plugin-mcp'] : []),
     ...MODULE_NAMES.filter((name) => installed.has(name)).flatMap((name) => [
       MODULES[name].package,
       ...MODULES[name].appDependencies,
@@ -415,7 +469,12 @@ export const packageJsonFile = (
     scripts: SCRIPTS,
     // An owned renderer imports its libraries itself, so the app lists them.
     dependencies: Object.fromEntries(
-      [...new Set([...dependenciesOf(installed), ...owned])]
+      [
+        ...new Set([
+          ...dependenciesOf(installed, Boolean(site.agents)),
+          ...owned,
+        ]),
+      ]
         .sort()
         .map((name) => [name, range(name)]),
     ),

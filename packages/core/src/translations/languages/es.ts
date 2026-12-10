@@ -3,6 +3,9 @@ import type { PluginDefaultTranslationsObject, PluginLanguage } from '../types'
 /** The platform's panel strings in Spanish, key for key with `en.ts`. */
 export const esTranslations: PluginDefaultTranslationsObject = {
   core: {
+    'agents.updatedVia.description':
+      'Cómo llegó el último guardado: REST es el panel o el sitio, MCP un agente de IA que actúa por la persona de «Actualizado por», local el propio servidor (una carga inicial, una importación, una tarea). Vacío en un guardado anterior a este registro.',
+    'agents.updatedVia.label': 'Guardado por última vez mediante',
     'capabilities.assignRoles':
       'Conceder y terminar los roles de cualquier persona, en cualquier parte del sitio. Solo el rol de superusuario la incluye.',
     'capabilities.manage':

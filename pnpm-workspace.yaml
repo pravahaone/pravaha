@@ -170,6 +170,7 @@ catalogs:
     '@payloadcms/plugin-cloud-storage': 4.0.0-beta.13
     '@payloadcms/plugin-ecommerce': 4.0.0-beta.13
     '@payloadcms/plugin-form-builder': 4.0.0-beta.13
+    '@payloadcms/plugin-mcp': 4.0.0-beta.13
     '@payloadcms/plugin-redirects': 4.0.0-beta.13
     '@payloadcms/plugin-search': 4.0.0-beta.13
     '@payloadcms/plugin-seo': 4.0.0-beta.13
