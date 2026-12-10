@@ -7,5 +7,8 @@ export default defineConfig({
     fsModuleCachePath: 'node_modules/.vitest-cache',
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
     exclude: ['node_modules/**'],
+    // next-intl's middleware imports `next/server` without an extension,
+    // which Node's own resolver refuses; Vite's resolves it.
+    server: { deps: { inline: ['next-intl'] } },
   },
 })

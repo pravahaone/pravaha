@@ -32,6 +32,7 @@
     "./profile/better-auth-ui/lib/*": "./src/profile/better-auth-ui/lib/*.ts",
     "./publication": "./src/publication/index.ts",
     "./reservation": "./src/reservation/index.ts",
+    "./proxy": "./src/proxy.ts",
     "./revalidate": "./src/revalidate.ts",
     "./store": "./src/store/index.ts",
     "./subscription": "./src/subscription/index.ts",
@@ -88,6 +89,11 @@
         "types": "./dist/reservation/index.d.ts",
         "import": "./dist/reservation/index.js",
         "default": "./dist/reservation/index.js"
+      },
+      "./proxy": {
+        "types": "./dist/proxy.d.ts",
+        "import": "./dist/proxy.js",
+        "default": "./dist/proxy.js"
       },
       "./revalidate": {
         "types": "./dist/revalidate.d.ts",

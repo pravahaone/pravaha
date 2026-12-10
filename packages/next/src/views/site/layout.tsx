@@ -36,7 +36,7 @@ import {
   pravahaOf,
 } from '../shared/site'
 
-/** The site's part of the site's frame, which its modules decide. */
+/** The part of the site's frame its modules decide. */
 type SiteChrome = {
   /**
    * The member's account reading, a client component given the published
