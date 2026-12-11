@@ -1,4 +1,4 @@
-import { defaultCountry } from '@pravahaone/core/env'
+import { defaultCountry } from '@pravahaone/core/lib'
 import {
   ReservationsSection,
   RegistrationsSection,
@@ -10,7 +10,7 @@ import {
 } from '@pravahaone/payload-reservation'
 
 import type { ViewArgs } from '../shared/args'
-import { localeIn } from '../shared/site'
+import { localeIn, pravahaOf } from '../shared/site'
 
 /**
  * The account's tab of the member's reservations. The policy values and
@@ -23,7 +23,7 @@ export async function AccountReservationsPage({ config, params }: ViewArgs) {
   return (
     <ReservationsSection
       currency={reservationOptions(await config).currency}
-      defaultCountry={defaultCountry()}
+      defaultCountry={defaultCountry((await pravahaOf(config)).site.country)}
       genders={reservationGendersOf(await config, locale)}
       locale={locale}
       ageOfMajority={memberPolicy(await config).ageOfMajority}

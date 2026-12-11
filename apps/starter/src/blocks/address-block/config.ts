@@ -1,10 +1,7 @@
 import type { Block } from 'payload'
 
-import {
-  defaultCountry,
-  googleAddressUspsCass,
-  googleMapsApiKey,
-} from '@pravahaone/core/env'
+import { googleAddressUspsCass, googleMapsApiKey } from '@pravahaone/core/env'
+import { defaultCountry } from '@pravahaone/core/lib'
 import {
   addressFields,
   coordinatesField,
@@ -12,7 +9,9 @@ import {
   placeIdFields,
 } from '@pravahaone/payload-fields/address'
 
-const country = defaultCountry()
+import config from '@/pravaha.config'
+
+const country = defaultCountry(config.site.country)
 const lookup = googleAddressValidation({
   apiKey: googleMapsApiKey(),
   uspsCass: googleAddressUspsCass(),

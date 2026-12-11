@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { defaultCountry } from '@pravahaone/core/env'
+import { defaultCountry } from '@pravahaone/core/lib'
 import { Checkout, ProductDetail, StoreCatalog } from '@pravahaone/next/store'
 import { stripeConfigured } from '@pravahaone/payload-payment/stripe'
 import { returnedSessionOf } from '@pravahaone/payload-store/lib'
@@ -19,6 +19,7 @@ import {
   localeParams,
   pageMetadata,
   payloadOf,
+  pravahaOf,
   searchParam,
 } from '../shared/site'
 
@@ -97,7 +98,7 @@ export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
 
   return (
     <Checkout
-      defaultCountry={defaultCountry()}
+      defaultCountry={defaultCountry((await pravahaOf(config)).site.country)}
       locale={locale}
       pickupLocations={await storeOf(config).getPickupLocations({ locale })}
       returnedSession={returnedSessionOf((name) => searchParam(query[name]))}

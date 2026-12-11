@@ -18,7 +18,6 @@ export {
   type ConfigEntry,
   type ConfigWarning,
 } from './report'
-export { defaultCountry, describeDefaultCountry } from './default-country'
 export {
   absoluteUrl,
   bootstrapAdminEmails,

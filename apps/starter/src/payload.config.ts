@@ -16,7 +16,6 @@ import { agents } from '@pravahaone/core/agents'
 import { turnstileCaptcha } from '@pravahaone/core/captcha'
 import { defaultEditor } from '@pravahaone/core/editor'
 import {
-  defaultCountry,
   envBoolean,
   envCount,
   envList,
@@ -28,6 +27,7 @@ import {
   payloadServerUrlFrom,
   siteOriginsFrom,
 } from '@pravahaone/core/env'
+import { defaultCountry } from '@pravahaone/core/lib'
 import {
   holdersOf,
   mailSite,
@@ -308,7 +308,7 @@ export default buildConfig({
         defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE),
         requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME),
       },
-      site: { defaultCountry: defaultCountry() },
+      site: { defaultCountry: defaultCountry(config.site.country) },
       social: {
         apple: oauth(
           process.env.APPLE_CLIENT_ID,
@@ -379,7 +379,7 @@ export default buildConfig({
       access: fromRoles(LOCATION_PERMISSIONS),
       revalidate: nextRevalidate,
       address: {
-        defaultCountry: defaultCountry(),
+        defaultCountry: defaultCountry(config.site.country),
         google: {
           apiKey: googleMapsApiKey(),
           uspsCass: googleAddressUspsCass(),

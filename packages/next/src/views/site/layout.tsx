@@ -3,9 +3,9 @@ import type { Metadata } from 'next'
 import { draftMode } from 'next/headers'
 import { cn } from 'cn'
 import { NextIntlClientProvider } from 'next-intl'
-import { getTranslations } from 'next-intl/server'
+import { getMessages, getTranslations } from 'next-intl/server'
 
-import { defaultCountry } from '@pravahaone/core/env'
+import { defaultCountry } from '@pravahaone/core/lib'
 import { QueryProvider } from '@pravahaone/core/react'
 import { EditBar, RequestDefaults } from '@pravahaone/next/content'
 import {
@@ -35,6 +35,7 @@ import {
   payloadOf,
   pravahaOf,
 } from '../shared/site'
+import { clientMessages } from './client-messages'
 
 /** The part of the site's frame its modules decide. */
 type SiteChrome = {
@@ -85,16 +86,23 @@ export async function SiteLayout({
   quiet,
 }: LayoutArgs & SiteChrome) {
   const locale = await localeIn(config, (await params).locale)
-  const [{ isEnabled: preview }, { site, theme }, resolved, tToast, terms] =
-    await Promise.all([
-      draftMode(),
-      pravahaOf(config),
-      config,
-      getTranslations({ locale, namespace: 'content.toast' }),
-      // Site-wide, so it caches like the globals and keeps pages static;
-      // the member's half of the check runs in the browser.
-      contentOf(config).getCachedTermsVersion()(),
-    ])
+  const [
+    { isEnabled: preview },
+    { site, theme },
+    resolved,
+    tToast,
+    terms,
+    messages,
+  ] = await Promise.all([
+    draftMode(),
+    pravahaOf(config),
+    config,
+    getTranslations({ locale, namespace: 'content.toast' }),
+    // Site-wide, so it caches like the globals and keeps pages static;
+    // the member's half of the check runs in the browser.
+    contentOf(config).getCachedTermsVersion()(),
+    getMessages({ locale }),
+  ])
   // Resolved at render, which for a static route is at build: a seasonal
   // window that opens tomorrow appears when something revalidates.
   const { identity, palette } = resolveTheme(theme)
@@ -140,10 +148,10 @@ export async function SiteLayout({
               locale,
             )}
           />
-          <NextIntlClientProvider>
+          <NextIntlClientProvider messages={clientMessages(messages)}>
             <QueryProvider>
               <SiteProvider
-                site={{ ...site, defaultCountry: defaultCountry() }}
+                site={{ ...site, defaultCountry: defaultCountry(site.country) }}
               >
                 <HonorificsProvider honorifics={declaredHonorifics(resolved)}>
                   <LocaleSync locales={site.locales} />

@@ -35,7 +35,6 @@ import {
   describeAccess,
   describeAltText,
   describeConfig,
-  describeDefaultCountry,
   describePlatform,
   describeStorage,
   enforceTwoFactor,
@@ -151,7 +150,6 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
         // The endpoint is mounted by `agents()`; the closing plugin lists it.
         mounted: () => registry.endpoints.includes('root POST /mcp'),
       }),
-      describeDefaultCountry,
       describeStorage,
       describeAltText,
       describeAddressLookup,
