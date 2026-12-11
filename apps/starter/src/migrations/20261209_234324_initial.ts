@@ -72,12 +72,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__albums_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_album_photos_people" AS ENUM('none', 'adults', 'minors');
   CREATE TYPE "public"."enum_album_photos_review_status" AS ENUM('pending', 'approved', 'withheld');
-  CREATE TYPE "public"."enum_biographies_name_language" AS ENUM('sa', 'hi', 'bn', 'es', 'fr');
   CREATE TYPE "public"."enum_biographies_born_precision" AS ENUM('day', 'month', 'year');
   CREATE TYPE "public"."enum_biographies_died_precision" AS ENUM('day', 'month', 'year');
   CREATE TYPE "public"."enum_biographies_link_type" AS ENUM('none', 'page', 'url');
   CREATE TYPE "public"."enum_biographies_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."enum__biographies_v_version_name_language" AS ENUM('sa', 'hi', 'bn', 'es', 'fr');
   CREATE TYPE "public"."enum__biographies_v_version_born_precision" AS ENUM('day', 'month', 'year');
   CREATE TYPE "public"."enum__biographies_v_version_died_precision" AS ENUM('day', 'month', 'year');
   CREATE TYPE "public"."enum__biographies_v_version_link_type" AS ENUM('none', 'page', 'url');
@@ -106,9 +104,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__timeline_entries_v_version_link_type" AS ENUM('none', 'page', 'url');
   CREATE TYPE "public"."enum__timeline_entries_v_published_locale" AS ENUM('en', 'es');
   CREATE TYPE "public"."enum__timeline_entries_v_version_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."enum_quotes_original_language" AS ENUM('sa', 'hi', 'bn', 'es', 'fr');
   CREATE TYPE "public"."enum_quotes_status" AS ENUM('draft', 'published');
-  CREATE TYPE "public"."enum__quotes_v_version_original_language" AS ENUM('sa', 'hi', 'bn', 'es', 'fr');
   CREATE TYPE "public"."enum__quotes_v_published_locale" AS ENUM('en', 'es');
   CREATE TYPE "public"."enum__quotes_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_redirects_to_type" AS ENUM('reference', 'custom');
@@ -1886,7 +1882,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"portrait_id" uuid,
   	"name_in_script" varchar,
-  	"name_language" "enum_biographies_name_language",
   	"born_date" timestamp(3) with time zone,
   	"born_precision" "enum_biographies_born_precision" DEFAULT 'day',
   	"born_circa" boolean,
@@ -1930,7 +1925,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_portrait_id" uuid,
   	"version_name_in_script" varchar,
-  	"version_name_language" "enum__biographies_v_version_name_language",
   	"version_born_date" timestamp(3) with time zone,
   	"version_born_precision" "enum__biographies_v_version_born_precision" DEFAULT 'day',
   	"version_born_circa" boolean,
@@ -2249,7 +2243,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "quotes" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"original" varchar,
-  	"original_language" "enum_quotes_original_language",
   	"transliteration" varchar,
   	"speaker_id" uuid,
   	"reference" varchar,
@@ -2285,7 +2278,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"parent_id" uuid,
   	"version_original" varchar,
-  	"version_original_language" "enum__quotes_v_version_original_language",
   	"version_transliteration" varchar,
   	"version_speaker_id" uuid,
   	"version_reference" varchar,
@@ -7813,12 +7805,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__albums_v_version_status";
   DROP TYPE "public"."enum_album_photos_people";
   DROP TYPE "public"."enum_album_photos_review_status";
-  DROP TYPE "public"."enum_biographies_name_language";
   DROP TYPE "public"."enum_biographies_born_precision";
   DROP TYPE "public"."enum_biographies_died_precision";
   DROP TYPE "public"."enum_biographies_link_type";
   DROP TYPE "public"."enum_biographies_status";
-  DROP TYPE "public"."enum__biographies_v_version_name_language";
   DROP TYPE "public"."enum__biographies_v_version_born_precision";
   DROP TYPE "public"."enum__biographies_v_version_died_precision";
   DROP TYPE "public"."enum__biographies_v_version_link_type";
@@ -7847,9 +7837,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__timeline_entries_v_version_link_type";
   DROP TYPE "public"."enum__timeline_entries_v_published_locale";
   DROP TYPE "public"."enum__timeline_entries_v_version_status";
-  DROP TYPE "public"."enum_quotes_original_language";
   DROP TYPE "public"."enum_quotes_status";
-  DROP TYPE "public"."enum__quotes_v_version_original_language";
   DROP TYPE "public"."enum__quotes_v_published_locale";
   DROP TYPE "public"."enum__quotes_v_version_status";
   DROP TYPE "public"."enum_redirects_to_type";

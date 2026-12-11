@@ -30,8 +30,8 @@ import {
  * title owns it. A field that must not allow headings declares its own
  * editor.
  *
- * A run of text may be marked with its language, so
- * Bengali or Sanskrit inside English prose carries `lang` on the site.
+ * A run of text may be marked with its language, where the site lists
+ * languages, so a run in another language carries `lang` on the site.
  *
  * @param linkCollections The collections an internal link may point at.
  * @param languages The languages a run may be marked in; none offers no mark.

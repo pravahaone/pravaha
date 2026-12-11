@@ -596,6 +596,12 @@ something else declare it locally: a post's body adds lists, checklists,
 blockquotes, inline code, rules, uploads and its blocks; a notification strip
 allows only paragraphs, bold, italic and links.
 
+To let an editor mark a run of text as another language, pass the languages
+as `defaultEditor({ languages: [{ name: 'French', value: 'fr' }] })`; the page
+then sets `lang` on the run. None, the default, offers no mark. The content
+plugin's `records.languages` does the same for a biography's name in its own
+script and a quote's original: none adds neither language field.
+
 `RichText` from `@pravahaone/next/content` is the single converter for every
 rich-text field on the site. Links render through `CMSLink` so an internal
 href is locale-prefixed, and the `code` block is loaded with `next/dynamic` so

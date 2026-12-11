@@ -2,11 +2,10 @@ import { Fixtures, getPayloadClient, uniqueSlug } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
 /**
- * A checked quote with its original, and a run of prose marked with its
- * language: the page leads
- * with the reader's language, sets `lang` on the original and on the
- * marked run, and keeps the transliteration behind "Read it aloud". The
- * fixtures are the spec's own.
+ * A checked quote with its speaker and translator, and a run of prose
+ * marked with its language, which the page sets `lang` on. The starter
+ * marks no language on a quote's original, so none is shown. The fixtures
+ * are the spec's own.
  */
 test.describe('a saying in its original language', () => {
   const fixtures = new Fixtures()
@@ -15,7 +14,7 @@ test.describe('a saying in its original language', () => {
     await fixtures.cleanup()
   })
 
-  test('shows the quote’s original beneath its translation, and a marked run with its language', async ({
+  test('shows the quote with its speaker and translator, and a marked run with its language', async ({
     page,
   }) => {
     const payload = await getPayloadClient()
@@ -31,12 +30,9 @@ test.describe('a saying in its original language', () => {
       data: {
         _status: 'published',
         checked: { against: 'The Allotment Year, second edition' },
-        original: 'একসঙ্গে কাজ করলে কাজ সহজ হয়',
-        originalLanguage: 'bn',
         speaker: speaker.id,
         text: `Working together makes the work easier ${slug}`,
         translator: 'Our translation',
-        transliteration: 'Eksonge kaj korle kaj sohoj hoy',
       },
       overrideAccess: true,
     })
@@ -106,18 +102,8 @@ test.describe('a saying in its original language', () => {
     await expect(quote.locator('blockquote p').first()).toHaveText(
       `Working together makes the work easier ${slug}`,
     )
-    await expect(quote.locator('p[lang="bn"]')).toHaveText(
-      'একসঙ্গে কাজ করলে কাজ সহজ হয়',
-    )
     await expect(quote.getByText(`Mira Okafor ${slug}`)).toBeVisible()
     await expect(quote.getByText('Translation: Our translation')).toBeVisible()
-    await expect(
-      quote.getByText('Eksonge kaj korle kaj sohoj hoy'),
-    ).toBeHidden()
-    await quote.getByText('Read it aloud').click()
-    await expect(
-      quote.getByText('Eksonge kaj korle kaj sohoj hoy'),
-    ).toBeVisible()
     await expect(
       page.locator('span[lang="hi"]').filter({ hasText: 'मिलकर काम करें' }),
     ).toHaveText('मिलकर काम करें')

@@ -4,26 +4,18 @@ import { TextStateFeature } from '@payloadcms/richtext-lexical'
 export type MarkedLanguage = { name: string; value: string }
 
 /**
- * The languages content is written with inside English and the site's
- * other languages: what a run of rich text, a name
- * in its own script or a quote's original may be marked in, unless the
- * site says otherwise.
+ * The languages a run of rich text may be marked in, by default: none, so
+ * the editor offers no mark. A site passes its own to `defaultEditor`.
  */
-export const MARKED_LANGUAGES: readonly MarkedLanguage[] = [
-  { name: 'Sanskrit', value: 'sa' },
-  { name: 'Hindi', value: 'hi' },
-  { name: 'Bengali', value: 'bn' },
-  { name: 'Spanish', value: 'es' },
-  { name: 'French', value: 'fr' },
-]
+export const MARKED_LANGUAGES: readonly MarkedLanguage[] = []
 
-/** The text-state key a marked run keeps its language under: `"$": { "lang": "bn" }`. */
+/** The text-state key a marked run keeps its language under: `"$": { "lang": "<tag>" }`. */
 const LANGUAGE_STATE = 'lang'
 
 /**
  * The inline language mark: Payload's own text
- * state, one value per marked language, so an editor marks a run of Bengali
- * or Sanskrit inside English prose and the site sets `lang` on it: the
+ * state, one value per marked language, so an editor marks a run in another
+ * language inside the page's prose and the site sets `lang` on it: the
  * attribute a screen reader's voice, hyphenation and the `:lang()` font
  * rules all key on. In the editor a marked run is underlined with dots.
  */

@@ -4207,7 +4207,6 @@ export interface Biography {
    * The name as its own language writes it, shown with that language marked so the right face and voice are used. Optional.
    */
   nameInScript?: string | null;
-  nameLanguage?: ('sa' | 'hi' | 'bn' | 'es' | 'fr') | null;
   born?: {
     date?: string | null;
     /**
@@ -4712,7 +4711,6 @@ export interface Quote {
    * The words as first said or written, in their own script, where that is not the site’s language. Shown beneath the translation, marked with its language.
    */
   original?: string | null;
-  originalLanguage?: ('sa' | 'hi' | 'bn' | 'es' | 'fr') | null;
   /**
    * The original in Latin letters, for reading aloud. Optional.
    */
@@ -8670,7 +8668,6 @@ export interface BiographiesSelect<T extends boolean = true> {
   biography?: T;
   earlierName?: T;
   nameInScript?: T;
-  nameLanguage?: T;
   born?:
     | T
     | {
@@ -8824,7 +8821,6 @@ export interface TimelineEntriesSelect<T extends boolean = true> {
 export interface QuotesSelect<T extends boolean = true> {
   text?: T;
   original?: T;
-  originalLanguage?: T;
   transliteration?: T;
   speaker?: T;
   translator?: T;

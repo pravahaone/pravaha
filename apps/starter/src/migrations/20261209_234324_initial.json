@@ -20763,13 +20763,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "name_language": {
-          "name": "name_language",
-          "type": "enum_biographies_name_language",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "born_date": {
           "name": "born_date",
           "type": "timestamp(3) with time zone",
@@ -21329,13 +21322,6 @@
         "version_name_in_script": {
           "name": "version_name_in_script",
           "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_name_language": {
-          "name": "version_name_language",
-          "type": "enum__biographies_v_version_name_language",
-          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -25947,13 +25933,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "original_language": {
-          "name": "original_language",
-          "type": "enum_quotes_original_language",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "transliteration": {
           "name": "transliteration",
           "type": "varchar",
@@ -26356,13 +26335,6 @@
         "version_original": {
           "name": "version_original",
           "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "version_original_language": {
-          "name": "version_original_language",
-          "type": "enum__quotes_v_version_original_language",
-          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -63343,17 +63315,6 @@
         "withheld"
       ]
     },
-    "public.enum_biographies_name_language": {
-      "name": "enum_biographies_name_language",
-      "schema": "public",
-      "values": [
-        "sa",
-        "hi",
-        "bn",
-        "es",
-        "fr"
-      ]
-    },
     "public.enum_biographies_born_precision": {
       "name": "enum_biographies_born_precision",
       "schema": "public",
@@ -63387,17 +63348,6 @@
       "values": [
         "draft",
         "published"
-      ]
-    },
-    "public.enum__biographies_v_version_name_language": {
-      "name": "enum__biographies_v_version_name_language",
-      "schema": "public",
-      "values": [
-        "sa",
-        "hi",
-        "bn",
-        "es",
-        "fr"
       ]
     },
     "public.enum__biographies_v_version_born_precision": {
@@ -63653,34 +63603,12 @@
         "published"
       ]
     },
-    "public.enum_quotes_original_language": {
-      "name": "enum_quotes_original_language",
-      "schema": "public",
-      "values": [
-        "sa",
-        "hi",
-        "bn",
-        "es",
-        "fr"
-      ]
-    },
     "public.enum_quotes_status": {
       "name": "enum_quotes_status",
       "schema": "public",
       "values": [
         "draft",
         "published"
-      ]
-    },
-    "public.enum__quotes_v_version_original_language": {
-      "name": "enum__quotes_v_version_original_language",
-      "schema": "public",
-      "values": [
-        "sa",
-        "hi",
-        "bn",
-        "es",
-        "fr"
       ]
     },
     "public.enum__quotes_v_published_locale": {
@@ -66610,6 +66538,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "b42b71f8-dbb1-4910-a714-ea5e93e3dc57",
+  "id": "498b7f17-8133-46a4-8105-41b34fe2d642",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
