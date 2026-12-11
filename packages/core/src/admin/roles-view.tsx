@@ -1,7 +1,10 @@
 import { Gutter, SetStepNav } from '@payloadcms/ui'
 import { DefaultTemplate } from '@payloadcms/ui/rsc'
+import { formatDate } from '@payloadcms/ui/shared'
 import type { AdminViewServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
+
+import { siteZoneOf } from '@pravahaone/shared'
 
 import {
   accessOf,
@@ -19,8 +22,6 @@ import { heading, muted, RoleCard, stack } from './role-card'
 
 type Holder = { email: string; id: number | string; until: null | string }
 
-const day = (iso: null | string) => (iso ? iso.slice(0, 10) : null)
-
 /**
  * The admin's **Roles** view: every role this site
  * declares, on or off, what it is for, what it grants capability by
@@ -36,6 +37,14 @@ export const RolesView = async ({
 }: AdminViewServerProps) => {
   const { permissions, req, visibleEntities } = initPageResult
   const { i18n, payload, user } = req
+  // A grant's end as Payload's own date cells show a date, on the site's clock.
+  const day = (iso: string) =>
+    formatDate({
+      date: iso,
+      i18n,
+      pattern: payload.config.admin.dateFormat,
+      timezone: siteZoneOf(payload),
+    })
   const t = (
     key: CoreTranslationKeys,
     vars?: Record<string, number | string>,
@@ -149,7 +158,7 @@ export const RolesView = async ({
                                   </a>
                                   {holder.until
                                     ? t('core:roles.untilDay', {
-                                        day: day(holder.until) ?? '',
+                                        day: day(holder.until),
                                       })
                                     : ''}
                                 </span>

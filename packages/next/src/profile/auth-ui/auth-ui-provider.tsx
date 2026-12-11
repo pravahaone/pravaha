@@ -52,10 +52,11 @@ const plugins = (signUp: boolean) => {
   ]
 }
 
-// The avatar comes from a linked account or Gravatar, and `name` is composed
-// from its parts; neither is edited on the profile card. Kept once, here: the
-// library rebuilds its config, and the forms reset to it, whenever a value it
-// is given is a new object.
+// The avatar comes from a linked account or Gravatar and is not edited on the
+// profile card; the name shown is, and profile builds it from the name parts
+// until the person changes it. Kept once, here: the library rebuilds its
+// config, and the forms reset to it, whenever a value it is given is a new
+// object.
 const AVATAR = { enabled: false }
 const EMAIL_AND_PASSWORD = { name: false, requireEmailVerification: true }
 // Where a password is set; the sign-in screen keeps the library's minimum,
@@ -64,7 +65,7 @@ const SETS_PASSWORD = {
   ...EMAIL_AND_PASSWORD,
   minPasswordLength: MIN_PASSWORD_LENGTH,
 }
-const PROFILE = { name: false }
+const PROFILE = { name: true }
 const NO_SOCIAL_PROVIDERS: AuthSocialProvider[] = []
 
 /**

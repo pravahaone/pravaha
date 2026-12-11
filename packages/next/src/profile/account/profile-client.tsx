@@ -28,19 +28,13 @@ import { PhoneSection } from './phone-section'
 import { ProfileBadges } from './profile-badges'
 
 /**
- * The Profile tab: identity, contact info and email. Email management lives
- * here rather than on the Security tab with the other sign-in mechanics
- * because an email address is part of who a person is and how people reach
- * them, not primarily a security control. The name parts are edited on
- * better-auth-ui's profile card, inside profile's provider, through
- * `/update-user`.
- *
- * What is outstanding on the account (changed terms, the checklist) is
- * `AccountNudges`, above every tab, not here.
- *
- * `AccountGate` is the loading/signed-out guard. The hooks that need a user
- * run in the separate `ProfileContent` component so they are never called
- * conditionally.
+ * The Profile tab: identity, contact information and email. Email lives
+ * here rather than on the Security tab, since an address is how people
+ * reach a person, not mainly a security control. The name and its parts
+ * are edited on better-auth-ui's profile card through `/update-user`. What
+ * is outstanding on the account is shown by `AccountNudges` above every
+ * tab. The hooks that need a user run in `ProfileContent`, so they are
+ * never called conditionally.
  */
 export const ProfileClient = (props: {
   collectBirthdate: boolean

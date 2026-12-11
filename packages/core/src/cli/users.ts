@@ -7,6 +7,9 @@ import {
 } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
+import { siteZoneOf } from '@pravahaone/shared'
+import { instantInZone } from '@pravahaone/shared/zones'
+
 import { accessOf, grantsOf, idsOf, rolesHeld, type GrantRow } from '../access'
 import { GRANT_SUPERUSER_CONTEXT } from '../users/grants'
 
@@ -113,6 +116,21 @@ export const listUsers = defineCLICommand({
  * ever granted: a shell is in the trust tier of the
  * database's credentials, and the panel is not.
  */
+/**
+ * The instant a grant given on the command line ends: a bare date is the
+ * end of that day on the site's clock, and a date and time is taken as
+ * written. Undefined for what is no date.
+ */
+export const grantEndOf = (
+  text: string,
+  timeZone: string,
+): Date | undefined => {
+  const end = /^\d{4}-\d{2}-\d{2}$/.test(text)
+    ? instantInZone(text, '23:59', timeZone)
+    : new Date(text)
+  return Number.isNaN(end.getTime()) ? undefined : end
+}
+
 export const grantRole = defineCLICommand({
   description:
     'Grant an account one or more roles (<module>:<role>). `payload roles:describe` lists them.',
@@ -152,7 +170,7 @@ export const grantRole = defineCLICommand({
         .string()
         .check(
           z.describe(
-            'When the grant ends: a date or a date and time, ISO 8601.',
+            'When the grant ends, ISO 8601: a date is the end of that day on the site’s clock; a date and time is taken as written.',
           ),
         ),
     ),
@@ -167,8 +185,10 @@ export const grantRole = defineCLICommand({
       )
       return 1
     }
-    const until = args.until ? new Date(args.until) : null
-    if (until && Number.isNaN(until.getTime())) {
+    const until = args.until
+      ? grantEndOf(args.until, siteZoneOf(payload))
+      : null
+    if (until === undefined) {
       payload.logger.error(`"${args.until}" is not a date.`)
       return 1
     }

@@ -215,7 +215,9 @@ export const payloadConfigFile = (
     has('subscription') &&
       "import { SUBSCRIPTION_PERMISSIONS, subscriptionPlugin } from '@pravahaone/payload-subscription'",
     has('translate') &&
-      "import { googleCloudTranslate, translatePlugin } from '@pravahaone/payload-translate'",
+      "import { translatePlugin } from '@pravahaone/payload-translate'",
+    has('translate') &&
+      "import { googleCloudTranslate } from '@pravahaone/payload-translate/google-cloud'",
     '',
     "import { bulkMailer, databaseAdapter, emailAdapter, smsAdapter, storage } from '@/adapters/adapters'",
     has('reservation') &&

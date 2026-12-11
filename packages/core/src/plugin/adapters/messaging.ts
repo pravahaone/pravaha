@@ -39,8 +39,9 @@ export const withMessaging = (config: Config): void => {
     values: {
       failedMailDays: {
         label: tr('core:policy.failedMailDays'),
+        // A disabled plugin schedules no cleanup, so failed mail is kept.
         read: () =>
-          resolved.mail.failedJobDays === false
+          resolved.disabled || resolved.mail.failedJobDays === false
             ? null
             : String(resolved.mail.failedJobDays),
       },

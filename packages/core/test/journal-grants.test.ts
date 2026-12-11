@@ -8,7 +8,7 @@ import {
 const run = async (previous: unknown[], next: unknown[], actor?: string) => {
   const create = vi.fn().mockResolvedValue({})
   const req = {
-    payload: { create, logger: { error: vi.fn() } },
+    payload: { config: {}, create, logger: { error: vi.fn() } },
     user: actor ? { id: actor } : undefined,
   }
   await journalGrants({
@@ -59,7 +59,33 @@ describe('journalGrants', () => {
     expect(data).not.toHaveProperty('createdBy')
     expect(req.user).toEqual({ id: 'super-1' })
     expect(data.detail).toBe(
-      'reservation:check-in now ends 2026-10-12 (was 2026-10-05). Granted store:fulfillment, until 2026-12-31. Ended content:author.',
+      'reservation:check-in now ends 2026-10-12 00:00 UTC (was 2026-10-05 00:00 UTC). Granted store:fulfillment, until 2026-12-31 00:00 UTC. Ended content:author.',
+    )
+  })
+
+  it('records an end moved within one UTC day, on the site’s clock', async () => {
+    const create = vi.fn().mockResolvedValue({})
+    const row = { id: 'b', role: 'reservation:check-in' }
+    await journalGrants({
+      doc: {
+        grants: [{ ...row, until: '2026-12-20T23:00:00.000Z' }],
+        id: 'u1',
+      },
+      previousDoc: { grants: [{ ...row, until: '2026-12-20T01:00:00.000Z' }] },
+      req: {
+        payload: {
+          config: {
+            admin: { timezones: { defaultTimezone: 'America/Chicago' } },
+          },
+          create,
+        },
+      },
+    } as never)
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(
+      (create.mock.calls[0]![0] as { data: { detail: string } }).data.detail,
+    ).toBe(
+      'reservation:check-in now ends 2026-12-20 17:00 America/Chicago (was 2026-12-19 19:00 America/Chicago).',
     )
   })
 
@@ -75,7 +101,9 @@ describe('journalGrants', () => {
 
   it('fails the change when the entry cannot be written', async () => {
     const create = vi.fn().mockRejectedValue(new Error('journal closed'))
-    const req = { payload: { create, logger: { error: vi.fn() } } }
+    const req = {
+      payload: { config: {}, create, logger: { error: vi.fn() } },
+    }
     await expect(
       journalGrants({
         doc: { grants: [{ id: 'a', role: 'core:superuser' }], id: 'u1' },

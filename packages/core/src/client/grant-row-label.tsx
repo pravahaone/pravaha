@@ -1,12 +1,14 @@
 'use client'
 
-import { useRowLabel, useTranslation } from '@payloadcms/ui'
+import { useConfig, useRowLabel, useTranslation } from '@payloadcms/ui'
+import { formatDate } from '@payloadcms/ui/shared'
 
 import type { CoreTranslationKeys, CoreTranslations } from '../translations'
 
 /** A grant's row, collapsed: the role, and when it ends. */
 export function GrantRowLabel() {
-  const { t } = useTranslation<CoreTranslations, CoreTranslationKeys>()
+  const { i18n, t } = useTranslation<CoreTranslations, CoreTranslationKeys>()
+  const { config } = useConfig()
   const { data, rowNumber } = useRowLabel<{
     role?: null | string
     until?: null | string
@@ -17,7 +19,14 @@ export function GrantRowLabel() {
     <>
       {data.role}
       {data.until
-        ? t('core:grants.until', { day: data.until.slice(0, 10) })
+        ? t('core:grants.until', {
+            // As Payload's own date cells show a date.
+            day: formatDate({
+              date: data.until,
+              i18n,
+              pattern: config.admin.dateFormat,
+            }),
+          })
         : ''}
     </>
   )

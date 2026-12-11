@@ -4,11 +4,27 @@ import type {
   TypeWithID,
 } from 'payload'
 
+import { siteZoneOf } from '@pravahaone/shared'
+import { dayInZone } from '@pravahaone/shared/zones'
+
 import { grantsOf, idsOf, type GrantRow } from '../../access'
 
 // server-strings: staff — journal entries are read in `/admin`
 
-const day = (iso: null | string | undefined) => (iso ? iso.slice(0, 10) : null)
+/** A grant's end on the site's clock, its zone named: the instant it lapses. */
+const endOn = (iso: string, timeZone: string): string => {
+  const time = new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    hourCycle: 'h23',
+    minute: '2-digit',
+    timeZone,
+  }).format(new Date(iso))
+  return `${dayInZone(iso, timeZone)} ${time} ${timeZone}`
+}
+
+/** The instant a grant ends, for comparing two ends; null for none. */
+const instant = (iso: null | string | undefined) =>
+  iso ? Date.parse(iso) : null
 
 /**
  * Every grant and every revocation is written to the account's journal: who may do what changed, by whom, and when, kept
@@ -62,12 +78,14 @@ export const journalGrants: CollectionAfterChangeHook<TypeWithID> = async ({
       : ''
   }
 
+  const zone = siteZoneOf(req.payload)
+  const end = (iso: string) => endOn(iso, zone)
   const lines: string[] = []
   for (const [id, row] of after) {
     const was = before.get(id)
     if (!was) {
       lines.push(
-        `Granted ${row.role}${where(row)}${row.until ? `, until ${day(row.until)}` : ''}.`,
+        `Granted ${row.role}${where(row)}${row.until ? `, until ${end(row.until)}` : ''}.`,
       )
       continue
     }
@@ -76,11 +94,11 @@ export const journalGrants: CollectionAfterChangeHook<TypeWithID> = async ({
         `${row.role} now holds${where(row) || ' nowhere'} (was${where(was) || ' nowhere'}).`,
       )
     }
-    if (day(was.until) !== day(row.until)) {
+    if (instant(was.until) !== instant(row.until)) {
       lines.push(
         row.until
-          ? `${row.role} now ends ${day(row.until)}${was.until ? ` (was ${day(was.until)})` : ''}.`
-          : `${row.role} no longer has an end date (was ${day(was.until)}).`,
+          ? `${row.role} now ends ${end(row.until)}${was.until ? ` (was ${end(was.until)})` : ''}.`
+          : `${row.role} no longer has an end date (was ${end(was.until!)}).`,
       )
     }
   }

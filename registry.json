@@ -5926,7 +5926,7 @@
       "name": "profile-account-profile-client",
       "type": "registry:block",
       "title": "ProfileClient",
-      "description": "The Profile tab: identity, contact info and email.",
+      "description": "The Profile tab: identity, contact information and email.",
       "dependencies": [
         "@better-auth-ui/core",
         "@better-auth-ui/react",
@@ -6161,7 +6161,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5227,
+        "lines": 5222,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6507,7 +6507,7 @@
       ],
       "meta": {
         "files": 45,
-        "lines": 4785,
+        "lines": 4786,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -6768,7 +6768,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 472,
+        "lines": 473,
         "betterAuthUi": {
           "files": 8,
           "lines": 265
@@ -6989,7 +6989,7 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 4075,
+        "lines": 4076,
         "betterAuthUi": {
           "files": 27,
           "lines": 3561

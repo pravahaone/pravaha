@@ -82,10 +82,8 @@ import {
   SUBSCRIPTION_PERMISSIONS,
   subscriptionPlugin,
 } from '@pravahaone/payload-subscription'
-import {
-  googleCloudTranslate,
-  translatePlugin,
-} from '@pravahaone/payload-translate'
+import { translatePlugin } from '@pravahaone/payload-translate'
+import { googleCloudTranslate } from '@pravahaone/payload-translate/google-cloud'
 
 import {
   bulkMailer,

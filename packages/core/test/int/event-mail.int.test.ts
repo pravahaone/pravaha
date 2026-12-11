@@ -260,6 +260,17 @@ describe('an event as a newsletter source', () => {
     expect(es).toContain('Sobre la charla.')
   })
 
+  it('mails nobody for an event that has already ended, and drops its issue', async () => {
+    const topic = await tag('past')
+    await subscribe('past-reader', topic.id)
+    const past = await event('past', topic.id, -3)
+    const issues = await issuesOf(past.id)
+    expect(issues.map((issue) => issue.kind)).toEqual(['publish'])
+
+    expect(await send(issues[0]!.id)).toEqual([])
+    expect(await issuesOf(past.id)).toEqual([])
+  })
+
   it('mails an event a visitor may not read only to the subscribers whose account may', async () => {
     const topic = await tag('members')
     const visitor = await subscribe('visitor', topic.id)

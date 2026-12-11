@@ -18,7 +18,9 @@
     "check:colors": {},
     "check:fonts": {},
     "check:rtl": {},
-    "lint": {},
+    "lint": {
+      "dependsOn": ["check"]
+    },
     "lint:fix": {
       "cache": false
     },

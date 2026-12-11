@@ -165,7 +165,7 @@ export const MODULES: Readonly<Record<ModuleName, PravahaModule>> = {
     views: ['newsletter'],
   },
   translate: {
-    appDependencies: [],
+    appDependencies: ['@google-cloud/translate'],
     base: false,
     messages: false,
     needs: [],

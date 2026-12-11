@@ -1,6 +1,9 @@
 import { getTranslation } from '@payloadcms/translations'
+import { formatDate } from '@payloadcms/ui/shared'
 import type { Payload, PayloadRequest, WidgetServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
+
+import { siteZoneOf } from '@pravahaone/shared'
 
 import {
   accessOf,
@@ -21,8 +24,6 @@ import { card, heading, muted, RoleCard, stack } from './role-card'
 
 const SOON_DAYS = 14
 const DAY = 24 * 60 * 60 * 1000
-
-const day = (iso: string) => iso.slice(0, 10)
 
 /**
  * A collection's or a global's label as the panel shows it, through
@@ -88,6 +89,14 @@ export const RoleDashboard = async ({
 }: WidgetServerProps) => {
   if (!user) return null
   const { i18n, payload } = req
+  // A grant's end as Payload's own date cells show a date, on the site's clock.
+  const day = (iso: string) =>
+    formatDate({
+      date: iso,
+      i18n,
+      pattern: payload.config.admin.dateFormat,
+      timezone: siteZoneOf(payload),
+    })
   const t = (
     key: CoreTranslationKeys,
     vars?: Record<string, number | string>,

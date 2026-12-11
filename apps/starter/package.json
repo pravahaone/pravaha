@@ -41,6 +41,7 @@
     "@better-auth/passkey": "catalog:auth",
     "@delmaredigital/payload-better-auth": "catalog:auth",
     "@elghaied/payload-plugin-sms": "catalog:",
+    "@google-cloud/translate": "catalog:",
     "@icons-pack/react-simple-icons": "catalog:",
     "@jhb.software/payload-alt-text-plugin": "catalog:",
     "@payloadcms/db-postgres": "catalog:payload",
