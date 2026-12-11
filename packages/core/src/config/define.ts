@@ -206,9 +206,9 @@ const accessSchema = z.strictObject({
    */
   enforceTwoFactor: z.optional(z.boolean()),
   /**
-   * The deny-by-default floor under every collection and global: `refuse`
-   * refuses; `report` refuses nothing and logs, once each, what
-   * the floor alone would have refused.
+   * Deny-by-default access under every collection and global: `enforce`
+   * refuses what no rule allows; `report` refuses nothing and logs, once
+   * each, what it alone would have refused.
    */
   denyByDefault: z._default(z.enum(['enforce', 'report']), 'enforce'),
   /**

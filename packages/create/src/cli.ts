@@ -278,7 +278,7 @@ const main = async () => {
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first
 connects), and a mail sink (.mail-sink); every other setting is commented out,
-and .env.example says what each does. The access floor's two files list every module's operations and
+and .env.example says what each does. The two access files list every module's operations and
 endpoints until access:check --prune fits them to those installed.
 
 Next:

@@ -47,7 +47,7 @@ export const SITE_WRITES: readonly string[] = [
 
 /**
  * The files outside the route tree copied as they stand, by the module that
- * needs them. The access floor's two files are the reference app's whole,
+ * needs them. The two access files are the reference app's whole,
  * which `payload access:check --prune` fits to the modules installed.
  */
 export const PACKED: Readonly<Record<string, ModuleName>> = {

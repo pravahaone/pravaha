@@ -204,8 +204,8 @@ const keptBy = (...capabilities: string[]) => ({
 })
 
 /**
- * Content's part once every plugin has run, by the slugs it resolved: the
- * floor, the album photos' uploads, the preview secret's line of the boot
+ * Content's part once every plugin has run, by the slugs it resolved:
+ * deny-by-default access, the album photos' uploads, the preview secret's line of the boot
  * report, the legal feature tag's options with the features the platform
  * declares at its close, and its collections and globals declared to the
  * access audit. `pravaha()`'s closing plugin calls it before it builds the

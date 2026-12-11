@@ -126,12 +126,6 @@ describe('userCan', () => {
     expect(userHasPermissionIn(access, userWith('hall:desk'), 'core')).toBe(
       false,
     )
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'hall')).toBe(
-      true,
-    )
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'core')).toBe(
-      false,
-    )
     expect(
       userHasPermissionIn(access, userWith('core:superuser'), 'anything'),
     ).toBe(true)
@@ -183,9 +177,9 @@ describe('userCan', () => {
     expect(userHasPermissionIn(access, userWith('hall:desk'), 'ledger')).toBe(
       false,
     )
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'ledger')).toBe(
-      false,
-    )
+    expect(
+      userHasPermissionIn(access, userWith('hall:panel-only'), 'ledger'),
+    ).toBe(false)
   })
 })
 

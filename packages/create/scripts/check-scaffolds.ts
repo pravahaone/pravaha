@@ -3,7 +3,7 @@
 // renderer owned into the workspace's
 // `.scaffolds/`, two levels under the root as an app sits, three at a
 // time. Each generates its Payload types as a new site does first,
-// fits the access floor's files to its modules and holds it (`access:check
+// fits the access files to its modules and holds it (`access:check
 // --prune`), checks its routes against the reservations, and type-checks as
 // the reference app does (`next typegen`, then `tsc`). A scaffold borrows
 // the reference app's `node_modules`, with the binding's beside them, so

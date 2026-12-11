@@ -81,6 +81,10 @@ describe('defaultAccessVerdict', () => {
       }).allowed,
     ).toBe(false)
     expect(
+      defaultAccessVerdict({ access, entry, operation: 'update', user: author })
+        .allowed,
+    ).toBe(false)
+    expect(
       defaultAccessVerdict({ access, entry, operation: 'update', user: packer })
         .allowed,
     ).toBe(true)

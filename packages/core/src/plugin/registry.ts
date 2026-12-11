@@ -28,7 +28,7 @@ export type PravahaRegistry = {
   /** Contributors to the boot report and `config:show`. */
   describers: ConfigDescriber[]
   /**
-   * What modules registered with the deny-by-default floor, by slug, and
+   * What modules registered with deny-by-default access, by slug, and
    * what it has refused (or would have) since boot, by line, with a count.
    */
   defaultAccess: {

@@ -380,7 +380,7 @@ describe('the scaffold', () => {
     expect(databaseOf('@org/My.Site')).toBe('my_site')
   })
 
-  it('writes the access floor’s files and its own environment', () => {
+  it('writes deny-by-default access’s files and its own environment', () => {
     const { written } = scaffolded([])
     expect(written).toEqual(
       expect.arrayContaining([

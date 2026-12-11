@@ -43,8 +43,8 @@ export type DefaultAccessVerdict =
 /**
  * Access is denied unless declared: Payload lets any signed-in user (here,
  * every account holder) through an operation a collection does not name.
- * AND-ed with each collection's and global's own access (`baseAccess`), the
- * floor only takes away, passing the superuser, a capability of the owning
+ * AND-ed with each collection's and global's own access (`baseAccess`),
+ * deny-by-default access only takes away, passing the superuser, a capability of the owning
  * module, a `public-read` read and a signed-in account on an `account-owned`
  * record, or a visitor where it lets `guests` in. Custom endpoints are
  * beyond it and listed by `check-access`; fields, jobs and a Local API call

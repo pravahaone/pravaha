@@ -11,7 +11,7 @@ import configPromise from '@/payload.config'
  * every account holder. Both lists must stay empty; a collection a new
  * plugin brings lands in one of them until somebody decides what it is.
  */
-describe('the deny-by-default floor', () => {
+describe('deny-by-default access', () => {
   it('knows every collection and global', async () => {
     const config = await configPromise
     const { defaultAccess } = pravahaRegistry(config)

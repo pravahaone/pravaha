@@ -4,7 +4,7 @@ Pravaha's composing layer: `defineConfig`, which validates a site's
 `pravaha.config.ts`; the typed environment readers and the boot report;
 and `pravaha()`, the Payload plugin that installs what every site
 has (the grants on profile's users, the media library, the `meta`
-global, localization, storage, the deny-by-default access floor, the job
+global, localization, storage, deny-by-default access, the job
 queue's access rule, the CLI commands), and keeps the registry every
 feature module registers with. Beside it: the capability checks, the
 address and phone fields, and the client-safe helpers and React pieces
@@ -73,7 +73,7 @@ stops when a role grants a capability no module declared or
 | `theme.seasons`                                 | `{ from, to, palette }[]`   | none                 | Palette windows, `MM-DD`, that override `palette` while open.                                                                  |
 | `access.roles`                                  | `Record<string, boolean>`   | `{}`                 | Preset roles switched on or off by `<module>:<role>`.                                                                          |
 | `access.enforceTwoFactor`                       | `boolean`                   | on in production     | Whether a role that asks for two-step verification grants nothing until its holder enrolls. `ENFORCE_TWO_FACTOR` overrides it. |
-| `access.floor`                                  | `'refuse' \| 'report'`      | `'refuse'`           | The deny-by-default floor: refuse, or refuse nothing and log what it would have refused.                                       |
+| `access.denyByDefault`                          | `'enforce' \| 'report'`     | `'enforce'`          | Deny-by-default access: refuse what no rule allows, or refuse nothing and log what it would have refused.                      |
 | `access.agents.write`, `access.agents.read`     | `string[]`                  | `[]`                 | Collections an AI agent (MCP) may draft in, and those it may only read, as its person; none keeps agents off.                  |
 | `access.agents.publish`, `access.agents.delete` | `string[]`                  | `[]`                 | Collections of `write` where an agent may also publish, or delete, where its person may.                                       |
 
