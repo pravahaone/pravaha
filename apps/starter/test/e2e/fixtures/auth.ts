@@ -25,7 +25,7 @@ import {
   betterAuthSchemaOptions,
 } from '@pravahaone/payload-profile/auth'
 
-import { getPayloadClient, isNotFound } from './content'
+import { failure, getPayloadClient, isNotFound } from './content'
 
 /**
  * Authenticated sessions for the e2e suite. Payload's local strategy is
@@ -529,7 +529,7 @@ export class AuthFixtures {
         .delete({ collection: 'users', id, overrideAccess: true })
         .catch((error: unknown) => {
           // A spec may have erased its own user.
-          if (!isNotFound(error)) left.push(`users ${id}: ${String(error)}`)
+          if (!isNotFound(error)) left.push(`users ${id}: ${failure(error)}`)
         })
     }
 

@@ -92,6 +92,12 @@ type Created = { collection: string; id: number | string; slug: string }
 export const isNotFound = (error: unknown): boolean =>
   (error as { status?: number } | null)?.status === 404
 
+/** A failed delete's message with the database's own reason, which names the constraint. */
+export const failure = (error: unknown): string => {
+  const cause = (error as { cause?: unknown } | null)?.cause
+  return cause ? `${String(error)} (${String(cause)})` : String(error)
+}
+
 /**
  * Track everything a spec creates so `cleanup()` removes it, with
  * `payload.delete`, which deletes the row rather than trashing it: a trashed
@@ -127,7 +133,7 @@ export class Fixtures {
         .catch((error: unknown) => {
           // A spec may have deleted it already.
           if (!isNotFound(error)) {
-            left.push(`${item.collection} ${item.id}: ${String(error)}`)
+            left.push(`${item.collection} ${item.id}: ${failure(error)}`)
           }
         })
     }
