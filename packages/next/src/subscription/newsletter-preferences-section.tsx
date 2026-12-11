@@ -70,7 +70,7 @@ export const NewsletterPreferencesSection = ({
   // rest is saved (pending, where a link went out).
   const save = useMutation({
     mutationFn: async (): Promise<{ error?: string; notice?: string }> => {
-      const saved = await savePreferences({ tags: selected })
+      const saved = await savePreferences({ locale, tags: selected })
       if (!saved.ok) throw new FormRefusal(t('saveFailed'))
       const blocked = saved.blockedTags
       if (blocked.length > 0) {

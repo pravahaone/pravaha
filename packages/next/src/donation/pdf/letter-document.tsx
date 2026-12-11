@@ -68,7 +68,7 @@ const OrgHeaderBlock = ({
         </Text>
       ))}
       {org.taxId ? (
-        <Text style={tw('text-muted text-[9pt]')}>EIN: {org.taxId}</Text>
+        <Text style={tw('text-muted text-[9pt]')}>Tax ID: {org.taxId}</Text>
       ) : null}
     </View>
   </View>

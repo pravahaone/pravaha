@@ -12,7 +12,11 @@ import type {
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
 import { refusalMessage } from '@pravahaone/core/lib'
-import { Turnstile, turnstileEnabled } from '@pravahaone/core/react'
+import {
+  Turnstile,
+  turnstileEnabled,
+  useCurrentUser,
+} from '@pravahaone/core/react'
 import { submitForm } from '@pravahaone/payload-content/api'
 import { useSite } from '@pravahaone/payload-content/client/react'
 import { Button } from '@pravahaone/ui/components/ui/button'
@@ -65,6 +69,10 @@ export function FormBlock({
   const locale = useLocale()
   const tAll = useTranslations()
   const submissions = useSite().slugs.formSubmissions
+  // A signed-in member is told whether the submission is linked to them.
+  const { user } = useCurrentUser()
+  const hidesSender = (formFromProps as { doNotRecordSender?: boolean | null })
+    .doNotRecordSender
 
   const onSubmit = useCallback(
     (data: FormFieldBlock[]) => {
@@ -226,6 +234,13 @@ export function FormBlock({
                 />
               </div>
 
+              {user ? (
+                <p className="mb-4 text-sm text-muted-foreground">
+                  {hidesSender
+                    ? t('senderNotRecorded')
+                    : t('sendingAs', { name: user.name || user.email })}
+                </p>
+              ) : null}
               <Button
                 disabled={isSubmitting}
                 form={formID}
