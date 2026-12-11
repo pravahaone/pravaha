@@ -25,21 +25,23 @@ export type ColorSchemeState = {
   choices: readonly ColorSchemeChoice[]
 }
 
+/** Returns whether `value` is `system`, `light` or `dark`. */
 export const isColorSchemeChoice = (
   value: unknown,
 ): value is ColorSchemeChoice =>
   value === 'system' || value === 'light' || value === 'dark'
 
 /**
- * The visitor's light/dark choice, through `next-themes`: kept in local
- * storage, followed across tabs, and written to the document by its inline
- * script before first paint, the resolved scheme under `system` too. The
- * browser's own `color-scheme` is left to the palette CSS.
+ * The provider of the visitor's light or dark choice, through `next-themes`:
+ * kept in local storage, followed across tabs, and written to the root
+ * element by an inline script before first paint, resolved when the choice
+ * is `system`. The script also sets the root's `color-scheme`, so native
+ * controls and scrollbars follow it from the first paint.
  */
 export const ColorSchemeProvider = ({ children }: { children: ReactNode }) => (
   <ThemeProvider
     attribute={COLOR_SCHEME_ATTRIBUTE}
-    enableColorScheme={false}
+    enableColorScheme
     storageKey={COLOR_SCHEME_STORAGE_KEY}
   >
     {children}
@@ -49,10 +51,10 @@ export const ColorSchemeProvider = ({ children }: { children: ReactNode }) => (
 const subscribeNothing = () => () => undefined
 
 /**
- * The choice for the controls that offer the switch. The server's render,
- * and the first in the browser, read `system` on a light system, because a
- * first client render that differs from the server's is a hydration error
- * under React 19; `next-themes` reads storage in its first client render.
+ * Returns the visitor's choice, for a control that switches it. The server's
+ * render and the first in the browser report `system` resolved to `light`:
+ * `next-themes` reads storage in its first client render, and a first client
+ * render that differs from the server's is a hydration error.
  */
 export const useColorScheme = (): ColorSchemeState => {
   const { setTheme, systemTheme, theme } = useTheme()
