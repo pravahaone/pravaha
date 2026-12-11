@@ -1,0 +1,283 @@
+---
+title: Events and registrations
+description: "Publish an event with sessions, take registrations with a waitlist, change or call them off, and ask for a waiver"
+---
+
+This page covers an event from publishing it to calling it off: how a
+registration gets a place, what it asks of the guest's party, and how it is
+changed.
+
+- [Publish an event](#publish-an-event)
+- [How a registration gets a place](#how-a-registration-gets-a-place)
+- [Ask about the party](#ask-about-the-party)
+- [Let visitors register](#let-visitors-register)
+- [Change a registration](#change-a-registration)
+- [Move a session](#move-a-session)
+- [Call off an event](#call-off-an-event)
+- [Ask for a waiver](#ask-for-a-waiver)
+- [Show events on the site](#show-events-on-the-site)
+- [Publish calendar files](#publish-calendar-files)
+
+## Publish an event
+
+An event is one document in the `events`
+[collection](https://payloadcms.com/docs/configuration/collections), however
+many days or slots it runs. Each day or slot is a row of `sessions`, with
+its own start, end and capacity in people. Events have
+[drafts](https://payloadcms.com/docs/versions/drafts), and the public reads
+only what is published. Staff with `reservation.manageEvents` create and
+change events.
+
+| Field                       | What it sets                                                                                                                                         |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `location`, `venue`         | Where it is held. With both, it is held at the venue and the location is named as its organizer                                                      |
+| `sessions`                  | One row per day or slot: `startTime`, `endTime`, `capacity`, and a `place` when it is held somewhere other than the event's location                 |
+| `attendance`                | `whole-event`: a registration takes every session. `any-sessions`: the guest picks                                                                   |
+| `registrationOpen`                  | Whether the event takes registrations. On by default. Turning it on asks a capacity of every session                                                 |
+| `selfServiceDeadlineHours`  | The event's own self-service deadline                                                                                                                |
+| `reminderHoursBefore`       | The event's own reminder time, such as 24 for a day before                                                                                           |
+| `largestParty`              | The event's own party limit                                                                                                                          |
+| `party`                     | `askNames` and `countMinors`. See [Ask about the party](#ask-about-the-party)                                                                      |
+| `checkInOpensMinutesBefore` | The event's own check-in window                                                                                                                      |
+| `checkInStaff`              | Who of the desk staff at its location works its desk. Everyone with the grant, when it names nobody                                                  |
+| `lodging`                   | Whether a bed is offered with a registration. See [Offer a bed with a registration](/docs/modules/reservation/stays#offer-a-bed-with-a-registration) |
+| `pricing`                   | The registration's price. See [Prices and payments](/docs/modules/reservation/payments)                                                              |
+| `links`                     | Links shown on the ticket and in the event's emails                                                                                                  |
+
+Session times are always on the location's time zone, stored with Payload's
+companion fields (`startTime_tz`, `endTime_tz`). A time entered with another
+zone keeps its clock time in the location's zone. Every save keeps the span
+of the sessions in the event's own `startTime` and `endTime`.
+
+A capacity cannot be cleared while a registration holds or waits for a
+place in that session. An event with registrations cannot be deleted. The
+refusal says how many there are: call it off instead.
+
+## How a registration gets a place
+
+Registration is open while the event is published, `registrationOpen` is on, and
+the event is not over. The guest names the sessions and their party, and
+under `whole-event` attendance every session.
+
+The request is placed inside one database transaction, under a lock on the
+event's row. Two requests for the last seats are counted one after the
+other. A session's taken seats are the people of every `confirmed` or
+`attended` registration for it.
+
+- The party fits every session it asked for: the registration is `confirmed`.
+- It does not fit: the registration is `waitlisted`.
+- The party is larger than the event's `largestParty`, or else the site's:
+  the request is refused, naming the limit
+  (`reservation.refusals.partyTooLarge`).
+
+A member holds one registration per event, enforced by a unique index. A
+new request after a cancellation reopens the cancelled one.
+
+### The waitlist
+
+When a registration that holds seats is cancelled, the waitlist is promoted
+in the same transaction. Each promoted guest is emailed.
+
+- Waitlisted registrations are taken oldest first. A reopened registration
+  keeps the date it was first made.
+- Each is confirmed if its party fits every session it asked for, so a
+  smaller party behind a larger one may go first.
+
+A published save of the event promotes the same way, so raising a capacity
+or adding a session lets in those who now fit. A draft save changes nothing
+until it is published. Lowering a capacity leaves every registration as it
+is.
+
+Staff confirm a registration over capacity through
+`POST /api/registrations/:id/approve`, with a reason recorded as `overrideReason`. A
+status set to confirmed by hand in the admin panel is refused when the party
+does not fit, and records nothing.
+
+Through the collection's API, a member may only cancel. Sessions and party
+change through the change endpoint below.
+
+## Ask about the party
+
+Each person who comes with the registrant is a row of the party, so
+capacity, meals and check-in count every person. A row is an adult or a
+minor: a minor is a person under the site's `ageOfMajority`.
+
+| Setting               | Default | What it does                                                                                                                                                      |
+| --------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `party.askNames`      | Off     | Ask a name for every row. Off, a row says only adult or minor. At the desk a row without a name shows as the registrant's name and a number, such as `Pat Doe +2` |
+| `party.countMinors`   | On      | Count minors toward each session's capacity. Off, only adults take a seat, and the check-in list still shows how many minors are expected                         |
+
+Names are always asked when the event has a waiver or offers lodging. A row
+without one is refused with `reservation.refusals.guestDetailsNeeded`.
+
+A gender, from the site's `genders`, is asked only when the registration
+includes a bed. It is not kept otherwise. A member's own starts from their
+profile, and a member needs both names on file to register.
+
+## Let visitors register
+
+A visitor without an account registers on the event's page
+(`EventDetail`'s `EventRegistration`). They give a name, an email address
+and an optional phone number, and answer the captcha. They choose sessions,
+a price and a party as a member does. The registration is theirs, one per
+email address per event.
+
+A bed paid online needs an account (`signInToPayOnline`). An event that
+books a paid bed with every registration sends the visitor to sign in.
+
+A visitor is emailed everything a member is, with a link to their ticket
+instead of an account page. From the ticket they pay what is due and cancel,
+held to the self-service deadline. To change anything else, they reply to
+the email.
+
+## Change a registration
+
+After a registration is placed, its sessions and party change only through
+`PUT /api/registrations/:id/change`. Editing either field in the admin panel, or a
+member's `PATCH`, is refused.
+
+A registration's event never changes. Choosing another event in the admin
+panel, or a `PATCH` that names one, is refused, for staff too. To move a guest
+to another event, cancel the registration and register them there.
+
+The body carries the whole set as it should be: `sessionIds`, `party`, or
+both. A party row with an `id` is kept, so check-in records still point at
+it. A row without one is new. The registration is placed again under the
+event's lock, with its own seats set aside.
+
+| Who                                     | When                                                                          | May go over capacity | May go past the party limit   |
+| --------------------------------------- | ----------------------------------------------------------------------------- | -------------------- | ----------------------------- |
+| The guest                               | Before the self-service deadline (`reservation.refusals.tooLateToReschedule`) | No: refused          | No: refused, naming the limit |
+| The desk, at events whose desk it works | Any time                                                                      | No                   | Yes, with a `reason`          |
+| Whoever manages bookings                | Any time                                                                      | Yes, with a `reason` | Yes, with a `reason`          |
+
+A change that fits goes through, and a waitlisted registration that now
+fits is confirmed. A member's change that does not fit is refused, rather
+than leaving part of the party waitlisted. A party already past the limit
+keeps its size, and only growth is checked.
+
+A session or a party row with a check-in cannot be removed until the
+check-in is undone.
+
+The people and sessions already booked keep the amount agreed for them,
+even after the event's price changed. A person or session added is charged
+at the price of the day. What the guest still owes
+is `amountAgreed − amountPaid`, and the endpoint answers with `checkoutUrl`
+when the event is paid online. A change that frees seats promotes the
+waitlist. A change of sessions schedules the reminder again.
+
+Three screens call the endpoint:
+
+1. The member's dialog on the account page: the party, and the sessions
+   when the event lets the guest pick.
+2. The "Change this registration" panel on the registration in the admin
+   panel: sessions, party, a reason, and approval over capacity.
+3. "Add a name to this party" on the desk's screen, for a late arrival.
+
+## Move a session
+
+A published save that moves a session's time moves each registration's copy
+of it in the same transaction. The ticket, emails, reminder, self-service
+deadline and check-in window follow. Each guest holding or waiting for a
+place at the moved session is emailed the new time beside the old, once.
+
+A draft save moves nothing until it is published. When a location's time zone is
+corrected, the `reservationSyncEventTimezones` job moves every session there to
+the same clock time in the new zone, without an email.
+
+A session removed from the event is not followed. Its registrations keep it
+with its old times until staff change or cancel them.
+
+## Call off an event
+
+Set the event's `cancelled` field and publish. Its page stays up and says
+so, registration closes, and the desk no longer lists it.
+
+A job (`reservationCancelWithEvent`) then cancels every registration that
+holds or waits for a place, so the save returns at once. Each guest is told
+the event is off, a linked stay is cancelled with it, and no reminder is
+sent. Nobody is let in from the waitlist, and staff are not emailed once per
+registration. A registration already `attended` stays as it is.
+
+<Callout type="warn">
+  Setting `cancelled` back does not restore the registrations it cancelled.
+</Callout>
+
+## Ask for a waiver
+
+A waiver is one of the site's legal documents, from the collection
+`slugs.legalDocuments` names. A site without that collection asks no
+waiver, and has no `waiver-snapshots` collection and no waiver fields.
+
+A location, an event and a stay type each have a `waiverRule` (ask, none, or
+unset) and a `waiver` document:
+
+- An event's setting comes before its location's.
+- For a stay, the location's rule comes before the stay type's, and the
+  stay type's document before the location's.
+- With no rule set, a named document is asked, and no document means no
+  waiver.
+
+An event set to ask with no document is refused when saved. Once anyone has
+registered, an event that asked no waiver cannot start asking one. The
+event's `askedWaiver` gives a page the document it asks.
+
+A registration without `waiverAccepted`, for an event that asks a waiver, is
+refused. The acceptance is stamped with the time, who accepted (the member,
+or the staff member acting for a hosted guest), the language it was read in
+and a hash of the wording.
+
+The wording is frozen the first time anyone registers, as a row of
+`waiver-snapshots`, and the event's `waiver` can no longer change. A later
+edit of the legal document applies to future events only. A stay type's
+waiver is frozen onto each stay when it is requested.
+
+The ticket, the emails and the desk show the frozen copy. Where the
+document has no text in the guest's language, the copy of the language it
+falls back to in your `localization` is shown (the language's own
+`fallbackLocale`, else the default language). The acceptance records the
+language the guest read the page in.
+
+## Show events on the site
+
+The module reserves the pages under `/events/`, and leaves `/events` itself
+to your editors as an ordinary page, as the location module does.
+
+- `eventServer` in `@pravahaone/payload-reservation/server` lists upcoming
+  published events and finds one by slug. `heldSeats` gives the seats left
+  per session.
+- `EventDetail` in `@pravahaone/next/reservation` is the event's page, with
+  the registration form. `EventList` is a list of upcoming events.
+- The listing block lists events on an editor's page, and can narrow them to
+  one location.
+
+A post or an album may name an event: the module adds an `event` field to
+`posts` and `albums` when the content plugin is installed. The event's page
+lists the posts that name it under "Reports and stories". Once the first
+session has started, "Write the report" in the event's sidebar in the admin
+panel opens a new post with the kind, event, location and title filled in.
+It is shown only when the site's posts have the `report` kind.
+
+To email events to newsletter subscribers, list `events` among the
+[subscription](/docs/modules/subscription) module's collections.
+
+## Publish calendar files
+
+The plugin serves iCalendar files as public endpoints on the `events`
+collection:
+
+| Endpoint                                                     | What it holds                                                                    |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| `GET /api/events/calendar.ics?locale=<code>`                 | Every published event with a session to come, or one that ended within the month |
+| `GET /api/events/calendar.ics?locale=<code>&location=<slug>` | The same, for one location                                                       |
+| `GET /api/events/<slug>/calendar.ics?locale=<code>`          | One event. Its page links to it as "Add to calendar"                             |
+
+A file is at most ten minutes old, and an unpublished event's file is not
+found. A calendar that subscribed is told when an event is called off.
+
+Each session is written on its location's time zone with `TZID`, so a
+subscribed calendar keeps the venue's hour across a clock change. A session
+with no zone is written in UTC.
+
+`calendarPath` and `eventCalendarPath` build these paths, and `readCalendar`
+in `@pravahaone/payload-reservation/server` builds the file.

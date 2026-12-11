@@ -1,0 +1,4 @@
+{
+  "title": "Profile",
+  "pages": ["sign-in", "details", "records", "account-pages"]
+}

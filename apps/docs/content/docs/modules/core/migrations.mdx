@@ -1,0 +1,66 @@
+---
+title: Migrations
+description: "Changing the schema: one regenerated migration until the first production release, then a migration per change"
+---
+
+Your app holds the site's migrations. No package ships one, because the
+schema comes from the config your app assembles. The starter's database
+adapter runs them with `prodMigrations` at start in production, and sets
+`push: false`, so the database changes only through a migration. This page
+covers the two stages a site goes through.
+
+- [Before the first production release](#before-the-first-production-release)
+- [Cut the baseline](#cut-the-baseline)
+- [After the baseline](#after-the-baseline)
+
+## Before the first production release
+
+Until the site is in production, your app keeps one migration, generated
+again from the whole config on every schema change:
+
+```sh
+pnpm payload migrate:regenerate
+```
+
+It writes nothing when the config still matches. When it does write, the
+migration gets a new timestamped name and the old file is removed, as
+Payload does for its own templates. `pnpm payload migrate:check`, run by
+`pnpm starter check`, fails while a schema change has not been followed by
+a regenerate.
+
+A database that already ran the earlier file has its tables, so
+`payload migrate` fails on the new one. Rebuild it:
+
+```sh
+pnpm payload migrate:fresh
+```
+
+<Callout type="warn">
+  `migrate:fresh` drops every table first. Use it only on a database whose
+  data you can lose.
+</Callout>
+
+If a second migration was made with `migrate:create`,
+`pnpm payload migrate:regenerate --all` folds them back into one.
+
+## Cut the baseline
+
+In the commit that goes to production first, run once:
+
+```sh
+pnpm payload migrate:baseline
+```
+
+It writes `.baseline` beside the migration, with its name and its hash.
+
+## After the baseline
+
+Each schema change is a new migration:
+
+```sh
+pnpm payload migrate:create
+pnpm payload migrate
+```
+
+`migrate:regenerate` refuses from then on. `migrate:check` holds the
+baseline unchanged and first, with any number of migrations after it.

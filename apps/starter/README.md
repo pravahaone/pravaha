@@ -1,10 +1,10 @@
-# The reference site
+# The starter site
 
-Every Pravaha module installed in one Payload and Next.js app: the site, the
-staff panel at `/admin`, and the site's own adapters in
+Every Pravaha module installed in one Payload and Next.js app: the site,
+the admin panel at `/admin`, and the site's own adapters in
 `src/adapters/` (database, delivery, storage, wallets), read from its
-environment. `@pravahaone/create` scaffolds a site from these files;
-this app is also what the end-to-end suite runs against.
+environment. `@pravahaone/create` scaffolds a new site from these files,
+and the end-to-end suite runs against this app.
 
 ## Run it
 
@@ -13,20 +13,24 @@ From the repository root, with Node 24 and a Postgres database:
 ```shell
 pnpm install
 cp apps/starter/.env.example apps/starter/.env.local
-# Set PAYLOAD_SECRET, DATABASE_URL and FIELD_ENCRYPTION_KEYS in .env.local first
-# (openssl rand -hex 32 makes a secret or a key).
+# Set PAYLOAD_SECRET, and DATABASE_URL if yours differs, in .env.local first
+# (openssl rand -hex 32 makes a secret).
 pnpm starter payload migrate
 pnpm starter dev
 ```
 
-`.env.example` says what each variable does and what unset means;
-[Getting started](../docs/content/docs/getting-started.mdx) walks through
-the first account and the checks.
+`.env.example` says what each variable does and what happens when it is
+unset. [Getting started](../docs/content/docs/getting-started.mdx) walks
+through the first account and the checks.
 
 ## Deploy it
 
-[Deployment](../docs/content/docs/deployment.mdx) has the Vercel project
-settings (root directory, Node version, the variables), the storage a
-deploy keeps, and the job queue. `vercel.json` runs the queue every
-minute, which needs a plan whose crons run more than once a day; on one
-that does not, mail queued outside a request waits for the next run.
+[Deployment](../docs/content/docs/deployment/index.mdx) covers the Vercel
+project settings, storage, email, payments and the job queue.
+`vercel.json` runs the queue every minute, which needs a Vercel plan whose
+cron runs more than once a day. On a plan that does not, email queued
+outside a request waits for the next run.
+
+## License
+
+MIT

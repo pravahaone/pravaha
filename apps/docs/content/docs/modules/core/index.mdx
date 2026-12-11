@@ -1,0 +1,206 @@
+---
+title: Core
+description: "Core package: the site config, the environment report, roles and access, the media library and the CLI"
+---
+
+`@pravahaone/core` assembles your site from the modules. It reads and
+checks `pravaha.config.ts`, reads the environment, and gives you
+`pravaha()`, the Payload plugins that every module builds on.
+
+- `pravaha.config.ts`, checked at start, with defaults for what you leave out
+- A report of every setting and where its value came from
+- Roles and capabilities declared in code, with access refused unless a rule allows it
+- The `users` and `media` collections, media folders and the `meta` global
+- Storage over every module's uploads, and alt text for images
+- CLI commands for roles, migrations and checks
+
+The other pages of this section:
+
+- [Roles and access](/docs/modules/core/access): capabilities, roles,
+  grants, two-step verification and deny-by-default access
+- [Media](/docs/modules/core/media): the media library, images and alt
+  text
+- [Migrations](/docs/modules/core/migrations): changing the schema before
+  and after the first production release
+- [Write a module](/docs/modules/core/modules): the registry, plugin order,
+  refusals and endpoint answers
+
+Core's exports are in the [API reference](/docs/reference/api/core).
+
+## Set it up
+
+Spread `pravaha()` first into `plugins` in `payload.config.ts`. It returns
+two plugins: one that runs before every module, and a closing one that runs
+after them all. Each sets its own place in the order, so the order of the
+`plugins` list does not matter.
+
+```ts
+plugins: [
+  ...pravaha(config, {
+    media: { staticDir: path.resolve(dirname, '../public/media') },
+    storage,
+  }),
+  // ...the modules
+]
+```
+
+| Argument          | What it is                                                                                                                                                                                                                                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config`          | Your `pravaha.config.ts`, as `defineConfig` returns it                                                                                                                                                                                                                                                                                                         |
+| `disabled`        | Optional. `true` adds only what shapes the database: the platform's collections, global and fields, so the schema stays the same. It mounts no endpoint, command, start-up step or panel view of its own, and passes `disabled: true` to every module, each keeping what its own option keeps (their job tasks among them). Access rules stay. Default `false` |
+| `media.staticDir` | Where uploads are kept when no storage adapter takes them                                                                                                                                                                                                                                                                                                      |
+| `storage`         | Optional. `{ adapters, replaceObject }`: your storage adapters, given the slug of every upload collection the modules registered, and the function that writes a cleaned image over a direct upload. Without `replaceObject`, direct uploads are off. None keeps files on disk                                                                                 |
+
+Core imports no storage provider. As in Payload's templates, your site
+makes the adapters. The starter's `src/adapters/storage.ts` picks S3 or
+Vercel Blob by `STORAGE_PROVIDER`. See
+[Storage and media](/docs/deployment/storage).
+
+## What `pravaha()` installs
+
+| What                       | Detail                                                                                                                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users` collection         | The profile module's, with core's part added: `grants` (the roles held), the capabilities `/api/users/me` answers with, and `theme` among the preferences. Without the profile module, a minimal `users` with Payload's password sign-in |
+| `media` collection         | The public media library. See [Media](/docs/modules/core/media)                                                                                                                                                                          |
+| `media-folders` collection | The library's folders, through Payload's folders                                                                                                                                                                                         |
+| `meta` global              | The site's identity: `siteName`, `siteNameShort`, `siteDescription`, `siteTwitterHandle`, `defaultOgImage`, each change kept as a version. Page metadata and the email sender's name read it. See [Site identity](#site-identity)        |
+| Localization               | `site.locales` and `site.defaultLocale`, with fallback on                                                                                                                                                                                |
+| Storage                    | Your adapters, over every upload collection the modules registered                                                                                                                                                                       |
+| Job queue access           | A scheduler sending `Authorization: Bearer <CRON_SECRET>`, or a user with `core.runJobs`, which only `core:superuser` has                                                                                                                |
+| Dashboard nudges           | A list above the dashboard's widgets of what needs attention and which setup steps are done, shown to whoever can act on each                                                                                                            |
+| CLI commands               | The commands [below](#run-the-cli-commands)                                                                                                                                                                                              |
+
+The slugs are exported as `USERS_SLUG`, `MEDIA_SLUG`, `MEDIA_FOLDERS_SLUG`
+and `META_SLUG`.
+
+### Site identity
+
+The organization's name, its description and its share image are in the
+admin panel, in the `meta` global, because they are translated and staff
+own them. Each change is kept as a version, the last 50, and any can be
+restored; only an account with `core.siteIdentity` changes them or reads
+the versions. The logo is a file your app ships. The contact address, the
+time zone, the country and the currency are in `pravaha.config.ts`.
+
+At every start, core logs the configuration report and grants
+`core:superuser` to each verified account in `BOOTSTRAP_ADMIN_EMAILS`.
+
+## Configure the site
+
+A setting goes in one of three places:
+
+| Kind of value                                                                         | Where it goes               |
+| ------------------------------------------------------------------------------------- | --------------------------- |
+| Known when you build: languages, the currency, the look, the roles offered            | `pravaha.config.ts`, in git |
+| A secret, or a value that differs by environment: keys, URLs, providers               | The environment             |
+| What an editor changes without a deploy: the organization's name and its description  | The admin panel             |
+
+`defineConfig` checks `pravaha.config.ts` against a strict schema and fills
+in defaults. An unknown key or a wrong value stops the server at start, so
+a misspelled setting never falls back without a word. This is the
+starter's:
+
+```ts
+import { defineConfig } from '@pravahaone/core'
+
+export default defineConfig({
+  site: {
+    locales: [
+      { code: 'en', label: 'English', badge: 'EN' },
+      { code: 'es', label: 'Español', badge: 'ES' },
+    ],
+    defaultLocale: 'en',
+    timeZone: 'America/New_York',
+    contactEmail: 'hello@example.com',
+  },
+  currency: 'USD',
+  theme: {
+    identity: 'civic',
+    palette: 'graphite-cobalt',
+  },
+  access: {
+    agents: { write: ['posts'], read: ['tags', 'media'] },
+  },
+})
+```
+
+| Key                                  | What it sets                                                                                                                                                                        |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site.locales`, `site.defaultLocale` | The languages content is written in, and the one others fall back to                                                                                                                |
+| `site.timeZone`                      | The site's IANA time zone: a new location's, and an email's for a reader whose own zone is unknown                                                                                  |
+| `site.country`                       | Optional. With the page's language, decides how dates, numbers and amounts are written: `en` with `GB` writes "10 December 2026"                                                    |
+| `site.contactEmail`                  | Optional. The organization's email address: mail is sent from it where `mail.sender` names none, and the legal documents state it. One that is not an email address stops the start |
+| `site.reservedPaths`                 | Paths your app's own routes use, which no page or module may take                                                                                                                   |
+| `site.crawlers`                      | `refuseTraining: true` asks the crawlers that collect AI training data to stay away                                                                                                 |
+| `currency`                           | The three-letter currency every module that takes money uses. Default `USD`                                                                                                         |
+| `theme`                              | The identity, the palette, seasonal palettes, and your own. See [Theme](/docs/theme)                                                                                                |
+| `access`                             | Which preset roles are on, two-step enforcement, deny-by-default mode, and what an AI agent may reach. See [Roles and access](/docs/modules/core/access) and [Agents](/docs/agents) |
+
+Every key is in the [configuration reference](/docs/reference/configuration).
+The root entry of `@pravahaone/core` imports nothing from Payload, so a
+client component can read the config. Server code reads the checked config
+with `pravahaConfigOf(payload)` from `@pravahaone/core/plugin`.
+
+## Read the configuration report
+
+Code never reads `process.env` directly. Each area of settings has one
+reader, and a describer that reports on it. At start, the log prints every
+value with its source (`env`, `default` or `IGNORED`). A value a reader
+cannot use, such as a word where a number belongs, is `IGNORED` and the
+default stays. It warns about a
+variable that is set but read by nothing, with a spelling suggestion, and
+hides anything that looks like a secret.
+
+```sh
+pnpm payload config:show          # the same report, without a database
+pnpm payload config:show --json   # as data
+```
+
+Core reads these variables itself. The modules' variables are on their
+pages and in `apps/starter/.env.example`.
+
+| Variable                                                                                                                                                                      | Reader                   | What it does                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SERVER_URL`                                                                                                                                                      | `serverUrl()`            | The site's address for links and CORS. On Vercel, a preview's `VERCEL_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, come first      |
+| `BOOTSTRAP_ADMIN_EMAILS`                                                                                                                                                      | `bootstrapAdminEmails()` | Existing accounts, comma-separated, given `core:superuser` at every start once their address is verified                          |
+| `CRON_SECRET`                                                                                                                                                                 | `cronSecret()`           | The bearer token a scheduler sends to run the job queue                                                                           |
+| `ENFORCE_TWO_FACTOR`                                                                                                                                                          | `enforceTwoFactor()`     | Overrides when two-step verification is enforced. See [Roles and access](/docs/modules/core/access#require-two-step-verification) |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                                                                                                                      | `turnstileCaptcha()`     | Cloudflare Turnstile on forms a signed-out visitor sends. Unset, no captcha is checked                                            |
+| `STORAGE_PROVIDER`                                                                                                                                                            | `storageSettings()`      | `local` (the default), `s3` or `vercel-blob`                                                                                      |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_FORCE_PATH_STYLE`, `ASSETS_URL`, `BLOB_READ_WRITE_TOKEN` | `storageSettings()`      | The S3 and Vercel Blob providers. A missing required value falls back to `local`, and the report says so                          |
+
+`turnstileCaptcha({ origins, secretKey })` from `@pravahaone/core/captcha`
+gives the profile module Better Auth's captcha options and every other
+module its `captcha.verify`. The `Turnstile` widget in
+`@pravahaone/core/react` gets the token on the page. Give the widget the
+`action` the server's check expects: a token issued for another action is
+refused.
+
+A module adds its own describers with `registerDescribers`, each built
+with `resolveEntry`, which records whether a value was read, fell back or
+was absent.
+
+## Run the CLI commands
+
+Run each with `pnpm payload <command>` in your app. Most take `--json`.
+
+| Command                                                                              | What it does                                                                                                                           |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `config:show`                                                                        | Prints the configuration report                                                                                                        |
+| `users:list [--all]`                                                                 | Lists the accounts that hold a role, and their roles. `--all` lists every account                                                      |
+| `users:grant-role <email> <role>... [--at <slugs>] [--until <date>] [--note <text>]` | Grants roles. `--at` names the locations of a per-location role; `--until` ends the grant, a bare date at the end of that day on the site's clock. With `BOOTSTRAP_ADMIN_EMAILS`, the only way to grant `core:superuser` |
+| `users:revoke-role <email> <role>... [--at <slugs>]`                                 | Ends an account's grants of those roles. `--at` ends a per-location role at those locations only                                       |
+| `roles:describe [--role <key>]`                                                      | Lists the roles: what each is for, what it grants, whether it opens the admin panel and asks for two-step verification                 |
+| `access:check`                                                                       | Checks that every collection and global declares every operation through registered capabilities                                       |
+| `routes:check [--dir <dirs>]`                                                        | Checks that the reserved paths and your app's routes agree. Fails on a mismatch                                                        |
+| `types:check`                                                                        | Checks that `payload-types.ts` is what the config generates                                                                            |
+| `locales:check`                                                                      | Checks your site's messages against the modules' English                                                                               |
+| `migrate:regenerate`, `migrate:baseline`, `migrate:check`                            | See [Migrations](/docs/modules/core/migrations)                                                                                        |
+
+## Email and payments
+
+Sending email and text messages is the
+[messaging](/docs/modules/messaging) module's. Core keeps the `meta`
+global that the sender's name is read from. Stripe, the payments inbox
+and the payment instructions are the [payment](/docs/modules/payment)
+module's.

@@ -1,0 +1,218 @@
+---
+title: Prices and payments
+description: "Price an event or a stay, take the money online through Stripe or on arrival, ask staff to vouch and invite a gift"
+---
+
+Events, an event's lodging and stay types share one price shape. This page
+covers how to set a price, how the money is taken, and what a booking
+records of it. Stripe and the payments inbox belong to the
+[payment](/docs/modules/payment) module.
+
+- [Set a price](#set-a-price)
+- [Take the money online](#take-the-money-online)
+- [Take the money on arrival](#take-the-money-on-arrival)
+- [Ask staff to vouch for a registration](#ask-staff-to-vouch-for-a-registration)
+- [Invite a gift with the price](#invite-a-gift-with-the-price)
+- [Refunds](#refunds)
+- [What a booking records](#what-a-booking-records)
+
+## Set a price
+
+Each event, event lodging and stay type has a `pricing` group:
+
+| Field                       | What it sets                                                                                                                                            |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                      | `free`, `fixed`, `sliding` (the guest chooses between a minimum and a maximum) or `donation` (a suggested amount, zero allowed unless a minimum is set) |
+| `unit`                      | What the amount is multiplied by. See the table below                                                                                                   |
+| `currency`                  | The price's currency. Defaults to the module's `currency`                                                                                               |
+| `settlement`                | `now`, paid on Stripe's page when booking, or `on-arrival`, settled by staff. `now` is refused when Stripe is not set up                                |
+| `paymentReminderDays`       | Days before the start to remind a booking that still owes                                                                                               |
+| `invitesGift`               | Offer an optional gift beside a price paid now                                                                                                          |
+| `requiresStaffConfirmation` | A registration waits for staff before it holds a place. Events only                                                                                     |
+
+| Unit                     | Counts                                           | Used by       |
+| ------------------------ | ------------------------------------------------ | ------------- |
+| `per-person`             | The requester and each person in the party       | Events, stays |
+| `per-party`              | The booking once                                 | Events, stays |
+| `per-person-per-night`   | People times nights                              | Stays         |
+| `per-party-per-night`    | Nights                                           | Stays         |
+| `per-person-per-session` | People times the sessions the registration holds | Events        |
+| `per-party-per-session`  | The sessions the registration holds              | Events        |
+
+Amounts are whole numbers in the currency's smallest unit, as Stripe takes
+them. A guest at one day of three pays for one under a per-session unit,
+and a change of sessions prices it again.
+
+A stay's price is a contribution toward its costs, and the booking page and
+emails word it so. A stay type and an event's lodging offer no `donation`
+mode. A stay type's `nightValue`, read by staff only, is an estimate of what
+a night is worth. A gift paid with a stay carries that value to its donation
+receipt.
+
+A bed booked with an event is priced by the event's lodging price when it
+has one, else by the stay type's, over the nights and the people who stay.
+`quoteBooking` in `@pravahaone/payload-reservation/lib` does the
+calculation, the same on the page and on the server.
+
+## Take the money online
+
+With `settlement: 'now'`, a confirmed registration's request answers with a
+Stripe Checkout page. Your Stripe Dashboard settings decide which payment
+methods the guest sees. Card details never reach your site.
+
+- The page expires after 30 minutes. Paid, the webhook records the payment.
+  Expired unpaid, the registration is cancelled and its seat goes to the
+  waitlist.
+- A registration promoted from the waitlist pays from the account page, with
+  no expiry.
+- A stay is paid from the account page once a coordinator has confirmed it.
+
+A payment method that settles later, such as a bank debit, marks the booking
+`processing` until Stripe says it cleared. Nothing asks for the money again
+in the meantime. A page the guest has paid whose Stripe event has not
+arrived yet counts the same: no new page opens until the event records the
+payment. If it fails, a registration that had paid nothing gives
+its seat back and is cancelled. Any other booking is told to pay again.
+
+The Stripe events are listed in the
+[reference](/docs/modules/reservation/reference#stripe-events).
+
+The account's one Stripe customer is kept on `users`.
+
+## Take the money on arrival
+
+With `settlement: 'on-arrival'`, the guest pays outside Stripe: before they
+come or at the desk. Nothing is cancelled for being unpaid. The desk's list
+can show only those who owe, with the amount and how they said they would
+pay. Releasing a seat is a person's decision.
+
+1. When booking, a member may say how they mean to pay
+   (`payment.declaredMethod`). The account page and the confirmation email
+   then show what is owed and your instructions for that method. With no
+   method chosen, they show the instructions for every method you take,
+   from the payment module's `waysToPay` option.
+2. When `paymentReminderDays` is set, the `reservationRemindPayment` job
+   emails a booking that still owes, that many days before its start, once.
+   A booking made after that point is not reminded, since its confirmation
+   has just said how to pay. A booking paid online that still owes then (its
+   checkout expired, or its debit came back) is reminded too, and sent to its
+   account page.
+3. A member who sent the money by Zelle or check may report it. The
+   booking's status then reads `reported`, and no reminder asks for the
+   money until the report is matched or closed. See
+   [reported payments](/docs/modules/payment/reports).
+4. Staff record each payment: at the desk, in the admin panel, or from the
+   payments inbox.
+
+Registrations and stays are targets of the payments inbox
+(`reservation.registrations`, `reservation.stays`). For a money transfer, the inbox
+offers:
+
+- For a known payer, their bookings that still owe
+- A desk payment already typed in for the same method and amount within a
+  few days. Attaching it fills its reference and adds no second payment.
+- For a payer nobody knows, the bookings whose open amount is exactly the
+  transfer's
+
+Settling never records more than is owed.
+
+A stay owes nothing until a coordinator confirms it, so the guest is
+emailed what is owed and how to pay at that moment. A bed booked with a
+registration is paid the way the registration said. Its reminder follows the
+price it was booked under.
+
+## Ask staff to vouch for a registration
+
+Set `requiresStaffConfirmation` on an event's price when its places are
+scarce. A member's registration that fits and owes money is then `pending`.
+It holds no seat. The member is told so, with how to pay, and the event
+coordinators of its location and whoever manages bookings are emailed at
+once.
+
+Three things confirm it, each counting seats under the event's lock:
+
+1. `POST /api/registrations/:id/vouch`: a staff member gives their word, with a
+   reason. It is recorded with who and when in `vouch`.
+2. The payments inbox, when an allocation pays the agreed amount.
+3. The desk, when the money it takes pays it. The desk staff member is
+   recorded as the one who vouched.
+
+Part of the money confirms nothing. If the event has filled meanwhile, the
+vouch answers `409`, or waitlists the registration when the request sets
+`waitlistIfFull`. The inbox refuses the whole allocation until staff
+waitlist the registration or approve it over capacity. The desk keeps the
+money it was given and waitlists the registration.
+
+The desk cannot vouch without money. Its screen offers a waiting
+registration the payment form, and names who can vouch.
+
+- A booking staff make themselves, such as a walk-in, is confirmed as they
+  make it.
+- A free registration never waits.
+- A registration promoted from the waitlist becomes `pending` when the
+  price asks for a vouch.
+- Only a registration that holds a place links to its ticket.
+
+## Invite a gift with the price
+
+When the module's `gifts` option is on, a price paid now may set
+`invitesGift`. The booking form then takes an optional gift, kept as
+`payment.gift`. It is never part of `amountAgreed`, so the amount owed, the
+desk, the payments inbox and the status leave it out.
+
+The booking's first online payment charges the gift as its own line on the
+Stripe page. The webhook records only the booking's part, and marks the gift
+given (`payment.giftGiven`) so a later payment does not charge it again.
+The [donation](/docs/modules/donation) module records the gift as a
+donation for the booking's location, with its own receipt.
+
+A gift is not offered on a price paid on arrival. A guest can also give
+more than is owed at the house desk: see
+[Take money at a house](/docs/modules/reservation/check-in#take-money-at-a-house).
+
+## Refunds
+
+A booking with a payment recorded cannot be deleted by a signed-in user. It
+is cancelled, and refunded where money is owed back. A write with no user,
+such as your own script on the Local API, may still delete it.
+
+Staff are told when money may be owed back. The email of a cancelled
+booking says what it had paid. A change that leaves a registration costing
+less than was paid emails `notify.bookings` with what was agreed before and
+after, what was paid, and what is owed back. Nothing is refunded by itself.
+
+Staff refund a booking in Stripe, not on your site. The payment module reads
+each refund of a booking and raises it in the payments inbox for a person.
+The booking is not changed, since whether it stands is the organization's
+decision. A payment in another currency than the booking's, or for a
+booking already cancelled, is recorded nowhere and raised in the inbox
+whole.
+
+A dispute of a booking's payment is raised in the inbox too, and emailed
+when it opens and when it is won or lost: for a registration to
+`notify.bookings`, for a stay to `notify.stays`. The email links the
+booking and its line in the inbox. The booking is not changed, its guest
+can still check in, and the guest is not written to.
+
+<Callout type="warn">
+  There is no card hold. Every booking is charged when it is paid, so a
+  refund costs the processor's fee.
+</Callout>
+
+## What a booking records
+
+A registration and a stay keep their money in a `payment` group.
+
+| Field               | What it holds                                                                                                                                                  |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amountAgreed`      | The amount agreed at booking                                                                                                                                   |
+| `entries`           | One row per payment: amount, method, when, who recorded it, reference and `source` (`processor` for Stripe, `staff` for the desk and the admin panel, `inbox`) |
+| `amountPaid`        | The sum of the entries, worked out on every save                                                                                                               |
+| `status`            | `none`, `due`, `processing`, `reported` or `paid`, worked out on every save                                                                                    |
+| `settlement`        | Copied from the price, so a later price change leaves the booking as agreed                                                                                    |
+| `discountReason`    | Why staff changed the agreed amount                                                                                                                            |
+| `declaredMethod`    | How the guest said they would pay                                                                                                                              |
+| `gift`, `giftGiven` | The gift offered with the price, and whether it was charged                                                                                                    |
+
+Only staff change the amounts or add an entry. A guest sees their own
+payments, without an entry's note, who recorded it, or the discount reason.

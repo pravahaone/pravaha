@@ -1,0 +1,109 @@
+---
+title: Bank feed
+description: "Reading your organization's bank account into the payments inbox through Stripe Financial Connections"
+---
+
+The bank feed reads your organization's own bank account through Stripe
+Financial Connections, so payments reach the
+[payments inbox](/docs/modules/payment/inbox) without anyone importing a
+file. This page covers turning it on and what it reads. Stripe's side of
+the setup is on
+[Deployment](/docs/deployment/payments#turn-on-the-bank-feed).
+
+- [Turn it on](#turn-it-on)
+- [Link the bank account](#link-the-bank-account)
+- [What a read does](#what-a-read-does)
+- [When the bank voids a payment](#when-the-bank-voids-a-payment)
+
+## Turn it on
+
+Pass a feed with the bank profile that reads its descriptions:
+
+```ts
+import { stripeBankFeed } from '@pravahaone/payload-payment/stripe'
+
+paymentPlugin({
+  // ...
+  bank: {
+    profiles: [bank],
+    feed: stripeBankFeed({ profile: bank }),
+  },
+})
+```
+
+The feed needs the Stripe adapter in `processors`, and Stripe's approval
+for reading transactions.
+It runs as two [jobs](https://payloadcms.com/docs/jobs-queue/overview),
+so your site must run the job queue:
+
+| Job                         | When                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------- |
+| `paymentImportBankFeed`     | Hourly, and on Stripe's refresh event. One at a time                                      |
+| `paymentFlagUnfoundReports` | Daily. See [Reported payments](/docs/modules/payment/reports#when-the-money-is-not-found) |
+
+Change when they run with `bank.schedule`. `payload payment:import-bank-feed`
+reads the feed now.
+
+## Link the bank account
+
+The inbox's list menu has **Bank feed**. It lists the linked accounts,
+whether each is read and when Stripe last fetched it. It offers:
+
+- **Link a bank account**, to holders of
+  `payment.managePaymentInstructions`. Stripe's own window opens through
+  Stripe.js, so the bank login never reaches your site. The link asks for
+  transactions only.
+- **Read it now**
+
+Above the inbox list, a notice says when no account is read, when one is
+no longer read because the bank's consent lapsed or the link was cut, or
+when Stripe's last fetch failed.
+
+| Endpoint under `/api/incoming-payments` | What it does                           |
+| --------------------------------------- | -------------------------------------- |
+| `GET /bank-feed`                        | The linked accounts                    |
+| `POST /bank-feed/link`                  | Starts a Financial Connections session |
+| `POST /bank-feed/read`                  | Reads the feed now                     |
+
+Each answers 404 when no feed is set.
+
+## What a read does
+
+The feed reads every active account linked with the `transactions`
+permission under the Stripe customer marked as your organization's own. It
+never reads an account a member linked to pay. The mark is a metadata pair,
+`{ key: 'bank_feed', value: 'own-account' }` unless you pass another as
+`ownAccount` on `stripeBankFeed`, and the first link makes the customer
+with it. If your account was linked under another pair, name that pair in
+`ownAccount`, or rename the pair on the customer in Stripe's Dashboard.
+
+- Each account is subscribed to Stripe's daily refresh the first time it is
+  read. Each read also asks Stripe to fetch again when Stripe allows, about
+  an hour after the last. Stripe's
+  `financial_connections.account.refreshed_transactions` event queues a
+  read.
+- A read asks only for what changed since the last full read, kept per
+  account in `payload.kv`. Once a day, or with nothing kept, it reads the
+  last 30 days whole (`days` on `stripeBankFeed`).
+- It records each credit the profile's description patterns recognize,
+  pending or posted, keyed by Stripe's transaction id, which stays the same
+  when the transaction posts.
+
+## When the bank voids a payment
+
+A pending credit the bank voids is set aside. If it was already
+allocated, it is taken back as a returned payment:
+
+1. Each part whose target can take its entry back does: a booking or an
+   order owes again, and a booking's guest is emailed that the payment did
+   not go through.
+2. The reports it settled are closed, saying the bank voided it.
+3. The row is set aside, and a refund row tells staff what was undone and
+   what is theirs to decide.
+
+A donation is never taken back by the feed. Its line on the refund row says
+whether its receipt was already sent. If the refund row cannot be written,
+the next read raises it.
+
+A `BankFeed` is an interface (`accounts`, `link`, `transactions`), so
+another provider can be another adapter behind the same inbox.

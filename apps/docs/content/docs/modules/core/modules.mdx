@@ -1,0 +1,233 @@
+---
+title: Write a module
+description: "Building a module or a site plugin on core: the registry, plugin order, reserved paths, refusals and endpoint answers"
+---
+
+A module is a Payload plugin that also writes to core's registry. Your app
+can add a plugin of its own the same way. This page covers what core gives
+a module and the rules a module follows.
+
+- [Start a module](#start-a-module)
+- [Choose the plugin order](#choose-the-plugin-order)
+- [Reserve paths and add account links](#reserve-paths-and-add-account-links)
+- [Name what a member holds](#name-what-a-member-holds)
+- [Extend another module's collection](#extend-another-modules-collection)
+- [Use the shared helpers](#use-the-shared-helpers)
+- [Refuse a request](#refuse-a-request)
+- [Answer from an endpoint](#answer-from-an-endpoint)
+
+## Start a module
+
+`pravaha()` keeps its registry on `config.custom.pravaha`. Reading the
+registry where `pravaha()` has not run throws, so a module checks
+`plugins` for Pravaha before it registers anything. A module's options are
+its plugin's argument, checked when the plugin runs.
+
+```ts
+import { definePlugin } from 'payload'
+
+import {
+  PLUGIN_ORDER,
+  PRAVAHA_PLUGIN_SLUG,
+  registerAccountNav,
+  reservePaths,
+} from '@pravahaone/core/plugin'
+
+export const hallPlugin = definePlugin({
+  slug: 'hall',
+  order: PLUGIN_ORDER.onPlaces,
+  plugin: ({ config: payloadConfig, plugins }) => {
+    payloadConfig.collections = [
+      ...(payloadConfig.collections ?? []),
+      bookings,
+    ]
+    if (!plugins[PRAVAHA_PLUGIN_SLUG]) return payloadConfig
+    reservePaths(payloadConfig, 'hall', ['/hall/book', '/account/bookings'])
+    registerAccountNav(payloadConfig, 'hall', [
+      {
+        href: '/account/bookings',
+        label: 'hall.nav.bookings',
+        icon: 'calendar',
+        placement: ['account'],
+        order: 50,
+      },
+    ])
+    return payloadConfig
+  },
+})
+```
+
+Roles and capabilities are declared in the same plugin. See
+[Roles and access](/docs/modules/core/access#declare-a-role-or-a-capability).
+
+## Choose the plugin order
+
+Each module sets Payload's `order` to one band of `PLUGIN_ORDER` from
+`@pravahaone/core/plugin`, by what must exist before it runs. A site can
+then list its plugins in any order.
+
+| Band             | `order`                       | What runs there                                                          |
+| ---------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| `platform`       | -100                          | `pravaha()`: the registry and the collections every module extends       |
+| `delivery`       | -60                           | messaging: the email adapter and the SMS service                         |
+| `accounts`       | -55                           | profile: the `users` collection and the profile on it                    |
+| `payments`       | -50                           | payment: the Stripe customer on `users`, the inbox, payment instructions |
+| `content`        | 0                             | content, and every plugin that sets no `order`                           |
+| `onContent`      | 10                            | location, publication: what extends content's collections                |
+| `onPlaces`       | 20                            | donation, reservation, store: what belongs to a place and an account     |
+| `onModules`      | 30                            | subscription: what emails the documents of the modules before it         |
+| `overAll`        | 100                           | search, SEO, translate: what covers every module's collections           |
+| `contentClosing` | `Number.MAX_SAFE_INTEGER - 1` | content's last plugin                                                    |
+| `closing`        | `Number.MAX_SAFE_INTEGER`     | `pravaha()`'s last plugin                                                |
+
+A plugin of your own that extends a module's collection sets an `order`
+above that module's band.
+
+`pravaha()`'s last plugin runs after all the others. It adds one Sharp
+transformer over every registered image collection, builds the storage
+adapters over every upload collection, installs the alt-text plugin, runs
+the steps modules asked for with `registerAfterPlugins`, closes the `users`
+fields no rule lists, and checks every collection's access for the
+deny-by-default report.
+
+The modules Pravaha ships import nothing from core. Core registers each
+one's capabilities, roles, deny-by-default access, paths, navigation and
+boot report entries for it, in `src/plugin/adapters/`, when `pravaha()`
+finds that module's plugin in `plugins`.
+
+## Reserve paths and add account links
+
+`reservePaths` claims site paths, without their language, so no editor
+can publish a page there and no other module can take them. A path ending
+in `/*`, such as `/locations/*`, claims what lies beneath and leaves the
+landing page to editors. Two modules claiming one path stop the server at
+start. `notReservedPath` checks a slug or a redirect's `from` against the
+claims.
+
+`registerAccountNav` adds links to the signed-in menu. Read them back with
+`accountNavOf(payload, placement)`. `label` is a message key in the
+module's namespace.
+
+## Name what a member holds
+
+The profile module counts what an account holds, for example before it
+closes one. Every collection of a module that relates to `users` is named
+in one of two lists from `@pravahaone/core/plugin`:
+
+| List                         | What it holds                                                                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PRAVAHA_RECORD_LABELS`      | By `<collection>.<field>`, a message key with a `{count}` plural for what a member is told they hold                                                                             |
+| `PRAVAHA_INCIDENTAL_RECORDS` | Rows that point at a person without being theirs to lose, such as an audit trail or staff notes. They move with the person when accounts are merged, and are not counted as held |
+
+The site passes both to the profile module, as `recordLabels` and
+`incidentalRecords`, beside `PRAVAHA_RECORDS`. A relationship neither
+names counts as held.
+
+`PRAVAHA_TRANSLATABLE` lists, by module, the collections and globals a
+site passes to `translatePlugin()`. `translate: false` on one keeps track
+of changed languages without machine translation.
+
+## Extend another module's collection
+
+Add to a collection or global an earlier plugin made the way Payload's own
+plugins do: map `config.collections` to a copy with your fields, and your
+hooks after the owner's.
+
+The content module keeps its own registries for blocks, listings and
+search. See [Blocks and listings](/docs/modules/content/blocks).
+
+To handle Stripe events, call `registerStripeWebhooks(config, module, handlers)`
+from `@pravahaone/payload-payment/stripe`. The payment module's one webhook route,
+`/api/payment/webhooks/stripe`, checks each event's signature and runs each
+module's handler for its type. `getStripeClient(payload)` returns the Stripe
+client.
+
+## Use the shared helpers
+
+| Entry                        | Helpers                                                                                                                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@pravahaone/core/fields`    | `deepMerge`. A slug is Payload's own `slug` field                                                                                                                                        |
+| `@pravahaone/payload-fields` | The postal address (`./address`) and phone (`./phone`) fields                                                                                                                            |
+| `@pravahaone/core/lib`       | The country list, `countryLabel`, `countryOptions`, `formatPhoneDisplay`, `appleMapsUrl`, `googleMapsUrl`, and the locale helpers `isLocaleCode`, `localeLabelOf` and `swapLocaleInPath` |
+| `@pravahaone/core/react`     | `PostalAddress`, `PhoneLinks`, `DirectionsLink` (its text is a `label` prop), `loadGoogleMapsScript`, `validateAddress`                                                                  |
+| `@pravahaone/core/hooks`     | `populatePublishedAt`                                                                                                                                                                    |
+| `@pravahaone/core/tokens`    | `createToken()` and `confirmationExpiry()` for links sent by email, and `safeEqual()` to compare a secret in constant time                                                               |
+| `@pravahaone/shared/payload` | `createStampPublicIdHook({ collection })`, which sets `publicId` from a `uuidv7` id after insert. It is not unique alone: verify an HMAC tag when looking one up                         |
+| `@pravahaone/core/plugin`    | `siteLocaleCodesOf`, `defaultLocaleOf` and `isSiteLocale` on a Payload instance                                                                                                          |
+
+A module clears a changed page from the cache through the `revalidate`
+option its site passes: `nextRevalidate` from `@pravahaone/next/revalidate`
+in a Next.js site. It does nothing outside a request, such as in a seed, a
+CLI command or a job.
+
+## Refuse a request
+
+An endpoint, a hook or a field validator refuses with an English sentence
+for the log and the admin panel, and a message key for the page. A request
+to `/api/*` does not carry the page's language, so no page shows the
+sentence.
+
+```ts
+import { refusalResponse, refuse } from '@pravahaone/core/refusals'
+
+throw refuse(409, 'reservation.refusals.full', 'Only 2 places are left.', {
+  left: 2,
+})
+
+return refusalResponse(
+  404,
+  'profile.refusals.notYourNumber',
+  'That number is not on your account.',
+)
+```
+
+`refuse` is an `APIError` whose `data` carries `{ refusal: { key, values } }`.
+`refusalResponse` puts the same in an endpoint's JSON. On the page,
+`refusalMessage({ body, fallback, sentences, t })` from
+`@pravahaone/core/lib` returns the refusal's message, or your own failure
+sentence. `t` is `useTranslations()` with no namespace.
+`useRefusalMessage(sentences)` in `@pravahaone/core/react` wraps it.
+
+A field validator can return only a sentence. A module keeps those
+sentences as constants beside its validators, such as the profile
+module's `ADDRESS_FIELD_SENTENCES`, and `sentences` maps each to a message.
+
+`tools/scripts/check-server-strings.mjs`, in `pnpm check`, finds a
+sentence with no key in a module's server code, a key that is not a
+message, and a page that reads `message` or `error` out of a response. A
+file only staff reach says so with `// server-strings: staff — <why>`,
+since the admin panel is in the default language only. A sentence no page
+shows is marked `// server-string: <reason>`.
+
+## Answer from an endpoint
+
+An endpoint usually writes with `overrideAccess: true` after its own
+checks. Never answer with that write's result: a document read past access
+holds every related account whole, with field access skipped. Answer with
+the document as the caller may read it, at depth 0, as Payload's REST API
+answers a write:
+
+```ts
+import { readAsCaller } from '@pravahaone/core/db'
+
+await req.payload.update({
+  collection: 'registrations',
+  id,
+  data,
+  overrideAccess: true,
+  req,
+})
+return Response.json(await readAsCaller(req, 'registrations', id))
+```
+
+`readAsCaller` returns `null` when the caller may not read the document.
+Answer such a caller with a projection made for them. A link token on an
+account, such as an account closure's, is stored as a hash in a `hidden`
+field, as Payload hides its own reset tokens, so no read returns it. The
+code that checks one reads it with `showHiddenFields`.
+
+`tools/scripts/check-endpoint-answers.mjs`, in `pnpm check`, holds the
+rule. Every `Response.json` and `NextResponse.json` answers with
+`readAsCaller`, a literal, or an object built from such answers. Anything
+else, such as a count, carries `// answer: <why it names no account>` on
+its line or the line above.

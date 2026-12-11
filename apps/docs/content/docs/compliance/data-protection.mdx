@@ -1,0 +1,95 @@
+---
+title: Data protection
+description: 'Data protection on the platform: the services that receive personal data, field encryption and photos'
+---
+
+This page covers who else receives personal data, and how the platform
+protects what it stores.
+
+- [Processors](#processors)
+- [Field encryption](#field-encryption)
+- [Photos](#photos)
+
+## Processors
+
+These are the services your privacy notice names as receiving personal
+data. Each is off when its key or option is left out, except the mail
+provider, which sending email needs.
+
+| Service | What it receives | When |
+| --- | --- | --- |
+| Stripe | The account's name, email and public id (its Stripe customer); what is being paid for; the card or bank details the payer types on Stripe's checkout page | A card payment; a customer is made on the first one and deleted when the account is erased |
+| Stripe Financial Connections | The organization's own bank rows: payer names, amounts, dates, Zelle numbers | Every read of the bank feed, which is off by default |
+| Resend | The recipient, the subject and the body of every email. A newsletter goes in batches, and no contact list is kept there | Every email |
+| Twilio | A phone number and a one-time code | Confirming a phone, and a sign-in code by text, where an SMS gateway is set |
+| OpenFreeMap | The visitor's IP address and the area of the map | A page with a map |
+| Cloudflare Turnstile | The visitor's IP address and browser details, from the widget; the token, from the server | Sign-up, the newsletter form, a form a visitor sends without signing in |
+| Google Cloud Translation | The localized text of the listed collections, which can include names and biographies | When a document is saved, or published where it has drafts, and a translation provider is set |
+| Gravatar | A SHA-256 hash of the member's email, and the viewer's IP address | Each avatar without a photo, where `avatars.gravatar` is on (off by default) |
+| Google Maps and Address Validation | The typed address, and what Google's scripts read in the browser | An address form, where `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is set |
+| Google and Apple sign-in | The sign-in exchange. They return a name, an email and, from Google, a photo | When a member chooses them |
+| Google Wallet and Apple Wallet | The holder's name, the number in the party, the event and the venue | When a member adds a ticket to a wallet |
+| A vision model for alt text | A resized copy of each image staff ask it to describe | On request, where a provider is set |
+| YouTube and Vimeo | The visitor's IP address and what a video player reads | After the visitor presses play |
+| jsDelivr | The staff member's IP address, when the admin panel loads Payload's code editor | Opening a JSON or code field in the admin panel |
+
+## Field encryption
+
+Encrypted fields use Payload's own `encrypt`: AES-256-GCM under a key
+derived with HKDF. A value altered in the database fails to decrypt rather
+than reading back changed. Two fields are encrypted: the birthdate, and a
+legal entity's signature image.
+
+- `FIELD_ENCRYPTION_KEYS` holds the keys, apart from `PAYLOAD_SECRET`, so
+  the two rotate separately. It is a comma-separated list of random secrets
+  of at least 32 characters, such as `openssl rand -base64 32` makes.
+- The first key encrypts, and every key is tried on read.
+- With no key, saving an encrypted field fails with an error. Plain text is
+  never stored.
+- The boot report shows how many keys are set, never a key.
+
+[Set the secrets](/docs/deployment#set-the-secrets) gives the steps to
+rotate the keys with `fields:reencrypt`. If the keys are lost, the data is
+lost.
+
+Encryption protects against a stolen or leaked backup, a stray dump, an
+exposed replica or a leaked database password. It does not protect against
+the people who run the site. The app decrypts to work, so anyone with
+deploy or environment access can read the values. A privacy notice must
+not claim otherwise.
+
+## Photos
+
+A phone photo's EXIF data says where and when it was taken, and on what.
+Every image uploaded to the media library is encoded again before it
+reaches storage, which removes that data. A direct upload's processed
+original replaces the file the browser sent. Videos, audio and PDFs are
+stored as uploaded, with whatever the device wrote into them: a phone
+video keeps the place it was recorded. What the picture shows is the
+editor's judgment.
+
+Alt text can be written by a vision model your site chooses (see
+[Generate alt text](/docs/deployment/storage#generate-alt-text)). It
+receives a resized copy of each image it is asked about. The platform adds
+one rule to the model's instructions: never name or guess who a person is,
+or their age, faith, ethnicity or health.
+
+### Albums
+
+Album photos are not in the media library. They are private files, each
+visible to everyone, to anyone signed in, or to a named group. Outside the
+admin panel, a photo is shown only after someone records who can be
+recognized in it (nobody, adults only, or a child among them) and approves
+it. See [Albums and records](/docs/modules/content/albums).
+
+Whoever publishes an album confirms that everyone who can be recognized
+agreed to be shown, and that no child who can be recognized is shown
+without a parent's or guardian's agreement. Who confirmed, when, and the
+sentence as it read are kept with the album. Whether that rests on a
+photography clause in an event's waiver, and how the clause reads, is for
+your site to settle with its own advice.
+
+Every album page links "Ask us to remove it" to the contact page
+(`/contact`). Have the contact form send such requests to whoever manages
+the albums. Removing a photo deletes its file, and no copy stays in the
+image optimizer's cache, since album pictures never pass through it.

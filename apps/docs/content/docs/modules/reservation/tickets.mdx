@@ -1,0 +1,186 @@
+---
+title: Tickets and messages
+description: "The registration's ticket and QR code, the emails each guest and staff member gets, and passes for Apple Wallet and Google Wallet"
+---
+
+Every registration that holds a place has a ticket. This page covers what
+the ticket carries and who can open it, the emails the module sends, and
+how to offer the ticket as a phone wallet pass.
+
+- [The ticket](#the-ticket)
+- [Times on the venue's clock](#times-on-the-venues-clock)
+- [What a guest is emailed](#what-a-guest-is-emailed)
+- [What staff are emailed](#what-staff-are-emailed)
+- [Add a ticket to a phone's wallet](#add-a-ticket-to-a-phones-wallet)
+
+## The ticket
+
+A ticket code looks like `RSV-<publicId>-<tag>`. The tag is a signature of
+the registration's id, keyed from your `PAYLOAD_SECRET`, so a code cannot be
+forged. `ticketCode` on a registration is worked out on every read.
+
+The ticket shows:
+
+- A QR code of `/events/check-in/<code>`. It carries no language, so the
+  phone that scans it opens the page in its own: a volunteer works the desk
+  in theirs.
+- The code itself, and a six-character `checkInCode`, unique within the
+  event, for the desk to type when the QR cannot be scanned.
+- The sessions, the party, the waiver accepted, the event's `links` and your
+  `links.donate`.
+
+What the QR's address opens depends on who opens it:
+
+| Who                             | Sees                                                      |
+| ------------------------------- | --------------------------------------------------------- |
+| The registration's owner        | Their ticket                                              |
+| Staff who work the event's check-in desk | The desk's screen for it. `?view=ticket` shows the ticket |
+| Anyone else signed in           | Nothing                                                   |
+| Not signed in                   | The sign-in page, then back                               |
+
+The link in the guest's email also carries a key for that one ticket
+(`?k=`). The key opens the ticket without signing in, which a hosted guest
+or a visitor needs. The code alone, as the QR carries it, opens only the
+sign-in page. The ticket page is not indexed and sends no referrer.
+
+`GET /api/registrations/ticket/:code/qr` serves the QR as a PNG, for a code your
+site issued. The emails show the same image and attach it.
+
+## Times on the venue's clock
+
+Every time is written on the clock of the event's location, whoever reads
+it, with the zone's short name beside it ("7:00 PM CDT", or "GMT+5:30" in a
+language with no name for the zone). This holds in the emails, staff
+notices, the ticket, the wallet pass, the event's page and list, the
+account pages and every desk screen. A phone in another zone still shows the
+venue's time.
+
+A stay's times are its location's, and a house desk's day is the house's. A
+date alone, such as a night or the date a waiver was accepted, names no zone.
+A location with no time zone set uses the server's, and names it.
+`formatWhen` and `formatWhenRange` in `@pravahaone/core/lib` do the
+formatting.
+
+## What a guest is emailed
+
+Each email is in the guest's language. It is queued with the change that
+causes it and sent once that change is saved, after the response (see the
+messaging module's
+[mail written inside a write](/docs/modules/messaging#mail-written-inside-a-write)).
+A change that is rolled back sends nothing, and an email that fails is
+logged and never undoes the change.
+
+| When                                           | Registration | Stay | Carries                                             |
+| ---------------------------------------------- | ------------ | ---- | --------------------------------------------------- |
+| Request received                               |              | Yes  |                                                     |
+| Confirmed                                      | Yes          | Yes  | The ticket, or the stay's nights as a calendar file |
+| Waitlisted                                     | Yes          |      |                                                     |
+| Promoted from the waitlist                     | Yes          |      | The ticket                                          |
+| A session moved                                | Yes          |      | The old and new times, and the bed's nights         |
+| Reminder, `reminderHoursBefore` its start      | Yes          |      | The ticket                                          |
+| Payment reminder, `paymentReminderDays` before | Yes          | Yes  | What is owed and how to pay                         |
+| Price changed by the guest's change            |              | Yes  |                                                     |
+| Cancelled, or its event called off             | Yes          | Yes  |                                                     |
+
+A ticket email carries the QR as an image and as an attached PNG, the desk
+code, the waiver accepted, the event's links and your donation link. A
+waitlist email promises a place when one opens that fits, not a position in
+a queue.
+
+A member's emails link to their account page. A visitor's link to their
+ticket or stay page, and they reply to the email to change anything the page
+does not offer. A hosted guest hears only when confirmed and when cancelled,
+with no account link.
+
+## What staff are emailed
+
+Staff notices are in the site's default language. They go to whom `notify`
+names for the booking's location.
+
+| Notice                                                   | To                |
+| -------------------------------------------------------- | ----------------- |
+| A stay request to review                                 | `notify.stays`    |
+| A guest changed a confirmed stay: what it was and is     | `notify.stays`    |
+| A stay or a registration with a bed found no free room   | `notify.stays`    |
+| A registration waits for a vouch                         | `notify.bookings` |
+| A stay cancelled, or a request that lapsed               | `notify.stays`    |
+| A registration cancelled that held or waited for a place | `notify.bookings` |
+| A dispute of a stay's payment, opened or settled         | `notify.stays`    |
+| A dispute of a registration's payment, opened or settled | `notify.bookings` |
+
+A cancellation notice gives the room or the event, the guest's contact,
+their travel notes, who cancelled, and whether the waitlist was let in.
+Whoever cancelled is not sent the notice.
+
+- A waitlisted registration that is cancelled tells only its guest.
+- A stay cancelled with its registration sends one email to the guest and
+  one notice to staff for both.
+
+## Add a ticket to a phone's wallet
+
+A ticket that holds a place can be added to Apple Wallet and Google Wallet.
+The ticket page shows each wallet's own badge under the QR, and so do the
+confirmed, promoted and reminder emails, with a line telling a reader on a
+computer to open the email on their phone.
+
+A pass carries the QR with the desk code, the event, its sessions on the
+venue's clock, the venue, and the holder with their party. It shows on the
+lock screen from two hours before each session, and turns gray after the
+last. Each pass is built when it is asked for, and only while the
+registration holds a place.
+
+<Callout type="warn">
+  A saved pass does not follow a later change, such as a cancellation or a
+  new time. The desk refuses a cancelled ticket whatever the phone shows.
+</Callout>
+
+To offer a wallet:
+
+1. Get the wallet's account:
+   - **Apple:** an Apple Developer Program membership for the organization
+     (yearly, unless Apple waives the fee for a recognized nonprofit), a
+     Pass Type ID, and its certificate exported with its private key.
+   - **Google:** an issuer account in the Google Pay & Wallet Console, and a
+     service account it has given access to. Until Google grants publishing
+     access, only the console's test accounts can save a ticket.
+2. Set the variables. The starter's `src/adapters/wallets.ts` builds the
+   module's `wallet` option from them:
+
+   | Variable                         | What it is                                                  |
+   | -------------------------------- | ----------------------------------------------------------- |
+   | `APPLE_WALLET_PASS_TYPE_ID`      | The pass type identifier, such as `pass.org.example.ticket` |
+   | `APPLE_WALLET_TEAM_ID`           | Your developer team identifier                              |
+   | `APPLE_WALLET_CERTIFICATE`       | The pass type's certificate, PEM                            |
+   | `APPLE_WALLET_KEY`               | The certificate's private key, PEM                          |
+   | `APPLE_WALLET_KEY_PASSPHRASE`    | The key's passphrase, when it has one                       |
+   | `GOOGLE_WALLET_ISSUER_ID`        | Your issuer id                                              |
+   | `GOOGLE_WALLET_CREDENTIALS_JSON` | The service account's JSON key                              |
+
+3. Set the pass art: `wallet.logo`, and `wallet.icon` if the icon differs.
+   Each is an SVG or PNG file on disk. The starter passes
+   `public/logo-light.svg`.
+4. Start the site and read the boot report.
+
+Settings given in part stop the start with an error. The boot report shows
+the Apple pass type and when its certificate and Apple's WWDR intermediate
+certificate expire, and warns 30 days before. It also warns when the
+certificate was not issued by that intermediate, or does not match the key,
+since Wallet would refuse every pass.
+
+The module ships the G4 intermediate, which issues Pass Type ID
+certificates. If Apple issued yours under another, pass it as
+`wallet.apple.wwdr`.
+
+| Endpoint                                            | What it does                                                                                                                                                          |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/registrations/ticket/:code/wallet/apple`  | Answers the signed `.pkpass` file, an event ticket                                                                                                                    |
+| `GET /api/registrations/ticket/:code/wallet/google` | Redirects to Google's save page, with the ticket signed by the service account. Google creates the pass on the first save, and the site makes no call to Google's API |
+| `GET /api/registrations/wallet/icon`                | The square art Google fetches as the pass's logo. Google reaches it only on a public HTTPS site                                                                       |
+| `GET /api/registrations/wallet/badge/:wallet`       | The wallet's badge: SVG for the page, PNG for email                                                                                                                   |
+
+The two pass endpoints accept the ticket link's key, the ticket's owner, or
+staff. The badges are Apple's and Google's artwork, used under their
+guidelines and not under the package's license. Each is shown in the
+guest's language where the module has it, otherwise in English.
+`scripts/wallet-badges.mjs` in the plugin writes them again when either
+company publishes new art.

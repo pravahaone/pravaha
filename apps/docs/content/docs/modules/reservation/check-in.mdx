@@ -1,0 +1,207 @@
+---
+title: Check-in and house desks
+description: "Check people in at an event, scan tickets, take money and the waiver at the door, register walk-ins and work the house desk"
+---
+
+The check-in desk and the house desk are pages of your site, not of the
+admin panel, so a volunteer can work one from a phone. This page covers
+the check-in desk at events and the house desk for stays.
+
+- [Open the check-in desk](#open-the-check-in-desk)
+- [Scan tickets](#scan-tickets)
+- [Check people in](#check-people-in)
+- [Take money and the waiver at the desk](#take-money-and-the-waiver-at-the-desk)
+- [Register a walk-in](#register-a-walk-in)
+- [What the desk cannot do](#what-the-desk-cannot-do)
+- [Work the house desk](#work-the-house-desk)
+- [Take money at a house](#take-money-at-a-house)
+
+## Open the check-in desk
+
+Staff with `reservation.checkInGuestsAt` at the event's location work its
+desk, narrowed to the event's `checkInStaff` when it names anyone. The
+location's event coordinators and whoever manages bookings work every desk
+there. The account menu shows the desk to those who may work it.
+
+| Page                         | What it shows                                                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/events/check-in`           | The events today or coming whose desk the reader works, each with its registrations counted, and a box for a code typed from a phone or a printout |
+| `/events/check-in/<eventId>` | One event's list: every registration but the cancelled, searched by name, party, email or desk code. A desk code typed whole opens its screen      |
+| `/events/check-in/<code>`    | One registration's desk screen, opened from its ticket's QR                                                                                        |
+
+A visitor who is not signed in is sent to sign in and back. So a desk whose
+session ran out gets back in, and a stranger learns nothing. Printed, an
+event's list is an attendance sheet with a box per person per session, for a
+day the venue's wifi fails. The desk's pages print without the site's header
+and footer, and hide its notices.
+
+## Scan tickets
+
+"Scan tickets" on an event's list opens the camera in the page, so a queue
+moves without a browser tab and a reload per guest. It reads a ticket's QR
+with the browser's `BarcodeDetector`, or with jsQR where the browser has none.
+
+1. The page shows the party over the camera, with everyone not yet checked
+   in ticked for the session being worked.
+2. One tap checks the ticked people in.
+3. The camera is ready for the next guest. The same ticket left in front of
+   it is read again only after a few seconds.
+
+The money, the waiver and the other sessions stay on the desk's screen, one
+tap away. A ticket for another event is named, and nobody on it is checked
+in from this list. The camera needs a secure origin (HTTPS) and the
+visitor's permission. Without either, the list says so and the desk code is
+the way in.
+
+A barcode scanner that types what it reads and presses Enter works the same
+list without the camera. It types the ticket's address into the search box.
+The list reads the code from it, shows the party, clears the box and keeps
+it focused for the next scan. A party left unchecked is replaced by the next
+scan, never checked in by it.
+
+`GET /api/registrations/ticket/:code/check-in` answers the desk with the
+registration, the event and its sessions in `?locale=`'s language. A code
+your site did not issue answers `404`.
+
+## Check people in
+
+The desk's screen lists the registrant and the party under each session the
+registration attends. Of several sessions it opens one: the session under
+way, else the next, else the last that ran. The others are folded away.
+
+`POST /api/registrations/:id/check-in` adds a row to `checkIns` for each person
+ticked: the session, the party row, the name as it was, the time and the
+staff member. A second scan when the rest of a party arrives adds only the
+newcomers. `DELETE /api/registrations/:id/check-in/:checkInId` undoes a wrong tick.
+
+- The registration's status is `attended` while it has a check-in row, and
+  goes back to `confirmed` when the last is undone. It is never set by hand.
+- Only the desk writes `checkIns`. A write to it through the API is refused,
+  and a member's is dropped.
+- A registration that holds no seat (waitlisted, pending or cancelled) is
+  refused, with its status for the desk to explain.
+- Check-in for a session opens `checkInOpensMinutesBefore` its start, the
+  event's or else the site's. Before then the endpoint refuses
+  (`reservation.refusals.checkIn.notOpenYet`) and the screen says when it
+  opens. Nothing closes it.
+
+Minors in a party are marked. Each desk action reads the registration
+under a row lock, as the payments inbox does, so two desks acting on one
+registration take turns and neither loses the other's rows.
+
+The screen also shows a bed booked with the registration: the house and
+dates, and the room once a coordinator has confirmed it, or that a bed was
+asked for and none is held. The desk only reads it.
+
+## Take money and the waiver at the desk
+
+The screen shows what is owed and takes payment with
+`POST /api/registrations/:id/check-in-payment`:
+
+- `amount`, in the currency's smallest unit
+- `method`: `cash`, `check`, `card`, `zelle`, `paypal` or `other`. A bank
+  transfer is not offered, since it arrives on the bank statement.
+- `reference`, which a check must carry as its number
+
+The payment is added to the booking's `payment.entries`, and the amount paid
+and the status follow. The screen lists every entry, so a transfer sent
+ahead and a check at the door show as two payments. Nothing owed, or more
+than is owed, is refused: the donation page takes gifts. Money for a
+registration that is cancelled or waitlisted is refused too.
+
+When a registration has no waiver acceptance, staff record it at the desk
+with `POST /api/registrations/:id/check-in-waiver`. It is stamped in the desk's
+language, with the staff member as the witness. A cancelled registration's
+waiver is refused.
+
+## Register a walk-in
+
+`POST /api/registrations/walk-in` registers someone at the desk, from an event's
+list. It takes the event, its sessions, a party and a `guest` (a name, and an
+email or phone when they have one).
+
+- The registration is a hosted one: the guest is emailed when it is
+  confirmed and when it is cancelled.
+- The waiver is accepted at the desk, with the staff member as acceptor.
+- It is confirmed when the party fits and waitlisted when the session is
+  full. Whoever may approve can then confirm it over capacity with a reason.
+- A party past the event's limit needs a `reason`, recorded as
+  `overrideReason`. The form shows the box once the names go past the limit.
+
+The desk cannot look a member up, so it never links a walk-in to an account.
+Whoever manages bookings can attach it to a member in the admin panel. A
+member who phones in is booked the same way and then attached.
+
+An account that verified the guest's email address takes the registration
+over by itself, through the profile module's claim. That happens when it
+verifies the address, or within 15 minutes of the booking when it already
+has it.
+
+## What the desk cannot do
+
+Every desk action (a scan, a check-in, money, the waiver, a walk-in, a change
+and a wallet pass) is refused for an event whose desk the reader does not
+work (`notYourEvent`). The desk's pages list and open only those events.
+
+Where the desk cannot act, its screen names whoever manages bookings and how
+to reach them: a registration waiting for a vouch, a waitlisted one, and a
+party refused for a full hall.
+
+Each desk endpoint answers with the desk's view of the registration
+(`checkInAnswer`): the people, the check-ins, the money, the waiver, the
+guest's name and how to reach them, and nothing else of the member's
+account.
+
+## Work the house desk
+
+A stay's arrival, departure and money are handled at the house from your
+site. The house desk is worked by its location's stay coordinators and by
+whoever manages bookings. A stay at another house answers `404`. The
+account menu shows "House desk" to `reservation.coordinateStaysAt` and
+`reservation.manageBookings`.
+
+| Page                             | What it shows                                                                                       |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `/stays/check-in`                | The houses the reader works. With one house, it opens on that house's day                           |
+| `/stays/check-in/<house>?day=`   | The day (`HouseDayView`): arriving, leaving and staying on, a name search, and the days either side |
+| `/stays/check-in/<house>/<stay>` | The stay's sheet (`HouseStaySheet`): check in, undo, check out, didn't come, and the payment form   |
+
+`GET /api/reservations/house/:house?day=YYYY-MM-DD` answers the day on the
+house's clock, today when no day is given:
+
+- Arriving: not yet in and due by then, late arrivals included, and pending
+  stays for the admin panel to confirm
+- Leaving: in and due out, overstays included
+- Staying on: in and not due out
+
+A cancelled, completed or missed stay is on no list.
+`GET /api/reservations/:id/house` answers the stay's sheet: the guest and
+how to reach them, the party, the room, the purpose, the travel notes, the
+waiver, the event it came with and its payments.
+
+| Action                                           | What it does                                                                  |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| `POST /api/reservations/:id/house/check-in`      | Stamps the arrival on a confirmed stay, with the time and the staff member    |
+| `POST /api/reservations/:id/house/undo-check-in` | Takes back a mistaken arrival while the stay is open                          |
+| `POST /api/reservations/:id/house/check-out`     | Stamps the departure and sets the stay `completed`                            |
+| `POST /api/reservations/:id/house/missed`        | Sets a confirmed stay whose guest never came to `no-show`, from its first day |
+
+Each runs under the stay's row lock and answers with the sheet. A departure
+recorded in the admin panel is stamped the same way. Whoever manages
+bookings and the coordinators can read who checked a guest in and out.
+
+## Take money at a house
+
+`POST /api/reservations/:id/house/payment` takes
+`{ amount, method, reference? }`, as the event's check-in desk does. What is
+owed is added to the stay's payments, with the staff member stamped.
+
+Anything handed over beyond what is owed is a gift. It is recorded as a
+donation from the guest's account, at the stay's location, in the same
+transaction, by the module that records gifts (`registerGiftRecorder` on the
+payment module, which the donation module uses). The donation's receipt is
+sent as for any donation. A stay without an account, or a site without the
+donation module, takes nothing beyond what is owed.
+
+The answer is `{ gift, stay }`: the part recorded as a gift, and the sheet.
+Nothing is taken for a stay that is cancelled or missed.

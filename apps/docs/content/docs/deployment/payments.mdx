@@ -1,0 +1,230 @@
+---
+title: Payments
+description: 'Taking payments in production: the Stripe keys and webhook, the Stripe Dashboard settings and the bank feed'
+---
+
+This page connects your site to Stripe and sets up what Stripe's Dashboard
+holds. The [payment](/docs/modules/payment) plugin holds the Stripe adapter,
+and every plugin that charges uses it. Do each step in test mode first, then
+again in live mode.
+
+- [Set the Stripe keys](#set-the-stripe-keys)
+- [Add the webhook endpoint](#add-the-webhook-endpoint)
+- [Set up the Stripe Dashboard](#set-up-the-stripe-dashboard)
+- [Decide who emails the donor](#decide-who-emails-the-donor)
+- [Turn on the bank feed](#turn-on-the-bank-feed)
+
+## Set the Stripe keys
+
+The starter reads these in `payload.config.ts` and passes them to
+`stripeAdapter`, the one entry in the payment module's `processors`:
+
+| Variable                 | What it is                                                                |
+| ------------------------ | ------------------------------------------------------------------------- |
+| `STRIPE_SECRET_KEY`      | The secret key. Without it, nothing is charged                            |
+| `STRIPE_PUBLISHABLE_KEY` | The publishable key. Without it, Stripe.js cannot load in the page        |
+| `STRIPE_WEBHOOK_SECRET`  | The webhook endpoint's signing secret. Without it, no payment is recorded |
+
+Test mode and live mode have separate keys, endpoints and signing secrets.
+
+## Add the webhook endpoint
+
+Payments are recorded from Stripe's events, never from the browser.
+
+1. In Stripe, add an endpoint at `<server URL>/api/payment/webhooks/stripe`,
+   on the API version the boot report prints.
+2. Subscribe it to the events of the plugins you use, from the table below.
+3. Put the endpoint's signing secret in `STRIPE_WEBHOOK_SECRET`.
+
+| Event                                                  | Plugin                         |
+| ------------------------------------------------------ | ------------------------------ |
+| `checkout.session.completed`                           | donation, reservation          |
+| `checkout.session.async_payment_succeeded`             | donation, reservation          |
+| `checkout.session.async_payment_failed`                | donation, reservation          |
+| `checkout.session.expired`                             | reservation                    |
+| `invoice.paid`                                         | donation                       |
+| `invoice.payment_failed`                               | donation                       |
+| `customer.subscription.updated`                        | donation                       |
+| `customer.subscription.deleted`                        | donation                       |
+| `payment_intent.amount_capturable_updated`             | store                          |
+| `payment_intent.succeeded`                             | store                          |
+| `payment_intent.canceled`                              | store                          |
+| `charge.refunded`                                      | payment, for refunds           |
+| `refund.failed`                                        | payment, for refunds           |
+| `charge.dispute.created`                               | payment, for disputes          |
+| `charge.dispute.funds_withdrawn`                       | payment, for disputes          |
+| `charge.dispute.funds_reinstated`                      | payment, for disputes          |
+| `charge.dispute.closed`                                | payment, for disputes          |
+| `financial_connections.account.refreshed_transactions` | payment, with the bank feed on |
+
+An event left out is never recorded. Without `invoice.paid`, no monthly
+donation is recorded. Without `invoice.payment_failed`, nobody is told that
+one failed. Without `charge.dispute.closed`, a donation whose dispute was
+won stays off its donor's annual letter.
+
+Give each site its own Stripe account. Stripe sends every event on an
+account to every endpoint on it, so two sites on one account would record
+each other's payments and mail each other's receipts. To share one, give
+every site that shares it a mark of its own before its first payment:
+`siteMark: { key: 'site', value: '<this site>' }` on `stripeAdapter` in
+`payload.config.ts`. Each site then leaves alone what the others made. A
+site that writes no mark must not share the account while both are live.
+[More](https://pravahaone.github.io/payload-plugins/docs/payment#one-stripe-account-per-site)
+
+How the endpoint answers:
+
+- A handler that fails answers 500, so Stripe sends the event again.
+- A signature that does not match answers 400, and Stripe does not retry.
+- With no signing secret set, it answers 500 and does nothing, so Stripe
+  holds the events until it is set. The boot report warns.
+
+## Set up the Stripe Dashboard
+
+Some settings live in Stripe's Dashboard, not in code. Set each once per
+Stripe account, in test mode and again in live mode.
+
+- [ ] **Publish the terms, privacy and cookie policies.** Stripe and the app
+      stores ask for their addresses. A new site's policies are drafts until
+      someone finishes and publishes them, under _Setting up the site_ on the
+      admin dashboard. Until then, `/legal/…` answers 404.
+- [ ] **Turn off Stripe's customer emails**: the successful payment and
+      refund emails, and Billing's receipt and invoice emails. See
+      [Decide who emails the donor](#decide-who-emails-the-donor).
+- [ ] **Turn on Stripe's failed-payment email** (_Send emails when card
+      payments fail_, in Billing's revenue recovery settings) if recurring
+      donors should hear that a charge failed.
+- [ ] **Save the customer portal's settings** in live mode, with what a
+      donor may change: the amount, the card, cancelling. A recurring
+      donor's Manage button opens the portal, and Stripe will not open a
+      portal whose settings were never saved.
+- [ ] **Set the processing fee a donor may cover**, with the donation
+      plugin's `processingFee` option in `payload.config.ts`. Use the card
+      rate your Stripe account shows, such as Stripe's nonprofit rate once
+      it is granted, in place of the standard 2.9% + $0.30 it starts at.
+      `recurringPercent` is Billing's percentage for monthly donations.
+      `processingFee: false` hides the offer from the donate page.
+
+To let a donor abroad pay in their own currency, turn on Adaptive Pricing
+in the Stripe Dashboard. Stripe Checkout then shows the donor the amount in
+their currency, and they pay in it. The donation is still recorded and
+receipted in your site's currency and amount. Stripe adds its conversion
+cost to the donor's price, not to your organization's fee. Adaptive Pricing
+does not apply to a payment with a hold (`capture_method: manual`), so not
+to a store order that holds a card.
+
+## Decide who emails the donor
+
+Your site sends every receipt and confirmation itself. A donation recorded
+from Stripe's webhook is emailed its receipt at once. A donation that staff
+enter, such as a check or a past gift, waits until someone presses Send
+receipt, so an import does not email every donor. Store orders and bookings
+send their own confirmations the same way.
+
+Every checkout is attached to the account's Stripe customer, which carries
+the account's email address. If Stripe's customer emails are on, Stripe
+sends its own receipt as well. The donor then gets two emails for one
+donation, and Stripe's lacks the tax wording a receipt needs. Turn them off.
+
+A failed charge of a recurring donation is the exception. Stripe retries the
+charge by your account's retry settings, and its email gives the donor a
+page to change the payment method. Your site emails only the staff that
+`notify.failedPayments` names, once, on the first attempt.
+
+With Stripe's email off, the donor is not told of a failed charge. Stripe's
+setting names card payments, so check in test mode what it sends for a bank
+debit before you rely on it.
+
+## Turn on the bank feed
+
+In the United States, a site that takes Zelle can have its bank account read
+into the payments inbox every hour, through Stripe Financial Connections. A
+Zelle whose number a member reported then pays for their booking or records
+their donation without staff work. Without the feed, staff import the bank's
+export by hand.
+
+With the feed on, a reported Zelle that the feed has not shown within three
+business days is flagged. Its booking owes again, and the member is asked to
+check the number. `bank.unfoundAfterBusinessDays` changes the number of days.
+
+Turn it on in your site's config, with the bank profile you wrote for your
+bank. [The payment plugin's page](/docs/modules/payment) has an example
+profile and describes how the feed records payments.
+
+```ts
+paymentPlugin({
+  access: fromRoles(PAYMENT_PERMISSIONS),
+  bank: {
+    profiles: [exampleBank],
+    feed: stripeBankFeed({ profile: exampleBank }),
+  },
+  currency: config.currency,
+})
+```
+
+The starter leaves the feed off. Each organization also does the following
+once:
+
+1. **Apply for Stripe's Transactions permission.** In the Stripe Dashboard,
+   under Settings → Financial Connections, it is offered under "Accept bank
+   payments". Choose Transactions only, the use _Financial management_,
+   users _Businesses_, data stored in the US only and not shared, and give
+   your privacy policy's URL. Stripe asks for a 200 × 200 brand icon and the
+   business's name, which cannot be changed afterwards. Apply again before
+   you use the data any other way.
+2. **Name the feed in your privacy policy** before an account is linked.
+   It must say that your site reads your own bank account's transactions
+   through Stripe Financial Connections to match payments: each one's
+   amount, date and the bank's description, which holds the sender's name
+   and Zelle number. The starting privacy policy has these lines, shown
+   when the `bankFeed` feature is on.
+3. **Keep two headers on the pages that open Stripe's window**: the inbox,
+   to link the account, and the store's payment step, when a buyer pays from
+   a bank account. For a bank whose login uses OAuth:
+   - `Cross-Origin-Opener-Policy` must be `same-origin-allow-popups`,
+     `restrict-properties` or `unsafe-none`, or absent.
+   - The page must send a `Referer` to other origins, so no
+     `Referrer-Policy: no-referrer`.
+
+   Pravaha sets neither header. A proxy or a content security policy in
+   front must not set them either. An admin panel shown in an `iframe`
+   needs `allow-popups-to-escape-sandbox` in its `sandbox`.
+4. **Rehearse in a Stripe sandbox.** With the sandbox's keys, link each of
+   Stripe's test institutions (Test (OAuth), Test (Non-OAuth), Bank (OAuth),
+   Bank (Non-OAuth)), as
+   [Stripe's checklist](https://docs.stripe.com/financial-connections/deployment-checklist)
+   asks.
+5. **Check the key.** The feed reads through `STRIPE_SECRET_KEY`. The full
+   secret key has every permission it needs. A restricted key needs
+   Customers (write), Financial Connections sessions and accounts (write),
+   account refreshes (write) and transactions (read).
+   `STRIPE_PUBLISHABLE_KEY` must be set too, since linking opens Stripe.js.
+6. **Subscribe the webhook endpoint** to
+   `financial_connections.account.refreshed_transactions`, so a fetch Stripe
+   finishes is read at once.
+7. **Run the job queue every minute**, as in
+   [Run the job queue](/docs/deployment#run-the-job-queue).
+   `paymentImportBankFeed` runs at seven minutes past each hour and asks
+   Stripe to fetch the account again. `paymentFlagUnfoundReports` runs daily
+   at 14:45, server time. `bank.schedule.read` and `bank.schedule.flagUnfound` change
+   these times.
+8. **Link the account** on the live site, as the superuser. Linking needs
+   `payment.managePaymentInstructions`, which no role carries.
+   1. Go to Payments → Incoming payments → the list's menu (the three
+      dots) → Bank feed → Link a bank account.
+   2. In Stripe's window, choose the bank, sign in on the bank's own page
+      and pick the accounts. Your site never sees the login.
+
+   Within a few minutes, the last 30 days are in the inbox.
+
+Every account you link is read, including one that receives no Zelle.
+
+### How the feed behaves
+
+| Question        | Answer                                                                                                                                             |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| How fresh       | Stripe allows a fetch about an hour after the last. A Zelle shows about an hour after the bank has it, usually the day it is sent, before it posts |
+| Counted twice?  | No. A pending payment keeps its id when it posts, and a payment both in the feed and in an export is recorded once, by its Zelle number            |
+| When it stops   | When the bank's consent lapses or someone disconnects the account in Stripe. The inbox says so above its list. Link it again from the same menu    |
+| To stop reading | Disconnect the account in the Stripe Dashboard, under Financial Connections → Accounts                                                             |
+| To read it now  | Read it now in the Bank feed menu, or `pnpm starter payload payment:import-bank-feed`. Reading twice records nothing twice                         |
+| Cost            | Stripe charges $0.30 a month for each bank account and account holder, not for each fetch                                                          |

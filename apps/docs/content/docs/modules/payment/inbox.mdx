@@ -1,0 +1,177 @@
+---
+title: Payments inbox
+description: "Money that arrives outside Stripe: reading a bank export, allocating a payment to what it was for, and the refunds and disputes staff must look at"
+---
+
+The payments inbox holds money that reaches your organization outside
+Stripe, such as a Zelle payment or a check, read from your bank rather
+than typed in. Staff then say what each payment was for. This page covers
+how money gets into the inbox, how it is allocated, and the refunds and
+disputes that also land there.
+
+- [Read a bank export](#read-a-bank-export)
+- [Allocate a payment](#allocate-a-payment)
+- [Work the inbox in the admin panel](#work-the-inbox-in-the-admin-panel)
+- [Register an allocation target](#register-an-allocation-target)
+- [Refunds and disputes](#refunds-and-disputes)
+
+## Read a bank export
+
+A **bank profile** (`BankProfile`) describes one bank's activity export,
+so the inbox can read it. You write one for each bank you use and pass
+them as `bank.profiles`. A profile gives:
+
+- `headerRows`, the rows before the first transaction
+- `columns`, each column's position, from zero
+- `creditValue`, what the direction column says on money coming in
+- `dateFormat`
+- `methods`: for each payment method, the bank's transaction `types` and a
+  `pattern` on the description. The pattern's first group is the payer's
+  name, its second the payment's reference. The first rule a row matches
+  names its method.
+
+The example under [Set it up](/docs/modules/payment#set-it-up) is the
+starter's.
+
+To read an export, use **Read a bank export** in the inbox's list menu, or:
+
+```sh
+pnpm payload payment:import-bank-csv example-bank ./activity.csv
+```
+
+`POST /api/incoming-payments/import` takes `{ profile, csv }`.
+
+Each payment is one row in `incoming-payments`, keyed by its source and a
+key the source gives: for a bank export, the posting date, the amount and
+the description, with a count where one file holds the same three twice.
+A unique index on the key means reading the same file twice records
+nothing twice. Credits that are not payments are counted back to the
+person importing, and not recorded. So are rows whose amount or posting
+date cannot be read; a date needs a four-digit year.
+
+A file with a quote that opens a field and never closes is refused whole
+with a 400 that names the line that row starts on, and nothing in it is
+recorded. The command prints the same sentence and exits with 1.
+
+The bank export and the [bank feed](/docs/modules/payment/bank-feed)
+report the same money. A row whose reference, amount and method another
+source recorded within a week is left out, and the inbox's log names it.
+
+## Allocate a payment
+
+For each row, the inbox first works out the payer:
+
+1. the member a confirmed `payer-pairings` row names for the payer's
+   method and name, or else
+2. the one member whose verified email the source gave.
+
+It then asks each module what the payment could be:
+
+| Offer    | What it means                                                                                             |
+| -------- | --------------------------------------------------------------------------------------------------------- |
+| `attach` | A payment someone already typed in, with the same method and amount, within 5 days (`ATTACH_WINDOW_DAYS`) |
+| `settle` | Something the member owes, such as a booking or an order                                                  |
+| `create` | A new record, such as a donation                                                                          |
+
+With no member, a module can offer only what fits the amount. A row with
+any offer is `suggested`.
+
+A person allocates the payment: the whole amount, split across as many
+records as it was for. Each part runs as that person, in one
+transaction, all or nothing. **Remember this payer** pairs the payer's
+name with the member, so their next payment is matched to them. A pairing
+marked `intermediary`, such as a fund sponsor or a giving platform, is
+never paired with a member, and its payments always wait for a person.
+
+Nothing is allocated without a person, except by the one rule on
+[Reported payments](/docs/modules/payment/reports#how-a-report-is-settled).
+
+| Endpoint under `/api/incoming-payments` | What it does                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| `POST /import`                          | Reads a bank export                                                     |
+| `GET /:id/suggestions[?member=]`        | What the payment could be, for the payer or for a member a person chose |
+| `POST /:id/allocate`                    | Allocates the parts. With `remember`, pairs the payer with the member   |
+| `POST /:id/set-aside`                   | Closes the row with a reason                                            |
+| `POST /:id/reopen`                      | Opens a closed row again                                                |
+
+Working the inbox needs `payment.reconcilePayments`. Allocating to a
+record also needs that module's own capability, so seeing money arrive
+does not let a person write a donation. A row is changed only through
+these endpoints, never edited or deleted through the API. Choosing a member needs
+`profile.find`, which every role that may allocate already has.
+
+## Work the inbox in the admin panel
+
+The inbox is Payload's own list view of `incoming-payments`: newest first,
+searchable by payer, reference and memo, with amounts shown as money.
+**Read a bank export**, in the list menu, opens a drawer that takes the
+bank and the file. It is offered when `bank.profiles` names one. Only the
+rows are kept, each stamped with who read the export.
+
+A row's edit view has the **Allocate** panel:
+
+1. who the payer is, as far as the inbox can tell
+2. **Choose the member**, which offers to create one to whoever may
+3. what the payment could be, each ticked with its share, until the parts
+   add up to the whole
+4. **Remember this payer**
+5. confirm, or set the row aside with a reason
+
+A refund row can only be set aside. Undoing an allocation is not built
+yet.
+
+## Register an allocation target
+
+A module says what a payment can be for with
+`registerAllocationTargets`. Each target gives:
+
+- a `key`, and who may allocate to it
+- `suggest` and `allocate`
+- for a target that settles what is owed, `reverse`, which takes an entry
+  back when the bank voids the money
+- or, for one that never takes back, `standing`, which says what such an
+  allocation leaves in place, such as a donation's receipt
+- `reports`, to take members' reports. See
+  [Reported payments](/docs/modules/payment/reports)
+
+## Refunds and disputes
+
+A row's `kind` is `payment` (money in) or `refund` (money going back out
+through Stripe). The module handles Stripe's `charge.refunded`,
+`refund.failed`, `charge.dispute.created`, `charge.dispute.funds_withdrawn`,
+`charge.dispute.funds_reinstated` and `charge.dispute.closed`. It asks each
+module that registered with `registerRefunds` which of its records the
+payment paid for (`find`, given the processor's `paymentId` and the
+`processor`), then marks them:
+
+| Event                                                       | What happens                                                                                                   |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Whole refund                                                | `markRefunded` on every record. A refund row is raised only if some of the payment was not for a known record  |
+| Part refunded, one record                                   | `markPartRefunded` with the amount refunded so far (a donation keeps it as `refundedAmount`), and a refund row |
+| Part refunded, shared payment                               | A refund row for a person to decide, since nothing says whose share it was                                     |
+| Refund failed                                               | `markPartRefunded` again with the new total, and a refund row                                                  |
+| Inquiry (`charge.dispute.created` with a `warning_` status) | A refund row saying no money was taken. Nothing is marked                                                      |
+| Dispute                                                     | `markDisputed` on every record, and one refund row                                                             |
+| Dispute won                                                 | `unmarkDisputed`, and one refund row                                                                           |
+| Dispute lost                                                | The records stay disputed, and one refund row                                                                  |
+
+When a dispute's row is raised as opened, won or lost, the module's
+`tellOfDispute` is called for each record, so it can email its staff once.
+
+Stripe sends events late, more than once and out of order. So a record is
+never marked from the event itself. The route reads the charge with its
+refunds, or the dispute, from Stripe, and marks by what Stripe holds then.
+A hook that marks changes nothing where that is already so. A read that
+fails writes nothing, and Stripe sends the event again.
+
+A refund row names what it `reverses`, and its memo says what happened and
+what is left to decide. It is offered nothing and cannot be allocated.
+Close it with **Set aside**, giving what was done as the reason.
+
+A Stripe payment a module could not record is raised in the inbox, and a
+person may allocate it. The record they make keeps no link to Stripe, so
+the route also looks for allocated Stripe rows whose reference is the
+payment, the invoice it paid, or the subscription whose first invoice it
+was. What they were allocated to is named on the refund row and left for
+a person to mark. A payment no module recognizes and nobody allocated is
+left alone.

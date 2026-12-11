@@ -1,0 +1,4 @@
+{
+  "title": "Core",
+  "pages": ["access", "media", "migrations", "modules"]
+}

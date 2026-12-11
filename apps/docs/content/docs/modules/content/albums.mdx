@@ -1,0 +1,173 @@
+---
+title: Albums and records
+description: "Photo albums with private photos, review and consent, and the editorial records: biographies, places, facilities, timeline entries and quotes"
+---
+
+This page covers photo albums, which show people and so are private until
+someone allows otherwise, and the editorial records, the short entries for
+people and places your pages talk about.
+
+- [Store the photos](#store-the-photos)
+- [Decide who sees an album](#decide-who-sees-an-album)
+- [Review a photo](#review-a-photo)
+- [Publish an album](#publish-an-album)
+- [Show albums on the site](#show-albums-on-the-site)
+- [Editorial records](#editorial-records)
+
+## Store the photos
+
+An album is a set of photos. Each photo is a document of `album-photos`, a
+private [upload collection](https://payloadcms.com/docs/upload/overview),
+never the public `media` library. A photo's file is served only through
+Payload's file route, which checks the photo's read access on every
+request and answers with `Cache-Control: private, no-store`.
+
+| Storage     | Where the photos are kept                                       |
+| ----------- | --------------------------------------------------------------- |
+| S3          | The private bucket, `S3_PRIVATE_BUCKET`                         |
+| Vercel Blob | Local disk, which does not persist on Vercel. Use S3 for albums |
+| None        | `albums.staticDir`. Keep it outside any folder your site serves |
+
+Every photo is re-encoded to at most 2560 pixels a side, which also
+removes its metadata, a phone's location among it. The module adds a Sharp
+transformer for this. Set `albums.transformer: false` to use your own. The
+alt-text plugin writes a photo's alt text, as it does for `media`.
+
+<Callout type="warn">
+  Do not keep album photos on Vercel Blob or in a public folder. Either
+  would lose the photos or serve them to anyone.
+</Callout>
+
+## Decide who sees an album
+
+An album and each of its photos have an `access` setting:
+
+- `public`: anyone
+- `member`: anyone signed in. The default for both
+- an audience: a group your site or a module declared, which a role grants
+
+A reader outside the admin panel sees a photo when they pass the album's
+setting and the photo's, the photo is approved, and the album is published.
+A photo can be narrower than its album, never wider. A photo is public only
+when someone sets it so.
+
+Holders of `content.manageAlbums` or `content.addPhotos` see every album
+and photo in the admin panel.
+
+## Review a photo
+
+A photo starts as waiting for review. Whoever holds
+`content.manageAlbums` says who can be recognized in it (nobody, adults
+only, or a child among them), then approves or withholds it. The review
+records who gave it and when.
+
+A photographer (`content.addPhotos`) adds photos and changes or removes
+their own until they are reviewed. They cannot review photos or set who
+sees them.
+
+## Publish an album
+
+Publishing takes `content.publishContent`. Each time, the person
+publishing must tick a statement: everyone who can be recognized agreed to
+be shown, and no child who can be recognized is shown without a parent's
+or guardian's agreement. The album keeps it as `consent`: who ticked it,
+when, and the statement as it read.
+
+A publish also waits until:
+
+- every approved photo has alt text in your default language
+- a public album has a cover, one of its own approved public photos
+
+A write no person makes, such as a translation job, is not asked. An album
+that still has photos cannot be deleted. Delete its photos first.
+
+An album may name an event where the reservation module is installed, and
+a location where the location module lists `albums`. Tags say what it is
+about, as for a post, and a photo may have its own.
+
+## Show albums on the site
+
+`/albums` lists the published albums the reader may see, newest first.
+`/albums/<slug>` shows an album's photos in the order they were dragged
+into, each opening in a lightbox. Both pages are rendered per request,
+with the reader's session.
+
+| Reader                         | What they see                                                          |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| Signed out, on a public album  | The public photos, and a note that more need signing in, with no count |
+| Signed out, on any other album | A request to sign in                                                   |
+| Signed in, without access      | A note that there is nothing there                                     |
+
+Only public albums are indexed. Other album pages say `noindex`, and
+search and the sitemap cover public albums only. Every
+album page links "Ask us to remove it" to `/contact`. Route your contact
+form so such requests reach whoever keeps the albums.
+
+Album pictures are drawn from the sizes Payload made and fetched by the
+reader's browser, never through Next.js's image optimizer, which fetches
+without the reader's session and keeps what it fetched. `Media` does the
+same for a picture given `fromSizes`.
+
+The listing block lists albums by their cover, and photos by themselves.
+A link can point to an album, never to a photo. The readers are
+`readAlbums`, `readAlbum` and `albumAwaitsSignIn` in
+`@pravahaone/payload-content/server`. The views are `AlbumCard` and
+`AlbumGallery` in `@pravahaone/next/content`.
+
+## Editorial records
+
+The editorial records are short public entries for what your pages talk
+about. None has a page of its own: a record reaches a visitor on a card, a
+mention, a listing or another document that names it. Each has drafts and
+is published by a holder of `content.publishContent`.
+
+| Collection         | What it is                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `biographies`      | A person: name, portrait, role, dates. Never linked to an account: a living person with both is two rows          |
+| `places`           | Somewhere a story mentions, which your organization does not run                                                  |
+| `facilities`       | A hall, a building, a room or a shop at one of your locations, with its own hours                                 |
+| `timeline-entries` | A dated moment: when, what happened, and which people and place it concerns                                       |
+| `quotes`           | A saying, with its original and source. It can be published only once someone records what it was checked against |
+
+Where each thing goes:
+
+| You are adding                                            | Put it in                                                          |
+| --------------------------------------------------------- | ------------------------------------------------------------------ |
+| A member, a donor, a guest, a staff login                 | `users`                                                            |
+| A speaker, the byline of a post, who said a quote         | `biographies`                                                      |
+| A one-time contributor's name, with no record             | The post's printed names, with `byline.posts` `mixed` or `printed` |
+| A full page about a person                                | A page, and a biography whose link points to it                    |
+| A branch that holds events                                | `locations` (the location module)                                  |
+| The room an event is held in                              | `facilities`, named on the event beside its location               |
+| A town that appears in three essays, a landmark elsewhere | `places`                                                           |
+
+`places` and `facilities` are trees: a house in a city, a room in a
+building. Each has a `kind`. The defaults are building, campus, town and
+city for a place, and hall, building, room and shop for a facility.
+`records.kinds` replaces either list. Each kind is a stored `value`, a
+`label` and a Lucide `icon`:
+
+```ts
+import { FACILITY_KINDS } from '@pravahaone/payload-content/records'
+
+content({
+  // ...
+  records: {
+    kinds: {
+      facilities: [
+        ...FACILITY_KINDS,
+        { icon: 'utensils', label: 'Kitchen', value: 'kitchen' },
+      ],
+    },
+  },
+})
+```
+
+The kind is a select, so a changed list needs a migration.
+`records.languages` lets an editor mark a name written in its own script,
+and a quote's original, with their language. With none, neither field is
+added. `records.overrides` changes each record collection, as `overrides`
+does the others.
+
+`facilityField()` adds a field that names a facility to a collection of
+your own.

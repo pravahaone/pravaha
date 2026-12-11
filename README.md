@@ -1,17 +1,26 @@
 # Pravaha
 
-Pravaha is a web platform for nonprofit organizations, built on
-[Payload CMS](https://payloadcms.com) 4 and [Next.js](https://nextjs.org) 16
-over PostgreSQL. Its modules are Payload plugins: content, donations,
-events and registration, a store, subscriptions and newsletters,
-locations, member accounts and translation. They live in their own
-repository, [payload-plugins](https://github.com/pravahaone/payload-plugins),
-mounted here at `plugins/` as a git submodule. `apps/starter` is the
-reference app that composes them.
+A web platform for organizations, built on
+[Payload CMS](https://payloadcms.com) 4 and [Next.js](https://nextjs.org) 16,
+on PostgreSQL.
+
+- Pages, posts, forms, search and legal documents
+- Member accounts, with consent and erasure built in
+- Newsletters with double opt-in
+- Donations, events and registrations, overnight stays, and a store, paid
+  through Stripe
+- Locations and long-form publications
+- Every locale under its own URL, with machine translation saved as drafts
+- A theme of identities and palettes, with contrast checked
+
+The modules are Payload plugins in their own repository,
+[payload-plugins](https://github.com/pravahaone/payload-plugins), mounted
+here at `plugins/` as a git submodule. `apps/starter` is the starter site
+that puts them together.
 
 ## Quick start
 
-You need Node 24.22.3 or newer, pnpm 12 (the root `package.json` pins the
+You need Node 24.22.3 or later, pnpm 12 (the root `package.json` pins the
 version) and a PostgreSQL server.
 
 ```shell
@@ -32,29 +41,34 @@ pnpm starter dev
 ```
 
 The site runs at <http://localhost:3000> and the admin panel at `/admin`.
-Set `MAIL_SINK_DIR=.mail-sink` in `apps/starter/.env`, restart, sign up on
-the site, open the verification link from the newest file in
-`apps/starter/.mail-sink`, then make the account a superuser:
+To make yourself the superuser:
 
-```shell
-pnpm starter payload users:grant-role you@example.com core:superuser
-```
+1. Set `MAIL_SINK_DIR=.mail-sink` in `apps/starter/.env.local` and restart.
+2. Sign up on the site, and open the verification link from the newest
+   file in `apps/starter/.mail-sink`.
+3. Grant the role:
+
+   ```shell
+   pnpm starter payload users:grant-role you@example.com core:superuser
+   ```
 
 ## Documentation
 
-The guides are in `apps/docs`; `pnpm --filter @pravahaone/docs dev` serves
-them on port 3100. Start with `getting-started.mdx` for a local setup and
-`deployment.mdx` for a production one, Vercel's project settings included.
+The guides are in `apps/docs`. `pnpm --filter @pravahaone/docs dev` serves
+them on port 3100. Start with
+[Getting started](apps/docs/content/docs/getting-started.mdx) for a local
+setup, and [Deployment](apps/docs/content/docs/deployment/index.mdx) to
+deploy a site.
 
 ## Contributing
 
-`CONTRIBUTING.md` says how to set up, what a pull request must pass and how
-a release is cut. `AI_POLICY.md` is the policy on AI tools, and
-`SECURITY.md` says how to report a vulnerability.
-
-`AGENTS.md` is the guide for coding agents: the layout, the commands and the
-rules the code follows.
+- `CONTRIBUTING.md`: how to set up, what a pull request must pass and how a
+  release is made
+- <https://github.com/pravahaone/.github>: the policy on AI tools and how to
+  report a vulnerability
+- `AGENTS.md`: the guide for coding agents, with the layout, the commands
+  and the rules the code follows
 
 ## License
 
-MIT; see `LICENSE`.
+MIT. See `LICENSE.md`.

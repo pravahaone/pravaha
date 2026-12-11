@@ -1,0 +1,208 @@
+---
+title: Content
+description: "Content module: pages, posts, legal documents, albums, forms, the header and footer, search, redirects and SEO"
+---
+
+The content module, `@pravahaone/payload-content`, holds what your site
+publishes: pages built from blocks, posts, legal documents and photo
+albums. It also sets up Payload's form builder, search, redirects and SEO
+plugins for them.
+
+- Pages in a tree, each with a stored address and a layout of blocks
+- Posts of three kinds: articles, announcements and reports
+- Drafts for everything, published only by someone allowed to publish
+- Legal documents checked against your site's settings
+- Photo albums with private photos, a review and a consent step before publishing
+- Editorial records: biographies, places, facilities, timeline entries and quotes
+- Forms with spam protection, routing to staff and a retention period
+- Site search, a sitemap, RSS feeds, redirects and SEO fields
+
+The module's other pages, by task:
+
+- [Pages and posts](/docs/modules/content/pages-and-posts): the page tree,
+  post kinds, publishing, redirects, rich text, the header and footer
+- [Blocks and listings](/docs/modules/content/blocks): the blocks an editor
+  can use, adding your own, and the listing block
+- [Albums and records](/docs/modules/content/albums): photo albums and the
+  editorial records
+- [Forms](/docs/modules/content/forms): spam protection, routing and
+  retention
+- [Legal documents](/docs/modules/content/legal): the values a legal text
+  states and the check against your settings
+- [Search and SEO](/docs/modules/content/search): site search, the sitemap,
+  feeds, robots and structured data
+
+The plugin's own guide is at
+[pravahaone.github.io/payload-plugins/docs/content](https://pravahaone.github.io/payload-plugins/docs/content).
+Its exports are in the [API reference](/docs/reference/api/content).
+
+## Set it up
+
+The starter installs the module. `content()` returns several plugins, so
+spread it into `plugins`. `searchIndex` builds the search index from every
+collection the modules register, so list it after the modules. This is the
+starter's call:
+
+```ts
+import { audiencesByRoles, fromRoles } from '@pravahaone/core/access'
+import {
+  holdersOf,
+  policyOf,
+  reservedPathOwner,
+  siteIdentityOf,
+} from '@pravahaone/core/plugin'
+import { nextRevalidate } from '@pravahaone/next/revalidate'
+import {
+  CONTENT_PERMISSIONS,
+  content,
+  searchIndex,
+} from '@pravahaone/payload-content'
+
+plugins: [
+  ...pravaha(config, { media: { staticDir } }),
+  // ...the other modules
+  ...content({
+    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    revalidate: nextRevalidate,
+    captcha: { verify },
+    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+    legal: { policy: policyOf },
+    reservedPathOwner,
+    site: { identity: siteIdentityOf },
+    preview: { secret: process.env.PREVIEW_SECRET },
+    albums: { staticDir: path.resolve(dirname, '../album-photos') },
+    byline: { posts: 'mixed' },
+  }),
+  searchIndex,
+]
+```
+
+`fromRoles`, `holdersOf` and the other helpers from `@pravahaone/core`
+answer each option from your site's roles and settings. See
+[Core](/docs/modules/core).
+
+## Options
+
+`content()` takes these options. `contentPlugin` takes the same.
+
+| Option              | Type                                                            | Description                                                                                                                                                                                                                                                             |
+| ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`            | `object`                                                        | Required. One rule per staff permission (`managePages`, `publishContent` and the rest in the table above), each `({ req }) => boolean`, with `audiences` and `inAudience` for the albums. A Pravaha site passes `fromRoles(CONTENT_PERMISSIONS)` and `audiencesByRoles` |
+| `notify`            | `{ legal: Recipients }`                                         | Required. Who is emailed when a published legal document no longer matches your settings. `() => []` tells nobody                                                                                                                                                       |
+| `albums`            | `{ staticDir?: string; transformer?: boolean }`                 | `staticDir`: where album photos are kept when no storage adapter takes them. `transformer: false` leaves re-encoding the photos to your own Sharp transformer. [More](/docs/modules/content/albums#store-the-photos)                                                    |
+| `byline`            | `{ posts?: 'linked' \| 'printed' \| 'mixed' }`                  | How a post credits its authors. Default `linked`. Changing it needs a migration. [More](/docs/modules/content/pages-and-posts#credit-the-authors)                                                                                                                       |
+| `captcha`           | `{ verify?: (token, action) => Promise<{ ok: boolean }> }`      | The check on a form a signed-out visitor sends. None checks nothing                                                                                                                                                                                                     |
+| `disabled`          | `boolean`                                                       | `true` keeps the collections, globals and fields, so the schema stays the same, and adds nothing that runs: no endpoints, start-up check, form mail or hooks on other modules' collections. Its tasks stay; only expired form submissions are still deleted. Default `false`                              |
+| `legal`             | `{ policy?: LegalPolicy }`                                      | What a legal text may state and must cover. A Pravaha site passes core's `policyOf`. None leaves the legal documents unchecked                                                                                                                                          |
+| `map`               | `{ style?: string; darkStyle?: null \| string; ask?: boolean }` | The listing block's base map. Default: OpenFreeMap's Positron and its dark style. [More](/docs/modules/content/blocks#show-a-map)                                                                                                                                       |
+| `overrides`         | `object`                                                        | `pages`, `posts`, `tags`, `legalDocuments`, `albums`, `albumPhotos`: each `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes. The slug stays                                                                                            |
+| `preview`           | `{ secret?: string }`                                           | The secret a preview link carries. Without it, a preview route that requires one refuses the link                                                                                                                                                                       |
+| `records`           | `object`                                                        | The editorial records' options: `kinds`, `languages` and `overrides`. [More](/docs/modules/content/albums#editorial-records)                                                                                                                                            |
+| `reservedPathOwner` | `(config, path) => string \| undefined`                         | Which module serves a path. A Pravaha site passes core's `reservedPathOwner`. Without it, only the module's own paths are refused                                                                                                                                       |
+| `revalidate`        | `{ path, tag }`                                                 | How your site clears its cache of a changed document. A Next.js site passes `nextRevalidate`. None clears nothing                                                                                                                                                       |
+| `site`              | `{ identity?: (payload, locale) => Promise<SiteIdentity> }`     | The site's name, description and share image, which titles and share images fall back to. A Pravaha site passes core's `siteIdentityOf`                                                                                                                                        |
+| `slugs`             | `object`                                                        | The slug of each collection and global the module installs, and of `media` and `users`, where yours differ                                                                                                                                                              |
+
+## Who may do what
+
+Each staff permission of the module is a capability. Core declares them
+and the preset roles that bundle them. `payload roles:describe` and the
+admin panel's Roles view list what each role may do.
+
+| Capability                      | What its holder may do                                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `content.managePages`           | Create, change and remove pages that are not published                                                                   |
+| `content.managePosts`           | Create, change and remove any post that is not published                                                                 |
+| `content.authorPosts`           | Write posts, and change or remove their own while they are not published. Add a tag a post needs                         |
+| `content.publishContent`        | Publish and unpublish what its holder may otherwise edit, and change or remove it once published. Alone it gives nothing |
+| `content.manageTags`            | Keep the tag tree                                                                                                        |
+| `content.manageAlbums`          | Create and change albums, set who may see an album or a photo, review every photo                                        |
+| `content.addPhotos`             | Add photos to an album, and change or remove their own until they are reviewed                                           |
+| `content.manageForms`           | Build and remove forms, and read and remove submissions                                                                  |
+| `content.manageRedirects`       | Keep the redirects                                                                                                       |
+| `content.manageHeaderAndFooter` | Edit the header and footer globals                                                                                       |
+| `content.updateLegalDocuments`  | Edit legal documents that are not published                                                                              |
+| `content.manageLegalDocuments`  | Create and remove legal documents. No role carries it, so it is the superuser's                                          |
+| `content.reindexSearch`         | Rebuild the search index by hand. No role carries it                                                                     |
+
+Anyone with `content.managePages`, `content.managePosts` or
+`content.authorPosts` reads drafts of pages and posts. Everyone else reads
+what is published. The editorial records are written by the same three.
+
+| Role                    | Capabilities                                                                                                                                             | Two-step verification |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| `content:administrator` | Every capability above that a role may hold, with core's `media.upload`, `media.manage` and `core.siteIdentity`                                          | Asked                 |
+| `content:editor`        | Pages, posts, publishing, tags, albums, `media.upload` and `media.manage`. Off until `access.roles` in `pravaha.config.ts` sets `'content:editor': true` | Asked                 |
+| `content:author`        | `content.authorPosts` and `media.upload`. Drafts posts and records, never publishes                                                                      | Not asked             |
+| `content:photographer`  | `content.addPhotos`                                                                                                                                      | Asked                 |
+
+How publishing is gated is on
+[Pages and posts](/docs/modules/content/pages-and-posts#publish).
+
+## Mount the routes
+
+The module reserves its paths, so a page or a redirect cannot take them.
+Your app mounts a route at each. Each route file passes your config to a
+view or a handler from `@pravahaone/next/views/content`. The starter's are:
+
+| Route under `app/(frontend)`                                                                | What it serves                                              |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `[locale]/[...slug]`                                                                        | Pages, at any depth                                         |
+| `[locale]/posts`, `posts/[slug]`, `posts/page/[pageNumber]`                                 | Every post, paged. A post's old address sends the reader on |
+| `[locale]/articles`, `announcements`, `reports`, each with `[slug]` and `page/[pageNumber]` | Each kind of post                                           |
+| `[locale]/albums`, `albums/[slug]`                                                          | Photo albums                                                |
+| `[locale]/legal/[slug]`                                                                     | Legal documents                                             |
+| `[locale]/search`                                                                           | Search results                                              |
+| `[locale]/feeds/[...feed]`                                                                  | RSS feeds                                                   |
+| `next/preview`, `next/exit-preview`                                                         | Draft preview, checked against `PREVIEW_SECRET`             |
+| `sitemap.ts`, and `robots.ts` at the app's root                                             | The sitemap and `robots.txt`                                |
+
+`pnpm starter check:routes` runs `payload routes:check`, which fails when a
+reserved path has no route or a route has no reservation.
+
+## Seed demo content
+
+`pnpm starter payload seed` loads the starter's demo content: the home
+page and the site pages, three posts, tags, the contact form, the header
+and footer, the legal documents as drafts and the store's catalog. It
+clears the collections it loads first. It never clears `users`,
+`suppressions`, `donations` or `recurring-donations`. Its writes call no
+translation provider, purge no cache and mail no subscriber.
+
+<Callout type="warn">
+  The seed deletes the content it replaces. Against a database on another
+  machine, with `NODE_ENV=production`, or in a database that holds an
+  account the seed did not make, it refuses unless
+  `PRAVAHA_ALLOW_SEED=wipe-and-seed` is set: once in your own environment
+  file to re-seed on your machine, and elsewhere for the first load of a new
+  site only. Payload's command line does not set `NODE_ENV`, so the seed
+  reads `DATABASE_URL` as the database driver does, a `host=` parameter and
+  `PGHOST` included. Only `localhost`, its addresses and a socket under
+  `/tmp` or `/var/run/postgresql` count as this machine: a database reached by
+  a service name, such as a container called `postgres`, needs the setting
+  too.
+</Callout>
+
+The seed runs only from this command. The starter removes the seed route
+and the dashboard button that Payload's website template has.
+
+## Entry points
+
+| Entry                                      | What it holds                                                                                                                                         |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@pravahaone/payload-content`              | `content()`, `contentPlugin`, `searchIndex`, `CONTENT_PERMISSIONS`, the tree helpers                                                                  |
+| `@pravahaone/payload-content/registries`   | `registerBlocks`, `registerListable`, `registerListingVariants`, `registerSearchable`                                                                 |
+| `@pravahaone/payload-content/server`       | `contentServer(getPayload)`: cached reads of the globals and legal documents, `generateMeta`, `sitemap`, the `Redirects` component, the album readers |
+| `@pravahaone/payload-content/api`          | The browser's requests as plain functions: `submitForm`, `exitPreview`, `quickSearch`, `pageSuggestions`                                              |
+| `@pravahaone/payload-content/client/react` | Providers and hooks with no markup: `SiteProvider`, `useSite`, `useQuickSearch` and the edit-bar hooks                                                |
+| `@pravahaone/payload-content/lib`          | Helpers safe on the client: `pagePath`, `postPath`, `localizeHref`, `formatByline`, the JSON-LD builders                                              |
+| `@pravahaone/payload-content/types`        | `Page`, `Post`, `Header` and the block types, from your generated `payload-types.ts` when you have one                                                |
+| `@pravahaone/payload-content/email`        | `contentEmailBlocks`, which the subscription module takes so a post can be emailed                                                                    |
+| `@pravahaone/payload-content/messages`     | The site's `content` messages, for your app to merge                                                                                                  |
+| `@pravahaone/next/content`                 | The sections: `SiteHeader`, `SiteFooter`, `RenderBlocks`, `RenderHero`, `RichText`, the listing views, `defineRenderers`                              |
+
+The cached reads in `contentServer` keep each entry at most an hour. Every
+save through Payload clears its entry at once. A seed, a migration or a
+direct database edit does not, so its changes can take up to an hour to
+show. The starter's build starts from an empty data cache, so it renders
+from the database, never from a previous build's entries.

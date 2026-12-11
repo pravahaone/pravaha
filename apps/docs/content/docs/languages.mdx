@@ -95,11 +95,12 @@ messagingPlugin({
 ```
 
 `messages/email/de.json` holds one part for each plugin that sends mail
-(`profile`, `payment`, `reservation`, `subscription`), each in the shape of
-that plugin's `messages/email/en.json`, and `messaging` for the header and
-footer every message shares, in the shape of the messaging plugin's
-`messages/en.json`. `messages/sms/de.json` holds `profile`, in the shape of
-its `messages/sms/en.json`. As for pages, a key you leave out reads the
+(`donation`, `profile`, `payment`, `reservation`, `store`,
+`subscription`), each in the shape of that plugin's
+`messages/email/en.json`, and `messaging` for the header and footer every
+message shares, in the shape of the messaging plugin's `messages/en.json`.
+`messages/sms/de.json` holds `profile`, in the shape of its
+`messages/sms/en.json`. As for pages, a key you leave out reads the
 plugin's string, else English.
 
 ## The sign-in and security screens

@@ -1,0 +1,167 @@
+---
+title: Reference
+description: "The reservation module's collections, endpoints, jobs, Stripe events, paths and package entries"
+---
+
+This page lists what the reservation module installs. Every export is in
+the [API reference](/docs/reference/api/reservation).
+
+## Collections
+
+| Collection         | What a document is                                                                                                | Who writes it                                                                                       |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `events`           | An event with its sessions, price, lodging and waiver. Has drafts                                                 | `reservation.manageEvents`. The public reads what is published                                      |
+| `registrations`    | One registration for an event: sessions, party, status, payment, waiver, ticket and check-ins                     | The member through the request endpoint. `reservation.manageBookings` in the admin panel            |
+| `waiver-snapshots` | A waiver's wording frozen at the first booking against it, with a hash. Only when the site has legal documents    | Nobody. Read by `manageBookings` and `manageEvents`                                                 |
+| `reservations`     | One stay: room, nights, party, purpose, waiver, coordinator, payment and the house desk's stamps. With stays only | The member through the request endpoint. `manageBookings`, or a stay coordinator for a hosted guest |
+| `stay-rooms`       | A room at a location. With stays only                                                                             | `reservation.manageStaySetup`                                                                       |
+| `stay-types`       | A kind of stay, with its price. With stays only                                                                   | `reservation.manageStaySetup`                                                                       |
+| `schedules`        | `payload-reserve`'s schedules. With stays only                                                                    | `reservation.manageStaySetup`                                                                       |
+
+A registration's status is `pending`, `confirmed`, `waitlisted`, `cancelled`
+or `attended`. When staff confirm one over capacity, let its party past the
+limit, or the waitlist promotes it, it keeps an `overrideReason` and an
+`override` record: who, when, and each session's seats at that moment. Only
+`manageBookings` and the coordinators read them. Registrations have no
+versions.
+
+A write that passes the `skipRegistrationHooks` context, as an import does,
+is saved as it is, without the placement rules.
+
+The module also adds fields to collections it does not own:
+
+| Collection        | Fields added                                                        |
+| ----------------- | ------------------------------------------------------------------- |
+| `locations`       | `selfServiceDeadlineHours`, `guestContact`, and the waiver settings |
+| `posts`, `albums` | `event`, when the content plugin is installed                       |
+
+With stays, `payload-reserve`'s `phone` and `notes` fields on `users` are
+removed when the site's own collection did not have them.
+
+## Endpoints
+
+All paths are under `/api`. "Owner" means the member who made the booking.
+
+### Registrations
+
+| Endpoint                                | Who                                               | What it does                                                                                                   |
+| --------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `POST /registrations/request`                   | A member, or a visitor with `guest` and a captcha | Registers for an event's sessions with a party and `waiverAccepted`. Answers `checkoutUrl` when paid now       |
+| `PUT /registrations/:id/change`                 | Owner, desk, `manageBookings`                     | Changes sessions or party. See [Change a registration](/docs/modules/reservation/events#change-a-registration) |
+| `POST /registrations/:id/cancel?key=`           | A visitor, with the ticket link's key             | Cancels, before the self-service deadline                                                                      |
+| `POST /registrations/:id/approve`               | `manageBookings`, event coordinator               | Confirms over capacity, with a reason                                                                          |
+| `POST /registrations/:id/vouch`                 | `manageBookings`, event coordinator               | Confirms a registration waiting for staff, with a reason                                                       |
+| `POST /registrations/:id/checkout`              | Owner, or a visitor with `key`                    | Opens the Stripe page for what is owed                                                                         |
+| `GET /registrations/ticket/:code/qr`            | Anyone                                            | The ticket's QR as a PNG                                                                                       |
+| `GET /registrations/ticket/:code/wallet/apple`  | Key, owner or staff                               | The Apple Wallet pass                                                                                          |
+| `GET /registrations/ticket/:code/wallet/google` | Key, owner or staff                               | A redirect to Google Wallet's save page                                                                        |
+| `GET /registrations/wallet/icon`                | Anyone                                            | The pass's square art                                                                                          |
+| `GET /registrations/wallet/badge/:wallet`       | Anyone                                            | A wallet's badge                                                                                               |
+
+### Check-in desk
+
+| Endpoint                                        | What it does                            |
+| ----------------------------------------------- | --------------------------------------- |
+| `GET /registrations/ticket/:code/check-in`      | The desk's view of a ticket             |
+| `POST /registrations/:id/check-in`              | Checks people in for a session          |
+| `DELETE /registrations/:id/check-in/:checkInId` | Undoes a check-in                       |
+| `POST /registrations/:id/check-in-payment`      | Records money taken at the desk         |
+| `POST /registrations/:id/check-in-waiver`       | Records the waiver accepted at the desk |
+| `POST /registrations/walk-in`                   | Registers a walk-in                     |
+
+### Stays
+
+| Endpoint                                                                         | Who                                   | What it does                                                                      |
+| -------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------- |
+| `POST /reservations/request`                                                     | A member, or a visitor with a captcha | Asks for a stay                                                                   |
+| `GET /reservations/houses`                                                       | Anyone                                | The houses that take stays, with their stay types and prices                      |
+| `GET /reservations/pricing`                                                      | Anyone                                | A stay type's price                                                               |
+| `POST /reservations/:id/checkout`                                                | Owner                                 | Opens the Stripe page for what is owed                                            |
+| `GET /reservations/:id/view?key=`                                                | A visitor, with the stay link's key   | The stay's page                                                                   |
+| `POST /reservations/:id/cancel?key=`                                             | A visitor, with the stay link's key   | Cancels, before the self-service deadline                                         |
+| `GET /reservations/house/:house?day=`                                            | House desk                            | The house's day                                                                   |
+| `GET /reservations/:id/house`                                                    | House desk                            | The stay's sheet                                                                  |
+| `POST /reservations/:id/house/{check-in,undo-check-in,check-out,missed,payment}` | House desk                            | See [Work the house desk](/docs/modules/reservation/check-in#work-the-house-desk) |
+
+### Calendars
+
+| Endpoint                         | What it does                   |
+| -------------------------------- | ------------------------------ |
+| `GET /events/calendar.ics`       | Every event, or one location's |
+| `GET /events/:slug/calendar.ics` | One event                      |
+
+## Jobs
+
+The module's tasks run on Payload's
+[jobs queue](https://payloadcms.com/docs/jobs-queue/overview), so your site
+must run the queue (see
+[Run the job queue](/docs/deployment#run-the-job-queue)).
+
+| Task                            | When                                                 | What it does                                                                                       |
+| ------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `reservationRemindRegistration` | `reminderHoursBefore` a registration's first session | Emails a confirmed registration its reminder, with the ticket                                      |
+| `reservationRemindPayment`      | `paymentReminderDays` before the start               | Emails a booking that still owes, once                                                             |
+| `reservationCancelWithEvent`    | When an event is called off                          | Cancels its registrations                                                                          |
+| `reservationBookLinkedStay`     | When a registration is confirmed outside its request | Books its bed                                                                                      |
+| `reservationExpireCheckout`     | When a booking with an open Stripe page is cancelled | Closes the Stripe page                                                                             |
+| `reservationSyncEventTimezones` | When a location's time zone is corrected             | Moves its events' sessions to the same clock time in the new zone                                  |
+| `reservationCancelLapsedStay`   | `deadlines.pendingStayHours` after a stay request    | Cancels the request if still pending. With stays only                                              |
+| `reservationClearGuestContact`  | Daily at 04:10 UTC                                   | Clears hosted guests' contact details `retention.hostedGuestContactDays` after their booking ended |
+
+## Stripe events
+
+The module registers these on the payment module's webhook route.
+
+| Event                                      | What it does                                                                                                          |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `checkout.session.completed`               | Records the payment on the booking, and the customer on the account. A delayed method marks it `processing`           |
+| `checkout.session.async_payment_succeeded` | Records a delayed payment once it clears                                                                              |
+| `checkout.session.async_payment_failed`    | Takes off the `processing` mark. A registration that paid nothing is cancelled; another booking is asked to pay again |
+| `checkout.session.expired`                 | Cancels a registration that still owes, which frees its seat                                                          |
+
+A payment in another currency than the booking's is not recorded and is
+raised in the payments inbox. Refunds and disputes are read by the payment
+module (`reservationRefunds`) and raised in the inbox; a dispute is also
+emailed to the staff of the booking.
+
+## Paths and account entries
+
+The module reserves `/account/registrations` and the pages under `/events/`. With
+stays, it also reserves `/account/reservations` and the pages under
+`/stays/`. `RESERVATION_PATHS` lists all four.
+
+| Account entry | Where        | Shown to                                            |
+| ------------- | ------------ | --------------------------------------------------- |
+| Reservations  | Account page | Everyone, with stays                                |
+| Events        | Account page | Everyone                                            |
+| Check-in      | Account menu | `reservation.checkInGuestsAt`                       |
+| House desk    | Account menu | `coordinateStaysAt` or `manageBookings`, with stays |
+
+## Package entries
+
+| Entry                                          | What it holds                                                                                                                                                                  |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@pravahaone/payload-reservation`              | The plugin, its options, roles, paths, account entries and slugs                                                                                                               |
+| `@pravahaone/payload-reservation/api`          | Every request the site's sections make, as plain functions with no React. Each answers an `Outcome`: the record, or the refusal for the page to word. A network failure throws |
+| `@pravahaone/payload-reservation/client/react` | TanStack Query hooks for the reads a page keeps on screen: `useOpenEvents`, `useRegistrations`, `useStays`, `useStayLocations`, `useStayPricing`, `useVisitorStay`             |
+| `@pravahaone/payload-reservation/server`       | The emails, `eventServer`, placement, the bed with a registration, reminders, hosted guests' retention and the wallet passes                                                   |
+| `@pravahaone/payload-reservation/lib`          | The pure parts: `quote`, `withinSelfServiceWindow`, `partyFits`, the pricing and status lists, and the routes                                                                  |
+| `@pravahaone/payload-reservation/mail`         | An event as an email, for the subscription module. It loads none of the plugin                                                                                                 |
+| `@pravahaone/payload-reservation/types`        | `Reservation`, `Event`, `Registration`, `StayRoom`, `StayType`, `WaiverSnapshot`, `User`, `Location`: your generated types where you have them, else the plugin's own          |
+| `@pravahaone/payload-reservation/messages`     | The `reservation` messages the sections read, for next-intl                                                                                                                    |
+| `@pravahaone/payload-reservation/testing`      | Throwaway wallet settings for tests (`testWalletOptions`). Needs `node-forge`                                                                                                  |
+
+`@pravahaone/next/reservation` holds the site's sections: the account page's
+`ReservationsSection` and `RegistrationsSection`, a visitor's `VisitorStaySection`,
+`EventList`, `EventDetail`, `Ticket`, `PriceChooser`, `PayNowButton` and
+`PartyFields`, and the desk's `CheckInHome`, `CheckInList`, `CheckInScreen`,
+`TicketScanner`, `CodeJump`, `StayCheckInHome`, `HouseDayView` and
+`HouseStaySheet`. Each reaches the plugin only through the package entries,
+so each is also a registry item under `reservation-*` in `registry.json`.
+Copy one with `shadcn add` to change how it looks.
+
+The admin panel's labels are the `reservation` translation namespace, in
+English and Spanish, merged into your site's
+[i18n](https://payloadcms.com/docs/configuration/i18n) for the languages it
+enables. Your own value for a key wins. The `payload-reserve` labels read
+"Member" where that plugin says "Customer".

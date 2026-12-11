@@ -1,0 +1,180 @@
+---
+title: Account pages
+description: "The account and sign-in components, signed-in areas, Better Auth's error messages, the account checklist and profile badges"
+---
+
+This page covers the pages a member sees: the account area, the sign-in
+screens, and what they show when something is required or refused.
+
+- [The components](#the-components)
+- [Build your own account pages](#build-your-own-account-pages)
+- [The signed-in user](#the-signed-in-user)
+- [Signed-in areas](#signed-in-areas)
+- [Error messages from Better Auth](#error-messages-from-better-auth)
+- [What is outstanding on an account](#what-is-outstanding-on-an-account)
+- [Profile badges](#profile-badges)
+- [Messages](#messages)
+
+## The components
+
+`@pravahaone/next/profile` holds the components the starter's account and
+sign-in pages are built from:
+
+| Component                                           | What it is                                                                                                                                                           |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AuthUIProvider`, `AuthUIView`                      | The sign-in screens, better-auth-ui's views at `/<locale>/login/<view>`                                                                                              |
+| `AccountShell`, `AccountSettingsNav`                | The account area's layout and its tabs                                                                                                                               |
+| `ProfileClient`, `SecurityClient`                   | The Profile and Security tabs                                                                                                                                        |
+| The sections                                        | `EmailManagementSection`, `PhoneSection`, `AddressSection`, `BirthdateSection`, `TwoFactorChannelSection`, `DeleteAccountSection`, `UserDocumentsSection` and others |
+| `PreferencesMenu`, `LocaleSync`, `ColorSchemeSync`  | The language and color scheme choices, kept in step with the account                                                                                                 |
+| `AccountNudges`, `AccountNudgeToasts`, `AccountNav` | What is outstanding on the account (below)                                                                                                                           |
+| `ProfileBadges`                                     | The badges on the Profile tab (below)                                                                                                                                |
+
+The Security tab is better-auth-ui's cards (active sessions, change
+password, two-step verification with backup codes, passkeys, and linked
+accounts where a provider is set up), beside the code channel and closing
+the account.
+
+## Build your own account pages
+
+A site that draws its own account pages needs three entries of
+`@pravahaone/payload-profile` (see the package README, "Building your own
+account UI"):
+
+| Entry            | What it holds                                                                                                                                                                                                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `./api`          | Every request the sections make, as plain functions with no React: `saveAccount` for the account's own fields, the address and phone actions, `documentsOf`, closing the account, confirming a merge, `acceptTerms`                                                                                                              |
+| `./client/react` | Hooks over those requests, as queries in the site's TanStack Query client: `useCurrentUser`, `useEnrollmentEligibility`, `useDocuments`, `useEmails`, `useDeletionImpact`, `useSignInMethods`, `useEmailChange`, `useEmailLink`, `useAddEmailPreview`, `useSignInAgain`, `setNames`, and Better Auth's `useSession` and `signOut` |
+| `./types`        | The types                                                                                                                                                                                                                                                                                                                        |
+
+`./auth/client` is the Better Auth React client with every plugin
+registered. `./lib` has `avatarImageSrc` and `gravatarUrl`. With
+`avatars.gravatar` on, `/api/users/me` carries the member's Gravatar as
+`gravatar`, which `avatarImageSrc` reads. `./client` holds the admin panel's
+components.
+
+## The signed-in user
+
+The site reads the signed-in user two ways:
+
+- better-auth-ui's cards read Better Auth's session through the library's
+  own queries.
+- Everything else, the header included, reads the user's Payload document
+  through `useCurrentUser` (`/api/users/me`). It carries what the session
+  does not: the capabilities, the terms accepted and the facts the
+  checklist counts.
+
+Both live in the one TanStack Query client the app mounts for every page
+(`QueryProvider` from `@pravahaone/core/react`). `CurrentUserSync`, inside
+`AuthUIProvider`, keeps them in step. When a Better Auth change succeeds,
+such as two-step verification turned on or a name changed, it refreshes the
+user's document, so the checklist, the avatar and the other sections follow
+without a reload. A change made in another tab shows when this tab is
+focused again.
+
+## Signed-in areas
+
+A page that needs an account is checked twice:
+
+1. The app's proxy holds the list of signed-in areas (`PROTECTED_ROUTES` in
+   `apps/starter/src/lib/auth/protected-routes.ts`: `/account`, the event
+   desk and the house desk). A request with no Better Auth session cookie is
+   sent to `/<locale>/login/sign-in?redirectTo=<path>` before the page is
+   served. The proxy only checks that the cookie is there, with no database
+   read, so the pages stay static.
+2. A cookie that is there but no longer a session reaches the page.
+   `RouteAuthGate` then says so in the area's own words, with a way back to
+   sign in. `AccountGate` does this for the account area.
+
+The pages an email link opens stay open, since that browser may not be
+signed in. They are each area's `publicSubpaths` (under `/account`:
+`add-email`, `revert-email`, `merge/confirm`, `delete-account/confirm`), and
+each checks its link's token.
+
+To add an area, add one entry to the list and one `RouteAuthGate`. The
+donate page and the store's checkout are not areas: a guest can donate or
+order without an account.
+
+## Error messages from Better Auth
+
+Better Auth names every refusal with a `code` and an English sentence. The
+pages never show that sentence.
+
+- A code a member's own action can cause has a message in every language
+  under `profile.authErrors.codes`.
+- `useAuthErrorMessage()` returns `(error, fallback) => string`: that
+  message, or your own sentence for a code without one. The rate limit's
+  `429` has a message too.
+- The sign-in screens word their own refusals with the strings under
+  `profile.authUI`.
+
+A failed email link, such as an expired verification link, returns to its
+`callbackURL` with `?error=<CODE>`. `LinkErrorToast`, mounted once in the
+site's layout, shows the message as a toast and removes the parameter.
+`/auth/error` and the sign-in screens show it on the page.
+
+`lib/auth-errors.ts` lists the codes left without a message, with the
+reason. A test fails for a code that has neither a message nor a place on
+the list, for one that has both, for one that no longer exists, and for a
+language that lacks one.
+
+## What is outstanding on an account
+
+Two things can be required of a member: accepting terms that changed, and
+choosing a language when their saved one is no longer offered. There is
+also a checklist of optional steps: a name, a passkey, two-step
+verification, and whatever other modules add.
+
+`AccountNudgesProvider` reads all of it once, and three components show it:
+
+| Component            | What it shows                                                                                                                                                                                                    |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AccountNudges`      | Above every account page, in `AccountShell`'s `nudges` slot: the required notices with their actions, and the checklist as one card. Open on the Profile tab, folded on the others, gone once every step is done |
+| `AccountNav`         | A number on the header's avatar: the required notices plus the open steps. Its menu names each                                                                                                                   |
+| `AccountNudgeToasts` | Outside the account area, once per browser session: a toast for each required notice, and one for the open steps with "Remind me later" (a week) and "Don't remind me"                                           |
+
+A toast always points at the page where the member can act. "Don't remind
+me" silences the steps' toast and their count, never what is required. The
+answer is kept in the browser for each member, so it does not follow them
+to another device.
+
+Mount the provider once around the header and the pages:
+
+```tsx
+<AccountNudgesProvider
+  currentTermsVersion={currentTermsVersion}
+  items={DONATION_ENRICHMENT_ITEMS}
+  useModules={useDonationFacts}
+>
+  <AccountNudgeToasts defaultLocale={defaultLocale} locale={locale} locales={locales} />
+  <Header />
+  {children}
+</AccountNudgesProvider>
+```
+
+The checklist costs three requests for a signed-in visitor: Better Auth's
+linked accounts, passkeys, and each `useModules` fact. They are made once per
+page load, after the browser is idle. A module adds a step as a
+`ProfileEnrichmentItem`: message keys for its `title`, `description` and
+`actionLabel`, and `isEligible` and `isComplete` worked out from live data.
+Nothing about completion is stored.
+
+## Profile badges
+
+`ProfileBadges`, on the Profile tab, shows what a member has earned: a staff
+role, five years with the site (`LONG_TIME_MEMBER_YEARS`), a finished
+checklist. Each is a `ProfileBadge`: an icon, message keys for its name and
+description, and `isEarned` over live data, worked out on every visit and
+never stored.
+
+Another module adds its own through the provider's `badges`, reading its
+facts from `modules`. The donation module ships `donorBadge({ years })`.
+Badges are shown to the member only, never on a byline or the header.
+
+## Messages
+
+`profileMessages(locale)` from `@pravahaone/payload-profile/messages`
+returns the page strings under the `profile` namespace, for the app to merge
+into next-intl. Email text is separate and rendered through
+`@pravahaone/payload-messaging/email`. Both fall back to English for a
+language the module does not ship.

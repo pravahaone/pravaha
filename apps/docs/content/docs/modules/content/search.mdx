@@ -1,0 +1,132 @@
+---
+title: Search and SEO
+description: "Site search, the command palette, the sitemap, RSS feeds, robots.txt and structured data"
+---
+
+This page covers how visitors and search engines find your content: the
+site's search, the sitemap and feeds, `robots.txt` and the structured data
+on each page.
+
+- [Search the site](#search-the-site)
+- [Make a collection searchable](#make-a-collection-searchable)
+- [Serve the sitemap](#serve-the-sitemap)
+- [Serve RSS feeds](#serve-rss-feeds)
+- [Allow or refuse crawlers](#allow-or-refuse-crawlers)
+- [Structured data](#structured-data)
+
+## Search the site
+
+One index serves two searches. The index is Payload's
+[search plugin](https://payloadcms.com/docs/plugins/search), added by
+`searchIndex`. It keeps a row for each searchable document in each
+language it is published in, written in the same transaction as the save.
+
+| Search              | Runs through                 | What it matches                                 | Results                               |
+| ------------------- | ---------------------------- | ----------------------------------------------- | ------------------------------------- |
+| The `/search` page  | `indexSearch`, on the server | Title, body text, descriptions and author names | Ordered by `priority`, then title     |
+| The command palette | `GET /api/quick-search`      | Title or address                                | Five per collection, ordered by title |
+
+A search answers in the language it is asked in. A document written only
+in your default language is not found by a search in another language,
+even though its page falls back to the default. In that case the results
+page says how many results the same search finds in the default language
+and links to them, below the results.
+
+Author names come from a post's published biographies and its printed
+names. Saving, unpublishing or deleting a biography rewrites the rows
+that name it.
+
+A row carries the access setting of its document, such as an album's, so a
+reader finds only what they may open. Search matches with `ILIKE`, which
+suits a site of modest size.
+
+<Callout type="warn">
+  Changing which collections are searchable changes the schema. Create a
+  migration, then press Reindex on the search collection in the admin
+  panel.
+</Callout>
+
+## Make a collection searchable
+
+A module or your app registers a collection with `registerSearchable`
+from `@pravahaone/payload-content/registries`. A registration gives:
+
+- a label, a message key the palette and the results page translate
+- a function that builds a result's URL from the row's slug
+- a `priority`, to rank results across collections
+- `toRow`, where the document's fields are not the usual ones, and
+  `titleField`, where the title is not `title`
+- `publicWhere`, for a collection without drafts: which documents are
+  public
+
+The sitemap and the command palette read the same registrations.
+
+## Serve the sitemap
+
+The app's `sitemap.ts` serves `contentSitemap(config)` from
+`@pravahaone/next/views/content`. It lists every published document of
+every searchable collection, in each language it is written in, read as a
+visitor. Each entry names all of its languages, itself included, with
+`x-default` for your default language. It is cached for an hour, and a page
+or post that is published, moved or removed clears it.
+
+Where the translate module is installed, a language a document was never
+written in is left out of its sitemap entry. Its page shows the default
+language's text, so `generateMeta` names the default language's page as
+the canonical URL. A language that was written, however old, is a page of
+its own.
+
+## Serve RSS feeds
+
+The app mounts one route, `[locale]/feeds/[...feed]`, which renders RSS 2.0
+with `resolveFeed` and `feedResponse` from `contentServer`. Each feed's
+address starts with its language, such as `/en/feeds/posts`:
+
+| Feed                     | What it lists                                                      |
+| ------------------------ | ------------------------------------------------------------------ |
+| `feeds/posts`            | Every post                                                         |
+| `feeds/<segment>`        | One kind of post, such as `feeds/articles`                         |
+| `feeds/tags/<slug>`      | Posts with a tag or any tag beneath it                             |
+| `feeds/locations/<slug>` | Posts that name a location, where the location module is installed |
+| `feeds/publications`     | Publications, where the publication module is installed            |
+
+A feed holds each item's summary, never its body, in one language. It is
+read as a visitor, so a restricted document is never in a feed. Every page
+links the main feed in its head, a section's index links its own, and the
+footer lists the main feeds.
+
+## Allow or refuse crawlers
+
+The app's `robots.ts` serves `siteRobots(config)` from
+`@pravahaone/next/views/site`. It allows every crawler, those of search
+engines and of AI answers alike. To refuse the crawlers that collect
+training data (`TRAINING_CRAWLERS`: GPTBot, ClaudeBot, Google-Extended and
+others), set this in `pravaha.config.ts`:
+
+```ts
+site: { crawlers: { refuseTraining: true } }
+```
+
+Refusing them does not remove your site from search results or from AI
+answers that cite it, whose crawlers are separate.
+
+## Structured data
+
+Pages carry schema.org data as `application/ld+json`, built by functions
+in `@pravahaone/payload-content/lib` and written by `jsonLdScript` from
+`@pravahaone/core/lib`, which escapes `<` so a value cannot end the script.
+
+| Where                       | What it gives                                                                                                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every page, from the footer | Your organization, with the footer's social links, once `meta` has a site name. An `Organization`, or the type your footer passes to `organizationJsonLd` (`type: 'NGO'`) |
+| A page below another        | A `BreadcrumbList` of the published pages above it                                                                                                                        |
+| A post                      | An `Article` with its byline, dates and image                                                                                                                             |
+| An event page               | An `Event` at its location or venue, from the reservation module. None for an event without a place or a date                                                             |
+
+Each object holds only the members that have a value.
+
+The SEO fields are Payload's [SEO plugin](https://payloadcms.com/docs/plugins/seo).
+Its title generator writes the page's own title; the site's name is added
+when the page is served. A page with no SEO title is titled with its own
+title (the field its collection names in `admin.useAsTitle`) and the site's
+name, and a page that is no document with the site's name alone.

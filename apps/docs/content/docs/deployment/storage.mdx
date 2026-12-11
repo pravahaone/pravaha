@@ -1,0 +1,171 @@
+---
+title: Storage and media
+description: 'Where uploads are kept in production: the storage provider, the buckets, private files and generated alt text'
+---
+
+This page sets up where your site keeps its uploads in production, and the
+model that can write alt text for the media library.
+
+- [Choose a storage provider](#choose-a-storage-provider)
+- [Set the storage variables](#set-the-storage-variables)
+- [Make the buckets](#make-the-buckets)
+- [Serve the files](#serve-the-files)
+- [Know what an upload stores](#know-what-an-upload-stores)
+- [Generate alt text](#generate-alt-text)
+
+## Choose a storage provider
+
+`STORAGE_PROVIDER` picks where uploads are kept. The starter's
+`src/adapters/storage.ts` reads it and builds Payload's `s3Storage` or
+`vercelBlobStorage` [storage adapter](https://payloadcms.com/docs/upload/storage-adapters). If your site uses only one, you may remove the other
+and its package.
+
+| Provider      | What it keeps                                                           | Use it for                                                                                             |
+| ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `s3`          | Every upload: public collections in one bucket, private ones in another | Any setup. Any S3-compatible store: Cloudflare R2, Backblaze B2, DigitalOcean Spaces, Amazon S3, MinIO |
+| `vercel-blob` | The public collections only                                             | A site on Vercel with no private collections                                                           |
+| `local`       | Every upload, on the server's disk                                      | Development and the tests, or a container whose disk survives a redeploy                               |
+
+Three upload collections are private: a member's documents
+(`user-documents`), album photos (`album-photos`) and publication files
+(`publication-files`). A site with the profile, content or publication
+plugin therefore needs a private bucket, which only `s3` offers.
+
+A production build on Vercel refuses to build or start while any upload
+collection would keep its files on disk, since the next release would
+discard them. The error names the collections. A preview is warned in the
+boot report instead.
+
+## Set the storage variables
+
+A provider with a required variable missing falls back to `local`, and the
+boot report says so.
+
+| Variable                | Required for  | What it is                                                                                                      |
+| ----------------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `STORAGE_PROVIDER`      |               | `local` (default), `s3` or `vercel-blob`                                                                        |
+| `S3_ENDPOINT`           | `s3`          | The store's S3 endpoint, such as `https://<account-id>.r2.cloudflarestorage.com`                                |
+| `S3_REGION`             |               | Default `auto`, which R2 uses                                                                                   |
+| `S3_ACCESS_KEY_ID`      | `s3`          | The access key                                                                                                  |
+| `S3_SECRET_ACCESS_KEY`  | `s3`          | The secret key                                                                                                  |
+| `S3_PUBLIC_BUCKET`      | `s3`          | The bucket for public collections                                                                               |
+| `S3_PRIVATE_BUCKET`     |               | The bucket for private collections. Unset, private uploads stay on the local disk                               |
+| `ASSETS_URL`            |               | The public bucket's own hostname, such as `https://assets.example.org`. See [Serve the files](#serve-the-files) |
+| `S3_FORCE_PATH_STYLE`   |               | `true` for MinIO and proxies that cannot address a bucket by subdomain. Default `false`                         |
+| `BLOB_READ_WRITE_TOKEN` | `vercel-blob` | The Vercel Blob store's token                                                                                   |
+
+## Make the buckets
+
+On R2, the buckets, their settings, the app's key, Vercel's storage
+variables and a nightly backup are made by OpenTofu from your site's
+`infra` folder. [Infrastructure](/docs/infrastructure) is the guide.
+
+R2 needs your organization's DNS zone on Cloudflare, on any plan, Free
+included, because the public bucket's hostname is a domain in that zone. R2
+itself is paid by use, with no charge for egress.
+
+If you will not move your DNS, use another `s3` store. R2's `r2.dev` address
+is rate-limited and meant for development.
+
+The `r2-storage` module also sets two things on the public hostname:
+
+- Each bucket's `r2.dev` address is turned off, since the zone's rules
+  apply only on the custom domain.
+- A WAF rule blocks every file name Payload never writes for a processed
+  image, such as `*.jpeg`, `*.tiff`, `*.JPG` and `*.PNG`. An original whose
+  name keeps the camera's spelling, such as `IMG_0001.JPG`, is therefore
+  not served there either.
+
+<Callout type="warn">
+  A zone has one list of custom rules, and the module writes the whole list.
+  Add any rule the zone already has to `zone_custom_rules`, or the apply
+  removes it.
+</Callout>
+
+On any other store, give each bucket a CORS rule that lets the admin panel's
+origin send `PUT` with the `Content-Type` and `If-None-Match` headers.
+Downloads need no CORS rule.
+
+## Serve the files
+
+Public files are served one of two ways:
+
+- With `ASSETS_URL` set, straight from the bucket's hostname, with Payload's
+  access check off and a CDN in front.
+- Without it, through the app. Every download then costs the app compute
+  and egress, and the boot report warns.
+
+`next.config.ts` reads `ASSETS_URL` to let `next/image` load from it, so set
+it before the build. Use a custom domain on the bucket, not R2's `r2.dev`
+address.
+
+Private files always go through Payload's access check. A permitted request
+is redirected to a signed URL on the bucket's S3 endpoint, valid for five
+minutes. Signed URLs do not work on a custom domain, so private files are
+never cached at the edge.
+
+<Callout type="warn">
+  Every answer for a private file carries `Cache-Control: private, no-store`.
+  A CDN in front of the app must respect it. Otherwise it could give one
+  reader's signed URL to the next person who asks for the same address.
+</Callout>
+
+In your code, read an upload's `url`, which is a bare path when the app
+serves the file and an absolute URL when a bucket does. Never build the path
+yourself. For a server-side fetch or an email, `absoluteUrl()` from
+`@pravahaone/core/env` makes it absolute.
+
+## Know what an upload stores
+
+Both buckets take uploads straight from the browser. Sent through the app,
+most phone photos and many PDFs would exceed Vercel's 4.5 MB request
+limit. The browser stores each file under its own folder, as
+`<uuid>/<name>.<ext>`.
+
+For an image, the bucket holds the original, the processed image and its
+sizes. Before Payload keeps anything, Pravaha turns the original upright,
+removes its camera data (EXIF, XMP, IPTC) and writes it over the file the
+browser sent. A document is stored once.
+
+Every upload collection has the storage fields (`prefix` and `_objectKey`)
+whatever the provider. Changing provider needs no schema change.
+
+What each collection accepts:
+
+| Collection          | File types                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `media`             | AVIF, GIF, JPEG, PNG, SVG, TIFF, WebP, audio, video, PDF, EPUB, plain text, CSV, and `.docx`, `.xlsx`, `.pptx` and their OpenDocument equivalents |
+| `user-documents`    | PDF, `.docx`, JPEG, PNG and WebP                                                                                                                  |
+| `publication-files` | PDF and EPUB                                                                                                                                      |
+
+An iPhone's HEIC photo is refused before it is sent: export it as a JPEG.
+An old `.doc`, `.xls` or `.ppt` file is refused too: save it in the current
+format.
+
+## Generate alt text
+
+A vision model can write the media library's alt text when an editor presses
+Generate in the admin panel.
+
+| Variable            | What it is                         |
+| ------------------- | ---------------------------------- |
+| `ALT_TEXT_PROVIDER` | `anthropic`, `mistral` or `openai` |
+| `ALT_TEXT_API_KEY`  | The provider's API key             |
+| `ALT_TEXT_MODEL`    | Optional. The model to use         |
+
+With no provider, or a provider without its key, alt text is written by
+hand. The field is the same, the Generate button is off, and the boot report
+says which. Anthropic and Mistral are sent the image itself, so they work in
+development and with a private bucket. OpenAI fetches the image's URL, which
+must be public.
+
+The provider is sent a resized copy of each image, with no camera data. The
+image may still show people, children among them. The provider processes
+personal data for you: choose it by its API data terms, and name it in your
+privacy policy.
+
+The feature comes from `@jhb.software/payload-alt-text-plugin`, which still
+declares Payload 3 peers. The workspace pins version 0.14.0, patches it for
+Payload 4 (`patchedDependencies`) and points its peers at the catalog's
+Payload (`overrides`), both in `pnpm-workspace.yaml`. A site that installs
+the published packages adds the same patch and overrides to its own root.

@@ -1,0 +1,165 @@
+---
+title: Personal data
+description: 'Personal data on the platform: minors, the data download, closure and erasure, form submissions and retention'
+---
+
+This page covers what your site holds about people, and how long.
+
+- [Age and minors](#age-and-minors)
+- [A member's data](#a-members-data): the download, closure, erasure
+- [Form submissions](#form-submissions)
+- [Retention](#retention)
+
+## Age and minors
+
+The platform does not ask for a birthdate unless you turn it on. The
+profile plugin's `memberPolicy` option holds the age rules. The starter
+writes it in `payload.config.ts`, so a change to these legal thresholds is
+in the git history.
+
+| Option                  | Default | Effect                                                                                                                                                      |
+| ----------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ageOfMajority`         | `18`    | The age of full legal capacity. Below it an account is restricted, and a guest in a booking party is a minor                                                |
+| `collectBirthdate`      | `false` | Whether the profile asks for a birthdate. Needs `FIELD_ENCRYPTION_KEYS`                                                                                     |
+| `minimumAge`            | `16`    | The youngest age the site accepts a member at. Sign-up states it, and a birthdate under it is refused. A site that serves only the United States may set 13 |
+| `restrictMinorAccounts` | `true`  | Whether a birthdate under `ageOfMajority` restricts the account or is only stored                                                                           |
+
+With `collectBirthdate` on:
+
+- A birthdate is a full date, stored encrypted.
+- A date under `minimumAge` is refused and not stored. An `age-refused`
+  journal entry tells staff. What follows, such as asking a parent's
+  consent, is for your site to decide.
+- A date under `ageOfMajority` sets `minorRestrictedAt` and writes a journal
+  entry that holds no date.
+
+A restricted account cannot hold marketing consent: the newsletter will not
+subscribe it, confirm it or mail it. Nothing else changes. Sign-in still
+works, so the person keeps their rights to see and erase their data, and
+nothing is deleted. The flag does not clear itself on the birthday. A staff
+member clears it and records why.
+
+Turning collection on brings duties the platform cannot meet for you: a
+stated purpose for holding the date, how long it is kept, an impact
+assessment where your law asks for one, and parental consent where your law
+requires it. Not collecting is also a valid choice. Your defaults must then
+suit everyone, children included.
+
+## A member's data
+
+A member reads their own `users` document through `/api/users/me` and the
+account page, birthdate included. They see staff notes about them unless a
+note is marked private to staff, and every journal entry's `detail` is
+written to be shown to them.
+
+### The download
+
+A member downloads their data as one JSON file, from the account page's
+Security tab or from the close-account page before closing
+(`GET /api/users/export-data`). The file holds:
+
+- their account, with the terms acceptance
+- every record that relates to the account, found the way an account merge
+  finds them, each read with the member's own access
+- their newsletter consent records whole, with `noticeVersion`,
+  `confirmedAt` and `locale`
+- the form submissions they sent while signed in
+- the account's history from the journal: each event and its date, with its
+  `detail` only where it is about the person alone, and never who on staff
+  acted
+
+Staff-only fields are not in it. Staff answer a request for more from the
+admin panel. After erasure the site no longer holds these records, so the
+file is the person's own copy.
+
+### Closure, erasure and memorialization
+
+| State        | Done by                                                                      | What it does                                                                                                                          |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Closed       | The member                                                                   | A soft delete that can be undone. The data stays, and the address is held for `ACCOUNT_RECOVERY_WINDOW_DAYS` (30 days), then released |
+| Erased       | A daily task when the window ends, or staff with `POST /api/users/:id/erase` | Removes the personal data, as listed below. The row stays                                                                             |
+| Memorialized | Staff, for an account whose owner has died                                   | Blocks sign-in, stops mail in two separate ways and keeps the history                                                                 |
+
+The daily task erases a closed account when its window ends, unless
+`recovery.eraseAfterWindow` is `false`. It emails a warning
+`recovery.warningDays` (7) days before. An account closed before the option
+was on is warned first and erased that many days later. The task never
+erases a memorialized account.
+
+Erasure does the following:
+
+- clears identity, contact details (postal addresses included), birthdate,
+  preferences, relationships, grants and the terms acceptance
+- deletes credentials, sessions, passkeys, the second factor and its backup
+  codes, Better Auth's pending links and codes for the person, addresses
+  waiting to be confirmed, staff notes, and the form submissions the person
+  sent while signed in
+- clears the `detail` of earlier journal entries
+- replaces the email address with a tombstone, which frees the address at
+  once, and sets `erasedAt`
+- in the same write, the payment plugin deletes the account's payer
+  pairings and the customer Stripe keeps for it
+
+Each step runs on its own. A failed step is named, and asking again
+finishes what is left. The row stays so references to it hold. The journal
+keeps the fact and date of each act, as a record of the organization's own
+conduct, and one line saying what the erasure covered.
+
+Some records stay after erasure:
+
+- Documents staff prepared for the member, such as a tax receipt or a
+  signed agreement, are the organization's records. Deleting the account
+  for good is refused while any remain.
+- Records other modules keep under a legal duty, such as a donation's
+  amount and date. This is decided per collection, and your site must
+  justify each.
+
+<Callout type="warn">
+  Backups outlive an erasure, and the platform cannot edit them. Your site
+  needs a stated expiry for its backups and a rule that a restore applies
+  the erasures again.
+</Callout>
+
+## Form submissions
+
+A submission holds what a visitor typed: usually a name and an address,
+often a phone number, and free text.
+
+- It is kept for its form's `keepFor`: 180 days by default, and forever is
+  allowed. A daily task deletes it after that.
+- It is read by whoever manages forms, and emailed to the staff the form
+  sends it to. Their inboxes keep their own copies.
+- Sent while signed in, it is linked to the member's account (Payload's
+  `createdBy`). The form says "Sending as" with their name, staff see
+  "Signed in as", the download includes it, and erasure deletes it.
+- A form with "Do not record who sent it" checked links no account, and
+  tells a signed-in member so. Its submissions are not found by a download
+  or an erasure.
+
+A form that suggests pages while the visitor writes (`suggestPages`) sends
+the words typed so far to your site's own server. The server looks them up
+in the site's search index and keeps nothing. No third party sees them.
+
+## Retention
+
+Data that is not a record of money is deleted or cleared by scheduled
+tasks. Each is on by default, with a period your site can change, or turn
+off with `false`. No task deletes financial records (donations, payments,
+bank rows, orders): how long to keep them is your site's decision under its
+own law.
+
+| What                                                                                                 | Default                                     | Option                                           |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------ |
+| A closed account, erased                                                                             | 30 days after closing, warned 7 days before | `recovery` (profile)                             |
+| A hosted guest's email, phone and address on a booking, cleared                                      | 365 days after the booking ends             | `retention.hostedGuestContactDays` (reservation) |
+| A mail job that failed for good, deleted. Once it has failed it keeps only the recipient and subject | 30 days                                     | `mail.failedJobDays` (messaging)                 |
+| A checkout that was never paid and never became an order, deleted                                    | 30 days                                     | `retention.abandonedCheckoutDays` (store)        |
+| A cart that never became an order, deleted                                                           | 30 days after its last change               | `retention.abandonedCheckoutDays` (store)        |
+| A guest's link to their order, which stops opening it                                                | 90 days after the order                     | `retention.guestOrderLinkDays` (store)           |
+| A form submission, deleted                                                                           | 180 days                                    | the form's `keepFor`                             |
+
+Names in a booking's party and at check-in stay with the booking. A bank
+CSV import keeps only the cells its bank profile names, never the export's
+other columns, such as a balance or an account number. The tasks need the
+job queue to run: see
+[What is deleted on a schedule](/docs/deployment#what-is-deleted-on-a-schedule).

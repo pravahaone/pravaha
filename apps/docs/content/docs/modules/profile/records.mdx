@@ -1,0 +1,163 @@
+---
+title: Records and closing an account
+description: "Link donations, bookings and orders to an account by email address, and close, erase, export, memorialize, reassign or merge an account"
+---
+
+This page covers the records a person holds and what happens to them when
+an account is closed, erased or merged.
+
+- [Link records by address](#link-records-by-address)
+- [Close an account](#close-an-account)
+- [Erase an account](#erase-an-account)
+- [Export a member's data](#export-a-members-data)
+- [Memorialize an account](#memorialize-an-account)
+- [Merge two accounts](#merge-two-accounts)
+- [What moves and what a person holds](#what-moves-and-what-a-person-holds)
+
+## Link records by address
+
+A donation, a registration, an order or a subscription keeps the email
+address it was made with, and links to an account when there is one. The
+`records` option names these collections, each as
+`{ collection, email, link, where? }`: the field the address is in, the
+relationship to `users`, and an optional filter. A collection your site
+does not have is passed over. Under Pravaha, `PRAVAHA_RECORDS` from
+`@pravahaone/core/plugin` names the platform's.
+
+1. When an account verifies an address (at sign-up, added later, or
+   brought by a merge), the `profileClaimRecords` job links the rows at that
+   address that no account holds. It runs outside the verification's
+   transaction, so a failure never undoes the verification, and it is tried
+   again until it succeeds.
+2. A row written later at an address an account already holds is linked by
+   `profileClaimNewRecords`, every 15 minutes. It reads from the start of
+   its last whole run (a day back the first time), kept in Payload's
+   key-value store, so a job runner that was down catches up on its next
+   run.
+
+A claim writes the link only, so the row keeps the address and name it was
+made with. A row the collection allows once per account, such as a second
+registration for one event, stays unlinked. `recordLabels` and
+`incidentalRecords` (`PRAVAHA_RECORD_LABELS`, `PRAVAHA_INCIDENTAL_RECORDS`
+under Pravaha) name what each record is called and which rows are kept
+about a person rather than held by them.
+
+## Close an account
+
+A member closes their own account from `/account/delete-account`:
+
+1. They enter their password, and a second factor if they use one.
+2. They confirm a link emailed to them, within 24 hours.
+
+The account is soft-deleted (`deletedAt`). Its data stays and staff can
+restore it. For `recovery.windowDays` (30 by default), the account keeps its
+address. After that, the address is released the next time someone claims
+it.
+
+Within the window, a closed account's address typed at sign-up, sign-in,
+the emailed link or code, a reset or a resent verification, or brought by a
+Google or Apple sign-in, is emailed. The email says when the account was
+closed, until when staff can restore it, and how. The screen answers as it
+does for anyone.
+
+An address a live account holds as an added address, not its sign-in
+address, gets an email at the same points saying it does not sign in, and
+how to sign in or make it the sign-in address.
+
+Either email goes at most once a day for each account, whichever of its
+addresses was typed, and requests made at once send one.
+
+When the window ends, the daily `profileEraseClosedAccounts` job erases the
+account. It emails a warning `recovery.warningDays` before. With
+`recovery.eraseAfterWindow` off, a closed account's data stays until staff
+erase it. The close-account page then does not say the account is erased
+when the window ends, and the starting privacy text leaves out its lines
+tagged `closedAccountsErased`.
+
+## Erase an account
+
+Staff with `profile.eraseUsers` erase an account with
+`POST /api/users/:id/erase`. The `profileEraseClosedAccounts` job does the
+same for a closed account whose window has ended. Erasing twice is safe.
+
+- The personal fields and preferences are cleared, postal addresses
+  included, and `email` is replaced by a placeholder.
+- Credentials, Better Auth's pending links and codes, staff notes, and the
+  form submissions the person sent while signed in are deleted.
+- Journal entries keep their event and date, with the detail cleared.
+- `erasedAt` is set.
+
+Other modules act on `erasedAt` in the same write. The payment module
+deletes payer pairings and the Stripe customer, messaging suppresses the
+address, and core ends the roles. Each adds a line to
+`req.context.erasedAlso`, which the journal entry lists.
+
+<Callout type="warn">
+  Erasure cannot be undone. An erased account releases its address at once.
+</Callout>
+
+A record linked to the account stays linked to the erased account, so a
+later account at the same address does not claim it. The mailing
+suppression that outlives erasure covers email only. It never stops the
+person from signing up again.
+
+A relationship that is Payload's authorship stamp counts as the person's
+record when its field says `custom: { includeInRecordsRegistry: true }`.
+The content plugin marks a form submission's `createdBy` so. The data export
+includes such records and erasure deletes them. A merge leaves them where
+they are.
+
+## Export a member's data
+
+A member downloads their data from the Security tab or the close-account
+page (`GET /api/users/export-data`). The file is JSON and holds:
+
+- the account
+- every record that relates to it, each read with the member's own access
+- a consent record whole, where its relationship field says
+  `custom: { includeWholeInExport: true }`, as the newsletter's
+  `subscribers.account` does
+- the form submissions they sent while signed in
+- the account's history from the journal, without who acted, and with the
+  detail only where it is about the person alone (such as `terms-accepted`)
+
+A record held only by an email address that no account has claimed, such
+as a guest's booking, is not in the file.
+
+## Memorialize an account
+
+Staff with `profile.memorializeUsers` memorialize an account with
+`POST /api/users/:id/memorialize`. It sets `memorializedAt`, ends the
+person's roles, deletes their sessions and blocks sign-in. The history
+stays, and the journal records it.
+
+To move records from one live account to another without touching either
+account, use `POST /api/users/:id/reassign-records`
+(`profile.reassignUserRecords`). The admin panel has no view for it: call
+the endpoint directly with a `reason`, which both accounts' journals record.
+
+## Merge two accounts
+
+When one person has two accounts, staff with `profile.mergeUsers` start a
+merge from the user document. Both accounts confirm by an emailed link.
+Then the records move to the account that stays, and the other is deleted.
+
+- Email addresses, postal addresses and phone numbers the remaining account
+  lacks are added, never as primary.
+- A name, birthdate, time zone or language it lacks is filled in. Where
+  both have one and they differ, the remaining account's value stays and the
+  journal records the other.
+- The remaining account's password stays. Without one, the other's moves.
+- Roles do not move, since only a superuser grants a role. The merge's
+  result lists the roles the deleted account held, to grant again if they
+  should stand.
+
+## What moves and what a person holds
+
+The module asks two questions of every relationship that points at a
+profile:
+
+| Question                     | Answer                                                                                                               | Used by                                                                                                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What moves with this person? | Every relationship, the journal and the two-factor row included                                                      | A merge, a reassignment                                                                                                                                                                   |
+| What does this person hold?  | The same, less what the site keeps about them: the journal, staff notes and the two-factor row (`incidentalRecords`) | The list on "Delete your account", and whether a closed account's added address is released when its window has passed, or waits for staff because records would be left without an owner |

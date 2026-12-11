@@ -1,0 +1,183 @@
+---
+title: Stays
+description: "Take stay requests at a location's rooms, confirm them, offer a bed with a registration and book for a hosted guest"
+---
+
+A stay is a booking of a room at one of your locations for one or more
+nights. Stays are built on the `payload-reserve` plugin, whose availability
+checks and statuses are used as they are. This page needs `stays: true` and
+the location plugin.
+
+- [Set up rooms and stay types](#set-up-rooms-and-stay-types)
+- [Take a stay request](#take-a-stay-request)
+- [Confirm a stay](#confirm-a-stay)
+- [Change or cancel a stay](#change-or-cancel-a-stay)
+- [Offer a bed with a registration](#offer-a-bed-with-a-registration)
+- [Book for a hosted guest](#book-for-a-hosted-guest)
+
+## Set up rooms and stay types
+
+Staff with `reservation.manageStaySetup` keep three collections. Only staff
+read them.
+
+| Collection   | What a document is                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------ |
+| `stay-rooms` | One physical room, at a `location`                                                         |
+| `stay-types` | A kind of stay a room offers, with its `pricing`, its waiver and a staff-only `nightValue` |
+| `schedules`  | `payload-reserve`'s opening hours. A stay of nights ignores them                           |
+
+A room shared bed by bed (`capacityMode: per-guest`) holds guests, so a stay
+is placed only where its whole party fits beside the others. Any other room
+holds one stay at a time. Moving a room to another location moves its stays
+with it.
+
+A location also gets two fields from this module: its own
+`selfServiceDeadlineHours`, and `guestContact` (a name, an email address and
+a phone number). A stay's confirmation tells its guest to contact that
+person, unless the stay names its own `coordinator`.
+
+## Take a stay request
+
+A guest asks for a stay with `POST /api/reservations/request`, through the
+form on the account page (`ReservationsSection`). The request names a house,
+the dates, the party, the purpose and, when one is asked, the waiver.
+
+1. The form lists only houses that take stays: an active location with an
+   active room that offers an active stay type
+   (`GET /api/reservations/houses`). The dates are read on the house's time
+   zone, and the form says so.
+2. A stay may last up to 30 nights (`LONGEST_STAY_NIGHTS`).
+3. The stay is priced from the house's stay type. With several types, the
+   form shows each, the stay takes the first by name, and the coordinator
+   settles which when confirming. A price the guest chooses is quoted at the
+   least the type allows, since the form asks no amount.
+4. The plugin creates a `pending` stay on a free room of the house, one
+   offering the stay's type first.
+5. The guest is emailed that the request arrived. Whom `notify.stays` names
+   for the location is emailed with a link to the admin panel.
+
+`guestCount` is the requester plus the party, worked out on every save and
+read-only in the admin panel.
+
+A visitor without an account can ask too. They name themselves as the guest
+and answer the captcha. A stay paid online is refused to a visitor
+(`signInToPayOnline`), since it is paid from an account page. A stay type
+can refuse visitors by setting its `allowGuestBooking` to `disabled`.
+
+The visitor's email links to the stay's page, `/stays/<id>?key=`, which the
+key opens without signing in. There they see the stay and its money, and can
+cancel before the self-service deadline.
+
+`payload-reserve`'s own routes for booking, cancelling and holding a slot
+(`/api/reserve/book`, `/cancel`, `/hold`) are not mounted. They would write
+a stay without the module's checks.
+
+## Confirm a stay
+
+A stay is confirmed in the admin panel by a coordinator of its location
+(`reservation.coordinateStaysAt`), or by anyone with
+`reservation.confirmStays`. A hook on the collection enforces this. The
+coordinator may move the stay to another room first.
+
+A stay cannot be confirmed before a room is assigned, or before the guest has
+accepted the waiver it asks. On confirmation the guest is emailed, with the
+nights as a calendar file. A stay owes nothing until it is confirmed, so the
+confirmation also says what is owed and how to pay.
+
+When `deadlines.pendingStayHours` is set, a request still pending after that
+many hours is cancelled by the `reservationCancelLapsedStay` job. That frees its
+room and tells the guest and staff. A stay booked with a registration never
+lapses.
+
+## Change or cancel a stay
+
+A guest may change the nights or the party of their stay, or cancel it,
+before the self-service deadline. A confirmed stay stays confirmed after a
+change. Staff at its location are told what it was and what it is now, and
+the guest is told when the price changed.
+
+A stay is quoted again whenever its type, nights or party change. A stay
+booked with an event, a free stay, one with a staff discount and one with a
+payment recorded keep their amount.
+
+A cancellation emails the guest in their language, with the location and
+dates but never the room. Whom `notify.stays` names for the location gets a
+notice in the site's default language, with the room, the guest's contact,
+their travel notes and who cancelled. Whoever cancelled is not sent the
+notice.
+
+An account cannot be deleted while one of its stays holds a room for nights
+still to come.
+
+## Offer a bed with a registration
+
+An event's `lodging` group lets a guest stay at the event's location while
+they attend.
+
+| Field               | What it sets                                                   |
+| ------------------- | -------------------------------------------------------------- |
+| `lodging.offer`     | `none`, `optional` or `required`                               |
+| `lodging.stayTypes` | The stay types offered                                         |
+| `lodging.nights`    | `fixed` to the event's own nights, or `extendable` either side |
+| `lodging.pricing`   | The bed's price. Unset, the stay type's price is used          |
+
+The event's own nights run from the day of the first session attended to
+the day after the last. The registration form then asks for the bed, the
+waiver for the stay, and who in the party needs one. With `extendable`
+nights it also asks check-in and check-out dates, which must include the
+event's nights. The bed is held from noon of the first day to noon of the
+day of departure, on the location's clock.
+
+Attendance and the bed are decided separately:
+
+1. The registration is placed as usual.
+2. A pending stay is placed on the first free room at the location, with
+   the staying party copied and `purpose: 'event-attendance'`.
+   `registrations.reservation` and `reservations.registration` point at each other.
+3. A coordinator assigns a room and confirms the stay.
+
+Every room at the location is locked while the stay is placed, so a stay
+asked for on its own and one booked with a registration take the last room
+one at a time. When the registration is created, no free room refuses it,
+since the bed was part of the request.
+
+A registration confirmed any other way (from the waitlist, by a vouch, by
+approval or by hand) gets its bed from the `reservationBookLinkedStay` job once
+that write is saved. With no free room it stands without a bed, and whom
+`notify.stays` names is told.
+
+The bed then follows the registration:
+
+- Cancelling the registration cancels its stay before the waitlist is
+  promoted, so the room is free for the next guest.
+- Cancelling the stay alone leaves the registration without a bed.
+- A change to the party is copied to the stay.
+- When the sessions change or move, the nights are worked out again and the
+  stay moves with them. A change that leaves no room is refused. A moved
+  session whose bed finds no room leaves the stay where it was and tells the
+  coordinators.
+
+## Book for a hosted guest
+
+Staff can book a stay or a registration for a visiting guest, such as a
+speaker or a performer, who has no account. The booking carries a `guest`
+group instead of a member: name, email, phone, honorific, contact address,
+the language to write to them in, and staff notes. Only staff may book one,
+and `bookedBy` records who did.
+
+Rooms and seats are counted as for any booking. A hosted registration that
+asks for a bed gets a hosted stay. For a hosted stay, `waiverAcceptedBy`
+records the staff member who accepted the house terms for the guest.
+
+The guest is emailed in their language when the booking is confirmed (with
+a calendar file) and when it is cancelled. The emails have no account link
+and say that staff handle every change.
+
+An account that holds the guest's email address, as its primary or any
+verified address, takes over their hosted bookings through the profile
+module's claim. A registration for an event the account already holds one
+for is not taken over. Staff can also attach a booking to a member by hand.
+
+The daily `reservationClearGuestContact` job clears a hosted guest's email,
+phone and address `retention.hostedGuestContactDays` after their booking
+ends. The name stays.

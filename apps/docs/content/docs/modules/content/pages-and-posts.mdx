@@ -1,0 +1,199 @@
+---
+title: Pages and posts
+description: "Pages in a tree, posts by kind, publishing, redirects, rich text, and the header and footer"
+---
+
+This page covers what editors write: pages, posts and the site's header
+and footer, and how a change is published.
+
+- [Build pages in a tree](#build-pages-in-a-tree)
+- [Write posts](#write-posts)
+- [Credit the authors](#credit-the-authors)
+- [Publish](#publish)
+- [Redirect old addresses](#redirect-old-addresses)
+- [Format rich text](#format-rich-text)
+- [Edit the header and footer](#edit-the-header-and-footer)
+
+## Build pages in a tree
+
+A page has a hero, a layout of blocks and an SEO tab. Pages use Payload's
+[drafts](https://payloadcms.com/docs/versions/drafts) with autosave and
+scheduled publishing, and keep 50 versions each.
+
+Pages form a tree through Payload's
+[hierarchy](https://payloadcms.com/docs/hierarchy/overview): a page's parent
+is another page. Each page stores its address in `path`, the parent's path
+followed by its own slug. The slug is filled from the title and needs to be
+unique only among its siblings. The catch-all route finds a page of any
+depth by `path`.
+
+- The page with the slug `home` is served at the root of each language and
+  cannot have pages beneath it.
+- A page cannot take a path a module serves, at any depth. Nobody can build
+  `/store/checkout` out of two pages.
+- A page with pages beneath it cannot be deleted until they are moved or
+  deleted.
+- Slugs and paths are not localized. Every language shares one address.
+
+When a page moves or is renamed, every page beneath it gets its new
+`path`, in its document and its latest version, and its search entry is
+updated. The pages beneath are not saved again, so a change an editor has
+pending on one of them is not published by the move. Only a holder of
+`content.publishContent` may rename or move a draft page that has published
+pages beneath it.
+
+`pagePath(page)` from `@pravahaone/payload-content/lib` gives a page's
+address without its language (`''` for the home page). The tree helpers
+`deriveSlug`, `storePath`, `repathChildren` and `refuseWhileItHasChildren`
+are exported for any collection that nests. The publication module uses
+them. `writeQuietly({ collection, data, id, req })` writes fields to a
+document's row and its latest version without hooks or a new version, so a
+pending draft stays pending.
+
+## Write posts
+
+A post has a title, a hero image, a rich-text body, related posts, tags and
+a byline. Like pages, posts have drafts, autosave, scheduled publishing and
+50 versions.
+
+Each post has one **kind**, chosen first. The kind decides the section of
+the site the post is listed in and the start of its address:
+
+| Kind           | Address                 | Section index    |
+| -------------- | ----------------------- | ---------------- |
+| `article`      | `/articles/<slug>`      | `/articles`      |
+| `announcement` | `/announcements/<slug>` | `/announcements` |
+| `report`       | `/reports/<slug>`       | `/reports`       |
+
+Each index is paged at `/<segment>/page/<n>`. `/posts` lists every post,
+and `/posts/<slug>` sends the reader on to the post's address. A post whose
+kind or slug changes leaves a redirect from its old address. Code that
+links to a post reads its address with `postPath` from
+`@pravahaone/payload-content/lib`.
+
+The app mounts each kind's three routes as files that name the kind to
+`PostIndexPage` and `PostPage` from `@pravahaone/next/views/content`.
+
+## Credit the authors
+
+`byline.posts` decides how a post credits its authors:
+
+| Mode      | The post's byline                                                     |
+| --------- | --------------------------------------------------------------------- |
+| `linked`  | Biographies from the editorial records. The default                   |
+| `printed` | Names typed as they are shown, with no record behind them             |
+| `mixed`   | Both: the printed names follow the linked ones. The starter uses this |
+
+The mode decides which fields a post has, so changing it needs a
+migration. A post's `authors` field says who may edit it and is never
+shown.
+
+## Publish
+
+Pages, posts, editorial records, albums and legal documents publish the
+same way, by Payload's [drafts](https://payloadcms.com/docs/versions/drafts):
+
+- Anyone who may edit a document can save a draft of it.
+- Only a holder of `content.publishContent` can publish, unpublish or
+  schedule it. The Publish, Unpublish and Schedule Publish buttons are
+  hidden from everyone else.
+- A published document, and any draft saved over it, can be changed or
+  removed only by a holder of `content.publishContent`.
+
+"Published" means published in any language. A document published in one
+language needs `content.publishContent` to change in every other. A
+scheduled publish is checked twice against the person who set it: when it
+is set and when the job runs.
+
+## Redirect old addresses
+
+Redirects are Payload's
+[redirects plugin](https://payloadcms.com/docs/plugins/redirects), with 307
+and 308 only: a 308 rule is served as a permanent redirect, a 307 rule as a
+temporary one. Editors make rules by hand, and the module makes rules when a
+published page moves. Both are in the `redirects` collection, told apart
+by `origin`.
+
+A rule's `from` is a site path without its language: `/visit`, never
+`/en/visit`. One rule serves every language, and the visitor keeps their
+language. A rule sends visitors to a document in any collection with an
+address, or to a URL. A document is reached at its current address, so a
+page that moves again is still reached in one step.
+
+When a published page moves or is renamed:
+
+1. The module adds an `automatic` 307 rule from the old address to the
+   page, and one for each published page beneath it. A draft leaves none.
+2. Any automatic rule from the page's new address is deleted, so a page
+   moved back does not loop.
+3. A deleted or unpublished page takes its automatic rules with it.
+
+A rule a person made is never deleted by the module. A page cannot take an
+address a hand-made rule stands on: the save is refused and names the
+rule. An automatic rule that a person edits becomes hand-made.
+
+`followMoves` from `@pravahaone/payload-content` gives the same rules to
+any collection that stores a path.
+
+## Format rich text
+
+Rich-text fields use `defaultEditor` from `@pravahaone/core/editor`:
+paragraphs, headings `h2` to `h4`, bold, italic and the other inline marks,
+and links to the collections your app names. Some fields set their own: a
+post's body adds lists, checklists, quotes, inline code, rules, uploads and
+its blocks. A header notice allows paragraphs, bold, italic and links only.
+A field that must not allow headings sets its own editor.
+
+To let editors mark a run of text as another language, pass the languages:
+
+```ts
+defaultEditor({ languages: [{ name: 'French', value: 'fr' }] })
+```
+
+The page then sets `lang` on that run. With no languages, the editor offers
+no mark. `records.languages` does the same for the editorial records.
+
+`RichText` from `@pravahaone/next/content` renders every rich-text field on
+the site. Internal links get the page's language prefix.
+
+## Edit the header and footer
+
+The header and footer are globals, read by anyone and edited by holders of
+`content.manageHeaderAndFooter`. They keep no versions.
+
+| Global   | What it holds                                                                                                                          |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `header` | Up to six bar items, each with an optional link and a panel. Up to two calls to action. Notices above the bar that a visitor can close |
+| `footer` | Columns of rich text, up to three groups of navigation links, up to four utility links and up to six social links                      |
+
+A bar item's panel has a **layout**:
+
+| Layout      | What it shows                                                          |
+| ----------- | ---------------------------------------------------------------------- |
+| `described` | Columns of links, each with an icon, a title and one line. The default |
+| `links`     | One to three columns of plain links                                    |
+| `tiles`     | One row of two to four tiles, each with a picture or an icon           |
+| `feature`   | Up to four columns and one widget                                      |
+
+Switching layout loses nothing: the links, call to action and widget keep
+their place. A save that has more than the layout shows is refused. A
+panel's widget is a promo card or a listing. `getCachedHeader(locale)`
+reads a listing widget's items, at most four, with the header, and caches
+them for an hour.
+
+Your app draws the layouts with `SiteHeader`'s `panelLayouts` prop. The
+defaults are `DescribedLayout`, `LinksLayout` and `TilesLayout` from
+`@pravahaone/next/content`.
+
+### Links and heros
+
+Link fields come from field factories exported by the module: `link()`
+(an internal document or a URL, a label and `newTab`), `linkGroup()` (a
+list of links) and `optionalLink()` (the same with nothing required). A
+link can point to any collection with an address, not only `pages` and
+`posts`.
+
+The `hero` field has a type (`none`, `highImpact`, `mediumImpact` or
+`lowImpact`), rich text and up to two links. The two impact types take a
+background image or video. Give a video a poster: a visitor who asked for
+reduced motion sees the poster, as does a narrow screen.

@@ -1,0 +1,191 @@
+---
+title: Blocks and listings
+description: "The blocks an editor can use, adding a block or a renderer of your own, and the listing block"
+---
+
+This page covers the blocks editors build pages and posts from, how to add
+your own, and the listing block, which shows the documents of any
+collection.
+
+- [Use the module's blocks](#use-the-modules-blocks)
+- [Add a block](#add-a-block)
+- [Replace a renderer](#replace-a-renderer)
+- [Show a listing](#show-a-listing)
+- [Show a map](#show-a-map)
+- [List a collection of your own](#list-a-collection-of-your-own)
+
+## Use the module's blocks
+
+A block is offered in one or more **sets**, and each blocks field reads
+one set:
+
+| Set      | Where                              | The module's blocks                                                                                                  |
+| -------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `page`   | A page's layout                    | `cta`, `content`, `mediaBlock`, `quote`, `personFacts`, `gallery`, `videoEmbed`, `documents`, `formBlock`, `listing` |
+| `post`   | Inside a post's rich text          | `banner`, `code`, `mediaBlock`, `quote`, `gallery`, `videoEmbed`, `documents`                                        |
+| `footer` | Inside a footer column's rich text | None. The starter adds its own address block here                                                                    |
+| `panel`  | A header panel's widget            | `navPromo`, and `listing`                                                                                            |
+
+What some of them do:
+
+- `quote`: a checked quote from the `quotes` records, or a saying typed in
+  place with who said it (a biography), an attribution and a source
+  address.
+- `personFacts`: a person's portrait, names, dates and role, read from one
+  biography, so a person's page and every card that names them agree.
+- `gallery`: a few pictures with captions, two to four across.
+- `documents`: files to download, each with a label, a date, its type and
+  its size.
+- `videoEmbed`: a YouTube or Vimeo video behind a poster. Nothing of the
+  player loads until the visitor clicks play, and then from the player's
+  no-tracking address.
+- `formBlock`: a form from the form builder. See [Forms](/docs/modules/content/forms).
+
+## Add a block
+
+A block has two halves: its Payload config, and the React component that
+renders it. Register the config into the sets it belongs in, from a plugin
+of your app's own or a module's. The order of registration is the order
+editors see.
+
+```ts
+import { registerBlocks } from '@pravahaone/payload-content/registries'
+
+// In your payload.config.ts plugins
+;(payloadConfig) =>
+  registerBlocks(payloadConfig, 'web', [
+    { block: AddressBlock, sets: ['footer'] },
+  ])
+```
+
+The block is added once to Payload's `config.blocks`, however many sets
+offer it. Its database tables are named as before, after the collection
+that uses it. Two different blocks under one slug stop the server at
+start, and so does a set no field reads, which is usually a misspelled set
+name. A blocks field of a module's own reads a set with
+`blockSet(payloadConfig, 'page')`.
+
+Then name the renderer for the block's slug in your section registry, as
+below.
+
+## Replace a renderer
+
+Your app builds one section registry with `defineRenderers` and passes it
+to whatever renders content. It is a prop, not a global, because the
+renderers are server components, which React context does not reach.
+
+```ts
+// apps/starter/src/renderers.ts
+import { defineRenderers } from '@pravahaone/next/content'
+
+export const sections = defineRenderers({
+  blocks: {
+    address: AddressBlockComponent,
+    verse: { component: Verse, space: 'loose', narrow: 'lg:max-w-[40rem]' },
+  },
+  heros: { highImpact: SplashHero },
+  listingViews: { cards: { feature: FeatureCards } },
+})
+```
+
+```tsx
+<RenderHero {...hero} registry={sections} />
+<RenderBlocks blocks={layout} locale={locale} payload={payload} registry={sections} />
+<RichText data={post.content} registry={sections} />
+<SiteFooter data={footer} locale={locale} registry={sections} />
+```
+
+A renderer named for one of the module's block slugs replaces the
+module's. The block's fields stay as they are, so the content is kept if
+you later go back to the module's renderer. One renderer serves a block
+both in a page's layout and inside rich text.
+
+`RenderBlocks` sets each block's spacing and width. A renderer may set its
+own `space` and `narrow` width, as `verse` does above. Every block receives
+the page's `locale` and the `document` it is on. Only the listing block
+receives `payload`, to query what it lists. A block with no renderer draws
+nothing, and the server logs it once per slug.
+
+Heros work the same way: `heros` in the registry, by the hero's type.
+
+## Show a listing
+
+The listing block shows documents of any registered collection. An editor
+chooses:
+
+1. **What**: a collection narrowed by its filters and a date window, a
+   hand-picked selection in the editor's order, or the pages beneath this
+   one.
+2. **How**: a view.
+3. **Which renderer**: a variant of that view, or blank for the default.
+
+| View       | Needs               | Drawn by the module                                                   |
+| ---------- | ------------------- | --------------------------------------------------------------------- |
+| `list`     |                     | Yes                                                                   |
+| `cards`    |                     | Yes                                                                   |
+| `timeline` | A date              | Yes                                                                   |
+| `schedule` | Start and end times | Yes                                                                   |
+| `calendar` | Start and end times | Yes: an agenda, or a month grid with the chosen day's items beside it |
+| `gallery`  | An image            | Yes                                                                   |
+| `map`      | Coordinates         | Yes                                                                   |
+| `carousel` | An image            | No: register a renderer to offer it                                   |
+
+A collection is offered only the views whose parts it has, so a
+collection without a date is never offered the timeline. A view nothing
+renders is not offered.
+
+The listing reads as a visitor would, in the page's language with the
+site's fallback, so it never shows what the reader may not see. The
+calendar lists what is coming from today, soonest first, unless the editor
+set a window. Where the collection's registration names a calendar feed,
+the calendar offers it to subscribe to.
+
+To add a variant of a view, register it on both sides:
+
+- In the Payload config, `registerListingVariants(config, view, [{ name, label, counts }])`,
+  so the admin panel offers it and refuses an item count it cannot lay
+  out.
+- In the section registry, `listingViews: { cards: { feature: FeatureCards } }`.
+  A view's `default` entry replaces its default renderer.
+
+The collection, view and variant are stored as text, so adding any of
+them needs no migration.
+
+## Show a map
+
+The map view draws on OpenFreeMap's Positron style, and on its dark style
+while the visitor's color scheme is dark. Set `map` on `content()` to use
+your own:
+
+| Key         | What it does                                                                                                                               |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `style`     | A MapLibre style URL. Given alone, it is drawn in both schemes                                                                             |
+| `darkStyle` | The style for a dark scheme. `null` draws no dark style                                                                                    |
+| `ask`       | By default the visitor is asked before the map loads, since the map provider learns their address. `false` loads it as it nears the screen |
+
+The map's worker is served from `/maplibre/maplibre-gl-worker.mjs`. The
+starter's `dev` and `build` scripts copy it there first
+(`scripts/copy-maplibre-worker.mjs`). Copy the script if your app is not
+the starter.
+
+## List a collection of your own
+
+A module or your app makes a collection listable with `registerListable`
+from `@pravahaone/payload-content/registries`. A registration gives:
+
+- a label, a message key used as the heading over the collection's items
+- where each part of an item is on a document: `title`, and whichever of
+  `summary`, `image`, `date`, `schedule`, `coordinates` and `location` the
+  collection has
+- the `filters` an editor may narrow by: relationships or selects
+- an `href` built from the document's address, or a `readerLink` field for
+  a record with no address
+- the order to use when the editor picks none
+
+`location` is the path to a related document's name, such as
+`location.name` for an event. The agenda and the cards show it.
+
+The module registers pages, posts, the editorial records and albums. The
+reservation module registers events. `listingItems` from
+`@pravahaone/payload-content/server` runs the query and maps each document
+to a `ListingItem`.

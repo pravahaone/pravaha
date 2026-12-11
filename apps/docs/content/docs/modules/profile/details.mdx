@@ -1,0 +1,167 @@
+---
+title: Profile details
+description: "The name shown, phone numbers, postal addresses, birthdate and age rules, gender, titles, relationships and tiers on a person's profile"
+---
+
+This page covers the name a profile shows and the details it holds beyond
+the email address, and who may set each.
+
+- [The name shown](#the-name-shown)
+- [Phone numbers](#phone-numbers)
+- [Postal addresses](#postal-addresses)
+- [Birthdate and age](#birthdate-and-age)
+- [Gender](#gender)
+- [Titles and suffixes](#titles-and-suffixes)
+- [Relationships](#relationships)
+- [Tiers](#tiers)
+
+## The name shown
+
+`name` is the name the site shows for a person. The member sets it on the
+Profile tab's card, in the field "Name as shown"
+(`profile.authUI.core.auth.name`), beside their first and last name. Until
+they do, it is built from the name parts in this order: title, first name,
+middle name, last name, suffix. A member whose family name comes first
+writes it that way here.
+
+Once the member has set their own, a change to a name part leaves it as it
+is. Set to what the parts make, it follows them again. Staff who edit
+people change the parts; `name` is read only in the admin panel. It is
+never empty: an account with no name parts keeps the name it has.
+
+## Phone numbers
+
+Phone numbers follow the email model. A person has up to
+`MAX_PHONE_NUMBERS` labeled rows, stored in E.164 form and unique across
+accounts. Only a verified number may be primary, and the primary is copied to
+`phoneNumber` and `phoneNumberVerified`.
+
+A member verifies a number from the account page with a six-digit code by
+text message (`POST /api/users/request-phone-verification`, then
+`verify-phone`). The code goes through the
+[messaging](/docs/modules/messaging) module's `sendSms`, over the SMS plugin
+your site installs. Without one, the account page says verification is not
+available. Better Auth's own phone routes are turned off, so there is no
+sign-in by phone.
+
+A number is read in `site.defaultCountry` when it has no country code.
+
+## Postal addresses
+
+A person has up to `MAX_ADDRESSES` labeled addresses, at most one primary.
+The fields are `@pravahaone/payload-fields/address`'s, and `country`
+defaults to `site.defaultCountry`.
+
+The account's address dialogs and the store's checkout share one set of
+fields (`PostalAddressFields`), driven by Google's address metadata through
+`lib-address`:
+
+- The country comes first. The fields after it are the ones that country
+  uses, in its order and with its names: a state, a prefecture or a county,
+  a ZIP code, a PIN code or an Eircode.
+- A field is required where the country requires it.
+- A state is picked from the country's list and stored as its ISO 3166-2
+  code.
+
+The server checks the postal code against the country's pattern. Everything
+else stays free text, so staff can enter any address in the admin panel.
+
+With a Google Maps key (`address.google.apiKey`), the dialogs and the admin
+panel add Google's place search and Address Validation. Validation never
+blocks a save: an address it cannot confirm is shown beside Google's
+suggestion, and the member chooses. `address.google.uspsCass` adds USPS's own
+check for US and Puerto Rico addresses, so an address USPS cannot deliver to
+is held for that choice too.
+
+<Callout type="warn">
+  Check how Google bills the USPS check before you turn on
+  `NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS`.
+</Callout>
+
+## Birthdate and age
+
+The age rules are the `memberPolicy` option:
+
+| Setting                 | Default | What it does                                                                                                                                  |
+| ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `collectBirthdate`      | `false` | Ask for a birthdate. Needs `FIELD_ENCRYPTION_KEYS`                                                                                            |
+| `minimumAge`            | `16`    | The youngest age the site accepts. Sign-up states it, and a birthdate under it is refused. 13 suits a site that serves only the United States |
+| `ageOfMajority`         | `18`    | Below this age an account is restricted                                                                                                       |
+| `restrictMinorAccounts` | `true`  | Restrict an account under `ageOfMajority`. Off, the birthdate is only stored                                                                  |
+
+The birthdate is one column, encrypted with the keys in
+`crypto.encryptionKeys` rather than `PAYLOAD_SECRET`, so it cannot be
+searched or sorted. A write must be a full date. The member may add
+precision but not change what they gave, and staff can correct it.
+
+The calendar a member picks the date from reads in English until your site
+gives it its other languages. `src/components/account/calendar-locales.tsx`
+passes `CalendarLocalesProvider` one locale of `react-day-picker/locale` for
+each. A new site starts with the starter's file: add a language there when
+you add it to `pravaha.config.ts`.
+
+A date under `minimumAge` is refused, whoever gives it, and the journal
+records `age-refused` for staff. Under `ageOfMajority`, the
+`enforceMinorRestriction` hook sets `minorRestrictedAt` and records it in the
+journal. [Compliance](/docs/compliance) says what that restricts.
+
+## Gender
+
+`gender` is optional, one of the site's `genders`. The member sets it on
+the profile card, and staff who edit people may correct it. Every gender
+on the list is one the member may choose: none is kept for staff. A booking that
+includes lodging starts from it, and erasure clears it.
+
+## Titles
+
+A person may be addressed by a title. The built-in ones are Mr, Mrs, Ms, Dr,
+Rev and Prof. The `honorifics` option adds more, each a lowercase code and a
+label (one string, or one per language), offered after the built-in ones:
+
+```ts
+honorifics: [
+  { label: 'Hon', value: 'hon' },
+  { label: 'Chair', staffOnly: true, value: 'chair' },
+]
+```
+
+A title marked `staffOnly` is not among a member's own choices, and a
+member's own write of it is refused (`profile.refusals.titleStaffOnly`).
+Staff who edit people set it, and a member who holds one keeps it. A code
+the module already has, or one given twice, stops the start with an error.
+
+## Relationships
+
+`relationships` records how two people are related: spouse, parent,
+sibling, or `handles-affairs`. Only staff see and set them, and the inverse
+link is kept on the other person. A relationship grants nothing: no shared
+view, no session and no role.
+
+## Tiers
+
+A tier is a person's standing with the organization, such as member,
+volunteer or coordinator. `users` has a `tiers` field only when the `tiers`
+option lists some:
+
+```ts
+tiers: [
+  { label: 'Member', value: 'member' },
+  { label: 'Volunteer', value: 'volunteer' },
+  { label: 'Coordinator', parent: 'volunteer', value: 'coordinator' },
+]
+```
+
+- Staff with `profile.updateUsers` set tiers. The person cannot.
+- The person reads their own, and so do staff with `profile.readUsers`. A
+  finder, the desk and visitors do not.
+- A tier with a `parent` brings the parent with it, so a filter on
+  `volunteer` finds coordinators. To take `volunteer` from a coordinator,
+  remove `coordinator` first.
+- Each change is a `tiers-changed` journal entry. Erasure clears the tiers,
+  and a merge reports the other account's.
+- The account page shows the person their most specific tiers.
+
+A tier grants nothing: give a role for access. When tiers are listed, the
+policy feature `tiers` is on for the privacy policy. A code that is not
+valid or is given twice, an empty label, a parent that is not listed, or
+parents that lead back to the same tier stop the start with an error.

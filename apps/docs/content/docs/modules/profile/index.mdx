@@ -1,0 +1,173 @@
+---
+title: Profile
+description: "Profile module for Pravaha: accounts on Better Auth, sign-in methods, profile details, and closing, erasing or merging an account"
+---
+
+The profile module is your site's account model. It extends the `users`
+collection, signs people in with [Better Auth](https://www.better-auth.com),
+and keeps each person's details from sign-up to closing or erasing the
+account. It is the plugin `@pravahaone/payload-profile`, and it runs before
+every module that adds to `users`.
+
+- Sign-in by password, Google, Apple, passkey, magic link or emailed code
+- Two-step verification by app, email or text message, with backup codes
+- Several verified email addresses, phone numbers and postal addresses per person
+- An optional birthdate, encrypted, with the site's age rules
+- Staff notes, documents and an append-only journal for each person
+- Closing, erasing, memorializing and merging accounts, and a data export
+- Records such as donations and bookings linked to an account by email address
+
+The module's pages, by task:
+
+- [Sign-in and email addresses](/docs/modules/profile/sign-in): the
+  sign-in methods, email addresses, emails about sign-in, and two-step
+  verification
+- [Profile details](/docs/modules/profile/details): phones, postal
+  addresses, birthdate, gender, titles, relationships and tiers
+- [Records and closing an account](/docs/modules/profile/records): linking
+  records by address, closing, erasing, exporting, memorializing and merging
+- [Account pages](/docs/modules/profile/account-pages): the components,
+  signed-in areas, error messages, the account checklist and badges
+
+## Set it up
+
+The starter's config, shortened:
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
+
+plugins: [
+  ...pravaha(config, { media: { staticDir } }),
+  profilePlugin({
+    access: fromRoles(PROFILE_PERMISSIONS),
+    currentTermsVersion: publishedTermsVersion,
+  }),
+]
+```
+
+`fromRoles` answers each permission from the roles a person holds. Under
+Pravaha, [core](/docs/modules/core) adds the roles, the access to `users`,
+the reserved paths and the account menu entries once every module has run.
+
+## Options
+
+| Option                        | Type                                           | Description                                                                                                                                                                                                                                                                                  |
+| ----------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`                      | `object`                                       | Required. Staff permissions on people's accounts, each `({ req }) => boolean`. See [Who may do what](#who-may-do-what). A member always keeps their own record                                                                                                                               |
+| `disabled`                    | `boolean`                                      | Adds only what shapes the database, so its schema stays the same: the collections, Better Auth's among them, the fields on `users` and the jobs' tasks. Closed accounts are still erased and expired data purged; record claims do nothing. Nobody can sign in: Better Auth's routes, session and login view are not added, and Payload's password sign-in stays off. No other endpoint, start-up check, panel button or email on a write. Default `false` |
+| `currentTermsVersion`         | `(payload) => Promise<PublishedTerms \| null>` | A function that returns the terms in force, `{ version, versionId }`. A member who accepted another version, or none, is asked to accept. `publishedTermsVersion` from `@pravahaone/payload-content` reads the published terms. Without it, sign-ups record no terms                         |
+| `locales`                     | `string[]`                                     | The languages a member may choose for emails and pages. English when the site has no localization. Default: the site's `localization`                                                                                                                                                        |
+| `auth.baseUrl`                | `string`                                       | The origin auth links are made from. Without it links are relative, which an email cannot use                                                                                                                                                                                                |
+| `auth.secret`                 | `string`                                       | Better Auth's secret. A placeholder stops a production start. Default `BETTER_AUTH_SECRET`                                                                                                                                                                                                   |
+| `auth.trustedOrigins`         | `string[]`                                     | Your site's other origins, such as a preview's branch URL                                                                                                                                                                                                                                    |
+| `auth.translations`           | `Record<string, Record<string, string>>`       | Better Auth's error messages by language, to replace one or to add a language Better Auth lacks                                                                                                                                                                                              |
+| `auth.breachedPasswords`      | `boolean`                                      | Also check a new password against Have I Been Pwned. The first five characters of its SHA-1 hash are sent. Default `false`                                                                                                                                                                   |
+| `auth.requireTwoFactor`       | `({ req }) => boolean`                         | Who must sign in with two factors. See [Two-step verification](/docs/modules/profile/sign-in#two-step-verification). Default: nobody                                                                                                                                                         |
+| `captcha`                     | Better Auth's `CaptchaOptions`                 | Better Auth's captcha on email and password sign-up: the provider and its secret. Without it, sign-up has no challenge                                                                                                                                                                       |
+| `crypto.encryptionKeys`       | `string[]`                                     | Keys for what members write about themselves, such as the birthdate. The first key encrypts and every key is tried on read. Without them, nothing is encrypted                                                                                                                               |
+| `documents.staticDir`         | `string`                                       | Where local storage keeps documents staff upload for members, outside `public/`. A storage adapter takes over when the site has one. Default `user-documents`                                                                                                                                |
+| `genders`                     | `GenderOption[]`                               | The genders a member may give, each a lowercase code and a label. Pass the reservation module the same list. Default `GENDER_OPTIONS`                                                                                                                                                        |
+| `honorifics`                  | `{ value, label, staffOnly? }[]`               | Titles beyond the built-in ones. See [Titles](/docs/modules/profile/details#titles)                                                                                                                                                                                                          |
+| `tiers`                       | `{ value, label, parent? }[]`                  | A person's standings with the organization. See [Tiers](/docs/modules/profile/details#tiers)                                                                                                                                                                                                 |
+| `memberPolicy`                | `Partial<MemberPolicy>`                        | The age rules. See [Birthdate and age](/docs/modules/profile/details#birthdate-and-age). Default `memberPolicyDefaults`                                                                                                                                                                      |
+| `records`                     | `{ collection, email, link, where? }[]`        | The site's records a person holds by email address. See [Link records by address](/docs/modules/profile/records#link-records-by-address)                                                                                                                                                     |
+| `recordLabels`                | `Record<string, string>`                       | What a member is told each record is, by `collection.field`: a plural message key. Default: Profile's own                                                                                                                                                                                    |
+| `incidentalRecords`           | `string[]`                                     | Rows about a person that are not theirs, by `collection.field`: moved on a merge, never counted as held. Default: Profile's own                                                                                                                                                              |
+| `recovery.windowDays`         | `number`                                       | Days a closed account can be restored and keeps its address. Default `30`                                                                                                                                                                                                                    |
+| `recovery.eraseAfterWindow`   | `boolean`                                      | Erase a closed account when its window ends. Default `true`                                                                                                                                                                                                                                  |
+| `recovery.warningDays`        | `number`                                       | Days before that erasure the account is warned by email. `0` sends none. Default `7`                                                                                                                                                                                                         |
+| `signup.defaultPostLoginPath` | `string`                                       | Where a member lands after sign-in when nothing else is asked, without a locale, such as `/account`. Default: the locale's home page                                                                                                                                                         |
+| `signup.defaultTimezone`      | `string`                                       | The time zone a new account gets when the browser sent none                                                                                                                                                                                                                                  |
+| `signup.requireFirstName`     | `boolean`                                      | Make the first name required at sign-up. Default `false`                                                                                                                                                                                                                                     |
+| `address.google`              | `{ apiKey?, uspsCass? }`                       | `apiKey`, a Google Maps browser key for place search and address validation, and `uspsCass` for USPS's check. Without a key, neither shows                                                                                                                                                   |
+| `avatars.gravatar`            | `boolean`                                      | Show a member's Gravatar when they have no photo. Gravatar then receives a hash of their email address and the viewer's IP address. Where the site sets no `admin.avatar`, it also decides the admin panel's account picture: Gravatar when on, Payload's default when off. Default `false`. |
+| `site.defaultCountry`         | `CountryCode`                                  | The country a phone number is read in when it names none. Default `US`                                                                                                                                                                                                                       |
+| `social.*`                    | `{ clientId, clientSecret }`                   | `google` and `apple`, each `{ clientId, clientSecret }`. A provider with both is offered                                                                                                                                                                                                     |
+| `overrides.*`                 | `CollectionOverride`                           | Change a collection the plugin owns: `pendingEmailLinks`, `userDocuments`, `userJournal`, `userMergeRequests`, `userNotes`. Each is `({ defaultCollection }) => CollectionConfig`. `users` is the site's own                                                                                 |
+
+## Who may do what
+
+Core owns the account: how a person signs in and which roles they hold. This
+module owns the person's details and the staff actions on them. Each
+permission in `access` is a capability under Pravaha.
+`payload roles:describe` and the admin panel's Roles view show what each role
+may do.
+
+| Capability                    | What its holder may do                                                                                                                                                                             |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profile.find`                | Find a person and see their name, email address and primary phone number, to attach a record to them. Nothing else of their record, and no filtering on what they cannot see                       |
+| `profile.readUsers`           | Read a person's whole record, except which roles they hold                                                                                                                                         |
+| `profile.updateUsers`         | Correct another person's name, title, language, time zone, birthdate, relationships, addresses, phone numbers and tiers. A phone number changed this way is unverified until its owner verifies it |
+| `profile.create`              | Create an account for a person who has none. The email address stays unverified until its owner signs in with it. An address another account holds is refused, and the account gets no role        |
+| `profile.writeUserRecords`    | Write notes about a person and upload documents for them, read every note, document and journal entry, and resend a verification email                                                             |
+| `profile.mergeUsers`          | Start a merge of two accounts that belong to one person, carry it out once both mailboxes confirm, and cancel a stale request                                                                      |
+| `profile.manageUserRecords`   | Delete a note or a document, change a colleague's note, and clear out merge requests                                                                                                               |
+| `profile.manageCredentials`   | Change what proves who a person is and how they sign in                                                                                                                                            |
+| `profile.eraseUsers`          | Erase an account                                                                                                                                                                                   |
+| `profile.memorializeUsers`    | Memorialize an account                                                                                                                                                                             |
+| `profile.reassignUserRecords` | Move records from one account to another                                                                                                                                                           |
+
+| Role                    | Capabilities                                                 |
+| ----------------------- | ------------------------------------------------------------ |
+| `profile:registrar`     | `readUsers`, `updateUsers`, `writeUserRecords`, `mergeUsers` |
+| `profile:administrator` | The registrar's, and `manageUserRecords` and `create`        |
+
+Both roles open the admin panel and ask for two-step verification. Only the
+administrator may create an account, since a second account for one person
+is hard to undo. No role holds `manageCredentials`, `eraseUsers`,
+`memorializeUsers` or `reassignUserRecords`: only the superuser does.
+
+A role of another module that attaches records to people holds
+`profile.find`: the donation module's roles, and the reservation module's
+roles that open the admin panel. The check-in desk does not.
+
+Which fields each capability may see or change are lists that core keeps on
+`users`. They fail closed: a field a later module adds is hidden from a
+finder, out of an editor's reach and not a creator's to fill in, until a
+list names it. The person always reads and changes their own record.
+
+## Environment variables
+
+The plugin reads no variable itself. The starter's `payload.config.ts` reads
+these with core's parsers (`@pravahaone/core/env`), and the boot report shows
+how it read each, flagging a value it could not parse.
+
+| Variable                                   | What it sets                                                                                        |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SERVER_URL`                   | `auth.baseUrl`. `NEXT_PUBLIC_BETTER_AUTH_URL` is not read, and the boot report warns when it is set |
+| `BETTER_AUTH_SECRET`                       | `auth.secret`. Required in production                                                               |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in with Google. Unset turns it off, and the boot report warns                                  |
+| `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`   | Sign-in with Apple. The secret is a short-lived ES256 JWT                                           |
+| `AUTH_REQUIRE_FIRST_NAME`                  | `signup.requireFirstName`                                                                           |
+| `AUTH_DEFAULT_TIMEZONE`                    | `signup.defaultTimezone`                                                                            |
+| `AUTH_DEFAULT_POST_LOGIN_PATH`             | `signup.defaultPostLoginPath`                                                                       |
+| `ACCOUNT_RECOVERY_WINDOW_DAYS`             | `recovery.windowDays`                                                                               |
+| `FIELD_ENCRYPTION_KEYS`                    | `crypto.encryptionKeys`, comma-separated                                                            |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`          | `address.google.apiKey`                                                                             |
+| `NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS`     | `address.google.uspsCass`, when `true`                                                              |
+
+The text-message gateway for phone codes (`SMS_PROVIDER`) belongs to the
+[messaging](/docs/modules/messaging) module.
+
+## What it installs
+
+| Collection or task           | What it is                                                                                                                                                                                                |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `users`                      | Extended with the profile fields, Better Auth as the auth strategy, soft delete (`trash: true`) and the endpoints. A request whose `Origin` is not one of the config's `csrf` origins reads as signed out |
+| Better Auth's collections    | `sessions`, `accounts`, `verifications`, `passkeys`, `rateLimits` and the two-factor table. Only admins read and delete them. Never edit them by hand                                                     |
+| `pending-email-links`        | Links sent to add a secondary address, stored as hashes                                                                                                                                                   |
+| `user-documents`             | Private files staff upload for one member: PDF, `.docx`, and JPEG, PNG or WebP photos without their metadata. Served through the access check under every storage provider                                |
+| `user-journal`               | The account's history. Nobody can edit or delete an entry. Who acted is Payload's `createdBy`; an entry from an emailed link names nobody                                                                 |
+| `user-notes`                 | Staff notes about a person. The person sees them unless a note is marked otherwise                                                                                                                        |
+| `user-merge-requests`        | Requests to merge two accounts, each confirmed by both mailboxes                                                                                                                                          |
+| `profileClaimRecords`        | Links records to an account when it verifies an address. Queued with the change                                                                                                                           |
+| `profileClaimNewRecords`     | Every 15 minutes: links records written since its last run to the accounts that hold their addresses                                                                                                      |
+| `profileEraseClosedAccounts` | Daily at 03:40 UTC: warns, then erases, closed accounts whose window has ended                                                                                                                            |
+| `profileDeleteExpired`       | Daily at 03:40 UTC: deletes expired sessions, verifications, rate-limit counts and address links, and clears the hashes of expired closing, undo and merge links                                          |
+
+The module reserves `/account` and its pages, `/login` and its pages,
+`/auth/error` and `/auth/verify-email`. The account page gets Profile,
+Security, Documents and Preferences entries, and the avatar menu an Account
+entry. Other modules add theirs between them by `order`. Every export is in
+the [API reference](/docs/reference/api/profile).

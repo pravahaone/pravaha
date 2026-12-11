@@ -1,0 +1,197 @@
+---
+title: Compliance
+description: 'Consent on the platform: mail consent, terms acceptance, cookies, legal documents and what your site must do'
+---
+
+Nothing in these pages is legal advice. They describe what the platform
+does for privacy and consent law, and what stays your site's job. Have your
+site reviewed under its own laws before it holds real people's data.
+
+This page covers consent:
+
+- [Consent for mail](#consent-for-mail)
+- [Terms acceptance](#terms-acceptance)
+- [Cookies and third-party scripts](#cookies-and-third-party-scripts)
+- [Legal documents](#legal-documents)
+- [What your site must do](#what-your-site-must-do)
+
+Two more pages cover the data your site holds:
+
+- [Personal data](/docs/compliance/personal-data): minors, a member's
+  download, closure and erasure, form submissions and retention
+- [Data protection](/docs/compliance/data-protection): the services that
+  receive personal data, field encryption and photos
+
+## Consent for mail
+
+Newsletter mail needs double opt-in, which the subscription plugin runs:
+
+1. A visitor sends the subscribe form. `POST /api/subscribers/subscribe`
+   checks the captcha and answers. After the answer it creates a
+   `pending` subscription for each tag with `requestedAt` and `source`,
+   and emails a confirmation link.
+2. The visitor opens the link. That sets `confirmedAt`, the proof of
+   consent. It never brings back a subscription the person ended.
+
+The endpoint answers 200 whether the address was new, already subscribed,
+suppressed or invalid, and does the work that differs after answering,
+so neither its answer nor its time reveals who is on the list. A
+subscriber is an address, not an account: subscribing creates no account.
+
+Each subscription also records what the person was told: `noticeVersion`,
+the version of the published privacy policy (the `currentNoticeVersion`
+option), and `locale`, the language of the page. `status`, `confirmedAt`,
+`unsubscribedAt`, `noticeVersion` and `locale` are written only by the
+subscriber endpoints, and `requestedAt` and `source` are kept as the row
+was created. No request can change them, so staff can neither mark an
+address subscribed nor rewrite when and where it asked.
+
+### What every mailing carries
+
+- The organization's name and postal address in the footer, as CAN-SPAM
+  and Canada's anti-spam law ask. It comes from the subscription plugin's
+  `postalAddress` option, and the starter passes the main location's legal
+  entity. With none set, the app warns at start-up and on each issue's
+  screen.
+- `List-Unsubscribe` with an `https:` address, and
+  `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC 8058). A mailbox
+  provider can then unsubscribe the reader with one request. There is no
+  `mailto:` address: an unsubscribe sent by email would reach an inbox
+  nothing reads.
+
+Hard bounces and spam complaints come in through the Resend webhook, signed
+with `RESEND_WEBHOOK_SECRET`.
+
+### The do-not-mail list
+
+The `suppressions` collection holds the addresses that must not be mailed.
+It is keyed on the address, not the account, so it outlasts an erased
+account. The reasons are `unsubscribed`, `bounced`, `complained`, `erased`
+and `manual`. Only `unsubscribed` gives way when the person opts in again.
+
+A suppression stops mail and nothing else. It never blocks a sign-up or an
+email change. Removing one lets mail go to the address again, so only the
+superuser can (`subscription.removeSuppressions`, which no role carries).
+
+Erasing or memorializing an account writes its suppression in the same
+database write. If the suppression cannot be written, the operation stops.
+Erasing also deletes the account's subscriber rows, so the suppression is
+what is left. The [newsletter](/docs/modules/subscription) page covers
+sending.
+
+## Terms acceptance
+
+An acceptance records what was accepted and when, in five fields of the
+user. Members cannot write them.
+
+| Field                     | What it holds                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `termsAcceptedVersion`    | The terms document's `version`                                                                         |
+| `termsAcceptedVersionId`  | The id of its published version in Payload's [versions](https://payloadcms.com/docs/versions/overview) |
+| `termsAcceptedLocale`     | The language of the page it was accepted on                                                            |
+| `termsAcceptedMinimumAge` | The minimum age the statement named                                                                    |
+| `termsAcceptedAt`         | The time                                                                                               |
+
+Legal documents keep every version, so the text an acceptance points at
+stays readable after it is replaced. Each acceptance also writes a
+`terms-accepted` entry in the account's journal, so an earlier acceptance
+is not lost when a newer one replaces the fields.
+
+A member accepts in one of three places:
+
+- **Sign-up.** The form has one box: "I am at least 16 years old and accept
+  the terms of use", with the age from `memberPolicy.minimumAge`. The server
+  records the published `terms` document that `currentTermsVersion` names.
+  The browser cannot choose it.
+- **Sign-in with Google or Apple.** The sign-in screens say that continuing
+  accepts the terms.
+- **The account page.** An account a provider made, or a member who
+  accepted an older version, sees a notice there. Its button calls
+  `POST /api/users/accept-terms`. The notice does not block the site.
+
+Erasing an account clears the five fields.
+
+## Cookies and third-party scripts
+
+What the platform sets:
+
+| Storage                    | Set by                                                                     | Category                                      |
+| -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| Better Auth session cookie | Sign-in                                                                    | Strictly necessary                            |
+| Last sign-in method cookie | Better Auth's `lastLoginMethod` plugin                                     | Functional, readable by the page, no identity |
+| Turnstile's own storage    | The captcha widget on sign-up, the newsletter form and forms editors build | Security                                      |
+| Color scheme               | The theme switcher, in `localStorage`                                      | Functional preference                         |
+
+The Google Maps script loads only where `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is
+set, on address forms in the admin panel and on the account page.
+
+There is no consent banner. The `cookies` type in `legal-documents` is for
+the disclosure. That is enough only while every cookie is strictly
+necessary or a preference the user chose. Nothing in the platform sets a
+non-essential cookie.
+
+<Callout type="warn">
+  The first non-essential cookie or script your site adds, such as
+  analytics, an embedded video or map, or open tracking in newsletters,
+  needs a consent mechanism first.
+</Callout>
+
+That mechanism must:
+
+- load scripts only for the categories the visitor accepted
+- offer "reject all" as plainly as "accept all"
+- let the visitor withdraw consent
+- honor `navigator.globalPrivacyControl`
+- record the categories, the notice version and the time
+
+## Legal documents
+
+The `legal-documents` collection in `@pravahaone/payload-content` holds the
+terms of use, the privacy policy and the cookie policy. Each is published
+at `/legal/<slug>`, in every locale.
+
+- `type` is `terms`, `privacy`, `cookies` or `other`. Each of the first
+  three may exist once, and `other` any number of times.
+- `version` and `effectiveDate` are required. Earlier versions are kept, so
+  an old acceptance still points at its text. Sign-ups accept the published
+  `terms` version.
+- The superuser creates and deletes documents
+  (`content.manageLegalDocuments`, which no role carries). The content
+  administrator role edits their text (`content.updateLegalDocuments`).
+
+No package holds legal text. The starter's seed
+(`apps/starter/src/endpoints/seed/legal/`) has starting texts in English
+and Spanish:
+
+- They are created as drafts that open with a placeholder and leave the
+  organization's own details in brackets.
+- None is published until someone removes the placeholder and fills the
+  brackets. The dashboard lists each document as a step of setting up the
+  site.
+- Until the terms are published, nobody who signs up is asked to accept
+  them.
+- The privacy and cookie policies say only what the software collects,
+  reads, shares and sets. A feature's lines show only when it is on, and
+  each number is filled from its setting. In the seed files, each feature's
+  lines are marked with the feature, and each number with its setting.
+
+When a setting changes, such as a shorter recovery window or a provider
+turned on, the published policy keeps what it promised. Its sidebar, the
+dashboard and the boot report say which promise changed. An hourly task
+drafts the new value for someone to publish, and whoever keeps the legal
+text is emailed once.
+
+## What your site must do
+
+| The platform provides                                                                       | Your site is responsible for                                                                                  |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Double opt-in, suppressions that outlast erasure, one-click unsubscribe headers             | Authenticating the sending domain, the sender's identity, acting on complaints made outside the webhook       |
+| Versioned terms acceptance and the `legal-documents` collection                             | The policy texts, their review, and when to ask members to accept again                                       |
+| Cookies that are all strictly necessary today                                               | A consent mechanism before the first non-essential script                                                     |
+| Age options, encryption at rest, no marketing consent for minors                            | Whether to collect age at all, the stated purpose, retention, any impact assessment, parental consent         |
+| Closure, erasure after the recovery window, memorialization, the journal, the data download | Answering requests beyond the download, keeping financial records, backup expiry and restore rules            |
+| A postal address in every newsletter issue, read from an option                             | The address being real and current                                                                            |
+| Retention tasks for data that is not a record, and the list of processors                   | Each processor's contract and transfer terms                                                                  |
+| Key formats, rotation steps, and a boot report that flags mistakes                          | Keeping the keys safe, rotating them, and never describing encryption as hiding data from staff               |
+| EXIF removed from every uploaded image, and a rule for generated alt text                   | Whether to use a vision model, its terms, and naming it as a processor                                        |
+| Private album photos, a review of each photo, and a confirmation kept at each publish       | The consent behind the confirmation, a waiver's photography clause, and acting on a request to remove a photo |

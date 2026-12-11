@@ -20,13 +20,20 @@ import { packageDirs } from './lib/guarded.mjs'
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PAGES = join(ROOT, 'apps/docs/content/docs/modules')
 
+/** A module's page: `<dir>.mdx`, or `<dir>/index.mdx` when it is a folder of pages. */
+const pageOf = (dir) =>
+  [`${dir}.mdx`, `${dir}/index.mdx`].find((page) =>
+    existsSync(join(PAGES, page)),
+  )
+
 /** Each plugin's main file, whose `definePlugin<Options>` names what it takes. */
 const plugins = packageDirs(ROOT).flatMap((path) => {
   const dir = basename(path)
   const file = join(path, 'src/plugin.ts')
-  if (!existsSync(file) || !existsSync(join(PAGES, `${dir}.mdx`))) return []
+  const page = pageOf(dir)
+  if (!existsSync(file) || !page) return []
   const name = /definePlugin<(\w+)/.exec(readFileSync(file, 'utf8'))?.[1]
-  return name ? [{ dir, file, name, path }] : []
+  return name ? [{ dir, file, name, page, path }] : []
 })
 
 const program = ts.createProgram(
@@ -98,7 +105,7 @@ const rowsOf = (page) => {
 const findings = []
 const tables = plugins.flatMap((plugin) =>
   [
-    `apps/docs/content/docs/modules/${plugin.dir}.mdx`,
+    `apps/docs/content/docs/modules/${plugin.page}`,
     relative(ROOT, join(plugin.path, 'README.md')),
   ].map((label) => ({ ...plugin, label })),
 )

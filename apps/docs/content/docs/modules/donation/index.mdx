@@ -1,0 +1,310 @@
+---
+title: Donation
+description: "Donation module: one-time and monthly donations through Stripe, staff-entered donations, receipts and an annual tax letter with a verifiable code"
+---
+
+The donation module, `@pravahaone/payload-donation`, takes donations
+online through Stripe Checkout, with or without an account, and records
+those that arrive any other way. It needs the
+[payment](/docs/modules/payment) module and refuses to start without it.
+It does not need the [store](/docs/modules/store) module: a site with no
+store still takes donations.
+
+- A `donations` collection with one row per donation, whatever the payment method
+- One-time and monthly donations through Stripe Checkout, recorded by webhook
+- Donations by check, cash, Zelle or transfer, entered by staff or confirmed from the payments inbox
+- An option for the donor to cover the processing fee
+- A receipt email, a receipt PDF and an annual tax letter, each with a code anyone can verify
+- Refunds and disputes recorded on the donation
+- With the [location](/docs/modules/location) module, donations counted by location and receipted by its legal entity
+
+How receipts, letters, refunds and disputes work is on
+[Receipts and refunds](/docs/modules/donation/receipts). The plugin's own
+guide is at
+[pravahaone.github.io/payload-plugins/docs/donation](https://pravahaone.github.io/payload-plugins/docs/donation).
+Its exports are in the [API reference](/docs/reference/api/donation).
+
+## Set it up
+
+The starter installs the module:
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { holdersOf } from '@pravahaone/core/plugin'
+import {
+  DONATION_PERMISSIONS,
+  donationPlugin,
+} from '@pravahaone/payload-donation'
+import { PAYMENT_PERMISSIONS } from '@pravahaone/payload-payment'
+
+plugins: [
+  // ...pravaha(), payment, location
+  donationPlugin({
+    access: fromRoles(DONATION_PERMISSIONS),
+    captcha: { verify },
+    currency: config.currency,
+    letter: { logo: path.resolve(dirname, '../public/logo-light.svg') },
+    notify: {
+      failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments),
+    },
+  }),
+]
+```
+
+Then subscribe your Stripe webhook endpoint to the donation events:
+
+- `checkout.session.completed`, `checkout.session.async_payment_succeeded`
+  and `checkout.session.async_payment_failed`
+- `invoice.paid` and `invoice.payment_failed`
+- `customer.subscription.updated` and `customer.subscription.deleted`
+
+And to the payment module's refund and dispute events: `charge.refunded`,
+`refund.failed`, `charge.dispute.created`, `charge.dispute.funds_withdrawn`,
+`charge.dispute.funds_reinstated` and `charge.dispute.closed`. Without
+them, a refunded or disputed donation is not updated.
+
+## Options
+
+| Option                     | Type                                               | Description                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`                   | `object`                                           | Required. `manageDonations` (enter, correct and remove donations, send receipts) and `readDonations` (read every donation), each `({ req }) => boolean`. A donor always reads their own. A Pravaha site passes `fromRoles(DONATION_PERMISSIONS)`                                                                                                                  |
+| `notify.failedPayments`    | `Recipients`                                       | Required. Who is emailed when a payment fails or a donation is disputed. `() => []` tells nobody. [More](#failed-payments)                                                                                                                                                                                                                                        |
+| `currency`                 | `string`                                           | Any ISO 4217 code, such as `inr` or `jpy`: the currency the donate form asks in, and a new row's default. A charge in another currency is recorded in it. A Pravaha site passes its `currency`. Default `usd`                                                                                                                                                     |
+| `presetAmounts`            | `number[]`                                         | The amounts the donate page offers, in whole units of `currency`. Set them for your currency, at or above Stripe's least charge in it. Default `[25, 50, 100, 250]`                                                                                                                                                                                               |
+| `processingFee`            | `false \| { percent?, fixed?, recurringPercent? }` | The fee a donor may cover: `percent` of the charge (0 to 20), `fixed` per charge in the smallest unit of `currency` (whole, 0 or more), and `recurringPercent` more on a monthly charge (0 to 20). A rate left out is Stripe's standard one: 2.9, 30 and 0.7. `false` does not offer it. A bad value stops the app at start. [More](#let-the-donor-cover-the-fee) |
+| `captcha.verify`           | `(token, action) => Promise<{ ok: boolean }>`      | The check on a signed-out visitor's checkout, with the action `give`. A signed-in donor is never asked. None checks nothing                                                                                                                                                                                                                                       |
+| `letter.fonts`             | `{ family, src }[]`                                | Your own typefaces for the letters, each a family and the URL of a TTF or WOFF file the donor's browser fetches; a name outside Latin-1 needs one. Default none: Helvetica                                                                                                                                                                                        |
+| `letter.logo`              | `string`                                           | Your logo as an SVG file, for the letterhead. Default `public/logo-light.svg` under the working directory                                                                                                                                                                                                                                                         |
+| `accountPath`              | `string`                                           | The account page that lists the donor's donations. Default `/account/donations`                                                                                                                                                                                                                                                                                   |
+| `receipt.issuer`           | `DonationIssuer`                                   | Who issues receipts in a site without the location module: `legalName` (required), `taxId`, `mailingAddress`, `taxStatus`, `taxStatement`, `acknowledgment`, `religiousBenefitsOnly`, `signatoryName`, `signatoryTitle` and `signature` (an image file's absolute path). Refused at start beside the location module                                              |
+| `disabled`                 | `boolean`                                          | Whether the module adds only its collections and fields, so the database schema stays the same, and none of its endpoints, Stripe event handlers, receipts or hooks on other collections. Default `false`                                                                                                                                                         |
+| `slugs.users`              | `string`                                           | The auth collection a donation may be linked to. Default `users`                                                                                                                                                                                                                                                                                                  |
+| `overrides`                | `object`                                           | `donations`, `recurringDonations`: each `({ defaultCollection }) => CollectionConfig`. The slug stays                                                                                                                                                                                                                                                             |
+| `waysToDonate`             | `WayToDonateRow[]`                                 | The other ways to donate, after the payment module's `waysToPay` on the donate page: `employer-matching`, `giving-platform` (a name and a link, both required), `securities`, `bequest` and `donor-advised-fund`, each with the fields that fit it and a `note`. Checked at start. Default none. [More](#other-ways-to-donate)                                    |
+| `waysToDonateIntroduction` | `string \| Record<string, string>`                 | A few words of your own at the top of the donate page, a string or a record by locale. Default none                                                                                                                                                                                                                                                               |
+| `paypalByLocation`         | `{ location, link }[]`                             | With the location module: a location's own PayPal link, named by the location's slug, shown in place of the PayPal row's when a donor donates to it. A slug no location has is logged once and its row skipped. Default none                                                                                                                                      |
+
+## Who may do what
+
+| Capability                 | What its holder may do                                                                                                                                                                         |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `donation.readDonations`   | Read every donation and recurring donation, with the staff note, and download any completed donation's receipt                                                                                 |
+| `donation.manageDonations` | Enter a donation that arrived outside Stripe, correct one, delete a failed one, set its location, correct a recurring donation, confirm a donation from the payments inbox, and send a receipt |
+
+The preset roles are `donation:administrator` and `donation:recorder`.
+Both hold the two capabilities and `profile.find`, open the admin panel,
+and ask for two-step verification, since both read other people's
+donations. The administrator also holds `location.manageLegalEntities`, to
+keep the legal entities that receipts print.
+
+A donor needs no role. They read their own donations, their own monthly
+donation and their own letters.
+
+## Take a donation online
+
+`/donation/donate` is the donate page. A visitor chooses:
+
+1. the location, where there is more than one active location. The main
+   one is chosen unless the link names another with `?for=<slug>`
+2. an amount
+3. one-time or monthly
+4. whether to cover the processing fee
+
+A link can set the choices: `?amount=<cents>&frequency=monthly&cover=1`.
+The page then sends the visitor to Stripe Checkout. Your site never
+handles card details, and donations need no Stripe publishable key. Which
+payment methods Stripe offers is set in your Stripe Dashboard.
+
+- **A guest** gives their email on Stripe's page. The donation keeps that
+  email and name, and the receipt says to keep it as the record.
+- **A signed-in donor's** session carries their account's public id as
+  `client_reference_id`, so the donation is linked to the account and
+  counted in its annual letter.
+
+The webhook records the donation. Stripe delivers the event after the
+donor returns, so the success page says the donation is on its way. The
+location goes into the session's metadata and onto the payment, so
+Stripe's own reports can be split by it.
+
+The donate page is built from data, not by an editor:
+
+- a few words of your own (`waysToDonateIntroduction`)
+- the card form
+- the other ways to donate: the payment module's `waysToPay` offered for
+  donations, then the module's own `waysToDonate` (employer matching, a
+  giving platform, stock, a gift in a will, a donor-advised fund), and a
+  PayPal link per location (`paypalByLocation`)
+- what the location's legal entity says of its tax status, so the page
+  agrees with the receipt
+
+With several locations, a check's instructions say to write the location
+on the memo line, and Zelle's say a donation counts for the main location
+unless the donor says otherwise. The page is rendered in the browser, so
+search engines do not read it.
+
+### Other ways to donate
+
+`waysToDonate`, `waysToDonateIntroduction` and `paypalByLocation` are
+options in `payload.config.ts`, not settings in the admin panel: a wrong
+link or name sends a donation to the wrong place without anyone seeing it,
+so a change is a deploy and is seen in review.
+
+```ts
+donationPlugin({
+  // ...
+  waysToDonate: [
+    { kind: 'employer-matching', name: 'Benevity' },
+    { kind: 'giving-platform', link: 'https://www.paypal.com/fundraiser/charity/0000000', name: 'PayPal Giving Fund' },
+    { kind: 'donor-advised-fund' },
+  ],
+  waysToDonateIntroduction: { en: 'Thank you for keeping the lamp lit.', es: 'Gracias por mantener la lámpara encendida.' },
+  paypalByLocation: [{ location: 'eastside', link: 'https://www.paypal.com/donate/?hosted_button_id=EAST' }],
+})
+```
+
+| Kind                 | Fields                                           | What the donor reads                                                                        |
+| -------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `employer-matching`  | `name`, `link`                                   | That their employer may match the donation, and where you are listed                        |
+| `giving-platform`    | `name` and `link`, both required                 | To donate through the platform, which is the charity of record and sends the tax receipt    |
+| `securities`         | `contact`                                        | To ask before donating stock or other securities                                            |
+| `bequest`            | `contact`                                        | To ask about remembering you in their will                                                  |
+| `donor-advised-fund` | The sponsor's `name` and a `link`, both optional | To recommend a grant from their fund to your legal entity, by its legal name and its tax ID |
+
+A giving platform's name is the platform's own, such as Benevity or PayPal
+Giving Fund. A donor-advised-fund row with neither a name nor a link covers
+every sponsor; its sentence leaves out the tax ID where the location's legal
+entity has none on file, and the row is not shown where there is no entity.
+A bad row stops the app at start, with a message that names it. Sites that
+kept these in the admin panel copy them out with the `SELECT` on the
+[payment page](/docs/modules/payment#upgrade-a-site-that-kept-them-in-the-panel).
+
+## Take a monthly donation
+
+A monthly donation is a Stripe subscription. Each paid invoice becomes one
+more row in `donations`, for the location the donation was started for.
+`recurring-donations` follows the subscription's status: `active`,
+`trialing`, `past_due`, `unpaid` or `canceled`. The account page shows it
+and opens Stripe's billing portal for changes.
+
+A donor who donates monthly may still donate once. Choosing monthly again
+shows the gift they already make, and labels the button as a second
+monthly gift, so a second subscription is not started by mistake.
+
+<Callout type="warn">
+  An account cannot be closed or deleted while its monthly donation runs,
+  since Stripe would go on charging someone who can no longer reach the
+  page to stop it. Deleting is refused until the subscription is
+  `canceled` or `incomplete_expired`.
+</Callout>
+
+`AccountDeleteAccountPage` from `@pravahaone/next/views/donation` shows the
+way to the donations page in place of the close-account form.
+
+## Let the donor cover the fee
+
+Unless `processingFee` is `false`, the card form has a box, unticked, to
+add what Stripe takes so the whole gift arrives. The button then shows the
+total.
+
+The fee is the gift grossed up at your card rates: a percentage plus a
+fixed amount per charge, and for a monthly gift Stripe Billing's
+percentage on top. The rates are the `processingFee` option in
+`payload.config.ts`, and start at Stripe's standard 2.9% + $0.30 and 0.7%.
+Give Stripe's nonprofit rate once Stripe grants it:
+
+```ts
+donationPlugin({
+  // …
+  processingFee: { fixed: 30, percent: 2.2, recurringPercent: 0.7 },
+})
+```
+
+The server works the fee out again and never takes it from the form. The
+fee is part of the donation: `amount`, the receipt and the annual letter
+carry the whole charge, the receipt says how much went to processing, and
+`coveredFee` keeps it apart for reports.
+
+The fee covers your rates only. A bank debit costs less to take. A card
+that costs more, such as one issued in another country, leaves the
+difference with your organization.
+
+## Record a donation made another way
+
+Staff with `donation.manageDonations` enter a check, cash, PayPal, Zelle
+or bank transfer donation as a row, giving an email or choosing an
+account. A donation's `method` comes from the payment module's
+`PAYMENT_METHODS`. For a Stripe payment, it records what actually paid,
+with Stripe's own name for it in `processorMethod`.
+
+Money that reaches the payments inbox can become a donation there. For a
+payer known to be a member, the `donation.donations` target offers:
+
+- a donation staff already typed in with the same method and amount,
+  within a few days, which it fills in the reference of
+- otherwise a new donation: the donor, the amount, method and date, and
+  the main location until someone says otherwise
+
+A payer nobody knows is offered nothing, since a donation needs its
+donor. A Zelle or check donation the member reported, once the bank shows
+it, is receipted at once.
+
+A gift can also come with a booking whose price invites one (the
+reservation module's `invitesGift`). That checkout is the booking's. The
+webhook records the gift part alone as a donation, for the location the
+booking's revenue goes to, with `givenWith` naming the booking. Its
+receipt says the booking's price is not part of it.
+
+## Failed payments
+
+`notify.failedPayments` names who is emailed, once each:
+
+| What failed                                                 | The email                                                                                                                                                   |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A one-time donation's bank debit, after checkout            | The donor, the amount, when it began, Stripe's reference, and a link to its row in the payments inbox                                                       |
+| A monthly donation's charge, on the invoice's first attempt | The donor, the amount, when Stripe tries again, and a link to the recurring donation. Later attempts are not emailed, and the donor gets Stripe's own email |
+| A dispute opened, won or lost                               | See [Receipts and refunds](/docs/modules/donation/receipts#refunds-and-disputes)                                                                            |
+
+A failed charge records no donation. A Stripe charge in a currency
+donations do not take is not recorded as a gift: it is raised in the
+payments inbox for a person to refund or record by hand.
+
+## Add the pages
+
+`@pravahaone/next/donation` has the sections:
+
+| Section                                        | Where                                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `DonateClient`                                 | The donate page                                                                  |
+| `DonationsSection`, `RecurringDonationSection` | The account's donations page                                                     |
+| `RecurringDonationHold`                        | Around the close-account page                                                    |
+| `VerifyClient`                                 | `/donation/verify/<code>`                                                        |
+| `DONATION_ENRICHMENT_ITEMS`, `useHasDonations` | A nudge to add a mailing address, for a member who has donated and has none      |
+| `donorBadge({ years })`                        | A badge on the member's account page after a donation within `years` (default 3) |
+
+They read through `@pravahaone/payload-donation/api`, plain functions,
+and `@pravahaone/payload-donation/client/react`, TanStack Query hooks such
+as `useDonations` and `useWaysToDonate`.
+`@pravahaone/payload-donation/lib` has the currencies, `standingAmountOf`,
+`DONATION_SEGMENT` and `donationPath`. Amounts are formatted with
+`formatAmount` from `@pravahaone/payload-payment/lib`.
+
+## What it installs
+
+| What                                             | Detail                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `donations`                                      | One row per donation: the donor's email and name, their account if any, their language, the location, the amount and `refundedAmount`, the currency, the method, the status (`completed`, `refunded`, `disputed` or `failed`), the date, who receipts it, a reference, a staff note and whether a receipt was sent. Keeps versions |
+| `recurring-donations`                            | A monthly donation's donor, location and Stripe subscription status, written by the webhook. Not a second record of the money                                                                                                                                                                                                      |
+| `POST /api/donations/checkout`                   | Starts a Stripe Checkout session, for a signed-in donor or a guest who passes the captcha                                                                                                                                                                                                                                          |
+| `POST /api/donations/:id/send-receipt`           | Emails a donation's receipt. Needs `donation.manageDonations`                                                                                                                                                                                                                                                                      |
+| `POST /api/recurring-donations/portal`           | Opens the donor's Stripe billing portal                                                                                                                                                                                                                                                                                            |
+| `GET /api/donations/ways-to-donate?locale=&for=` | The ways to donate, for the donate page. Public                                                                                                                                                                                                                                                                                    |
+| `/api/donation-letters/*`                        | `code`, `signature-stamp`, `identities`, `verify` and `logo`: the parts of the receipt and the letter                                                                                                                                                                                                                              |
+| Allocation target                                | `donation.donations` in the payments inbox                                                                                                                                                                                                                                                                                         |
+| Paths                                            | `/donation/donate`, `/donation/verify/*` and `/account/donations` (`DONATION_PATHS`)                                                                                                                                                                                                                                               |
+| Account menu                                     | A "Donations" link                                                                                                                                                                                                                                                                                                                 |
+
+A donation that was paid or had a receipt sent cannot be deleted by a
+person: correct it, or record a refund. Only a failed donation with no
+receipt and no Stripe charge can be deleted. A write with no user, such as your own script on
+the Local API, may still delete it. An account cannot be deleted while its monthly
+donation runs; see [Take a monthly donation](#take-a-monthly-donation).

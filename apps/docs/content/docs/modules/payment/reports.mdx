@@ -1,0 +1,108 @@
+---
+title: Reported payments
+description: "A member reports a Zelle or check payment they sent, and the payments inbox matches it to the money when it arrives"
+---
+
+A member can report a payment they sent outside Stripe, so a booking or an
+order shows it as on its way and no reminder asks for the money meanwhile.
+A report is a claim, never money: it is settled when the money reaches the
+[payments inbox](/docs/modules/payment/inbox). This page covers what a
+member reports, how a report is settled, and what happens when the money
+does not arrive.
+
+- [Report a payment](#report-a-payment)
+- [How a report is settled](#how-a-report-is-settled)
+- [When the money is not found](#when-the-money-is-not-found)
+- [Add the sections to your site](#add-the-sections-to-your-site)
+
+## Report a payment
+
+| Method | What the member gives                                                                                              |
+| ------ | ------------------------------------------------------------------------------------------------------------------ |
+| Zelle  | The transaction number                                                                                             |
+| Check  | Its number, its date, the bank's routing number and the account's last four digits. Never the whole account number |
+
+A report is toward a record: what the member owes on a booking or an
+order, which then shows "reported". A donation has no record until its
+money arrives, so a reported gift is listed among the gifts on their way.
+
+A member who sends more than a record owes may say the rest is a gift
+(`restIsGift`). The inbox shows this beside the extra money, and staff
+still make the split.
+
+The member may withdraw a report while it is open. Reporting again toward
+the same record replaces it. Staff mark a check in hand as received, or
+close a report nothing came for. A record paid another way settles its
+open report.
+
+| Endpoint under `/api/payment-reports` | Who        | What it does                     |
+| ------------------------------------- | ---------- | -------------------------------- |
+| `POST /report`                        | The member | Makes or replaces a report       |
+| `POST /:id/withdraw`                  | The member | Withdraws an open report         |
+| `POST /:id/receive`                   | Staff      | Marks a check as received        |
+| `POST /:id/close`                     | Staff      | Closes a report nothing came for |
+
+## How a report is settled
+
+The inbox offers an open report first on the row whose reference is the
+report's number, ignoring case and spaces. For twelve-character numbers it
+compares the last nine, since a Zelle from another bank reaches the
+statement behind a three-character prefix. Then it offers reports of the
+same method and amount.
+
+A row from the bank, by export or by feed, is allocated without a person
+when all of these hold:
+
+- exactly one open report carries the row's number
+- the record is still taking payments
+- the row is the amount the member reported, and no more than the record
+  owes. For a gift, exactly the amount reported
+
+The row then names the rule: `allocatedRule: reported-reference`. This
+works in either order: a report made after its money reached the inbox
+meets that row at once.
+
+Anything else waits for a person, who is offered the report. A number
+settles one payment once. A booking or an order is settled only by a
+payment in its own currency.
+
+## When the money is not found
+
+With a [bank feed](/docs/modules/payment/bank-feed), a Zelle report the
+feed has not shown after `bank.unfoundAfterBusinessDays` business days
+(3 by default, on your site's calendar) is marked `notFoundAt` by the daily
+`paymentFlagUnfoundReports` job. The days count from when the member made
+or last corrected the report. A note staff add does not restart them. A
+report is marked only while the feed has shown later money, so the feed
+was working.
+
+When a report is marked:
+
+1. its record's link to it is cleared, so the record owes again and its
+   reminders run
+2. the member is emailed in their language to check the number
+
+The report stays open, and its number turning up later still settles it.
+A check is never marked.
+
+A report is not marked while a payment of its amount waits unmatched in
+the inbox, received from a week before the report to the day it was due.
+Some banks show their sender a confirmation number that the statement
+never prints, so a person is offered the match instead.
+
+## Add the sections to your site
+
+The sections are in `@pravahaone/next/payment`:
+
+| Section           | What it shows                                |
+| ----------------- | -------------------------------------------- |
+| `ReportPayment`   | The form: "Paid by Zelle or check?"          |
+| `ReportedPayment` | What a record shows while its report is open |
+| `ReportedGifts`   | The member's gifts on their way              |
+
+Their requests are in `@pravahaone/payload-payment/api`, and their queries
+in `@pravahaone/payload-payment/client/react`.
+
+A module takes reports through its allocation target's `reports` (`open`,
+`mark`, `purpose`): what is owed on the member's record, and the link from
+the record to its open report.

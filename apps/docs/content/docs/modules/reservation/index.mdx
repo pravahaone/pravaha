@@ -1,0 +1,199 @@
+---
+title: Reservation
+description: "Reservation module for Pravaha: events with sessions and registrations, stays in rooms at a location, tickets and check-in desks"
+---
+
+The reservation module lets people register for your site's events and ask
+for a stay in a room at one of your locations. It is the plugin
+`@pravahaone/payload-reservation`, and the starter installs it.
+
+- Events with one or more sessions, each with its own capacity, and a waitlist
+- Registrations by members and by visitors without an account, each with a party of guests
+- Stays in rooms at a location, confirmed by a coordinator (`stays: true`)
+- A ticket with a QR code, in email and in Apple Wallet or Google Wallet
+- A check-in desk on the site for events, and one for each house that takes stays
+- Prices paid online through Stripe or settled on arrival, with an optional gift
+- Calendar files for every event and for each location
+
+The module's pages, by task:
+
+- [Events and registrations](/docs/modules/reservation/events): publish an
+  event, take registrations, change or call them off, ask for a waiver
+- [Stays](/docs/modules/reservation/stays): take and confirm stay requests,
+  offer a bed with a registration, book for a hosted guest
+- [Prices and payments](/docs/modules/reservation/payments): set a price,
+  take the money online or on arrival, ask staff to vouch, invite a gift
+- [Tickets and messages](/docs/modules/reservation/tickets): the ticket,
+  what each guest is emailed, and phone wallets
+- [Check-in and house desks](/docs/modules/reservation/check-in): check
+  people in, take money at the door, register a walk-in, work the house
+  desk
+- [Reference](/docs/modules/reservation/reference): collections,
+  endpoints, jobs, Stripe events and package entries
+
+## Set it up
+
+The plugin needs the [payment](/docs/modules/payment) plugin before it,
+and stops at startup without it. To offer stays, list the
+[location](/docs/modules/location) plugin before it too: a room belongs to a
+location. Without locations, an event is held at a `venue` you type, on the
+site's own time zone (`admin.timezones.defaultTimezone`), and there are no
+stays.
+
+The starter's config:
+
+```ts
+import { fromRoles } from '@pravahaone/core/access'
+import { LOCATION_PERMISSIONS, locationPlugin } from '@pravahaone/payload-location'
+import { holdersOf } from '@pravahaone/core/plugin'
+import {
+  RESERVATION_PERMISSIONS,
+  RESERVATION_LOCATION_PERMISSIONS,
+  reservationPlugin,
+} from '@pravahaone/payload-reservation'
+
+plugins: [
+  locationPlugin({
+    access: fromRoles(LOCATION_PERMISSIONS),
+    collections: ['pages', 'posts'],
+  }),
+  reservationPlugin({
+    access: fromRoles(RESERVATION_PERMISSIONS, {
+      byLocation: RESERVATION_LOCATION_PERMISSIONS,
+    }),
+    notify: {
+      bookings: holdersOf(
+        RESERVATION_PERMISSIONS.manageBookings,
+        RESERVATION_PERMISSIONS.coordinateEventsAt,
+      ),
+      stays: holdersOf(
+        RESERVATION_PERMISSIONS.confirmStays,
+        RESERVATION_PERMISSIONS.coordinateStaysAt,
+      ),
+    },
+    stays: true,
+  }),
+]
+```
+
+`fromRoles` answers each permission from the roles a person holds, and
+`holdersOf` lists the email addresses of whoever may act at the booking's
+location. Under Pravaha, [core](/docs/modules/core) registers the module's
+roles, paths, account entries and boot report. It also adds events to the
+site's search and listings when the [content](/docs/modules/content) plugin
+is installed.
+
+## Options
+
+| Option                             | Type                                          | Description                                                                                                                                                                                                                                 |
+| ---------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`                           | `object`                                      | Required. Who may do the staff work: one function per permission, `({ req }) => boolean`. `coordinateEventsAt`, `coordinateStaysAt` and `checkInGuestsAt` may also answer a list of location ids. See [Who may do what](#who-may-do-what)   |
+| `notify`                           | `object`                                      | Required. Who is emailed, as functions that return addresses, each asked with the booking's location: `bookings` (a registration to vouch for, or one cancelled) and `stays` (a stay to confirm, or one cancelled). `() => []` tells nobody |
+| `stays`                            | `boolean`                                     | Offer stays: rooms, stay types, schedules, stay requests, the house desk and a bed with a registration. Needs the location plugin. See [Without stays](#without-stays). Default `false`                                                     |
+| `disabled`                         | `boolean`                                     | Whether the module adds only its collections, fields and tasks, so the database schema stays the same. It still clears guests' contact details and an erased account's links, and does nothing else. Default `false`                        |
+| `captcha.verify`                   | `(token, action) => Promise<{ ok, reason? }>` | The site's captcha check on a visitor's registration or stay request. `ok: false` refuses. Without it, no challenge is asked                                                                                                                |
+| `checkInOpensMinutesBefore`        | `number`                                      | Minutes before a session that the desk may start checking people in, unless the event sets its own. Default `60`                                                                                                                            |
+| `currency`                         | `string`                                      | The site's currency, a three-letter ISO 4217 code. A new price and a booking's payment default to it. A Pravaha site passes its own `currency`. Default `usd`                                                                               |
+| `deadlines.selfServiceHours`       | `number`                                      | Hours before a booking starts after which a guest can no longer change or cancel it. A location or an event may set its own. See [The self-service deadline](#the-self-service-deadline). Default `48`                                      |
+| `deadlines.reminderHoursBefore`    | `number`                                      | Hours before a registration's first session that its reminder is emailed. An event may set its own. Default `48`                                                                                                                            |
+| `deadlines.pendingStayHours`       | `number \| null`                              | Hours after which a stay request nobody has confirmed is cancelled. A stay booked with a registration never lapses                                                                                                                          |
+| `gifts`                            | `boolean`                                     | Whether a price paid now may invite a gift beside it. On by default when `@pravahaone/payload-donation` is among the plugins, since that plugin records the gift                                                                            |
+| `links.donate`                     | `string`                                      | A path or URL of your donation page. Every ticket and registration email links to it                                                                                                                                                        |
+| `largestParty`                     | `number \| null`                              | The most people one registration may bring, the registrant counted, unless the event sets its own. Staff may go past it with a reason                                                                                                       |
+| `ageOfMajority`                    | `number`                                      | The age below which a person in a party counts as a minor. Pass the same value as the profile plugin's `memberPolicy`. Default `18`                                                                                                         |
+| `genders`                          | `GenderOption[]`                              | The genders a booking with lodging offers. Pass the profile plugin's list. Default `GENDER_OPTIONS`                                                                                                                                         |
+| `overrides.*`                      | `CollectionOverride`                          | Change a collection: `events`, `registrations`, `waiverSnapshots`, and with stays `reservations`, `schedules`, `stayRooms`, `stayTypes`. Each is `({ defaultCollection }) => CollectionConfig`. Changing the slug is refused                        |
+| `retention.hostedGuestContactDays` | `number \| false`                             | Days after a booking ends that a hosted guest's email, phone and address are cleared. The name stays. `false` keeps them. Default `365`                                                                                                     |
+| `slugs.*`                          | `string`                                      | The site's collections the module reads: `users`, `media`, `legalDocuments` (`legal-documents`), `posts` and `albums`, each by its usual slug                                                                                               |
+| `wallet.*`                         | `object`                                      | The phone wallets a ticket may be added to: `apple`, `google`, and the pass art `logo` and `icon`. See [Add a ticket to a phone's wallet](/docs/modules/reservation/tickets#add-a-ticket-to-a-phones-wallet)                                |
+
+A Pravaha site reads four of these from the environment. The starter
+passes each through core's `envCount`, which accepts only a whole number
+above zero:
+
+| Variable                                    | Option                          |
+| ------------------------------------------- | ------------------------------- |
+| `RESERVATION_SELF_SERVICE_DEADLINE_HOURS`   | `deadlines.selfServiceHours`    |
+| `RESERVATION_REMINDER_HOURS_BEFORE`         | `deadlines.reminderHoursBefore` |
+| `RESERVATION_LARGEST_PARTY`                 | `largestParty`                  |
+| `RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE` | `checkInOpensMinutesBefore`     |
+
+The boot report's `booking` domain shows these four values and whether each
+is the default or set. It also flags an unknown variable that starts with
+`RESERVATION_`.
+
+## Who may do what
+
+Each permission in `access` is a capability under Pravaha, and the module's
+roles bundle them. `payload roles:describe` and the admin panel's Roles view
+show what each role may do. `apps/starter/access-matrix.md` shows what that
+means for each collection.
+
+| Capability                       | What its holder may do                                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `reservation.checkInGuestsAt`    | Work the check-in desk for events at the granted locations: find a registration, check people in, take money, register a walk-in, add a name to a party with room for it |
+| `reservation.manageBookings`     | Read and change any registration or stay, past the self-service deadline and over capacity with a reason. Change the money on a booking. Work every desk                 |
+| `reservation.coordinateEventsAt` | At the granted locations: work every event's check-in desk, read its registrations, confirm one past capacity, from the waitlist or by vouching for it                   |
+| `reservation.coordinateStaysAt`  | At the granted locations: read stays, assign a room, confirm, book a hosted guest, work the house desk                                                                   |
+| `reservation.confirmStays`       | Confirm a stay at any location                                                                                                                                           |
+| `reservation.manageEvents`       | Create, change and delete events                                                                                                                                         |
+| `reservation.manageStaySetup`    | Set up stay types, rooms and schedules                                                                                                                                   |
+| `reservation.stayWithoutCharge`  | Stay without charge: every stay the holder requests is free for the whole party and marked `freeStay`. A coordinator still confirms it                                   |
+
+The `manageLocations` permission is the location plugin's
+`location.manageLocations`. It lets its holder read a location's guest
+contact.
+
+| Role                            | Capabilities                                                  | Granted per location | Admin panel |
+| ------------------------------- | ------------------------------------------------------------- | -------------------- | ----------- |
+| `reservation:administrator`     | All of the above but `stayWithoutCharge`, and uploading media | No                   | Yes         |
+| `reservation:bookings`          | `manageBookings`, `checkInGuestsAt`                           | No                   | Yes         |
+| `reservation:event-coordinator` | `coordinateEventsAt`, `checkInGuestsAt`                       | Yes                  | Yes         |
+| `reservation:stay-coordinator`  | `coordinateStaysAt`                                           | Yes                  | Yes         |
+| `reservation:check-in`          | `checkInGuestsAt`                                             | Yes                  | No          |
+| `reservation:free-stay`         | `stayWithoutCharge`, held beside another role                 | No                   | No          |
+
+Every role with the admin panel can also find people (`profile.find`): a
+guest's name, email address and phone number, and nothing more of their
+account. The check-in role cannot. Its desk is a page of the site, reached
+from the account menu.
+
+A role granted per location names its locations. A grant that names none
+holds nowhere, and when the grant ends, so does every location it named. An
+event can narrow its desk to some of the desk staff at its location
+(`checkInStaff`). Its location's event coordinators and whoever manages
+bookings still work its desk.
+
+A guest can always read and change their own bookings, whatever `access`
+says. Staff notes, who booked, who witnessed a waiver and the record of
+payments are read by `manageBookings` and both coordinators. Only
+`manageBookings` changes the money.
+
+## Without stays
+
+Leave `stays` off for a site that runs events only. Then:
+
+- The stays' collections, `/reserve/*` routes, house desk and account entry are not installed.
+- An event offers no lodging, and the payments inbox offers registrations only.
+- `access` may leave out `confirmStays`, `coordinateStaysAt`, `manageStaySetup` and `stayWithoutCharge`, and `manageLocations` too when the site has no locations. Nobody holds a permission left out.
+- `notify.stays` may be left out.
+- Core registers no stays capability, and no role that would hold nothing.
+
+`stays: true` without the location plugin stops the start with an error.
+
+## The self-service deadline
+
+A guest may change or cancel their own booking until a set number of hours
+before it starts. Staff are never held to it. A registration that holds no
+place, waitlisted or waiting for staff, may be withdrawn at any time.
+
+The hours come from the first of these that is set:
+
+| Booking      | Where the hours come from                                                    |
+| ------------ | ---------------------------------------------------------------------------- |
+| Stay         | The location's `selfServiceDeadlineHours`, then `deadlines.selfServiceHours` |
+| Registration | The event's, then its location's, then `deadlines.selfServiceHours`          |
+
+A stay booked with a registration follows the event's deadline.
+`withinSelfServiceWindow` in `@pravahaone/payload-reservation/lib` is the
+check, for a page that wants to show it before the guest asks.

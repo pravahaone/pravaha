@@ -1,0 +1,133 @@
+---
+title: Forms
+description: "Forms built in the admin panel: spam protection, routing to staff, retention, and guiding a visitor to an answer"
+---
+
+Editors build forms in the admin panel with Payload's
+[form builder plugin](https://payloadcms.com/docs/plugins/form-builder) and
+place one on a page with the `formBlock` block. A visitor's answers are
+saved in `form-submissions`, and the form's own emails are sent for them.
+This page covers what the module adds.
+
+- [Stop spam](#stop-spam)
+- [Route submissions to staff](#route-submissions-to-staff)
+- [Keep submissions for a set time](#keep-submissions-for-a-set-time)
+- [Link a submission to the member](#link-a-submission-to-the-member)
+- [Point visitors to an answer](#point-visitors-to-an-answer)
+- [Ask for a country and a state](#ask-for-a-country-and-a-state)
+
+The payment field of the form builder is off. Forms and submissions keep
+no versions. A form that has submissions cannot be deleted, and the refusal
+says how many it has.
+
+## Stop spam
+
+Every submission sent over the web passes three checks, in a
+`beforeValidate` hook on `form-submissions`. The hook is on the collection,
+so a program that posts to `/api/form-submissions` directly meets it too.
+No form can turn it off.
+
+| Check      | What it does                                                                                                                     | Refusal |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Honeypot   | The block renders a hidden field named `website`. A submission that fills it is refused                                          | 400     |
+| Captcha    | For a visitor who is not signed in, the block shows Turnstile with the action `form` and sends its token in `x-captcha-response` | 403     |
+| Rate limit | One form accepts at most 30 submissions in ten minutes from one account, and 30 from all visitors who are not signed in together                                                              | 429     |
+
+The captcha check is `captcha.verify` on `content()`. A Pravaha site
+passes Turnstile's check on `TURNSTILE_SECRET_KEY` (`turnstileCaptcha` in
+`@pravahaone/core/captcha`). Without `captcha.verify`, no captcha is
+checked. The visitor sees each refusal in the page's language.
+
+The limit is held under a lock on the form's row where the database opens a
+transaction. Where it opens none, forms still work, and a burst may pass the
+limit by a few.
+
+A form that does not record who sent it counts accounts with the
+visitors who are not signed in.
+
+The [Local API](https://payloadcms.com/docs/local-api/overview) is not
+checked, so a seed, a test or a module's own code can create a submission.
+
+A submission whose answers are not a list of `{ field, value }` is
+refused with a 400.
+
+## Route submissions to staff
+
+A form's `routes` decide which staff address gets each submission. A route
+names a field, the answer that sends a submission there, and the email
+address to send to. Every route that matches is used, and a route with no
+field matches every submission.
+
+Each address gets one email, in your default language. It holds every
+answer under its label, the page's language and a link to the
+submission. Where the form asks for the visitor's address, a reply goes
+to the visitor.
+
+Where the location module is installed, a route can name a location
+instead of an address. The email then goes to the location's `email`.
+
+One contact form with a "What is this about?" select and a route for each
+answer is usually easier to keep than a form per location: one page to
+translate, one set of routes.
+
+A submission records the language of the page it was sent from (`locale`).
+The form's own emails to the visitor are sent in that language. Keep the
+visitor's own words out of that email, so a form cannot be used to send a
+stranger's text to an address a stranger typed.
+
+## Keep submissions for a set time
+
+A form keeps its submissions for 180 days unless `keepFor` says otherwise:
+30, 90, 180, 365 or 730 days, or forever. The
+[job](https://payloadcms.com/docs/jobs-queue/overview)
+`contentDeleteExpiredSubmissions` deletes older submissions once a day.
+Core reads the longest period into your privacy policy's values,
+and a form kept forever turns on the feature the policy must cover. See
+[Legal documents](/docs/modules/content/legal).
+
+## Link a submission to the member
+
+A submission sent while signed in is linked to the member's account
+through Payload's `createdBy`:
+
+- the form shows "Sending as" with the member's name
+- staff see "Signed in as" on the submission
+- the member's data export includes it
+- erasing the account deletes it
+
+A form with **Do not record who sent it** (`doNotRecordSender`) checked
+links no account, and tells a signed-in member so. Such a submission is not
+in the member's export and is not deleted when their account is erased.
+
+## Point visitors to an answer
+
+A form can send a visitor to the page that answers their question before
+they write.
+
+- **An answer on a select option.** An option can have an `answer`, a
+  sentence shown when the option is chosen, with a link (`answerUrl`, a
+  site path or a full URL) and its `answerLinkLabel`. For example: "Buying
+  a book: the shop takes orders and ships. Visit the shop."
+- **Suggested pages.** With `suggestPages` on, the form shows up to three
+  pages under a long answer once the visitor pauses typing.
+  The browser picks the answer's six longest words of four letters or more
+  and sends only those, never the answer as written, to
+  `GET /api/form-suggestions?q=…&locale=…`, which looks them up in the
+  search index and ranks pages by how many they match. The words are not
+  stored.
+
+Neither stops the visitor from sending the form.
+
+## Ask for a country and a state
+
+A form's **country** field lists every country in the visitor's language
+and stores its code. The **state** field follows the form's own country
+field, or your site's country (`site.country`, `US` when unset) where the
+form has none:
+
+- a list, for a country that keeps a list of states
+- free text, for a country that does not
+- left out, for a country whose addresses have no state
+
+The state is stored as its name ("Ontario"), since a person reads the
+submission.

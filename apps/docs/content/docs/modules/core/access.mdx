@@ -1,0 +1,305 @@
+---
+title: Roles and access
+description: "Capabilities and roles declared in code, grants, two-step verification, the superuser, and deny-by-default access"
+---
+
+Who may do what on your site is declared in code, by the modules and by
+your app. This page covers how to grant roles, how to declare your own,
+and how core refuses what no rule allows.
+
+- [Understand capabilities and roles](#understand-capabilities-and-roles)
+- [Grant a role](#grant-a-role)
+- [Declare a role or a capability](#declare-a-role-or-a-capability)
+- [Restrict a record to an audience](#restrict-a-record-to-an-audience)
+- [Require two-step verification](#require-two-step-verification)
+- [Decide who reads and edits people](#decide-who-reads-and-edits-people)
+- [Check access in code](#check-access-in-code)
+- [Show what is published in a language](#show-what-is-published-in-a-language)
+- [Deny-by-default access](#deny-by-default-access)
+- [Review access](#review-access)
+
+## Understand capabilities and roles
+
+A check in code names a **capability**, `<module>.<name>`, such as
+`reservation.checkInGuestsAt`. A person is granted a **role**,
+`<module>:<role>`, such as `reservation:check-in`, which bundles
+capabilities. No screen defines a role or changes what it grants: a role
+is reviewed as code.
+
+This documentation does not list every role. `pnpm payload roles:describe`
+and the admin panel's Roles view (`/admin/roles`) read the declarations the
+checks run on, so they are always current. Each module's page lists its
+own capabilities.
+
+Core's own capabilities:
+
+| Capability            | What its holder may do                                                                                                                 |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `core.panel`          | Open the admin panel. Carried by every role that needs the panel                                                                       |
+| `core.assignRoles`    | Grant and revoke roles. Only `core:superuser` has it                                                                                   |
+| `core.siteIdentity`   | Edit the `meta` global. The content administrator's                                                                                    |
+| `media.upload`        | Add files to the media library, generate their alt text, make folders, and edit the alt text, caption and keywords of files they added |
+| `media.manage`        | Change or remove any file or folder, and read the alt-text report. The content administrator's and editor's                            |
+| `core.runJobs`        | Run the job queue from a signed-in session. Only `core:superuser` has it                                                               |
+| `core.removeAccounts` | Delete an account in the admin panel. No role carries it                                                                               |
+
+Every role whose work attaches an image carries `media.upload`.
+
+## Grant a role
+
+An account's `grants` field holds its roles, one row per grant: `role`,
+`locations`, `until`, `note`, `grantedBy` and `grantedAt`. An account
+with no grants is an account holder, with no staff access.
+
+- **Per-location roles.** A role declared with `scope: 'location'` is
+  granted at named locations, and holds only there. A grant of one that
+  names no location is refused. The per-location roles that ship are the
+  reservation module's; the location module has none.
+- **End dates.** A grant past its `until` gives nothing. It is read at each
+  check, so a volunteer's role ends the day after the event without anyone
+  removing it.
+- **Changes.** A saved grant's role and stamps are fixed. Its end date and
+  note can change.
+
+The profile module writes every grant and revocation to the account's
+journal.
+
+`core:superuser` holds every capability and is the only role that changes
+anyone's grants. A module's administrator runs its module but cannot hand
+out roles. The superuser role is never granted through a request, even a
+superuser's, so a stolen session cannot make another superuser. Grant it
+from a shell, or list the address in `BOOTSTRAP_ADMIN_EMAILS`:
+
+```sh
+pnpm payload users:grant-role you@example.com core:superuser
+```
+
+On a new site, the first superuser signs in on the site, sets up two-step
+verification from their account's security page, then opens the admin
+panel.
+
+## Declare a role or a capability
+
+A module, or your app under its own module name, declares capabilities and
+roles from its plugin. Each needs a description, which the Roles view, the
+dashboard and `payload roles:describe` show. A label or description is
+English text, or a record by Payload's language code, as Payload's static
+labels are. Declaring the same capability or role again is harmless; a
+different declaration under a key already taken stops the server at start.
+
+```ts
+registerCapabilities(payloadConfig, 'hall', [
+  { key: 'hall.checkIn', description: 'Check people in at the door.' },
+])
+registerRoles(payloadConfig, 'hall', [
+  {
+    key: 'door',
+    label: 'Door',
+    description: 'Checks people in at the door. No admin panel.',
+    grants: ['hall.checkIn'],
+  },
+])
+```
+
+| Role option                      | What it does                                                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `enabled: false`                 | The role exists but is not offered until `pravaha.config.ts` turns it on                                                  |
+| `requires: { twoFactor: false }` | The holder is not asked for two-step verification. For a role that reads nobody's data but its holder's. The default asks |
+| `scope: 'location'`              | The role is granted at locations                                                                                          |
+
+Turn a module's preset roles on or off in `pravaha.config.ts`:
+
+```ts
+access: {
+  roles: { 'content:editor': true, 'hall:door': false },
+}
+```
+
+A misspelled role there, or a role that grants a capability nobody
+declared, stops the server at start. A role's `role` value is stored as
+text, so adding or removing a role needs no migration.
+
+## Restrict a record to an audience
+
+A capability can also be an **audience**: a group a record can be
+restricted to, with a label an editor picks it by. A role grants it like
+any other capability.
+
+```ts
+registerCapabilities(payloadConfig, 'web', [
+  {
+    key: 'web.volunteers',
+    description: 'Sees what is shown to the volunteers.',
+    audience: { label: 'Volunteers' },
+  },
+])
+```
+
+A record's access setting is one stored value: `public`, `member` (anyone
+signed in) or `audience:<capability>`. `accessValuesPassed` says which a
+reader passes. A module receives the audiences as `access.audiences` and
+`access.inAudience` beside its permissions. A Pravaha site passes
+`audiencesByRoles`. Photo albums use this. See
+[Albums](/docs/modules/content/albums#decide-who-sees-an-album).
+
+## Require two-step verification
+
+A role that asks for two-step verification grants its holder nothing,
+the admin panel included, until they have set it up. This needs the
+profile module, where two-step verification lives.
+
+Whether it is enforced is decided in this order:
+
+1. `ENFORCE_TWO_FACTOR` in the environment
+2. `access.enforceTwoFactor` in `pravaha.config.ts`
+3. On when `NODE_ENV` is `production`, off otherwise
+
+Where it is not enforced, nothing is refused, and the boot log names the
+accounts that would be affected.
+
+<Callout type="warn">
+  `ENFORCE_TWO_FACTOR=false` is for a production build that is not your
+  live site, such as an end-to-end test run. On a live site it lets a
+  stolen password open the admin panel. The boot report warns when a
+  production build runs with it.
+</Callout>
+
+`twoFactorByRoles` also refuses the holder of such a role an emailed link,
+an emailed code and a provider's sign-in, whether or not enforcement is
+on. They sign in with a password or a passkey.
+
+## Decide who reads and edits people
+
+An account is read and changed by its holder and by the superuser. With
+core alone, nobody else. The profile module declares who else may find,
+read, edit or create people, and which fields each may see or change:
+`profile.find`, `profile.readUsers`, `profile.updateUsers` and
+`profile.create`.
+
+Every other field on `users` is hidden from a finder, closed to an editor
+and not filled in by a creator. Core installs these rules after every
+plugin has run, so a field a module or your app adds later is closed until
+someone lists it. Payload refuses a `where` on a field the reader may not
+read, so a hidden field cannot be used to filter either.
+
+`grants` is written only by `core.assignRoles`. Payload drops a field a
+request may not write, so an account that posts itself a role gets
+nothing.
+
+The browser cannot evaluate a role. `/api/users/me` answers with the
+signed-in person's `capabilities`, and a client component asks
+`currentUserCan(user, 'core.panel')` from `@pravahaone/core/react` what to
+show. The server checks again when the action is taken.
+
+## Check access in code
+
+The declarations belong to the config, not to the process.
+`accessOf(source)` returns them from a request, a Payload instance or a
+config. Where `pravaha()` has not run they are empty, and every check
+answers no. These helpers from `@pravahaone/core/access` take them first:
+
+| Helper                                                                                                                                                   | Answers                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `userCan(access, user, capability)`                                                                                                                      | Whether a role the user holds now grants it. False for nobody, an unknown capability, an ended grant or a role that is off     |
+| `userCanAll(access, user, ...capabilities)`                                                                                                              | Whether the user has every one                                                                                                 |
+| `userCanAny(access, user, ...capabilities)`                                                                                                              | Whether the user has any of them                                                                                               |
+| `capabilityScope(access, user, capability)`                                                                                                              | The locations where the user holds a per-location capability, or `true` for everywhere                                         |
+| `can(...capabilities)`, `canFieldLevel(...capabilities)`                                                                                                 | The same as collection access and as field access                                                                              |
+| `fromRoles(permissions, { byLocation })`                                                                                                                 | A plugin's named permissions, answered from the roles at request time                                                          |
+| `permissionHelpers(permissions, accessOf)`                                                                                                               | A module's own `hasAnyPermission`, `can` and `canFieldLevel` over your site's permissions                                              |
+| `audiencesByRoles`, `declaredAudiences(access)`, `accessValues(audiences)`, `accessValuesPassed(req, audiences, inAudience)`, `audienceAccessValue(key)` | The audiences, every access value, and which a reader passes                                                                   |
+| `rolesHeld(access, user)`, `userIsSuperuser(access, user)`                                                                                               | The roles held now, and whether one is the superuser's                                                                         |
+| `holdersOf(capability)`, `roleHolders(payload, roles)`                                                                                                   | The email addresses of whoever holds a capability or a role now, the superuser included. A module's `notify` option takes them |
+
+`holdersOf` chooses who is told about work to do. It grants nothing, and
+it includes a person who has not yet set up two-step verification.
+
+`can()` and `canFieldLevel()` answer yes or no for the person and never
+narrow a list. An ownership rule works only as a collection-level `Where`. A field-level
+rule can hide a value but cannot filter a list.
+
+## Show what is published in a language
+
+Payload keeps a document's `_status` per language when its collection has
+a localized field. A page published in English then has no status in
+Spanish, and a query for published Spanish pages finds nothing, even
+though the page would fall back to English.
+
+The platform's rule: a document exists in a language once it is published
+in that language or in the default one. Until it has its own words, it
+shows the default language's. `published(args)` from
+`@pravahaone/core/access` applies the rule as read access, and
+`publishedWhere(payload, collection, locale)` applies it to a query that
+overrides access. Pages, posts, legal documents, events, products,
+variants and publications read through it, as does a language's ePub.
+
+Search is the exception: it finds only what is written in the language
+asked for. See [Search](/docs/modules/content/search#search-the-site).
+
+## Deny-by-default access
+
+Payload answers an operation a collection does not name with "any
+signed-in user", and on a Pravaha site every member is a user. So core
+refuses an operation unless a rule allows it. A module registers its
+collections and globals:
+
+```ts
+registerDefaultAccess(payloadConfig, 'hall', {
+  collections: {
+    events: 'public-read', // anyone reads; writing is staff work
+    bookings: 'account-owned', // a signed-in account reaches its own
+    rooms: 'staff', // reading is staff work too
+    inquiries: { kind: 'staff', create: 'anyone' }, // a visitor's form
+    baskets: { kind: 'account-owned', guests: true }, // a guest's too, by its secret
+  },
+})
+```
+
+Core installs this as Payload's `baseAccess`, which is combined with each
+collection's own access: both must allow. It lets through the superuser,
+whoever holds a capability of the owning module, anyone reading a
+`public-read` collection, and a signed-in account on an `account-owned`
+record, or a guest where `guests` is set. A collection no module
+registered is the superuser's alone. It does not cover fields, custom
+endpoints, jobs, or a Local API call that overrides access.
+
+A capability belongs to the module it was declared under, whatever its
+key begins with. An entry with `always: true` is refused in either mode.
+Core sets it for Payload's own collections: document locks are for staff,
+and the job queue, the key-value store and migrations are the superuser's.
+
+`access.denyByDefault` in `pravaha.config.ts` is `enforce`, the default,
+or `report`. In `report` mode nothing is refused, and each operation that
+deny-by-default access alone would refuse is logged once. Use it to see
+what enforcing would do to collections or roles you add. In both modes the
+boot log names any collection no module registered and any operation left
+to Payload's default.
+
+### Validation follows the update rule
+
+Payload's on-demand validation (`payload.validate()`,
+`POST /api/<slug>/validate`) is allowed to whoever may update the
+document. The admin panel's "Publish all locales" uses it for every
+language before publishing. It runs every `beforeValidate` and
+`beforeChange` hook without saving, so a hook with a side effect, such as
+capturing a payment, must skip `operation: 'validate'`.
+
+## Review access
+
+The admin panel shows the declarations:
+
+- The dashboard's roles widget lists the signed-in person's roles and where
+  each works. For a superuser, it adds the boot report's warnings and the
+  grants that end soon.
+- `/admin/roles` lists every role, on or off, by capability.
+- The users form offers a grant's role from the roles on offer, with its
+  description. The superuser role is not offered there.
+
+Checks hold the rules in code:
+
+| Check                                             | What it holds                                                                                                                                              |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tools/scripts/check-access.mjs`, in `pnpm check` | Every route handler under an app is listed, with who may call it, in that app's `access-routes.json`. Deny-by-default access does not cover route handlers |
+| `pnpm payload access:check`                       | Every collection and global declares every operation. Endpoints a config mounts are listed in `access-endpoints.json`                                      |
+| `apps/starter/access-matrix.md`                   | Who may do what, by role, collection and operation. An integration test compares it; `UPDATE_ACCESS_MATRIX=1 pnpm starter test:int` accepts a change       |
+| `access-deny-by-default.int.spec.ts`              | No collection is unregistered and no operation is left to Payload's default                                                                                |

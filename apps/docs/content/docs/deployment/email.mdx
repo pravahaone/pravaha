@@ -1,0 +1,116 @@
+---
+title: Email and text messages
+description: 'Sending email and text messages in production: the email adapter, the sender, the Resend webhook and the SMS gateway'
+---
+
+This page sets up how your site sends email and text messages. The
+[messaging](/docs/modules/messaging) plugin does the sending. Your site's
+`src/adapters/delivery.ts` builds the adapters from the variables below.
+
+- [Choose an email adapter](#choose-an-email-adapter)
+- [Set the sender](#set-the-sender)
+- [Record bounces and complaints](#record-bounces-and-complaints)
+- [Turn off the mail sink](#turn-off-the-mail-sink)
+- [Send text messages](#send-text-messages)
+- [Register the sender number](#register-the-sender-number)
+
+## Choose an email adapter
+
+`EMAIL_ADAPTER` picks one of the two
+[email adapters](https://payloadcms.com/docs/email/overview) Payload ships.
+
+| Variable                 | What it is                                                             |
+| ------------------------ | ---------------------------------------------------------------------- |
+| `EMAIL_ADAPTER`          | `resend` or `nodemailer`. Unset: `resend` when `RESEND_API_KEY` is set |
+| `RESEND_API_KEY`         | Resend's API key                                                       |
+| `SMTP_HOST`              | The SMTP server, for `nodemailer`                                      |
+| `SMTP_PORT`              | Default `587`                                                          |
+| `SMTP_USER`, `SMTP_PASS` | The SMTP login                                                         |
+| `SMTP_SECURE`            | Default `true` on port 465 only                                        |
+
+`resend` without `RESEND_API_KEY`, or `nodemailer` without `SMTP_HOST`,
+stops the start. With no adapter, Payload logs each email instead of sending
+it, and the boot report says so.
+
+Only Resend sends newsletter issues, through its batch endpoint. Over SMTP,
+your site sends its other email, but newsletter issues wait.
+
+## Set the sender
+
+| Variable             | What it is                                                                                        | Unset                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `EMAIL_FROM_ADDRESS` | The sender address                                                                                | `site.contactEmail` in `pravaha.config.ts` |
+| `EMAIL_FROM_NAME`    | The sender's name                                                                                 | The Meta global's site name, or "Website" |
+| `EMAIL_REPLY_TO`     | The Reply-To of newsletter mailings                                                               | The sender address                        |
+
+Set `EMAIL_FROM_ADDRESS` to an address on a domain your provider has
+verified. Resend refuses any other domain. Once it is set, a change to
+`site.contactEmail` cannot stop your site's email.
+
+## Record bounces and complaints
+
+With the subscription plugin, Resend's webhook puts hard bounces and spam
+complaints on the do-not-mail list.
+
+1. In Resend, create a webhook at
+   `<server URL>/api/subscription/webhooks/resend`.
+2. Subscribe it to `email.bounced`, `email.complained`,
+   `email.suppressed` and `email.delivery_delayed`.
+3. Put its signing secret, which starts `whsec_`, in
+   `RESEND_WEBHOOK_SECRET`. Resend shows it only once, when the webhook is
+   created.
+
+Without the secret, the endpoint answers 500, so Resend keeps retrying
+until you set it. A request whose signature does not match gets 400 and is
+not retried.
+
+SMTP has no delivery events, since a bounce comes back as an email. Over
+SMTP, only unsubscribes add to the do-not-mail list.
+
+## Turn off the mail sink
+
+`MAIL_SINK_DIR` writes a copy of every email to disk, sign-in links and codes
+included. It is for development: `.env.example` has it commented out, and
+the boot report warns whenever it is set.
+
+<Callout type="warn">
+  A production build refuses to start with `MAIL_SINK_DIR` set, unless the
+  site's address is `localhost`, as in the end-to-end tests. Leave it out of
+  every deployed environment.
+</Callout>
+
+## Send text messages
+
+Phone verification and the SMS sign-in code are sent through
+`payload.sendSMS`, from `@elghaied/payload-plugin-sms`. The starter adds the
+plugin only when `SMS_PROVIDER` names a gateway. Use version 0.6.0 or later,
+the first whose peer range includes Payload 4.
+
+| Variable                       | What it is                                                             |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `SMS_PROVIDER`                 | `none` (default), `sink` or `twilio`                                   |
+| `TWILIO_ACCOUNT_SID`           | The Twilio account                                                     |
+| `TWILIO_AUTH_TOKEN`            | Its auth token                                                         |
+| `TWILIO_FROM`                  | The number to send from                                                |
+| `TWILIO_MESSAGING_SERVICE_SID` | A Messaging Service, which picks the number. Use this or `TWILIO_FROM` |
+| `SMS_SINK_DIR`                 | Where `sink` writes. Default `.sms-sink`                               |
+
+With `twilio`, a missing account, token or sender stops the start. With
+`none`, no text can be sent and the boot report warns. A production build
+refuses to start with `sink`, unless `serverURL` is `localhost`, as for an
+end-to-end test run: it writes each one-time code to a file and sends none.
+
+## Register the sender number
+
+Register the sender under your organization's own legal entity. In the
+United States, carriers block application messages from unregistered
+numbers. There are two routes:
+
+| Route                       | What it takes                                                                                                                                |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| A 10-digit number           | Brand and campaign registration, a monthly fee, an EIN, and a live site whose privacy policy and account page show the opt-in. Days to weeks |
+| A verified toll-free number | No registration fee. Usually days. Some report heavier filtering                                                                             |
+
+Take the 10-digit route if you may want MMS under RCS later. A 501(c)(3)
+gets a discount and a credit through Twilio.org. Until the registration
+clears, use `SMS_PROVIDER=sink` in development and in the end-to-end tests.

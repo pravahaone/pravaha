@@ -1,0 +1,102 @@
+---
+title: Legal documents
+description: "Terms, privacy and cookie policies: the values a legal text states, publishing, and the check against your site's settings"
+---
+
+The `legal-documents` collection holds your terms of use, privacy policy,
+cookie policy and any other legal text, in your languages. No package
+ships legal text: the documents are your organization's. This page covers
+how to write one so that it stays true to your site's settings.
+
+- [Create the documents](#create-the-documents)
+- [State values from your settings](#state-values-from-your-settings)
+- [Tag what a passage covers](#tag-what-a-passage-covers)
+- [Keep them current](#keep-them-current)
+- [Start from the starter's texts](#start-from-the-starters-texts)
+
+## Create the documents
+
+A legal document has a `type`, a slug, a `version` and an `effectiveDate`.
+The types are `terms`, `privacy`, `cookies` and `other`
+(`LEGAL_DOCUMENT_TYPES`). There can be one each of the first three, since
+code finds the terms and the privacy policy by type. `other` may repeat.
+The slug is one path segment, typed by hand. The document is served at
+`/legal/<slug>`.
+
+| Who                                   | May                                             |
+| ------------------------------------- | ----------------------------------------------- |
+| `content.manageLegalDocuments`        | Create and delete documents. No role carries it |
+| `content.updateLegalDocuments`        | Edit documents that are not published           |
+| With `content.publishContent` as well | Publish, and change a published document        |
+| Everyone else                         | Read published documents                        |
+
+Legal documents keep drafts, so the text a member once accepted is kept.
+They have no share image of their own. They are never machine-translated: the translate
+module only marks a language whose text is older than the default
+language's. See [Translate](/docs/modules/translate).
+
+The profile module records which terms a member accepted. The starter
+passes `publishedTermsVersion` from `@pravahaone/payload-content` as the
+profile module's `currentTermsVersion`, and `publishedPrivacyVersion` to
+the subscription module.
+
+## State values from your settings
+
+Write a value the text depends on, such as how many days an account can
+be recovered, as a `legalValue` in the body. A value is either:
+
+- one of your settings: the collection fills it from your config at every
+  save
+- one of your own, which an editor types
+
+The page prints the value stored in the document, so a published text does
+not change by itself.
+
+A starting text marks what an editor still has to write with a
+`legalPlaceholder` block. A draft saves as it is. Publishing is refused
+while the text holds a placeholder, or a value that is empty or still in
+square brackets. Each language is published on its own.
+
+## Tag what a passage covers
+
+The site's policy lists the values a legal text may state and the
+features it must cover. A Pravaha site passes core's `policyOf` as
+`legal.policy`, and each module adds its own with `registerPolicy` from
+`@pravahaone/core/plugin`. For example:
+
+| Module      | Values                                            | Features                                                            |
+| ----------- | ------------------------------------------------- | ------------------------------------------------------------------- |
+| profile     | `accountRecoveryDays`                             | `appleSignIn`, `googleSignIn`, `birthdate`, `closedAccountsErased`, `gravatar`, `turnstile` |
+| content     | `formSubmissionsKeptDays`                         | `formsKeptForever`                                                  |
+| payment     | `bankFeedReadMinutes`, `unfoundZelleBusinessDays` | `bankFeed`, `stripe`                                                |
+| reservation | `selfServiceHours`, `hostedGuestContactDays`      | `events`, `stays`, `appleWallet`, `googleWallet`                    |
+
+A feature names the document types that must cover it, the privacy policy
+unless it says otherwise. Tag each passage that covers a feature with a
+`legalFeature` mark. The check reads, for each language, which features
+the tags cover.
+
+Without `legal.policy`, documents have no feature tags and no values from
+settings, and nothing is checked.
+
+## Keep them current
+
+A published document is checked against your current config. The result
+shows in the document's sidebar, on the dashboard and in the boot report.
+
+Every hour, a job checks the published documents. Where a value the text
+states has changed in your config, it saves a new draft with the new
+value. It then emails the addresses in `notify.legal` once about each new
+finding. A person reviews the draft and publishes it.
+
+<Callout type="info">
+  The job never publishes. A legal text changes on the site only when a
+  person publishes the new draft.
+</Callout>
+
+## Start from the starter's texts
+
+`legalBodyFromStarter` reads a starting text written in Markdown and keeps
+a tagged line only where its feature is on in your site. The starter's
+seed creates its legal documents this way, as drafts, from
+`apps/starter/src/endpoints/seed/legal`.

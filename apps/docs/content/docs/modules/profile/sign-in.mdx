@@ -1,0 +1,180 @@
+---
+title: Sign-in and email addresses
+description: "The sign-in methods, a person's email addresses, the emails about sign-in, and two-step verification"
+---
+
+This page covers how people sign in to your site and how their email
+addresses work.
+
+- [One person, one account](#one-person-one-account)
+- [Sign-in methods](#sign-in-methods)
+- [Email addresses](#email-addresses)
+- [Confirm a change with a password or a recent sign-in](#confirm-a-change-with-a-password-or-a-recent-sign-in)
+- [Emails about sign-in](#emails-about-sign-in)
+- [Two-step verification](#two-step-verification)
+- [Bot checks and rate limits](#bot-checks-and-rate-limits)
+
+## One person, one account
+
+One person is one row of `users`. What a person can have several of hangs
+off that row: `emails`, `phones` and `addresses` are arrays on it, and
+sign-in connections (`accounts`) and `passkeys` are Better Auth's
+collections. Each has its own rule against duplicates. An email address or a
+phone number belongs to one account across the whole site.
+
+## Sign-in methods
+
+| Method                   | What it does                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Email and password       | Signs up and signs in. The address must be verified first (`requireEmailVerification`). A new password needs at least 15 characters; an older, shorter one still signs in |
+| Google                   | Signs up and signs in. Links to an existing account with the same verified address                                                                                        |
+| Apple                    | Signs in and links to an existing account, but never creates one. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set                                           |
+| Passkey                  | Signs in once registered. Registering one has the same rules as a second factor                                                                                           |
+| Magic link, emailed code | Sign-in only. An unknown address gets the same answer as a known one. The email says what the code is for: signing in, confirming an address or resetting a password      |
+
+A sign-up with an address that already has an account gets the same answer
+as a new one, and the owner is emailed instead. The sign-up screen says
+"check your email" and never that an account was made.
+
+The routes that answer the same whatever the address (sign-up, password
+reset, magic link, emailed code and `POST /api/users/which-address`) mail
+only an address with an account. Where the site passes Next's `after` to
+the messaging plugin as `mail.afterResponse`, that mail is sent after the
+answer, so the answer also takes the same time. Without it, the mail is sent
+first.
+
+The account page's routes that take another address answer the same
+whoever holds it, and do the same: adding an address
+(`POST /api/users/request-add-email`) and starting a merge
+(`POST /api/users/request-own-merge`). With `mail.afterResponse`, the link
+and the merge's mails go after the answer.
+Adding an address leaves a row in the member's pending list either way,
+with the same expiry; only a free address is mailed its link, and the
+row for an address another account holds can never be confirmed.
+Asking for a code for a phone number
+(`POST /api/users/request-phone-verification`) sets the row's
+`verificationRequestedAt` either way; a number another account has verified
+is not texted.
+
+Starting a merge mails the member's own address the same confirmation
+either way. Where no live account holds the other address, or that account
+is already in a merge, the request names no other account and is mailed to
+the member alone; it can never run. A new ask, after the one-minute wait,
+replaces the member's earlier request that has not completed: its links
+stop working on both sides. The daily `profileDeleteExpired` job deletes a
+request that named no other account once it has expired or been replaced.
+
+Better Auth's `lastLoginMethod` plugin keeps the method last used in a
+cookie, so the form can show it next time.
+
+## Email addresses
+
+Every address in `emails` is verified. An unverified address is never a way
+to sign in and is never emailed. One address is primary and is copied to
+`users.email`. Only the primary signs in by password, magic link or emailed
+code.
+
+- A member makes another verified address primary from the account page.
+- Changing the primary to a new address verifies the new one and emails the
+  old one a link to undo the change.
+- Removing an address also removes the Google or Apple sign-in that came
+  through it, and the member is told before confirming. If that sign-in is
+  the account's only connection, the address stays.
+
+Opening the undo link makes the old address the only one again. It removes
+the password, two-step verification, and the passkeys and sign-in
+connections added since the change. Every session ends, and a reset link
+goes to the restored address. While the link is valid, the old address
+cannot be removed and the account cannot be closed
+(`profile.refusals.undoLinkHoldsClosing`).
+
+An address is confirmed through an emailed link before it is added. The
+links to add an address, undo a change, close an account or confirm a
+merge are stored as hashes, and the daily `profileDeleteExpired` job clears
+expired ones.
+
+## Confirm a change with a password or a recent sign-in
+
+A change to how an account is reached or recovered asks for the account's
+password, or for a sign-in made in the last ten minutes when the account
+has no password. Nobody is asked for a password they do not have. The ten
+minutes are Better Auth's `session.freshAge`, which its own routes for
+removing a connection or a passkey also read.
+
+These changes ask for it:
+
+- Adding, removing or making primary an email address
+- Making a phone number primary
+- Asking to close the account
+- Linking a Google or Apple sign-in, or removing a passkey
+- Turning two-step verification on or off, or reading its secret or new backup codes
+
+## Emails about sign-in
+
+The module emails the account's primary address when something about
+sign-in changes:
+
+| Email            | When                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Password changed | The password was changed by the reset link or on the Security tab. Links to the reset screen                                                                           |
+| `newSignIn`      | Someone signed in from a browser the account has not used before. Gives the time in the member's zone, the browser, the system, the network address and the reset link |
+| `signInAdded`    | A password, a passkey or a provider's sign-in was added                                                                                                                |
+| `addressAdded`   | An address was confirmed through the add-address link. It does not call the address a way to sign in, since it signs in only once it is made primary                   |
+
+A reset signs the account out on every device
+(`revokeSessionsOnPasswordReset`). A change on the Security tab signs out
+every session but the one that made it.
+
+A browser is known by a signed cookie per account, set at every sign-in and
+kept for 400 days (`newDeviceNoticePlugin`). No `newSignIn` email is sent:
+
+- for an account under ten minutes old
+- for a sign-in by magic link, emailed code or the verification link, which
+  prove the mailbox the email would go to
+- before the second factor is given. It is sent once the code is entered.
+
+A member who clears cookies or uses private windows gets the email at each
+sign-in. The email also says what a reset leaves in place: passkeys,
+connected sign-ins and added addresses.
+
+## Two-step verification
+
+The second factors are an authenticator app (TOTP), a one-time code, and
+backup codes. The code goes by email, or by text message to a verified
+primary phone when the member chooses `twoFactorOtpChannel: sms`. It falls
+back to email when the site has no SMS gateway. The sign-in challenge opens
+on the authenticator app, with a switch to the code or a backup code.
+
+To add a second factor or a passkey, a member needs a verified email address
+and a first factor that is not the mailbox. A magic link and an emailed code
+only prove control of the mailbox, which is also how an account is
+recovered. The Security tab says why in place of the card.
+`enrollmentGuardPlugin` refuses the enrollment endpoints for anyone else,
+with `ENROLLMENT_EMAIL_UNVERIFIED` or `ENROLLMENT_NO_FIRST_FACTOR` (`403`).
+
+A magic link, an emailed code and a provider's sign-in ask for no second
+factor. For a member, whoever controls the mailbox controls the account.
+
+`auth.requireTwoFactor` names the accounts that must sign in with two
+factors. A Pravaha site passes `twoFactorByRoles`: the holders of a role
+that asks for two-step verification. Such an account gets no session from a
+magic link, an emailed code or a provider.
+
+Once the person has proved the mailbox or the provider, they are told to
+sign in with a password and a code, or a passkey, with "Forgot password?"
+for one with no password yet. Nothing is refused before that proof, so the
+sign-in screen never reveals which addresses belong to staff.
+
+## Bot checks and rate limits
+
+The `captcha` option puts Better Auth's captcha plugin on email and password
+sign-up (`/sign-up/email`) only, because the admin panel's login sends no
+token. Without it the boot report's sign-in section warns. A Pravaha site
+passes Cloudflare Turnstile with `TURNSTILE_SECRET_KEY`. The widget belongs
+to [core](/docs/modules/core) and is shared with every form a visitor sends
+without signing in.
+
+Sign-in, password reset and the other auth routes are held by Better Auth's
+rate limits. The counts are kept in the `rateLimits` collection, so every
+server instance counts against the same limit. A limit counts per IP
+address, and a window starts again after it has passed with no request.

@@ -1,0 +1,140 @@
+---
+title: Receipts and refunds
+description: "Donation receipts, the annual tax letter and its verification code, who receipts a donation, and how refunds and disputes change a donation"
+---
+
+This page covers what a donor receives for a donation, how anyone can
+check a receipt is genuine, and what happens to a donation when it is
+refunded or disputed in Stripe.
+
+- [Send receipts](#send-receipts)
+- [Receipt PDFs and the annual letter](#receipt-pdfs-and-the-annual-letter)
+- [Who receipts a donation](#who-receipts-a-donation)
+- [Refunds and disputes](#refunds-and-disputes)
+
+## Send receipts
+
+A receipt is emailed:
+
+- at once, when Stripe's payment for a donation succeeds, or when a Zelle
+  or check donation the member reported shows up from the bank
+- when staff with `donation.manageDonations` press **Send receipt** on the
+  donation
+
+A donation staff enter is never receipted by itself, so entering past
+donations emails nobody. If the email fails, it is logged and the receipt
+is left for a person to send.
+
+A receipt sent at once is queued with the donation's write and sent right
+after it. The donation shows its receipt as sent only once the mail
+provider has taken it. A receipt the provider keeps refusing leaves the
+donation unmarked, so staff can see it never went and send it again.
+
+The receipt shows the amount, and how much of it covered the processing
+fee where the donor added it, the date, the location and the legal entity
+that received it. Its text is in English, and its dates and amounts are
+written for your site's country (`site.country`). A receipt is neither
+sent nor downloaded for a donation that is not `completed`.
+
+What a receipt or a letter says about goods or services given in return,
+and about the organization's tax status, comes from the legal entity
+([location](/docs/modules/location)): its own words, the platform's words
+for a status it knows, or nothing.
+
+## Receipt PDFs and the annual letter
+
+A donor downloads a PDF receipt for each donation, and an annual letter
+for each calendar year. Both are drawn in the donor's browser with
+`@react-pdf/renderer` from what `/api/donation-letters/*` serves:
+
+- a verification code, computed on the server from the donation's id and
+  Payload's secret
+- the signature, stamped onto an image, so the signatory's image file is
+  never served
+- the logo from `letter.logo`
+
+They are drawn in Helvetica, which has Latin-1 only, so a donor's name or
+address in another script needs a typeface of your own: list its TTF or
+WOFF file in `letter.fonts`.
+
+Without a font in `letter.fonts`, a name or an address outside Western
+European letters prints as other letters. The browser that builds a letter
+checks every character it draws against all of the letter's fonts and
+writes one warning to its console, naming `letter.fonts` and the letter's
+verification code.
+
+Both carry a QR code to `/donation/verify/<code>`. That public page
+computes the code again against the donations and says whether it is
+genuine, so a forged or edited PDF fails there.
+
+The annual letter adds up the year's completed donations, less what was
+refunded. There is one letter per legal entity: a donor who donated to
+locations of two entities downloads two, each verified for its own
+donations only. With several locations, the letter says which location
+each donation was for.
+
+A receipt whose donation was later refunded or disputed is still the
+organization's. Its code answers
+`{ valid: false, withdrawn: true, legalName }`, with no donor, amount or
+date, and the page says it has been withdrawn and its holder can ask for a
+current one. A code nobody issued reads as not genuine.
+
+## Who receipts a donation
+
+By default, the legal entity of the donation's location receipts it, and
+the main location's when none is set. Staff may change this on the
+donation, to match your accounting records:
+
+| Field              | What it does                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| `receiptingEntity` | Another of your legal entities. The receipt, the letter's grouping and the verification follow it |
+| `receiptedBy`      | A giving platform or donor-advised fund that gives the tax receipt, with the fund's name          |
+
+A donation receipted by a fund is in the donor's list and the year's
+total. The donor is told who gives the tax receipt, and gets no receipt
+and no letter line from your organization. A legal entity that a donation
+names as its receipter cannot be deleted.
+
+The module checks none of this against anything. It shows the donor what
+your accounting records say.
+
+## Refunds and disputes
+
+There is no refund button for a donation. Staff refund in the Stripe
+Dashboard, and the payment module reads what Stripe reports. The donation
+follows by itself:
+
+| Stripe reports                          | The donation                                                                                                                                                    | The donor                                                                    |
+| --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Part refunded, of a donation paid alone | `refundedAmount` is what went back so far. `amount` stays what was charged. The receipt, letter and verification page count the difference (`standingAmountOf`) | Emailed what went back and what the receipt now shows, if a receipt was sent |
+| The whole payment refunded              | `refunded`: off the letter and the year's totals, and its code answers as withdrawn                                                                             | Emailed that the receipt no longer stands, if one was sent                   |
+| A refund that failed                    | `refundedAmount` drops by that refund, and the status is worked out again                                                                                       | Not emailed. The inbox row asks staff to tell them                           |
+| An inquiry                              | Unchanged: no money has moved                                                                                                                                   | Not emailed                                                                  |
+| A dispute                               | `disputed` while the donor's bank holds the money: off the letter, no receipt, code withdrawn                                                                   | Not emailed                                                                  |
+| The dispute won                         | `completed` again, or `refunded` if all of it had gone back                                                                                                     | Not emailed                                                                  |
+| The dispute lost                        | Stays `disputed`                                                                                                                                                | Not emailed                                                                  |
+
+The donation is updated from the charge or dispute as Stripe holds it,
+not from the event, so late or repeated events leave it right. Every case
+but a whole refund also adds a row to the
+[payments inbox](/docs/modules/payment/inbox#refunds-and-disputes).
+
+The donor's email about a refund is written in the donor's language,
+its amounts and date too.
+
+A donation that shared its payment with a booking follows a dispute, or a
+whole refund, as a donation paid alone does. A part of that payment
+refunded changes nothing, since nothing says whose part it was: a person
+enters `refundedAmount` on the donation from the inbox row. The same
+serves a check returned in part. The booking is never changed.
+
+**Staff are emailed about a dispute, the donor never.** The addresses in
+`notify.failedPayments` are emailed when a dispute opens and when it is
+won or lost, once each. Whether to write to the donor is up to staff: the
+address on the donation may not be the cardholder's. The email gives:
+
+- the donor and the donation
+- what the bank disputes, and Stripe's reason
+- when a response is due
+- whether a receipt was sent, and what was done to the donation
+- a link to the inbox row

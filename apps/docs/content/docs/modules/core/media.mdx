@@ -1,0 +1,101 @@
+---
+title: Media
+description: "The media library: how images are processed, who may change a file, and alt text"
+---
+
+Core installs the public media library, `media`, and its folders. This
+page covers what happens to an uploaded image, who may change a file, and
+how alt text is written.
+
+- [Upload images](#upload-images)
+- [Who may change a file](#who-may-change-a-file)
+- [Write alt text](#write-alt-text)
+- [Register an upload collection](#register-an-upload-collection)
+
+Where files are stored in production is on
+[Storage and media](/docs/deployment/storage).
+
+## Upload images
+
+Every file in `media` is public. Without a storage adapter, files are kept
+in `media.staticDir`.
+
+Each image is re-encoded on upload by Payload's Sharp transformer to at
+most 2560 pixels a side. This removes its EXIF data, including where a
+phone photo was taken. Each image also stores:
+
+| Field         | What it is                                                                                      |
+| ------------- | ----------------------------------------------------------------------------------------------- |
+| Sizes         | The variants in `IMAGE_SETTINGS`, and `og`, the crop for link previews (`MEDIA_IMAGE_SETTINGS`) |
+| `blurDataURL` | A 16-pixel preview, drawn blurred while the image loads. Hidden in the admin panel              |
+| `luminance`   | How light the image is, which sets the shade behind text over it                                |
+| `alt`         | Alt text, localized. See [Write alt text](#write-alt-text)                                      |
+| `keywords`    | Words for the admin panel's search, from the alt-text plugin                                    |
+| `caption`     | Localized                                                                                       |
+| `folder`      | Where the file is filed in the library's folders                                                |
+
+## Who may change a file
+
+| Who            | May                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------- |
+| `media.upload` | Add files, make folders, generate alt text, and change the alt text, caption and keywords of files they added |
+| `media.manage` | Change or remove any file or folder, its crop and focal point included, and read the alt-text report          |
+
+A file the system added, such as a seed or an import with no signed-in
+account, has no `createdBy`, so only `media.manage` may change it. A file
+is shared by every page that shows it, which is why changing the file
+itself is `media.manage`'s.
+
+## Write alt text
+
+Core installs `@jhb.software/payload-alt-text-plugin` after every other
+plugin. It adds the localized `alt` field with a Generate button, bulk
+generation from the list view, and an "Alt text health" dashboard widget
+for holders of `media.manage`. The model that writes alt text is set by
+`ALT_TEXT_PROVIDER` and its
+[variables](/docs/deployment/storage#generate-alt-text).
+
+| Your setup                          | When alt text is needed                                                         |
+| ----------------------------------- | ------------------------------------------------------------------------------- |
+| `media` with no provider configured | When the image is added, since nothing can write it later. Generate is disabled |
+| `media` with a provider             | After the image is saved, when Generate writes a draft of it                    |
+| Any other registered collection     | After the image is saved, so many photos can be uploaded at once                |
+
+After that, every save that sends `alt` needs it in the language being
+saved. A save that leaves `alt` alone, such as moving a file to a folder,
+is not stopped. The health report counts an image complete once every
+language has alt text.
+
+Every provider is told to describe what can be seen, and never to name or
+guess who a person is, or their age, faith, ethnicity or health.
+
+Generating is for holders of the capabilities a module named with its
+collection (for `media`, `media.upload` and `media.manage`), and only for
+images they may read. For a private collection, the model is sent what the
+file route gives the person asking: a signed URL on a bucket, or the file's
+bytes from local disk. The plugin's own default would let any signed-in
+account call its endpoints, so core narrows them.
+
+## Register an upload collection
+
+A module puts its own upload collection under core's image processing,
+storage and alt text with `registerUploads` from `@pravahaone/core/plugin`:
+
+```ts
+registerUploads(payloadConfig, {
+  altText: ['album-photos'],
+  altTextBy: ['content.manageAlbums', 'content.addPhotos'],
+  private: ['album-photos'],
+})
+```
+
+| Key         | What it does                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `images`    | The collection's image settings. Payload runs one Sharp transformer per collection, so core merges every module's into the one it adds |
+| `altText`   | Collections the alt-text plugin covers                                                                                                 |
+| `altTextBy` | The capabilities that may generate alt text for them                                                                                   |
+| `public`    | Collections kept in the public bucket                                                                                                  |
+| `private`   | Collections kept in the private bucket and served only through Payload's file route                                                    |
+
+The storage adapters cover every registered upload collection. A
+collection no adapter keeps still gets the storage columns.

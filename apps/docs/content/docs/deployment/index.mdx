@@ -1,0 +1,427 @@
+---
+title: Deployment
+description: 'Deploying a site: environments, hosting, secrets, the database, migrations, the job queue and the boot report'
+---
+
+This page takes your site from a working local copy to a deployment, in
+production or in another environment. Follow the steps in order. Each links
+to its section below.
+
+1. [Plan your environments](#plan-your-environments)
+2. [Choose where to run it](#choose-where-to-run-it)
+3. [Set up the Vercel project](#set-up-the-vercel-project), or
+   [run it in a container](#run-it-in-a-container)
+4. [Set the secrets](#set-the-secrets)
+5. [Set the site's address](#set-the-sites-address)
+6. [Turn on the bot check](#turn-on-the-bot-check)
+7. [Set what your pages may load](#set-what-your-pages-may-load)
+8. [Prepare the database](#prepare-the-database)
+9. [Apply the migrations](#apply-the-migrations)
+10. [Run the job queue](#run-the-job-queue)
+11. [Read the boot report](#read-the-boot-report)
+
+Three more pages cover the services your site may use:
+
+- [Storage and media](/docs/deployment/storage): where uploads are kept, and
+  generated alt text
+- [Email and text messages](/docs/deployment/email): the email adapter, the
+  sender and the SMS gateway
+- [Payments](/docs/deployment/payments): Stripe, its Dashboard settings and
+  the bank feed
+
+Every variable is also described in `apps/starter/.env.example`, beside
+what happens when it is unset.
+
+## Plan your environments
+
+A deployment can be to production, to staging or to a preview. Give each
+environment its own database, its own secrets and its own Stripe keys: test
+mode everywhere but production.
+
+The code tells environments apart in two ways:
+
+| What it reads             | Set by                                   | What changes                                                                                                                                                                                                                                     |
+| ------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV` = `production` | `next build` and `next start`            | Better Auth refuses to start without `BETTER_AUTH_SECRET`. The mail sink is refused unless the site's address is `localhost`. The boot report warns when `NEXT_PUBLIC_SERVER_URL` is unset. Pending migrations are applied when the app connects |
+| `VERCEL_ENV`              | Vercel: `production`, `preview` or unset | A preview answers at two addresses (see [Set the site's address](#set-the-sites-address)). Uploads kept on disk stop a `production` build and only warn in a preview                                                                             |
+
+A staging site is a production build with its own variables. Nothing else
+in the code treats it differently.
+
+## Choose where to run it
+
+Two setups are supported. They differ only in where the code runs.
+Payload's [deployment guide](https://payloadcms.com/docs/production/deployment)
+covers what applies to any Payload app.
+
+| Setup              | Where the code runs                                                        | What calls the job queue                              |
+| ------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Vercel             | Vercel Pro                                                                 | The cron in `vercel.json`                             |
+| Container platform | Railway, Render or DigitalOcean App Platform, running the standalone build | The platform's scheduler, calling the run route |
+
+Both use the same services:
+
+- PostgreSQL through [`@payloadcms/db-postgres`](https://payloadcms.com/docs/database/postgres), not
+  `@payloadcms/db-vercel-postgres`. Neon is the documented provider.
+- Cloudflare R2 for uploads, through Payload's S3 adapter. See
+  [Storage and media](/docs/deployment/storage).
+- Resend for email. See [Email and text messages](/docs/deployment/email).
+
+Vercel's Hobby plan runs a cron at most once a day, which is too slow for the
+job queue. Use Pro.
+
+## Set up the Vercel project
+
+`apps/starter/vercel.json` holds one cron entry, which calls the job queue
+every minute. Vercel reads the rest from the project's settings. Set these
+once per project:
+
+| Setting                                  | Value                                                                                                                                         |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Root Directory                           | `apps/starter`, or your site's own folder under `apps/`                                                                                       |
+| Include files outside the root directory | On, since the app builds the workspace's packages                                                                                             |
+| Framework Preset                         | Next.js                                                                                                                                       |
+| Build Command                            | The default, which runs the app's `build` script                                                                                              |
+| Node.js Version                          | 24.x, as the root `package.json` asks in `engines`                                                                                            |
+| Environment Variables                    | Every value your site uses from `.env.example`, and `ENABLE_EXPERIMENTAL_COREPACK=1` so the install uses the pnpm version in `packageManager` |
+
+## Run it in a container
+
+On a container platform, `vercel.json` is ignored. Four things change:
+
+1. In `next.config.ts`, set `output: 'standalone'`, and set
+   `outputFileTracingRoot` to the repository's root.
+2. Call the job queue every minute from the platform's scheduler:
+
+   ```sh
+   curl -fsS -H "Authorization: Bearer $CRON_SECRET" \
+     "https://example.com/api/payload-jobs/run?allQueues=true"
+   ```
+
+   Call the route even on a container that keeps running. Payload's
+   `jobs.autoRun` and `payload jobs:run` run jobs outside a request, where a
+   scheduled publish saves the page but cannot clear its cached copy, so the
+   old version is served until the cache expires.
+
+3. Keep uploads in a bucket. The `local` storage provider is safe only on a
+   disk that survives a redeploy.
+4. Run one instance, or give Next a shared
+   [`cacheHandler`](https://nextjs.org/docs/app/api-reference/config/next-config-js/incrementalCacheHandlerPath).
+   Next keeps its cache in each instance's memory and disk, so a change
+   purges the cached pages of the instance that saved it, and the others
+   keep serving the old copy until it expires.
+
+## Set the secrets
+
+Set each of these to its own random value. The scaffold
+(`create-pravahaone`) writes one for each into `.env.local`. To make one
+yourself:
+
+```sh
+openssl rand -hex 32
+```
+
+| Variable                | What it is for                                                                                                                                        | When it is unset                                                                   |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `PAYLOAD_SECRET`        | Signs Payload's tokens and keys what Payload encrypts, API keys among them                                                                            | Payload refuses to start                                                           |
+| `BETTER_AUTH_SECRET`    | Signs sessions                                                                                                                                        | A production build stops with an error. Elsewhere, a public default signs sessions |
+| `CRON_SECRET`           | The bearer token a scheduler sends to the job queue                                                                                                   | No scheduler can run the queue                                                     |
+| `PREVIEW_SECRET`        | The secret the admin panel's preview links carry                                                                                                      | Every preview is refused                                                           |
+| `FIELD_ENCRYPTION_KEYS` | Comma-separated keys for the fields encrypted at rest: a legal entity's signature image, and the birthdate when `memberPolicy.collectBirthdate` is on | Neither can be saved                                                               |
+
+The first key in `FIELD_ENCRYPTION_KEYS` encrypts, and each key is tried on
+read. To rotate the keys:
+
+1. Put the new key first and keep the old one after it.
+2. Deploy, then write every encrypted value again under the new key:
+
+   ```sh
+   pnpm starter payload fields:reencrypt
+   ```
+
+   It reports how many values it wrote, and how many no key opens. It
+   does not rewrite earlier versions of a document. Run it again until it
+   writes nothing: a value saved while it ran by an instance still on the
+   old config is left for the next run.
+
+3. Remove the old key. A value written under it alone now reads as unset.
+
+<Callout type="warn">
+  If the keys are lost, the encrypted data is lost. Keep a copy where your
+  other recovery secrets are, never in the database.
+</Callout>
+
+## Set the site's address
+
+`NEXT_PUBLIC_SERVER_URL` is your site's origin, with no trailing slash. It is
+Payload's [`serverURL`](https://payloadcms.com/docs/configuration/overview), Better Auth's base URL, and the start of every absolute
+link in emails, receipts, feeds and the sitemap. It must match the redirect
+URIs you register with each sign-in provider, such as
+`<server URL>/api/auth/callback/google`. Only the origin is read, so a
+trailing slash or a path is dropped; a value without `https://` or `http://`
+is not used, and the boot report says so.
+
+On Vercel, Vercel's own variables come first:
+
+| Build         | Address used                                                    |
+| ------------- | --------------------------------------------------------------- |
+| Preview       | `VERCEL_URL`                                                    |
+| Production    | `VERCEL_PROJECT_PRODUCTION_URL`                                 |
+| Anywhere else | `NEXT_PUBLIC_SERVER_URL`, or `http://localhost:3000` when unset |
+
+This is the reverse of Payload's website template, where
+`NEXT_PUBLIC_SERVER_URL` comes first. A preview answers at its deployment URL
+and its branch URL. Links use the first, and sign-in works at both.
+
+A production build with no address set links to `http://localhost:3000`,
+and the boot report warns. A value that is not a URL stops the start with an
+error from `turnstileCaptcha`.
+
+## Turn on the bot check
+
+Cloudflare Turnstile guards email and password sign-up, the newsletter's
+subscribe form, and the forms visitors send without signing in. Set both
+keys, or neither:
+
+| Variable                         | What it is                                                         |
+| -------------------------------- | ------------------------------------------------------------------ |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The public key the browser shows the check with. Included at build |
+| `TURNSTILE_SECRET_KEY`           | The secret the server checks each answer with                      |
+
+Without the secret, nothing is checked and a warning is logged. That is
+fine locally and never in production. A check is accepted only when it was
+made on an address your site answers at.
+
+## Set what your pages may load
+
+Your site sends a `Content-Security-Policy` header, which tells the browser
+where a page may load scripts, styles, images, frames and data from. The
+pages get one policy and the admin panel another. Paths under `/api` get
+neither, because Payload sets its own policy on the files it serves.
+
+The policy allows:
+
+- your site's own files, and the hosts that serve its media
+- OpenFreeMap, for the listing map, and the YouTube and Vimeo players
+- jsDelivr, in the admin panel only, where Payload loads its code editor
+- Cloudflare Turnstile, Google's address lookup, and in the admin panel
+  Stripe (for the bank feed) and your S3 endpoint (for uploads), each only
+  when its variable is set
+
+Inline scripts and styles stay allowed. Next writes each page's data as
+inline scripts, and the other way Next documents, a nonce per request, makes
+every page render on each request, so no page could stay static. Payload's
+admin panel writes inline scripts and styles too. See Next's
+[Content Security Policy guide](https://nextjs.org/docs/app/guides/content-security-policy).
+
+In development, `'unsafe-eval'` is added, because React uses `eval` to show
+server errors. `upgrade-insecure-requests` is added only when the site's
+address starts with `https:`.
+
+### Add an origin
+
+`contentSecurityPolicy` from `@pravahaone/core/csp` builds the policy in
+`next.config.ts`. Add an origin your site uses to `SITE_SOURCES`, or to
+`PANEL_SOURCES` for the admin panel, under its directive:
+
+```ts title="apps/starter/next.config.ts"
+const SITE_SOURCES = {
+  // …
+  'connect-src': [
+    'https://tiles.openfreemap.org',
+    'https://analytics.example.com',
+  ],
+  'script-src': ['https://analytics.example.com'],
+}
+```
+
+Two options of the platform need an origin added:
+
+| Option                    | Add                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `avatars.gravatar` on     | `'img-src': ['https://www.gravatar.com']`, in both `SITE_SOURCES` and `PANEL_SOURCES` |
+| Another listing map style | The style's hosts, under `connect-src` and `img-src`                                  |
+
+Gravatar's origin goes in both lists because a member's account pages and
+the admin panel both show Gravatar pictures when `avatars.gravatar` is on.
+
+A load the policy blocks shows in the browser console as "Refused to load"
+or "Refused to frame". The starter's browser tests fail on any such message.
+
+## Prepare the database
+
+Use PostgreSQL. The starter and every test suite run on it.
+
+If the app connects through a transaction-mode pooler, such as Neon's
+`-pooler` address, use the direct address for migrations. The app sets a
+30-second lock wait and UTC time on each connection it opens. A pooler does
+not keep those settings, so set them on the app's database role once, over
+the direct connection. Replace `app_role` with your role's name:
+
+```sql
+ALTER ROLE app_role SET lock_timeout = '30s';
+ALTER ROLE app_role SET timezone = 'UTC';
+```
+
+If you set `DATABASE_IDLE_TRANSACTION_TIMEOUT_MS`, set the same bound on the role:
+
+```sql
+ALTER ROLE app_role SET idle_in_transaction_session_timeout = '60s';
+```
+
+Two variables set how long the app waits:
+
+| Variable                               | Default  | What it is                                                                                              |
+| -------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| `DATABASE_POOL_TIMEOUT_MS`             | `30000`  | How long a request waits for a free connection before it fails                                          |
+| `DATABASE_IDLE_TRANSACTION_TIMEOUT_MS` | No bound | How long a transaction may sit idle before the database ends it. A write in that transaction then fails |
+
+A transaction can sit idle during a call to Stripe or while an upload is
+written to storage. If you set an idle bound, make it longer than either.
+
+### On another database
+
+The plugins name no database adapter, but they need three things from it:
+
+- transactions
+- a second writer that waits for the first rather than failing
+- text ids for accounts
+
+Payload's own document writes are several statements that only a
+[transaction](https://payloadcms.com/docs/database/transactions) keeps
+whole. Without one they run unguarded, and nothing reports it.
+
+Payload's SQLite adapter, which also serves Turso, opens no transaction
+unless you pass `transactionOptions`, and Payload's own docs advise against
+passing it. MongoDB opens one only as a replica set. Cloudflare D1 cannot
+open one.
+
+Without transactions, content and forms work. The profile, location,
+translate, payment, donation, reservation, subscription and store plugins
+lock a row, so those writes fail with a server error, and each of those
+plugins warns at start-up.
+
+Only PostgreSQL is run in this project's tests. Run the suites of the
+plugins you use against your database before you rely on it.
+
+## Apply the migrations
+
+`push` is off, so the schema changes only through
+[migrations](https://payloadcms.com/docs/database/migrations). Run them
+before the new version serves requests, over the direct connection:
+
+```sh
+DATABASE_URL='<direct connection string>' pnpm starter payload migrate
+```
+
+In production, the app also applies any pending migration when it connects
+(`prodMigrations` in `src/adapters/database.ts`). Such a migration fails if
+it waits more than 30 seconds for a lock.
+
+Until your site is in production, its schema is one migration, regenerated
+whole after each schema change:
+
+```sh
+pnpm starter payload migrate:regenerate
+pnpm starter payload migrate:fresh
+```
+
+<Callout type="warn">
+  Data in a database made before the baseline is not carried over.
+  Production starts from the baseline, and from a seed if you load one.
+</Callout>
+
+Before the first release to production:
+
+1. Cut the baseline. This writes a `.baseline` file beside the migration:
+
+   ```sh
+   pnpm starter payload migrate:baseline
+   ```
+
+2. Commit the `.baseline` file with the migration.
+3. From then on, add a migration for each schema change with
+   `pnpm starter payload migrate:create`.
+
+After the baseline, `migrate:regenerate` refuses to run.
+`payload migrate:check`, part of `pnpm check`, fails if the baseline is
+edited, removed or no longer the oldest migration.
+
+## Run the job queue
+
+Scheduled and queued work runs on Payload's
+[Jobs Queue](https://payloadcms.com/docs/jobs-queue/overview), and only when
+something calls `GET /api/payload-jobs/run?allQueues=true`. On Vercel, the cron in
+`vercel.json` calls it every minute.
+
+The queue accepts a request with `Authorization: Bearer <CRON_SECRET>`.
+Vercel sends that header with each cron call when the project has
+`CRON_SECRET` set. The superuser may also run the queue from a signed-in
+session. A call runs any schedules that are due, unless it adds
+`disableScheduling=true`.
+
+`allQueues=true` runs both queues:
+
+- `default`, where the plugins' tasks wait
+- `mail`, where an email written during a save waits for the save to finish
+
+Email queued during a request is sent once the response is out, through
+Next.js's `after`. The cron sends the rest: email queued by a seed, a script
+or a job, and email the provider refused and that is waiting to be tried
+again.
+
+Without a scheduler, pages and the admin panel still work, but queued and
+scheduled work stops. For example:
+
+- A newsletter issue is never sent.
+- No digest issue is created.
+- Machine translation never runs, so other locales stay empty.
+- Scheduled publishing never happens.
+- The bank feed is never read.
+- Nothing is deleted when it expires (see below).
+
+The cron's interval is also how often these run. With a daily cron, a
+newsletter issue can wait up to a day after its cancel window ends.
+
+### What is deleted on a schedule
+
+Each plugin you use adds daily tasks that delete or clear what it no longer
+needs to keep. The times are in the server's time zone, which is UTC on
+Vercel.
+
+| Task                              | Plugin      | When  | What it does                                                                                                                         |
+| --------------------------------- | ----------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `profileDeleteExpired`            | profile     | 03:40 | Deletes expired sessions, verifications, rate-limit rows and pending address links, and clears expired closure, undo and merge links |
+| `profileEraseClosedAccounts`      | profile     | 03:40 | Erases each closed account whose recovery window has ended, unless `recovery.eraseAfterWindow` is `false`. It mails a warning first  |
+| `contentDeleteExpiredSubmissions` | content     | 03:30 | Deletes form submissions older than their form's `keepFor`, 180 days unless the form says otherwise                                  |
+| `messagingDeleteFailedMail`       | messaging   | 03:50 | Deletes mail jobs that failed for good, `mail.failedJobDays` (30) after their last attempt                                           |
+| `reservationClearGuestContact`    | reservation | 04:10 | Clears hosted guests' contact details `retention.hostedGuestContactDays` (365) after their booking ended. The names stay             |
+| `storeDeleteAbandonedCheckouts`   | store       | 04:00 | Deletes checkouts and carts that never became an order, `retention.abandonedCheckoutDays` (30) after they last changed                         |
+
+The days-options take `false` to keep the records. A form keeps its
+submissions when its `keepFor` is set to forever. The module pages describe
+each option.
+
+## Read the boot report
+
+The app logs its configuration once at start-up, before anything that
+depends on it can fail. It prints one line per area, each value with where
+it came from: `env`, `default`, or `IGNORED` when the value could not be
+read and the default was used. It also warns about a variable under a known
+prefix that nothing reads.
+
+After each release to production, read it in the build or runtime log and
+check that:
+
+- each value comes from where you meant
+- nothing is `IGNORED`
+- no warning names a variable you meant to set
+
+Nothing else tells you what is in effect. A misspelled name is never read,
+a value that cannot be read falls back to its default, and an empty value
+counts as unset. `pnpm starter payload config:show` prints the same report
+for your shell, not for your hosting platform's environment.
+
+Your `payload.config.ts` sets `telemetry: false`, so Payload sends its
+makers no usage data when the app starts; remove the line to send it. See
+[Payload's docs](https://payloadcms.com/docs/configuration/overview#telemetry).
