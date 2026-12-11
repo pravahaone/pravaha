@@ -161,7 +161,7 @@ export const payloadConfigFile = (
     has('publication') &&
       `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
     has('subscription') &&
-      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ['posts'], currentNoticeVersion: publishedPrivacyVersion${has('location') ? ', postalAddress: organizationIdentity' : ''} }),`,
+      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ${has('reservation') ? "['posts', 'events']" : "['posts']"}, currentNoticeVersion: publishedPrivacyVersion${has('location') ? ', postalAddress: organizationIdentity' : ' /* postalAddress: the lines of the postal address every mailing must print; the location module supplies them when installed */'} }),`,
     has('location') &&
       `locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS), revalidate: nextRevalidate, address: { defaultCountry: defaultCountry(), google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'], crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) } }),`,
     has('donation') &&

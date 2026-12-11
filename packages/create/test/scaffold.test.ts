@@ -382,6 +382,22 @@ describe('the scaffold', () => {
     expect(publish).toContain("delete: ['posts'],")
   })
 
+  it('passes the postal address to newsletters, or says where it goes', () => {
+    const config = readFileSync(
+      join(scaffolded(['subscription']).target, 'src/payload.config.ts'),
+      'utf8',
+    )
+    expect(config).toContain('postalAddress: the lines of the postal address')
+    const located = readFileSync(
+      join(
+        scaffolded(['location', 'subscription']).target,
+        'src/payload.config.ts',
+      ),
+      'utf8',
+    )
+    expect(located).toContain('postalAddress: organizationIdentity')
+  })
+
   it('names the database for the package', () => {
     expect(databaseOf('@org/site-a')).toBe('site_a')
     expect(databaseOf('my.site')).toBe('my_site')

@@ -58,7 +58,7 @@ const bank: BankProfile = {
 export default buildConfig({
   db: postgresAdapter({
     idType: 'uuidv7',
-    migrationDir: path.resolve(dirname, '../src/migrations'),
+    migrationDir: path.resolve(dirname, 'migrations'),
     pool: {
       connectionString:
         process.env.PRAVAHA_CORE_DATABASE_URL ||
@@ -86,5 +86,6 @@ export default buildConfig({
     }),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
+  telemetry: false,
   typescript: { declare: false },
 })

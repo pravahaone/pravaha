@@ -1,0 +1,103 @@
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { buildConfig, type Access } from 'payload'
+
+import { CONTENT_PERMISSIONS, content } from '@pravahaone/payload-content'
+import { messagingPlugin } from '@pravahaone/payload-messaging'
+import {
+  PAYMENT_PERMISSIONS,
+  paymentPlugin,
+  stripeAdapter,
+} from '@pravahaone/payload-payment'
+import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
+import {
+  RESERVATION_PERMISSIONS,
+  RESERVATION_LOCATION_PERMISSIONS,
+  reservationPlugin,
+} from '@pravahaone/payload-reservation'
+import {
+  SUBSCRIPTION_PERMISSIONS,
+  subscriptionPlugin,
+} from '@pravahaone/payload-subscription'
+
+import { fromRoles } from '../src/access'
+import { defaultEditor } from '../src/editor'
+import { mailSite, pravaha } from '../src/plugin'
+import config from './pravaha.config'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+/** A visitor reads no event the site marks for members, as a site's override may say. */
+const membersOnly =
+  (read: Access | undefined): Access =>
+  async (args) => {
+    const base = read ? await read(args) : true
+    if (base === false || args.req.user) return base
+    const open = { membersOnly: { not_equals: true } }
+    return base === true ? open : { and: [base, open] }
+  }
+
+/**
+ * Core with the reservation and subscription plugins, the events listed
+ * among the collections that mail: what the platform joins between the
+ * two. The site marks some events for members only. Its own Postgres
+ * schema in core's database, so it never pushes over `payload.config.ts`.
+ */
+export default buildConfig({
+  db: postgresAdapter({
+    idType: 'uuidv7',
+    migrationDir: path.resolve(dirname, 'migrations'),
+    pool: {
+      connectionString:
+        process.env.PRAVAHA_CORE_DATABASE_URL ||
+        'postgresql://localhost:5432/pravaha_core',
+    },
+    push: true,
+    schemaName: 'event_mail',
+  }),
+  editor: defaultEditor({ linkCollections: [] }),
+  plugins: [
+    ...pravaha(config, {
+      media: { staticDir: path.resolve(dirname, 'media') },
+    }),
+    messagingPlugin({ site: mailSite(config) }),
+    profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+    paymentPlugin({
+      access: fromRoles(PAYMENT_PERMISSIONS),
+      stripe: stripeAdapter({ secretKey: 'sk_test_fake' }),
+    }),
+    ...content({
+      access: fromRoles(CONTENT_PERMISSIONS),
+      notify: { legal: () => [] },
+    }),
+    reservationPlugin({
+      access: fromRoles(RESERVATION_PERMISSIONS, {
+        byLocation: RESERVATION_LOCATION_PERMISSIONS,
+      }),
+      notify: { bookings: () => [] },
+      overrides: {
+        events: ({ defaultCollection }) => ({
+          ...defaultCollection,
+          access: {
+            ...defaultCollection.access,
+            read: membersOnly(defaultCollection.access?.read),
+          },
+          fields: [
+            ...defaultCollection.fields,
+            { name: 'membersOnly', type: 'checkbox' },
+          ],
+        }),
+      },
+    }),
+    subscriptionPlugin({
+      access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+      collections: ['posts', 'events'],
+    }),
+  ],
+  secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
+  serverURL: 'http://localhost:3000',
+  telemetry: false,
+  typescript: { declare: false },
+})

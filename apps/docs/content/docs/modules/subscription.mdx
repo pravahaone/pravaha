@@ -41,6 +41,8 @@ plugins: [
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `blocks`              | Mail renderers by block slug, for the blocks a listed collection's body may carry. A body holding a block with no renderer is refused rather than sent with a gap, and the issue names the block.         |
 | `collections`         | The collections whose documents mail their tags' subscribers. A bare slug reads the conventional fields; an object with `toIssue` replaces that reading for a collection shaped differently.            |
+| `currentNoticeVersion` | The version of the privacy notice a person is shown, stored with each subscription they ask for, with the page's language. A Pravaha site passes the content plugin's `publishedPrivacyVersion`. |
+| `postalAddress` | The organization's name and postal address, printed in every issue's footer, which anti-spam laws ask for. Unset, issues carry none, and start-up and each issue's screen warn. A Pravaha site passes the location plugin's `organizationIdentity`. |
 | `cancelWindowMinutes` | How long a scheduled issue waits before the job may start. Default 15; zero sends at the next queue run.                                                                                                  |
 | `replyTo`             | Where replies to an issue, and the mailto unsubscribe, go; the sender's own address otherwise. A Pravaha site reads it from `EMAIL_REPLY_TO`.                                             |
 | `webhook.secret`      | The signing secret the provider's delivery-event webhook is verified against; A Pravaha site reads it from `RESEND_WEBHOOK_SECRET`. Unset, the webhook answers that it is not configured. |
@@ -55,9 +57,9 @@ plugins: [
 
 | Installed          | Detail                                                                                                                                                                                                                                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `issues`           | One row per send: what went out, to whom, how far it got. Created by the first-publish hook, the resend action or a digest, never by hand. Staff read; admins create, update and delete.                                                                                                                       |
+| `issues`           | One row per send: what went out, to whom, how far it got. Created by the first-publish hook, the resend action, a digest or a reminder, never by hand. Staff read; admins create, update and delete.                                                                                                                       |
 | `suppressions`     | The do-not-mail list, keyed on the address rather than the person. `subscription.manageSubscribers` reads, adds and edits; deleting a row, which re-enables sending, is `subscription.removeSuppressions`, which no role bundles.                                                                                           |
-| `subscribers`      | One row per address: `email`, `name`, `preferredLocale`, the optional `account`, the `subscriptions` array and the confirmation and unsubscribe tokens (read by `subscription.manageIssueRecords` alone, which no role bundles). `subscription.manageSubscribers` reads, adds, edits and removes. Its endpoints: `/api/subscribers/subscribe`, `confirm-subscription`, `unsubscribe` (POST and GET) and `preferences` (GET and POST). |
+| `subscribers`      | One row per address: `email`, `name`, `preferredLocale`, the optional `account`, the `subscriptions` array (each row's `status`, `confirmedAt`, `noticeVersion` and `locale` written only by the endpoints) and the hash of the confirmation token (read by `subscription.manageIssueRecords` alone, which no role bundles). `subscription.manageSubscribers` reads, adds, edits and removes. Its endpoints: `/api/subscribers/subscribe`, `confirm-subscription`, `unsubscribe` (POST and GET) and `preferences` (GET and POST). |
 | `users` hook       | No fields. Erasing an account deletes its rows and suppresses the address; memorializing one unsubscribes its rows and suppresses the address; a new address takes the account's row at the old one with it.                                                                                                     |
 | `tags` extension | A `newsletter` group: `subscribable`, a subscriber-facing `description` and a `frequency` of `immediate`, `daily` or `weekly`. Deleting a tag that consent records or issues point at is refused.                                                                                                            |
 | Source extension   | On each listed collection: `sendOnPublish` (on by default), a `visibility` of `both`, `web` or `email`, the read-only `firstPublishedAt` stamp, and the sidebar status component.                                                                                                                              |
@@ -99,8 +101,9 @@ neither subscribed by the form nor confirmed by a link.
 Unsubscribing is the opposite: the page acts as soon as it opens, because
 leaving must never be harder than joining, and someone who cannot leave presses
 the spam button instead. `POST /api/subscribers/unsubscribe` always succeeds from the
-caller's point of view, is idempotent, and never rotates the token: a link in
-a two-year-old message still has to work. With no tag it unsubscribes from
+caller's point of view and is idempotent. Its token is signed with
+`PAYLOAD_SECRET` and never stored, so a link in a two-year-old message still
+works; a new `PAYLOAD_SECRET` ends every unsubscribe link already sent. With no tag it unsubscribes from
 everything, which is what a provider's one-click request means, and writes a
 suppression; dropping one tag does not, because that is "mail me less", not
 "stop mailing me". `GET` on the same path only redirects to the page, so a
@@ -172,6 +175,37 @@ confirmation, or, for a list too long to count within ten seconds, the
 subscribed rows as an upper bound, with `estimated` set;
 `/api/issues/resend` requires a reason, recorded on the new issue, and
 refuses anything unpublished or under no subscribable tag.
+
+## Mail events to subscribers
+
+Where your site has the reservation module, list `events` beside `posts`
+(the starter and the scaffold do):
+
+```ts
+subscriptionPlugin({
+  access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+  collections: ['posts', 'events'],
+})
+```
+
+An event then has the same tags as a post, and the same newsletter group in
+its sidebar: "send on publish", and where it appears. Its first publish
+mails the subscribers of its tags. The mail has the title as its subject;
+above the description it says when the event is, in its location's time
+zone, where it is held, and links to register while registration is open.
+An event goes only to subscribers who may read it: a site that limits who
+reads an event limits who gets it by mail. A digest leaves out an event a
+visitor cannot read.
+
+The newsletter group also has "Days before the event to remind
+subscribers". A published event with a number there is sent again that
+many days before it starts, as an issue of kind `reminder`, to the
+subscribers of its tags less everyone who holds a registration that is not
+cancelled: by account, and by email address for a guest. The reminder's
+subject starts with "Reminder:". It is sent once, and not for an event that
+is cancelled, has started, is closed for registration, is no longer
+published or shows on the web only. Moving the event or changing the
+number moves the reminder with it.
 
 ## Delivery
 

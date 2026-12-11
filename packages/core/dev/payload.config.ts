@@ -25,7 +25,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 export default buildConfig({
   db: postgresAdapter({
     idType: 'uuidv7',
-    migrationDir: path.resolve(dirname, '../src/migrations'),
+    migrationDir: path.resolve(dirname, 'migrations'),
     pool: {
       connectionString:
         process.env.PRAVAHA_CORE_DATABASE_URL ||
@@ -41,6 +41,7 @@ export default buildConfig({
     }),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
+  telemetry: false,
   typescript: {
     // No `declare module 'payload'` block: a package's generated types must
     // not augment Payload globally, or they would fight the site's own

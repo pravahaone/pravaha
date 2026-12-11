@@ -434,6 +434,62 @@ test.describe('newsletter', () => {
     ).toHaveCount(0)
   })
 
+  test('an event has the tags and the newsletter controls a post has, and the reminder setting', async ({
+    context,
+    page,
+  }) => {
+    const event = await payload.create({
+      collection: 'events',
+      data: {
+        sessions: [
+          {
+            capacity: 5,
+            endTime: '2027-11-02T02:00:00.000Z',
+            startTime: '2027-11-02T00:00:00.000Z',
+          },
+        ],
+        slug: uniqueSlug('event'),
+        title: 'Open day',
+      } as never,
+      draft: true,
+      overrideAccess: true,
+    })
+    try {
+      await auth.signInAs(context, 'reservation:administrator')
+      await page.goto(panel(`/collections/events/${event.id}`))
+      await page.locator('#field-newsletter').scrollIntoViewIfNeeded()
+      await expect(page.locator('#field-tags')).toBeVisible()
+      await expect(
+        page.locator('#field-newsletter__sendOnPublish'),
+      ).toBeChecked()
+      await expect(page.locator('#field-newsletter__visibility')).toBeVisible()
+      await expect(
+        page.getByText('Days before the event to remind subscribers'),
+      ).toBeVisible()
+      await page.locator('#field-newsletter__remindDaysBefore').fill('3')
+      await page.getByRole('button', { name: 'Save Draft' }).click()
+      await expect
+        .poll(
+          async () =>
+            (
+              (await payload.findByID({
+                collection: 'events',
+                draft: true,
+                id: event.id,
+                overrideAccess: true,
+              })) as { newsletter?: { remindDaysBefore?: number } }
+            ).newsletter?.remindDaysBefore,
+        )
+        .toBe(3)
+    } finally {
+      await payload.delete({
+        collection: 'events',
+        id: event.id,
+        overrideAccess: true,
+      })
+    }
+  })
+
   test('the unsubscribe link ends the subscription and suppresses the address', async ({
     page,
     request,

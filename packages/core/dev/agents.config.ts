@@ -43,5 +43,6 @@ export default buildConfig({
     agents(),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
+  telemetry: false,
   typescript: { declare: false },
 })

@@ -603,8 +603,9 @@ so a site lists the plugins in any order:
 | `payments`  | -50                       | payment: the customer on users, the inbox, the ways to pay                  |
 | `accounts`  | -30                       | profile: the profile on users                                               |
 | `content`   | 0                         | content, beside every plugin that declares no `order`                       |
-| `onContent` | 10                        | location, publication, subscription: what extends content's collections     |
+| `onContent` | 10                        | location, publication: what extends content's collections                   |
 | `onPlaces`  | 20                        | donation, reservation, store: what belongs to a place and an account        |
+| `onModules` | 30                        | subscription: what mails the documents of the plugins before it             |
 | `overAll`   | 100                       | the search index, SEO and translation: what covers every module's additions |
 | `closing`   | `Number.MAX_SAFE_INTEGER` | `pravaha()`'s closing plugin                                                |
 

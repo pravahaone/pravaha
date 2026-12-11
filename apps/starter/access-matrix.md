@@ -30,7 +30,7 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | `categories` | -R-- | -R-- | -R-- | -R-- | -R-- | CRUD | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | CRUD | -R-- | CRUD | -R-- | ---- |
 | `coupons` | ---- | ---- | ---- | ---- | ---- | CRUD | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | CRUD | ---- | ---- | ---- | ---- |
 | `donations` | ---- | -r-- | -r-- | -r-- | -r-- | CRUD | CRUD | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
-| `events` | -r-- | -r-- | -r-- | -r-- | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | CRUD | -R-- | -R-- | -R-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
+| `events` | -r-- | -r-- | -r-- | -r-- | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `facilities` | -r-- | -r-- | CRUD | CRud | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `form-submissions` | C--- | C--- | CR-D | C--- | C--- | CR-D | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | C--- | ---- |
 | `forms` | -R-- | -R-- | CRUD | -R-- | -R-- | CRUD | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | ---- |

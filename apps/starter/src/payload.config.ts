@@ -362,7 +362,9 @@ export default buildConfig({
       webhook: { secret: process.env.RESEND_WEBHOOK_SECRET },
       blocks: contentEmailBlocks,
       captcha: { verify },
-      collections: ['posts'],
+      // Events mail as posts do, with a reminder to whoever has not
+      // registered.
+      collections: ['posts', 'events'],
       // A subscription records the privacy policy it was asked under, and
       // every issue prints the organization's postal address.
       currentNoticeVersion: publishedPrivacyVersion,

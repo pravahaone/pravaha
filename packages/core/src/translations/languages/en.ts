@@ -289,6 +289,10 @@ export const enTranslations = {
       'Read the subscriber list and the do-not-mail list, add an address to either, correct a row and remove a subscriber. Not take an address off the do-not-mail list: that mails someone who asked for silence.',
     'subscription.capabilities.removeSuppressions':
       'Remove an address from the do-not-mail list, which makes it mailable again after it asked for silence, bounced or was erased. No role bundles it: it is the superuser’s.',
+    'subscription.events.remindDaysBefore':
+      'Days before the event to remind subscribers',
+    'subscription.events.remindDaysBeforeDescription':
+      'Sends the event again to the subscribers of its tags who have not registered, this many days before it starts. Leave empty for no reminder.',
     'subscription.roles.administrator.description':
       'Answers for what is mailed: everything the list manager may do, and sends a published document again. Does not take an address off the do-not-mail list.',
     'subscription.roles.administrator.label': 'Subscription administrator',

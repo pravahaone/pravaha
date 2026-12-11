@@ -59,6 +59,7 @@ import {
 import { registerCapabilities, registerRoles } from './access'
 import { closeContent, withContent } from './adapters/content'
 import { closeDonation, withDonation } from './adapters/donation'
+import { closeEventMail, withEventMail } from './adapters/event-mail'
 import { closeLocation, withLocation } from './adapters/location'
 import { withMessaging } from './adapters/messaging'
 import { closePayment, withPayment } from './adapters/payment'
@@ -191,6 +192,9 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     if (plugins[DONATION_PLUGIN_SLUG]) withDonation(payloadConfig)
     if (plugins[RESERVATION_PLUGIN_SLUG]) {
       withReservation(payloadConfig, plugins)
+    }
+    if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
+      withEventMail(plugins)
     }
     if (plugins[STORE_PLUGIN_SLUG]) withStore(payloadConfig, plugins)
 
@@ -468,6 +472,9 @@ const pravahaClosePlugin = definePlugin({
     if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) closeSubscription(config)
     if (plugins[DONATION_PLUGIN_SLUG]) closeDonation(config)
     if (plugins[RESERVATION_PLUGIN_SLUG]) closeReservation(config)
+    if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
+      closeEventMail(config)
+    }
     if (plugins[STORE_PLUGIN_SLUG]) closeStore(config)
     if (plugins[PAYMENT_PLUGIN_SLUG]) closePayment(config)
     withPlatformUsers(config)
