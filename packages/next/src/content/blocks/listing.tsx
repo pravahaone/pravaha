@@ -1,5 +1,6 @@
 import type { Payload } from 'payload'
 
+import { siteCountryOf } from '@pravahaone/core/lib'
 import {
   listingContext,
   listingItems,
@@ -67,7 +68,12 @@ export async function ListingBlock({
         // A renderer from the registry: the same component every render,
         // looked up, never created here, so nothing it holds is reset.
         // eslint-disable-next-line react-hooks/static-components
-        <View {...context} items={items} locale={locale} />
+        <View
+          {...context}
+          country={siteCountryOf(payload)}
+          items={items}
+          locale={locale}
+        />
       )}
     </div>
   )

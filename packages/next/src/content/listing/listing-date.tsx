@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server'
 
 import type { ListingItem } from '@pravahaone/payload-content/lib'
 
+import { getSiteFormatter } from '../site-formatter'
 import { formatListingDate } from './format-date'
 
 /**
@@ -11,12 +12,15 @@ import { formatListingDate } from './format-date'
  */
 export async function ListingDate({
   className,
+  country,
   date,
   dated,
   locale,
   timeZone,
 }: {
   className?: string
+  /** The site's country (`siteCountryOf`), which the date is written in with the page's language. */
+  country?: string
   /** An ISO date. */
   date: string
   dated?: ListingItem['dated']
@@ -27,7 +31,12 @@ export async function ListingDate({
    */
   timeZone?: string
 }) {
-  const formatted = formatListingDate(date, locale, dated, timeZone)
+  const formatted = formatListingDate(
+    date,
+    await getSiteFormatter(locale, country),
+    dated,
+    timeZone,
+  )
   const t = dated?.circa
     ? await getTranslations({ locale, namespace: 'content.listing' })
     : undefined

@@ -3,12 +3,13 @@
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { formatDateTimeRange } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { cancelVisitorStay } from '@pravahaone/payload-reservation/api'
@@ -50,6 +51,8 @@ export function VisitorStaySection({
   const t = useTranslations('reservation.stays')
   const tCommon = useTranslations('reservation.common')
   const tMoney = useTranslations('reservation.money')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   // The site's, the request's zone, where the house names none.
   const siteZone = useTimeZone() ?? 'UTC'
   const refusal = useRefusalMessage()
@@ -73,7 +76,7 @@ export function VisitorStaySection({
   const status = stay?.status ?? ''
   const payment = stay?.payment
   const owing = (payment?.amountAgreed ?? 0) - (payment?.amountPaid ?? 0)
-  const money = paymentLabel(payment, tMoney, locale, currency)
+  const money = paymentLabel(payment, tMoney, formatAs, currency)
   const timing = paymentTimingOf(payment)
 
   return (
@@ -87,12 +90,13 @@ export function VisitorStaySection({
         <div className="flex flex-col gap-3 text-sm">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">
-              {formatDateTimeRange(
-                stay.startTime,
-                stay.endTime,
-                locale,
-                timeZoneOf(stay.location) ?? siteZone,
-                { dateStyle: 'medium', timeStyle: 'short' },
+              {format.dateTimeRange(
+                new Date(stay.startTime),
+                new Date(stay.endTime),
+                zoneOptions(
+                  { dateStyle: 'medium', timeStyle: 'short' },
+                  timeZoneOf(stay.location) ?? siteZone,
+                ),
               )}
             </span>
             <Badge variant={STATUS_BADGE_VARIANTS[status] ?? 'outline'}>

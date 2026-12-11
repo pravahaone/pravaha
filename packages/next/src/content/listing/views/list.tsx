@@ -3,7 +3,7 @@ import type { ListingViewProps } from '../item'
 import { ListingDate } from '../listing-date'
 
 /** Titles down the page, with a date where the item has one; any count. */
-export function ListView({ items, locale }: ListingViewProps) {
+export function ListView({ country, items, locale }: ListingViewProps) {
   return (
     <ul className="flex flex-col divide-y">
       {items.map((item) => (
@@ -20,6 +20,7 @@ export function ListView({ items, locale }: ListingViewProps) {
           )}
           {item.date && (
             <ListingDate
+              country={country}
               className="shrink-0 text-sm text-muted-foreground"
               date={item.date}
               dated={item.dated}

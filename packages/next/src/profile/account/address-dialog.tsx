@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
@@ -12,6 +12,7 @@ import {
   validateAddress,
   type AddressInput,
 } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import {
   MAX_ADDRESSES,
@@ -98,7 +99,7 @@ export const AddressDialog = ({
   const t = useTranslations('profile.addresses')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const tDialog = useTranslations('profile.dialog')
-  const format = useFormatter()
+  const format = useSiteFormatter()
   const atCap = !editing && existingRows.length >= MAX_ADDRESSES
 
   const [adding, setAdding] = useState(false)

@@ -7,6 +7,8 @@ export type { ListingItem }
 
 /** What every view is handed. */
 export type ListingViewProps = ListingContext & {
+  /** The site's country (`siteCountryOf`), which dates are written in with the page's language. */
+  country?: string
   items: readonly ListingItem[]
   locale: string
 }

@@ -132,7 +132,8 @@ and read, and the endpoint is recreated on the new version.
 
 Every module's money is written in payment's words. `formatAmount` in
 `@pravahaone/payload-payment/lib` formats an amount in the smallest unit of
-its currency for any module's display. The same entry point holds the
+its currency for any module's display, in the locale it is given: the
+reader's language in the site's country (`formattingLocale`). The same entry point holds the
 platform's one payment-method list: `PAYMENT_METHODS`
 (`cash`, `check`, `card`, `bank-transfer`, `zelle`, `paypal`, `other`, each
 with its UN/EDIFACT 4461 payment-means code) names the instrument and never

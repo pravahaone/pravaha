@@ -3,13 +3,14 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { MoreHorizontal } from 'lucide-react'
-import { useFormatter, useNow, useTranslations } from 'next-intl'
+import { useNow, useTranslations } from 'next-intl'
 
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { promoteEmail, SignInAgain } from '@pravahaone/payload-profile/api'
 import {
   useEmailChange,
@@ -186,7 +187,7 @@ export const EmailManagementSection = ({
   const tDialog = useTranslations('profile.dialog')
   const tRefusals = useTranslations('profile.refusals')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
-  const format = useFormatter()
+  const format = useSiteFormatter()
   const now = useNow()
   const { emails, pending, refresh } = useEmails(userId)
   const { accounts } = useSignInMethods(userId)

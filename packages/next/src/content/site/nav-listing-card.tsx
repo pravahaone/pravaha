@@ -6,6 +6,7 @@ import type { ListingItem } from '@pravahaone/payload-content/lib'
 
 import { CMSLink } from '../link'
 import { formatListingDate } from '../listing/format-date'
+import { useSiteFormatter } from '../use-site-formatter'
 
 /**
  * A listing in a panel's widget slot: what is current (the next events, the
@@ -17,7 +18,6 @@ import { formatListingDate } from '../listing/format-date'
 export function NavListingCard({
   items,
   label,
-  locale,
 }: {
   items: readonly ListingItem[]
   /** The listed collection's label, a message key; none for a selection. */
@@ -25,6 +25,7 @@ export function NavListingCard({
   locale: string
 }) {
   const t = useTranslations()
+  const format = useSiteFormatter()
   if (items.length === 0) return null
   const heading = label ? t(label as never) : undefined
   return (
@@ -64,7 +65,12 @@ export function NavListingCard({
                 dateTime={item.date}
                 suppressHydrationWarning
               >
-                {formatListingDate(item.date, locale)}
+                {formatListingDate(
+                  item.date,
+                  format,
+                  item.dated,
+                  item.timeZone,
+                )}
               </time>
             ) : null}
           </li>

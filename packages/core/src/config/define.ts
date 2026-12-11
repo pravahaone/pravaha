@@ -3,6 +3,8 @@ import * as z from 'zod/mini'
 import { isZoneName } from '@pravahaone/shared'
 import { IDENTITIES, PALETTES } from '@pravahaone/theme'
 
+import { COUNTRY_CODES } from '../lib/countries'
+
 const SHIPPED_IDENTITIES: readonly string[] = IDENTITIES.map(
   (identity) => identity.value,
 )
@@ -34,6 +36,10 @@ const siteSchema = z
       .check(
         z.refine(isZoneName, 'expected an IANA time zone, e.g. Europe/Dublin'),
       ),
+    /** The site's country, an ISO 3166-1 alpha-2 code (`GB`): with the page's language it decides how dates, times, numbers and amounts are written, so `en` with `GB` writes "10 December 2026". Unset, the language alone decides. */
+    country: z.optional(
+      z.enum(COUNTRY_CODES, 'expected a two-letter country code, e.g. GB'),
+    ),
     /** Site paths the site's own routes occupy, e.g. `/legal`, which no module or editor can take. */
     reservedPaths: z._default(z.array(z.string()), []),
     /** What `robots.txt` asks of crawlers; search and the AI-answer crawlers that cite a site are always welcome. */

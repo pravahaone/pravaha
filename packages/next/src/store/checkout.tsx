@@ -25,7 +25,7 @@ import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintex
 import { browserZone } from '@pravahaone/core/api'
 import type { CountryCode } from '@pravahaone/core/lib'
 import { turnstileEnabled, useRefusalMessage } from '@pravahaone/core/react'
-import { Media } from '@pravahaone/next/content'
+import { Media, useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import { useCartQuote } from '@pravahaone/payload-store/client/react'
@@ -217,9 +217,10 @@ const CheckoutForm = ({
   const { currency, formatCurrency: formatIn } = useCurrency()
   const t = useTranslations('store.checkout')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
+  const formatAs = useFormattingLocale()
   const formatCurrency = useCallback(
-    (amount: number) => formatIn(amount, { locale }),
-    [formatIn, locale],
+    (amount: number) => formatIn(amount, { locale: formatAs }),
+    [formatIn, formatAs],
   )
   const { resolved: colorScheme } = useColorScheme()
 

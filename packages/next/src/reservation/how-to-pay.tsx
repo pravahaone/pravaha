@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 
+import { useFormattingLocale } from '@pravahaone/next/content'
 import {
   PaymentWays,
   ReportedPayment,
@@ -42,7 +43,6 @@ export const HowToPay = ({
   currency,
   declared,
   instructions,
-  locale,
   owing,
 }: {
   currency: string
@@ -53,12 +53,13 @@ export const HowToPay = ({
   owing: number
 }) => {
   const t = useTranslations('reservation.money')
+  const formatAs = useFormattingLocale()
   const rows = instructionsToShow(instructions, declared as PaymentMethod)
   if (owing <= 0 || rows.length === 0) return null
   return (
     <div className="w-full rounded-md border bg-muted/40 px-3 py-2 text-sm">
       <p className="font-medium">
-        {t('owing', { amount: formatAmount(owing, currency, locale) })}
+        {t('owing', { amount: formatAmount(owing, currency, formatAs) })}
       </p>
       <div className="mt-1">
         <PaymentWays

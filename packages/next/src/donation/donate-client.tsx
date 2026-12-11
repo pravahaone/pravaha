@@ -13,6 +13,7 @@ import {
   useHydrated,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale } from '@pravahaone/next/content'
 import { ReportedGifts, ReportPayment } from '@pravahaone/next/payment'
 import { startCheckout } from '@pravahaone/payload-donation/api'
 import {
@@ -27,7 +28,12 @@ import {
   type ProcessingFeeRates,
 } from '@pravahaone/payload-donation/lib'
 import { openPaymentReportsKey } from '@pravahaone/payload-payment/client/react'
-import { formatAmount, minorUnitsOf } from '@pravahaone/payload-payment/lib'
+import {
+  formatAmount,
+  minorOf,
+  minorUnitsOf,
+  typedOf,
+} from '@pravahaone/payload-payment/lib'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import {
   PROFILE_FIELD_REFUSALS,
@@ -68,8 +74,8 @@ const askedFor = (params: URLSearchParams, units: number) => {
 
 /**
  * The amount a donor chose, in the currency's smallest unit: what they
- * typed, scaled by its minor units (none for the yen, three for the
- * dinar), else the preset.
+ * typed (`minorOf`; NaN, so never valid, when it is no number), else the
+ * preset.
  */
 const amountOf = (
   {
@@ -79,8 +85,9 @@ const amountOf = (
     amountCents: number
     customAmount: string
   },
-  units: number,
-) => (customAmount ? Math.round(Number(customAmount) * units) : amountCents)
+  currency: string,
+) =>
+  customAmount ? (minorOf(customAmount, currency) ?? Number.NaN) : amountCents
 
 /** Whether an amount is one a card gift may be: a whole number of the smallest unit, a major unit or more. */
 const validOf = (amount: number, units: number) =>
@@ -119,6 +126,7 @@ const CardForm = ({
   locale: string
 }) => {
   const t = useTranslations('donation.donate')
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const {
     isLoading: userLoading,
@@ -152,22 +160,22 @@ const CardForm = ({
       coverFee: asked.coverFee,
       customAmount:
         asked.amount !== null && !askedPreset
-          ? String(asked.amount / units)
+          ? typedOf(asked.amount, currency)
           : '',
       frequency: asked.frequency as 'monthly' | 'one-time',
     },
     validators: {
       onSubmit: ({ value }) =>
-        validOf(amountOf(value, units), units)
+        validOf(amountOf(value, currency), units)
           ? undefined
           : t('minimum', {
-              amount: formatAmount(units, currency, locale, {
+              amount: formatAmount(units, currency, formatAs, {
                 trimWhole: true,
               }),
             }),
     },
     onSubmit: async ({ formApi, value }) => {
-      const amount = amountOf(value, units)
+      const amount = amountOf(value, currency)
       try {
         const result = await startCheckout({
           amount,
@@ -205,14 +213,14 @@ const CardForm = ({
 
   const values = useFormValues(form)
   const { coverFee, customAmount, frequency } = values
-  const effectiveAmount = amountOf(values, units)
+  const effectiveAmount = amountOf(values, currency)
   const valid = validOf(effectiveAmount, units)
   const fee = feeOf(effectiveAmount, frequency)
   const covering = coverFee && fee > 0
   const shown = formatAmount(
     valid ? effectiveAmount + (covering ? fee : 0) : 0,
     currency,
-    locale,
+    formatAs,
     { trimWhole: true },
   )
   const another = frequency === 'monthly' && activeRecurring !== null
@@ -256,7 +264,7 @@ const CardForm = ({
                   amount: formatAmount(
                     activeRecurring.amount,
                     activeRecurring.currency,
-                    locale,
+                    formatAs,
                   ),
                   interval: activeRecurring.interval,
                 })}
@@ -293,7 +301,7 @@ const CardForm = ({
                     type="button"
                     variant={chosen ? 'default' : 'outline'}
                   >
-                    {formatAmount(preset, currency, locale, {
+                    {formatAmount(preset, currency, formatAs, {
                       trimWhole: true,
                     })}
                   </Button>
@@ -309,7 +317,7 @@ const CardForm = ({
               id="custom-amount"
               inputMode="decimal"
               label={t('custom')}
-              placeholder={formatAmount(0, currency, locale)}
+              placeholder={formatAmount(0, currency, formatAs)}
               step="any"
               type="number"
             />
@@ -322,10 +330,10 @@ const CardForm = ({
               {(field) => (
                 <field.CheckboxField className="mt-0.5">
                   {t('coverFee', {
-                    amount: formatAmount(effectiveAmount, currency, locale, {
+                    amount: formatAmount(effectiveAmount, currency, formatAs, {
                       trimWhole: true,
                     }),
-                    fee: formatAmount(fee, currency, locale),
+                    fee: formatAmount(fee, currency, formatAs),
                   })}
                 </field.CheckboxField>
               )}

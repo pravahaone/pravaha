@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { getTimeZone, getTranslations } from 'next-intl/server'
 
-import { formatDateTime } from '@pravahaone/core/lib'
-import { RichText } from '@pravahaone/next/content'
+import { formattingLocale, zoneOptions } from '@pravahaone/core/lib'
+import { getSiteFormatter, RichText } from '@pravahaone/next/content'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
@@ -27,6 +27,8 @@ export type TicketProps = {
   /** Where the owner changes their guests or sessions: the account page. Absent for staff's view. */
   changeHref?: string
   code: string
+  /** The site's country (`siteCountryOf`), which dates and amounts are written in with the page's language. */
+  country?: string
   /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
   currency: string
   /** A locale-agnostic path or absolute URL of the donate page, when the site has one. */
@@ -67,6 +69,7 @@ const WALLET_LABEL = {
 export async function Ticket({
   changeHref,
   code,
+  country,
   currency,
   donateHref,
   locale,
@@ -77,6 +80,7 @@ export async function Ticket({
   wallet = {},
 }: TicketProps) {
   const t = await getTranslations({ locale, namespace: 'reservation.ticket' })
+  const format = await getSiteFormatter(locale, country)
   const event =
     typeof registration.event === 'object' ? registration.event : null
   // On the venue's clock, wherever the ticket is opened; the site's where
@@ -95,7 +99,11 @@ export async function Ticket({
   const payment = registration.payment
   const amount =
     payment?.amountAgreed && payment.amountAgreed > 0
-      ? formatAmount(payment.amountAgreed, payment.currency ?? currency, locale)
+      ? formatAmount(
+          payment.amountAgreed,
+          payment.currency ?? currency,
+          formattingLocale(locale, country),
+        )
       : null
   const statusKey = `status_${registration.status}` as const
   const paymentKey = `payment_${payment?.status ?? 'none'}` as const
@@ -126,10 +134,16 @@ export async function Ticket({
               {sessions.map((session) => (
                 <li key={session.session}>
                   {session.label ? `${session.label}: ` : ''}
-                  {formatDateTime(session.startTime, locale, timeZone, {
-                    dateStyle: 'full',
-                    timeStyle: 'short',
-                  })}
+                  {format.dateTime(
+                    new Date(session.startTime),
+                    zoneOptions(
+                      {
+                        dateStyle: 'full',
+                        timeStyle: 'short',
+                      },
+                      timeZone,
+                    ),
+                  )}
                 </li>
               ))}
             </ul>
@@ -271,7 +285,7 @@ export async function Ticket({
           <p className="mt-1 text-sm text-muted-foreground">
             {waiver.title}
             {waiver.acceptedAt
-              ? ` · ${t('acceptedOn', { date: formatDateTime(waiver.acceptedAt, locale, timeZone, { dateStyle: 'long' }) })}`
+              ? ` · ${t('acceptedOn', { date: format.dateTime(new Date(waiver.acceptedAt), zoneOptions({ dateStyle: 'long' }, timeZone)) })}`
               : ''}
           </p>
           {waiver.body ? (

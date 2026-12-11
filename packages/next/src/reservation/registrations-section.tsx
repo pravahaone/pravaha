@@ -4,19 +4,15 @@ import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
-import { useFormatter, useTimeZone, useTranslations } from 'next-intl'
+import { useTimeZone, useTranslations } from 'next-intl'
 
-import {
-  dayInZone,
-  formatDateTime,
-  formatDateTimeRange,
-  idOf,
-} from '@pravahaone/core/lib'
+import { dayInZone, zoneOptions, idOf } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import {
   AccountGate,
   BothNamesDialog,
@@ -217,19 +213,21 @@ const RegistrationsContent = ({
   const tCommon = useTranslations('reservation.common')
   const tMoney = useTranslations('reservation.money')
   const tParty = useTranslations('reservation.party')
-  const format = useFormatter()
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   // In the visitor's language, on the place's clock with its zone named:
   // the London traveler reads a Nairobi event in Nairobi's time.
   const SHOWN = { dateStyle: 'medium', timeStyle: 'short' } as const
   const dateLabel = (iso: string, place: unknown) =>
-    formatDateTime(iso, locale, timeZoneOf(place) ?? siteZone, SHOWN)
+    format.dateTime(
+      new Date(iso),
+      zoneOptions(SHOWN, timeZoneOf(place) ?? siteZone),
+    )
   const spanLabel = (start: string, end: string, place: unknown) =>
-    formatDateTimeRange(
-      start,
-      end,
-      locale,
-      timeZoneOf(place) ?? siteZone,
-      SHOWN,
+    format.dateTimeRange(
+      new Date(start),
+      new Date(end),
+      zoneOptions(SHOWN, timeZoneOf(place) ?? siteZone),
     )
   // A night is a calendar day, shown as the day it names wherever it is read.
   const nightLabel = (day: string) =>
@@ -715,10 +713,10 @@ const RegistrationsContent = ({
                       {paymentLabel(
                         registration.payment,
                         tMoney,
-                        locale,
+                        formatAs,
                         currency,
                       )
-                        ? ` · ${paymentLabel(registration.payment, tMoney, locale, currency)}`
+                        ? ` · ${paymentLabel(registration.payment, tMoney, formatAs, currency)}`
                         : ''}
                     </span>
                     {registration.ticketCode &&

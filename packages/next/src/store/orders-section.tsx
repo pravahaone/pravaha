@@ -30,7 +30,7 @@ import { useTimeZone, useTranslations } from 'next-intl'
 import {
   addressLines,
   countryLabel,
-  formatDateTime,
+  zoneOptions,
   type CountryCode,
 } from '@pravahaone/core/lib'
 import {
@@ -39,6 +39,11 @@ import {
   useReaderZone,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import {
+  useFormattingLocale,
+  useSiteFormatter,
+  type SiteFormatter,
+} from '@pravahaone/next/content'
 import {
   PaymentWays,
   ReportedPayment,
@@ -175,20 +180,24 @@ const paymentLabel = (payment: OrderRow['payment'], t: Translate): string => {
 }
 
 /** Returns a day of the customer's own order, on the customer's clock. */
-const dateLabel = (value: string, locale: string, timeZone: string) =>
-  new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone }).format(
-    new Date(value),
-  )
+const dateLabel = (value: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(new Date(value), { dateStyle: 'medium', timeZone })
 
 /**
  * Returns a moment of the order's money, a deadline too, as a time with its
  * zone named.
  */
-const momentLabel = (value: string, locale: string, timeZone: string) =>
-  formatDateTime(value, locale, timeZone, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+const momentLabel = (value: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(
+    new Date(value),
+    zoneOptions(
+      {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      },
+      timeZone,
+    ),
+  )
 
 /**
  * Returns where the money stands, in a sentence: held, paid on a day,
@@ -198,6 +207,7 @@ const paymentSentence = (
   order: OrderRow,
   currency: string,
   locale: string,
+  format: SiteFormatter,
   t: Translate,
   timeZone: string,
 ): string => {
@@ -207,14 +217,14 @@ const paymentSentence = (
     case 'paid':
       return payment?.paidAt
         ? t('sentence.paidAt', {
-            date: momentLabel(payment.paidAt, locale, timeZone),
+            date: momentLabel(payment.paidAt, format, timeZone),
             label,
           })
         : t('sentence.paid', { label })
     case 'failed':
       return payment?.payAgainBy
         ? t('sentence.declinedBy', {
-            date: momentLabel(payment.payAgainBy, locale, timeZone),
+            date: momentLabel(payment.payAgainBy, format, timeZone),
             label,
           })
         : t('sentence.declined', { label })
@@ -236,7 +246,7 @@ const paymentSentence = (
     default:
       return payment?.captureBy
         ? t('sentence.heldBy', {
-            date: momentLabel(payment.captureBy, locale, timeZone),
+            date: momentLabel(payment.captureBy, format, timeZone),
             label,
           })
         : t('sentence.held', { label })
@@ -382,8 +392,10 @@ const OrderDetails = ({
   onChanged: () => void
 }) => {
   const t = useTranslations('store.orders')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const timeZone = useReaderZone(useTimeZone())
-  const money = (amount: number) => formatAmount(amount, currency, locale)
+  const money = (amount: number) => formatAmount(amount, currency, formatAs)
   const lines = order.lines
   const location =
     typeof order.pickupLocation === 'object' ? order.pickupLocation?.name : null
@@ -462,7 +474,9 @@ const OrderDetails = ({
         </div>
         <div className="flex flex-col gap-1">
           <h3 className="font-medium">{t('payment')}</h3>
-          <p>{paymentSentence(order, currency, locale, t, timeZone)}</p>
+          <p>
+            {paymentSentence(order, currency, formatAs, format, t, timeZone)}
+          </p>
           {order.payment?.status === 'due' && order.payment.report ? (
             <ReportedPayment
               locale={locale}
@@ -537,6 +551,8 @@ const OrdersContent = ({
   const { resolved: colorScheme } = useColorScheme()
   const timeZone = useReaderZone(useTimeZone())
   const t = useTranslations('store.orders')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   // What a payment recorded, or one that could not be, says.
   const [said, setSaid] = useState<null | { error?: string; notice?: string }>(
@@ -692,12 +708,16 @@ const OrdersContent = ({
                       {t('order', { number: orderNumberOf(order.id) })}
                     </span>
                     <span className="text-sm text-muted-foreground">
-                      {dateLabel(order.createdAt, locale, timeZone)}
+                      {dateLabel(order.createdAt, format, timeZone)}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="font-medium">
-                      {formatAmount(total, order.currency ?? currency, locale)}
+                      {formatAmount(
+                        total,
+                        order.currency ?? currency,
+                        formatAs,
+                      )}
                     </span>
                     <Badge variant={badge.variant}>{badge.label}</Badge>
                   </div>
@@ -806,7 +826,7 @@ const OrdersContent = ({
                           total={formatAmount(
                             payAgain.total,
                             order.currency ?? currency,
-                            locale,
+                            formatAs,
                           )}
                         />
                       </div>

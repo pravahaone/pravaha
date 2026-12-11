@@ -2,16 +2,13 @@
 
 import { useMutation } from '@tanstack/react-query'
 import { FileText } from 'lucide-react'
-import {
-  useFormatter,
-  useLocale,
-  useTimeZone,
-  useTranslations,
-} from 'next-intl'
+import { useLocale, useTimeZone, useTranslations } from 'next-intl'
 
-import { addressLines } from '@pravahaone/core/lib'
+import { addressLines, formattingLocale } from '@pravahaone/core/lib'
 import { useReaderZone } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { ReportedGifts } from '@pravahaone/next/payment'
+import { useSite } from '@pravahaone/payload-content/client/react'
 import type {
   DonationRow,
   LetterEntity,
@@ -73,7 +70,10 @@ export const DonationsSection = ({
   defaultLocale: string
 }) => {
   const t = useTranslations('donation.history')
-  const format = useFormatter()
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
+  // The letters are written in English: their dates and amounts too.
+  const letterLocale = formattingLocale('en', useSite().country)
   const locale = useLocale()
   const { user } = useCurrentUser()
   // A gift's day where it was given; the donor's clock for one that names
@@ -157,7 +157,8 @@ export const DonationsSection = ({
   const receiptPdf = async (donation: DonationRow) =>
     (await letterPdfs()).downloadDonationReceiptPdf({
       defaultLocale,
-      donatedAtLabel: new Intl.DateTimeFormat('en-US', {
+      locale: letterLocale,
+      donatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
         dateStyle: 'long',
         timeZone: giftZoneOf(donation, timeZone),
       }).format(new Date(donation.donatedAt)),
@@ -191,18 +192,19 @@ export const DonationsSection = ({
       await letterPdfs()
     ).downloadAnnualLetterPdf({
       defaultLocale,
+      locale: letterLocale,
       donorAddressLines: donorAddress ? addressLines(donorAddress) : [],
       donorName: user?.name || 'Donor',
       entityId,
       filename: `annual-donation-letter-${year}.pdf`,
-      generatedAtLabel: new Intl.DateTimeFormat('en-US', {
+      generatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
         dateStyle: 'long',
         timeZone,
       }).format(new Date()),
       donations: completedDonations.map((donation) => ({
         amount: standingAmountOf(donation),
         currency: donation.currency,
-        dateLabel: new Intl.DateTimeFormat('en-US', {
+        dateLabel: new Intl.DateTimeFormat(letterLocale, {
           dateStyle: 'medium',
           timeZone: giftZoneOf(donation, timeZone),
         }).format(new Date(donation.donatedAt)),
@@ -333,7 +335,7 @@ export const DonationsSection = ({
                               amount: formatAmount(
                                 donation.refundedAmount,
                                 donation.currency,
-                                locale,
+                                formatAs,
                               ),
                             })}`
                           : ''}
@@ -344,7 +346,7 @@ export const DonationsSection = ({
                         {formatAmount(
                           donation.amount,
                           donation.currency,
-                          locale,
+                          formatAs,
                         )}
                       </span>
                       {donation.status === 'completed' &&
@@ -389,7 +391,7 @@ export const DonationsSection = ({
                 {[...totalsByCurrency.entries()]
                   .map(([currency, amount]) =>
                     t('total', {
-                      amount: formatAmount(amount, currency, locale),
+                      amount: formatAmount(amount, currency, formatAs),
                     }),
                   )
                   .join(' · ')}

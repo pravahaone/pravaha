@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server'
 
 import type { TypedLocale, Where } from 'payload'
 
-import { jsonLdScript } from '@pravahaone/core/lib'
+import { jsonLdScript, siteCountryOf } from '@pravahaone/core/lib'
 import {
   CollectionArchive,
   EditTarget,
@@ -284,7 +284,7 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
         label={t('edit')}
       />
 
-      <PostHero locale={locale} post={post} />
+      <PostHero country={siteCountryOf(payload)} locale={locale} post={post} />
 
       <Section as="div" flush="top">
         <RichText

@@ -13,12 +13,13 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import { checkIn } from '@pravahaone/payload-reservation/api'
@@ -55,6 +56,8 @@ export function TicketSheet({
   const t = useTranslations('reservation.checkIn')
   const tt = useTranslations('reservation.ticket')
   const tc = useTranslations('reservation.common')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const [unticked, setUnticked] = useState<string[]>([])
 
@@ -144,7 +147,11 @@ export function TicketSheet({
       {owing > 0 ? (
         <p>
           {t('owes', {
-            amount: formatAmount(owing, registration.payment.currency, locale),
+            amount: formatAmount(
+              owing,
+              registration.payment.currency,
+              formatAs,
+            ),
           })}
         </p>
       ) : null}
@@ -155,7 +162,7 @@ export function TicketSheet({
       {admits && session ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">
-            {sessionName(session, locale, registration.event.timeZone)}
+            {sessionName(session, format, registration.event.timeZone)}
           </legend>
           {registration.attendees.map((attendee) => {
             const inAlready = rows.some((row) => row.attendee === attendee.id)
@@ -205,11 +212,12 @@ export function TicketSheet({
         {admits && session?.opensAt && notYet && outstanding.length > 0 ? (
           <p className="w-full">
             {t('opensAt', {
-              time: formatDateTime(
-                session.opensAt,
-                locale,
-                registration.event.timeZone,
-                { dateStyle: 'medium', timeStyle: 'short' },
+              time: format.dateTime(
+                new Date(session.opensAt),
+                zoneOptions(
+                  { dateStyle: 'medium', timeStyle: 'short' },
+                  registration.event.timeZone,
+                ),
               ),
             })}
           </p>
@@ -227,7 +235,7 @@ export function TicketSheet({
                   count: chosen.length,
                   session: sessionName(
                     session,
-                    locale,
+                    format,
                     registration.event.timeZone,
                   ),
                 })

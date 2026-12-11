@@ -5,8 +5,13 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
+import {
+  useFormattingLocale,
+  useSiteFormatter,
+  type SiteFormatter,
+} from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -37,11 +42,17 @@ const normalizeCode = (typed: string) =>
   typed.replace(/[\s-]/g, '').toUpperCase()
 
 /** Returns a session's start on the venue's clock, whatever the phone's. */
-const dateTimeLabel = (iso: string, locale: string, timeZone: string) =>
-  formatDateTime(iso, locale, timeZone, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+const dateTimeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(
+    new Date(iso),
+    zoneOptions(
+      {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      },
+      timeZone,
+    ),
+  )
 
 type WalkInRow = { ageGroup: 'adult' | 'minor'; name: string }
 
@@ -105,6 +116,8 @@ export function CheckInList({
   const t = useTranslations('reservation.checkIn')
   const tt = useTranslations('reservation.ticket')
   const tc = useTranslations('reservation.common')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -259,7 +272,7 @@ export function CheckInList({
             <li key={session.id}>
               <span className="font-medium">
                 {session.label ||
-                  dateTimeLabel(session.startTime, locale, event.timeZone)}
+                  dateTimeLabel(session.startTime, format, event.timeZone)}
               </span>
               : {t('inOfExpected', { checkedIn, expected })}
             </li>
@@ -304,7 +317,7 @@ export function CheckInList({
                   amount: formatAmount(
                     owingTotal,
                     rows[0]?.currency ?? currency,
-                    locale,
+                    formatAs,
                   ),
                 })}
               </span>
@@ -353,7 +366,7 @@ export function CheckInList({
                 {event.sessions.map((session) => (
                   <th className="py-1 pe-3 text-start" key={session.id}>
                     {session.label ||
-                      dateTimeLabel(session.startTime, locale, event.timeZone)}
+                      dateTimeLabel(session.startTime, format, event.timeZone)}
                   </th>
                 ))}
               </tr>
@@ -400,7 +413,7 @@ export function CheckInList({
                     {tt(`payment_${row.paymentStatus}` as never)}
                     {row.owing > 0 ? (
                       <div className="text-muted-foreground">
-                        {formatAmount(row.owing, row.currency, locale)}
+                        {formatAmount(row.owing, row.currency, formatAs)}
                         {row.declaredMethod && !row.reported
                           ? ` · ${t(`method_${row.declaredMethod}` as never)}`
                           : ''}
@@ -409,11 +422,12 @@ export function CheckInList({
                     {row.reported ? (
                       <div className="text-muted-foreground">
                         {t('reportedLine', {
-                          date: formatDateTime(
-                            row.reported.at,
-                            locale,
-                            event.timeZone,
-                            { dateStyle: 'medium' },
+                          date: format.dateTime(
+                            new Date(row.reported.at),
+                            zoneOptions(
+                              { dateStyle: 'medium' },
+                              event.timeZone,
+                            ),
                           ),
                           method: t(`method_${row.reported.method}` as never),
                           reference: row.reported.reference ?? '',
@@ -532,7 +546,7 @@ export function CheckInList({
                         {session.label ||
                           dateTimeLabel(
                             session.startTime,
-                            locale,
+                            format,
                             event.timeZone,
                           )}
                       </label>

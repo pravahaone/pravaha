@@ -1,3 +1,4 @@
+import { createFormatter } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 
 import { dayInZone } from '@pravahaone/core/lib'
@@ -36,6 +37,11 @@ describe('a calendar’s days', () => {
       ),
     ).toBe('2026-10-01T23:30:00.000Z')
     expect(dayInZone('2026-10-01T23:30:00.000Z')).toBe('2026-10-01')
-    expect(formatDay('2026-10-01', 'en')).toBe('Thursday, October 1, 2026')
+    expect(
+      formatDay(
+        '2026-10-01',
+        createFormatter({ locale: 'en', timeZone: 'UTC' }),
+      ),
+    ).toBe('Thursday, October 1, 2026')
   })
 })

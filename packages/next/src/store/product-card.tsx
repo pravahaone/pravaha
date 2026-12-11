@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 
 import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 
-import { Media } from '@pravahaone/next/content'
+import { Media, useFormattingLocale } from '@pravahaone/next/content'
 import { priceOf, productPath } from '@pravahaone/payload-store/lib'
 import type {
   Media as MediaType,
@@ -42,6 +42,7 @@ export function ProductCard({
   product: Product
 }) {
   const { currency, formatCurrency } = useCurrency()
+  const formatAs = useFormattingLocale()
   const t = useTranslations('store.catalog')
 
   const images = (product.images ?? []).filter(
@@ -65,8 +66,8 @@ export function ProductCard({
     price === undefined
       ? null
       : product.enableVariants
-        ? t('from', { price: formatCurrency(price, { locale }) })
-        : formatCurrency(price, { locale })
+        ? t('from', { price: formatCurrency(price, { locale: formatAs }) })
+        : formatCurrency(price, { locale: formatAs })
 
   return (
     <Card className="relative isolate h-full overflow-hidden pt-0">

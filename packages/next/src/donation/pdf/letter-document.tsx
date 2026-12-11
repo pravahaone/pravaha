@@ -129,6 +129,8 @@ export type DonationReceiptPdfProps = {
   donation: { amount: number; coveredFee?: null | number; currency: string }
   donorName: string
   footer: LetterFooterData
+  /** The letter's language in the site's country (`formattingLocale`): its dates and amounts, and the PDF's language. */
+  locale: string
   logo: null | LetterLogo
   methodLabel: string
   org: LetterOrg
@@ -150,17 +152,18 @@ export const DonationReceiptPdfDocument = ({
   donation,
   donorName,
   footer,
+  locale,
   logo,
   methodLabel,
   org,
 }: DonationReceiptPdfProps) => {
-  const amountLabel = formatAmount(donation.amount, donation.currency)
+  const amountLabel = formatAmount(donation.amount, donation.currency, locale)
 
   return (
     <Document
       author={org.legalName}
       creator={org.legalName}
-      language="en-US"
+      language={locale}
       producer={org.legalName}
       subject={`Donation receipt for ${donorName}, ${donatedAtLabel}`}
       title={`Donation receipt: ${org.legalName}`}
@@ -179,7 +182,8 @@ export const DonationReceiptPdfDocument = ({
           <Text style={tw('text-[10pt] py-[4pt]')}>Amount: {amountLabel}</Text>
           {donation.coveredFee ? (
             <Text style={tw('text-[10pt] py-[4pt]')}>
-              Including {formatAmount(donation.coveredFee, donation.currency)}{' '}
+              Including{' '}
+              {formatAmount(donation.coveredFee, donation.currency, locale)}{' '}
               toward processing fees
             </Text>
           ) : null}
@@ -225,6 +229,8 @@ export type AnnualLetterPdfProps = {
   footer: LetterFooterData
   generatedAtLabel: string
   donations: AnnualLetterDonationRow[]
+  /** The letter's language in the site's country (`formattingLocale`): its dates and amounts, and the PDF's language. */
+  locale: string
   logo: null | LetterLogo
   org: LetterOrg
   totals: Array<{ amount: number; currency: string }>
@@ -243,6 +249,7 @@ export const AnnualLetterPdfDocument = ({
   footer,
   generatedAtLabel,
   donations,
+  locale,
   logo,
   org,
   totals,
@@ -251,7 +258,7 @@ export const AnnualLetterPdfDocument = ({
   <Document
     author={org.legalName}
     creator={org.legalName}
-    language="en-US"
+    language={locale}
     producer={org.legalName}
     subject={`${year} annual donation summary for ${donorName}`}
     title={`${year} annual donation letter: ${org.legalName}`}
@@ -335,7 +342,7 @@ export const AnnualLetterPdfDocument = ({
                 `text-[10pt] py-[4pt] text-right ${namesLocations(donations) ? 'w-[20%]' : 'w-[25%]'}`,
               )}
             >
-              {formatAmount(donation.amount, donation.currency)}
+              {formatAmount(donation.amount, donation.currency, locale)}
             </Text>
           </View>
         ))}
@@ -348,7 +355,7 @@ export const AnnualLetterPdfDocument = ({
             style={tw('text-[11pt] font-bold text-right')}
           >
             Total ({total.currency.toUpperCase()}):{' '}
-            {formatAmount(total.amount, total.currency)}
+            {formatAmount(total.amount, total.currency, locale)}
           </Text>
         ))}
       </View>

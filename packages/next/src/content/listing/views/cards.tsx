@@ -14,7 +14,7 @@ import type { ListingViewProps } from '../item'
 import { ListingDate } from '../listing-date'
 
 /** A grid of cards: picture, title, summary, date and where; any count. */
-export function CardsView({ items, locale }: ListingViewProps) {
+export function CardsView({ country, items, locale }: ListingViewProps) {
   return (
     <CardGrid columns={3}>
       {items.map((item) => (
@@ -55,6 +55,7 @@ export function CardsView({ items, locale }: ListingViewProps) {
               <CardFooter className="flex flex-wrap gap-x-3 text-sm text-muted-foreground">
                 {item.date && (
                   <ListingDate
+                    country={country}
                     date={item.date}
                     dated={item.dated}
                     locale={locale}

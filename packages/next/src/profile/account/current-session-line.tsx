@@ -2,10 +2,11 @@
 
 import { useSession } from '@better-auth-ui/react'
 import { Clock } from 'lucide-react'
-import { useLocale, useTimeZone, useTranslations } from 'next-intl'
+import { useTimeZone, useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import { useReaderZone } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { authClient } from '@pravahaone/payload-profile/auth/client'
 
 /**
@@ -20,7 +21,7 @@ import { authClient } from '@pravahaone/payload-profile/auth/client'
  */
 export const CurrentSessionLine = () => {
   const t = useTranslations('profile.security.currentSession')
-  const locale = useLocale()
+  const format = useSiteFormatter()
   const { data } = useSession(authClient)
   const zone = useReaderZone(useTimeZone())
   const session = data?.session
@@ -28,11 +29,9 @@ export const CurrentSessionLine = () => {
   if (!session) return null
 
   // The member's own act, on the member's clock, its zone named.
-  const when = formatDateTime(
-    new Date(session.createdAt).toISOString(),
-    locale,
-    zone,
-    { dateStyle: 'medium', timeStyle: 'short' },
+  const when = format.dateTime(
+    new Date(session.createdAt),
+    zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, zone),
   )
 
   return (

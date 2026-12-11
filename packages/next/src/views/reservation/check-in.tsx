@@ -62,7 +62,8 @@ export async function CheckInHomePage({ config, params }: ViewArgs) {
     here: checkInPath(locale),
     req,
   })
-  return <CheckInHome events={events} locale={locale} />
+  const { site } = await pravahaOf(config)
+  return <CheckInHome country={site.country} events={events} locale={locale} />
 }
 
 /**
@@ -111,6 +112,7 @@ export async function CheckInPage({
   return (
     <Ticket
       {...{ code, currency, locale, location, registration, waiver, wallet }}
+      country={site.country}
       changeHref={owner ? `/${locale}${REGISTRATIONS_PATH}` : undefined}
       // Whoever came with the ticket's key pays by it, before an account
       // claims the registration and after; its owner pays as the account.

@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server'
 
 import { CMSLink } from '../../link'
+import { getSiteFormatter } from '../../site-formatter'
 import type { ListingViewProps } from '../item'
 import { byDay, formatDay, formatTime } from '../schedule'
 
@@ -11,18 +12,20 @@ import { byDay, formatDay, formatTime } from '../schedule'
  * to. Needs a schedule: the block offers it only to collections that have one.
  */
 export async function AgendaView({
+  country,
   items,
   locale,
   subscribe,
 }: ListingViewProps) {
   const t = await getTranslations({ locale, namespace: 'content.listing' })
+  const format = await getSiteFormatter(locale, country)
   return (
     <div>
       <ol className="flex flex-col gap-6">
         {byDay(items).map(({ day, items }) => (
           <li key={day}>
             <h3 className="text-sm font-medium text-muted-foreground">
-              <time dateTime={day}>{formatDay(day, locale)}</time>
+              <time dateTime={day}>{formatDay(day, format)}</time>
             </h3>
             <ul className="mt-2 flex flex-col divide-y">
               {items.map((item) => (
@@ -33,7 +36,7 @@ export async function AgendaView({
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
                       <time dateTime={item.schedule.start}>
-                        {formatTime(item.schedule.start, locale, item.timeZone)}
+                        {formatTime(item.schedule.start, format, item.timeZone)}
                       </time>
                       {item.schedule.end && (
                         <>
@@ -41,7 +44,7 @@ export async function AgendaView({
                           <time dateTime={item.schedule.end}>
                             {formatTime(
                               item.schedule.end,
-                              locale,
+                              format,
                               item.timeZone,
                             )}
                           </time>

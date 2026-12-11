@@ -3,13 +3,14 @@
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useReaderZone,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import {
   withdrawPaymentReport,
   type PaymentReportView,
@@ -27,7 +28,6 @@ import { Button } from '@pravahaone/ui/components/ui/button'
  * open.
  */
 export const ReportedPayment = ({
-  locale,
   onWithdrawn,
   report,
 }: {
@@ -36,6 +36,8 @@ export const ReportedPayment = ({
   report: null | number | PaymentReportView | string | undefined
 }) => {
   const t = useTranslations('payment.report')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage()
   const zone = useReaderZone(useTimeZone())
   const fetched = usePaymentReport(
@@ -60,10 +62,16 @@ export const ReportedPayment = ({
   )
   if (!shown || !open) return status
   const values = {
-    amount: formatAmount(shown.amount, shown.currency, locale),
-    date: formatDateTime(shown.createdAt, locale, zone, {
-      dateStyle: 'medium',
-    }),
+    amount: formatAmount(shown.amount, shown.currency, formatAs),
+    date: format.dateTime(
+      new Date(shown.createdAt),
+      zoneOptions(
+        {
+          dateStyle: 'medium',
+        },
+        zone,
+      ),
+    ),
     reference: shown.reference ?? '',
   }
   return (

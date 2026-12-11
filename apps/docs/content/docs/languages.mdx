@@ -42,6 +42,11 @@ Content is then authored in it, and every page has a `/de/` path. A new
 locale changes the schema: generate a migration, as for any change to
 `site.locales`.
 
+Dates, times, numbers and amounts are written in the language in the site's
+country (`site.country`): with `AT` as the country, `de` writes a date and
+an amount as Austria does. A locale that names its own region (`pt-BR`)
+keeps it.
+
 ## Word the pages
 
 Write `messages/de.json` at your site's root, in the shape of the modules'

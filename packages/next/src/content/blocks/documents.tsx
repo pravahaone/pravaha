@@ -1,11 +1,12 @@
 'use client'
 
 import { FileText } from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
 import type { DocumentsBlock as DocumentsBlockProps } from '@pravahaone/payload-content/types'
 
 import { formatListingDate } from '../listing/format-date'
+import { useFormattingLocale, useSiteFormatter } from '../use-site-formatter'
 
 /**
  * Returns a file's size as a reader gauges it: KB under a megabyte, MB above.
@@ -36,7 +37,8 @@ export function DocumentsBlock({
   heading,
   items,
 }: DocumentsBlockProps & { className?: string }) {
-  const locale = useLocale()
+  const locale = useFormattingLocale()
+  const format = useSiteFormatter()
   const t = useTranslations('content.blocks')
   return (
     <div className={className}>
@@ -51,7 +53,7 @@ export function DocumentsBlock({
             typeof file.filesize === 'number'
               ? formatFileSize(file.filesize, locale)
               : '',
-            item.date ? formatListingDate(item.date, locale) : '',
+            item.date ? formatListingDate(item.date, format) : '',
           ].filter(Boolean)
           return (
             <li className="flex items-start gap-3 py-3" key={item.id ?? index}>

@@ -3,13 +3,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useReaderZone,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { withdrawPaymentReport } from '@pravahaone/payload-payment/api'
 import {
   openPaymentReportsKey,
@@ -26,7 +27,6 @@ import { Button } from '@pravahaone/ui/components/ui/button'
  * takes one back. Nothing when there are none.
  */
 export const ReportedGifts = ({
-  locale,
   member,
   target,
 }: {
@@ -37,6 +37,8 @@ export const ReportedGifts = ({
 }) => {
   const t = useTranslations('payment.report')
   const tm = useTranslations('payment.methods')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage()
   const zone = useReaderZone(useTimeZone())
   const queryClient = useQueryClient()
@@ -75,22 +77,34 @@ export const ReportedGifts = ({
                     amount: formatAmount(
                       report.amount,
                       report.currency,
-                      locale,
+                      formatAs,
                     ),
-                    date: formatDateTime(report.createdAt, locale, zone, {
-                      dateStyle: 'medium',
-                    }),
+                    date: format.dateTime(
+                      new Date(report.createdAt),
+                      zoneOptions(
+                        {
+                          dateStyle: 'medium',
+                        },
+                        zone,
+                      ),
+                    ),
                     reference: report.reference ?? '',
                   })
                 : t('giftOnTheWay', {
                     amount: formatAmount(
                       report.amount,
                       report.currency,
-                      locale,
+                      formatAs,
                     ),
-                    date: formatDateTime(report.createdAt, locale, zone, {
-                      dateStyle: 'medium',
-                    }),
+                    date: format.dateTime(
+                      new Date(report.createdAt),
+                      zoneOptions(
+                        {
+                          dateStyle: 'medium',
+                        },
+                        zone,
+                      ),
+                    ),
                     method: tm(report.method),
                   })}
             </span>

@@ -2,7 +2,7 @@ import { cache } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getFormatter, getTranslations } from 'next-intl/server'
+import { getTranslations } from 'next-intl/server'
 
 import { absoluteUrl } from '@pravahaone/core/env'
 import { jsonLdScript } from '@pravahaone/core/lib'
@@ -26,7 +26,13 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, pageMetadata, readerOf } from '../shared/site'
+import {
+  contentOf,
+  formatterOf,
+  localeIn,
+  pageMetadata,
+  readerOf,
+} from '../shared/site'
 
 type AlbumArgs = ViewArgs<{ locale: string; slug: string }>
 
@@ -45,7 +51,7 @@ export async function AlbumsPage({ config, params }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
   const [t, format, reader] = await Promise.all([
     getTranslations({ locale, namespace: 'content.albums' }),
-    getFormatter({ locale }),
+    formatterOf(config, locale),
     readerOf(config, locale),
   ])
   const albums = await readAlbums(reader)
@@ -116,7 +122,7 @@ export async function AlbumPage({ config, params }: AlbumArgs) {
   }
 
   const { album, morePhotosSignedIn, photos } = view
-  const format = await getFormatter({ locale })
+  const format = await formatterOf(config, locale)
   const gallery: GalleryPhoto[] = photos.flatMap((photo) =>
     photo.width && photo.height
       ? [

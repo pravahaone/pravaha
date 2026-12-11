@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
+import { getSiteFormatter, type SiteFormatter } from '@pravahaone/next/content'
 import {
   eventCheckInPath,
   type CheckInEvent,
@@ -12,8 +13,8 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { CodeJump } from './code-jump'
 
 /** Returns a day on the event's own clock. */
-const dateLabel = (iso: string, locale: string, timeZone: string) =>
-  formatDateTime(iso, locale, timeZone, { dateStyle: 'medium' })
+const dateLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, timeZone))
 
 /**
  * The desk's front page: the events that are on or
@@ -21,13 +22,17 @@ const dateLabel = (iso: string, locale: string, timeZone: string) =>
  * phone or a printout when the camera is not the way in.
  */
 export async function CheckInHome({
+  country,
   events,
   locale,
 }: {
+  /** The site's country (`siteCountryOf`), which dates are written in with the page's language. */
+  country?: string
   events: CheckInEvent[]
   locale: string
 }) {
   const t = await getTranslations({ locale, namespace: 'reservation.checkIn' })
+  const format = await getSiteFormatter(locale, country)
   return (
     // A desk page: the site's notices, footer and toasts are hidden on it.
     <article className="flex flex-col gap-6" data-quiet-chrome>
@@ -51,11 +56,11 @@ export async function CheckInHome({
                 {event.firstStart ? (
                   <span className="text-muted-foreground">
                     {' '}
-                    · {dateLabel(event.firstStart, locale, event.timeZone)}
+                    · {dateLabel(event.firstStart, format, event.timeZone)}
                     {event.lastEnd &&
-                    dateLabel(event.lastEnd, locale, event.timeZone) !==
-                      dateLabel(event.firstStart, locale, event.timeZone)
-                      ? ` – ${dateLabel(event.lastEnd, locale, event.timeZone)}`
+                    dateLabel(event.lastEnd, format, event.timeZone) !==
+                      dateLabel(event.firstStart, format, event.timeZone)
+                      ? ` – ${dateLabel(event.lastEnd, format, event.timeZone)}`
                       : ''}
                   </span>
                 ) : null}

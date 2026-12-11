@@ -1,8 +1,9 @@
 'use client'
 
-import { useFormatter, useTimeZone, useTranslations } from 'next-intl'
+import { useTimeZone, useTranslations } from 'next-intl'
 
 import { useReaderZone } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { useLetterVerification } from '@pravahaone/payload-donation/client/react'
 import { giftZoneOf } from '@pravahaone/payload-donation/lib'
 import { Section } from '@pravahaone/ui/components/layout/section'
@@ -16,7 +17,7 @@ import { Section } from '@pravahaone/ui/components/layout/section'
  */
 export const VerifyClient = ({ code }: { code: string }) => {
   const t = useTranslations('donation.verify')
-  const format = useFormatter()
+  const format = useSiteFormatter()
   const timeZone = useReaderZone(useTimeZone())
   // An answer that could not be read is no verification.
   const verification = useLetterVerification(code)

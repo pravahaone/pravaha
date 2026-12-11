@@ -824,7 +824,9 @@ as the module does: the hero's background and its measured scrim
 (`HeroBackground`, `heroTextTreatment`, `headerOverlayAttrs`, and
 `HeaderOverlaySentinel`, which a hero over the header renders last so the
 header's background returns once the hero scrolls away) and the
-listing's dates (`formatListingDate`, `byDay`, `formatDay`, `formatTime`);
+listing's dates (`formatListingDate`, `byDay`, `formatDay`, `formatTime`,
+which take the page's formatter from `getSiteFormatter` on the server or
+`useSiteFormatter` in a client component);
 the search UI
 (`Search`, `SearchResults`, and `CommandPalette`, which the header mounts
 itself); `EditBar` and `EditTarget`, the staff-only bar that links a page to

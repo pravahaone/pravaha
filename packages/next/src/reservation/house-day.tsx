@@ -10,7 +10,8 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
   houseDayPath,
@@ -50,14 +51,22 @@ export function HouseDayView({
 }: HouseDayViewProps) {
   const t = useTranslations('reservation.stayCheckIn')
   const tt = useTranslations('reservation.ticket')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const [query, setQuery] = useState('')
   const zone = day.house.timeZone
   const dateLabel = (iso: string) =>
-    formatDateTime(iso, locale, zone, { dateStyle: 'medium' })
+    format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, zone))
   // The day itself, read at noon so no zone moves it to another date.
-  const dayLabel = formatDateTime(`${day.day}T12:00:00.000Z`, locale, 'UTC', {
-    dateStyle: 'full',
-  })
+  const dayLabel = format.dateTime(
+    new Date(`${day.day}T12:00:00.000Z`),
+    zoneOptions(
+      {
+        dateStyle: 'full',
+      },
+      'UTC',
+    ),
+  )
   const wanted = query.trim().toLocaleLowerCase(locale)
   const matches = (row: HouseStayRow) =>
     !wanted ||
@@ -152,7 +161,7 @@ export function HouseDayView({
                               amount: formatAmount(
                                 row.owing,
                                 row.currency,
-                                locale,
+                                formatAs,
                               ),
                             })}
                           </Badge>

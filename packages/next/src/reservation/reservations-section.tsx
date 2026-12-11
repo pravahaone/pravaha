@@ -7,8 +7,8 @@ import { useTimeZone, useTranslations } from 'next-intl'
 
 import {
   countryLabel,
-  formatDateTimeRange,
   formatPhoneDisplay,
+  zoneOptions,
   type CountryCode,
 } from '@pravahaone/core/lib'
 import {
@@ -16,6 +16,7 @@ import {
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import {
   AccountGate,
   AddressDialog,
@@ -130,13 +131,22 @@ const ReservationsContent = ({
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const tCommon = useTranslations('reservation.common')
   const tMoney = useTranslations('reservation.money')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
 
   // In the visitor's language, on the house's clock with its zone named.
   const spanLabel = (start: string, end: string, place: unknown) =>
-    formatDateTimeRange(start, end, locale, timeZoneOf(place) ?? siteZone, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })
+    format.dateTimeRange(
+      new Date(start),
+      new Date(end),
+      zoneOptions(
+        {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        },
+        timeZoneOf(place) ?? siteZone,
+      ),
+    )
 
   const statusLabel = (status: string) =>
     Object.hasOwn(STATUS_KEYS, status)
@@ -306,14 +316,14 @@ const ReservationsContent = ({
                     {paymentLabel(
                       reservation.payment,
                       tMoney,
-                      locale,
+                      formatAs,
                       currency,
                     ) ? (
                       <span className="text-sm text-muted-foreground">
                         {paymentLabel(
                           reservation.payment,
                           tMoney,
-                          locale,
+                          formatAs,
                           currency,
                         )}
                       </span>

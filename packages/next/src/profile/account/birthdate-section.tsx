@@ -4,13 +4,14 @@ import { useState, type ComponentProps } from 'react'
 import dynamic from 'next/dynamic'
 import { useMutation } from '@tanstack/react-query'
 import { CalendarIcon } from 'lucide-react'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import {
   EARLIEST_BIRTH_YEAR,
@@ -133,14 +134,15 @@ export const BirthdateSection = ({
 }) => {
   const t = useTranslations('profile.birthdate')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
-  const formatter = useFormatter()
+  const formatter = useSiteFormatter()
   const locale = useLocale()
+  const formatAs = useFormattingLocale()
 
   // A local-time date as the visitor's language writes it in full: the form
   // the typed field shows as its example and is filled with from the
   // calendar, and the form `parseTypedDate` reads.
   const writeDate = (date: Date) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(date)
+    new Intl.DateTimeFormat(formatAs, { dateStyle: 'long' }).format(date)
   const example = writeDate(new Date(1985, 2, 15))
   // The date as typed, and the day it names: the calendar and the typed
   // field set both, so a day, a month and a year are given together or not

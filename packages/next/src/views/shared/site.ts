@@ -7,6 +7,7 @@ import { getTranslations } from 'next-intl/server'
 import { getPayload, type Payload } from 'payload'
 
 import { pravahaConfigOf } from '@pravahaone/core/plugin'
+import { getSiteFormatter } from '@pravahaone/next/content'
 import { contentServer } from '@pravahaone/payload-content/server'
 
 import type { ConfigArg, ViewArgs } from './args'
@@ -29,6 +30,10 @@ export const readerOf = cache(async (config: ConfigArg, locale: string) => {
 /** Returns the site's `pravaha.config.ts`, from the same config. */
 export const pravahaOf = async (config: ConfigArg) =>
   pravahaConfigOf(await config)
+
+/** Returns the page's formatter: its language in the site's country. */
+export const formatterOf = async (config: ConfigArg, locale: string) =>
+  getSiteFormatter(locale, (await pravahaOf(config)).site.country)
 
 /**
  * The route's locale when the site has it; any other is a 404, as Next

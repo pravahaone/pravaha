@@ -63,6 +63,29 @@ create and run a migration with it. A site that also sets
 `admin.timezones.defaultTimezone` must set the same zone, or `pravaha()`
 refuses to start.
 
+## Country
+
+`site.country` is optional: the site's country, a two-letter ISO 3166-1
+code (`GB`). With the language of a page or a message it decides how dates,
+times, numbers and amounts are written. The locale they are written in is
+the language with the country as its region, so `en` with `GB` writes
+"10 December 2026 at 19:00" and `es` with `US` writes "$1,234.50". A
+language that already names a region (`pt-BR`) keeps its own. Unset, the
+language alone decides, which for `en` is the United States' way and for
+`es` is Spain's. The page's locale, its messages and its links stay the
+language. `pravaha()` puts the country in Payload's `admin.custom.country`,
+where each module reads it (`siteCountryOf` from `@pravahaone/shared`), and
+the site's pages read it from the configuration.
+
+```ts title="src/pravaha.config.ts"
+site: {
+  locales: [{ code: 'en', label: 'English' }],
+  defaultLocale: 'en',
+  timeZone: 'Europe/London',
+  country: 'GB',
+}
+```
+
 ## Currency
 
 `currency` is the site's one currency, a three-letter ISO 4217 code

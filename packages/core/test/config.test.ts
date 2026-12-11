@@ -75,6 +75,16 @@ describe('defineConfig', () => {
     ).toThrow(/expected an IANA time zone/)
   })
 
+  it('takes the site’s country as a two-letter code, and none unless named', () => {
+    expect(defineConfig({ site }).site.country).toBeUndefined()
+    expect(
+      defineConfig({ site: { ...site, country: 'GB' } }).site.country,
+    ).toBe('GB')
+    expect(() =>
+      defineConfig({ site: { ...site, country: 'UK' as never } }),
+    ).toThrow(/expected a two-letter country code/)
+  })
+
   it('rejects an unknown key rather than ignoring it', () => {
     expect(() => defineConfig({ site, locale: 'en' } as never)).toThrow(
       /Invalid pravaha.config.ts/,

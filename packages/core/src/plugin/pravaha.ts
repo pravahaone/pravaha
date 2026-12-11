@@ -295,6 +295,16 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
                 ]),
       },
       user: payloadConfig.admin?.user ?? USERS_SLUG,
+      // The site's country, which the modules read with the page's or the
+      // message's language to write dates and amounts (`siteCountryOf`).
+      ...(config.site.country
+        ? {
+            custom: {
+              ...payloadConfig.admin?.custom,
+              country: config.site.country,
+            },
+          }
+        : {}),
     }
 
     payloadConfig.localization ??= {

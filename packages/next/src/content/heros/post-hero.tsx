@@ -1,11 +1,12 @@
 import { Fragment } from 'react'
 import { cn } from 'cn'
-import { getTranslations } from 'next-intl/server'
+import { getTimeZone, getTranslations } from 'next-intl/server'
 
 import { formatByline } from '@pravahaone/payload-content/lib'
 import type { Post } from '@pravahaone/payload-content/types'
 
 import { formatListingDate } from '../listing/format-date'
+import { getSiteFormatter } from '../site-formatter'
 import {
   headerOverlayAttrs,
   HeroBackground,
@@ -21,9 +22,12 @@ import { HeaderOverlaySentinel } from './overlay-sentinel'
  * treatment and the header overlay apply only over an image.
  */
 export async function PostHero({
+  country,
   locale,
   post,
 }: {
+  /** The site's country (`siteCountryOf`), which the date is written in with the page's language. */
+  country?: string
   /**
    * The page's locale; the labels beside the byline and the date are messages.
    */
@@ -31,6 +35,9 @@ export async function PostHero({
   post: Post
 }) {
   const t = await getTranslations({ locale, namespace: 'content.posts' })
+  const format = await getSiteFormatter(locale, country)
+  // `publishedAt` is a moment: its day is the one on the site's clock.
+  const timeZone = await getTimeZone({ locale })
   const { heroImage, publishedAt, title, tags } = post
 
   // The biographies the post is shown under, populated by the read (bare
@@ -106,7 +113,7 @@ export async function PostHero({
                 <p className="text-sm">{t('published')}</p>
 
                 <time dateTime={publishedAt}>
-                  {formatListingDate(publishedAt, locale)}
+                  {formatListingDate(publishedAt, format, {}, timeZone)}
                 </time>
               </div>
             )}

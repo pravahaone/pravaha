@@ -7,7 +7,7 @@ import { ListingDate } from '../listing-date'
  * any count. Needs a date: the block offers it only to collections that
  * have one.
  */
-export function TimelineView({ items, locale }: ListingViewProps) {
+export function TimelineView({ country, items, locale }: ListingViewProps) {
   return (
     <ol className="relative ms-3 flex flex-col gap-8 border-s border-border ps-6">
       {items.map((item) => (
@@ -18,6 +18,7 @@ export function TimelineView({ items, locale }: ListingViewProps) {
           />
           {item.date && (
             <ListingDate
+              country={country}
               className="block text-sm text-muted-foreground"
               date={item.date}
               dated={item.dated}

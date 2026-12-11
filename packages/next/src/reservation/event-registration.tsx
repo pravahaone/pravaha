@@ -2,13 +2,14 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 import {
   Turnstile,
   turnstileEnabled,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import {
   requestRegistration,
@@ -143,7 +144,7 @@ const VisitorRegistration = ({
   const tForm = useTranslations('reservation.registrations.form')
   const tCommon = useTranslations('reservation.common')
   const tParty = useTranslations('reservation.party')
-  const format = useFormatter()
+  const format = useSiteFormatter()
   const locale = useLocale()
   const refusal = useRefusalMessage()
   const [captchaToken, setCaptchaToken] = useState<null | string>(null)

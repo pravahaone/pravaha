@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Calendar } from '@pravahaone/ui/components/ui/calendar'
 
 import { CMSLink } from '../../link'
+import { useFormattingLocale, useSiteFormatter } from '../../use-site-formatter'
 import type { ListingViewProps } from '../item'
 import { byDay, formatDay, formatTime } from '../schedule'
 
@@ -22,12 +23,16 @@ const toDate = (day: string): Date => new Date(`${day}T12:00:00`)
  * which is shown the agenda alone. A client component, since a chosen day is
  * state; the items were read on the server.
  */
-export function MonthView({ items, locale, subscribe }: ListingViewProps) {
+export function MonthView({ items, subscribe }: ListingViewProps) {
   const t = useTranslations('content.listing')
+  const formatter = useSiteFormatter()
   const days = useMemo(() => byDay(items), [items])
   const busy = useMemo(() => days.map(({ day }) => toDate(day)), [days])
   const [chosen, setChosen] = useState<string | undefined>(days[0]?.day)
   const chosenItems = days.find(({ day }) => day === chosen)?.items ?? []
+  const locale = useFormattingLocale()
+  // The grid's dates are the browser's local ones (`toDate`), so its caption
+  // and weekdays are written on the browser's clock.
   const formatters = useMemo(
     () => ({
       formatCaption: (date: Date) =>
@@ -61,7 +66,7 @@ export function MonthView({ items, locale, subscribe }: ListingViewProps) {
           {chosen ? (
             <>
               <h3 className="text-sm font-medium text-muted-foreground">
-                <time dateTime={chosen}>{formatDay(chosen, locale)}</time>
+                <time dateTime={chosen}>{formatDay(chosen, formatter)}</time>
               </h3>
               {chosenItems.length > 0 ? (
                 <ul className="mt-2 flex flex-col divide-y">
@@ -82,12 +87,12 @@ export function MonthView({ items, locale, subscribe }: ListingViewProps) {
                           <time dateTime={item.schedule.start}>
                             {formatTime(
                               item.schedule.start,
-                              locale,
+                              formatter,
                               item.timeZone,
                             )}
                           </time>
                           {item.schedule.end &&
-                            ` – ${formatTime(item.schedule.end, locale, item.timeZone)}`}
+                            ` – ${formatTime(item.schedule.end, formatter, item.timeZone)}`}
                         </span>
                       )}
                     </li>
@@ -107,7 +112,7 @@ export function MonthView({ items, locale, subscribe }: ListingViewProps) {
         {days.map(({ day, items }) => (
           <li key={day}>
             <h3 className="text-sm font-medium text-muted-foreground">
-              <time dateTime={day}>{formatDay(day, locale)}</time>
+              <time dateTime={day}>{formatDay(day, formatter)}</time>
             </h3>
             <ul className="mt-2 flex flex-col divide-y">
               {items.map((item) => (

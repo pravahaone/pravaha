@@ -7,9 +7,14 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import type { Outcome } from '@pravahaone/core/api'
-import { formatDateTime, refusalOf } from '@pravahaone/core/lib'
+import { zoneOptions, refusalOf } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
-import { formatAmount } from '@pravahaone/payload-payment/lib'
+import {
+  useFormattingLocale,
+  useSiteFormatter,
+  type SiteFormatter,
+} from '@pravahaone/next/content'
+import { formatAmount, minorOf, typedOf } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
   changeRegistration,
@@ -18,11 +23,10 @@ import {
   recordCheckInWaiver,
   undoCheckIn,
 } from '@pravahaone/payload-reservation/api'
-import {
-  minorUnitsOf,
-  type CheckInContact,
-  type CheckInRegistration,
-  type CheckInSession,
+import type {
+  CheckInContact,
+  CheckInRegistration,
+  CheckInSession,
 } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
@@ -37,17 +41,23 @@ import {
 import { sessionName } from './session-name'
 
 // On the venue's clock (the event's location's zone), whatever the phone's.
-const timeLabel = (iso: string, locale: string, timeZone: string) =>
-  formatDateTime(iso, locale, timeZone, { timeStyle: 'short' })
+const timeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(new Date(iso), zoneOptions({ timeStyle: 'short' }, timeZone))
 
-const dateLabel = (iso: string, locale: string, timeZone: string) =>
-  formatDateTime(iso, locale, timeZone, { dateStyle: 'medium' })
+const dateLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, timeZone))
 
-const dateTimeLabel = (iso: string, locale: string, timeZone: string) =>
-  formatDateTime(iso, locale, timeZone, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+const dateTimeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
+  format.dateTime(
+    new Date(iso),
+    zoneOptions(
+      {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      },
+      timeZone,
+    ),
+  )
 
 /**
  * Returns a language's name in the page's language: `bn` reads "Bangla" on
@@ -114,6 +124,8 @@ export function CheckInScreen({
   const t = useTranslations('reservation.checkIn')
   const tt = useTranslations('reservation.ticket')
   const tc = useTranslations('reservation.common')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -137,7 +149,6 @@ export function CheckInScreen({
     registration.payment.agreed - registration.payment.paid,
     0,
   )
-  const units = minorUnitsOf(registration.payment.currency)
 
   // Who is unticked per session: everyone not yet in is ticked unless the
   // desk unticks them, so a name added after the page loaded is ticked too.
@@ -192,14 +203,14 @@ export function CheckInScreen({
     act(() => undoCheckIn(registration.id, checkInId), t('undone'))
 
   const pay = ({ amount, method, reference }: CheckInPayment) => {
-    const minor = Math.round(Number(amount) * units)
+    const minor = minorOf(amount, registration.payment.currency) ?? 0
     // The server refuses this too, but a refusal carries no amount, so the
     // page that lets the desk type one says the bound.
     if (minor > owing) {
       setNotice(null)
       setError(
         t('moreThanOwing', {
-          amount: formatAmount(owing, registration.payment.currency, locale),
+          amount: formatAmount(owing, registration.payment.currency, formatAs),
         }),
       )
       return Promise.resolve(false)
@@ -280,7 +291,7 @@ export function CheckInScreen({
           {session.label ? `${session.label}: ` : ''}
           {dateTimeLabel(
             session.startTime,
-            locale,
+            format,
             registration.event.timeZone,
           )}
         </legend>
@@ -307,7 +318,7 @@ export function CheckInScreen({
                         by: row.by,
                         time: timeLabel(
                           row.at,
-                          locale,
+                          format,
                           registration.event.timeZone,
                         ),
                       })}
@@ -355,7 +366,7 @@ export function CheckInScreen({
             {t('opensAt', {
               time: dateTimeLabel(
                 session.opensAt,
-                locale,
+                format,
                 registration.event.timeZone,
               ),
             })}
@@ -373,7 +384,7 @@ export function CheckInScreen({
                   count: chosen.length,
                   session: sessionName(
                     session,
-                    locale,
+                    format,
                     registration.event.timeZone,
                   ),
                 })
@@ -557,13 +568,13 @@ export function CheckInScreen({
             <p className="text-sm text-muted-foreground">
               {dateLabel(
                 registration.stay.stay.arrival,
-                locale,
+                format,
                 registration.event.timeZone,
               )}{' '}
               –{' '}
               {dateLabel(
                 registration.stay.stay.departure,
-                locale,
+                format,
                 registration.event.timeZone,
               )}
             </p>
@@ -580,7 +591,7 @@ export function CheckInScreen({
               {formatAmount(
                 registration.payment.agreed,
                 registration.payment.currency,
-                locale,
+                formatAs,
               )}
             </dd>
             <dt className="font-medium">{t('paid')}</dt>
@@ -588,7 +599,7 @@ export function CheckInScreen({
               {formatAmount(
                 registration.payment.paid,
                 registration.payment.currency,
-                locale,
+                formatAs,
               )}{' '}
               · {tt(`payment_${registration.payment.status}` as never)}
             </dd>
@@ -602,12 +613,12 @@ export function CheckInScreen({
                         {formatAmount(
                           entry.amount,
                           registration.payment.currency,
-                          locale,
+                          formatAs,
                         )}{' '}
                         · {t(`method_${entry.method}` as never)} ·{' '}
                         {dateTimeLabel(
                           entry.at,
-                          locale,
+                          format,
                           registration.event.timeZone,
                         )}
                         {entry.by ? ` · ${entry.by}` : ''}
@@ -626,7 +637,7 @@ export function CheckInScreen({
         registration.payment.status !== 'processing' &&
         (holds || waiting) ? (
           <CheckInPaymentForm
-            initialAmount={String(owing / units)}
+            initialAmount={typedOf(owing, registration.payment.currency)}
             onTake={pay}
             pending={busy}
           />
@@ -642,7 +653,7 @@ export function CheckInScreen({
               date: registration.waiver.acceptedAt
                 ? dateTimeLabel(
                     registration.waiver.acceptedAt,
-                    locale,
+                    format,
                     registration.event.timeZone,
                   )
                 : '-',

@@ -1,8 +1,13 @@
 'use client'
 
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
-import { formatAmount, minorUnitsOf } from '@pravahaone/payload-payment/lib'
+import { useFormattingLocale } from '@pravahaone/next/content'
+import {
+  formatAmount,
+  minorOf,
+  minorUnitsOf,
+} from '@pravahaone/payload-payment/lib'
 import {
   PricingError,
   quote,
@@ -51,14 +56,6 @@ export const quoteLabel = (
   }
 }
 
-/** An amount typed in the currency's major unit, kept in the smallest; blank is none. */
-const smallestUnitsOf = (typed: string, units: number): null | number => {
-  const value = typed.trim()
-  if (value === '') return null
-  const major = Number(value)
-  return Number.isFinite(major) ? Math.round(major * units) : null
-}
-
 /**
  * A price in one line, for a list of what a house charges: a fixed amount
  * per its unit, or the least a guest may choose.
@@ -72,12 +69,12 @@ export function PriceSummary({
   pricing: null | Pricing
 }) {
   const t = useTranslations('reservation.money')
-  const locale = useLocale()
+  const formatAs = useFormattingLocale()
   const mode = pricing?.mode ?? 'free'
   if (mode === 'free' || mode === 'inherit') return <>{t('freeShort')}</>
   const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'person'
   const amountOf = (amount: number) =>
-    formatAmount(amount, pricing?.currency ?? currency, locale)
+    formatAmount(amount, pricing?.currency ?? currency, formatAs)
   return (
     <>
       {mode === 'fixed'
@@ -127,7 +124,7 @@ export function PriceChooser({
   subject?: PriceSubject
 }) {
   const t = useTranslations('reservation.money')
-  const locale = useLocale()
+  const formatAs = useFormattingLocale()
   const mode = pricing?.mode ?? 'free'
   if (mode === 'free' || mode === 'inherit') {
     return (
@@ -137,7 +134,7 @@ export function PriceChooser({
   const currency = pricing?.currency ?? pluginCurrency
   const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'person'
   const total = quoteLabel(pricing, { chosen, guestCount, nights, sessions })
-  const amountOf = (amount: number) => formatAmount(amount, currency, locale)
+  const amountOf = (amount: number) => formatAmount(amount, currency, formatAs)
   // The yen has no minor unit and the dinar three: a typed amount is scaled
   // by the currency's own.
   const units = minorUnitsOf(currency)
@@ -177,7 +174,7 @@ export function PriceChooser({
             inputMode="decimal"
             min={0}
             onChange={(event) =>
-              onChosen(smallestUnitsOf(event.target.value, units))
+              onChosen(minorOf(event.target.value, currency))
             }
             step={1 / units}
             type="number"
@@ -220,9 +217,7 @@ export function PriceChooser({
             inputMode="decimal"
             min={0}
             onChange={(event) =>
-              onGift(
-                Math.max(0, smallestUnitsOf(event.target.value, units) ?? 0),
-              )
+              onGift(Math.max(0, minorOf(event.target.value, currency) ?? 0))
             }
             step={1 / units}
             type="number"
@@ -243,7 +238,7 @@ export function PriceChooser({
 /**
  * One line on where a booking's money stands, for the account lists, in the
  * reader's language: the caller passes its `reservation.money` translator
- * and its locale.
+ * and the locale amounts are written in (`useFormattingLocale`).
  */
 export const paymentLabel = (
   payment:

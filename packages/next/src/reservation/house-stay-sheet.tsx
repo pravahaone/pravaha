@@ -17,9 +17,10 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import type { Outcome } from '@pravahaone/core/api'
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
-import { formatAmount } from '@pravahaone/payload-payment/lib'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
+import { formatAmount, minorOf, typedOf } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
   houseCheckIn,
@@ -28,10 +29,7 @@ import {
   houseUndoCheckIn,
   recordHousePayment,
 } from '@pravahaone/payload-reservation/api'
-import {
-  minorUnitsOf,
-  type HouseStay,
-} from '@pravahaone/payload-reservation/lib'
+import type { HouseStay } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
@@ -66,7 +64,6 @@ export type HouseStaySheetProps = {
 export function HouseStaySheet({
   dayHref,
   giftsRecorded,
-  locale,
   stay,
 }: HouseStaySheetProps) {
   const t = useTranslations('reservation.stayCheckIn')
@@ -74,6 +71,8 @@ export function HouseStaySheet({
   const tt = useTranslations('reservation.ticket')
   const tf = useTranslations('reservation.stayForm')
   const tc = useTranslations('reservation.common')
+  const format = useSiteFormatter()
+  const formatAs = useFormattingLocale()
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const router = useRouter()
   const [pending, startTransition] = useTransition()
@@ -83,16 +82,21 @@ export function HouseStaySheet({
 
   const zone = stay.house.timeZone
   const when = (iso: string) =>
-    formatDateTime(iso, locale, zone, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    })
+    format.dateTime(
+      new Date(iso),
+      zoneOptions(
+        {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        },
+        zone,
+      ),
+    )
   const day = (iso: string) =>
-    formatDateTime(iso, locale, zone, { dateStyle: 'medium' })
+    format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, zone))
   const money = (amount: number) =>
-    formatAmount(amount, stay.payment.currency, locale)
+    formatAmount(amount, stay.payment.currency, formatAs)
   const owing = Math.max(stay.payment.agreed - stay.payment.paid, 0)
-  const units = minorUnitsOf(stay.payment.currency)
   const open = stay.status === 'confirmed' || stay.status === 'pending'
   const takesGifts = giftsRecorded && !stay.hosted
 
@@ -126,7 +130,7 @@ export function HouseStaySheet({
     })
 
   const pay = async ({ amount, method, reference }: CheckInPayment) => {
-    const minor = Math.round(Number(amount) * units)
+    const minor = minorOf(amount, stay.payment.currency) ?? 0
     // The server refuses these too, but a refusal carries no amount, so the
     // page that lets the desk type one says the bound.
     if (!takesGifts && minor > owing) {
@@ -359,7 +363,9 @@ export function HouseStaySheet({
         stay.payment.status !== 'processing' &&
         (owing > 0 || takesGifts) ? (
           <CheckInPaymentForm
-            initialAmount={owing > 0 ? String(owing / units) : ''}
+            initialAmount={
+              owing > 0 ? typedOf(owing, stay.payment.currency) : ''
+            }
             note={takesGifts ? t('giftNote') : t('noGiftNote')}
             onTake={pay}
             pending={busy}

@@ -77,6 +77,7 @@ export const downloadDonationReceiptPdf = async ({
   donationId,
   donorName,
   filename,
+  locale,
   methodLabel,
   org,
   signatoryName,
@@ -89,6 +90,8 @@ export const downloadDonationReceiptPdf = async ({
   donationId: string
   donorName: string
   filename: string
+  /** The letter's language in the site's country (`formattingLocale`). */
+  locale: string
   methodLabel: string
   org: LetterOrg
   signatoryName: null | string
@@ -111,6 +114,7 @@ export const downloadDonationReceiptPdf = async ({
       donation,
       donorName,
       footer,
+      locale,
       logo,
       methodLabel,
       org,
@@ -133,6 +137,7 @@ export const downloadAnnualLetterPdf = async ({
   filename,
   generatedAtLabel,
   donations,
+  locale,
   org,
   signatoryName,
   signatoryTitle,
@@ -148,6 +153,8 @@ export const downloadAnnualLetterPdf = async ({
   filename: string
   generatedAtLabel: string
   donations: AnnualLetterDonationRow[]
+  /** The letter's language in the site's country (`formattingLocale`). */
+  locale: string
   org: LetterOrg
   signatoryName: null | string
   signatoryTitle: null | string
@@ -172,6 +179,7 @@ export const downloadAnnualLetterPdf = async ({
       footer,
       generatedAtLabel,
       donations,
+      locale,
       logo,
       org,
       totals,

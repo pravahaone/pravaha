@@ -2,7 +2,7 @@ import { cache } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { jsonLdScript } from '@pravahaone/core/lib'
+import { jsonLdScript, siteCountryOf } from '@pravahaone/core/lib'
 import { EventDetail } from '@pravahaone/next/reservation'
 import { listableEntry } from '@pravahaone/payload-content/registries'
 import { getImageURL } from '@pravahaone/payload-content/server'
@@ -127,6 +127,7 @@ export async function EventPage({ config, params }: EventArgs) {
       ) : null}
       <EventDetail
         albums={albums}
+        country={siteCountryOf(payload)}
         currency={reservationOptions(payload).currency}
         event={event}
         locale={locale}

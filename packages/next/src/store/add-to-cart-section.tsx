@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 
+import { useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { priceOf } from '@pravahaone/payload-store/lib'
 import type {
@@ -46,7 +47,6 @@ const typeIdOf = (option: VariantOption): string =>
  * in a Suspense boundary for that reason.
  */
 export function AddToCartSection({
-  locale,
   product,
 }: {
   locale: string
@@ -55,6 +55,7 @@ export function AddToCartSection({
   const { isLoading: userLoading } = useCurrentUser()
   const { addItem, cart, isLoading: cartLoading } = useCart()
   const { currency, formatCurrency } = useCurrency()
+  const formatAs = useFormattingLocale()
   const t = useTranslations('store.product')
   const searchParams = useSearchParams()
 
@@ -150,7 +151,7 @@ export function AddToCartSection({
     <div className="flex flex-col gap-4">
       {typeof activePrice === 'number' ? (
         <p className="text-2xl font-medium">
-          {formatCurrency(activePrice, { locale })}
+          {formatCurrency(activePrice, { locale: formatAs })}
         </p>
       ) : product.enableVariants ? (
         <p className="text-sm text-muted-foreground">{t('selectOptions')}</p>

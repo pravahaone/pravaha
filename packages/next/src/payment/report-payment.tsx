@@ -4,13 +4,14 @@ import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
 import { useRefusalMessage } from '@pravahaone/core/react'
+import { useFormattingLocale } from '@pravahaone/next/content'
 import {
   REPORT_METHODS,
   reportPayment,
   type PaymentReportView,
   type ReportMethod,
 } from '@pravahaone/payload-payment/api'
-import { formatAmount, minorUnitsOf } from '@pravahaone/payload-payment/lib'
+import { formatAmount, minorOf, typedOf } from '@pravahaone/payload-payment/lib'
 import {
   refuseForm,
   useFormValues,
@@ -36,7 +37,6 @@ export const ReportPayment = ({
   doc,
   gift = false,
   instructions,
-  locale,
   onReported,
   owing,
   target,
@@ -58,24 +58,24 @@ export const ReportPayment = ({
   target: string
 }) => {
   const t = useTranslations('payment.report')
+  const formatAs = useFormattingLocale()
   const tm = useTranslations('payment.methods')
   const refusal = useRefusalMessage()
   const id = useId()
   const [sent, setSent] = useState(false)
-  const units = minorUnitsOf(currency)
   // Toward a record that owes, whether the amount typed is more than that,
   // in minor units as the report is sent.
   const over = (amount: string) =>
     !gift &&
     Boolean(owing && owing > 0) &&
-    Math.round(Number(amount) * units) > owing!
+    (minorOf(amount, currency) ?? 0) > owing!
   const methods = REPORT_METHODS.filter((method) =>
     instructions.some((row) => row.method === method),
   )
   const form = usePravahaForm({
     defaultValues: {
       accountLast4: '',
-      amount: owing && owing > 0 ? String(owing / units) : '',
+      amount: owing && owing > 0 ? typedOf(owing, currency) : '',
       bank: '',
       checkNumber: '',
       method: (methods[0] ?? 'zelle') as ReportMethod,
@@ -89,7 +89,7 @@ export const ReportPayment = ({
       setSent(false)
       try {
         const outcome = await reportPayment({
-          amount: Math.round(Number(value.amount) * units),
+          amount: minorOf(value.amount, currency) ?? 0,
           ...(value.method === 'check'
             ? {
                 check: {
@@ -155,7 +155,7 @@ export const ReportPayment = ({
               <field.TextField
                 description={
                   owing && owing > 0
-                    ? formatAmount(owing, currency, locale)
+                    ? formatAmount(owing, currency, formatAs)
                     : undefined
                 }
                 id={`${id}-amount`}

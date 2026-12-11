@@ -11,7 +11,13 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, localeParams, payloadOf } from '../shared/site'
+import {
+  contentOf,
+  formatterOf,
+  localeIn,
+  localeParams,
+  payloadOf,
+} from '../shared/site'
 import { pageDocument, publishedSlugs } from './read'
 
 type LegalArgs = ViewArgs<{ locale: string; slug?: string }>
@@ -57,13 +63,14 @@ export async function LegalPage({ config, params }: LegalArgs) {
   const document = await documentOf(config, slug, locale)
   if (!document) notFound()
 
-  const [{ isEnabled: draft }, t] = await Promise.all([
+  const [{ isEnabled: draft }, t, format] = await Promise.all([
     draftMode(),
     getTranslations({ locale, namespace: 'content.legal' }),
+    formatterOf(config, locale),
   ])
   // A day, not a moment: read in UTC, as the day it was stored as.
   const effectiveDate = document.effectiveDate
-    ? new Date(document.effectiveDate).toLocaleDateString(locale, {
+    ? format.dateTime(new Date(document.effectiveDate), {
         day: 'numeric',
         month: 'long',
         timeZone: 'UTC',

@@ -120,6 +120,11 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
@@ -156,8 +161,8 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 655
+        "files": 10,
+        "lines": 682
       }
     },
     {
@@ -202,6 +207,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -303,6 +309,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -349,8 +365,8 @@
         }
       ],
       "meta": {
-        "files": 26,
-        "lines": 1721
+        "files": 28,
+        "lines": 1763
       }
     },
     {
@@ -453,6 +469,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/blocks/gallery.tsx",
@@ -661,8 +687,8 @@
         }
       ],
       "meta": {
-        "files": 54,
-        "lines": 3816
+        "files": 56,
+        "lines": 3893
       }
     },
     {
@@ -963,6 +989,7 @@
       "title": "PostHero",
       "description": "The post hero: tags, title, authors and date bottom-aligned over heroImage, or an ordinary title block when there is no image.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "@pravahaone/theme",
         "cn",
@@ -981,6 +1008,11 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/heros/background.tsx",
@@ -1024,8 +1056,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 723
+        "files": 11,
+        "lines": 748
       }
     },
     {
@@ -1036,6 +1068,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "@pravahaone/theme",
         "cn",
@@ -1122,6 +1155,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -1203,8 +1246,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 1955
+        "files": 32,
+        "lines": 1997
       }
     },
     {
@@ -1241,6 +1284,7 @@
       "title": "ListingDate",
       "description": "A date as far as it is known, in a <time>: the period its precision names, a span where it has an end, and \"c.\" in the page's language where it is approximate.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "next-intl"
       ],
@@ -1252,14 +1296,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 76
+        "files": 3,
+        "lines": 103
       }
     },
     {
@@ -1269,6 +1318,7 @@
       "description": "A grid of cards: picture, title, summary, date and where; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1333,14 +1383,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 778
+        "files": 12,
+        "lines": 808
       }
     },
     {
@@ -1409,7 +1464,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 672
+        "lines": 674
       }
     },
     {
@@ -1419,6 +1474,7 @@
       "description": "Titles down the page, with a date where the item has one; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1451,14 +1507,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 333
+        "files": 6,
+        "lines": 363
       }
     },
     {
@@ -1505,7 +1566,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 476
+        "lines": 478
       }
     },
     {
@@ -1519,7 +1580,8 @@
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
-        "next"
+        "next",
+        "next-intl"
       ],
       "registryDependencies": [
         "button",
@@ -1537,6 +1599,11 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/item.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/item.ts"
@@ -1548,8 +1615,8 @@
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 372
+        "files": 5,
+        "lines": 402
       }
     },
     {
@@ -1559,6 +1626,7 @@
       "description": "Items down a line, each at its date, in the order the listing gave them; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1591,14 +1659,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 346
+        "files": 6,
+        "lines": 376
       }
     },
     {
@@ -1733,6 +1806,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1798,6 +1872,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -1874,8 +1958,8 @@
         }
       ],
       "meta": {
-        "files": 25,
-        "lines": 1629,
+        "files": 27,
+        "lines": 1671,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -1895,6 +1979,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1955,6 +2040,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -2031,8 +2126,8 @@
         }
       ],
       "meta": {
-        "files": 24,
-        "lines": 1592,
+        "files": 26,
+        "lines": 1634,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2050,6 +2145,7 @@
       "title": "DocumentsBlock",
       "description": "Files with a label and a date, each a download: the label is the link, and the file's kind, size and date sit beside it so a reader knows what a click fetches.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "lucide-react",
         "next-intl"
@@ -2065,11 +2161,21 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 118,
+        "files": 4,
+        "lines": 158,
         "renderer": {
           "kind": "blocks",
           "key": "documents",
@@ -2160,6 +2266,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/blocks/gallery.tsx",
@@ -2303,8 +2419,8 @@
         }
       ],
       "meta": {
-        "files": 38,
-        "lines": 2499,
+        "files": 40,
+        "lines": 2541,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2390,6 +2506,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -2485,6 +2602,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -2526,8 +2653,8 @@
         }
       ],
       "meta": {
-        "files": 24,
-        "lines": 1592,
+        "files": 26,
+        "lines": 1634,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2611,6 +2738,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "@pravahaone/theme",
         "cn",
@@ -2675,6 +2803,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/blocks/gallery.tsx",
@@ -2763,8 +2901,8 @@
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1832,
+        "files": 29,
+        "lines": 1874,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -2784,6 +2922,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -2847,6 +2986,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/blocks/gallery.tsx",
@@ -2925,8 +3074,8 @@
         }
       ],
       "meta": {
-        "files": 25,
-        "lines": 1614,
+        "files": 27,
+        "lines": 1656,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -2946,6 +3095,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3041,6 +3191,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -3087,8 +3247,8 @@
         }
       ],
       "meta": {
-        "files": 25,
-        "lines": 1660,
+        "files": 27,
+        "lines": 1702,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3130,6 +3290,11 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/item.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/item.ts"
@@ -3141,8 +3306,8 @@
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 350,
+        "files": 5,
+        "lines": 378,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3187,6 +3352,11 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/item.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/item.ts"
@@ -3195,11 +3365,16 @@
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 404,
+        "files": 6,
+        "lines": 454,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3219,6 +3394,7 @@
       "description": "A grid of cards: picture, title, summary, date and where; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3283,14 +3459,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 778,
+        "files": 12,
+        "lines": 808,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3369,7 +3550,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 672,
+        "lines": 674,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -3389,6 +3570,7 @@
       "description": "Titles down the page, with a date where the item has one; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3421,14 +3603,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 333,
+        "files": 6,
+        "lines": 363,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -3485,7 +3672,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 476,
+        "lines": 478,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3509,7 +3696,8 @@
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
-        "next"
+        "next",
+        "next-intl"
       ],
       "registryDependencies": [
         "button",
@@ -3527,6 +3715,11 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/item.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/item.ts"
@@ -3538,8 +3731,8 @@
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 372,
+        "files": 5,
+        "lines": 402,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -3559,6 +3752,7 @@
       "description": "Items down a line, each at its date, in the order the listing gave them; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3591,14 +3785,19 @@
           "target": "components/pravaha/content/listing/listing-date.tsx"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 346,
+        "files": 6,
+        "lines": 376,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -3641,6 +3840,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3699,6 +3899,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
           "path": "packages/next/src/content/blocks/gallery.tsx",
@@ -3777,8 +3987,8 @@
         }
       ],
       "meta": {
-        "files": 24,
-        "lines": 1592
+        "files": 26,
+        "lines": 1634
       }
     },
     {
@@ -3840,6 +4050,7 @@
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3920,6 +4131,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/gallery.tsx"
@@ -3986,8 +4207,8 @@
         }
       ],
       "meta": {
-        "files": 26,
-        "lines": 1879
+        "files": 28,
+        "lines": 1921
       }
     },
     {
@@ -4054,6 +4275,16 @@
           "target": "components/pravaha/content/listing/format-date.ts"
         },
         {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
           "path": "packages/next/src/content/site/nav-promo-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/nav-promo-card.tsx"
@@ -4115,8 +4346,8 @@
         }
       ],
       "meta": {
-        "files": 20,
-        "lines": 2441
+        "files": 22,
+        "lines": 2485
       }
     },
     {
@@ -4219,7 +4450,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 567
+        "lines": 575
       }
     },
     {
@@ -4230,6 +4461,7 @@
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
+        "@pravahaone/payload-content",
         "@pravahaone/payload-donation",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
@@ -4272,7 +4504,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 931
+        "lines": 948
       }
     },
     {
@@ -4306,9 +4538,10 @@
       "name": "donation-recurring-donation-section",
       "type": "registry:block",
       "title": "RecurringDonationSection",
-      "description": "\"Manage or cancel my recurring donation\": the current plan, and a hand-off to the processor's own billing portal for anything that changes it: no cancel or change-payment-method form of the module's own.",
+      "description": "The \"Manage or cancel my recurring donation\" section: the current plan, and a link to the processor's own billing portal for any change to it.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-donation",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
@@ -4329,7 +4562,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 74
+        "lines": 79
       }
     },
     {
@@ -4339,6 +4572,7 @@
       "description": "The public verification page for the code printed on a receipt or an annual letter.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-donation",
         "next-intl"
       ],
@@ -4354,7 +4588,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 118
+        "lines": 119
       }
     },
     {
@@ -4699,6 +4933,7 @@
       "description": "\"Paid by Zelle or check?",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "next-intl"
       ],
@@ -4724,6 +4959,7 @@
       "description": "The gifts a member reported sending by Zelle or check that the bank has not shown yet: a gift has no record until its money arrives, so this is where the member sees it, learns when its number was not found, and takes one back.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@tanstack/react-query",
         "next-intl"
@@ -4741,7 +4977,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 108
+        "lines": 122
       }
     },
     {
@@ -4751,6 +4987,7 @@
       "description": "What a record shows while a payment its member reported is open: what they said they sent, and that it shows as paid once the bank has it (a check, once deposited), with a way to take it back.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@tanstack/react-query",
         "next-intl"
@@ -4768,7 +5005,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 86
+        "lines": 94
       }
     },
     {
@@ -5051,6 +5288,7 @@
       "description": "Adds an address to AddressSection's rows, or edits one, through the whole-array PATCH /api/users/:id the row actions use.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "next-intl"
@@ -5078,7 +5316,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 710
+        "lines": 711
       }
     },
     {
@@ -5088,6 +5326,7 @@
       "description": "Self-service editing of the addresses array (fields/address-group.ts).",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "lucide-react",
@@ -5124,7 +5363,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 975
+        "lines": 976
       }
     },
     {
@@ -5165,6 +5404,7 @@
       "description": "Dynamic, not a static import.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "lucide-react",
@@ -5195,7 +5435,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 344
+        "lines": 346
       }
     },
     {
@@ -5409,6 +5649,7 @@
       "description": "Lists, promotes and removes the verified addresses in users.emails for this account, and lists (with resend and cancel) the account's own not-yet-confirmed pending-email-links rows.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
         "lucide-react",
@@ -5439,7 +5680,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 564
+        "lines": 565
       }
     },
     {
@@ -5879,7 +6120,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5212,
+        "lines": 5216,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6220,7 +6461,7 @@
       ],
       "meta": {
         "files": 44,
-        "lines": 4747,
+        "lines": 4746,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -7063,6 +7304,7 @@
       "description": "The desk's front page: the events that are on or coming, each opening its desk list, and a box for a code read off a phone or a printout when the camera is not the way in.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-reservation",
         "next",
         "next-intl"
@@ -7086,7 +7328,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 118
+        "lines": 123
       }
     },
     {
@@ -7096,6 +7338,7 @@
       "description": "One event's desk list: every registration that is not cancelled, searched by name, party, email or desk code, each opening its desk screen; a desk code typed whole opens that screen at once.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
@@ -7143,7 +7386,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 1162
+        "lines": 1192
       }
     },
     {
@@ -7153,6 +7396,7 @@
       "description": "The desk's view of one registration: who it brings, ticked per session as they arrive, the money and a way to take it, the waiver as accepted, and the codes read back.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
@@ -7189,7 +7433,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 818
+        "lines": 837
       }
     },
     {
@@ -7298,7 +7542,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 2569
+        "lines": 2573
       }
     },
     {
@@ -7308,6 +7552,7 @@
       "description": "Upcoming events, soonest first, each linking to its page.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-location",
         "@pravahaone/payload-reservation",
         "next",
@@ -7323,7 +7568,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 61
+        "lines": 67
       }
     },
     {
@@ -7333,6 +7578,7 @@
       "description": "One house's day at its desk, phone-first: who is arriving, who is in and leaving, who is in and staying on, each opening the stay's sheet, with a name search over the three and the days either side a tap away.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-reservation",
         "next",
@@ -7353,7 +7599,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 164
+        "lines": 173
       }
     },
     {
@@ -7363,6 +7609,7 @@
       "description": "One stay at its house's desk: the guest and how to reach them, the party, the room and the dates on the house's clock, what the stay is for, the waiver as accepted, and the money with a way to take it.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
@@ -7394,7 +7641,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 499
+        "lines": 505
       }
     },
     {
@@ -7426,6 +7673,7 @@
       "description": "Opens the Stripe page for a booking's money: to pay what is due, to save the card it will be charged from, or to replace a declined one: startCheckout on the headless tier, then the browser goes to the page Stripe returns.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
@@ -7449,7 +7697,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 349
+        "lines": 345
       }
     },
     {
@@ -7458,6 +7706,7 @@
       "title": "moneyAction, paymentLabel, PriceChooser, quoteLabel",
       "description": "What a booking costs, and the guest's choice where the price asks for one: a fixed price shows its total; a sliding scale takes an amount between its bounds; a donation takes any amount above its floor, suggesting one.",
       "dependencies": [
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-reservation",
         "next-intl"
@@ -7472,7 +7721,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 278
+        "lines": 274
       }
     },
     {
@@ -7545,7 +7794,7 @@
       ],
       "meta": {
         "files": 8,
-        "lines": 1786
+        "lines": 1778
       }
     },
     {
@@ -7628,7 +7877,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 1751
+        "lines": 1758
       }
     },
     {
@@ -7719,7 +7968,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 795
+        "lines": 805
       }
     },
     {
@@ -7729,6 +7978,7 @@
       "description": "The ticket scanner on an event's desk list: the camera in the page, with the party a ticket names shown over it.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
@@ -7762,7 +8012,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 536
+        "lines": 552
       }
     },
     {
@@ -7850,7 +8100,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 1885
+        "lines": 1896
       }
     },
     {
@@ -7860,6 +8110,7 @@
       "description": "The variant picker and \"add to cart\" of a product's page, for a member or a guest, whose cart the ecommerce plugin opens with a secret.",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
+        "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-store",
         "@tanstack/react-query",
@@ -7881,7 +8132,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 198
+        "lines": 199
       }
     },
     {
@@ -7963,7 +8214,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1990
+        "lines": 1991
       }
     },
     {
@@ -8145,7 +8396,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 993
+        "lines": 1013
       }
     },
     {
@@ -8173,7 +8424,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 96
+        "lines": 97
       }
     },
     {
@@ -8218,7 +8469,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 367
+        "lines": 368
       }
     },
     {
@@ -8277,7 +8528,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 241
+        "lines": 242
       }
     },
     {

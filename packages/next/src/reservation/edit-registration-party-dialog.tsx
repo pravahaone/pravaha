@@ -4,12 +4,13 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { formatDateTime } from '@pravahaone/core/lib'
+import { zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
+import { useSiteFormatter } from '@pravahaone/next/content'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -80,14 +81,10 @@ export const EditRegistrationPartyDialog = ({
   const tCommon = useTranslations('reservation.common')
   const tDialog = useTranslations('reservation.dialog')
   const tParty = useTranslations('reservation.party')
+  const format = useSiteFormatter()
   // In the visitor's language, on the place's clock with its zone named.
   const sessionLabel = (session: EditableEvent['sessions'][number]) =>
-    `${session.label ? `${session.label} — ` : ''}${formatDateTime(
-      session.startTime,
-      locale,
-      timeZoneOf(event?.location) ?? siteZone,
-      { dateStyle: 'medium', timeStyle: 'short' },
-    )}`
+    `${session.label ? `${session.label} — ` : ''}${format.dateTime(new Date(session.startTime), zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZoneOf(event?.location) ?? siteZone))}`
   const [open, setOpen] = useState(false)
   const [party, setParty] = useState<PartyMember[]>(() =>
     partyFromRegistration(registration),

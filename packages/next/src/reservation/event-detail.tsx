@@ -1,8 +1,13 @@
 import Link from 'next/link'
 import { getNow, getTimeZone, getTranslations } from 'next-intl/server'
 
-import { formatDateTimeRange, idOf } from '@pravahaone/core/lib'
-import { formatListingDate, Media, RichText } from '@pravahaone/next/content'
+import { formattingLocale, idOf, zoneOptions } from '@pravahaone/core/lib'
+import {
+  formatListingDate,
+  getSiteFormatter,
+  Media,
+  RichText,
+} from '@pravahaone/next/content'
 import { locationPath } from '@pravahaone/payload-location'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
@@ -81,6 +86,7 @@ const priceLine = (
  */
 export async function EventDetail({
   albums = [],
+  country,
   currency,
   event,
   locale,
@@ -93,6 +99,8 @@ export async function EventDetail({
    * draws nothing.
    */
   albums?: readonly EventPost[]
+  /** The site's country (`siteCountryOf`), which dates and amounts are written in with the page's language. */
+  country?: string
   /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
   currency: string
   event: Event
@@ -107,6 +115,7 @@ export async function EventDetail({
   seatsLeft: ReadonlyMap<string, number>
 }) {
   const t = await getTranslations({ locale, namespace: 'reservation.event' })
+  const format = await getSiteFormatter(locale, country)
   // The request's clock, read once: registration is open while a session
   // has yet to end.
   const now = (await getNow({ locale })).getTime()
@@ -118,13 +127,14 @@ export async function EventDetail({
     event.location && typeof event.location === 'object' ? event.location : null
   // On the venue's clock, wherever the page is rendered; the site's (the
   // request's, `i18n/request.ts`) where the venue is not in hand.
-  const timeZone = timeZoneOf(location) ?? (await getTimeZone({ locale }))
+  const siteZone = await getTimeZone({ locale })
+  const timeZone = timeZoneOf(location) ?? siteZone
   const sessions = event.sessions ?? []
   const open =
     !event.cancelled &&
     event.registrationOpen !== false &&
     sessions.some((session) => new Date(session.endTime).getTime() > now)
-  const price = priceLine(event, currency, locale, t)
+  const price = priceLine(event, currency, formattingLocale(locale, country), t)
   // Where it is held, and the location that organizes it where the venue
   // is elsewhere.
   const { heldAt, organizer } = eventPlace(event)
@@ -184,12 +194,13 @@ export async function EventDetail({
               >
                 <span>
                   {session.label ? `${session.label}: ` : ''}
-                  {formatDateTimeRange(
-                    session.startTime,
-                    session.endTime,
-                    locale,
-                    timeZone,
-                    { dateStyle: 'full', timeStyle: 'short' },
+                  {format.dateTimeRange(
+                    new Date(session.startTime),
+                    new Date(session.endTime),
+                    zoneOptions(
+                      { dateStyle: 'full', timeStyle: 'short' },
+                      timeZone,
+                    ),
                   )}
                   {session.place ? ` · ${session.place}` : ''}
                 </span>
@@ -255,13 +266,7 @@ export async function EventDetail({
                 .map((session) => ({
                   endTime: session.endTime,
                   id: session.id ?? '',
-                  label: `${session.label ? `${session.label} — ` : ''}${formatDateTimeRange(
-                    session.startTime,
-                    session.endTime,
-                    locale,
-                    timeZone,
-                    { dateStyle: 'medium', timeStyle: 'short' },
-                  )}`,
+                  label: `${session.label ? `${session.label} — ` : ''}${format.dateTimeRange(new Date(session.startTime), new Date(session.endTime), zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZone))}`,
                   startTime: session.startTime,
                 }))}
               timeZone={timeZone}
@@ -312,8 +317,14 @@ export async function EventDetail({
                       className="text-muted-foreground"
                       dateTime={item.date}
                     >
-                      {/* A post's date is a calendar date, as listings print it. */}
-                      {formatListingDate(item.date, locale)}
+                      {/* A post's date is a moment, on the site's clock; an
+                          album's is a day. */}
+                      {formatListingDate(
+                        item.date,
+                        format,
+                        {},
+                        heading === 'posts' ? siteZone : undefined,
+                      )}
                     </time>
                   )}
                 </li>

@@ -1,6 +1,7 @@
 import { dayInZone } from '@pravahaone/core/lib'
 
 import { CMSLink } from '../../link'
+import { getSiteFormatter } from '../../site-formatter'
 import type { ListingViewProps } from '../item'
 import { byDay, formatDay, formatTime } from '../schedule'
 
@@ -31,8 +32,12 @@ const daysBetween = (from: string, to: string): number =>
  * offers it to collections whose items carry one, a recurring
  * collection's among them.
  */
-export function ScheduleView({ items, locale }: ListingViewProps) {
-  // oxlint-disable-next-line react/purity -- a server component renders once per request
+export async function ScheduleView({
+  country,
+  items,
+  locale,
+}: ListingViewProps) {
+  const format = await getSiteFormatter(locale, country)
   const now = new Date().toISOString()
   return (
     <ol className="flex flex-col gap-6">
@@ -48,7 +53,7 @@ export function ScheduleView({ items, locale }: ListingViewProps) {
                 className="text-muted-foreground"
                 dateTime={day}
               >
-                {formatDay(day, locale)}
+                {formatDay(day, format)}
               </time>
             </h3>
             <ul className="mt-2 flex flex-col divide-y">
@@ -60,7 +65,7 @@ export function ScheduleView({ items, locale }: ListingViewProps) {
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
                       <time dateTime={item.schedule.start}>
-                        {formatTime(item.schedule.start, locale, item.timeZone)}
+                        {formatTime(item.schedule.start, format, item.timeZone)}
                       </time>
                       {item.schedule.end && (
                         <>
@@ -68,7 +73,7 @@ export function ScheduleView({ items, locale }: ListingViewProps) {
                           <time dateTime={item.schedule.end}>
                             {formatTime(
                               item.schedule.end,
-                              locale,
+                              format,
                               item.timeZone,
                             )}
                           </time>
