@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import { format } from 'oxfmt'
@@ -364,6 +364,16 @@ describe('the scaffold', () => {
     expect(read(drafts, 'next.config.ts')).toContain(
       "source: '/.well-known/oauth-authorization-server/api/mcp/oauth',",
     )
+    // Payload's handler answers the bare path a rewrite misses.
+    const wellKnown =
+      'src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts'
+    expect(read(drafts, wellKnown)).toContain(
+      'export const GET = oauthProtectedResourceHandler({ config })',
+    )
+    expect(read(drafts, 'next.config.ts')).not.toContain(
+      "source: '/.well-known/oauth-protected-resource/api/mcp',",
+    )
+    expect(existsSync(join(off, wellKnown))).toBe(false)
 
     const publish = read(
       scaffolded([], { agents: { publish: true } }).target,

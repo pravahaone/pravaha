@@ -50,17 +50,13 @@ const nextConfig: NextConfig = {
       source: '/:path*',
     },
   ],
-  // The agent endpoint's OAuth metadata, which Payload's MCP plugin serves
-  // under /api, answered too where RFC 8414 and RFC 9728 place it, at the
-  // root, for a client that looks only there.
+  // The agent endpoint's authorization-server metadata, which Payload's MCP
+  // plugin serves under /api, answered too where RFC 8414 places it, at the
+  // root. The protected-resource metadata has a route file of its own.
   rewrites: async () => [
     {
       destination: '/api/mcp/oauth/.well-known/openid-configuration',
       source: '/.well-known/oauth-authorization-server/api/mcp/oauth',
-    },
-    {
-      destination: '/api/mcp/oauth-protected-resource',
-      source: '/.well-known/oauth-protected-resource/api/mcp',
     },
   ],
   // Workspace packages ship TypeScript source.

@@ -15,9 +15,10 @@ import {
   type RoleInput,
 } from '../../access/capabilities'
 import { describeSubscription } from '../../env/subscription'
-import { everyLanguage } from '../../translations/labels'
+import { everyLanguage, tr } from '../../translations/labels'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
+import { registerPolicy } from '../policy'
 import { pravahaRegistry } from '../registry'
 import { registerAccountNav, reservePaths } from '../routes'
 import { asks, declareAccess, type AccessDeclarations } from './declare-access'
@@ -111,6 +112,11 @@ export const withSubscription = (config: Config): void => {
       [ISSUES_SLUG]: 'staff',
       [SUBSCRIBERS_SLUG]: 'staff',
       [SUPPRESSIONS_SLUG]: 'staff',
+    },
+  })
+  registerPolicy(config, {
+    features: {
+      newsletters: { label: tr('core:policy.newsletters'), on: () => true },
     },
   })
 }

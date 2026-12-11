@@ -8,7 +8,7 @@ By creating an account you agree to these terms. Replace this section with the a
 
 ## Accounts
 
-Describe account eligibility, acceptable use, and the circumstances in which an account may be suspended or closed.
+You must be at least <legalValue name="minimumAge"/> years old to hold an account. Describe account eligibility, acceptable use, and the circumstances in which an account may be suspended or closed.
 
 ## Bookings
 
@@ -16,7 +16,7 @@ A guest may change or cancel a booking themselves until <legalValue name="selfSe
 
 ## Changes to these terms
 
-Describe how users are notified of changes. Note that bumping the version field on this document is what asks existing users to accept again, so reserve it for substantive change.
+Describe how users are told of changes. Change the version number whenever you change the meaning of these terms: a new version is what asks existing users to accept again.
 
 ## Governing language
 

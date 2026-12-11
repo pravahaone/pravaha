@@ -4,11 +4,11 @@
 
 ## Assumption of risk
 
-Describe the activities and premises a guest is exposed to during a reservation, and state plainly that the guest voluntarily assumes the risks inherent to them.
+Describe the activities and premises a guest is exposed to at an event or during a stay, and state plainly that the guest voluntarily assumes the risks inherent to them.
 
 ## Release of liability
 
-State what the guest releases the organization, its staff, and its volunteers from - property damage, personal injury, or other loss arising from a stay - to the extent permitted by law. This needs review by counsel licensed where the organization operates before it is relied on: waiver enforceability varies significantly by jurisdiction, and some jurisdictions void waivers for gross negligence or will not enforce them for minors without a parent or guardian co-signing.
+State what the guest releases the organization, its staff, and its volunteers from - property damage, personal injury, or other loss arising from an event or a stay - to the extent permitted by law. This needs review by counsel licensed where the organization operates before it is relied on: waiver enforceability varies significantly by jurisdiction, and some jurisdictions void waivers for gross negligence or will not enforce them for minors without a parent or guardian co-signing.
 
 ## Medical treatment
 
@@ -16,7 +16,11 @@ State whether the organization may seek emergency medical treatment on the guest
 
 ## Accompanying minors
 
-If the reservation includes guests under the minimum age (see the reservation form’s own adult/minor grouping), state who is authorized to sign on a minor’s behalf and whether that requires a parent or legal guardian specifically.
+If the booking includes guests under the age of majority (the booking form’s adult and minor groups), state who may accept for a minor and whether that must be a parent or legal guardian.
+
+## Who accepts
+
+State that the person who makes the booking accepts this waiver for themselves and for each person they book, and say whether each adult must also accept it themselves.
 
 ## Governing language
 

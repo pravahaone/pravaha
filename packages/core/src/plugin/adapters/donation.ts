@@ -11,10 +11,11 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../../access/capabilities'
-import { everyLanguage } from '../../translations/labels'
+import { everyLanguage, tr } from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
+import { registerPolicy } from '../policy'
 import { registerAccountNav, reservePaths } from '../routes'
 import { asks, declareAccess } from './declare-access'
 
@@ -84,6 +85,11 @@ export const withDonation = (config: Config): void => {
     collections: {
       'recurring-donations': 'account-owned',
       donations: 'account-owned',
+    },
+  })
+  registerPolicy(config, {
+    features: {
+      donations: { label: tr('core:policy.donations'), on: () => true },
     },
   })
 }

@@ -97,6 +97,12 @@ export const withPayment = (config: Config): void => {
         label: tr('core:policy.bankFeed'),
         on: (payload) => paymentOptions(payload).bank.feed !== undefined,
       },
+      // Card payments on Stripe's own checkout page, which sets its cookies there.
+      stripe: {
+        coveredBy: ['privacy', 'cookies'],
+        label: tr('core:policy.stripe'),
+        on: (payload) => paymentOptions(payload).stripe !== undefined,
+      },
     },
     values: {
       bankFeedReadMinutes: {

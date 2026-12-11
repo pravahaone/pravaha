@@ -506,6 +506,8 @@ export interface Config {
   jobs: {
     tasks: {
       messagingDeliverEmail: TaskMessagingDeliverEmail;
+      messagingDeleteFailedMail: TaskMessagingDeleteFailedMail;
+      profileEraseClosedAccounts: TaskProfileEraseClosedAccounts;
       profileClaimRecords: TaskProfileClaimRecords;
       profileClaimNewRecords: TaskProfileClaimNewRecords;
       paymentSettlePaidReport: TaskPaymentSettlePaidReport;
@@ -515,6 +517,7 @@ export interface Config {
       subscriptionSendIssue: TaskSubscriptionSendIssue;
       subscriptionCollectDigests: TaskSubscriptionCollectDigests;
       reservationCancelWithEvent: TaskReservationCancelWithEvent;
+      reservationClearGuestContact: TaskReservationClearGuestContact;
       reservationSyncEventTimezones: TaskReservationSyncEventTimezones;
       reservationExpireCheckout: TaskReservationExpireCheckout;
       reservationBookLinkedStay: TaskReservationBookLinkedStay;
@@ -524,6 +527,7 @@ export interface Config {
       storeCaptureHold: TaskStoreCaptureHold;
       storeRemindStaff: TaskStoreRemindStaff;
       storeCancelLapsedOrder: TaskStoreCancelLapsedOrder;
+      storeDeleteAbandonedCheckouts: TaskStoreDeleteAbandonedCheckouts;
       translateContent: TaskTranslateContent;
       schedulePublish: TaskSchedulePublish;
       inline: {
@@ -3431,6 +3435,10 @@ export interface Event {
    */
   selfServiceDeadlineHours?: number | null;
   /**
+   * How many hours before the first session a registration is sent its reminder: 24 for a day before, 168 for a week before. Leave empty to use the site’s setting.
+   */
+  reminderHoursBefore?: number | null;
+  /**
    * Who checks people in at this event, by name, among those who have the Front desk role at its location. Empty: all of them. The location’s event coordinators and staff who manage bookings check people in whatever this list says.
    */
   checkInStaff?: (string | User)[] | null;
@@ -4940,6 +4948,10 @@ export interface Form {
       }[]
     | null;
   /**
+   * A submission from a signed-in member is linked to their account, and the form tells them so. Check this to keep submissions from this form unlinked.
+   */
+  doNotRecordSender?: boolean | null;
+  /**
    * How long a submission is kept before it is deleted: it holds a name, an address and what the visitor wrote. Checked once a day.
    */
   keepFor?: ('30' | '90' | '180' | '365' | '730' | 'forever') | null;
@@ -5955,6 +5967,7 @@ export interface UserJournal {
     | 'closed'
     | 'restored'
     | 'erasure-requested'
+    | 'erasure-warned'
     | 'erased'
     | 'email-changed'
     | 'email-added'
@@ -6407,6 +6420,9 @@ export interface FormSubmission {
    * The language of the page the form was sent from, which its acknowledgment is written in.
    */
   locale?: string | null;
+  /**
+   * The account that was signed in when this was sent. Empty: not signed in, or the form does not record who sent it.
+   */
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -6553,6 +6569,14 @@ export interface Subscriber {
          * Where the request came from: footer form, account page, staff import. Part of the consent record.
          */
         source?: string | null;
+        /**
+         * The version of the privacy policy the person was shown when they asked for this subscription. Empty where none was published.
+         */
+        noticeVersion?: string | null;
+        /**
+         * The language of the page where the person asked for this subscription.
+         */
+        locale?: string | null;
         id?: string | null;
       }[]
     | null;
@@ -7399,6 +7423,8 @@ export interface PayloadJob {
         taskSlug:
           | 'inline'
           | 'messagingDeliverEmail'
+          | 'messagingDeleteFailedMail'
+          | 'profileEraseClosedAccounts'
           | 'profileClaimRecords'
           | 'profileClaimNewRecords'
           | 'paymentSettlePaidReport'
@@ -7408,6 +7434,7 @@ export interface PayloadJob {
           | 'subscriptionSendIssue'
           | 'subscriptionCollectDigests'
           | 'reservationCancelWithEvent'
+          | 'reservationClearGuestContact'
           | 'reservationSyncEventTimezones'
           | 'reservationExpireCheckout'
           | 'reservationBookLinkedStay'
@@ -7417,6 +7444,7 @@ export interface PayloadJob {
           | 'storeCaptureHold'
           | 'storeRemindStaff'
           | 'storeCancelLapsedOrder'
+          | 'storeDeleteAbandonedCheckouts'
           | 'translateContent'
           | 'schedulePublish';
         taskID: string;
@@ -7453,6 +7481,8 @@ export interface PayloadJob {
             | (
                 | 'inline'
                 | 'messagingDeliverEmail'
+                | 'messagingDeleteFailedMail'
+                | 'profileEraseClosedAccounts'
                 | 'profileClaimRecords'
                 | 'profileClaimNewRecords'
                 | 'paymentSettlePaidReport'
@@ -7462,6 +7492,7 @@ export interface PayloadJob {
                 | 'subscriptionSendIssue'
                 | 'subscriptionCollectDigests'
                 | 'reservationCancelWithEvent'
+                | 'reservationClearGuestContact'
                 | 'reservationSyncEventTimezones'
                 | 'reservationExpireCheckout'
                 | 'reservationBookLinkedStay'
@@ -7471,6 +7502,7 @@ export interface PayloadJob {
                 | 'storeCaptureHold'
                 | 'storeRemindStaff'
                 | 'storeCancelLapsedOrder'
+                | 'storeDeleteAbandonedCheckouts'
                 | 'translateContent'
                 | 'schedulePublish'
               )
@@ -7484,6 +7516,8 @@ export interface PayloadJob {
     | (
         | 'inline'
         | 'messagingDeliverEmail'
+        | 'messagingDeleteFailedMail'
+        | 'profileEraseClosedAccounts'
         | 'profileClaimRecords'
         | 'profileClaimNewRecords'
         | 'paymentSettlePaidReport'
@@ -7493,6 +7527,7 @@ export interface PayloadJob {
         | 'subscriptionSendIssue'
         | 'subscriptionCollectDigests'
         | 'reservationCancelWithEvent'
+        | 'reservationClearGuestContact'
         | 'reservationSyncEventTimezones'
         | 'reservationExpireCheckout'
         | 'reservationBookLinkedStay'
@@ -7502,6 +7537,7 @@ export interface PayloadJob {
         | 'storeCaptureHold'
         | 'storeRemindStaff'
         | 'storeCancelLapsedOrder'
+        | 'storeDeleteAbandonedCheckouts'
         | 'translateContent'
         | 'schedulePublish'
       )
@@ -9049,6 +9085,7 @@ export interface FormsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  doNotRecordSender?: T;
   keepFor?: T;
   suggestPages?: T;
   createdBy?: T;
@@ -9241,6 +9278,8 @@ export interface SubscribersSelect<T extends boolean = true> {
         confirmedAt?: T;
         unsubscribedAt?: T;
         source?: T;
+        noticeVersion?: T;
+        locale?: T;
         id?: T;
       };
   confirmationToken?: T;
@@ -9490,6 +9529,7 @@ export interface EventsSelect<T extends boolean = true> {
         id?: T;
       };
   selfServiceDeadlineHours?: T;
+  reminderHoursBefore?: T;
   checkInStaff?: T;
   largestParty?: T;
   party?:
@@ -12183,6 +12223,27 @@ export interface TaskMessagingDeliverEmail {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskMessagingDeleteFailedMail".
+ */
+export interface TaskMessagingDeleteFailedMail {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProfileEraseClosedAccounts".
+ */
+export interface TaskProfileEraseClosedAccounts {
+  input?: unknown;
+  output: {
+    erased?: number | null;
+    warned?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskProfileClaimRecords".
  */
 export interface TaskProfileClaimRecords {
@@ -12300,6 +12361,16 @@ export interface TaskReservationCancelWithEvent {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskReservationClearGuestContact".
+ */
+export interface TaskReservationClearGuestContact {
+  input?: unknown;
+  output: {
+    cleared?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskReservationSyncEventTimezones".
  */
 export interface TaskReservationSyncEventTimezones {
@@ -12404,6 +12475,16 @@ export interface TaskStoreCancelLapsedOrder {
   };
   output: {
     result?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskStoreDeleteAbandonedCheckouts".
+ */
+export interface TaskStoreDeleteAbandonedCheckouts {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
   };
 }
 /**
@@ -12861,15 +12942,22 @@ export interface LegalFeatureBlock {
     | 'appleSignIn'
     | 'birthdate'
     | 'firstNameRequired'
+    | 'gravatar'
     | 'googleSignIn'
     | 'tiers'
     | 'turnstile'
+    | 'newsletters'
     | 'addressLookup'
     | 'altText'
     | 'bankFeed'
+    | 'stripe'
     | 'formsKeptForever'
+    | 'donations'
     | 'appleWallet'
     | 'googleWallet'
+    | 'events'
+    | 'stays'
+    | 'store'
     | 'machineTranslation'
     | 'texts';
 }

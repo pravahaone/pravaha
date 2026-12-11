@@ -92,20 +92,23 @@ agent also publish and delete posts). By hand:
    Payload the app runs.
 4. Run `payload generate:importmap`, so the import map finds the plugin's
    Allow page.
-5. Add two rewrites to `next.config.ts`. The plugin serves its OAuth
-   metadata under `/api`, and most agents find it there. A client that
-   looks only at the site's root, where RFC 8414 and RFC 9728 place it, is
-   sent on by these:
+5. Serve the OAuth metadata at the site's root too. The plugin serves it
+   under `/api`, and most agents find it there; a client that looks only
+   at the root, where RFC 8414 and RFC 9728 place it, finds it through
+   Payload's handler and one rewrite:
+
+   ```ts title="src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts"
+   import config from '@payload-config'
+   import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+
+   export const GET = oauthProtectedResourceHandler({ config })
+   ```
 
    ```ts title="next.config.ts"
    rewrites: async () => [
      {
        destination: '/api/mcp/oauth/.well-known/openid-configuration',
        source: '/.well-known/oauth-authorization-server/api/mcp/oauth',
-     },
-     {
-       destination: '/api/mcp/oauth-protected-resource',
-       source: '/.well-known/oauth-protected-resource/api/mcp',
      },
    ],
    ```

@@ -12,5 +12,6 @@
   "apps/starter/src/app/(payload)/api/[...slug]/route.ts PUT /api/[...slug]": "public — Payload's REST router: each collection's access and deny-by-default access decide, and each custom endpoint is listed here",
   "apps/starter/src/app/(payload)/api/graphql-playground/route.ts GET /api/graphql-playground": "public — Payload's playground page; it holds no data, and Payload's default (`graphQL.disablePlaygroundInProduction`) keeps it out of production",
   "apps/starter/src/app/(payload)/api/graphql/route.ts OPTIONS /api/graphql": "public — Payload's GraphQL router: each collection's access and deny-by-default access decide",
-  "apps/starter/src/app/(payload)/api/graphql/route.ts POST /api/graphql": "public — Payload's GraphQL router: each collection's access and deny-by-default access decide"
+  "apps/starter/src/app/(payload)/api/graphql/route.ts POST /api/graphql": "public — Payload's GraphQL router: each collection's access and deny-by-default access decide",
+  "apps/starter/src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts GET /.well-known/oauth-protected-resource/[[...path]]": "public — the agent endpoint's protected-resource metadata, which names its authorization server and holds no data"
 }

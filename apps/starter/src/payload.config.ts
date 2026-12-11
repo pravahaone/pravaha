@@ -44,6 +44,7 @@ import { nextRevalidate } from '@pravahaone/next/revalidate'
 import {
   content,
   CONTENT_PERMISSIONS,
+  publishedPrivacyVersion,
   publishedTermsVersion,
   searchIndex,
 } from '@pravahaone/payload-content'
@@ -362,6 +363,10 @@ export default buildConfig({
       blocks: contentEmailBlocks,
       captcha: { verify },
       collections: ['posts'],
+      // A subscription records the privacy policy it was asked under, and
+      // every issue prints the organization's postal address.
+      currentNoticeVersion: publishedPrivacyVersion,
+      postalAddress: organizationIdentity,
     }),
     // Pages, posts and albums may name the place they are about, a facility
     // stands in one, and a timeline entry belongs to

@@ -1633,8 +1633,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "revert_token": {
-          "name": "revert_token",
+        "revert_token_hash": {
+          "name": "revert_token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -1692,11 +1692,11 @@
           "method": "btree",
           "with": {}
         },
-        "users_emails_revert_token_idx": {
-          "name": "users_emails_revert_token_idx",
+        "users_emails_revert_token_hash_idx": {
+          "name": "users_emails_revert_token_hash_idx",
           "columns": [
             {
-              "expression": "revert_token",
+              "expression": "revert_token_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2253,8 +2253,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "deletion_token": {
-          "name": "deletion_token",
+        "deletion_token_hash": {
+          "name": "deletion_token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -2351,11 +2351,11 @@
           "method": "btree",
           "with": {}
         },
-        "users_deletion_token_idx": {
-          "name": "users_deletion_token_idx",
+        "users_deletion_token_hash_idx": {
+          "name": "users_deletion_token_hash_idx",
           "columns": [
             {
-              "expression": "deletion_token",
+              "expression": "deletion_token_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -2621,8 +2621,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "token": {
-          "name": "token",
+        "token_hash": {
+          "name": "token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": true
@@ -2679,11 +2679,11 @@
           "method": "btree",
           "with": {}
         },
-        "pending_email_links_token_idx": {
-          "name": "pending_email_links_token_idx",
+        "pending_email_links_token_hash_idx": {
+          "name": "pending_email_links_token_hash_idx",
           "columns": [
             {
-              "expression": "token",
+              "expression": "token_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3457,8 +3457,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "survivor_token": {
-          "name": "survivor_token",
+        "survivor_token_hash": {
+          "name": "survivor_token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -3475,8 +3475,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "loser_token": {
-          "name": "loser_token",
+        "loser_token_hash": {
+          "name": "loser_token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -4258,6 +4258,27 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "providerId_accountId_idx": {
+          "name": "providerId_accountId_idx",
+          "columns": [
+            {
+              "expression": "provider_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
@@ -4325,6 +4346,21 @@
         }
       },
       "indexes": {
+        "verifications_identifier_idx": {
+          "name": "verifications_identifier_idx",
+          "columns": [
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "verifications_updated_at_idx": {
           "name": "verifications_updated_at_idx",
           "columns": [
@@ -4455,6 +4491,21 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "passkeys_credential_i_d_idx": {
+          "name": "passkeys_credential_i_d_idx",
+          "columns": [
+            {
+              "expression": "credential_i_d",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -29801,6 +29852,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "do_not_record_sender": {
+          "name": "do_not_record_sender",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "keep_for": {
           "name": "keep_for",
           "type": "enum_forms_keep_for",
@@ -34107,6 +34165,18 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
+        },
+        "notice_version": {
+          "name": "notice_version",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -34224,8 +34294,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "confirmation_token": {
-          "name": "confirmation_token",
+        "confirmation_token_hash": {
+          "name": "confirmation_token_hash",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -34233,12 +34303,6 @@
         "confirmation_expires_at": {
           "name": "confirmation_expires_at",
           "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "unsubscribe_token": {
-          "name": "unsubscribe_token",
-          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -34288,26 +34352,11 @@
           "method": "btree",
           "with": {}
         },
-        "subscribers_confirmation_token_idx": {
-          "name": "subscribers_confirmation_token_idx",
+        "subscribers_confirmation_token_hash_idx": {
+          "name": "subscribers_confirmation_token_hash_idx",
           "columns": [
             {
-              "expression": "confirmation_token",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "subscribers_unsubscribe_token_idx": {
-          "name": "subscribers_unsubscribe_token_idx",
-          "columns": [
-            {
-              "expression": "unsubscribe_token",
+              "expression": "confirmation_token_hash",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -38482,6 +38531,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "reminder_hours_before": {
+          "name": "reminder_hours_before",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
         "largest_party": {
           "name": "largest_party",
           "type": "numeric",
@@ -39615,6 +39670,12 @@
         },
         "version_self_service_deadline_hours": {
           "name": "version_self_service_deadline_hours",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_reminder_hours_before": {
+          "name": "version_reminder_hours_before",
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
@@ -63441,6 +63502,7 @@
         "closed",
         "restored",
         "erasure-requested",
+        "erasure-warned",
         "erased",
         "email-changed",
         "email-added",
@@ -66334,6 +66396,8 @@
       "values": [
         "inline",
         "messagingDeliverEmail",
+        "messagingDeleteFailedMail",
+        "profileEraseClosedAccounts",
         "profileClaimRecords",
         "profileClaimNewRecords",
         "paymentSettlePaidReport",
@@ -66343,6 +66407,7 @@
         "subscriptionSendIssue",
         "subscriptionCollectDigests",
         "reservationCancelWithEvent",
+        "reservationClearGuestContact",
         "reservationSyncEventTimezones",
         "reservationExpireCheckout",
         "reservationBookLinkedStay",
@@ -66352,6 +66417,7 @@
         "storeCaptureHold",
         "storeRemindStaff",
         "storeCancelLapsedOrder",
+        "storeDeleteAbandonedCheckouts",
         "translateContent",
         "schedulePublish"
       ]
@@ -66370,6 +66436,8 @@
       "values": [
         "inline",
         "messagingDeliverEmail",
+        "messagingDeleteFailedMail",
+        "profileEraseClosedAccounts",
         "profileClaimRecords",
         "profileClaimNewRecords",
         "paymentSettlePaidReport",
@@ -66379,6 +66447,7 @@
         "subscriptionSendIssue",
         "subscriptionCollectDigests",
         "reservationCancelWithEvent",
+        "reservationClearGuestContact",
         "reservationSyncEventTimezones",
         "reservationExpireCheckout",
         "reservationBookLinkedStay",
@@ -66388,6 +66457,7 @@
         "storeCaptureHold",
         "storeRemindStaff",
         "storeCancelLapsedOrder",
+        "storeDeleteAbandonedCheckouts",
         "translateContent",
         "schedulePublish"
       ]
@@ -66398,6 +66468,8 @@
       "values": [
         "inline",
         "messagingDeliverEmail",
+        "messagingDeleteFailedMail",
+        "profileEraseClosedAccounts",
         "profileClaimRecords",
         "profileClaimNewRecords",
         "paymentSettlePaidReport",
@@ -66407,6 +66479,7 @@
         "subscriptionSendIssue",
         "subscriptionCollectDigests",
         "reservationCancelWithEvent",
+        "reservationClearGuestContact",
         "reservationSyncEventTimezones",
         "reservationExpireCheckout",
         "reservationBookLinkedStay",
@@ -66416,6 +66489,7 @@
         "storeCaptureHold",
         "storeRemindStaff",
         "storeCancelLapsedOrder",
+        "storeDeleteAbandonedCheckouts",
         "translateContent",
         "schedulePublish"
       ]
@@ -67246,6 +67320,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "014b8c9d-bbb0-48fd-82c5-063c5e9c7489",
+  "id": "b7cc7fe9-e5d9-402c-a894-22ec4ba5fe0a",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

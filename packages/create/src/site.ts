@@ -161,7 +161,7 @@ export const payloadConfigFile = (
     has('publication') &&
       `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
     has('subscription') &&
-      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ['posts'] }),`,
+      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ['posts'], currentNoticeVersion: publishedPrivacyVersion${has('location') ? ', postalAddress: organizationIdentity' : ''} }),`,
     has('location') &&
       `locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS), revalidate: nextRevalidate, address: { defaultCountry: defaultCountry(), google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'], crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) } }),`,
     has('donation') &&
@@ -188,7 +188,7 @@ export const payloadConfigFile = (
     "import { es } from '@payloadcms/translations/languages/es'",
     "import { buildConfig } from 'payload'",
     '',
-    "import { CONTENT_PERMISSIONS, content, publishedTermsVersion, searchIndex } from '@pravahaone/payload-content'",
+    `import { CONTENT_PERMISSIONS, content, ${has('subscription') ? 'publishedPrivacyVersion, ' : ''}publishedTermsVersion, searchIndex } from '@pravahaone/payload-content'`,
     has('subscription') &&
       "import { contentEmailBlocks } from '@pravahaone/payload-content/email'",
     "import { audiencesByRoles, fromRoles, twoFactorByRoles } from '@pravahaone/core/access'",
@@ -200,7 +200,7 @@ export const payloadConfigFile = (
     has('donation') &&
       `import { DONATION_PERMISSIONS, ${has('reservation') ? 'DONATION_SEGMENT, ' : ''}donationPlugin } from '@pravahaone/payload-donation'`,
     has('location') &&
-      `import { LOCATION_PERMISSIONS, locationPlugin${has('payment') ? ', organizationIdentity' : ''} } from '@pravahaone/payload-location'`,
+      `import { LOCATION_PERMISSIONS, locationPlugin${has('payment') || has('subscription') ? ', organizationIdentity' : ''} } from '@pravahaone/payload-location'`,
     "import { nextRevalidate } from '@pravahaone/next/revalidate'",
     "import { messagingPlugin } from '@pravahaone/payload-messaging'",
     has('payment') &&

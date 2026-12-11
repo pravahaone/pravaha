@@ -345,8 +345,24 @@ export const withReservation = (
         label: tr('core:reservation.policy.googleWallet'),
         on: (payload) => Boolean(reservationOptions(payload).wallet.google),
       },
+      events: {
+        label: tr('core:reservation.policy.events'),
+        on: () => true,
+      },
+      stays: {
+        label: tr('core:reservation.policy.stays'),
+        on: (payload) => reservationOptions(payload).stays,
+      },
     },
     values: {
+      hostedGuestContactDays: {
+        label: tr('core:reservation.policy.hostedGuestContactDays'),
+        read: (payload) => {
+          const days =
+            reservationOptions(payload).retention.hostedGuestContactDays
+          return days === false ? null : String(days)
+        },
+      },
       selfServiceHours: {
         label: tr('core:reservation.policy.selfServiceHours'),
         read: (payload) =>

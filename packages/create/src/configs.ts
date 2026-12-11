@@ -217,17 +217,13 @@ const nextConfig: NextConfig = {
   ],
 ${
   agents
-    ? `  // The agent endpoint's OAuth metadata, which Payload's MCP plugin serves
-  // under /api, answered too where RFC 8414 and RFC 9728 place it, at the
-  // root, for a client that looks only there.
+    ? `  // The agent endpoint's authorization-server metadata, which Payload's MCP
+  // plugin serves under /api, answered too where RFC 8414 places it, at the
+  // root. The protected-resource metadata has a route file of its own.
   rewrites: async () => [
     {
       destination: '/api/mcp/oauth/.well-known/openid-configuration',
       source: '/.well-known/oauth-authorization-server/api/mcp/oauth',
-    },
-    {
-      destination: '/api/mcp/oauth-protected-resource',
-      source: '/.well-known/oauth-protected-resource/api/mcp',
     },
   ],
 `
@@ -290,3 +286,18 @@ export default withNextIntl(
 )
 `
 }
+
+/**
+ * Returns the route that answers the agent endpoint's metadata at the site
+ * root.
+ */
+export const wellKnownRouteFile =
+  (): string => `import config from '@payload-config'
+import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
+
+/**
+ * The agent endpoint's protected-resource metadata (RFC 9728) at the site
+ * root, for a client that looks only there; Payload's MCP plugin serves it.
+ */
+export const GET = oauthProtectedResourceHandler({ config })
+`

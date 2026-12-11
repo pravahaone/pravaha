@@ -238,6 +238,12 @@ export const withProfile = (config: Config): void => {
         label: tr('core:profile.policy.firstNameRequired'),
         on: (payload) => profileOptions(payload).signup.requireFirstName,
       },
+      // The viewer's browser loads the picture from Gravatar's servers.
+      gravatar: {
+        coveredBy: ['privacy', 'cookies'],
+        label: tr('core:profile.policy.gravatar'),
+        on: (payload) => profileOptions(payload).avatars.gravatar,
+      },
       googleSignIn: {
         label: tr('core:profile.policy.googleSignIn'),
         on: (payload) => Boolean(profileOptions(payload).social.google),
@@ -263,6 +269,15 @@ export const withProfile = (config: Config): void => {
         label: tr('core:profile.policy.ageOfMajority'),
         read: (payload) =>
           String(profileOptions(payload).memberPolicy.ageOfMajority),
+      },
+      // None where a closed account is not erased by itself.
+      erasureWarningDays: {
+        label: tr('core:profile.policy.erasureWarningDays'),
+        read: (payload) => {
+          const { eraseAfterWindow, warningDays } =
+            profileOptions(payload).recovery
+          return eraseAfterWindow ? String(warningDays) : null
+        },
       },
       knownBrowserDays: {
         label: tr('core:profile.policy.knownBrowserDays'),

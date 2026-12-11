@@ -435,6 +435,15 @@ describe('legalDocuments', () => {
     )
   })
 
+  it('seeds each starting text in Spanish too', () => {
+    for (const { data, translations } of documents) {
+      expect(
+        translations.map(({ locale }) => locale),
+        data.slug,
+      ).toContain('es')
+    }
+  })
+
   it('seeds a draft of each starting text, each opening with a placeholder', () => {
     expect(documents.map(({ data }) => [data.slug, data.type]).sort()).toEqual([
       ['cookies', 'cookies'],
@@ -459,9 +468,11 @@ describe('legalDocuments', () => {
     expect(text).toContain('privacy@example.com')
     // What the seed cannot know stays for the organization to fill.
     expect(text).toContain('[postal address]')
-    expect(privacy().filter((node) => node.type === 'heading').length).toBe(9)
+    expect(privacy().filter((node) => node.type === 'heading').length).toBe(10)
+    // Stripe's lines, its policy's link among them, are there only where the
+    // site takes cards.
     expect(privacy().find((node) => node.type === 'link')?.url).toBe(
-      'https://stripe.com/privacy',
+      process.env.STRIPE_SECRET_KEY ? 'https://stripe.com/privacy' : undefined,
     )
   })
 
@@ -482,14 +493,19 @@ describe('legalDocuments', () => {
   it('⚠️ LEAVES NO MARKDOWN UNREAD IN ANY SEEDED DOCUMENT', () => {
     // A heading, a list, a stated value, a feature tag or a placeholder
     // the converter missed would show as raw marks.
-    for (const { data } of documents) {
-      const texts = nodesOf(data.body).map((node) => node.text ?? '')
-      expect(
-        texts.filter((text) =>
-          /^(#|- |\* )|\*\*|<legal(Value|Feature|Placeholder)/.test(text),
-        ),
-        data.slug,
-      ).toEqual([])
+    for (const { data, translations } of documents) {
+      for (const [locale, body] of [
+        ['en', data.body],
+        ...translations.map(({ body, locale }) => [locale, body] as const),
+      ] as const) {
+        const texts = nodesOf(body).map((node) => node.text ?? '')
+        expect(
+          texts.filter((text) =>
+            /^(#|- |\* )|\*\*|<legal(Value|Feature|Placeholder)/.test(text),
+          ),
+          `${data.slug} (${locale})`,
+        ).toEqual([])
+      }
     }
   })
 })

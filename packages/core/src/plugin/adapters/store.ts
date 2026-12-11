@@ -7,6 +7,7 @@ import {
   STORE_PATHS,
   STORE_SEGMENT,
 } from '@pravahaone/payload-store/lib'
+import { storeOptions } from '@pravahaone/payload-store/options'
 import { STORE_PERMISSIONS } from '@pravahaone/payload-store/roles'
 
 import {
@@ -15,10 +16,11 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../../access/capabilities'
-import { everyLanguage } from '../../translations/labels'
+import { everyLanguage, tr } from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
+import { registerPolicy } from '../policy'
 import { registerAccountNav, reservePaths } from '../routes'
 import { asks, declareAccess } from './declare-access'
 
@@ -155,6 +157,18 @@ export const withStore = (
       variantTypes: 'public-read',
     },
     globals: { 'store-settings': 'staff' },
+  })
+  registerPolicy(config, {
+    features: { store: { label: tr('core:policy.store'), on: () => true } },
+    values: {
+      abandonedCheckoutDays: {
+        label: tr('core:policy.abandonedCheckoutDays'),
+        read: (payload) => {
+          const days = storeOptions(payload).retention.abandonedCheckoutDays
+          return days === false ? null : String(days)
+        },
+      },
+    },
   })
   if (!plugins[CONTENT_PLUGIN_SLUG]) return
   registerSearchable(config, [

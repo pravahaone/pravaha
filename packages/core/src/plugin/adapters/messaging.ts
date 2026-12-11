@@ -28,5 +28,14 @@ export const withMessaging = (config: Config): void => {
         on: smsConfigured,
       },
     },
+    values: {
+      failedMailDays: {
+        label: tr('core:policy.failedMailDays'),
+        read: () =>
+          resolved.mail.failedJobDays === false
+            ? null
+            : String(resolved.mail.failedJobDays),
+      },
+    },
   })
 }

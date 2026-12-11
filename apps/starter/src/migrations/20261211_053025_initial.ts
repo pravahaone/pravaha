@@ -16,7 +16,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_pronouns" AS ENUM('he-him', 'she-her', 'they-them');
   CREATE TYPE "public"."enum_users_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_user_documents_category" AS ENUM('general', 'tax-receipt');
-  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-refused', 'sar-answered', 'tiers-changed', 'other');
+  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erasure-warned', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-refused', 'sar-answered', 'tiers-changed', 'other');
   CREATE TYPE "public"."enum_user_merge_requests_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'expired');
   CREATE TYPE "public"."enum_incoming_payments_allocations_kind" AS ENUM('settle', 'create', 'attach');
   CREATE TYPE "public"."enum_incoming_payments_kind" AS ENUM('payment', 'refund');
@@ -245,10 +245,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_transactions_status" AS ENUM('pending', 'processing', 'succeeded', 'failed', 'cancelled', 'expired', 'refunded');
   CREATE TYPE "public"."enum_transactions_currency" AS ENUM('USD');
   CREATE TYPE "public"."enum_transactions_fulfillment_method" AS ENUM('ship', 'pickup');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'translateContent', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'translateContent', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'translateContent', 'schedulePublish');
   CREATE TYPE "public"."enum_payment_instructions_methods_offered_for" AS ENUM('donations', 'bookings', 'orders');
   CREATE TYPE "public"."enum_payment_instructions_methods_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_payment_instructions_methods_bank_details" AS ENUM('on-request', 'published');
@@ -439,7 +439,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"is_primary" boolean DEFAULT false,
   	"provider" "enum_users_emails_provider",
   	"linked_account_id" varchar,
-  	"revert_token" varchar,
+  	"revert_token_hash" varchar,
   	"revert_token_expires_at" timestamp(3) with time zone
   );
   
@@ -512,7 +512,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"death_date" timestamp(3) with time zone,
   	"erased_at" timestamp(3) with time zone,
   	"deletion_requested_at" timestamp(3) with time zone,
-  	"deletion_token" varchar,
+  	"deletion_token_hash" varchar,
   	"deletion_token_expires_at" timestamp(3) with time zone,
   	"step_up_attempts" numeric DEFAULT 0,
   	"step_up_lock_until" timestamp(3) with time zone,
@@ -535,7 +535,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"address" varchar NOT NULL,
   	"owner_id" uuid NOT NULL,
-  	"token" varchar NOT NULL,
+  	"token_hash" varchar NOT NULL,
   	"token_expires_at" timestamp(3) with time zone NOT NULL,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -607,10 +607,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"loser_email_snapshot" varchar NOT NULL,
   	"status" "enum_user_merge_requests_status" DEFAULT 'pending' NOT NULL,
   	"note" varchar,
-  	"survivor_token" varchar,
+  	"survivor_token_hash" varchar,
   	"survivor_token_expires_at" timestamp(3) with time zone,
   	"survivor_confirmed_at" timestamp(3) with time zone,
-  	"loser_token" varchar,
+  	"loser_token_hash" varchar,
   	"loser_token_expires_at" timestamp(3) with time zone,
   	"loser_confirmed_at" timestamp(3) with time zone,
   	"completed_at" timestamp(3) with time zone,
@@ -2575,6 +2575,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"title" varchar NOT NULL,
   	"confirmation_type" "enum_forms_confirmation_type" DEFAULT 'message',
   	"redirect_url" varchar,
+  	"do_not_record_sender" boolean DEFAULT false,
   	"keep_for" "enum_forms_keep_for" DEFAULT '180',
   	"suggest_pages" boolean DEFAULT false,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -2890,7 +2891,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"requested_at" timestamp(3) with time zone,
   	"confirmed_at" timestamp(3) with time zone,
   	"unsubscribed_at" timestamp(3) with time zone,
-  	"source" varchar
+  	"source" varchar,
+  	"notice_version" varchar,
+  	"locale" varchar
   );
   
   CREATE TABLE "subscribers" (
@@ -2899,9 +2902,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"name" varchar,
   	"preferred_locale" varchar,
   	"account_id" uuid,
-  	"confirmation_token" varchar,
+  	"confirmation_token_hash" varchar,
   	"confirmation_expires_at" timestamp(3) with time zone,
-  	"unsubscribe_token" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
@@ -3255,6 +3257,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"hero_image_id" uuid,
   	"attendance" "enum_events_attendance" DEFAULT 'whole-event',
   	"self_service_deadline_hours" numeric,
+  	"reminder_hours_before" numeric,
   	"largest_party" numeric,
   	"party_ask_names" boolean DEFAULT false,
   	"party_count_minors" boolean DEFAULT true,
@@ -3356,6 +3359,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_hero_image_id" uuid,
   	"version_attendance" "enum__events_v_version_attendance" DEFAULT 'whole-event',
   	"version_self_service_deadline_hours" numeric,
+  	"version_reminder_hours_before" numeric,
   	"version_largest_party" numeric,
   	"version_party_ask_names" boolean DEFAULT false,
   	"version_party_count_minors" boolean DEFAULT true,
@@ -5907,7 +5911,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "users_emails_order_idx" ON "users_emails" USING btree ("_order");
   CREATE INDEX "users_emails_parent_id_idx" ON "users_emails" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "users_emails_address_idx" ON "users_emails" USING btree ("address");
-  CREATE INDEX "users_emails_revert_token_idx" ON "users_emails" USING btree ("revert_token");
+  CREATE INDEX "users_emails_revert_token_hash_idx" ON "users_emails" USING btree ("revert_token_hash");
   CREATE INDEX "users_addresses_order_idx" ON "users_addresses" USING btree ("_order");
   CREATE INDEX "users_addresses_parent_id_idx" ON "users_addresses" USING btree ("_parent_id");
   CREATE INDEX "users_phones_order_idx" ON "users_phones" USING btree ("_order");
@@ -5916,7 +5920,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "users_public_id_idx" ON "users" USING btree ("public_id");
   CREATE UNIQUE INDEX "users_email_idx" ON "users" USING btree ("email");
   CREATE UNIQUE INDEX "users_phone_number_idx" ON "users" USING btree ("phone_number");
-  CREATE INDEX "users_deletion_token_idx" ON "users" USING btree ("deletion_token");
+  CREATE INDEX "users_deletion_token_hash_idx" ON "users" USING btree ("deletion_token_hash");
   CREATE UNIQUE INDEX "users_stripe_customer_id_idx" ON "users" USING btree ("stripe_customer_id");
   CREATE INDEX "users_updated_at_idx" ON "users" USING btree ("updated_at");
   CREATE INDEX "users_created_at_idx" ON "users" USING btree ("created_at");
@@ -5928,7 +5932,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "users_rels_users_id_idx" ON "users_rels" USING btree ("users_id");
   CREATE INDEX "pending_email_links_address_idx" ON "pending_email_links" USING btree ("address");
   CREATE INDEX "pending_email_links_owner_idx" ON "pending_email_links" USING btree ("owner_id");
-  CREATE UNIQUE INDEX "pending_email_links_token_idx" ON "pending_email_links" USING btree ("token");
+  CREATE UNIQUE INDEX "pending_email_links_token_hash_idx" ON "pending_email_links" USING btree ("token_hash");
   CREATE INDEX "pending_email_links_updated_at_idx" ON "pending_email_links" USING btree ("updated_at");
   CREATE INDEX "pending_email_links_created_at_idx" ON "pending_email_links" USING btree ("created_at");
   CREATE INDEX "user_documents_owner_idx" ON "user_documents" USING btree ("owner_id");
@@ -5969,9 +5973,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "accounts_user_idx" ON "accounts" USING btree ("user_id");
   CREATE INDEX "accounts_updated_at_idx" ON "accounts" USING btree ("updated_at");
   CREATE INDEX "accounts_created_at_idx" ON "accounts" USING btree ("created_at");
+  CREATE UNIQUE INDEX "providerId_accountId_idx" ON "accounts" USING btree ("provider_id","account_id");
+  CREATE INDEX "verifications_identifier_idx" ON "verifications" USING btree ("identifier");
   CREATE INDEX "verifications_updated_at_idx" ON "verifications" USING btree ("updated_at");
   CREATE INDEX "verifications_created_at_idx" ON "verifications" USING btree ("created_at");
   CREATE INDEX "passkeys_user_idx" ON "passkeys" USING btree ("user_id");
+  CREATE UNIQUE INDEX "passkeys_credential_i_d_idx" ON "passkeys" USING btree ("credential_i_d");
   CREATE INDEX "passkeys_updated_at_idx" ON "passkeys" USING btree ("updated_at");
   CREATE INDEX "passkeys_created_at_idx" ON "passkeys" USING btree ("created_at");
   CREATE INDEX "two_factors_user_idx" ON "two_factors" USING btree ("user_id");
@@ -6733,8 +6740,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "subscribers_subscriptions_tag_idx" ON "subscribers_subscriptions" USING btree ("tag_id");
   CREATE UNIQUE INDEX "subscribers_email_idx" ON "subscribers" USING btree ("email");
   CREATE INDEX "subscribers_account_idx" ON "subscribers" USING btree ("account_id");
-  CREATE INDEX "subscribers_confirmation_token_idx" ON "subscribers" USING btree ("confirmation_token");
-  CREATE INDEX "subscribers_unsubscribe_token_idx" ON "subscribers" USING btree ("unsubscribe_token");
+  CREATE INDEX "subscribers_confirmation_token_hash_idx" ON "subscribers" USING btree ("confirmation_token_hash");
   CREATE INDEX "subscribers_updated_at_idx" ON "subscribers" USING btree ("updated_at");
   CREATE INDEX "subscribers_created_at_idx" ON "subscribers" USING btree ("created_at");
   CREATE INDEX "subscribers_rels_order_idx" ON "subscribers_rels" USING btree ("order");

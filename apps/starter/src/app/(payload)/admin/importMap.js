@@ -55,6 +55,7 @@ import { NewsletterStatusField as NewsletterStatusField_ab31862faa75c6a4dc541edb
 import { LegalPolicyCheck as LegalPolicyCheck_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
 import { LegalValueLabel as LegalValueLabel_ae63579ad477d9d98a90df6541c73eac } from '@pravahaone/payload-content/rsc'
 import { LegalFeatureLabel as LegalFeatureLabel_ae63579ad477d9d98a90df6541c73eac } from '@pravahaone/payload-content/rsc'
+import { PostalAddressWarning as PostalAddressWarning_ab31862faa75c6a4dc541edb9c750627 } from '@pravahaone/payload-subscription/rsc'
 import { ResumeIssueField as ResumeIssueField_ab31862faa75c6a4dc541edb9c750627 } from '@pravahaone/payload-subscription/rsc'
 import { DataURLInput as DataURLInput_aca749a32a06bfae32c575482b96728e } from '@pravahaone/payload-fields/data-url/client'
 import { WriteReport as WriteReport_2b9634f7f94c45deeaec4eb0b77fb0cf } from '@pravahaone/payload-reservation/client'
@@ -157,6 +158,7 @@ export const importMap = {
   "@pravahaone/payload-content/client#LegalPolicyCheck": LegalPolicyCheck_d7ab6669f3ebdc3493f71e9d795dd245,
   "@pravahaone/payload-content/rsc#LegalValueLabel": LegalValueLabel_ae63579ad477d9d98a90df6541c73eac,
   "@pravahaone/payload-content/rsc#LegalFeatureLabel": LegalFeatureLabel_ae63579ad477d9d98a90df6541c73eac,
+  "@pravahaone/payload-subscription/rsc#PostalAddressWarning": PostalAddressWarning_ab31862faa75c6a4dc541edb9c750627,
   "@pravahaone/payload-subscription/rsc#ResumeIssueField": ResumeIssueField_ab31862faa75c6a4dc541edb9c750627,
   "@pravahaone/payload-fields/data-url/client#DataURLInput": DataURLInput_aca749a32a06bfae32c575482b96728e,
   "@pravahaone/payload-reservation/client#WriteReport": WriteReport_2b9634f7f94c45deeaec4eb0b77fb0cf,

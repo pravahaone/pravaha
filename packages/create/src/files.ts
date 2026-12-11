@@ -21,6 +21,7 @@ export type AppFile =
  */
 export const SCAFFOLD_WRITES: readonly string[] = [
   'next.config.ts',
+  'src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts',
   'src/app/(frontend)/[locale]/layout.tsx',
   'src/components/account/account-enrichment.tsx',
   'src/components/site/footer.tsx',

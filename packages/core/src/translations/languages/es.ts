@@ -133,18 +133,26 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'payment.roles.bookkeeper.description':
       'Procesa la bandeja de entrada de pagos: lee lo que llegó por transferencia bancaria, cheque o un servicio de pago, importa la exportación del banco, aparta filas y mantiene los datos guardados de un pagador. Para asignar un pago a una donación, una reserva o un pedido necesita además el rol de ese módulo.',
     'payment.roles.bookkeeper.label': 'Contable',
+    'policy.abandonedCheckoutDays':
+      'Días que se conserva una compra que no se pagó',
     'policy.addressLookup': 'Búsqueda de direcciones (Google)',
     'policy.altText':
       'Descripciones de imágenes generadas por un modelo de visión',
     'policy.bankFeed': 'La conexión bancaria (Stripe Financial Connections)',
     'policy.bankFeedReadMinutes':
       'Minutos entre dos lecturas de la conexión bancaria',
+    'policy.donations': 'Donativos',
+    'policy.failedMailDays':
+      'Días que se conserva un correo que no se pudo enviar',
     'policy.formSubmissionsKeptDays':
       'Días que conserva sus envíos el formulario que más tiempo los guarda, entre los formularios que los eliminan',
     'policy.formsKeptForever':
       'Un formulario que conserva sus envíos para siempre',
     'policy.machineTranslation':
       'Traducción automática de las páginas que escribe el personal',
+    'policy.newsletters': 'Boletines',
+    'policy.store': 'La tienda',
+    'policy.stripe': 'Pagos con tarjeta (Stripe)',
     'policy.texts': 'Mensajes de texto',
     'policy.unfoundZelleBusinessDays':
       'Días hábiles antes de escribir por un Zelle informado que no se encuentra',
@@ -179,9 +187,13 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'reservation.capabilities.manageStaySetup':
       'Configurar las estancias: tipos de estancia con sus precios y exenciones, habitaciones y calendarios.',
     'reservation.policy.appleWallet': 'Entradas en Apple Wallet',
+    'reservation.policy.events': 'Inscripciones en eventos',
     'reservation.policy.googleWallet': 'Entradas en Google Wallet',
+    'reservation.policy.hostedGuestContactDays':
+      'Días tras el fin de una reserva en que se conservan los datos de contacto de un huésped',
     'reservation.policy.selfServiceHours':
       'Horas antes de una reserva hasta las que un invitado puede cambiarla o cancelarla',
+    'reservation.policy.stays': 'Estancias',
     'reservation.roles.administrator.description':
       'Dirige los eventos y las estancias: todo lo que pueden hacer los roles de abajo salvo alojarse sin cargo, y configura eventos, tipos de estancia, habitaciones, precios y exenciones, y confirma una estancia en cualquier sede.',
     'reservation.roles.administrator.label': 'Administrador de reservas',
@@ -323,8 +335,11 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.appleSignIn': 'Iniciar sesión con Apple',
     'profile.policy.birthdate':
       'Se pide una fecha de nacimiento, guardada cifrada',
+    'profile.policy.erasureWarningDays':
+      'Días antes de la supresión en que se avisa a una cuenta cerrada',
     'profile.policy.firstNameRequired': 'Se pide un nombre al registrarse',
     'profile.policy.googleSignIn': 'Iniciar sesión con Google',
+    'profile.policy.gravatar': 'Fotos de perfil de Gravatar',
     'profile.policy.knownBrowserDays':
       'Días que un navegador sigue reconocido tras un inicio de sesión',
     'profile.policy.lastSignInMethodDays':

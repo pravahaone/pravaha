@@ -25,6 +25,7 @@ import {
   protectedRoutesFile,
   requestFile,
   siteMessagesFile,
+  wellKnownRouteFile,
 } from './configs'
 import { envExampleFile, envFile } from './env'
 import { classify } from './files'
@@ -67,6 +68,12 @@ export const scaffoldWrites = (
   }: { agents?: boolean; stays?: boolean; workspace: boolean },
 ): Record<string, string> => ({
   'next.config.ts': nextConfigFile(installed, { agents, workspace }),
+  ...(agents
+    ? {
+        'src/app/.well-known/oauth-protected-resource/[[...path]]/route.ts':
+          wellKnownRouteFile(),
+      }
+    : {}),
   'src/app/(frontend)/[locale]/layout.tsx': layoutFile(installed),
   ...(hasAccountEnrichment(installed)
     ? {

@@ -138,14 +138,20 @@ export const enTranslations = {
     'payment.roles.bookkeeper.description':
       'Processes the payments inbox: reads what arrived by bank transfer, check or a payment service, imports the bank’s export, sets rows aside and keeps the details saved about a payer. To allocate a payment to a donation, a booking or an order they also need that module’s role.',
     'payment.roles.bookkeeper.label': 'Bookkeeper',
+    'policy.abandonedCheckoutDays': 'Days a checkout that was not paid is kept',
     'policy.addressLookup': 'Address lookup (Google)',
     'policy.altText': 'Image descriptions by a vision model',
     'policy.bankFeed': 'The bank feed (Stripe Financial Connections)',
     'policy.bankFeedReadMinutes': 'Minutes between two reads of the bank feed',
+    'policy.donations': 'Donations',
+    'policy.failedMailDays': 'Days an email that could not be sent is kept',
     'policy.formSubmissionsKeptDays':
       'Days the longest-keeping form keeps its submissions, of the forms that delete them',
     'policy.formsKeptForever': 'A form that keeps its submissions for ever',
     'policy.machineTranslation': 'Machine translation of the pages staff write',
+    'policy.newsletters': 'Newsletters',
+    'policy.store': 'The store',
+    'policy.stripe': 'Card payments (Stripe)',
     'policy.texts': 'Text messages',
     'policy.unfoundZelleBusinessDays':
       'Business days before a reported Zelle not found is mailed about',
@@ -180,9 +186,13 @@ export const enTranslations = {
     'reservation.capabilities.manageStaySetup':
       'Set up stays: stay types with their prices and waivers, rooms and schedules.',
     'reservation.policy.appleWallet': 'Tickets in Apple Wallet',
+    'reservation.policy.events': 'Registrations for events',
     'reservation.policy.googleWallet': 'Tickets in Google Wallet',
+    'reservation.policy.hostedGuestContactDays':
+      'Days after a booking ends that a guest’s contact details are kept',
     'reservation.policy.selfServiceHours':
       'Hours before a booking until a guest may change or cancel it',
+    'reservation.policy.stays': 'Stays',
     'reservation.roles.administrator.description':
       'Runs events and stays: everything the roles below may do but stay without charge, and sets up events, stay types, rooms, prices and waivers, and confirms a stay anywhere.',
     'reservation.roles.administrator.label': 'Reservations administrator',
@@ -321,8 +331,11 @@ export const enTranslations = {
     'profile.policy.ageOfMajority': 'Age of majority, in years',
     'profile.policy.appleSignIn': 'Sign in with Apple',
     'profile.policy.birthdate': 'A birthdate asked for, stored encrypted',
+    'profile.policy.erasureWarningDays':
+      'Days before erasure that a closed account is warned',
     'profile.policy.firstNameRequired': 'A first name asked for at sign-up',
     'profile.policy.googleSignIn': 'Sign in with Google',
+    'profile.policy.gravatar': 'Profile pictures from Gravatar',
     'profile.policy.knownBrowserDays':
       'Days a browser stays known after a sign-in',
     'profile.policy.lastSignInMethodDays':
