@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import type { Config } from 'payload'
 
@@ -9,7 +9,12 @@ import {
   type MessagingOptions,
 } from '@pravahaone/payload-messaging'
 
-import { describeEmail, describeSms } from '../src/env/messaging'
+import {
+  describeEmail,
+  describeSms,
+  refuseMailSinkInProduction,
+  refuseSmsSinkInProduction,
+} from '../src/env/messaging'
 import { describeSubscription } from '../src/env/subscription'
 
 // The options as messaging resolved them on a site's config.
@@ -133,5 +138,63 @@ describe('the newsletter’s variables', () => {
       { source: 'env', value: 'set' },
     ])
     expect(JSON.stringify(set)).not.toContain('whsec_value')
+  })
+})
+
+describe('the mail sink', () => {
+  it('is refused by a production build, unless the site runs on localhost', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      expect(() =>
+        refuseMailSinkInProduction('.mail-sink', 'https://example.com'),
+      ).toThrow(/MAIL_SINK_DIR/)
+      expect(() => refuseMailSinkInProduction('.mail-sink', '')).toThrow(
+        /MAIL_SINK_DIR/,
+      )
+      expect(() =>
+        refuseMailSinkInProduction('.mail-sink', 'http://localhost:3000'),
+      ).not.toThrow()
+      expect(() =>
+        refuseMailSinkInProduction(undefined, 'https://example.com'),
+      ).not.toThrow()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(() =>
+      refuseMailSinkInProduction('.mail-sink', 'https://example.com'),
+    ).not.toThrow()
+  })
+})
+
+describe('the text-message sink', () => {
+  it('is refused by a production build, unless the site runs on localhost', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      expect(() =>
+        refuseSmsSinkInProduction('https://example.com', {
+          SMS_PROVIDER: 'sink',
+        }),
+      ).toThrow(/SMS_PROVIDER/)
+      expect(() =>
+        refuseSmsSinkInProduction('', { SMS_PROVIDER: ' Sink ' }),
+      ).toThrow(/SMS_PROVIDER/)
+      expect(() =>
+        refuseSmsSinkInProduction('http://localhost:3000', {
+          SMS_PROVIDER: 'sink',
+        }),
+      ).not.toThrow()
+      expect(() =>
+        refuseSmsSinkInProduction('https://example.com', {
+          SMS_PROVIDER: 'twilio',
+        }),
+      ).not.toThrow()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(() =>
+      refuseSmsSinkInProduction('https://example.com', {
+        SMS_PROVIDER: 'sink',
+      }),
+    ).not.toThrow()
   })
 })

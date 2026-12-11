@@ -1,10 +1,12 @@
+// server-strings: staff — uploads to these collections are made in `/admin`
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp, { type Sharp } from 'sharp'
 
-import type {
-  CollectionBeforeOperationHook,
-  CollectionConfig,
-  PayloadRequest,
+import {
+  APIError,
+  type CollectionBeforeOperationHook,
+  type CollectionConfig,
+  type PayloadRequest,
 } from 'payload'
 
 /** Writes bytes over one object in the bucket a collection's direct uploads go to. */
@@ -14,12 +16,16 @@ export type WriteObject = (
   contentType: string,
 ) => Promise<unknown>
 
+/** Deletes one object from that bucket. */
+export type RemoveObject = (key: string) => Promise<unknown>
+
 /**
  * Each format re-encoded in itself, by what the bytes are, not what the
  * sender called them: lossless where the format is, close to the source
  * where it is not.
  */
 const ENCODERS: Record<string, (image: Sharp) => Sharp> = {
+  gif: (image) => image.gif(),
   heif: (image) => image.avif({ quality: 70 }),
   jpeg: (image) => image.jpeg({ quality: 90 }),
   png: (image) => image.png(),
@@ -53,13 +59,25 @@ const formatOf = async (input: Buffer): Promise<string | undefined> => {
 /**
  * The upload, turned upright and stripped of what its camera wrote (the
  * place it was taken, the device, the time), at its own size and with its
- * color profile; none where its bytes are not an image Sharp re-encodes.
+ * color profile; a GIF keeps its frames, and an SVG loses its `metadata`
+ * elements. None where its bytes are not an image Sharp re-encodes.
  */
 export const cleaned = async (input: Buffer): Promise<Buffer | undefined> => {
   const format = await formatOf(input)
+  // shortcut: drops `metadata` elements only, not comments or editor attributes; parse the XML if those ever matter.
+  if (format === 'svg') {
+    return Buffer.from(
+      input.toString('utf8').replace(/<metadata[\s\S]*?<\/metadata>/gi, ''),
+    )
+  }
   const encode = format ? ENCODERS[format] : undefined
   if (!encode) return undefined
-  return encode(sharp(input).rotate().keepIccProfile()).toBuffer()
+  // A GIF has no orientation to read, and rotating would keep one frame.
+  const image =
+    format === 'gif'
+      ? sharp(input, { animated: true })
+      : sharp(input).rotate().keepIccProfile()
+  return encode(image).toBuffer()
 }
 
 /**
@@ -70,7 +88,7 @@ export const cleaned = async (input: Buffer): Promise<Buffer | undefined> => {
  * in the bucket (`write`).
  */
 const cleanUpload =
-  (write?: WriteObject): CollectionBeforeOperationHook =>
+  (write?: WriteObject, remove?: RemoveObject): CollectionBeforeOperationHook =>
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- Payload marks the union's 'read' member; this reads 'create' and 'update'
   async ({ operation, req }) => {
     if (operation !== 'create' && operation !== 'update') return
@@ -84,7 +102,12 @@ const cleanUpload =
       if (!format || (format !== 'svg' && !(format in ENCODERS))) return
     }
     const bytes = await cleaned(contents)
-    if (!bytes) return
+    if (!bytes) {
+      throw new APIError(
+        req.t('core:storage.imageNotCleaned' as never, { name: file.name }),
+        400,
+      )
+    }
     // A temporary file now holds the whole upload, so Payload reads it there.
     if (file.tempFilePath) await writeFile(file.tempFilePath, bytes)
     req.file = {
@@ -101,8 +124,14 @@ const cleanUpload =
           `storage: ${file.name} was sent to a bucket Pravaha cannot write, so what its camera wrote stays there`,
         )
       }
-      // TODO: a failed write leaves the browser's object, metadata intact.
-      await write(original.key, bytes, file.mimetype)
+      try {
+        await write(original.key, bytes, file.mimetype)
+      } catch (error) {
+        // No document will point at the browser's object, so neither an
+        // erasure nor a delete would find it: it goes, camera data and all.
+        await remove?.(original.key).catch(() => undefined)
+        throw error
+      }
     }
   }
 
@@ -114,13 +143,14 @@ const cleanUpload =
 export const withCleanUploads = (
   collection: CollectionConfig,
   write?: WriteObject,
+  remove?: RemoveObject,
 ): CollectionConfig => ({
   ...collection,
   hooks: {
     ...collection.hooks,
     beforeOperation: [
       ...(collection.hooks?.beforeOperation ?? []),
-      cleanUpload(write),
+      cleanUpload(write, remove),
     ],
   },
 })

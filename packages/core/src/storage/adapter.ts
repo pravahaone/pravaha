@@ -3,7 +3,11 @@ import type { CollectionConfig, Config, StorageAdapter } from 'payload'
 
 import { diskUploadsRefused } from '../env/storage'
 import type { UploadRegistrations } from '../plugin/registry'
-import { withCleanUploads, type WriteObject } from './clean-uploads'
+import {
+  withCleanUploads,
+  type RemoveObject,
+  type WriteObject,
+} from './clean-uploads'
 
 /**
  * A site's file storage: Payload's storage adapters, made
@@ -28,6 +32,8 @@ export type PravahaStorage = {
     /** Whether the collection is a private one. */
     private: boolean
   }) => Promise<unknown>
+  /** Deletes a direct upload's object, where writing over it failed. */
+  deleteObject?: (object: { key: string; private: boolean }) => Promise<unknown>
 }
 
 /**
@@ -45,6 +51,9 @@ const withCleanImages = (
     replace &&
     ((key, body, contentType) =>
       replace({ body, contentType, key, private: walled }))
+  const remover = (walled: boolean): RemoveObject | undefined =>
+    storage?.deleteObject &&
+    ((key) => storage.deleteObject!({ key, private: walled }))
   const registered = new Set([...uploads.public, ...uploads.private])
   return {
     ...config,
@@ -53,6 +62,7 @@ const withCleanImages = (
         ? withCleanUploads(
             collection,
             writer(uploads.private.has(collection.slug)),
+            remover(uploads.private.has(collection.slug)),
           )
         : collection,
     ),

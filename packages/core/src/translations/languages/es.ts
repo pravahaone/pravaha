@@ -3,6 +3,8 @@ import type { PluginDefaultTranslationsObject, PluginLanguage } from '../types'
 /** The platform's panel strings in Spanish, key for key with `en.ts`. */
 export const esTranslations: PluginDefaultTranslationsObject = {
   core: {
+    'storage.imageNotCleaned':
+      '{{name}} no es una imagen que el sitio pueda guardar sin lo que escribió su cámara, como el lugar donde se tomó. Guárdela como JPEG, PNG o WebP y súbala de nuevo.',
     'agents.updatedVia.description':
       'Cómo llegó el último guardado: REST es el panel o el sitio, MCP un agente de IA que actúa por la persona de «Actualizado por», local el propio servidor (una carga inicial, una importación, una tarea). Vacío en un guardado anterior a este registro.',
     'agents.updatedVia.label': 'Guardado por última vez mediante',

@@ -195,7 +195,6 @@ describe('the scaffold', () => {
       'CRON_SECRET',
       'DATABASE_URL',
       'FIELD_ENCRYPTION_KEYS',
-      'MAIL_SINK_DIR',
       'NEXT_PUBLIC_SERVER_URL',
       'PAYLOAD_SECRET',
       'PREVIEW_SECRET',
@@ -203,8 +202,8 @@ describe('the scaffold', () => {
     expect(set.DATABASE_URL).toBe(
       'postgres://postgres:<password>@127.0.0.1:5432/scaffolded',
     )
-    // The first sign-up's verification link, readable with no mail provider.
-    expect(set.MAIL_SINK_DIR).toBe('.mail-sink')
+    // The mail sink is the developer's to turn on.
+    expect(env).toContain('# MAIL_SINK_DIR=.mail-sink')
     const secrets = [
       'BETTER_AUTH_SECRET',
       'CRON_SECRET',

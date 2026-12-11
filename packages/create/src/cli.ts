@@ -277,7 +277,7 @@ const main = async () => {
 
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first
-connects), and a mail sink (.mail-sink); every other setting is commented out,
+connects); every other setting is commented out,
 and .env.example says what each does. The two access files list every module's operations and
 endpoints until access:check --prune fits them to those installed.
 
@@ -289,8 +289,9 @@ Next:
   pnpm --filter ${name} payload migrate
   pnpm --filter ${name} dev
 
-Then sign up on the site, open the verification link from the newest file
-in .mail-sink, and make that account the superuser:
+Then uncomment MAIL_SINK_DIR in .env.local (or set up a mail provider),
+sign up on the site, open the verification link from the newest file in
+.mail-sink, and make that account the superuser:
   pnpm --filter ${name} payload users:grant-role you@example.org core:superuser
 The staff panel (/admin) has no first-account form: accounts are the site's.
 Then make a page whose slug is "home": until there is one, the site's root

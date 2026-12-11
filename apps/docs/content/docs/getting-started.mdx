@@ -57,9 +57,9 @@ platform's own, the owning package for a module's.
 
 | Variable | Unset means |
 | --- | --- |
-| `RESEND_API_KEY` | Mail is not sent; Payload logs each message's recipient and subject, not its body. The example's `MAIL_SINK_DIR` keeps every message whole. |
+| `RESEND_API_KEY` | Mail is not sent; Payload logs each message's recipient and subject, not its body. `MAIL_SINK_DIR` keeps every message whole. |
 | `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender comes from the `meta` global. Set the address locally: Resend refuses an unverified domain. |
-| `MAIL_SINK_DIR` | No mail sink. The example sets `.mail-sink`, where every message is written as JSON, links and codes included: development only. |
+| `MAIL_SINK_DIR` | No mail sink. Set it to `.mail-sink` to have every message written there as JSON, links and codes included: development only. A production build refuses it unless the site's address is localhost. |
 | `STORAGE_PROVIDER` | `local`: uploads stay on disk under each collection's `staticDir`. |
 | `CRON_SECRET` | Only an admin can run the job queue. |
 | `BOOTSTRAP_ADMIN_EMAILS` | No account is promoted at boot. |
@@ -100,8 +100,9 @@ refuses.
 
 Every account starts with no role: sign up through the site, then grant the
 account `core:superuser`, the one role that grants the others. Signing up
-asks you to verify your address: with no mail provider, the link is in the
-newest file under `apps/starter/.mail-sink`. `pnpm starter payload help --json` lists every command there is.
+asks you to verify your address: with no mail provider, set
+`MAIL_SINK_DIR=.mail-sink` and the link is in the newest file under
+`apps/starter/.mail-sink`. `pnpm starter payload help --json` lists every command there is.
 
 ```shell
 pnpm starter payload users:grant-role you@example.com core:superuser

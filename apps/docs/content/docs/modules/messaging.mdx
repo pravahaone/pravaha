@@ -108,7 +108,10 @@ captures it whatever happens next; refuses an address on a reserved domain
 `example.com` family) by logging the body instead of bouncing, since a hard
 bounce degrades sending for every real recipient; then calls
 `payload.sendEmail`. A reserved recipient is logged and returned, not thrown,
-because callers often send as a background task. The adapter the site
+because callers often send as a background task. A message sent straight to
+`payload.sendEmail` by another plugin, such as a form's notification, is
+written to the sink and loses its reserved recipients in the wrapped adapter.
+The adapter the site
 set is wrapped so a message that names no `from` gets `emailSender(payload)`:
 the `mail.sender` option, then `site.identity` in the default locale (the
 `meta` global's `siteName` and `contactEmail` under Pravaha, read at send

@@ -1,4 +1,5 @@
 import type {
+  DeleteObjectCommand as DeleteObject,
   PutObjectCommand as PutObject,
   S3Client as Client,
 } from '@aws-sdk/client-s3'
@@ -16,6 +17,7 @@ import type { PravahaStorage } from '../plugin'
 
 /** The storage libraries a site installs and hands to `siteStorage`. */
 export type StorageLibraries = {
+  DeleteObjectCommand: typeof DeleteObject
   PutObjectCommand: typeof PutObject
   S3Client: typeof Client
   s3Storage: typeof S3Storage
@@ -38,6 +40,8 @@ const clientConfig = (settings: S3Settings) => ({
   endpoint: settings.endpoint,
   forcePathStyle: settings.forcePathStyle,
   region: settings.region,
+  // A stalled bucket fails the upload rather than holding the request.
+  requestHandler: { connectionTimeout: 5_000, requestTimeout: 30_000 },
 })
 
 /**
@@ -68,7 +72,12 @@ const publicOptions = ({ assetsUrl }: S3Settings) =>
  * many PDFs sent through the application.
  */
 const s3 = (
-  { PutObjectCommand, S3Client, s3Storage }: StorageLibraries,
+  {
+    DeleteObjectCommand,
+    PutObjectCommand,
+    S3Client,
+    s3Storage,
+  }: StorageLibraries,
   settings: S3Settings,
 ): PravahaStorage => {
   let client: InstanceType<typeof S3Client> | undefined
@@ -109,6 +118,15 @@ const s3 = (
         }),
       )
     },
+    deleteObject: ({ key, private: walled }) => {
+      client ??= new S3Client(clientConfig(settings))
+      return client.send(
+        new DeleteObjectCommand({
+          Bucket: walled ? settings.privateBucket : settings.publicBucket,
+          Key: key,
+        }),
+      )
+    },
   }
 }
 
@@ -120,7 +138,7 @@ const s3 = (
  * without its library is refused at boot.
  *
  * @example
- * export const storage = siteStorage({ PutObjectCommand, S3Client, s3Storage, vercelBlobStorage })
+ * export const storage = siteStorage({ DeleteObjectCommand, PutObjectCommand, S3Client, s3Storage, vercelBlobStorage })
  */
 export const siteStorage = (
   libraries: StorageLibraries,

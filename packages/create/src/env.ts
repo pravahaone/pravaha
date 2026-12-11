@@ -67,17 +67,18 @@ const SECRETS = [
 ] as const
 
 const ENV_HEADER = `# Written by create-pravahaone: a generated value for each secret, the
-# database's connection string, a mail sink for development, and every
+# database's connection string, and every
 # other setting commented out as the example gives it. It holds secrets:
 # never commit it.
 #
 `
 
 /**
- * `.env.local` from the site's `.env.example`: a generated value
- * for each secret, the database's connection string, the site's
- * address in development, the mail sink, and every other assignment commented out,
- * since the example's values are placeholders a reader takes as set.
+ * Returns `.env.local` from the site's `.env.example`: a generated value for
+ * each secret, the database's connection string, the site's address in
+ * development, and every other assignment commented out, since the example's
+ * values are placeholders a reader takes as set. Throws when the example
+ * lacks one of the variables it sets.
  */
 export const envFile = (
   example: string,
@@ -88,8 +89,6 @@ export const envFile = (
 ): string => {
   const written: Record<string, string> = {
     DATABASE_URL: databaseUrl,
-    // The first sign-up's verification link, with no mail provider yet.
-    MAIL_SINK_DIR: '.mail-sink',
     NEXT_PUBLIC_SERVER_URL: 'http://localhost:3000',
     ...Object.fromEntries(SECRETS.map((name) => [name, secret()])),
   }

@@ -259,3 +259,52 @@ export const describeSms: ConfigDescriber = (env): ConfigDomain => {
     warnings,
   }
 }
+
+/** The hosts of a site that runs on this machine. */
+const LOOPBACK = new Set(['127.0.0.1', '[::1]', 'localhost'])
+
+/**
+ * Whether a sink must be refused: a production build or start whose site
+ * is not this machine's. A local address is allowed, since end-to-end tests
+ * run against a production build.
+ */
+const sinkRefused = (serverURL: string | undefined): boolean => {
+  if (process.env.NODE_ENV !== 'production') return false
+  const host = URL.canParse(serverURL ?? '')
+    ? new URL(serverURL!).hostname
+    : undefined
+  return !(host && LOOPBACK.has(host))
+}
+
+/**
+ * Stops a production build or start whose messaging writes a mail sink:
+ * the files are every sign-in link and code.
+ */
+export const refuseMailSinkInProduction = (
+  sink: string | undefined,
+  serverURL: string | undefined,
+): void => {
+  if (!sink || !sinkRefused(serverURL)) return
+  throw new Error(
+    `${MAIL_SINK_VAR} (the messaging plugin's mail.sink) is set in a production build whose serverURL (${serverURL || 'unset'}) is not localhost. It writes every sign-in link and code to disk; unset it.`,
+  )
+}
+
+/**
+ * Stops a production build or start whose `SMS_PROVIDER` is the sink: it
+ * writes every text-message code to disk and sends none.
+ */
+export const refuseSmsSinkInProduction = (
+  serverURL: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): void => {
+  if (
+    parseSmsProviderId(env[SMS_PROVIDER_VAR]) !== 'sink' ||
+    !sinkRefused(serverURL)
+  ) {
+    return
+  }
+  throw new Error(
+    `${SMS_PROVIDER_VAR} is "sink" in a production build whose serverURL (${serverURL || 'unset'}) is not localhost. It writes every text-message code to disk and sends none; name a gateway.`,
+  )
+}

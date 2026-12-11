@@ -75,6 +75,7 @@ describe("a site's adapters, from its environment", () => {
     const s3Storage = vi.fn((options: unknown) => ({ options }))
     const storage = siteStorage(
       {
+        DeleteObjectCommand: vi.fn() as never,
         PutObjectCommand: vi.fn() as never,
         S3Client: vi.fn() as never,
         s3Storage: s3Storage as never,
@@ -107,6 +108,7 @@ describe('Vercel Blob without its library', () => {
     expect(() =>
       siteStorage(
         {
+          DeleteObjectCommand: vi.fn() as never,
           PutObjectCommand: vi.fn() as never,
           S3Client: vi.fn() as never,
           s3Storage: vi.fn() as never,

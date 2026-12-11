@@ -34,12 +34,13 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
 It writes into an empty directory, with a `.env.local` that holds a
 generated value for each secret (`PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`,
 `PREVIEW_SECRET`, `CRON_SECRET`, as `create-payload-app` generates its
-own), the database's connection string and a mail sink (`.mail-sink`),
-every other setting commented out. It prints what to run
+own) and the database's connection string, every other setting commented
+out. It prints what to run
 next: install, fit the access files to the modules installed
 (`payload access:check --prune`), generate the types, write the one
 migration (`payload migrate:regenerate`, run again after each schema change
-until the first baseline) and run it, start, then sign up on the site, verify from the link in
+until the first baseline) and run it, start, then uncomment
+`MAIL_SINK_DIR` in `.env.local`, sign up on the site, verify from the link in
 `.mail-sink`, grant that account `core:superuser` (`payload
 users:grant-role`; the staff panel has no first-account form, since
 accounts are the site's), and make a page whose slug is `home`, without

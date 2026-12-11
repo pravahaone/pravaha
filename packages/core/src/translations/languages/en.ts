@@ -10,6 +10,8 @@ import type { PluginLanguage } from '../types'
  */
 export const enTranslations = {
   core: {
+    'storage.imageNotCleaned':
+      '{{name}} is not an image the site can save without what its camera wrote, such as the place it was taken. Save it as JPEG, PNG or WebP and upload it again.',
     'agents.updatedVia.description':
       'How the last save arrived: REST is the panel or the site, MCP an AI agent acting for the person in Updated by, local the server itself (a seed, an import, a job). Empty for a save from before it was recorded.',
     'agents.updatedVia.label': 'Last saved through',

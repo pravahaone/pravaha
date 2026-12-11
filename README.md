@@ -32,7 +32,8 @@ pnpm starter dev
 ```
 
 The site runs at <http://localhost:3000> and the admin panel at `/admin`.
-Sign up on the site, open the verification link from the newest file in
+Set `MAIL_SINK_DIR=.mail-sink` in `apps/starter/.env`, restart, sign up on
+the site, open the verification link from the newest file in
 `apps/starter/.mail-sink`, then make the account a superuser:
 
 ```shell
