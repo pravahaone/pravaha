@@ -153,7 +153,7 @@ test.describe('self-service account closure', () => {
       clearedRow.deletionRequestedAt,
       'cancel must clear the pending request',
     ).toBeFalsy()
-    expect(clearedRow.deletionToken).toBeFalsy()
+    expect(clearedRow.deletionTokenHash).toBeFalsy()
 
     // A fresh request still works, so cancelling left nothing half-set (a
     // stale token, an expiry without one) to jam the next.

@@ -9,6 +9,7 @@ import { captchaPlugin } from '@better-auth-ui/react/plugins/captcha'
 import { getSafeRedirect } from 'payload/shared'
 
 import { authClient } from '@pravahaone/payload-profile/auth/client'
+import { MIN_PASSWORD_LENGTH } from '@pravahaone/payload-profile/lib'
 
 import { AuthProvider } from '../better-auth-ui/components/auth/auth-provider'
 // The copied components read the plugin type this module widens; it is
@@ -57,26 +58,31 @@ const plugins = (signUp: boolean) => {
 // is given is a new object.
 const AVATAR = { enabled: false }
 const EMAIL_AND_PASSWORD = { name: false, requireEmailVerification: true }
+// Where a password is set; the sign-in screen keeps the library's minimum,
+// since an older password may be shorter.
+const SETS_PASSWORD = {
+  ...EMAIL_AND_PASSWORD,
+  minPasswordLength: MIN_PASSWORD_LENGTH,
+}
 const PROFILE = { name: false }
 const NO_SOCIAL_PROVIDERS: AuthSocialProvider[] = []
 
 /**
  * The provider every sign-in screen and account card renders inside: the
- * library's, given the site's router, links, paths and the strings of the
- * `AuthLocaleProvider` above it: upstream's translation where one matches,
- * under profile's and the site's own. `redirectTo` is where a sign-in without a `?redirectTo=` of
- * its own lands; `additionalFields` are what the sign-up form and the
- * profile card carry; `signUp` says the sign-up screen is the one rendered.
- * What the library's cards change reaches the page through
- * `CurrentUserSync`; a refused sign-in or sign-up shows in its form,
- * keeping what was typed, and its other errors are sonner toasts in the
- * site's one `ToastRegion`.
+ * library's, given the site's router, links and paths, and the strings of
+ * the `AuthLocaleProvider` above it. `redirectTo` is where a sign-in
+ * without its own `?redirectTo=` lands; `additionalFields` are what the
+ * sign-up form and the profile card carry; `signUp` and `signIn` say which
+ * screen is rendered. What the library's cards change reaches the page
+ * through `CurrentUserSync`; a refused sign-in or sign-up shows in its
+ * form, and other errors are toasts in the site's one `ToastRegion`.
  */
 export const AuthUIProvider = ({
   additionalFields,
   children,
   locale,
   redirectTo = '/account',
+  signIn = false,
   signUp = false,
   socialProviders = NO_SOCIAL_PROVIDERS,
 }: {
@@ -84,6 +90,7 @@ export const AuthUIProvider = ({
   children: ReactNode
   locale: string
   redirectTo?: string
+  signIn?: boolean
   signUp?: boolean
   socialProviders?: AuthSocialProvider[]
 }) => {
@@ -111,7 +118,7 @@ export const AuthUIProvider = ({
       authClient={authClient}
       basePaths={basePaths}
       avatar={AVATAR}
-      emailAndPassword={EMAIL_AND_PASSWORD}
+      emailAndPassword={signIn ? EMAIL_AND_PASSWORD : SETS_PASSWORD}
       profile={PROFILE}
       locale={authLocale}
       navigate={navigate}

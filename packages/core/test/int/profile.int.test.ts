@@ -5,6 +5,7 @@ import { fieldAffectsData } from 'payload/shared'
 
 import { profileOptions } from '@pravahaone/payload-profile'
 import { authOf } from '@pravahaone/payload-profile/auth'
+import { hashToken } from '@pravahaone/shared/payload'
 
 import config from '../../dev/profile.config'
 import { accessOf, declareRoles } from '../../src/access'
@@ -311,10 +312,10 @@ describe('who changes a person’s record, and keeps records about them', () => 
       data: {
         loser: loser.id,
         loserEmailSnapshot: `l-${stamp}@example.test`,
-        loserToken: `lt-${stamp}`,
+        loserTokenHash: `lt-${stamp}`,
         survivor: survivor.id,
         survivorEmailSnapshot: `s-${stamp}@example.test`,
-        survivorToken: `st-${stamp}`,
+        survivorTokenHash: `st-${stamp}`,
       } as never,
       overrideAccess: true,
     })
@@ -337,8 +338,8 @@ describe('who changes a person’s record, and keeps records about them', () => 
     })) as unknown as Record<string, unknown>
     expect(seen).toMatchObject({ loser: loser.id, status: 'pending' })
     expect(seen.loserConfirmedAt ?? null).toBeNull()
-    expect(seen).not.toHaveProperty('loserToken')
-    expect(seen).not.toHaveProperty('survivorToken')
+    expect(seen).not.toHaveProperty('loserTokenHash')
+    expect(seen).not.toHaveProperty('survivorTokenHash')
     await payload.update({
       collection: 'user-merge-requests',
       id: request.id,
@@ -563,8 +564,8 @@ describe('who changes a person’s record, and keeps records about them', () => 
       data: {
         address: `journaled-second-${stamp}@example.test`,
         owner: person.id,
-        token,
         tokenExpiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        tokenHash: hashToken(token),
       } as never,
       overrideAccess: true,
     })
@@ -589,6 +590,65 @@ describe('who changes a person’s record, and keeps records about them', () => 
     expect(docs).toHaveLength(1)
     expect(docs[0]!.createdBy ?? null).toBeNull()
     expect(docs[0]!.updatedBy ?? null).toBeNull()
+  })
+})
+
+describe('a closed account', () => {
+  const stamp = `${Date.now().toString(36)}r`
+  const account = (name: string, roles: string[] = []) =>
+    payload.create({
+      collection: 'users',
+      data: {
+        email: `${name}-${stamp}@example.test`,
+        grants: roles.map((role) => ({ note: 'test', role })),
+        name,
+        password: 'int-test-password-1',
+      } as never,
+      context: GRANTING,
+      overrideAccess: true,
+    })
+
+  it('is restored from the trash only by whoever manages credentials, and journaled', async () => {
+    const person = await account('restored')
+    await payload.update({
+      collection: 'users',
+      id: person.id,
+      data: { deletedAt: new Date().toISOString() } as never,
+      overrideAccess: true,
+    })
+    const restore = (user: object) =>
+      payload.update({
+        collection: 'users',
+        id: person.id,
+        data: { deletedAt: null } as never,
+        overrideAccess: false,
+        trash: true,
+        user: user as never,
+      })
+    const registrar = await account('restorer', ['profile:registrar'])
+    await expect(restore(registrar)).rejects.toThrow()
+    const superuser = await account('restorer-super', ['core:superuser'])
+    await restore(superuser)
+    const after = await payload.findByID({
+      collection: 'users',
+      id: person.id,
+      depth: 0,
+      overrideAccess: true,
+    })
+    expect(after.deletedAt ?? null).toBeNull()
+    const journal = await payload.find({
+      collection: 'user-journal',
+      depth: 0,
+      overrideAccess: true,
+      where: {
+        and: [
+          { user: { equals: person.id } },
+          { event: { equals: 'restored' } },
+        ],
+      },
+    })
+    expect(journal.docs).toHaveLength(1)
+    expect(journal.docs[0]!.createdBy).toMatchObject({ value: superuser.id })
   })
 })
 

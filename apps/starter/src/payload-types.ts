@@ -1579,10 +1579,10 @@ export interface User {
    */
   erasedAt?: string | null;
   /**
-   * Set when the account holder requests self-service closure, cleared on cancel or on confirm. Staff-visible marker only - the actual capability lives in deletionToken.
+   * Set when the account holder requests self-service closure, cleared on cancel or on confirm. Staff-visible marker only - the actual capability lives in deletionTokenHash.
    */
   deletionRequestedAt?: string | null;
-  deletionToken?: string | null;
+  deletionTokenHash?: string | null;
   deletionTokenExpiresAt?: string | null;
   stepUpAttempts?: number | null;
   stepUpLockUntil?: string | null;
@@ -1607,7 +1607,7 @@ export interface User {
          * The Better Auth `account` row (its own id, not the provider's accountId) that last verified this address - which email belongs to which connected account when several share one provider. Cleared alongside `provider` on disconnect.
          */
         linkedAccountId?: string | null;
-        revertToken?: string | null;
+        revertTokenHash?: string | null;
         revertTokenExpiresAt?: string | null;
         id?: string | null;
       }[]
@@ -5880,7 +5880,7 @@ export interface PendingEmailLink {
   /**
    * Single use - the row is deleted on redemption.
    */
-  token: string;
+  tokenHash: string;
   tokenExpiresAt: string;
   updatedAt: string;
   createdAt: string;
@@ -6040,13 +6040,13 @@ export interface UserMergeRequest {
    * Optional staff context captured at request time (how the duplicate was noticed, etc). Free text - disclosable on a subject access request, same caution as UserJournal.detail.
    */
   note?: string | null;
-  survivorToken?: string | null;
+  survivorTokenHash?: string | null;
   survivorTokenExpiresAt?: string | null;
   /**
    * When the survivor-side link was clicked.
    */
   survivorConfirmedAt?: string | null;
-  loserToken?: string | null;
+  loserTokenHash?: string | null;
   loserTokenExpiresAt?: string | null;
   /**
    * When the loser-side link was clicked.
@@ -6580,9 +6580,8 @@ export interface Subscriber {
         id?: string | null;
       }[]
     | null;
-  confirmationToken?: string | null;
+  confirmationTokenHash?: string | null;
   confirmationExpiresAt?: string | null;
-  unsubscribeToken?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -8058,7 +8057,7 @@ export interface UsersSelect<T extends boolean = true> {
   deathDate?: T;
   erasedAt?: T;
   deletionRequestedAt?: T;
-  deletionToken?: T;
+  deletionTokenHash?: T;
   deletionTokenExpiresAt?: T;
   stepUpAttempts?: T;
   stepUpLockUntil?: T;
@@ -8069,7 +8068,7 @@ export interface UsersSelect<T extends boolean = true> {
         isPrimary?: T;
         provider?: T;
         linkedAccountId?: T;
-        revertToken?: T;
+        revertTokenHash?: T;
         revertTokenExpiresAt?: T;
         id?: T;
       };
@@ -8122,7 +8121,7 @@ export interface UsersSelect<T extends boolean = true> {
 export interface PendingEmailLinksSelect<T extends boolean = true> {
   address?: T;
   owner?: T;
-  token?: T;
+  tokenHash?: T;
   tokenExpiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -8193,10 +8192,10 @@ export interface UserMergeRequestsSelect<T extends boolean = true> {
   status?: T;
   createdBy?: T;
   note?: T;
-  survivorToken?: T;
+  survivorTokenHash?: T;
   survivorTokenExpiresAt?: T;
   survivorConfirmedAt?: T;
-  loserToken?: T;
+  loserTokenHash?: T;
   loserTokenExpiresAt?: T;
   loserConfirmedAt?: T;
   completedAt?: T;
@@ -9282,9 +9281,8 @@ export interface SubscribersSelect<T extends boolean = true> {
         locale?: T;
         id?: T;
       };
-  confirmationToken?: T;
+  confirmationTokenHash?: T;
   confirmationExpiresAt?: T;
-  unsubscribeToken?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;

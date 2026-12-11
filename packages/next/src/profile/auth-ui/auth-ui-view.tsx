@@ -107,6 +107,7 @@ export const AuthUIView = ({
       additionalFields={additionalFields}
       locale={locale}
       redirectTo={redirectTo}
+      signIn={path === 'sign-in'}
       signUp={isSignUp}
       socialProviders={providers}
     >

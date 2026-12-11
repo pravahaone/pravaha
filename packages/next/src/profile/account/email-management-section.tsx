@@ -149,34 +149,21 @@ const PromoteEmailDialog = ({
 }
 
 /**
- * Lists, promotes and removes the verified addresses in `users.emails` for
- * this account, and lists (with resend and cancel) the account's own
- * not-yet-confirmed `pending-email-links` rows. Without the pending list a
- * request in flight would be invisible the moment the "check your inbox"
- * dialog closed, with no way to see it happened or fix a typo.
+ * The section of the account's email addresses: the verified addresses in
+ * `users.emails`, which it lists, promotes and removes, and the account's
+ * own unconfirmed `pending-email-links`, with resend and cancel, so a
+ * request in flight stays visible after the "check your inbox" dialog
+ * closes.
  *
- * `users.emails` is the single registry of every address the system has
- * claimed; `users.email` is a pointer to the primary row, not a second
- * store. A secondary row is added automatically when a Google/Apple account
- * whose email differs from the profile's is linked
- * (`accountLinking.allowDifferentEmails`), and this section is where the
- * person sees that and can act on it.
- *
- * Reads go straight to Payload's REST API: `/api/users/:id?depth=0` for the
- * `emails` array (an array field on the user, so it arrives with the user;
- * `revertToken` is hidden and never reaches the browser) and
- * `/api/pending-email-links?where[owner][equals]=…`.
- * `users.access.read` is the holder's own and the pending collection's is
- * its owner's, so listing needs no server code. Promote, remove,
- * resend and cancel go through dedicated endpoints because those writes are
- * not a bare PATCH/POST either collection's `access` allows; promote asks
- * for the password first, where the account has one. Removing an address a
- * provider's sign-in came through disconnects that provider, so it is said
- * first; where the provider is the account's only connection the server
- * keeps the address, and the row says why.
- *
- * The password control lives on the Security tab, not
- * here: a password is a sign-in credential, not a contact detail.
+ * `users.emails` holds every address the account has claimed; `users.email`
+ * points at the primary one. A secondary address is added when a provider
+ * account with another address is linked
+ * (`accountLinking.allowDifferentEmails`). Reads go to Payload's REST API,
+ * which the collections' read access allows; promote, remove, resend and
+ * cancel go through their own endpoints, and promote asks for the password
+ * first where the account has one. Removing an address a provider's
+ * sign-in came through disconnects that provider, so it is said first; the
+ * server keeps the address of the account's only connection.
  */
 export const EmailManagementSection = ({
   userId,
