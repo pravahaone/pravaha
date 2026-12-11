@@ -69,6 +69,8 @@ plugins: [
 | `access`                                                                                               | Required: the site's staff permissions, `manageProducts`, `manageInventory`, `manageOrders` and `manageStoreSettings`, each `({ req }) => boolean`, asked by the module's rules and the ecommerce plugin's `access` alike. A customer keeps their own carts, addresses and orders whatever they say. Under Pravaha, `fromRoles(STORE_PERMISSIONS)` answers them from the roles. |
 | `notify.orders`                                                                                        | Required: who is told of an order to fulfil, a card hold to charge and a card payment that did not match its order, as addresses; `() => []` tells nobody. Under Pravaha, `holdersOf(STORE_PERMISSIONS.manageOrders)` names whoever holds the capability.                                                                                                         |
 | `revalidate` | How the site refreshes what it cached of a page that changed, `{ path, tag }`: the store works out a product's pages in every locale and the checkout's, and calls these. None purges nothing. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`. |
+| `retention.abandonedCheckoutDays` | Days a checkout that was never paid keeps the buyer's details before a daily task deletes it. Default 30; `false` keeps them. |
+| `retention.guestOrderLinkDays` | Days the link in a guest's order mail opens the order, from when it was placed. Default 90; `false` sets no end. |
 
 The plugin is `storePlugin` in the first-party shape, the
 ecommerce plugin wrapped inside it, and a Pravaha site lists it as any

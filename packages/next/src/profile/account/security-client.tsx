@@ -14,6 +14,7 @@ import { TwoFactorSettings } from '../better-auth-ui/components/auth/two-factor/
 import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
 import { AccountGate, useAccountUser } from './account-gate'
 import { CurrentSessionLine } from './current-session-line'
+import { DataExportSection } from './data-export-section'
 import { DeleteAccountSection } from './delete-account-section'
 import { SecurityCard } from './security-card'
 import { TwoFactorChannelSection } from './two-factor-channel-section'
@@ -67,6 +68,7 @@ const SecurityContent = ({
       {socialProviders.length > 0 && <LinkedAccounts />}
       {/* Last, deliberately: the danger zone sits at the bottom, after every
           identity and security control. */}
+      <DataExportSection />
       <DeleteAccountSection locale={locale} />
     </div>
   )

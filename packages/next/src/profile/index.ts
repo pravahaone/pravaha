@@ -44,6 +44,10 @@ export { BothNamesDialog } from './account/both-names-dialog'
 export { ConfirmAccountDeletionClient } from './account/confirm-account-deletion-client'
 export { ConfirmMergeClient } from './account/confirm-merge-client'
 export { DeleteAccountClient } from './account/delete-account-client'
+export {
+  DataExportLink,
+  DataExportSection,
+} from './account/data-export-section'
 export { DeleteAccountSection } from './account/delete-account-section'
 export { EmailManagementSection } from './account/email-management-section'
 export { PhoneDialog } from './account/phone-dialog'

@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { getPayload, type Payload } from 'payload'
+import { createPayloadRequest, getPayload, type Payload } from 'payload'
 
 import { SUBSCRIPTION_PATHS } from '@pravahaone/payload-subscription'
 
@@ -79,6 +79,64 @@ describe('subscriptionPlugin() under pravaha()', () => {
     expect(declarationOf(own.get('collections.suppressions.delete'))).toEqual({
       capabilities: ['subscription.removeSuppressions'],
       kind: 'capability',
+    })
+  })
+})
+
+describe('a member’s data export', () => {
+  it('carries their newsletter consent whole, though staff alone read the list', async () => {
+    const stamp = Date.now().toString(36)
+    const member = await payload.create({
+      collection: 'users',
+      data: {
+        email: `consent-${stamp}@example.org`,
+        name: 'Consenting Member',
+        password: 'int-test-password-1',
+      } as never,
+      overrideAccess: true,
+    })
+    const tag = await payload.create({
+      collection: 'tags',
+      data: {
+        newsletter: { subscribable: true },
+        slug: `consent-${stamp}`,
+        title: `Consent ${stamp}`,
+      } as never,
+      overrideAccess: true,
+    })
+    const confirmedAt = new Date().toISOString()
+    await payload.create({
+      collection: 'subscribers',
+      data: {
+        account: member.id,
+        email: `consent-${stamp}@example.org`,
+        subscriptions: [
+          {
+            confirmedAt,
+            locale: 'es',
+            noticeVersion: '2.1',
+            status: 'subscribed',
+            tag: tag.id,
+          },
+        ],
+      } as never,
+      overrideAccess: true,
+    })
+    const endpoint = (payload.collections.users!.config.endpoints || []).find(
+      (candidate) => candidate.path === '/export-data',
+    )!
+    const req = await createPayloadRequest({
+      payload,
+      user: { ...member, collection: 'users' } as never,
+    })
+    const body = (await ((await endpoint.handler(req)) as Response).json()) as {
+      records: Record<string, { subscriptions?: object[] }[]>
+    }
+    expect(body.records.subscribers?.[0]?.subscriptions?.[0]).toMatchObject({
+      confirmedAt,
+      locale: 'es',
+      noticeVersion: '2.1',
+      status: 'subscribed',
     })
   })
 })

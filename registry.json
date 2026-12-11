@@ -5530,6 +5530,36 @@
       }
     },
     {
+      "name": "profile-account-data-export-section",
+      "type": "registry:block",
+      "title": "DataExportLink, DataExportSection",
+      "description": "A card that downloads what the site holds about the member, as one file.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "card"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/data-export-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/data-export-section.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/security-card.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/security-card.tsx"
+        }
+      ],
+      "meta": {
+        "files": 2,
+        "lines": 62
+      }
+    },
+    {
       "name": "profile-account-delete-account-client",
       "type": "registry:block",
       "title": "DeleteAccountClient",
@@ -5545,6 +5575,7 @@
       ],
       "registryDependencies": [
         "button",
+        "card",
         "dialog",
         "input",
         "label",
@@ -5577,11 +5608,21 @@
           "path": "packages/next/src/profile/auth-ui/locale.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/locale.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/data-export-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/data-export-section.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/security-card.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/security-card.tsx"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 450
+        "files": 7,
+        "lines": 528
       }
     },
     {
@@ -5646,7 +5687,7 @@
       "name": "profile-account-email-management-section",
       "type": "registry:block",
       "title": "EmailManagementSection",
-      "description": "Lists, promotes and removes the verified addresses in users.emails for this account, and lists (with resend and cancel) the account's own not-yet-confirmed pending-email-links rows.",
+      "description": "The section of the account's email addresses: the verified addresses in users.emails, which it lists, promotes and removes, and the account's own unconfirmed pending-email-links, with resend and cancel, so a request in flight stays visible ",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -5680,7 +5721,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 565
+        "lines": 552
       }
     },
     {
@@ -6120,7 +6161,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5233,
+        "lines": 5227,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6444,14 +6485,19 @@
           "target": "components/pravaha/profile/account/current-session-line.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/delete-account-section.tsx",
+          "path": "packages/next/src/profile/account/data-export-section.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/delete-account-section.tsx"
+          "target": "components/pravaha/profile/account/data-export-section.tsx"
         },
         {
           "path": "packages/next/src/profile/account/security-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/security-card.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/delete-account-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/delete-account-section.tsx"
         },
         {
           "path": "packages/next/src/profile/account/two-factor-channel-section.tsx",
@@ -6460,8 +6506,8 @@
         }
       ],
       "meta": {
-        "files": 44,
-        "lines": 4746,
+        "files": 45,
+        "lines": 4785,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -6645,7 +6691,7 @@
       "name": "profile-auth-ui-auth-ui-provider",
       "type": "registry:block",
       "title": "AuthUIProvider",
-      "description": "The provider every sign-in screen and account card renders inside: the library's, given the site's router, links, paths and the strings of the AuthLocaleProvider above it: upstream's translation where one matches, under profile's and the si",
+      "description": "The provider every sign-in screen and account card renders inside: the library's, given the site's router, links and paths, and the strings of the AuthLocaleProvider above it.",
       "dependencies": [
         "@better-auth-ui/core",
         "@better-auth-ui/react",
@@ -6722,7 +6768,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 465,
+        "lines": 472,
         "betterAuthUi": {
           "files": 8,
           "lines": 265
@@ -6943,7 +6989,7 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 4067,
+        "lines": 4075,
         "betterAuthUi": {
           "files": 27,
           "lines": 3561

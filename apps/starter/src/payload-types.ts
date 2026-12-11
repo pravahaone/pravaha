@@ -345,9 +345,6 @@ export interface Config {
     'publication-entries': PublicationEntry;
     series: Series;
     'publication-files': PublicationFile;
-    issues: Issue;
-    subscribers: Subscriber;
-    suppressions: Suppression;
     locations: Location;
     'legal-entities': LegalEntity;
     activities: Activity;
@@ -371,6 +368,9 @@ export interface Config {
     carts: Cart;
     orders: Order;
     transactions: Transaction;
+    issues: Issue;
+    subscribers: Subscriber;
+    suppressions: Suppression;
     search: Search;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
@@ -438,9 +438,6 @@ export interface Config {
     'publication-entries': PublicationEntriesSelect<false> | PublicationEntriesSelect<true>;
     series: SeriesSelect<false> | SeriesSelect<true>;
     'publication-files': PublicationFilesSelect<false> | PublicationFilesSelect<true>;
-    issues: IssuesSelect<false> | IssuesSelect<true>;
-    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
-    suppressions: SuppressionsSelect<false> | SuppressionsSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
     'legal-entities': LegalEntitiesSelect<false> | LegalEntitiesSelect<true>;
     activities: ActivitiesSelect<false> | ActivitiesSelect<true>;
@@ -464,6 +461,9 @@ export interface Config {
     carts: CartsSelect<false> | CartsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     transactions: TransactionsSelect<false> | TransactionsSelect<true>;
+    issues: IssuesSelect<false> | IssuesSelect<true>;
+    subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
+    suppressions: SuppressionsSelect<false> | SuppressionsSelect<true>;
     search: SearchSelect<false> | SearchSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
@@ -508,14 +508,13 @@ export interface Config {
       messagingDeliverEmail: TaskMessagingDeliverEmail;
       messagingDeleteFailedMail: TaskMessagingDeleteFailedMail;
       profileEraseClosedAccounts: TaskProfileEraseClosedAccounts;
+      profileDeleteExpired: TaskProfileDeleteExpired;
       profileClaimRecords: TaskProfileClaimRecords;
       profileClaimNewRecords: TaskProfileClaimNewRecords;
       paymentSettlePaidReport: TaskPaymentSettlePaidReport;
       contentRefreshLegalDocuments: TaskContentRefreshLegalDocuments;
       contentDeleteExpiredSubmissions: TaskContentDeleteExpiredSubmissions;
       publicationGenerateEpub: TaskPublicationGenerateEpub;
-      subscriptionSendIssue: TaskSubscriptionSendIssue;
-      subscriptionCollectDigests: TaskSubscriptionCollectDigests;
       reservationCancelWithEvent: TaskReservationCancelWithEvent;
       reservationClearGuestContact: TaskReservationClearGuestContact;
       reservationSyncEventTimezones: TaskReservationSyncEventTimezones;
@@ -528,7 +527,11 @@ export interface Config {
       storeRemindStaff: TaskStoreRemindStaff;
       storeCancelLapsedOrder: TaskStoreCancelLapsedOrder;
       storeDeleteAbandonedCheckouts: TaskStoreDeleteAbandonedCheckouts;
+      subscriptionSendIssue: TaskSubscriptionSendIssue;
+      subscriptionCollectDigests: TaskSubscriptionCollectDigests;
+      subscriptionScheduleIssue: TaskSubscriptionScheduleIssue;
       translateContent: TaskTranslateContent;
+      remindEventSubscribers: TaskRemindEventSubscribers;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -777,6 +780,14 @@ export interface Post {
    * The post’s address on the site, from its kind and its slug. Changing either changes it, and the old address redirects.
    */
   path?: string | null;
+  /**
+   * The physical location this is associated with, if any. Shown on that location's own landing page.
+   */
+  location?: (string | null) | Location;
+  /**
+   * The event this is about, if any: a report of it, or a story ahead of it. It is listed on that event’s page.
+   */
+  event?: (string | null) | Event;
   newsletter?: {
     /**
      * Sent once, to the subscribers of this document’s tags, when it first publishes. Later edits change the page and nothing in any inbox.
@@ -791,14 +802,6 @@ export interface Post {
      */
     firstPublishedAt?: string | null;
   };
-  /**
-   * The physical location this is associated with, if any. Shown on that location's own landing page.
-   */
-  location?: (string | null) | Location;
-  /**
-   * The event this is about, if any: a report of it, or a story ahead of it. It is listed on that event’s page.
-   */
-  event?: (string | null) | Event;
   /**
    * When this document was last saved in the default locale. Set automatically - not editable.
    */
@@ -2886,7 +2889,172 @@ export interface Reservation {
      * Copied from the price when the booking was made.
      */
     settlement?: ('now' | 'on-arrival') | null;
-    currency?: string | null;
+    currency?:
+      | (
+          | 'aed'
+          | 'afn'
+          | 'all'
+          | 'amd'
+          | 'ang'
+          | 'aoa'
+          | 'ars'
+          | 'aud'
+          | 'awg'
+          | 'azn'
+          | 'bam'
+          | 'bbd'
+          | 'bdt'
+          | 'bgn'
+          | 'bhd'
+          | 'bif'
+          | 'bmd'
+          | 'bnd'
+          | 'bob'
+          | 'brl'
+          | 'bsd'
+          | 'btn'
+          | 'bwp'
+          | 'byn'
+          | 'bzd'
+          | 'cad'
+          | 'cdf'
+          | 'chf'
+          | 'clp'
+          | 'cny'
+          | 'cop'
+          | 'crc'
+          | 'cuc'
+          | 'cup'
+          | 'cve'
+          | 'czk'
+          | 'djf'
+          | 'dkk'
+          | 'dop'
+          | 'dzd'
+          | 'egp'
+          | 'ern'
+          | 'etb'
+          | 'eur'
+          | 'fjd'
+          | 'fkp'
+          | 'gbp'
+          | 'gel'
+          | 'ghs'
+          | 'gip'
+          | 'gmd'
+          | 'gnf'
+          | 'gtq'
+          | 'gyd'
+          | 'hkd'
+          | 'hnl'
+          | 'hrk'
+          | 'htg'
+          | 'huf'
+          | 'idr'
+          | 'ils'
+          | 'inr'
+          | 'iqd'
+          | 'irr'
+          | 'isk'
+          | 'jmd'
+          | 'jod'
+          | 'jpy'
+          | 'kes'
+          | 'kgs'
+          | 'khr'
+          | 'kmf'
+          | 'kpw'
+          | 'krw'
+          | 'kwd'
+          | 'kyd'
+          | 'kzt'
+          | 'lak'
+          | 'lbp'
+          | 'lkr'
+          | 'lrd'
+          | 'lsl'
+          | 'lyd'
+          | 'mad'
+          | 'mdl'
+          | 'mga'
+          | 'mkd'
+          | 'mmk'
+          | 'mnt'
+          | 'mop'
+          | 'mru'
+          | 'mur'
+          | 'mvr'
+          | 'mwk'
+          | 'mxn'
+          | 'myr'
+          | 'mzn'
+          | 'nad'
+          | 'ngn'
+          | 'nio'
+          | 'nok'
+          | 'npr'
+          | 'nzd'
+          | 'omr'
+          | 'pab'
+          | 'pen'
+          | 'pgk'
+          | 'php'
+          | 'pkr'
+          | 'pln'
+          | 'pyg'
+          | 'qar'
+          | 'ron'
+          | 'rsd'
+          | 'rub'
+          | 'rwf'
+          | 'sar'
+          | 'sbd'
+          | 'scr'
+          | 'sdg'
+          | 'sek'
+          | 'sgd'
+          | 'shp'
+          | 'sle'
+          | 'sll'
+          | 'sos'
+          | 'srd'
+          | 'ssp'
+          | 'stn'
+          | 'svc'
+          | 'syp'
+          | 'szl'
+          | 'thb'
+          | 'tjs'
+          | 'tmt'
+          | 'tnd'
+          | 'top'
+          | 'try'
+          | 'ttd'
+          | 'twd'
+          | 'tzs'
+          | 'uah'
+          | 'ugx'
+          | 'usd'
+          | 'uyu'
+          | 'uzs'
+          | 'ves'
+          | 'vnd'
+          | 'vuv'
+          | 'wst'
+          | 'xaf'
+          | 'xcd'
+          | 'xcg'
+          | 'xdr'
+          | 'xof'
+          | 'xpf'
+          | 'xsu'
+          | 'yer'
+          | 'zar'
+          | 'zmw'
+          | 'zwg'
+          | 'zwl'
+        )
+      | null;
     /**
      * What the guest agreed to pay, at booking or as staff changed it.
      */
@@ -3035,7 +3203,172 @@ export interface StayType {
     /**
      * ISO 4217, lowercase, as Stripe spells it.
      */
-    currency?: string | null;
+    currency?:
+      | (
+          | 'aed'
+          | 'afn'
+          | 'all'
+          | 'amd'
+          | 'ang'
+          | 'aoa'
+          | 'ars'
+          | 'aud'
+          | 'awg'
+          | 'azn'
+          | 'bam'
+          | 'bbd'
+          | 'bdt'
+          | 'bgn'
+          | 'bhd'
+          | 'bif'
+          | 'bmd'
+          | 'bnd'
+          | 'bob'
+          | 'brl'
+          | 'bsd'
+          | 'btn'
+          | 'bwp'
+          | 'byn'
+          | 'bzd'
+          | 'cad'
+          | 'cdf'
+          | 'chf'
+          | 'clp'
+          | 'cny'
+          | 'cop'
+          | 'crc'
+          | 'cuc'
+          | 'cup'
+          | 'cve'
+          | 'czk'
+          | 'djf'
+          | 'dkk'
+          | 'dop'
+          | 'dzd'
+          | 'egp'
+          | 'ern'
+          | 'etb'
+          | 'eur'
+          | 'fjd'
+          | 'fkp'
+          | 'gbp'
+          | 'gel'
+          | 'ghs'
+          | 'gip'
+          | 'gmd'
+          | 'gnf'
+          | 'gtq'
+          | 'gyd'
+          | 'hkd'
+          | 'hnl'
+          | 'hrk'
+          | 'htg'
+          | 'huf'
+          | 'idr'
+          | 'ils'
+          | 'inr'
+          | 'iqd'
+          | 'irr'
+          | 'isk'
+          | 'jmd'
+          | 'jod'
+          | 'jpy'
+          | 'kes'
+          | 'kgs'
+          | 'khr'
+          | 'kmf'
+          | 'kpw'
+          | 'krw'
+          | 'kwd'
+          | 'kyd'
+          | 'kzt'
+          | 'lak'
+          | 'lbp'
+          | 'lkr'
+          | 'lrd'
+          | 'lsl'
+          | 'lyd'
+          | 'mad'
+          | 'mdl'
+          | 'mga'
+          | 'mkd'
+          | 'mmk'
+          | 'mnt'
+          | 'mop'
+          | 'mru'
+          | 'mur'
+          | 'mvr'
+          | 'mwk'
+          | 'mxn'
+          | 'myr'
+          | 'mzn'
+          | 'nad'
+          | 'ngn'
+          | 'nio'
+          | 'nok'
+          | 'npr'
+          | 'nzd'
+          | 'omr'
+          | 'pab'
+          | 'pen'
+          | 'pgk'
+          | 'php'
+          | 'pkr'
+          | 'pln'
+          | 'pyg'
+          | 'qar'
+          | 'ron'
+          | 'rsd'
+          | 'rub'
+          | 'rwf'
+          | 'sar'
+          | 'sbd'
+          | 'scr'
+          | 'sdg'
+          | 'sek'
+          | 'sgd'
+          | 'shp'
+          | 'sle'
+          | 'sll'
+          | 'sos'
+          | 'srd'
+          | 'ssp'
+          | 'stn'
+          | 'svc'
+          | 'syp'
+          | 'szl'
+          | 'thb'
+          | 'tjs'
+          | 'tmt'
+          | 'tnd'
+          | 'top'
+          | 'try'
+          | 'ttd'
+          | 'twd'
+          | 'tzs'
+          | 'uah'
+          | 'ugx'
+          | 'usd'
+          | 'uyu'
+          | 'uzs'
+          | 'ves'
+          | 'vnd'
+          | 'vuv'
+          | 'wst'
+          | 'xaf'
+          | 'xcd'
+          | 'xcg'
+          | 'xdr'
+          | 'xof'
+          | 'xpf'
+          | 'xsu'
+          | 'yer'
+          | 'zar'
+          | 'zmw'
+          | 'zwg'
+          | 'zwl'
+        )
+      | null;
     unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
     /**
      * The fixed amount, or the suggested one for a sliding scale or a donation.
@@ -3147,7 +3480,169 @@ export interface PaymentReport {
    * What the member says they sent, in the smallest unit of the currency.
    */
   amount: number;
-  currency: string;
+  currency:
+    | 'aed'
+    | 'afn'
+    | 'all'
+    | 'amd'
+    | 'ang'
+    | 'aoa'
+    | 'ars'
+    | 'aud'
+    | 'awg'
+    | 'azn'
+    | 'bam'
+    | 'bbd'
+    | 'bdt'
+    | 'bgn'
+    | 'bhd'
+    | 'bif'
+    | 'bmd'
+    | 'bnd'
+    | 'bob'
+    | 'brl'
+    | 'bsd'
+    | 'btn'
+    | 'bwp'
+    | 'byn'
+    | 'bzd'
+    | 'cad'
+    | 'cdf'
+    | 'chf'
+    | 'clp'
+    | 'cny'
+    | 'cop'
+    | 'crc'
+    | 'cuc'
+    | 'cup'
+    | 'cve'
+    | 'czk'
+    | 'djf'
+    | 'dkk'
+    | 'dop'
+    | 'dzd'
+    | 'egp'
+    | 'ern'
+    | 'etb'
+    | 'eur'
+    | 'fjd'
+    | 'fkp'
+    | 'gbp'
+    | 'gel'
+    | 'ghs'
+    | 'gip'
+    | 'gmd'
+    | 'gnf'
+    | 'gtq'
+    | 'gyd'
+    | 'hkd'
+    | 'hnl'
+    | 'hrk'
+    | 'htg'
+    | 'huf'
+    | 'idr'
+    | 'ils'
+    | 'inr'
+    | 'iqd'
+    | 'irr'
+    | 'isk'
+    | 'jmd'
+    | 'jod'
+    | 'jpy'
+    | 'kes'
+    | 'kgs'
+    | 'khr'
+    | 'kmf'
+    | 'kpw'
+    | 'krw'
+    | 'kwd'
+    | 'kyd'
+    | 'kzt'
+    | 'lak'
+    | 'lbp'
+    | 'lkr'
+    | 'lrd'
+    | 'lsl'
+    | 'lyd'
+    | 'mad'
+    | 'mdl'
+    | 'mga'
+    | 'mkd'
+    | 'mmk'
+    | 'mnt'
+    | 'mop'
+    | 'mru'
+    | 'mur'
+    | 'mvr'
+    | 'mwk'
+    | 'mxn'
+    | 'myr'
+    | 'mzn'
+    | 'nad'
+    | 'ngn'
+    | 'nio'
+    | 'nok'
+    | 'npr'
+    | 'nzd'
+    | 'omr'
+    | 'pab'
+    | 'pen'
+    | 'pgk'
+    | 'php'
+    | 'pkr'
+    | 'pln'
+    | 'pyg'
+    | 'qar'
+    | 'ron'
+    | 'rsd'
+    | 'rub'
+    | 'rwf'
+    | 'sar'
+    | 'sbd'
+    | 'scr'
+    | 'sdg'
+    | 'sek'
+    | 'sgd'
+    | 'shp'
+    | 'sle'
+    | 'sll'
+    | 'sos'
+    | 'srd'
+    | 'ssp'
+    | 'stn'
+    | 'svc'
+    | 'syp'
+    | 'szl'
+    | 'thb'
+    | 'tjs'
+    | 'tmt'
+    | 'tnd'
+    | 'top'
+    | 'try'
+    | 'ttd'
+    | 'twd'
+    | 'tzs'
+    | 'uah'
+    | 'ugx'
+    | 'usd'
+    | 'uyu'
+    | 'uzs'
+    | 'ves'
+    | 'vnd'
+    | 'vuv'
+    | 'wst'
+    | 'xaf'
+    | 'xcd'
+    | 'xcg'
+    | 'xdr'
+    | 'xof'
+    | 'xpf'
+    | 'xsu'
+    | 'yer'
+    | 'zar'
+    | 'zmw'
+    | 'zwg'
+    | 'zwl';
   /**
    * The Zelle transaction number, or the check’s number, as the member typed it.
    */
@@ -3248,7 +3743,169 @@ export interface IncomingPayment {
    * What the source kept, where it says.
    */
   fee?: number | null;
-  currency: string;
+  currency:
+    | 'aed'
+    | 'afn'
+    | 'all'
+    | 'amd'
+    | 'ang'
+    | 'aoa'
+    | 'ars'
+    | 'aud'
+    | 'awg'
+    | 'azn'
+    | 'bam'
+    | 'bbd'
+    | 'bdt'
+    | 'bgn'
+    | 'bhd'
+    | 'bif'
+    | 'bmd'
+    | 'bnd'
+    | 'bob'
+    | 'brl'
+    | 'bsd'
+    | 'btn'
+    | 'bwp'
+    | 'byn'
+    | 'bzd'
+    | 'cad'
+    | 'cdf'
+    | 'chf'
+    | 'clp'
+    | 'cny'
+    | 'cop'
+    | 'crc'
+    | 'cuc'
+    | 'cup'
+    | 'cve'
+    | 'czk'
+    | 'djf'
+    | 'dkk'
+    | 'dop'
+    | 'dzd'
+    | 'egp'
+    | 'ern'
+    | 'etb'
+    | 'eur'
+    | 'fjd'
+    | 'fkp'
+    | 'gbp'
+    | 'gel'
+    | 'ghs'
+    | 'gip'
+    | 'gmd'
+    | 'gnf'
+    | 'gtq'
+    | 'gyd'
+    | 'hkd'
+    | 'hnl'
+    | 'hrk'
+    | 'htg'
+    | 'huf'
+    | 'idr'
+    | 'ils'
+    | 'inr'
+    | 'iqd'
+    | 'irr'
+    | 'isk'
+    | 'jmd'
+    | 'jod'
+    | 'jpy'
+    | 'kes'
+    | 'kgs'
+    | 'khr'
+    | 'kmf'
+    | 'kpw'
+    | 'krw'
+    | 'kwd'
+    | 'kyd'
+    | 'kzt'
+    | 'lak'
+    | 'lbp'
+    | 'lkr'
+    | 'lrd'
+    | 'lsl'
+    | 'lyd'
+    | 'mad'
+    | 'mdl'
+    | 'mga'
+    | 'mkd'
+    | 'mmk'
+    | 'mnt'
+    | 'mop'
+    | 'mru'
+    | 'mur'
+    | 'mvr'
+    | 'mwk'
+    | 'mxn'
+    | 'myr'
+    | 'mzn'
+    | 'nad'
+    | 'ngn'
+    | 'nio'
+    | 'nok'
+    | 'npr'
+    | 'nzd'
+    | 'omr'
+    | 'pab'
+    | 'pen'
+    | 'pgk'
+    | 'php'
+    | 'pkr'
+    | 'pln'
+    | 'pyg'
+    | 'qar'
+    | 'ron'
+    | 'rsd'
+    | 'rub'
+    | 'rwf'
+    | 'sar'
+    | 'sbd'
+    | 'scr'
+    | 'sdg'
+    | 'sek'
+    | 'sgd'
+    | 'shp'
+    | 'sle'
+    | 'sll'
+    | 'sos'
+    | 'srd'
+    | 'ssp'
+    | 'stn'
+    | 'svc'
+    | 'syp'
+    | 'szl'
+    | 'thb'
+    | 'tjs'
+    | 'tmt'
+    | 'tnd'
+    | 'top'
+    | 'try'
+    | 'ttd'
+    | 'twd'
+    | 'tzs'
+    | 'uah'
+    | 'ugx'
+    | 'usd'
+    | 'uyu'
+    | 'uzs'
+    | 'ves'
+    | 'vnd'
+    | 'vuv'
+    | 'wst'
+    | 'xaf'
+    | 'xcd'
+    | 'xcg'
+    | 'xdr'
+    | 'xof'
+    | 'xpf'
+    | 'xsu'
+    | 'yer'
+    | 'zar'
+    | 'zmw'
+    | 'zwg'
+    | 'zwl';
   method: 'cash' | 'check' | 'card' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
   receivedAt: string;
   payerLabel?: string | null;
@@ -3500,7 +4157,172 @@ export interface Event {
       /**
        * ISO 4217, lowercase, as Stripe spells it.
        */
-      currency?: string | null;
+      currency?:
+        | (
+            | 'aed'
+            | 'afn'
+            | 'all'
+            | 'amd'
+            | 'ang'
+            | 'aoa'
+            | 'ars'
+            | 'aud'
+            | 'awg'
+            | 'azn'
+            | 'bam'
+            | 'bbd'
+            | 'bdt'
+            | 'bgn'
+            | 'bhd'
+            | 'bif'
+            | 'bmd'
+            | 'bnd'
+            | 'bob'
+            | 'brl'
+            | 'bsd'
+            | 'btn'
+            | 'bwp'
+            | 'byn'
+            | 'bzd'
+            | 'cad'
+            | 'cdf'
+            | 'chf'
+            | 'clp'
+            | 'cny'
+            | 'cop'
+            | 'crc'
+            | 'cuc'
+            | 'cup'
+            | 'cve'
+            | 'czk'
+            | 'djf'
+            | 'dkk'
+            | 'dop'
+            | 'dzd'
+            | 'egp'
+            | 'ern'
+            | 'etb'
+            | 'eur'
+            | 'fjd'
+            | 'fkp'
+            | 'gbp'
+            | 'gel'
+            | 'ghs'
+            | 'gip'
+            | 'gmd'
+            | 'gnf'
+            | 'gtq'
+            | 'gyd'
+            | 'hkd'
+            | 'hnl'
+            | 'hrk'
+            | 'htg'
+            | 'huf'
+            | 'idr'
+            | 'ils'
+            | 'inr'
+            | 'iqd'
+            | 'irr'
+            | 'isk'
+            | 'jmd'
+            | 'jod'
+            | 'jpy'
+            | 'kes'
+            | 'kgs'
+            | 'khr'
+            | 'kmf'
+            | 'kpw'
+            | 'krw'
+            | 'kwd'
+            | 'kyd'
+            | 'kzt'
+            | 'lak'
+            | 'lbp'
+            | 'lkr'
+            | 'lrd'
+            | 'lsl'
+            | 'lyd'
+            | 'mad'
+            | 'mdl'
+            | 'mga'
+            | 'mkd'
+            | 'mmk'
+            | 'mnt'
+            | 'mop'
+            | 'mru'
+            | 'mur'
+            | 'mvr'
+            | 'mwk'
+            | 'mxn'
+            | 'myr'
+            | 'mzn'
+            | 'nad'
+            | 'ngn'
+            | 'nio'
+            | 'nok'
+            | 'npr'
+            | 'nzd'
+            | 'omr'
+            | 'pab'
+            | 'pen'
+            | 'pgk'
+            | 'php'
+            | 'pkr'
+            | 'pln'
+            | 'pyg'
+            | 'qar'
+            | 'ron'
+            | 'rsd'
+            | 'rub'
+            | 'rwf'
+            | 'sar'
+            | 'sbd'
+            | 'scr'
+            | 'sdg'
+            | 'sek'
+            | 'sgd'
+            | 'shp'
+            | 'sle'
+            | 'sll'
+            | 'sos'
+            | 'srd'
+            | 'ssp'
+            | 'stn'
+            | 'svc'
+            | 'syp'
+            | 'szl'
+            | 'thb'
+            | 'tjs'
+            | 'tmt'
+            | 'tnd'
+            | 'top'
+            | 'try'
+            | 'ttd'
+            | 'twd'
+            | 'tzs'
+            | 'uah'
+            | 'ugx'
+            | 'usd'
+            | 'uyu'
+            | 'uzs'
+            | 'ves'
+            | 'vnd'
+            | 'vuv'
+            | 'wst'
+            | 'xaf'
+            | 'xcd'
+            | 'xcg'
+            | 'xdr'
+            | 'xof'
+            | 'xpf'
+            | 'xsu'
+            | 'yer'
+            | 'zar'
+            | 'zmw'
+            | 'zwg'
+            | 'zwl'
+          )
+        | null;
       unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
       /**
        * The fixed amount, or the suggested one for a sliding scale or a donation.
@@ -3532,7 +4354,172 @@ export interface Event {
     /**
      * ISO 4217, lowercase, as Stripe spells it.
      */
-    currency?: string | null;
+    currency?:
+      | (
+          | 'aed'
+          | 'afn'
+          | 'all'
+          | 'amd'
+          | 'ang'
+          | 'aoa'
+          | 'ars'
+          | 'aud'
+          | 'awg'
+          | 'azn'
+          | 'bam'
+          | 'bbd'
+          | 'bdt'
+          | 'bgn'
+          | 'bhd'
+          | 'bif'
+          | 'bmd'
+          | 'bnd'
+          | 'bob'
+          | 'brl'
+          | 'bsd'
+          | 'btn'
+          | 'bwp'
+          | 'byn'
+          | 'bzd'
+          | 'cad'
+          | 'cdf'
+          | 'chf'
+          | 'clp'
+          | 'cny'
+          | 'cop'
+          | 'crc'
+          | 'cuc'
+          | 'cup'
+          | 'cve'
+          | 'czk'
+          | 'djf'
+          | 'dkk'
+          | 'dop'
+          | 'dzd'
+          | 'egp'
+          | 'ern'
+          | 'etb'
+          | 'eur'
+          | 'fjd'
+          | 'fkp'
+          | 'gbp'
+          | 'gel'
+          | 'ghs'
+          | 'gip'
+          | 'gmd'
+          | 'gnf'
+          | 'gtq'
+          | 'gyd'
+          | 'hkd'
+          | 'hnl'
+          | 'hrk'
+          | 'htg'
+          | 'huf'
+          | 'idr'
+          | 'ils'
+          | 'inr'
+          | 'iqd'
+          | 'irr'
+          | 'isk'
+          | 'jmd'
+          | 'jod'
+          | 'jpy'
+          | 'kes'
+          | 'kgs'
+          | 'khr'
+          | 'kmf'
+          | 'kpw'
+          | 'krw'
+          | 'kwd'
+          | 'kyd'
+          | 'kzt'
+          | 'lak'
+          | 'lbp'
+          | 'lkr'
+          | 'lrd'
+          | 'lsl'
+          | 'lyd'
+          | 'mad'
+          | 'mdl'
+          | 'mga'
+          | 'mkd'
+          | 'mmk'
+          | 'mnt'
+          | 'mop'
+          | 'mru'
+          | 'mur'
+          | 'mvr'
+          | 'mwk'
+          | 'mxn'
+          | 'myr'
+          | 'mzn'
+          | 'nad'
+          | 'ngn'
+          | 'nio'
+          | 'nok'
+          | 'npr'
+          | 'nzd'
+          | 'omr'
+          | 'pab'
+          | 'pen'
+          | 'pgk'
+          | 'php'
+          | 'pkr'
+          | 'pln'
+          | 'pyg'
+          | 'qar'
+          | 'ron'
+          | 'rsd'
+          | 'rub'
+          | 'rwf'
+          | 'sar'
+          | 'sbd'
+          | 'scr'
+          | 'sdg'
+          | 'sek'
+          | 'sgd'
+          | 'shp'
+          | 'sle'
+          | 'sll'
+          | 'sos'
+          | 'srd'
+          | 'ssp'
+          | 'stn'
+          | 'svc'
+          | 'syp'
+          | 'szl'
+          | 'thb'
+          | 'tjs'
+          | 'tmt'
+          | 'tnd'
+          | 'top'
+          | 'try'
+          | 'ttd'
+          | 'twd'
+          | 'tzs'
+          | 'uah'
+          | 'ugx'
+          | 'usd'
+          | 'uyu'
+          | 'uzs'
+          | 'ves'
+          | 'vnd'
+          | 'vuv'
+          | 'wst'
+          | 'xaf'
+          | 'xcd'
+          | 'xcg'
+          | 'xdr'
+          | 'xof'
+          | 'xpf'
+          | 'xsu'
+          | 'yer'
+          | 'zar'
+          | 'zmw'
+          | 'zwg'
+          | 'zwl'
+        )
+      | null;
     unit?: ('per-person' | 'per-party' | 'per-person-per-session' | 'per-party-per-session') | null;
     /**
      * The fixed amount, or the suggested one for a sliding scale or a donation.
@@ -3571,6 +4558,25 @@ export interface Event {
     image?: (string | null) | Media;
     description?: string | null;
   };
+  tags?: (string | Tag)[] | null;
+  newsletter?: {
+    /**
+     * Sent once, to the subscribers of this document’s tags, when it first publishes. Later edits change the page and nothing in any inbox.
+     */
+    sendOnPublish?: boolean | null;
+    /**
+     * By email only makes this an announcement: it mails on publish and has no page on the site.
+     */
+    visibility?: ('both' | 'web' | 'email') | null;
+    /**
+     * When this first published. The send happens once, then.
+     */
+    firstPublishedAt?: string | null;
+    /**
+     * Sends the event again to the subscribers of its tags who have not registered, this many days before it starts. Leave empty for no reminder.
+     */
+    remindDaysBefore?: number | null;
+  };
   /**
    * When this document was last saved in the default locale. Set automatically - not editable.
    */
@@ -3590,6 +4596,53 @@ export interface Event {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: string;
+  parent?: (string | null) | Tag;
+  title: string;
+  slug: string;
+  /**
+   * People subscribe to tags. A document under a subscribable tag mails its subscribers when it first publishes.
+   */
+  newsletter?: {
+    /**
+     * Offered on the signup form and the preference center. Untick to retire the mailing: existing consent records stay intact and nothing more is sent.
+     */
+    subscribable?: boolean | null;
+    /**
+     * Shown beside the checkbox on the signup form. Say what someone is agreeing to receive, and roughly how often. Not machine-translated: this is what a person consents to.
+     */
+    description?: string | null;
+    /**
+     * A digest collects what published under the tag since the last issue into one message.
+     */
+    frequency?: ('immediate' | 'daily' | 'weekly') | null;
+  };
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _h_slugPath?: string | null;
+  _h_titlePath?: string | null;
 }
 /**
  * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A hand-edited status records nothing, and a hand-edited party or sessions is refused. Cancel a registration rather than delete it: a deletion tells nobody and lets nobody in from the waitlist.
@@ -3717,7 +4770,172 @@ export interface Registration {
      * Copied from the price when the booking was made.
      */
     settlement?: ('now' | 'on-arrival') | null;
-    currency?: string | null;
+    currency?:
+      | (
+          | 'aed'
+          | 'afn'
+          | 'all'
+          | 'amd'
+          | 'ang'
+          | 'aoa'
+          | 'ars'
+          | 'aud'
+          | 'awg'
+          | 'azn'
+          | 'bam'
+          | 'bbd'
+          | 'bdt'
+          | 'bgn'
+          | 'bhd'
+          | 'bif'
+          | 'bmd'
+          | 'bnd'
+          | 'bob'
+          | 'brl'
+          | 'bsd'
+          | 'btn'
+          | 'bwp'
+          | 'byn'
+          | 'bzd'
+          | 'cad'
+          | 'cdf'
+          | 'chf'
+          | 'clp'
+          | 'cny'
+          | 'cop'
+          | 'crc'
+          | 'cuc'
+          | 'cup'
+          | 'cve'
+          | 'czk'
+          | 'djf'
+          | 'dkk'
+          | 'dop'
+          | 'dzd'
+          | 'egp'
+          | 'ern'
+          | 'etb'
+          | 'eur'
+          | 'fjd'
+          | 'fkp'
+          | 'gbp'
+          | 'gel'
+          | 'ghs'
+          | 'gip'
+          | 'gmd'
+          | 'gnf'
+          | 'gtq'
+          | 'gyd'
+          | 'hkd'
+          | 'hnl'
+          | 'hrk'
+          | 'htg'
+          | 'huf'
+          | 'idr'
+          | 'ils'
+          | 'inr'
+          | 'iqd'
+          | 'irr'
+          | 'isk'
+          | 'jmd'
+          | 'jod'
+          | 'jpy'
+          | 'kes'
+          | 'kgs'
+          | 'khr'
+          | 'kmf'
+          | 'kpw'
+          | 'krw'
+          | 'kwd'
+          | 'kyd'
+          | 'kzt'
+          | 'lak'
+          | 'lbp'
+          | 'lkr'
+          | 'lrd'
+          | 'lsl'
+          | 'lyd'
+          | 'mad'
+          | 'mdl'
+          | 'mga'
+          | 'mkd'
+          | 'mmk'
+          | 'mnt'
+          | 'mop'
+          | 'mru'
+          | 'mur'
+          | 'mvr'
+          | 'mwk'
+          | 'mxn'
+          | 'myr'
+          | 'mzn'
+          | 'nad'
+          | 'ngn'
+          | 'nio'
+          | 'nok'
+          | 'npr'
+          | 'nzd'
+          | 'omr'
+          | 'pab'
+          | 'pen'
+          | 'pgk'
+          | 'php'
+          | 'pkr'
+          | 'pln'
+          | 'pyg'
+          | 'qar'
+          | 'ron'
+          | 'rsd'
+          | 'rub'
+          | 'rwf'
+          | 'sar'
+          | 'sbd'
+          | 'scr'
+          | 'sdg'
+          | 'sek'
+          | 'sgd'
+          | 'shp'
+          | 'sle'
+          | 'sll'
+          | 'sos'
+          | 'srd'
+          | 'ssp'
+          | 'stn'
+          | 'svc'
+          | 'syp'
+          | 'szl'
+          | 'thb'
+          | 'tjs'
+          | 'tmt'
+          | 'tnd'
+          | 'top'
+          | 'try'
+          | 'ttd'
+          | 'twd'
+          | 'tzs'
+          | 'uah'
+          | 'ugx'
+          | 'usd'
+          | 'uyu'
+          | 'uzs'
+          | 'ves'
+          | 'vnd'
+          | 'vuv'
+          | 'wst'
+          | 'xaf'
+          | 'xcd'
+          | 'xcg'
+          | 'xdr'
+          | 'xof'
+          | 'xpf'
+          | 'xsu'
+          | 'yer'
+          | 'zar'
+          | 'zmw'
+          | 'zwg'
+          | 'zwl'
+        )
+      | null;
     /**
      * What the guest agreed to pay, at booking or as staff changed it.
      */
@@ -4174,53 +5392,6 @@ export interface Variant {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tags".
- */
-export interface Tag {
-  id: string;
-  parent?: (string | null) | Tag;
-  title: string;
-  slug: string;
-  /**
-   * People subscribe to tags. A document under a subscribable tag mails its subscribers when it first publishes.
-   */
-  newsletter?: {
-    /**
-     * Offered on the signup form and the preference center. Untick to retire the mailing: existing consent records stay intact and nothing more is sent.
-     */
-    subscribable?: boolean | null;
-    /**
-     * Shown beside the checkbox on the signup form. Say what someone is agreeing to receive, and roughly how often. Not machine-translated: this is what a person consents to.
-     */
-    description?: string | null;
-    /**
-     * A digest collects what published under the tag since the last issue into one message.
-     */
-    frequency?: ('immediate' | 'daily' | 'weekly') | null;
-  };
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  _h_slugPath?: string | null;
-  _h_titlePath?: string | null;
 }
 /**
  * A short public record of a person the site talks about: a speaker, an author, the source of a quote. Not an account: nothing here signs in, and nothing here comes from one.
@@ -5980,6 +7151,7 @@ export interface UserJournal {
     | 'age-restricted'
     | 'age-refused'
     | 'sar-answered'
+    | 'terms-accepted'
     | 'tiers-changed'
     | 'other';
   /**
@@ -6423,196 +7595,6 @@ export interface FormSubmission {
   /**
    * The account that was signed in when this was sent. Empty: not signed in, or the form does not record who sent it.
    */
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * What was sent, to whom, and when. Created when a document first publishes, when staff send it again, or by a digest; never by hand.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "issues".
- */
-export interface Issue {
-  id: string;
-  /**
-   * The subject in the site’s default language, when the issue was created.
-   */
-  title: string;
-  kind: 'publish' | 'resend' | 'digest';
-  /**
-   * Why this was sent again, as the staff member gave it.
-   */
-  reason?: string | null;
-  /**
-   * The document this issue is a copy of.
-   */
-  source?: {
-    relationTo: 'posts';
-    value: string | Post;
-  } | null;
-  /**
-   * The documents a digest collected.
-   */
-  items?:
-    | {
-        relationTo: 'posts';
-        value: string | Post;
-      }[]
-    | null;
-  /**
-   * Whose subscribers received it: people with a confirmed subscription to any of these, minus anyone suppressed.
-   */
-  tags: (string | Tag)[];
-  /**
-   * Set by the send job. An issue stuck on `sending` means the job died; the next run resumes from the cursor.
-   */
-  status: 'scheduled' | 'sending' | 'sent' | 'failed';
-  /**
-   * When the job may start. Until then the issue can be cancelled from the document.
-   */
-  sendAt?: string | null;
-  /**
-   * The message per language, as sent. Taken when the job starts; edits to the source afterwards change nothing here.
-   */
-  content?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * Counted when the send started: those subscribed when the issue was made, less any it may not mail.
-   */
-  recipientCount?: number | null;
-  /**
-   * Recipients attempted so far.
-   */
-  sentCount?: number | null;
-  /**
-   * Recipients the provider refused outright.
-   */
-  failedCount?: number | null;
-  /**
-   * The id of the last recipient attempted. Clearing it restarts the issue from the beginning and mails everyone again.
-   */
-  lastRecipientId?: string | null;
-  startedAt?: string | null;
-  /**
-   * When the send completed.
-   */
-  sentAt?: string | null;
-  /**
-   * Why the last attempt stopped. Kept after a successful resume.
-   */
-  lastError?: string | null;
-  /**
-   * Who published or sent it.
-   */
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-}
-/**
- * Who is mailed, one row per address. Subscribing creates a row here, never an account; a row is linked to an account once its member manages their mailings from the account page.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers".
- */
-export interface Subscriber {
-  id: string;
-  /**
-   * Where the mailings go. Stored lowercased, so one address is one row.
-   */
-  email: string;
-  name?: string | null;
-  /**
-   * The language the mailings come in: the one the person subscribed or confirmed in. Where it is empty, the linked account’s.
-   */
-  preferredLocale?: string | null;
-  /**
-   * The account whose member keeps this row from the account page. Optional: most subscribers have none. A memorialized or restricted account at the row or its address stops its mail.
-   */
-  account?: (string | null) | User;
-  /**
-   * Mailing lists this person has asked for. Consent is per tag and carries its own timestamps.
-   */
-  subscriptions?:
-    | {
-        tag: string | Tag;
-        /**
-         * Only `subscribed` may be mailed. `pending` has not confirmed and receives nothing but the confirmation request.
-         */
-        status: 'pending' | 'subscribed' | 'unsubscribed';
-        requestedAt?: string | null;
-        confirmedAt?: string | null;
-        unsubscribedAt?: string | null;
-        /**
-         * Where the request came from: footer form, account page, staff import. Part of the consent record.
-         */
-        source?: string | null;
-        /**
-         * The version of the privacy policy the person was shown when they asked for this subscription. Empty where none was published.
-         */
-        noticeVersion?: string | null;
-        /**
-         * The language of the page where the person asked for this subscription.
-         */
-        locale?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  confirmationTokenHash?: string | null;
-  confirmationExpiresAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Do-not-mail list. Survives account deletion by design. Deleting a row here re-enables sending.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "suppressions".
- */
-export interface Suppression {
-  id: string;
-  /**
-   * Lowercased by the writing code, so one address cannot be suppressed twice through capitalization and a lookup cannot miss a suppression that exists.
-   */
-  email: string;
-  /**
-   * Drives behavior: only `unsubscribed` may be overridden by the person opting in again. The rest block sending outright.
-   */
-  reason: 'unsubscribed' | 'bounced' | 'complained' | 'erased' | 'manual';
-  /**
-   * Optional context for staff. Keep it factual: this is personal data and disclosable on a subject access request.
-   */
-  note?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -7266,6 +8248,219 @@ export interface Transaction {
   createdAt: string;
 }
 /**
+ * What was sent, to whom, and when. Created when a document first publishes, when staff send it again, by a digest, or by a reminder; never by hand.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues".
+ */
+export interface Issue {
+  id: string;
+  /**
+   * The subject in the site’s default language, when the issue was created.
+   */
+  title: string;
+  kind: 'publish' | 'resend' | 'digest' | 'reminder';
+  /**
+   * Why this was sent again, as the staff member gave it.
+   */
+  reason?: string | null;
+  /**
+   * The document this issue is a copy of.
+   */
+  source?:
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: string | Event;
+      } | null);
+  /**
+   * The documents a digest collected.
+   */
+  items?:
+    | (
+        | {
+            relationTo: 'posts';
+            value: string | Post;
+          }
+        | {
+            relationTo: 'events';
+            value: string | Event;
+          }
+      )[]
+    | null;
+  /**
+   * The accounts and email addresses this send leaves out.
+   */
+  except?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Whose subscribers received it: people with a confirmed subscription to any of these, minus anyone suppressed.
+   */
+  tags: (string | Tag)[];
+  /**
+   * Set by the send job. An issue stuck on `sending` means the job died; the next run resumes from the cursor.
+   */
+  status: 'scheduled' | 'sending' | 'sent' | 'failed';
+  /**
+   * When the job may start. Until then the issue can be cancelled from the document.
+   */
+  sendAt?: string | null;
+  /**
+   * The message per language, as sent. Taken when the job starts; edits to the source afterwards change nothing here.
+   */
+  content?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Counted when the send started: those subscribed when the issue was made, less any it may not mail.
+   */
+  recipientCount?: number | null;
+  /**
+   * Recipients attempted so far.
+   */
+  sentCount?: number | null;
+  /**
+   * Recipients the provider refused outright.
+   */
+  failedCount?: number | null;
+  /**
+   * The id of the last recipient attempted. Clearing it restarts the issue from the beginning and mails everyone again.
+   */
+  lastRecipientId?: string | null;
+  startedAt?: string | null;
+  /**
+   * When the send completed.
+   */
+  sentAt?: string | null;
+  /**
+   * Why the last attempt stopped. Kept after a successful resume.
+   */
+  lastError?: string | null;
+  /**
+   * Who published or sent it.
+   */
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * Who is mailed, one row per address. Subscribing creates a row here, never an account; a row is linked to an account once its member manages their mailings from the account page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers".
+ */
+export interface Subscriber {
+  id: string;
+  /**
+   * Where the mailings go. Stored lowercased, so one address is one row.
+   */
+  email: string;
+  name?: string | null;
+  /**
+   * The language the mailings come in: the one the person subscribed or confirmed in. Where it is empty, the linked account’s.
+   */
+  preferredLocale?: string | null;
+  /**
+   * The account whose member keeps this row from the account page. Optional: most subscribers have none. A memorialized or restricted account at the row or its address stops its mail.
+   */
+  account?: (string | null) | User;
+  /**
+   * Mailing lists this person has asked for. Consent is per tag and carries its own timestamps.
+   */
+  subscriptions?:
+    | {
+        tag: string | Tag;
+        /**
+         * Only `subscribed` may be mailed. `pending` has not confirmed and receives nothing but the confirmation request.
+         */
+        status: 'pending' | 'subscribed' | 'unsubscribed';
+        requestedAt?: string | null;
+        confirmedAt?: string | null;
+        unsubscribedAt?: string | null;
+        /**
+         * Where the request came from: footer form, account page, staff import. Part of the consent record.
+         */
+        source?: string | null;
+        /**
+         * The version of the privacy policy the person was shown when they asked for this subscription. Empty where none was published.
+         */
+        noticeVersion?: string | null;
+        /**
+         * The language of the page where the person asked for this subscription.
+         */
+        locale?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  confirmationTokenHash?: string | null;
+  confirmationExpiresAt?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Do-not-mail list. Survives account deletion by design. Deleting a row here re-enables sending.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppressions".
+ */
+export interface Suppression {
+  id: string;
+  /**
+   * Lowercased by the writing code, so one address cannot be suppressed twice through capitalization and a lookup cannot miss a suppression that exists.
+   */
+  email: string;
+  /**
+   * Drives behavior: only `unsubscribed` may be overridden by the person opting in again. The rest block sending outright.
+   */
+  reason: 'unsubscribed' | 'bounced' | 'complained' | 'erased' | 'manual';
+  /**
+   * Optional context for staff. Keep it factual: this is personal data and disclosable on a subject access request.
+   */
+  note?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Generated search index. Rows are written by the sync hooks - editing one here changes nothing and is overwritten on the next save of the source document. Use the Reindex button after changing which collections are indexed.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7424,14 +8619,13 @@ export interface PayloadJob {
           | 'messagingDeliverEmail'
           | 'messagingDeleteFailedMail'
           | 'profileEraseClosedAccounts'
+          | 'profileDeleteExpired'
           | 'profileClaimRecords'
           | 'profileClaimNewRecords'
           | 'paymentSettlePaidReport'
           | 'contentRefreshLegalDocuments'
           | 'contentDeleteExpiredSubmissions'
           | 'publicationGenerateEpub'
-          | 'subscriptionSendIssue'
-          | 'subscriptionCollectDigests'
           | 'reservationCancelWithEvent'
           | 'reservationClearGuestContact'
           | 'reservationSyncEventTimezones'
@@ -7444,7 +8638,11 @@ export interface PayloadJob {
           | 'storeRemindStaff'
           | 'storeCancelLapsedOrder'
           | 'storeDeleteAbandonedCheckouts'
+          | 'subscriptionSendIssue'
+          | 'subscriptionCollectDigests'
+          | 'subscriptionScheduleIssue'
           | 'translateContent'
+          | 'remindEventSubscribers'
           | 'schedulePublish';
         taskID: string;
         input:
@@ -7482,14 +8680,13 @@ export interface PayloadJob {
                 | 'messagingDeliverEmail'
                 | 'messagingDeleteFailedMail'
                 | 'profileEraseClosedAccounts'
+                | 'profileDeleteExpired'
                 | 'profileClaimRecords'
                 | 'profileClaimNewRecords'
                 | 'paymentSettlePaidReport'
                 | 'contentRefreshLegalDocuments'
                 | 'contentDeleteExpiredSubmissions'
                 | 'publicationGenerateEpub'
-                | 'subscriptionSendIssue'
-                | 'subscriptionCollectDigests'
                 | 'reservationCancelWithEvent'
                 | 'reservationClearGuestContact'
                 | 'reservationSyncEventTimezones'
@@ -7502,7 +8699,11 @@ export interface PayloadJob {
                 | 'storeRemindStaff'
                 | 'storeCancelLapsedOrder'
                 | 'storeDeleteAbandonedCheckouts'
+                | 'subscriptionSendIssue'
+                | 'subscriptionCollectDigests'
+                | 'subscriptionScheduleIssue'
                 | 'translateContent'
+                | 'remindEventSubscribers'
                 | 'schedulePublish'
               )
             | null;
@@ -7517,14 +8718,13 @@ export interface PayloadJob {
         | 'messagingDeliverEmail'
         | 'messagingDeleteFailedMail'
         | 'profileEraseClosedAccounts'
+        | 'profileDeleteExpired'
         | 'profileClaimRecords'
         | 'profileClaimNewRecords'
         | 'paymentSettlePaidReport'
         | 'contentRefreshLegalDocuments'
         | 'contentDeleteExpiredSubmissions'
         | 'publicationGenerateEpub'
-        | 'subscriptionSendIssue'
-        | 'subscriptionCollectDigests'
         | 'reservationCancelWithEvent'
         | 'reservationClearGuestContact'
         | 'reservationSyncEventTimezones'
@@ -7537,7 +8737,11 @@ export interface PayloadJob {
         | 'storeRemindStaff'
         | 'storeCancelLapsedOrder'
         | 'storeDeleteAbandonedCheckouts'
+        | 'subscriptionSendIssue'
+        | 'subscriptionCollectDigests'
+        | 'subscriptionScheduleIssue'
         | 'translateContent'
+        | 'remindEventSubscribers'
         | 'schedulePublish'
       )
     | null;
@@ -7700,18 +8904,6 @@ export interface PayloadLockedDocument {
         value: string | PublicationFile;
       } | null)
     | ({
-        relationTo: 'issues';
-        value: string | Issue;
-      } | null)
-    | ({
-        relationTo: 'subscribers';
-        value: string | Subscriber;
-      } | null)
-    | ({
-        relationTo: 'suppressions';
-        value: string | Suppression;
-      } | null)
-    | ({
         relationTo: 'locations';
         value: string | Location;
       } | null)
@@ -7802,6 +8994,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'transactions';
         value: string | Transaction;
+      } | null)
+    | ({
+        relationTo: 'issues';
+        value: string | Issue;
+      } | null)
+    | ({
+        relationTo: 'subscribers';
+        value: string | Subscriber;
+      } | null)
+    | ({
+        relationTo: 'suppressions';
+        value: string | Suppression;
       } | null)
     | ({
         relationTo: 'search';
@@ -8497,6 +9701,8 @@ export interface PostsSelect<T extends boolean = true> {
       };
   slug?: T;
   path?: T;
+  location?: T;
+  event?: T;
   newsletter?:
     | T
     | {
@@ -8504,8 +9710,6 @@ export interface PostsSelect<T extends boolean = true> {
         visibility?: T;
         firstPublishedAt?: T;
       };
-  location?: T;
-  event?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
   updatedVia?: T;
@@ -9234,75 +10438,6 @@ export interface PublicationFilesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "issues_select".
- */
-export interface IssuesSelect<T extends boolean = true> {
-  title?: T;
-  kind?: T;
-  reason?: T;
-  source?: T;
-  items?: T;
-  tags?: T;
-  status?: T;
-  sendAt?: T;
-  content?: T;
-  recipientCount?: T;
-  sentCount?: T;
-  failedCount?: T;
-  lastRecipientId?: T;
-  startedAt?: T;
-  sentAt?: T;
-  lastError?: T;
-  createdBy?: T;
-  updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "subscribers_select".
- */
-export interface SubscribersSelect<T extends boolean = true> {
-  email?: T;
-  name?: T;
-  preferredLocale?: T;
-  account?: T;
-  subscriptions?:
-    | T
-    | {
-        tag?: T;
-        status?: T;
-        requestedAt?: T;
-        confirmedAt?: T;
-        unsubscribedAt?: T;
-        source?: T;
-        noticeVersion?: T;
-        locale?: T;
-        id?: T;
-      };
-  confirmationTokenHash?: T;
-  confirmationExpiresAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "suppressions_select".
- */
-export interface SuppressionsSelect<T extends boolean = true> {
-  email?: T;
-  reason?: T;
-  note?: T;
-  createdBy?: T;
-  updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "locations_select".
  */
 export interface LocationsSelect<T extends boolean = true> {
@@ -9586,6 +10721,15 @@ export interface EventsSelect<T extends boolean = true> {
         title?: T;
         image?: T;
         description?: T;
+      };
+  tags?: T;
+  newsletter?:
+    | T
+    | {
+        sendOnPublish?: T;
+        visibility?: T;
+        firstPublishedAt?: T;
+        remindDaysBefore?: T;
       };
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
@@ -10365,6 +11509,76 @@ export interface TransactionsSelect<T extends boolean = true> {
   fulfillmentMethod?: T;
   pickupLocation?: T;
   contactPhone?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "issues_select".
+ */
+export interface IssuesSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  reason?: T;
+  source?: T;
+  items?: T;
+  except?: T;
+  tags?: T;
+  status?: T;
+  sendAt?: T;
+  content?: T;
+  recipientCount?: T;
+  sentCount?: T;
+  failedCount?: T;
+  lastRecipientId?: T;
+  startedAt?: T;
+  sentAt?: T;
+  lastError?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "subscribers_select".
+ */
+export interface SubscribersSelect<T extends boolean = true> {
+  email?: T;
+  name?: T;
+  preferredLocale?: T;
+  account?: T;
+  subscriptions?:
+    | T
+    | {
+        tag?: T;
+        status?: T;
+        requestedAt?: T;
+        confirmedAt?: T;
+        unsubscribedAt?: T;
+        source?: T;
+        noticeVersion?: T;
+        locale?: T;
+        id?: T;
+      };
+  confirmationTokenHash?: T;
+  confirmationExpiresAt?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "suppressions_select".
+ */
+export interface SuppressionsSelect<T extends boolean = true> {
+  email?: T;
+  reason?: T;
+  note?: T;
+  createdBy?: T;
+  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -12073,9 +13287,6 @@ export interface CollectionQueryWidget {
       | 'publication-entries'
       | 'series'
       | 'publication-files'
-      | 'issues'
-      | 'subscribers'
-      | 'suppressions'
       | 'locations'
       | 'legal-entities'
       | 'activities'
@@ -12098,6 +13309,9 @@ export interface CollectionQueryWidget {
       | 'carts'
       | 'orders'
       | 'transactions'
+      | 'issues'
+      | 'subscribers'
+      | 'suppressions'
       | 'search';
     where?:
       | {
@@ -12157,9 +13371,6 @@ export interface ActivityWidget {
           | 'publication-entries'
           | 'series'
           | 'publication-files'
-          | 'issues'
-          | 'subscribers'
-          | 'suppressions'
           | 'locations'
           | 'legal-entities'
           | 'activities'
@@ -12182,6 +13393,9 @@ export interface ActivityWidget {
           | 'carts'
           | 'orders'
           | 'transactions'
+          | 'issues'
+          | 'subscribers'
+          | 'suppressions'
           | 'search'
         )[]
       | null;
@@ -12238,6 +13452,16 @@ export interface TaskProfileEraseClosedAccounts {
   output: {
     erased?: number | null;
     warned?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskProfileDeleteExpired".
+ */
+export interface TaskProfileDeleteExpired {
+  input?: unknown;
+  output: {
+    touched?: number | null;
   };
 }
 /**
@@ -12316,33 +13540,6 @@ export interface TaskPublicationGenerateEpub {
   output: {
     fileId?: string | null;
     reason?: string | null;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskSubscriptionSendIssue".
- */
-export interface TaskSubscriptionSendIssue {
-  input: {
-    issueId: string;
-    pauses?: number | null;
-    counted?: number | null;
-    countAfter?: string | null;
-  };
-  output: {
-    attempted?: number | null;
-    failed?: number | null;
-    status?: string | null;
-  };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "TaskSubscriptionCollectDigests".
- */
-export interface TaskSubscriptionCollectDigests {
-  input?: unknown;
-  output: {
-    issued?: number | null;
   };
 }
 /**
@@ -12487,6 +13684,57 @@ export interface TaskStoreDeleteAbandonedCheckouts {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionSendIssue".
+ */
+export interface TaskSubscriptionSendIssue {
+  input: {
+    issueId: string;
+    pauses?: number | null;
+    counted?: number | null;
+    countAfter?: string | null;
+  };
+  output: {
+    attempted?: number | null;
+    failed?: number | null;
+    status?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionCollectDigests".
+ */
+export interface TaskSubscriptionCollectDigests {
+  input?: unknown;
+  output: {
+    issued?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionScheduleIssue".
+ */
+export interface TaskSubscriptionScheduleIssue {
+  input: {
+    collection: string;
+    id: string;
+    kind?: string | null;
+    reason?: string | null;
+    except?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output: {
+    issue?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "TaskTranslateContent".
  */
 export interface TaskTranslateContent {
@@ -12499,6 +13747,18 @@ export interface TaskTranslateContent {
   };
   output: {
     translatedLocales?: string[] | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskRemindEventSubscribers".
+ */
+export interface TaskRemindEventSubscribers {
+  input: {
+    id: string;
+  };
+  output: {
+    result?: string | null;
   };
 }
 /**

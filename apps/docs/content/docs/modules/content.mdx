@@ -656,6 +656,13 @@ for ever); `contentDeleteExpiredSubmissions` deletes what is older once a
 day. The acknowledgment should quote nothing the visitor wrote, so the
 form cannot carry a stranger's words to an address a stranger typed.
 
+A submission sent while signed in is linked to the member's account, through
+Payload's `createdBy`: the form tells the member "Sending as" with their
+name, staff see "Signed in as" on the submission, the account's data export
+includes it, and erasing the account deletes it. A form with
+**`doNotRecordSender`** ("Do not record who sent it") checked links no
+account and tells a signed-in member so.
+
 A form can guide a visitor to the page that answers before they write. A
 **select**'s option may carry an `answer`, a sentence shown the moment the
 option is chosen, with an `answerUrl` (a site path, opened in the visitor's

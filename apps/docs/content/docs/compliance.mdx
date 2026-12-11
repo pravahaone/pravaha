@@ -21,6 +21,18 @@ form submission alone, and the endpoint is captcha-protected. A subscriber is
 an address, not an account: subscribing creates none, and confirming proves
 control of the mailbox and nothing more.
 
+Each request also records what the person was told: `noticeVersion`, the
+version of the published privacy policy (the `currentNoticeVersion` option),
+and `locale`, the language of the page. `status`, `confirmedAt`,
+`noticeVersion` and `locale` are written only by the subscriber endpoints;
+no request writes them, so staff cannot mark an address subscribed by hand.
+
+Every newsletter issue prints the organization's name and postal address in
+its footer, which CAN-SPAM and Canada's anti-spam law ask of commercial
+mail. The address comes from the subscription plugin's `postalAddress`
+option; the reference app passes the main location's legal entity. Where
+none is set, the app warns at start-up and on each issue's screen.
+
 Every mailing carries `List-Unsubscribe` with both an `https:` and a
 `mailto:` URI and `List-Unsubscribe-Post: List-Unsubscribe=One-Click` (RFC
 8058), so a mailbox provider can unsubscribe on the recipient's behalf with
@@ -123,19 +135,38 @@ defaults must then suit everyone, children included.
 A member reads their own `users` document through `/api/users/me` and the
 account page, including their birthdate; staff notes about them are visible
 unless a note is flagged otherwise, and the journal marks every entry's
-`detail` as disclosable. There is no packaged data-export endpoint; an access
-request is answered by staff from the admin panel and recorded as a
-`sar-answered` journal event.
+`detail` as disclosable.
+
+A member downloads their own data from the account page's Security tab, or
+from the close-account page before closing (`GET /api/users/export-data`),
+as one JSON file: their account, with the terms acceptance; every record
+that relates to it, found the way a merge finds them, each read with the
+member's own access; their newsletter consent records whole, with
+`noticeVersion`, `confirmedAt` and `locale`; the form submissions they sent
+while signed in; and the account's history from the journal, each event and
+its date, with its `detail` only where it is about the person alone, and
+never who on staff acted. After erasure the site no longer holds these, so
+the file is the person's own record of them. What the member's access does
+not show (staff-only fields) is not in it; a request for more is answered by
+staff from the admin panel.
 
 Closure and erasure are different operations. Closure is the member's own soft
 delete: reversible, data intact, the address held for
-`ACCOUNT_RECOVERY_WINDOW_DAYS` and then released. Erasure is an admin action
-(`POST /api/users/:id/erase`) that scrubs identity, contact details, birthdate,
-relationships and grants, deletes credentials, sessions, passkeys, the second
-factor and its backup codes, addresses waiting to be confirmed and staff notes,
-clears earlier journal detail, replaces the address with a tombstone that
-releases it immediately, and sets `erasedAt`; each step runs on its own, a
-failed one is named, and asking again finishes what is left. The row stays so
+`ACCOUNT_RECOVERY_WINDOW_DAYS` and then released. When that window ends, a
+daily task erases the account (`recovery.eraseAfterWindow`, on by default),
+after mailing it a warning `recovery.warningDays` before (7 by default). An
+account closed before the option was on is warned first and erased that many
+days later; a memorialized account is never erased by the task. Erasure is
+also an admin action (`POST /api/users/:id/erase`) that scrubs identity,
+contact details, birthdate, preferences, relationships and grants, deletes
+credentials, sessions, passkeys, the second factor and its backup codes,
+Better Auth's pending links and codes for the person, addresses waiting to be
+confirmed, staff notes and the form submissions the person sent while signed
+in, clears earlier journal detail, replaces the address with a tombstone that
+releases it immediately, and sets `erasedAt`. In the same write the payment
+plugin deletes the payer pairings of the account and the customer Stripe
+keeps for it, and the store deletes its saved addresses. Each step runs on
+its own, a failed one is named, and asking again finishes what is left. The row stays so
 foreign keys hold, and the journal keeps the fact and date of each act, which is
 a record of the organization's own conduct, and one line saying what the erasure
 covered. Documents staff prepared for the member (a tax receipt, a signed
@@ -151,10 +182,12 @@ address, often a phone number, and free text. It is kept as long as its
 form says (`keepFor`, 180 days by default, for ever allowed) and deleted by
 a daily job after that; it is read by whoever keeps the forms, and written
 to the staff a form routes it to by mail, whose inboxes keep their own
-copies. A submission is not linked to an account, even a signed-in
-member's, so an account's export or erasure does not find it: an access or
-erasure request that should cover what someone sent through a form is
-answered by staff from the panel, where submissions are searchable.
+copies. A submission sent while signed in is linked to the member's account
+(Payload's `createdBy`): the form says "Sending as" with their name, staff see
+"Signed in as" on the submission, the member's data export includes it, and
+erasing the account deletes it. A form with "Do not record who sent it"
+checked links no account, and tells a signed-in member so; its submissions
+are not found by an export or an erasure.
 
 A form that offers pages while the visitor writes (`suggestPages`) sends
 the words of what they are writing to the site's own server, which
@@ -164,6 +197,49 @@ later changes that, and this page with it.
 
 Backups outlive an erasure. The platform cannot edit them; the site
 needs a stated backup expiry and a rule that a restore re-applies erasures.
+
+## Retention
+
+Data that is not a record of money is deleted or cleared by scheduled tasks,
+each on by default with a period the site may change or turn off (`false`).
+Names in a booking's party and at check-in are kept with the booking.
+Financial records (donations, payments, bank rows, orders) are not deleted by
+any task: how long they are kept is the site's, under its own law.
+
+| What | Default | Option |
+| --- | --- | --- |
+| A closed account, erased | 30 days after closing, warned 7 days before | `recovery` (profile) |
+| A hosted guest's email, phone and address on a booking, cleared | 365 days after the booking ends | `retention.hostedGuestContactDays` (reservation) |
+| A mail job that failed for good, deleted; it keeps only the recipient and subject once it has failed | 30 days | `mail.failedJobDays` (messaging) |
+| A checkout that was never paid and never became an order, deleted | 30 days | `retention.abandonedCheckoutDays` (store) |
+| A guest's link to their order, which stops opening it | 90 days after the order | `retention.guestOrderLinkDays` (store) |
+| A form submission, deleted | 180 days | the form's `keepFor` |
+
+A bank CSV import keeps only the cells its bank profile names, never the
+export's other columns (a balance, an account number).
+
+## Processors
+
+The services a site's privacy notice names as receiving personal data, what
+each receives and when. Each one is switched off by leaving out its key or
+option, except a mail provider, which sending mail needs.
+
+| Service | What it receives | When |
+| --- | --- | --- |
+| Stripe | The account's name, email and public id (its Stripe customer); what is being paid for; the card or bank details the payer types into Stripe's checkout page, or into Stripe's card form on the store's checkout page | A card payment; a customer is made on the first one and deleted when the account is erased |
+| Stripe Financial Connections | The organization's own bank rows: payer names, amounts, dates, Zelle numbers | Every read of the bank feed, which is off by default |
+| Resend | The recipient, the subject and the body of every mail; a newsletter in batches, with no contact list kept there | Every mail |
+| Twilio | A phone number and a one-time code | Confirming a phone and a sign-in code by text, where an SMS adapter is set |
+| OpenFreeMap | The visitor's IP address and the area of the map | A page with a map |
+| Cloudflare Turnstile | The visitor's IP address and browser details, from the widget; the token, from the server | Sign-up, the newsletter form, a guest form |
+| Google Cloud Translation | The localized text of the listed collections, which can include names and biographies | When a document is saved, or published where it has drafts, and a translation provider is set |
+| Gravatar | A SHA-256 hash of the member's email, and the viewer's IP address | Each avatar without a photo, where `avatars.gravatar` is on (off by default) |
+| Google Maps and Address Validation | The typed address and what Google's scripts read in the browser | An address form, where `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is set |
+| Google and Apple sign-in | The sign-in exchange; they return a name, an email and, from Google, a photo | When a member chooses them |
+| Google Wallet and Apple Wallet | The holder's name, the number in the party, the event and the venue | When a member adds a ticket to a wallet |
+| A vision model for alt text | A resized copy of each image staff ask it to describe | On request, where a provider is set |
+| YouTube and Vimeo | The visitor's IP address and what a video player reads | After the visitor presses play |
+| jsDelivr | The staff member's IP address, when the admin panel loads Payload's code editor | Opening a JSON field in the admin panel |
 
 ## Legal documents
 
@@ -202,9 +278,10 @@ back changed. `FIELD_ENCRYPTION_KEYS` holds the keys, apart from
 secrets of at least 32 characters (`openssl rand -base64 32`), the first
 writing and every one tried on read. With collection on and no key, a save
 fails loudly and never stores plaintext. Rotate by putting the new key first
-and keeping the old one; a birthdate moves to the new key when it is next
-entered, and the old key goes only when nothing written under it is left,
-or those values read as unset. The boot report shows the number of keys,
+and keeping the old one, then run `pnpm payload fields:reencrypt`, which
+writes every encrypted value again under the new key and counts any that no
+key opens. The old key can then go; a value written under it alone would read
+as unset. The boot report shows the number of keys,
 never a key.
 
 The encryption defends a stolen or leaked backup, a stray dump, an exposed
@@ -251,7 +328,9 @@ through.
 | Versioned terms acceptance and the `legal-documents` collection | The policy texts, their review, and re-consent decisions |
 | A cookie inventory that is strictly necessary today | A consent mechanism before the first non-essential script |
 | Age policy switches, encryption at rest, restriction of minors' marketing consent | Whether to collect age at all, the stated purpose, retention, any impact assessment, parental consent where required |
-| Closure, erasure, memorialization, an append-only journal | Answering access requests, per-collection retention justifications, backup expiry and restore rules |
+| Closure, erasure after the recovery window, memorialization, an append-only journal, a member's own data export | Answering access requests beyond the export, retention of financial records, backup expiry and restore rules |
+| A postal address in every newsletter issue, read from the site's option | The address being real and current |
+| Retention tasks for data that is not a record, with the processors listed | Each processor's contract and transfer terms |
 | Key formats, rotation rules and a boot report that flags misconfiguration | Key custody, rotation schedules, and never describing encryption as hiding data from staff |
 | EXIF removed from every uploaded image, and a house rule for generated alt text | Whether to use a vision provider, its terms, and naming it as a processor |
 | Private album photos, a review per photo, and a confirmation kept at every publish | The consent behind the confirmation, a waiver's photography clause, and acting on a request to remove a photo |

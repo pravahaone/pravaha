@@ -29,6 +29,7 @@ import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
 import { AccountGate, useAccountUser } from './account-gate'
+import { DataExportLink } from './data-export-section'
 
 /**
  * `/account/delete-account`: the self-service closure flow. Two gates:
@@ -141,6 +142,7 @@ const DeleteAccountContent = ({ locale }: { locale: string }) => {
         description={t('pending.description')}
       >
         <p className="text-sm">{t('pending.body')}</p>
+        <DownloadFirst />
         <FormStatus error={formError(cancel.error, t('errors.network'))} />
         <Button
           type="button"
@@ -163,6 +165,7 @@ const DeleteAccountContent = ({ locale }: { locale: string }) => {
     >
       <div className="flex flex-col gap-3 text-sm">
         <p>{t('form.warning')}</p>
+        <DownloadFirst />
 
         {impact === null ? (
           <p className="opacity-70">{t('form.checkingImpact')}</p>
@@ -263,5 +266,20 @@ const DeleteAccountContent = ({ locale }: { locale: string }) => {
         </Button>
       </form>
     </SettingsCard>
+  )
+}
+
+/**
+ * The member's data, offered before the account closes: a closed account
+ * cannot sign in, and once it is erased the site no longer holds it.
+ */
+const DownloadFirst = () => {
+  const t = useTranslations('profile.closing')
+
+  return (
+    <div className="flex flex-col items-start gap-2 text-sm">
+      <p>{t('downloadFirst')}</p>
+      <DataExportLink />
+    </div>
   )
 }

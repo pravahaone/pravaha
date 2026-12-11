@@ -44,8 +44,11 @@ plugins: [
 | `recordLabels` | What a member is told each of their records is, by `collection.field`: a plural message key, shown where the account counts what a member holds. |
 | `incidentalRecords` | Rows that point at a person without being theirs to lose, by `collection.field`: moved on a merge, never counted as held. |
 | `recovery.windowDays` | How long an address a member gave up may be reclaimed by them; 30 days unless said. |
+| `recovery.eraseAfterWindow` | Erase a closed account once its recovery window ends, by a daily task. Default `true`. |
+| `recovery.warningDays` | How many days before that erasure the account is mailed a warning. Default 7; `0` sends none. |
 | `signup.*` | `defaultPostLoginPath`, a locale-agnostic landing page for a member with nowhere more specific to go (the locale home page unless said); `defaultTimezone`, the zone a new account gets when none was captured; `requireFirstName`, whether sign-up demands a first name. |
 | `address.google` | Google's place search and Address Validation on a member's addresses, with the site's browser key; without a key, neither shows. |
+| `avatars.gravatar` | Show a member's Gravatar where they have no photo. Gravatar then receives a hash of the member's email and the viewer's IP address. Default `false`. |
 | `site.defaultCountry` | The country a phone number is read in when it names none, `US` unless said. |
 | `social.*` | `google` and `apple`, each `{ clientId, clientSecret }`: a provider with both values is offered for sign-in. |
 | `overrides.*` | The collections the plugin owns as the site would have them (`pendingEmailLinks`, `userDocuments`, `userJournal`, `userMergeRequests`, `userNotes`): a function, `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes one, the slug kept. `users` is the site's own. |
@@ -63,6 +66,7 @@ plugins: [
 | `user-merge-requests` | The dual-confirmation state machine for merging duplicate accounts. |
 | `profileClaimRecords` task | Where `records` names collections: links the rows at an address an account newly verified, run by the site's job runner. |
 | `profileClaimNewRecords` task | Where `records` names collections, every quarter hour: links the rows written in the last day at an address an account already holds. |
+| `profileEraseClosedAccounts` task | Daily: mails a closed account `recovery.warningDays` before its recovery window ends, then erases it, where `recovery.eraseAfterWindow` is on. |
 | Reserved paths | `/login` and its views (`/login/*`), `/auth/error`, `/auth/verify-email` and `/account` with its sub-pages; the app mounts a page at each. |
 | Account navigation | Profile, Security, Notifications, Documents and Preferences, with other modules slotting in between by `order`. |
 
@@ -304,7 +308,8 @@ are listed, the policy feature `tiers` is on for the privacy policy.
 | Operation | Who | What happens |
 | --- | --- | --- |
 | Closure | The member, from `/account/delete-account` | Two gates: re-enter the password (and a second factor if enrolled), then confirm an emailed link within 24 hours. Soft delete (`deletedAt`); data intact and restorable. |
-| Erasure | An admin, `POST /api/users/:id/erase` | Personal fields scrubbed, `email` replaced by a tombstone, credentials and notes deleted, journal detail cleared, `erasedAt` set. Other modules react to `erasedAt` in the same write (the store deletes the saved addresses, mailing suppresses the address, core ends the roles), each adding a line to `req.context.erasedAlso` that the journal entry names. Idempotent. |
+| Erasure | An admin, `POST /api/users/:id/erase`, or the daily `profileEraseClosedAccounts` task once a closed account's window has ended | Personal fields and preferences scrubbed, `email` replaced by a tombstone, credentials, Better Auth's pending links and codes, notes and the form submissions the person sent while signed in deleted, journal detail cleared, `erasedAt` set. Other modules react to `erasedAt` in the same write (the store deletes the saved addresses, payment deletes the payer pairings and the Stripe customer, mailing suppresses the address, core ends the roles), each adding a line to `req.context.erasedAlso` that the journal entry names. Idempotent. |
+| Data export | The member, from the account's Security tab or the close-account page, `GET /api/users/export-data` | One JSON file: the account, every record that relates to it, each read with the member's own access, a consent record whole (a relationship with `custom: { includeWholeInExport: true }`, as the newsletter's `subscribers.account`), the form submissions they sent while signed in, and the account's history from the journal, without who acted and with `detail` only where it is about the person alone. |
 | Memorialization | An admin, `POST /api/users/:id/memorialize` | `memorializedAt` set, grants ended, sessions deleted, sign-in blocked at session creation, journal entry written. History retained. |
 | Reassign records | An admin, `POST /api/users/:id/reassign-records` | Moves records to another live user; neither account is touched. |
 | Merge | Staff start it from the user document | Both accounts confirm by emailed token; the loser is hard-deleted after its records move. Its addresses, postal addresses and phones the survivor lacks are added, never as primary; a name, birthdate, zone or language the survivor lacks is filled, and where both differ the survivor's stands and the journal records the loser's. The survivor's password stands, else the loser's moves to it. |
@@ -320,8 +325,17 @@ brought by a Google or Apple sign-in, is mailed (once a day at most) when it
 was closed, until when staff can restore it, and how; the screen answers as
 it does for anyone. An address a live account holds as an added address,
 not its sign-in address, is mailed at the same doors that it does not sign
-in, and how to sign in or make it the sign-in address. Nothing deletes a
-closed account's data on its own: it stays until staff erase it.
+in, and how to sign in or make it the sign-in address. When the window
+ends, the daily `profileEraseClosedAccounts` task erases the account, after
+mailing it a warning `recovery.warningDays` before (an account closed
+before the option was on is warned first). With `recovery.eraseAfterWindow`
+off, a closed account's data stays until staff erase it.
+
+A relationship that is Payload's authorship stamp counts as a record of
+the person where its field says `custom: { includeInRecordsRegistry: true }`
+(`sentRecordFields`): the content plugin marks a form submission's
+`createdBy` so. The data export includes such records and erasure deletes
+them; a merge leaves them where they are.
 
 Two questions are asked of the relationships that point at a profile.
 *What moves with this person* (a merge, a reassignment) is every one of
@@ -367,7 +381,9 @@ and `signOut`, and `setNames` over its client. A site
 that draws its own account pages needs that entry, `./api` and `./types`
 alone (the package's README, "Building your own account UI");
 `avatarImageSrc` and `gravatarUrl`, which avatar source wins, are in
-`./lib`.
+`./lib`. A member's Gravatar shows only where `avatars.gravatar` is on:
+`/api/users/me` then carries it as `gravatar`, which `avatarImageSrc`
+reads.
 The reads a section keeps on screen are queries in the site's TanStack
 Query client (`useDocuments`, `useEmails`, `useDeletionImpact`, and
 `useSignInMethods` under better-auth-ui's own keys), `useEmailChange` makes one
