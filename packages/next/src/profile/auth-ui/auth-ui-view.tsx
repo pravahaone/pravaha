@@ -34,15 +34,17 @@ const legalLink = (href: null | string) =>
  *
  * - The sign-up form carries the given and family name, `givenName`
  *   required when the site's policy says so, and the terms box: a
- *   required tick, sent with the form and dropped by the server, which
- *   records the acceptance itself on every account-creation path.
+ *   required tick stating the site's minimum age, sent with the form and
+ *   dropped by the server, which records the acceptance and that age
+ *   itself on every account-creation path.
  * - A social provider whose sign-up the server has turned off is left off
  *   the sign-up screen; it stays on sign-in.
- * - The sign-in screens say what continuing accepts, since a first social
- *   sign-in creates an account.
+ * - The sign-in screens say what continuing accepts and states, since a
+ *   first social sign-in creates an account.
  */
 export const AuthUIView = ({
   locale,
+  minimumAge,
   path,
   privacyHref,
   redirectTo,
@@ -52,6 +54,11 @@ export const AuthUIView = ({
   termsHref,
 }: {
   locale: string
+  /**
+   * The youngest age the site accepts a member at, which the terms statement
+   * names.
+   */
+  minimumAge: number
   path: string
   /** The published privacy policy; none until one is published. */
   privacyHref: null | string
@@ -65,8 +72,12 @@ export const AuthUIView = ({
   const t = useTranslations('profile.auth')
   const isSignUp = path === 'sign-up'
   const legal = useMemo(
-    () => ({ privacy: legalLink(privacyHref), terms: legalLink(termsHref) }),
-    [privacyHref, termsHref],
+    () => ({
+      age: minimumAge,
+      privacy: legalLink(privacyHref),
+      terms: legalLink(termsHref),
+    }),
+    [minimumAge, privacyHref, termsHref],
   )
 
   const nameFields = useNameFields(requireFirstName)

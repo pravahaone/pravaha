@@ -178,6 +178,7 @@ const EDIT_FIELDS = [
   'honorificPrefix',
   'honorificSuffix',
   'pronouns',
+  'gender',
   'preferredLocale',
   'timezone',
   'birthdate',
@@ -258,6 +259,11 @@ export const withProfile = (config: Config): void => {
         label: tr('core:profile.policy.accountRecoveryDays'),
         read: (payload) => String(profileOptions(payload).recovery.windowDays),
       },
+      ageOfMajority: {
+        label: tr('core:profile.policy.ageOfMajority'),
+        read: (payload) =>
+          String(profileOptions(payload).memberPolicy.ageOfMajority),
+      },
       knownBrowserDays: {
         label: tr('core:profile.policy.knownBrowserDays'),
         read: () => String(COOKIE_DAYS.knownBrowser),
@@ -266,10 +272,10 @@ export const withProfile = (config: Config): void => {
         label: tr('core:profile.policy.lastSignInMethodDays'),
         read: () => String(COOKIE_DAYS.lastSignInMethod),
       },
-      minimumAgeYears: {
-        label: tr('core:profile.policy.minimumAgeYears'),
+      minimumAge: {
+        label: tr('core:profile.policy.minimumAge'),
         read: (payload) =>
-          String(profileOptions(payload).memberPolicy.minimumAgeYears),
+          String(profileOptions(payload).memberPolicy.minimumAge),
       },
       sessionDays: {
         label: tr('core:profile.policy.sessionDays'),

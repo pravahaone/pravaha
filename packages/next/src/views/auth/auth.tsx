@@ -6,6 +6,7 @@ import {
   AuthUIView,
   AuthLocaleProvider,
 } from '@pravahaone/next/profile'
+import { memberPolicy } from '@pravahaone/payload-profile/account'
 import {
   defaultPostLoginPath,
   getConfiguredSocialProviders,
@@ -107,6 +108,7 @@ export async function LoginViewPage({
       <AuthLocaleProvider locale={authLocale}>
         <AuthUIView
           locale={locale}
+          minimumAge={memberPolicy(resolved).minimumAge}
           path={path}
           privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
           redirectTo={defaultPostLoginPath(resolved)}

@@ -14,6 +14,8 @@ import { PartyFields } from './party-fields'
  * change.
  */
 export type StayDetails = {
+  /** The guest's own gender, from their profile, for room allocation. */
+  gender: string
   party: PartyMember[]
   purpose: string
   purposeOther: string
@@ -23,6 +25,7 @@ export type StayDetails = {
 
 /** No details yet: the start of a new stay's form. */
 export const NO_STAY_DETAILS: StayDetails = {
+  gender: '',
   party: [],
   purpose: '',
   purposeOther: '',
@@ -56,12 +59,15 @@ export const stayDetailsProblem = (
 export const StayDetailsFields = withFieldGroup({
   defaultValues: NO_STAY_DETAILS,
   props: {} as {
+    /** The site's genders, labeled in the page's language. */
+    genders: readonly { label: string; value: string }[]
     idPrefix: string
     ageOfMajority: number
     partyHint?: boolean
     referenceHint?: ReactNode
   },
   render: function StayDetailsGroup({
+    genders,
     group,
     idPrefix,
     ageOfMajority,
@@ -73,11 +79,25 @@ export const StayDetailsFields = withFieldGroup({
 
     return (
       <>
+        <group.AppField name="gender">
+          {(field) => (
+            <field.SelectField
+              id={`${idPrefix}-gender`}
+              label={tParty('gender')}
+              options={[...genders]}
+              placeholder={tParty('choose')}
+            />
+          )}
+        </group.AppField>
+
         <group.Field mode="array" name="party">
           {(field) => (
             <PartyFields
+              genders={genders}
               hint={partyHint}
               idPrefix={`${idPrefix}-party`}
+              lodging
+              names
               ageOfMajority={ageOfMajority}
               onAdd={() =>
                 field.pushValue({ ageGroup: '', gender: '', name: '' })
@@ -157,6 +177,7 @@ export const StayDetailsFields = withFieldGroup({
 
 /** Returns the details as the stay's endpoints take them. */
 export const stayDetailsBody = (details: StayDetails) => ({
+  gender: details.gender || undefined,
   party: details.party.map((member) => ({
     ageGroup: member.ageGroup,
     gender: member.gender || undefined,

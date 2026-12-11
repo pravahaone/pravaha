@@ -162,7 +162,11 @@ test.describe('account nudges', () => {
       .click()
     await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('1')
 
-    await notice.getByRole('button', { name: 'Accept' }).click()
+    await notice
+      .getByRole('button', {
+        name: 'I am at least 16 years old and accept the terms',
+      })
+      .click()
     await expect(notice).toBeHidden()
     await expect(page.locator('[data-slot=avatar-badge]')).toHaveCount(0)
   })

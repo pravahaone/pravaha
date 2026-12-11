@@ -114,10 +114,12 @@ const { auth: signUpCaptcha, verify } = turnstileCaptcha({
 const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
 
 // Legal thresholds, kept in source with the rest of the config: the account
-// plugin's, and the age reservation counts a guest a minor below.
+// plugin's, and the age reservation counts a guest a minor below. A site
+// that serves only the United States may set `minimumAge` to 13.
 const memberPolicy = {
+  ageOfMajority: 18,
   collectBirthdate: false,
-  minimumAgeYears: 18,
+  minimumAge: 16,
   restrictMinorAccounts: true,
 }
 
@@ -427,7 +429,7 @@ export default buildConfig({
       },
       largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY),
       links: { donate: `/${DONATION_SEGMENT}` },
-      ageOfMajority: memberPolicy.minimumAgeYears,
+      ageOfMajority: memberPolicy.ageOfMajority,
       // The wallets this site set (`adapters/wallets.ts`), and the
       // logo a pass wears, which is its icon too.
       wallet: {

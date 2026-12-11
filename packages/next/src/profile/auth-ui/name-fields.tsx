@@ -84,13 +84,14 @@ const OptionalSelectField = ({
  * its message in the visitor's language (the option list's English label
  * where a code has none), the titles the site declared after the
  * platform's, a staff-only one only where it is `heldTitle`, the title the
- * member holds. `requireFirstName` is the site's sign-up
+ * member holds, and the card's gender select where `genders` are given. `requireFirstName` is the site's sign-up
  * policy; on the card an account keeps a first or a last name, which the
  * users collection holds at both doors.
  */
 export const useNameFields = (
   requireFirstName: boolean,
   heldTitle?: null | string,
+  genders: readonly { label: string; value: string }[] = [],
 ): AdditionalFields => {
   const t = useTranslations('profile.details')
   const tFields = useTranslations('profile.auth.fields')
@@ -145,6 +146,16 @@ export const useNameFields = (
         name: 'pronouns',
         options: optionsOf('pronouns', PRONOUN_OPTIONS),
       },
+      ...(genders.length > 0
+        ? [
+            {
+              ...select,
+              label: t('name.gender'),
+              name: 'gender',
+              options: [...genders],
+            },
+          ]
+        : []),
     ]
-  }, [requireFirstName, t, tFields, titles])
+  }, [genders, requireFirstName, t, tFields, titles])
 }

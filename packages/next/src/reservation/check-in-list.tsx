@@ -236,20 +236,29 @@ export function CheckInList({
     },
   })
 
-  const totals = event.sessions.map((session) => ({
-    checkedIn: rows.reduce(
-      (sum, row) => sum + (row.checkedIn[session.id] ?? 0),
+  const totals = event.sessions.map((session) => {
+    const coming = rows.filter(
+      (row) =>
+        row.sessions.includes(session.id) &&
+        (row.status === 'confirmed' || row.status === 'attended'),
+    )
+    const expected = coming.reduce((sum, row) => sum + row.guestCount, 0)
+    // The minors among them, for meals where they take no seat.
+    const minors = coming.reduce(
+      (sum, row) => sum + row.party.filter((member) => member.minor).length,
       0,
-    ),
-    expected: rows
-      .filter(
-        (row) =>
-          row.sessions.includes(session.id) &&
-          (row.status === 'confirmed' || row.status === 'attended'),
-      )
-      .reduce((sum, row) => sum + row.guestCount, 0),
-    session,
-  }))
+    )
+    return {
+      adults: expected - minors,
+      checkedIn: rows.reduce(
+        (sum, row) => sum + (row.checkedIn[session.id] ?? 0),
+        0,
+      ),
+      minors,
+      expected,
+      session,
+    }
+  })
 
   return (
     // A desk page: the site's notices, footer and toasts are hidden on it.
@@ -268,13 +277,14 @@ export function CheckInList({
           />
         </div>
         <ul className="mt-3 flex flex-wrap gap-4 text-sm">
-          {totals.map(({ checkedIn, expected, session }) => (
+          {totals.map(({ adults, checkedIn, expected, minors, session }) => (
             <li key={session.id}>
               <span className="font-medium">
                 {session.label ||
                   dateTimeLabel(session.startTime, format, event.timeZone)}
               </span>
-              : {t('inOfExpected', { checkedIn, expected })}
+              : {t('inOfExpected', { checkedIn, expected })} (
+              {t('adultsAndMinors', { adults, minors })})
             </li>
           ))}
         </ul>

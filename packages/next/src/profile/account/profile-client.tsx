@@ -45,13 +45,17 @@ import { ProfileBadges } from './profile-badges'
 export const ProfileClient = (props: {
   collectBirthdate: boolean
   defaultCountry: CountryCode
+  /** The site's genders in the page's language, offered on the profile card. */
+  genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
-  /** The site's tiers, labeled in the page's language; none where it lists none. */
+  /**
+   * The site's tiers, labeled in the page's language; none where it lists none.
+   */
   tiers?: readonly TierLabel[]
 }) => (
   <AccountGate locale={props.locale}>
-    <ProfileAuthUI locale={props.locale}>
+    <ProfileAuthUI genders={props.genders} locale={props.locale}>
       <ProfileContent {...props} />
     </ProfileAuthUI>
   </AccountGate>
@@ -60,13 +64,15 @@ export const ProfileClient = (props: {
 /** The library's provider, carrying the name parts the profile card edits. */
 const ProfileAuthUI = ({
   children,
+  genders,
   locale,
 }: {
   children: ReactNode
+  genders: readonly { label: string; value: string }[]
   locale: string
 }) => {
   const { user } = useAccountUser()
-  const nameFields = useNameFields(false, user.honorificPrefix)
+  const nameFields = useNameFields(false, user.honorificPrefix, genders)
   return (
     <AuthUIProvider additionalFields={nameFields} locale={locale}>
       {children}

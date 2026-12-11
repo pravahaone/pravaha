@@ -113,7 +113,7 @@ You can see, correct or remove most of your information yourself, and you can as
 
 ## Children, security and changes
 
-**Children.** Accounts are for people aged <legalValue name="minimumAgeYears"/> and over. A parent or guardian may list children by name, age group and gender when registering a family; we use that only for the event or stay. We do not knowingly collect information directly from children under 13; if we learn we have, we delete it.
+**Children.** Accounts are for people aged <legalValue name="minimumAge"/> and over. A parent or guardian may list children by name, age group and gender when registering a family; we use that only for the event or stay. We do not knowingly collect information directly from children under 13; if we learn we have, we delete it.
 
 **Security.** We use sign-in protection such as passkeys and two-factor codes, encrypted connections, and providers who protect the data they hold. We never ask for, or store, a full card number, a full bank account number or a bank password. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.
 

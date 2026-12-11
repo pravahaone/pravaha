@@ -75,7 +75,8 @@ reservationPlugin({
 | `checkInOpensMinutesBefore` | How long before a session the desk may check people in, in minutes, wherever an event sets no window of its own (`checkInOpensMinutesBefore` on the event). A Pravaha site reads it from `RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE`, a positive whole number. Earlier, the check-in endpoint refuses and the desk says when it opens; nothing closes it. Default 60. |
 | `currency` | The site's currency, a three-letter ISO 4217 code in either case, kept lowercase: a new price's currency, and what a booking's money is shown in where its record names none. It is also the default of every booking's payment currency, so a booking made in the panel names one. The pages that mount the sections pass it down (`reservationOptions(payload).currency`). Under Pravaha the site passes its own `currency`. Default `usd`. |
 | `largestParty` | The most people one event registration may bring, the registrant counted, wherever an event sets no limit of its own (`largestParty` on the event). A Pravaha site reads it from `RESERVATION_LARGEST_PARTY`, a positive whole number. A member past it is refused; the desk and whoever looks after bookings go past it with a reason. Default none: no limit. |
-| `minimumAgeYears` | The age below which a person in a guest party is a minor, as the site's member policy says it: a site whose profile plugin's `memberPolicy` names another passes it here too. Default 18. |
+| `ageOfMajority` | The age below which a person in a guest party is a minor, as the site's member policy says it: a site whose profile plugin's `memberPolicy` names another passes it here too. Default 18. |
+| `genders` | The genders a booking offers where it includes lodging, for the requester and each party row, `GENDER_OPTIONS` where not said. Pass the profile plugin's list. |
 | `gifts` | Whether a price paid now may invite a gift beside it (below). Only a site with a module that records the gift turns it on; by default, whether the donation module is among the plugins. |
 | `slugs.users`, `slugs.media` | The site's auth collection a guest, a coordinator and the desk are accounts of, and the upload collection an event's image comes from. Defaults `users`, `media`. |
 | `captcha.verify` | The site's captcha check on a visitor's registration or stay request, `(token, action) => Promise<{ ok, reason? }>`, given the token and the action `register`; `ok: false` refuses. None enforces no challenge. |
@@ -222,14 +223,34 @@ the event is published, `registrationOpen`, and not yet over. The request names 
 sessions and the party; under `whole-event` attendance every session must
 be selected. Placement runs in one transaction under a row lock on the
 event, so two requests for the last seats count one after the other: the
-seats held per session are the `guestCount` of every `confirmed` or
-`attended` registration attending it, and the registration is `confirmed`
-when the party fits every selected session, `waitlisted` otherwise. A
+seats held per session are the people of every `confirmed` or `attended`
+registration attending it, and the registration is `confirmed` when the
+party fits every selected session, `waitlisted` otherwise. A
 member holds one registration per event; a cancelled one is reopened by
 the next request rather than duplicated. A party past the event's limit,
 the registrant counted, is refused at the request, naming the limit
 (`reservation.refusals.partyTooLarge`): the event's `largestParty`, else the
 site's (`largestParty` on the options), else none.
+
+### What a registration asks of its party
+
+A new event asks numbers only: each accompanying guest is a row that says
+adult or minor, with no name. The event's `party.askNames` asks a name for
+every row, and names are always asked where the event has a waiver or
+lodging (`reservation.refusals.guestDetailsNeeded` refuses a row without
+one). At the desk a row without a name is checked in by its place, the
+registrant's name and a number (`Pat Doe +2`). Each person still has a
+row, so capacity, meals and check-in count the same way either way.
+
+`party.countMinors` (on, by default) counts minors toward each session's
+capacity; off, only the registrant and the adults take a seat, and the
+check-in list still shows how many adults and minors are expected. A
+gender, from the site's `genders`, is asked of the registrant and each row
+only where the registration includes a bed, and is not kept otherwise; a
+member's own starts from their profile.
+
+A registration or a stay that holds a payment entry is not deleted by a
+person: it is cancelled, and refunded where money is owed back.
 
 A cancellation from a seat-holding status promotes the waitlist inside the
 same transaction: the event's waitlisted registrations oldest first (a

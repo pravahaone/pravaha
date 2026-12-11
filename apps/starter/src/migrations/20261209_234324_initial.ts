@@ -14,8 +14,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_honorific_prefix" AS ENUM('mr', 'mrs', 'ms', 'dr', 'rev', 'prof');
   CREATE TYPE "public"."enum_users_honorific_suffix" AS ENUM('jr', 'sr', 'phd');
   CREATE TYPE "public"."enum_users_pronouns" AS ENUM('he-him', 'she-her', 'they-them');
+  CREATE TYPE "public"."enum_users_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_user_documents_category" AS ENUM('general', 'tax-receipt');
-  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'sar-answered', 'tiers-changed', 'other');
+  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-refused', 'sar-answered', 'tiers-changed', 'other');
   CREATE TYPE "public"."enum_user_merge_requests_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'expired');
   CREATE TYPE "public"."enum_incoming_payments_allocations_kind" AS ENUM('settle', 'create', 'attach');
   CREATE TYPE "public"."enum_incoming_payments_kind" AS ENUM('payment', 'refund');
@@ -149,6 +150,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_donations_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
   CREATE TYPE "public"."enum_donations_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_donations_status" AS ENUM('completed', 'refunded', 'disputed', 'failed');
+  CREATE TYPE "public"."enum__donations_v_version_receipted_by" AS ENUM('organization', 'giving-platform', 'donor-advised-fund');
+  CREATE TYPE "public"."enum__donations_v_version_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
+  CREATE TYPE "public"."enum__donations_v_version_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
+  CREATE TYPE "public"."enum__donations_v_version_status" AS ENUM('completed', 'refunded', 'disputed', 'failed');
   CREATE TYPE "public"."enum_recurring_donations_processor" AS ENUM('stripe');
   CREATE TYPE "public"."enum_recurring_donations_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
   CREATE TYPE "public"."enum_recurring_donations_interval" AS ENUM('month', 'year');
@@ -185,6 +190,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_registrations_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_registrations_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
   CREATE TYPE "public"."enum_registrations_status" AS ENUM('pending', 'confirmed', 'waitlisted', 'cancelled', 'attended');
+  CREATE TYPE "public"."enum_registrations_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_registrations_payment_status" AS ENUM('none', 'due', 'processing', 'reported', 'paid');
   CREATE TYPE "public"."enum_registrations_payment_settlement" AS ENUM('now', 'on-arrival');
   CREATE TYPE "public"."enum_registrations_payment_declared_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
@@ -204,6 +210,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_reservations_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_reservations_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
   CREATE TYPE "public"."enum_reservations_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'no-show');
+  CREATE TYPE "public"."enum_reservations_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_reservations_purpose" AS ENUM('personal-retreat', 'family-visit', 'volunteer-work', 'event-attendance', 'other');
   CREATE TYPE "public"."enum_reservations_payment_status" AS ENUM('none', 'due', 'processing', 'reported', 'paid');
   CREATE TYPE "public"."enum_reservations_payment_settlement" AS ENUM('now', 'on-arrival');
@@ -493,8 +500,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"additional_name" varchar,
   	"honorific_suffix" "enum_users_honorific_suffix",
   	"pronouns" "enum_users_pronouns",
+  	"gender" "enum_users_gender",
   	"terms_accepted_version" varchar,
   	"terms_accepted_at" timestamp(3) with time zone,
+  	"terms_accepted_version_id" varchar,
+  	"terms_accepted_locale" varchar,
+  	"terms_accepted_minimum_age" numeric,
   	"birthdate" varchar,
   	"minor_restricted_at" timestamp(3) with time zone,
   	"memorialized_at" timestamp(3) with time zone,
@@ -3130,6 +3141,47 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" uuid
   );
   
+  CREATE TABLE "_donations_v" (
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"parent_id" uuid,
+  	"version_public_id" varchar,
+  	"version_donor_id" uuid,
+  	"version_email" varchar NOT NULL,
+  	"version_name" varchar,
+  	"version_preferred_locale" varchar,
+  	"version_location_id" uuid NOT NULL,
+  	"version_receipted_by" "enum__donations_v_version_receipted_by" DEFAULT 'organization',
+  	"version_receipted_by_name" varchar,
+  	"version_receipting_entity_id" uuid,
+  	"version_amount" numeric NOT NULL,
+  	"version_covered_fee" numeric,
+  	"version_currency" "enum__donations_v_version_currency" DEFAULT 'usd' NOT NULL,
+  	"version_method" "enum__donations_v_version_method" NOT NULL,
+  	"version_status" "enum__donations_v_version_status" DEFAULT 'completed' NOT NULL,
+  	"version_refunded_amount" numeric,
+  	"version_donated_at" timestamp(3) with time zone NOT NULL,
+  	"version_time_zone" varchar,
+  	"version_external_reference" varchar,
+  	"version_processor_reference" varchar,
+  	"version_processor_method" varchar,
+  	"version_given_with" varchar,
+  	"version_given_with_value" numeric,
+  	"version_note" varchar,
+  	"version_receipt_sent" boolean DEFAULT false,
+  	"version_updated_at" timestamp(3) with time zone,
+  	"version_created_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "_donations_v_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" uuid NOT NULL,
+  	"path" varchar NOT NULL,
+  	"users_id" uuid
+  );
+  
   CREATE TABLE "recurring_donations" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"donor_id" uuid,
@@ -3204,6 +3256,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"attendance" "enum_events_attendance" DEFAULT 'whole-event',
   	"self_service_deadline_hours" numeric,
   	"largest_party" numeric,
+  	"party_ask_names" boolean DEFAULT false,
+  	"party_count_minors" boolean DEFAULT true,
   	"check_in_opens_minutes_before" numeric,
   	"waiver_rule" "enum_events_waiver_rule",
   	"waiver_id" uuid,
@@ -3303,6 +3357,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_attendance" "enum__events_v_version_attendance" DEFAULT 'whole-event',
   	"version_self_service_deadline_hours" numeric,
   	"version_largest_party" numeric,
+  	"version_party_ask_names" boolean DEFAULT false,
+  	"version_party_count_minors" boolean DEFAULT true,
   	"version_check_in_opens_minutes_before" numeric,
   	"version_waiver_rule" "enum__events_v_version_waiver_rule",
   	"version_waiver_id" uuid,
@@ -3372,7 +3428,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_order" integer NOT NULL,
   	"_parent_id" uuid NOT NULL,
   	"id" varchar PRIMARY KEY NOT NULL,
-  	"name" varchar NOT NULL,
+  	"name" varchar,
   	"age_group" "enum_registrations_party_age_group" NOT NULL,
   	"gender" "enum_registrations_party_gender",
   	"needs_bed" boolean DEFAULT false
@@ -3430,6 +3486,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"status" "enum_registrations_status" DEFAULT 'pending' NOT NULL,
   	"start_time" timestamp(3) with time zone,
   	"end_time" timestamp(3) with time zone,
+  	"gender" "enum_registrations_gender",
   	"guest_count" numeric,
   	"lodging_requested" boolean DEFAULT false,
   	"lodging_check_in" timestamp(3) with time zone,
@@ -3663,6 +3720,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"idempotency_key" varchar,
   	"location_id" uuid,
   	"booked_by_id" uuid,
+  	"gender" "enum_reservations_gender",
   	"purpose" "enum_reservations_purpose",
   	"purpose_other" varchar,
   	"reference" varchar,
@@ -5462,6 +5520,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "donations" ADD CONSTRAINT "donations_receipting_entity_id_legal_entities_id_fk" FOREIGN KEY ("receipting_entity_id") REFERENCES "public"."legal_entities"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "donations_rels" ADD CONSTRAINT "donations_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."donations"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "donations_rels" ADD CONSTRAINT "donations_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_donations_v" ADD CONSTRAINT "_donations_v_parent_id_donations_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."donations"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_donations_v" ADD CONSTRAINT "_donations_v_version_donor_id_users_id_fk" FOREIGN KEY ("version_donor_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_donations_v" ADD CONSTRAINT "_donations_v_version_location_id_locations_id_fk" FOREIGN KEY ("version_location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_donations_v" ADD CONSTRAINT "_donations_v_version_receipting_entity_id_legal_entities_id_fk" FOREIGN KEY ("version_receipting_entity_id") REFERENCES "public"."legal_entities"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_donations_v_rels" ADD CONSTRAINT "_donations_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_donations_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_donations_v_rels" ADD CONSTRAINT "_donations_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "recurring_donations" ADD CONSTRAINT "recurring_donations_donor_id_users_id_fk" FOREIGN KEY ("donor_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "recurring_donations" ADD CONSTRAINT "recurring_donations_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "recurring_donations_rels" ADD CONSTRAINT "recurring_donations_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."recurring_donations"("id") ON DELETE cascade ON UPDATE no action;
@@ -6737,6 +6801,22 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "donations_rels_parent_idx" ON "donations_rels" USING btree ("parent_id");
   CREATE INDEX "donations_rels_path_idx" ON "donations_rels" USING btree ("path");
   CREATE INDEX "donations_rels_users_id_idx" ON "donations_rels" USING btree ("users_id");
+  CREATE INDEX "_donations_v_parent_idx" ON "_donations_v" USING btree ("parent_id");
+  CREATE INDEX "_donations_v_version_version_public_id_idx" ON "_donations_v" USING btree ("version_public_id");
+  CREATE INDEX "_donations_v_version_version_donor_idx" ON "_donations_v" USING btree ("version_donor_id");
+  CREATE INDEX "_donations_v_version_version_email_idx" ON "_donations_v" USING btree ("version_email");
+  CREATE INDEX "_donations_v_version_version_location_idx" ON "_donations_v" USING btree ("version_location_id");
+  CREATE INDEX "_donations_v_version_version_receipting_entity_idx" ON "_donations_v" USING btree ("version_receipting_entity_id");
+  CREATE INDEX "_donations_v_version_version_external_reference_idx" ON "_donations_v" USING btree ("version_external_reference");
+  CREATE INDEX "_donations_v_version_version_processor_reference_idx" ON "_donations_v" USING btree ("version_processor_reference");
+  CREATE INDEX "_donations_v_version_version_updated_at_idx" ON "_donations_v" USING btree ("version_updated_at");
+  CREATE INDEX "_donations_v_version_version_created_at_idx" ON "_donations_v" USING btree ("version_created_at");
+  CREATE INDEX "_donations_v_created_at_idx" ON "_donations_v" USING btree ("created_at");
+  CREATE INDEX "_donations_v_updated_at_idx" ON "_donations_v" USING btree ("updated_at");
+  CREATE INDEX "_donations_v_rels_order_idx" ON "_donations_v_rels" USING btree ("order");
+  CREATE INDEX "_donations_v_rels_parent_idx" ON "_donations_v_rels" USING btree ("parent_id");
+  CREATE INDEX "_donations_v_rels_path_idx" ON "_donations_v_rels" USING btree ("path");
+  CREATE INDEX "_donations_v_rels_users_id_idx" ON "_donations_v_rels" USING btree ("users_id");
   CREATE INDEX "recurring_donations_donor_idx" ON "recurring_donations" USING btree ("donor_id");
   CREATE INDEX "recurring_donations_email_idx" ON "recurring_donations" USING btree ("email");
   CREATE INDEX "recurring_donations_location_idx" ON "recurring_donations" USING btree ("location_id");
@@ -7573,6 +7653,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "activities_rels" CASCADE;
   DROP TABLE "donations" CASCADE;
   DROP TABLE "donations_rels" CASCADE;
+  DROP TABLE "_donations_v" CASCADE;
+  DROP TABLE "_donations_v_rels" CASCADE;
   DROP TABLE "recurring_donations" CASCADE;
   DROP TABLE "recurring_donations_rels" CASCADE;
   DROP TABLE "events_sessions" CASCADE;
@@ -7747,6 +7829,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_users_honorific_prefix";
   DROP TYPE "public"."enum_users_honorific_suffix";
   DROP TYPE "public"."enum_users_pronouns";
+  DROP TYPE "public"."enum_users_gender";
   DROP TYPE "public"."enum_user_documents_category";
   DROP TYPE "public"."enum_user_journal_event";
   DROP TYPE "public"."enum_user_merge_requests_status";
@@ -7882,6 +7965,10 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_donations_currency";
   DROP TYPE "public"."enum_donations_method";
   DROP TYPE "public"."enum_donations_status";
+  DROP TYPE "public"."enum__donations_v_version_receipted_by";
+  DROP TYPE "public"."enum__donations_v_version_currency";
+  DROP TYPE "public"."enum__donations_v_version_method";
+  DROP TYPE "public"."enum__donations_v_version_status";
   DROP TYPE "public"."enum_recurring_donations_processor";
   DROP TYPE "public"."enum_recurring_donations_currency";
   DROP TYPE "public"."enum_recurring_donations_interval";
@@ -7918,6 +8005,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_registrations_payment_entries_method";
   DROP TYPE "public"."enum_registrations_payment_entries_source";
   DROP TYPE "public"."enum_registrations_status";
+  DROP TYPE "public"."enum_registrations_gender";
   DROP TYPE "public"."enum_registrations_payment_status";
   DROP TYPE "public"."enum_registrations_payment_settlement";
   DROP TYPE "public"."enum_registrations_payment_declared_method";
@@ -7937,6 +8025,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_reservations_payment_entries_method";
   DROP TYPE "public"."enum_reservations_payment_entries_source";
   DROP TYPE "public"."enum_reservations_status";
+  DROP TYPE "public"."enum_reservations_gender";
   DROP TYPE "public"."enum_reservations_purpose";
   DROP TYPE "public"."enum_reservations_payment_status";
   DROP TYPE "public"."enum_reservations_payment_settlement";

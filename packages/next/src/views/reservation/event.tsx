@@ -11,7 +11,10 @@ import { locationPath } from '@pravahaone/payload-location'
 import { placeJsonLd } from '@pravahaone/payload-location/lib'
 import { locationServer } from '@pravahaone/payload-location/server'
 import { memberPolicy } from '@pravahaone/payload-profile/account'
-import { reservationOptions } from '@pravahaone/payload-reservation'
+import {
+  reservationGendersOf,
+  reservationOptions,
+} from '@pravahaone/payload-reservation'
 import {
   eventJsonLd,
   eventPath,
@@ -130,8 +133,9 @@ export async function EventPage({ config, params }: EventArgs) {
         country={siteCountryOf(payload)}
         currency={reservationOptions(payload).currency}
         event={event}
+        genders={reservationGendersOf(payload, locale)}
         locale={locale}
-        ageOfMajority={memberPolicy(payload).minimumAgeYears}
+        ageOfMajority={memberPolicy(payload).ageOfMajority}
         posts={posts}
         seatsLeft={seatsLeft}
       />

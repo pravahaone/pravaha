@@ -318,6 +318,7 @@ export const enTranslations = {
     'profile.roles.registrar.label': 'Registrar',
     'profile.policy.accountRecoveryDays':
       'Days a closed account can be reopened',
+    'profile.policy.ageOfMajority': 'Age of majority, in years',
     'profile.policy.appleSignIn': 'Sign in with Apple',
     'profile.policy.birthdate': 'A birthdate asked for, stored encrypted',
     'profile.policy.firstNameRequired': 'A first name asked for at sign-up',
@@ -326,7 +327,7 @@ export const enTranslations = {
       'Days a browser stays known after a sign-in',
     'profile.policy.lastSignInMethodDays':
       'Days the last sign-in method is remembered',
-    'profile.policy.minimumAgeYears': 'Minimum age for an account, in years',
+    'profile.policy.minimumAge': 'Minimum age for an account, in years',
     'profile.policy.sessionDays': 'Days a session lasts',
     'profile.policy.trustedDeviceDays':
       'Days a trusted device skips the second factor',

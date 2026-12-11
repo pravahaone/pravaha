@@ -89,12 +89,15 @@ export const STATUS_BADGE_VARIANTS: Record<
 export const ReservationsSection = ({
   currency,
   defaultCountry,
+  genders,
   locale,
   ageOfMajority,
 }: {
   /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
   currency: string
   defaultCountry: CountryCode
+  /** The site's genders, labeled in the page's language. */
+  genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
 }) => (
@@ -103,6 +106,7 @@ export const ReservationsSection = ({
       <ReservationsContent
         currency={currency}
         defaultCountry={defaultCountry}
+        genders={genders}
         locale={locale}
         ageOfMajority={ageOfMajority}
       />
@@ -113,11 +117,13 @@ export const ReservationsSection = ({
 const ReservationsContent = ({
   currency,
   defaultCountry,
+  genders,
   locale,
   ageOfMajority,
 }: {
   currency: string
   defaultCountry: CountryCode
+  genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
 }) => {
@@ -344,6 +350,7 @@ const ReservationsContent = ({
                       <>
                         <EditReservationDialog
                           ageOfMajority={ageOfMajority}
+                          genders={genders}
                           onSaved={refreshStays}
                           reservation={reservation}
                         />
@@ -389,6 +396,7 @@ const ReservationsContent = ({
           <NewReservationDialog
             currency={currency}
             disabled={!guestDetailsComplete}
+            genders={genders}
             locale={locale}
             locations={locations}
             ageOfMajority={ageOfMajority}

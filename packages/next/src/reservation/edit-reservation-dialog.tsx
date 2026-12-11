@@ -31,6 +31,7 @@ import {
 export type EditableReservation = {
   id: number | string
   party?: PartyMember[] | null
+  gender?: null | string
   purpose?: null | string
   purposeOther?: null | string
   reference?: null | string
@@ -39,6 +40,7 @@ export type EditableReservation = {
 
 /** The details as the reservation holds them, for the form to start from. */
 const detailsOf = (reservation: EditableReservation): StayDetails => ({
+  gender: reservation.gender ?? '',
   party: (reservation.party ?? []).map((member) => ({
     ageGroup: member.ageGroup ?? '',
     gender: member.gender ?? '',
@@ -52,10 +54,13 @@ const detailsOf = (reservation: EditableReservation): StayDetails => ({
 
 export const EditReservationDialog = ({
   ageOfMajority,
+  genders,
   onSaved,
   reservation,
 }: {
   ageOfMajority: number
+  /** The site's genders, labeled in the page's language. */
+  genders: readonly { label: string; value: string }[]
   onSaved: () => Promise<void> | void
   reservation: EditableReservation
 }) => {
@@ -123,6 +128,7 @@ export const EditReservationDialog = ({
             <StayDetailsFields
               fields="details"
               form={form}
+              genders={genders}
               idPrefix="edit-reservation"
               ageOfMajority={ageOfMajority}
             />

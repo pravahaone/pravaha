@@ -1508,6 +1508,10 @@ export interface User {
    */
   pronouns?: ('he-him' | 'she-her' | 'they-them') | null;
   /**
+   * As this person gives it. Optional; used where a booking includes lodging.
+   */
+  gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
+  /**
    * Version of the Terms document this user accepted. Set at signup - not edited by hand.
    */
   termsAcceptedVersion?: string | null;
@@ -1515,6 +1519,18 @@ export interface User {
    * When they accepted it. Set automatically.
    */
   termsAcceptedAt?: string | null;
+  /**
+   * The id of the published version of the Terms text that was accepted. Set automatically.
+   */
+  termsAcceptedVersionId?: string | null;
+  /**
+   * The language of the page the terms were accepted on. Set automatically.
+   */
+  termsAcceptedLocale?: string | null;
+  /**
+   * The minimum age the person stated they are with the acceptance. Set automatically.
+   */
+  termsAcceptedMinimumAge?: number | null;
   /**
    * Optional; once given, the full date: year, month and day. An older record may hold only part of one, which staff can correct or clear here. Stored encrypted: it cannot be searched, sorted or filtered here, and a database backup does not expose it. An admin can still read it.
    */
@@ -2387,7 +2403,7 @@ export interface LegalEntity {
    */
   legalName: string;
   /**
-   * Employer Identification Number, e.g. 12-3456789. Format-checked only, never verified against the IRS.
+   * The tax ID the organization is registered under, as receipts print it. For an entity in the United States, its EIN, such as 12-3456789.
    */
   taxId?: string | null;
   /**
@@ -2818,6 +2834,10 @@ export interface Reservation {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The gender of the person the booking is for, asked only where it includes lodging, for room allocation.
+   */
+  gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
   /**
    * Why the guest is staying.
    */
@@ -3401,7 +3421,7 @@ export interface Event {
     endTime: string;
     endTime_tz: SupportedTimezones;
     /**
-     * People, the requester and party counted. Needed while the event takes registrations.
+     * People, the requester and party counted; minors too unless the event says not to count them. Needed while the event takes registrations.
      */
     capacity?: number | null;
     id?: string | null;
@@ -3418,6 +3438,16 @@ export interface Event {
    * The most people one registration may bring, the registrant included. Empty: the site’s own limit, if it sets one. A member is refused past it; the desk may go over it with a reason, which is recorded.
    */
   largestParty?: number | null;
+  party?: {
+    /**
+     * Otherwise a registration gives only how many adults and minors come. Names are always asked where the event has a waiver or lodging.
+     */
+    askNames?: boolean | null;
+    /**
+     * Off, a minor takes no seat; the registrations still show how many minors come, for meals.
+     */
+    countMinors?: boolean | null;
+  };
   /**
    * How long before each session the desk may start checking people in. Empty: the site’s own window, an hour unless it sets another.
    */
@@ -3633,7 +3663,7 @@ export interface Registration {
    */
   party?:
     | {
-        name: string;
+        name?: string | null;
         ageGroup: 'adult' | 'minor';
         gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
         /**
@@ -3643,6 +3673,10 @@ export interface Registration {
         id?: string | null;
       }[]
     | null;
+  /**
+   * The gender of the person the booking is for, asked only where it includes lodging, for room allocation.
+   */
+  gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
   /**
    * Derived from the party list above: this requester and everyone listed. Not edited by hand.
    */
@@ -5931,6 +5965,7 @@ export interface UserJournal {
     | 'memorialized'
     | 'records-reassigned'
     | 'age-restricted'
+    | 'age-refused'
     | 'sar-answered'
     | 'tiers-changed'
     | 'other';
@@ -7967,8 +8002,12 @@ export interface UsersSelect<T extends boolean = true> {
   additionalName?: T;
   honorificSuffix?: T;
   pronouns?: T;
+  gender?: T;
   termsAcceptedVersion?: T;
   termsAcceptedAt?: T;
+  termsAcceptedVersionId?: T;
+  termsAcceptedLocale?: T;
+  termsAcceptedMinimumAge?: T;
   birthdate?: T;
   minorRestrictedAt?: T;
   relationships?:
@@ -9453,6 +9492,12 @@ export interface EventsSelect<T extends boolean = true> {
   selfServiceDeadlineHours?: T;
   checkInStaff?: T;
   largestParty?: T;
+  party?:
+    | T
+    | {
+        askNames?: T;
+        countMinors?: T;
+      };
   checkInOpensMinutesBefore?: T;
   waiverRule?: T;
   waiver?: T;
@@ -9555,6 +9600,7 @@ export interface RegistrationsSelect<T extends boolean = true> {
         needsBed?: T;
         id?: T;
       };
+  gender?: T;
   guestCount?: T;
   lodging?:
     | T
@@ -9804,6 +9850,7 @@ export interface ReservationsSelect<T extends boolean = true> {
         gender?: T;
         id?: T;
       };
+  gender?: T;
   purpose?: T;
   purposeOther?: T;
   reference?: T;

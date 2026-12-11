@@ -4,7 +4,10 @@ import {
   RegistrationsSection,
 } from '@pravahaone/next/reservation'
 import { memberPolicy } from '@pravahaone/payload-profile/account'
-import { reservationOptions } from '@pravahaone/payload-reservation'
+import {
+  reservationGendersOf,
+  reservationOptions,
+} from '@pravahaone/payload-reservation'
 
 import type { ViewArgs } from '../shared/args'
 import { localeIn } from '../shared/site'
@@ -16,12 +19,14 @@ import { localeIn } from '../shared/site'
  * browser, the shell being static.
  */
 export async function AccountReservationsPage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
   return (
     <ReservationsSection
       currency={reservationOptions(await config).currency}
       defaultCountry={defaultCountry()}
-      locale={await localeIn(config, (await params).locale)}
-      ageOfMajority={memberPolicy(await config).minimumAgeYears}
+      genders={reservationGendersOf(await config, locale)}
+      locale={locale}
+      ageOfMajority={memberPolicy(await config).ageOfMajority}
     />
   )
 }
@@ -31,11 +36,13 @@ export async function AccountReservationsPage({ config, params }: ViewArgs) {
  * `?checkout=`) the section reads in the browser, the shell being static.
  */
 export async function AccountRegistrationsPage({ config, params }: ViewArgs) {
+  const locale = await localeIn(config, (await params).locale)
   return (
     <RegistrationsSection
       currency={reservationOptions(await config).currency}
-      locale={await localeIn(config, (await params).locale)}
-      ageOfMajority={memberPolicy(await config).minimumAgeYears}
+      genders={reservationGendersOf(await config, locale)}
+      locale={locale}
+      ageOfMajority={memberPolicy(await config).ageOfMajority}
     />
   )
 }

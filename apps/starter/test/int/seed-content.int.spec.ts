@@ -472,7 +472,7 @@ describe('legalDocuments', () => {
         .map((node) => [node.name, node.text]),
     )
     expect(stated.get('accountRecoveryDays')).toMatch(/^\d+$/)
-    expect(stated.get('minimumAgeYears')).toBe('18')
+    expect(stated.get('minimumAge')).toBe('16')
     // The bank feed's lines are there only where a feed is configured.
     expect(stated.has('bankFeedReadMinutes')).toBe(
       stated.has('unfoundZelleBusinessDays'),

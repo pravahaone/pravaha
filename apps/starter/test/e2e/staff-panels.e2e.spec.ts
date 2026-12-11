@@ -105,6 +105,8 @@ test.describe('the staff panels', () => {
         _status: 'published',
         attendance: 'any-sessions',
         location: location.id,
+        // Names are asked, so a guest with no name is refused.
+        party: { askNames: true },
         sessions: [
           {
             capacity: 10,

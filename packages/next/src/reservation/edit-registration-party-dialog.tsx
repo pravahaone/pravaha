@@ -14,7 +14,9 @@ import { useSiteFormatter } from '@pravahaone/next/content'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
+  asksNames,
   changeRegistration,
+  type OpenEvent,
   type PartyMember,
 } from '@pravahaone/payload-reservation/api'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
@@ -37,8 +39,13 @@ export type EditableRegistration = {
   sessions?: null | { session: string }[]
 }
 
-/** The event's sessions, offered when the event lets a registration pick them. */
-export type EditableEvent = {
+/**
+ * The event's sessions, offered when the event lets a registration pick
+ * them, and what it asks of a party.
+ */
+export type EditableEvent = Partial<
+  Pick<OpenEvent, 'askedWaiver' | 'lodging' | 'party'>
+> & {
   attendance: 'any-sessions' | 'whole-event'
   /** The event's place, whose zone its sessions are read in. */
   location?: { timeZone?: null | string }
@@ -59,15 +66,29 @@ const sessionsFromRegistration = (
   registration: EditableRegistration,
 ): string[] => (registration.sessions ?? []).map((session) => session.session)
 
+/**
+ * The dialog in which a guest changes an open registration themselves: the
+ * party, and the sessions when the event lets them be chosen. Both go
+ * through the change endpoint, which checks capacity (a change that does
+ * not fit is refused, and the desk is the way forward) and quotes the price
+ * again; a difference due on an event paid online opens the checkout. The
+ * server enforces the deadline for such changes.
+ */
 export const EditRegistrationPartyDialog = ({
   event,
+  genders,
   locale = 'en',
   ageOfMajority,
   onSaved,
   registration,
 }: {
-  /** The registration's event, when known; sessions are offered only for `any-sessions`. */
+  /**
+   * The registration's event, when known; sessions are offered only for
+   * `any-sessions`.
+   */
   event?: EditableEvent | null
+  /** The site's genders in the page's language, asked where a bed is. */
+  genders: readonly { label: string; value: string }[]
   locale?: string
   ageOfMajority: number
   onSaved: () => Promise<void> | void
@@ -94,6 +115,8 @@ export const EditRegistrationPartyDialog = ({
   )
   const choosesSessions =
     event?.attendance === 'any-sessions' && event.sessions.length > 1
+  const names = event ? asksNames(event) : true
+  const lodging = (event?.lodging?.offer ?? 'none') !== 'none'
 
   const addPartyMember = () => {
     setParty((current) => [...current, { ageGroup: '', gender: '', name: '' }])
@@ -113,8 +136,10 @@ export const EditRegistrationPartyDialog = ({
 
   const save = useMutation({
     mutationFn: async () => {
-      if (party.some((member) => !member.name || !member.ageGroup)) {
-        throw new FormRefusal(tParty('incomplete'))
+      if (party.some((member) => (names && !member.name) || !member.ageGroup)) {
+        throw new FormRefusal(
+          tParty(names ? 'incomplete' : 'incompleteAgeGroup'),
+        )
       }
       if (choosesSessions && sessions.length === 0) {
         throw new FormRefusal(t('chooseSession'))
@@ -123,9 +148,9 @@ export const EditRegistrationPartyDialog = ({
         locale,
         party: party.map((member) => ({
           ageGroup: member.ageGroup,
-          gender: member.gender || undefined,
+          gender: (lodging && member.gender) || undefined,
           id: member.id ?? undefined,
-          name: member.name,
+          name: names ? member.name : undefined,
         })),
         ...(choosesSessions ? { sessionIds: sessions } : {}),
       })
@@ -205,7 +230,10 @@ export const EditRegistrationPartyDialog = ({
           ) : null}
 
           <PartyFields
+            genders={genders}
             idPrefix="edit-registration-party"
+            lodging={lodging}
+            names={names}
             ageOfMajority={ageOfMajority}
             onAdd={addPartyMember}
             onRemove={removePartyMember}

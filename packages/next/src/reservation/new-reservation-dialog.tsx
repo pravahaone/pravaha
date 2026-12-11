@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useTimeZone, useTranslations } from 'next-intl'
 
 import { useRefusalMessage } from '@pravahaone/core/react'
+import { useAccountUser } from '@pravahaone/next/profile'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -62,9 +63,16 @@ const NO_REQUEST: StayRequest = {
   waiverAccepted: false,
 }
 
+/**
+ * The stay request form: a location, check-in and check-out, the
+ * accompanying party, the purpose, a reference person, travel notes, and
+ * the waiver. Posts to the module's request endpoint, which answers with
+ * the pending reservation or the reason it could not be made.
+ */
 export const NewReservationDialog = ({
   currency,
   disabled,
+  genders,
   locale,
   locations,
   ageOfMajority,
@@ -73,6 +81,8 @@ export const NewReservationDialog = ({
   /** The plugin's currency, for a price that names none. */
   currency: string
   disabled: boolean
+  /** The site's genders, labeled in the page's language. */
+  genders: readonly { label: string; value: string }[]
   locale: string
   locations: StayLocation[] | null
   ageOfMajority: number
@@ -87,7 +97,10 @@ export const NewReservationDialog = ({
   const [open, setOpen] = useState(false)
   const instructions = usePaymentInstructions({ locale, purpose: 'bookings' })
 
-  /** The house's stay types: with one, its price is quoted; with several, each is shown, and the coordinator settles which. */
+  /**
+   * Returns the house's stay types: with one, its price is quoted; with
+   * several, each is shown, and the coordinator settles which.
+   */
   const stayTypesAt = (locationId: string) =>
     (locations ?? []).find((location) => String(location.id) === locationId)
       ?.stayTypes ?? []
@@ -98,8 +111,13 @@ export const NewReservationDialog = ({
     (locations ?? []).find((location) => String(location.id) === locationId)
       ?.timeZone ?? browserZone
 
+  const { user } = useAccountUser()
   const form = usePravahaForm({
-    defaultValues: NO_REQUEST,
+    // The guest's own gender starts as their profile gives it.
+    defaultValues: {
+      ...NO_REQUEST,
+      details: { ...NO_STAY_DETAILS, gender: user.gender ?? '' },
+    },
     onSubmit: async ({ formApi, value }) => {
       const several = stayTypesAt(value.locationId).length > 1
       try {
@@ -245,6 +263,7 @@ export const NewReservationDialog = ({
               <StayDetailsFields
                 fields="details"
                 form={form}
+                genders={genders}
                 idPrefix="reservation"
                 ageOfMajority={ageOfMajority}
                 partyHint

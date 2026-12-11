@@ -159,7 +159,7 @@ test.describe('the sign-in screens', () => {
     // By role: Base UI's checkbox is a `span` beside a hidden native input
     // that carries the same label.
     await page
-      .getByRole('checkbox', { name: /I accept the terms of use/ })
+      .getByRole('checkbox', { name: /I am at least 16 years old and accept/ })
       .check()
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()
     await expect

@@ -43,15 +43,24 @@ sending side.
 
 ## Terms acceptance
 
-Acceptance is a version plus a timestamp (`termsAcceptedVersion`,
-`termsAcceptedAt`), never a bare boolean, because "accepted what, and when"
-is the only question that matters if an acceptance is challenged. The
-version is stamped server-side on every account-creation path, social
-sign-in included, from the published `terms` document the site names
-through `currentTermsVersion`; the browser never dictates it. A bumped
-version surfaces a re-consent notice on the account, deliberately not a
-blocking interstitial, and `POST /api/users/accept-terms` records the new
-acceptance. Members cannot write either field themselves.
+Acceptance is never a bare boolean, because "accepted what, and when" is
+the only question that matters if an acceptance is challenged. It records
+the terms document's `version` and the id of its published version in
+Payload's versions (`termsAcceptedVersion`, `termsAcceptedVersionId`), the
+language of the page it was accepted on (`termsAcceptedLocale`), the
+minimum age the statement named (`termsAcceptedMinimumAge`) and the time
+(`termsAcceptedAt`). Legal documents keep every version, so the exact text
+an acceptance points at stays readable after it is superseded.
+
+The sign-up form has one box: "I am at least 16 years old and accept the
+terms of use", the age being `memberPolicy.minimumAge`. Ticking it is the
+acceptance, recorded server-side from the published `terms` document the
+site names through `currentTermsVersion`; the browser never dictates it.
+The sign-in screens say the same of continuing with Google or Apple. An
+account a provider made, and a member whose accepted version is older,
+see a notice on the account, deliberately not a blocking interstitial, and
+its button (`POST /api/users/accept-terms`) records the acceptance.
+Members cannot write these fields themselves.
 
 ## Cookies and third-party scripts
 
@@ -85,12 +94,15 @@ thresholds.
 
 | Option | Default | Effect |
 | --- | --- | --- |
+| `ageOfMajority` | `18` | The age of full legal capacity: below it an account is restricted, and a guest in a booking party is a minor. |
 | `collectBirthdate` | `false` | Whether the profile asks for a birthdate at all. Requires `FIELD_ENCRYPTION_KEYS`. |
-| `minimumAgeYears` | `18` | The age below which an account is restricted. |
-| `restrictMinorAccounts` | `true` | Whether a birthdate under the threshold restricts the account or is only stored. |
+| `minimumAge` | `16` | The youngest age the site accepts a member at. Sign-up states it, and a birthdate under it is refused. A site that serves only the United States may set 13. |
+| `restrictMinorAccounts` | `true` | Whether a birthdate under `ageOfMajority` restricts the account or is only stored. |
 
-When collection is on, a birthdate is a full date, stored encrypted. A date under the
-threshold sets `minorRestrictedAt` and writes a journal entry that carries no
+When collection is on, a birthdate is a full date, stored encrypted. A date
+under `minimumAge` is refused and not stored, and a journal entry
+(`age-refused`) tells staff; what follows, such as a parent's consent, is
+the site's to decide. A date under `ageOfMajority` sets `minorRestrictedAt` and writes a journal entry that carries no
 date. The restriction is precise: marketing consent cannot stand, so the
 newsletter refuses to subscribe, confirm or send to a flagged account, and
 nothing else changes. Sign-in is not blocked, because that would also block

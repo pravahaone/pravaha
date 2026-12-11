@@ -2180,6 +2180,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "gender": {
+          "name": "gender",
+          "type": "enum_users_gender",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
         "terms_accepted_version": {
           "name": "terms_accepted_version",
           "type": "varchar",
@@ -2189,6 +2196,24 @@
         "terms_accepted_at": {
           "name": "terms_accepted_at",
           "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_accepted_version_id": {
+          "name": "terms_accepted_version_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_accepted_locale": {
+          "name": "terms_accepted_locale",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_accepted_minimum_age": {
+          "name": "terms_accepted_minimum_age",
+          "type": "numeric",
           "primaryKey": false,
           "notNull": false
         },
@@ -37097,6 +37122,574 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public._donations_v": {
+      "name": "_donations_v",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_public_id": {
+          "name": "version_public_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_donor_id": {
+          "name": "version_donor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_email": {
+          "name": "version_email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_name": {
+          "name": "version_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_preferred_locale": {
+          "name": "version_preferred_locale",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_location_id": {
+          "name": "version_location_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_receipted_by": {
+          "name": "version_receipted_by",
+          "type": "enum__donations_v_version_receipted_by",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'organization'"
+        },
+        "version_receipted_by_name": {
+          "name": "version_receipted_by_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_receipting_entity_id": {
+          "name": "version_receipting_entity_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_amount": {
+          "name": "version_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_covered_fee": {
+          "name": "version_covered_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_currency": {
+          "name": "version_currency",
+          "type": "enum__donations_v_version_currency",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'usd'"
+        },
+        "version_method": {
+          "name": "version_method",
+          "type": "enum__donations_v_version_method",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_status": {
+          "name": "version_status",
+          "type": "enum__donations_v_version_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'completed'"
+        },
+        "version_refunded_amount": {
+          "name": "version_refunded_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_donated_at": {
+          "name": "version_donated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_time_zone": {
+          "name": "version_time_zone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_external_reference": {
+          "name": "version_external_reference",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_processor_reference": {
+          "name": "version_processor_reference",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_processor_method": {
+          "name": "version_processor_method",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_given_with": {
+          "name": "version_given_with",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_given_with_value": {
+          "name": "version_given_with_value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_note": {
+          "name": "version_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_receipt_sent": {
+          "name": "version_receipt_sent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "version_updated_at": {
+          "name": "version_updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_created_at": {
+          "name": "version_created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "_donations_v_parent_idx": {
+          "name": "_donations_v_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_public_id_idx": {
+          "name": "_donations_v_version_version_public_id_idx",
+          "columns": [
+            {
+              "expression": "version_public_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_donor_idx": {
+          "name": "_donations_v_version_version_donor_idx",
+          "columns": [
+            {
+              "expression": "version_donor_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_email_idx": {
+          "name": "_donations_v_version_version_email_idx",
+          "columns": [
+            {
+              "expression": "version_email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_location_idx": {
+          "name": "_donations_v_version_version_location_idx",
+          "columns": [
+            {
+              "expression": "version_location_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_receipting_entity_idx": {
+          "name": "_donations_v_version_version_receipting_entity_idx",
+          "columns": [
+            {
+              "expression": "version_receipting_entity_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_external_reference_idx": {
+          "name": "_donations_v_version_version_external_reference_idx",
+          "columns": [
+            {
+              "expression": "version_external_reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_processor_reference_idx": {
+          "name": "_donations_v_version_version_processor_reference_idx",
+          "columns": [
+            {
+              "expression": "version_processor_reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_updated_at_idx": {
+          "name": "_donations_v_version_version_updated_at_idx",
+          "columns": [
+            {
+              "expression": "version_updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_version_version_created_at_idx": {
+          "name": "_donations_v_version_version_created_at_idx",
+          "columns": [
+            {
+              "expression": "version_created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_created_at_idx": {
+          "name": "_donations_v_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_updated_at_idx": {
+          "name": "_donations_v_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_donations_v_parent_id_donations_id_fk": {
+          "name": "_donations_v_parent_id_donations_id_fk",
+          "tableFrom": "_donations_v",
+          "tableTo": "donations",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_donations_v_version_donor_id_users_id_fk": {
+          "name": "_donations_v_version_donor_id_users_id_fk",
+          "tableFrom": "_donations_v",
+          "tableTo": "users",
+          "columnsFrom": [
+            "version_donor_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_donations_v_version_location_id_locations_id_fk": {
+          "name": "_donations_v_version_location_id_locations_id_fk",
+          "tableFrom": "_donations_v",
+          "tableTo": "locations",
+          "columnsFrom": [
+            "version_location_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "_donations_v_version_receipting_entity_id_legal_entities_id_fk": {
+          "name": "_donations_v_version_receipting_entity_id_legal_entities_id_fk",
+          "tableFrom": "_donations_v",
+          "tableTo": "legal_entities",
+          "columnsFrom": [
+            "version_receipting_entity_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._donations_v_rels": {
+      "name": "_donations_v_rels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_donations_v_rels_order_idx": {
+          "name": "_donations_v_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_rels_parent_idx": {
+          "name": "_donations_v_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_rels_path_idx": {
+          "name": "_donations_v_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_donations_v_rels_users_id_idx": {
+          "name": "_donations_v_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_donations_v_rels_parent_fk": {
+          "name": "_donations_v_rels_parent_fk",
+          "tableFrom": "_donations_v_rels",
+          "tableTo": "_donations_v",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "_donations_v_rels_users_fk": {
+          "name": "_donations_v_rels_users_fk",
+          "tableFrom": "_donations_v_rels",
+          "tableTo": "users",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.recurring_donations": {
       "name": "recurring_donations",
       "schema": "",
@@ -37894,6 +38487,20 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": false
+        },
+        "party_ask_names": {
+          "name": "party_ask_names",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "party_count_minors": {
+          "name": "party_count_minors",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
         },
         "check_in_opens_minutes_before": {
           "name": "check_in_opens_minutes_before",
@@ -39018,6 +39625,20 @@
           "primaryKey": false,
           "notNull": false
         },
+        "version_party_ask_names": {
+          "name": "version_party_ask_names",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "version_party_count_minors": {
+          "name": "version_party_count_minors",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
         "version_check_in_opens_minutes_before": {
           "name": "version_check_in_opens_minutes_before",
           "type": "numeric",
@@ -39959,7 +40580,7 @@
           "name": "name",
           "type": "varchar",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
         "age_group": {
           "name": "age_group",
@@ -40524,6 +41145,13 @@
         "end_time": {
           "name": "end_time",
           "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gender": {
+          "name": "gender",
+          "type": "enum_registrations_gender",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -43485,6 +44113,13 @@
         "booked_by_id": {
           "name": "booked_by_id",
           "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gender": {
+          "name": "gender",
+          "type": "enum_reservations_gender",
+          "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
         },
@@ -62780,6 +63415,16 @@
         "they-them"
       ]
     },
+    "public.enum_users_gender": {
+      "name": "enum_users_gender",
+      "schema": "public",
+      "values": [
+        "female",
+        "male",
+        "other",
+        "prefer-not-to-say"
+      ]
+    },
     "public.enum_user_documents_category": {
       "name": "enum_user_documents_category",
       "schema": "public",
@@ -62806,6 +63451,7 @@
         "memorialized",
         "records-reassigned",
         "age-restricted",
+        "age-refused",
         "sar-answered",
         "tiers-changed",
         "other"
@@ -64569,6 +65215,48 @@
         "failed"
       ]
     },
+    "public.enum__donations_v_version_receipted_by": {
+      "name": "enum__donations_v_version_receipted_by",
+      "schema": "public",
+      "values": [
+        "organization",
+        "giving-platform",
+        "donor-advised-fund"
+      ]
+    },
+    "public.enum__donations_v_version_currency": {
+      "name": "enum__donations_v_version_currency",
+      "schema": "public",
+      "values": [
+        "usd",
+        "eur",
+        "gbp",
+        "cad"
+      ]
+    },
+    "public.enum__donations_v_version_method": {
+      "name": "enum__donations_v_version_method",
+      "schema": "public",
+      "values": [
+        "cash",
+        "check",
+        "card",
+        "bank-transfer",
+        "zelle",
+        "paypal",
+        "other"
+      ]
+    },
+    "public.enum__donations_v_version_status": {
+      "name": "enum__donations_v_version_status",
+      "schema": "public",
+      "values": [
+        "completed",
+        "refunded",
+        "disputed",
+        "failed"
+      ]
+    },
     "public.enum_recurring_donations_processor": {
       "name": "enum_recurring_donations_processor",
       "schema": "public",
@@ -65073,6 +65761,16 @@
         "attended"
       ]
     },
+    "public.enum_registrations_gender": {
+      "name": "enum_registrations_gender",
+      "schema": "public",
+      "values": [
+        "female",
+        "male",
+        "other",
+        "prefer-not-to-say"
+      ]
+    },
     "public.enum_registrations_payment_status": {
       "name": "enum_registrations_payment_status",
       "schema": "public",
@@ -65255,6 +65953,16 @@
         "completed",
         "cancelled",
         "no-show"
+      ]
+    },
+    "public.enum_reservations_gender": {
+      "name": "enum_reservations_gender",
+      "schema": "public",
+      "values": [
+        "female",
+        "male",
+        "other",
+        "prefer-not-to-say"
       ]
     },
     "public.enum_reservations_purpose": {
@@ -66538,6 +67246,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "498b7f17-8133-46a4-8105-41b34fe2d642",
+  "id": "014b8c9d-bbb0-48fd-82c5-063c5e9c7489",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

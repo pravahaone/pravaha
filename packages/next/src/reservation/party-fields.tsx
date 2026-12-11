@@ -15,12 +15,17 @@ import type { PartyMember } from '@pravahaone/payload-reservation/api'
  * Pure presentation: the caller owns the list and what a change does to it.
  * `idPrefix` keeps the inputs' ids unique where two of the forms share a
  * page. `beds` adds the per-guest bed choice a registration with lodging
- * asks for.
+ * asks for. A row asks a name only where `names` says so, and a gender,
+ * from the site's `genders`, only where the booking includes lodging
+ * (`lodging`).
  */
 export const PartyFields = <Member extends PartyMember>({
   beds = false,
+  genders,
   hint = false,
   idPrefix,
+  lodging,
+  names,
   ageOfMajority,
   onAdd,
   onRemove,
@@ -28,6 +33,12 @@ export const PartyFields = <Member extends PartyMember>({
   party,
 }: {
   beds?: boolean
+  /** The site's genders, labeled in the page's language. */
+  genders: readonly { label: string; value: string }[]
+  /** Whether the booking includes lodging, where a gender is asked. */
+  lodging: boolean
+  /** Whether each guest is named; otherwise a row is an adult or a minor. */
+  names: boolean
   /** Whether to say that the member is counted and only others are listed. */
   hint?: boolean
   idPrefix: string
@@ -55,23 +66,27 @@ export const PartyFields = <Member extends PartyMember>({
       ) : null}
       {party.map((member, index) => (
         <div className="flex items-end gap-2" key={`party-member-${index}`}>
-          <div className="flex flex-1 flex-col gap-1">
-            <label
-              className="text-sm font-medium"
-              htmlFor={`${idPrefix}-name-${index}`}
-            >
-              {t('name')}
-            </label>
-            <input
-              className="rounded-md border px-3 py-2 text-sm"
-              id={`${idPrefix}-name-${index}`}
-              onChange={(event) =>
-                onUpdate(index, { name: event.target.value } as Partial<Member>)
-              }
-              type="text"
-              value={member.name}
-            />
-          </div>
+          {names ? (
+            <div className="flex flex-1 flex-col gap-1">
+              <label
+                className="text-sm font-medium"
+                htmlFor={`${idPrefix}-name-${index}`}
+              >
+                {t('name')}
+              </label>
+              <input
+                className="rounded-md border px-3 py-2 text-sm"
+                id={`${idPrefix}-name-${index}`}
+                onChange={(event) =>
+                  onUpdate(index, {
+                    name: event.target.value,
+                  } as Partial<Member>)
+                }
+                type="text"
+                value={member.name}
+              />
+            </div>
+          ) : null}
           <div className="flex flex-1 flex-col gap-1">
             <label
               className="text-sm font-medium"
@@ -102,29 +117,33 @@ export const PartyFields = <Member extends PartyMember>({
               </option>
             </select>
           </div>
-          <div className="flex flex-1 flex-col gap-1">
-            <label
-              className="text-sm font-medium"
-              htmlFor={`${idPrefix}-gender-${index}`}
-            >
-              {t('gender')}
-            </label>
-            <select
-              className="rounded-md border px-3 py-2 text-sm"
-              id={`${idPrefix}-gender-${index}`}
-              onChange={(event) =>
-                onUpdate(index, {
-                  gender: event.target.value as Member['gender'],
-                } as Partial<Member>)
-              }
-              value={member.gender}
-            >
-              <option value="">{t('genders.unsaid')}</option>
-              <option value="female">{t('genders.female')}</option>
-              <option value="male">{t('genders.male')}</option>
-              <option value="other">{t('genders.other')}</option>
-            </select>
-          </div>
+          {lodging ? (
+            <div className="flex flex-1 flex-col gap-1">
+              <label
+                className="text-sm font-medium"
+                htmlFor={`${idPrefix}-gender-${index}`}
+              >
+                {t('gender')}
+              </label>
+              <select
+                className="rounded-md border px-3 py-2 text-sm"
+                id={`${idPrefix}-gender-${index}`}
+                onChange={(event) =>
+                  onUpdate(index, {
+                    gender: event.target.value,
+                  } as Partial<Member>)
+                }
+                value={member.gender}
+              >
+                <option value="">{t('choose')}</option>
+                {genders.map(({ label, value }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null}
           {beds ? (
             <label className="flex items-center gap-2 pb-2 text-sm">
               <input

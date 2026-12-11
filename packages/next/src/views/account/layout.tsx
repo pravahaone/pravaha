@@ -6,6 +6,7 @@ import {
   AccountShell,
   AuthLocaleProvider,
 } from '@pravahaone/next/profile'
+import { memberPolicy } from '@pravahaone/payload-profile/account'
 
 import { authLocaleFor } from '../../profile/auth-ui/library'
 import type { LayoutArgs } from '../shared/args'
@@ -38,6 +39,7 @@ export async function AccountLayout({ children, config, params }: LayoutArgs) {
             defaultLocale={pravaha.site.defaultLocale}
             locale={locale}
             locales={pravaha.site.locales}
+            minimumAge={memberPolicy(resolved).minimumAge}
             termsSlug={termsSlug}
           />
         }

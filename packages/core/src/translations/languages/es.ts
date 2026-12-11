@@ -319,6 +319,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'profile.roles.registrar.label': 'Registrador',
     'profile.policy.accountRecoveryDays':
       'Días en que se puede reabrir una cuenta cerrada',
+    'profile.policy.ageOfMajority': 'Mayoría de edad, en años',
     'profile.policy.appleSignIn': 'Iniciar sesión con Apple',
     'profile.policy.birthdate':
       'Se pide una fecha de nacimiento, guardada cifrada',
@@ -328,8 +329,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
       'Días que un navegador sigue reconocido tras un inicio de sesión',
     'profile.policy.lastSignInMethodDays':
       'Días que se recuerda el último método de inicio de sesión',
-    'profile.policy.minimumAgeYears':
-      'Edad mínima para tener una cuenta, en años',
+    'profile.policy.minimumAge': 'Edad mínima para tener una cuenta, en años',
     'profile.policy.sessionDays': 'Días que dura una sesión',
     'profile.policy.trustedDeviceDays':
       'Días que un dispositivo de confianza omite el segundo factor',

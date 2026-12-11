@@ -11,6 +11,7 @@ import {
 import { locationPath } from '@pravahaone/payload-location'
 import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
+import { asksNames } from '@pravahaone/payload-reservation/api'
 import {
   eventCalendarPath,
   eventPlace,
@@ -89,6 +90,7 @@ export async function EventDetail({
   country,
   currency,
   event,
+  genders,
   locale,
   ageOfMajority = 0,
   posts = [],
@@ -104,6 +106,8 @@ export async function EventDetail({
   /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
   currency: string
   event: Event
+  /** The site's genders in the page's language, asked where a bed is. */
+  genders: readonly { label: string; value: string }[]
   locale: string
   /** The age an adult starts at, for a visitor's party; 0 draws no line. */
   ageOfMajority?: number
@@ -249,6 +253,7 @@ export async function EventDetail({
               accountHref={`/${locale}${REGISTRATIONS_PATH}?event=${encodeURIComponent(String(event.id))}`}
               currency={currency}
               eventId={event.id}
+              genders={genders}
               lodging={{
                 nights: event.lodging?.nights,
                 offer: event.lodging?.offer ?? 'none',
@@ -256,6 +261,7 @@ export async function EventDetail({
                 stayType: idOf(event.lodging?.stayTypes?.[0]),
               }}
               ageOfMajority={ageOfMajority}
+              names={asksNames(event)}
               pricing={event.pricing}
               sessions={sessions
                 .filter(

@@ -45,32 +45,36 @@ import { useAccountNudges } from './account-nudges-context'
 /**
  * What is outstanding on the account, above every account page: the two
  * things required of a member (changed terms, a reset language), each with
- * its own action, and the checklist of optional steps, done and not.
- *
- * It stands on every tab because it is a condition, not an event: a member
- * who came for their orders should still see that the terms changed, and a
- * toast cannot say so to someone who looked away. The number on the header's
- * avatar counts the same rows (`useAccountNudges`).
+ * its own action, and the checklist of optional steps, done and not. It is
+ * on every tab because it is a standing condition a toast could miss; the
+ * number on the header's avatar counts the same items
+ * (`useAccountNudges`).
  *
  * The checklist is one collapsible card, open on the Profile tab and folded
- * to its heading and progress bar elsewhere, where it is not what the member came for. It renders
- * nothing once every step is done.
- *
- * An item whose target is on the Profile tab scrolls to it and focuses it
- * there (`goTo`); from another tab the action is a link to the Profile tab
- * with the target as its fragment, which this component acts on when the
- * page arrives.
+ * to its heading and progress bar elsewhere; it renders nothing once every
+ * step is done. A step whose target is on the Profile tab scrolls to it and
+ * focuses it (`goTo`); from another tab it links to the Profile tab with
+ * the target as its fragment.
  */
 export const AccountNudges = ({
   defaultLocale,
   locale,
   locales,
+  minimumAge,
   termsSlug,
 }: {
   defaultLocale: string
   locale: string
   locales: readonly SiteLocale[]
-  /** The published terms' slug; none until they are published, when nothing asks for acceptance either. */
+  /**
+   * The youngest age the site accepts a member at, which accepting the terms
+   * states.
+   */
+  minimumAge: number
+  /**
+   * The published terms' slug; none until they are published, when nothing asks
+   * for acceptance either.
+   */
   termsSlug: null | string
 }) => {
   const t = useTranslations('profile.nudges')
@@ -151,7 +155,7 @@ export const AccountNudges = ({
               type="button"
               onClick={() => accept.mutate()}
             >
-              {t('terms.accept')}
+              {t('terms.accept', { age: minimumAge })}
             </Button>
           </div>
         </Alert>

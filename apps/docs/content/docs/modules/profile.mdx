@@ -30,15 +30,16 @@ plugins: [
 | Option | Effect |
 | --- | --- |
 | `access` | Required: the site's staff permissions on people's accounts (`readUsers`, `updateUsers`, `manageCredentials`, `writeUserRecords`, `manageUserRecords`, `mergeUsers`, `eraseUsers`, `memorializeUsers`, `reassignUserRecords`), each `({ req }) => boolean`. A member keeps their own record whatever they say. Under Pravaha, `fromRoles(PROFILE_PERMISSIONS)` answers them from the roles, and the accounts collection's own read, find, create and update are the platform's people access, asked of the roles; the permissions answer the module's fields and actions on it. |
-| `currentTermsVersion` | A function of the Payload instance returning the version of the terms in force, stamped on an account made by the email sign-up form, whose tick is the acceptance, and asked of members who accepted another or none, such as an account a Google or Apple sign-in made. `@pravahaone/payload-content`'s `publishedTermsVersion` reads the published terms document, so one saved and not yet published asks nobody. Omit it when the site has no terms document; signups are then unstamped. |
+| `currentTermsVersion` | A function of the Payload instance returning the terms in force, `{ version, versionId }`: the document's version and the id of its published version of the text. It is stamped on an account made by the email sign-up form, whose tick is the acceptance, and asked of members who accepted another or none, such as an account a Google or Apple sign-in made. `@pravahaone/payload-content`'s `publishedTermsVersion` reads the published terms document, so one saved and not yet published asks nobody. Omit it when the site has no terms document; signups are then unstamped. |
 | `locales` | The languages a member may choose for the site's mail and screens: the site's `localization` unless said, English where it has none. |
 | `auth.*` | `baseUrl`, the absolute origin auth links are made against (relative without it, which mail cannot carry); `trustedOrigins`, the site's other origins, such as a preview's branch address; `secret`, Better Auth's, which it reads from `BETTER_AUTH_SECRET` itself where none is given, a placeholder stopping a production run; `translations`, Better Auth's error messages by language code, merged over its own dictionaries, to override a message or add a language Better Auth lacks. A page's request is worded in the page's language; an admin panel request in the language Payload resolves for it. |
 | `captcha` | Better Auth's captcha on email/password sign-up, the provider and its secret the site's; `endpoints` is sign-up alone unless given, since the panel's login sends no token. Without it, sign-up is unprotected. |
 | `crypto.encryptionKeys` | Keys for Payload's `encrypt` on what a member writes about themselves, the first writing and every one reading. Without them, nothing is encrypted. |
 | `documents.staticDir` | Where local storage keeps the documents staff upload for members, outside `public/`; `user-documents` beside the working directory unless said. A storage adapter, where the site has one, keeps them instead. |
+| `genders` | The genders a member may give on their profile, an optional field, `GENDER_OPTIONS` where not said: each a lowercase code and a label, one string or one per language. Pass the reservation plugin the same list. |
 | `honorifics` | Titles beyond the platform's own (Mr, Mrs, Ms, Dr, Rev, Prof), each a lowercase code and a label, offered after them; a code the platform has, or one given twice, refuses the boot. `staffOnly: true` (`{ label: 'Chair', staffOnly: true, value: 'chair' }`) leaves a title off a member's own choices and refuses it to their own write (`profile.refusals.titleStaffOnly`); staff who edit people give it, and a member who holds one keeps it. |
 | `tiers` | The standings a person may hold with the organization (member, volunteer, coordinator), each `{ value, label, parent? }`, the label a string or one per language and `parent` a tier the child implies. None unless said, and with none `users` has no such field. A code that is not one or is given twice, an empty label, a parent that is not listed, and parents that lead back to the same tier refuse the boot. |
-| `memberPolicy` | Legal age thresholds, `memberPolicyDefaults` where not said: whether a birthdate is asked, the age below which an account is restricted, and whether it is. |
+| `memberPolicy` | Legal age thresholds, `memberPolicyDefaults` where not said: whether a birthdate is asked; the age of majority, below which an account is restricted (`ageOfMajority`, 18); the youngest age the site accepts a member at, which sign-up states and under which a birthdate is refused (`minimumAge`, 16, or 13 for a site that serves only the United States); and whether the restriction applies. |
 | `records` | The site's records a person holds by their address, `{ collection, email, link, where? }`: an address an account verifies links the rows at it that no account holds yet, and a sweep every quarter hour links rows written later. A collection the site lacks is passed over. |
 | `recordLabels` | What a member is told each of their records is, by `collection.field`: a plural message key, shown where the account counts what a member holds. |
 | `incidentalRecords` | Rows that point at a person without being theirs to lose, by `collection.field`: moved on a merge, never counted as held. |
@@ -271,9 +272,15 @@ plugin's options, which requires `FIELD_ENCRYPTION_KEYS`. It is one
 column, encrypted with Payload's `encrypt` under those keys rather than
 `PAYLOAD_SECRET`, so it cannot be searched or sorted. A write must be the full
 date; the subject may add precision but not change what they gave, and staff
-can correct it. Under the threshold in `memberPolicy.minimumAgeYears`, the
-`enforceMinorRestriction` hook sets `minorRestrictedAt` and journals it; see
-[compliance](/docs/compliance) for what that restricts.
+can correct it. A date under `memberPolicy.minimumAge` is refused, whoever
+gives it, and the journal records it (`age-refused`) for staff. Under
+`memberPolicy.ageOfMajority`, the `enforceMinorRestriction` hook sets
+`minorRestrictedAt` and journals it; see [compliance](/docs/compliance)
+for what that restricts.
+
+`gender` is optional and never required: one of the site's `genders`,
+which the member sets on the profile card and staff who edit people may
+correct. A booking that includes lodging starts from it. Erasure clears it.
 
 `relationships` is staff-only descriptive metadata (spouse, parent, sibling,
 `handles-affairs`) with inverse edges maintained automatically. It grants

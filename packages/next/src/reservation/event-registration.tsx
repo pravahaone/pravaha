@@ -59,6 +59,8 @@ type VisitorForm = {
   checkOut: string
   chosenAmount: null | number
   email: string
+  /** The visitor's own gender, asked where they stay. */
+  gender: string
   lodgingChosenAmount: null | number
   name: string
   party: PartyMember[]
@@ -73,9 +75,13 @@ type RegistrationProps = {
   accountHref: string
   currency: string
   eventId: number | string
+  /** The site's genders in the page's language, asked where a bed is. */
+  genders: readonly { label: string; value: string }[]
   lodging: OfferedLodging
   /** The age an adult starts at; 0 where the site draws no line. */
   ageOfMajority: number
+  /** Whether each person in the party is named (`asksNames`); otherwise adults and minors are counted. */
+  names: boolean
   pricing: null | Pricing | undefined
   /** The sessions still open, on the event's clock. */
   sessions: readonly OfferedSession[]
@@ -132,8 +138,10 @@ const VisitorRegistration = ({
   bedPricing,
   currency,
   eventId,
+  genders,
   lodging,
   ageOfMajority,
+  names,
   pricing,
   sessions,
   timeZone,
@@ -164,6 +172,7 @@ const VisitorRegistration = ({
       checkOut: '',
       chosenAmount: null,
       email: '',
+      gender: '',
       lodgingChosenAmount: null,
       name: '',
       party: [],
@@ -179,6 +188,7 @@ const VisitorRegistration = ({
         {
           chosenAmount: value.chosenAmount,
           eventId,
+          ...(bed && value.gender ? { gender: value.gender } : {}),
           guest: {
             email,
             name: value.name.trim(),
@@ -195,8 +205,8 @@ const VisitorRegistration = ({
             : { requested: false },
           party: value.party.map((member) => ({
             ageGroup: member.ageGroup,
-            gender: member.gender || undefined,
-            name: member.name,
+            gender: (bed && member.gender) || undefined,
+            name: names ? member.name : undefined,
             needsBed: bed && Boolean(member.needsBed),
           })),
           sessionIds: attended(value),
@@ -234,8 +244,12 @@ const VisitorRegistration = ({
     validators: {
       onSubmit: ({ value }) => {
         if (attended(value).length === 0) return t('visitor.chooseSessions')
-        if (value.party.some((member) => !member.name || !member.ageGroup)) {
-          return tParty('incomplete')
+        if (
+          value.party.some(
+            (member) => (names && !member.name) || !member.ageGroup,
+          )
+        ) {
+          return tParty(names ? 'incomplete' : 'incompleteAgeGroup')
         }
         if (waiver && !value.waiverAccepted) {
           return {
@@ -377,12 +391,28 @@ const VisitorRegistration = ({
           </fieldset>
         )}
 
+        {bed ? (
+          <form.AppField name="gender">
+            {(field) => (
+              <field.SelectField
+                id="visitor-gender"
+                label={tParty('gender')}
+                options={[...genders]}
+                placeholder={tParty('choose')}
+              />
+            )}
+          </form.AppField>
+        ) : null}
+
         <form.Field mode="array" name="party">
           {(field) => (
             <PartyFields
               beds={bed}
+              genders={genders}
               hint
               idPrefix="visitor-party"
+              lodging={bed}
+              names={names}
               ageOfMajority={ageOfMajority}
               onAdd={() =>
                 field.pushValue({

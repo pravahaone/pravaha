@@ -22,6 +22,7 @@ import { timeZoneOf } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
+  asksNames,
   cancelRegistration,
   requestRegistration,
   type OpenEvent,
@@ -64,6 +65,8 @@ type RegistrationForm = {
   chosenAmount: null | number
   declaredMethod: string
   eventId: string
+  /** The member's own gender, from their profile, asked where they stay. */
+  gender: string
   gift: number
   lodgingChosenAmount: null | number
   party: PartyMember[]
@@ -78,6 +81,7 @@ const NO_REGISTRATION: RegistrationForm = {
   chosenAmount: null,
   declaredMethod: '',
   eventId: '',
+  gender: '',
   gift: 0,
   lodgingChosenAmount: null,
   party: [],
@@ -177,11 +181,14 @@ const CHECKOUT_NOTICE_KEYS = {
  */
 export const RegistrationsSection = ({
   currency,
+  genders,
   locale,
   ageOfMajority,
 }: {
   /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
   currency: string
+  /** The site's genders in the page's language, asked where a bed is. */
+  genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
 }) => (
@@ -189,6 +196,7 @@ export const RegistrationsSection = ({
     <Suspense>
       <RegistrationsContent
         currency={currency}
+        genders={genders}
         locale={locale}
         ageOfMajority={ageOfMajority}
       />
@@ -198,10 +206,12 @@ export const RegistrationsSection = ({
 
 const RegistrationsContent = ({
   currency,
+  genders,
   locale,
   ageOfMajority,
 }: {
   currency: string
+  genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
 }) => {
@@ -275,6 +285,7 @@ const RegistrationsContent = ({
         lodgingOffer === 'required' ||
         (lodgingOffer === 'optional' && value.staying),
       lodgingOffer,
+      names: selectedEvent ? asksNames(selectedEvent) : true,
       selectedEvent,
       // Named and linked when the event's document has a page; otherwise
       // the sentence names it generically.
@@ -287,14 +298,19 @@ const RegistrationsContent = ({
   }
 
   const form = usePravahaForm({
-    defaultValues: { ...NO_REGISTRATION, eventId: initialEventId ?? '' },
+    defaultValues: {
+      ...NO_REGISTRATION,
+      eventId: initialEventId ?? '',
+      gender: user.gender ?? '',
+    },
     onSubmit: async ({ formApi, value }) => {
-      const { attendedSessionIds, lodgingAsked } = factsOf(value)
+      const { attendedSessionIds, lodgingAsked, names } = factsOf(value)
       try {
         const outcome = await requestRegistration({
           chosenAmount: value.chosenAmount,
           declaredMethod: value.declaredMethod || undefined,
           eventId: value.eventId,
+          ...(lodgingAsked && value.gender ? { gender: value.gender } : {}),
           gift: value.gift > 0 ? value.gift : undefined,
           locale,
           lodging: lodgingAsked
@@ -308,8 +324,8 @@ const RegistrationsContent = ({
           waiverAccepted: value.waiverAccepted,
           party: value.party.map((member) => ({
             ageGroup: member.ageGroup,
-            gender: member.gender || undefined,
-            name: member.name,
+            gender: (lodgingAsked && member.gender) || undefined,
+            name: names ? member.name : undefined,
             needsBed: lodgingAsked && Boolean(member.needsBed),
           })),
           sessionIds: attendedSessionIds,
@@ -344,13 +360,17 @@ const RegistrationsContent = ({
     },
     validators: {
       onSubmit: ({ value }) => {
-        const { asksWaiver, attendedSessionIds } = factsOf(value)
+        const { asksWaiver, attendedSessionIds, names } = factsOf(value)
         if (!namesOnFile(user)) return t('errors.names')
         if (!value.eventId || attendedSessionIds.length === 0) {
           return t('errors.choose')
         }
-        if (value.party.some((member) => !member.name || !member.ageGroup)) {
-          return tParty('incomplete')
+        if (
+          value.party.some(
+            (member) => (names && !member.name) || !member.ageGroup,
+          )
+        ) {
+          return tParty(names ? 'incomplete' : 'incompleteAgeGroup')
         }
         return asksWaiver && !value.waiverAccepted
           ? {
@@ -368,6 +388,7 @@ const RegistrationsContent = ({
     attendedSessionIds,
     lodgingAsked,
     lodgingOffer,
+    names,
     selectedEvent,
     waiver,
   } = factsOf(values)
@@ -548,12 +569,28 @@ const RegistrationsContent = ({
                 </fieldset>
               ) : null}
 
+              {lodgingAsked ? (
+                <form.AppField name="gender">
+                  {(field) => (
+                    <field.SelectField
+                      id="registration-gender"
+                      label={tParty('gender')}
+                      options={[...genders]}
+                      placeholder={tParty('choose')}
+                    />
+                  )}
+                </form.AppField>
+              ) : null}
+
               <form.Field mode="array" name="party">
                 {(field) => (
                   <PartyFields
                     beds={lodgingAsked}
+                    genders={genders}
                     hint
                     idPrefix="registration-party"
+                    lodging={lodgingAsked}
+                    names={names}
                     ageOfMajority={ageOfMajority}
                     onAdd={() =>
                       field.pushValue({
@@ -752,6 +789,7 @@ const RegistrationsContent = ({
                                 String(registration.event?.id),
                             ) ?? null
                           }
+                          genders={genders}
                           locale={locale}
                           ageOfMajority={ageOfMajority}
                           onSaved={refreshRegistrations}
