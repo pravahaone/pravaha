@@ -5,12 +5,15 @@ import createNextIntlPlugin from 'next-intl/plugin'
 
 import { withPayload } from '@payloadcms/next/withPayload'
 
+import { contentSecurityPolicy } from '@pravahaone/core/csp'
+
+import { ADMIN_ROUTE } from './src/routes'
+
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 // The site's origin as core's `serverUrlFrom` reads it, a preview
-// deployment's own address first; repeated here because this file runs
-// before any workspace package is resolvable.
+// deployment's own address first.
 const NEXT_PUBLIC_SERVER_URL =
   process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
@@ -21,8 +24,7 @@ const NEXT_PUBLIC_SERVER_URL =
 // The hosts `next/image` may fetch from: the site itself, the public
 // bucket's hostname when one serves the media, and this site's own
 // Vercel Blob store, whose id is its token's, as Payload's Blob adapter
-// derives it. Read here rather than through core's readers because this
-// file runs before any workspace package is resolvable.
+// derives it.
 const BLOB_STORE = process.env.BLOB_READ_WRITE_TOKEN?.match(
   /^vercel_blob_rw_([a-z\d]+)_[a-z\d]+$/i,
 )?.[1]?.toLowerCase()
@@ -34,13 +36,31 @@ const IMAGE_ORIGINS = [
     : []),
 ]
 
+// What the pages load beyond the site itself: its media, the listing map's
+// default style (every file of it is on OpenFreeMap's one host) and the
+// video players. A site adds an origin it uses here, and the services an
+// environment variable turns on are added for it.
+const SITE_SOURCES = {
+  'connect-src': ['https://tiles.openfreemap.org'],
+  'frame-src': ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'],
+  'img-src': [...IMAGE_ORIGINS, 'https://tiles.openfreemap.org'],
+  'media-src': IMAGE_ORIGINS,
+}
+
+// What the admin panel loads beyond Payload's own needs: the site's media.
+const PANEL_SOURCES = {
+  'img-src': IMAGE_ORIGINS,
+  'media-src': IMAGE_ORIGINS,
+}
+
 const nextConfig: NextConfig = {
   // A repository keeps its own rules for coding agents; `next dev` would
   // otherwise write a managed file of them beside this one, and of upgrade
   // reminders too (`experimental.agentUpgrade` below).
   agentRules: false,
   // Framed by this site alone, since Payload's live preview frames the site
-  // in the panel; and a response's type is the one it declares.
+  // in the panel; a response's type is the one it declares; and what a page
+  // and the panel may load, from where.
   headers: async () => [
     {
       headers: [
@@ -49,6 +69,13 @@ const nextConfig: NextConfig = {
       ],
       source: '/:path*',
     },
+    ...contentSecurityPolicy({
+      adminRoute: ADMIN_ROUTE,
+      env: process.env,
+      panel: PANEL_SOURCES,
+      serverUrl: NEXT_PUBLIC_SERVER_URL,
+      site: SITE_SOURCES,
+    }),
   ],
   // The agent endpoint's authorization-server metadata, which Payload's MCP
   // plugin serves under /api, answered too where RFC 8414 places it, at the

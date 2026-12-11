@@ -15,6 +15,7 @@
     "./captcha": "./src/captcha/index.ts",
     "./client": "./src/client/index.ts",
     "./config": "./src/config/index.ts",
+    "./csp": "./src/csp.ts",
     "./db": "./src/db/index.ts",
     "./editor": "./src/editor/index.ts",
     "./env": "./src/env/index.ts",
