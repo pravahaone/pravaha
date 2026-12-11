@@ -4,6 +4,7 @@ import {
   ConfirmMergeClient,
   RevertEmailClient,
 } from '@pravahaone/next/profile'
+import { profileOptions } from '@pravahaone/payload-profile/options'
 
 import { tokenView } from '../shared/token-view'
 
@@ -22,8 +23,12 @@ const revertEmail = tokenView(
 const closeAccount = tokenView(
   'profile.pages',
   'closeAccount',
-  (locale, param) => (
-    <ConfirmAccountDeletionClient locale={locale} token={param('token')} />
+  (locale, param, _site, config) => (
+    <ConfirmAccountDeletionClient
+      eraseAfterWindow={profileOptions(config).recovery.eraseAfterWindow}
+      locale={locale}
+      token={param('token')}
+    />
   ),
 )
 

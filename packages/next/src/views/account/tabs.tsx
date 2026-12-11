@@ -7,6 +7,7 @@ import {
   UserDocumentsSection,
 } from '@pravahaone/next/profile'
 import { getConfiguredSocialProviders } from '@pravahaone/payload-profile/auth'
+import { profileOptions } from '@pravahaone/payload-profile/options'
 
 import type { ViewArgs } from '../shared/args'
 import { localeIn, pravahaOf } from '../shared/site'
@@ -20,7 +21,14 @@ const localeOf = async ({ config, params }: ViewArgs) =>
  * request.
  */
 export async function AccountDeleteAccountPage(args: ViewArgs) {
-  return <DeleteAccountClient locale={await localeOf(args)} />
+  return (
+    <DeleteAccountClient
+      eraseAfterWindow={
+        profileOptions(await args.config).recovery.eraseAfterWindow
+      }
+      locale={await localeOf(args)}
+    />
+  )
 }
 
 /** The documents staff prepared for the member. */

@@ -14087,6 +14087,7 @@ export interface LegalFeatureBlock {
   feature:
     | 'appleSignIn'
     | 'birthdate'
+    | 'closedAccountsErased'
     | 'firstNameRequired'
     | 'gravatar'
     | 'googleSignIn'

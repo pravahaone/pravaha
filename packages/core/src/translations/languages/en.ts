@@ -337,6 +337,8 @@ export const enTranslations = {
     'profile.policy.ageOfMajority': 'Age of majority, in years',
     'profile.policy.appleSignIn': 'Sign in with Apple',
     'profile.policy.birthdate': 'A birthdate asked for, stored encrypted',
+    'profile.policy.closedAccountsErased':
+      'A closed account erased when its recovery window ends',
     'profile.policy.erasureWarningDays':
       'Days before erasure that a closed account is warned',
     'profile.policy.firstNameRequired': 'A first name asked for at sign-up',

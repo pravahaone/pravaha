@@ -234,6 +234,10 @@ export const withProfile = (config: Config): void => {
         label: tr('core:profile.policy.birthdate'),
         on: (payload) => profileOptions(payload).memberPolicy.collectBirthdate,
       },
+      closedAccountsErased: {
+        label: tr('core:profile.policy.closedAccountsErased'),
+        on: (payload) => profileOptions(payload).recovery.eraseAfterWindow,
+      },
       firstNameRequired: {
         label: tr('core:profile.policy.firstNameRequired'),
         on: (payload) => profileOptions(payload).signup.requireFirstName,

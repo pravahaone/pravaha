@@ -4,6 +4,7 @@ import {
   RecurringDonationSection,
 } from '@pravahaone/next/donation'
 import { DeleteAccountClient } from '@pravahaone/next/profile'
+import { profileOptions } from '@pravahaone/payload-profile/options'
 
 import type { ViewArgs } from '../shared/args'
 import { localeIn, pravahaOf } from '../shared/site'
@@ -29,7 +30,12 @@ export async function AccountDeleteAccountPage({ config, params }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
   return (
     <RecurringDonationHold locale={locale}>
-      <DeleteAccountClient locale={locale} />
+      <DeleteAccountClient
+        eraseAfterWindow={
+          profileOptions(await config).recovery.eraseAfterWindow
+        }
+        locale={locale}
+      />
     </RecurringDonationHold>
   )
 }

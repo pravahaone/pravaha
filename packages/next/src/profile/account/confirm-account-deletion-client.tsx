@@ -21,9 +21,15 @@ import { Button } from '@pravahaone/ui/components/ui/button'
  * own.
  */
 export const ConfirmAccountDeletionClient = ({
+  eraseAfterWindow,
   locale,
   token,
 }: {
+  /**
+   * Whether a closed account is erased when its recovery window ends (profile's
+   * `recovery.eraseAfterWindow`).
+   */
+  eraseAfterWindow: boolean
   locale: string
   /** The link's `?token=`, read by the page on the server. */
   token: null | string
@@ -96,7 +102,9 @@ export const ConfirmAccountDeletionClient = ({
   return (
     <div className="flex flex-col gap-4">
       <p>{t('confirm.done')}</p>
-      <p className="text-sm opacity-70">{t('confirm.doneDetail')}</p>
+      <p className="text-sm opacity-70">
+        {t(eraseAfterWindow ? 'confirm.doneDetail' : 'confirm.doneDetailKept')}
+      </p>
       <Link className="underline" href={`/${locale}`}>
         {t('backToSite')}
       </Link>

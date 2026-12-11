@@ -57,13 +57,22 @@ const METHOD_KEYS = {
   backup: 'methods.backup',
 } as const satisfies Record<SecondFactorMethod, string>
 
-export const DeleteAccountClient = ({ locale }: { locale: string }) => (
-  <AccountGate locale={locale}>
-    <DeleteAccountContent locale={locale} />
+type DeleteAccountProps = {
+  /** Whether a closed account is erased when its recovery window ends (profile's `recovery.eraseAfterWindow`). */
+  eraseAfterWindow: boolean
+  locale: string
+}
+
+export const DeleteAccountClient = (props: DeleteAccountProps) => (
+  <AccountGate locale={props.locale}>
+    <DeleteAccountContent {...props} />
   </AccountGate>
 )
 
-const DeleteAccountContent = ({ locale }: { locale: string }) => {
+const DeleteAccountContent = ({
+  eraseAfterWindow,
+  locale,
+}: DeleteAccountProps) => {
   const t = useTranslations('profile.closing')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const tAny = useTranslations()
@@ -161,7 +170,9 @@ const DeleteAccountContent = ({ locale }: { locale: string }) => {
     <SettingsCard
       id="account-delete"
       title={t('form.title')}
-      description={t('form.description')}
+      description={t(
+        eraseAfterWindow ? 'form.description' : 'form.descriptionKept',
+      )}
     >
       <div className="flex flex-col gap-3 text-sm">
         <p>{t('form.warning')}</p>

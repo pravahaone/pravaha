@@ -341,6 +341,8 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'profile.policy.appleSignIn': 'Iniciar sesión con Apple',
     'profile.policy.birthdate':
       'Se pide una fecha de nacimiento, guardada cifrada',
+    'profile.policy.closedAccountsErased':
+      'Una cuenta cerrada se suprime al terminar su plazo de recuperación',
     'profile.policy.erasureWarningDays':
       'Días antes de la supresión en que se avisa a una cuenta cerrada',
     'profile.policy.firstNameRequired': 'Se pide un nombre al registrarse',

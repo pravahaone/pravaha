@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 
+import type { SanitizedConfig } from 'payload'
+
 import type { PravahaConfig } from '@pravahaone/core'
 
 import type { ViewArgs } from './args'
 import { localeIn, pageMetadata, pravahaOf, searchParam } from './site'
 
 /**
- * A page a mailed link opens (a confirmation, a change of address, a
- * closing account): the message `key` in `namespace` as its title and
- * heading, and the client `render` gives, which acts on the link's
- * parameters and may read the site's settings. It is never indexed, since
- * it means nothing without them.
+ * Creates the page a mailed link opens (a confirmation, a change of
+ * address, a closing account): the message `key` in `namespace` as its
+ * title and heading, and what the client `render` gives, which acts on the
+ * link's parameters and may read the site's settings and Payload's config.
+ * The page is never indexed, since it means nothing without them.
  *
  * The parameters are read on the server, so the page renders per request:
  * read in the browser behind a Suspense boundary, a prerendered page and
@@ -24,6 +26,7 @@ export const tokenView = (
     locale: string,
     param: (name: string) => null | string,
     site: PravahaConfig['site'],
+    config: SanitizedConfig,
   ) => ReactNode,
 ) => {
   const View = async ({ config, params, searchParams }: ViewArgs) => {
@@ -41,6 +44,7 @@ export const tokenView = (
             locale,
             (name) => searchParam(query[name]),
             (await pravahaOf(config)).site,
+            await config,
           )}
         </div>
       </div>
