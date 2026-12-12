@@ -382,6 +382,19 @@ describe('the scaffold', () => {
     expect(publish).toContain("delete: ['posts'],")
   })
 
+  it('gives profile and reservation one age of majority', () => {
+    const config = readFileSync(
+      join(
+        scaffolded(['profile', 'reservation']).target,
+        'src/payload.config.ts',
+      ),
+      'utf8',
+    )
+    expect(config).toContain('const memberPolicy = {')
+    expect(config).toContain('memberPolicy,')
+    expect(config).toContain('ageOfMajority: memberPolicy.ageOfMajority')
+  })
+
   it('passes the postal address to newsletters, or says where it goes', () => {
     const config = readFileSync(
       join(scaffolded(['subscription']).target, 'src/payload.config.ts'),
@@ -396,6 +409,27 @@ describe('the scaffold', () => {
       'utf8',
     )
     expect(located).toContain('postalAddress: organizationIdentity')
+  })
+
+  it("keeps uploads, the infra's local state and build info out of git", () => {
+    const ignored = readFileSync(
+      join(scaffolded([]).target, '.gitignore'),
+      'utf8',
+    ).split('\n')
+    for (const entry of [
+      'public/media/',
+      'album-photos/',
+      'publication-files/',
+      'private-uploads/',
+      '.terraform/',
+      '*.tfstate',
+      '*.tfstate.*',
+      '*.tfplan',
+      '*.tsbuildinfo',
+      'next-env.d.ts',
+    ]) {
+      expect(ignored).toContain(entry)
+    }
   })
 
   it('names the database for the package', () => {

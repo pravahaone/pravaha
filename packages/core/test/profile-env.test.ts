@@ -44,6 +44,26 @@ describe('the report on profile’s variables', () => {
     expect(negative.warnings).toHaveLength(1)
   })
 
+  it('names where the visitor’s address is read', () => {
+    expect(domain('visitor address', {}).entries).toMatchObject([
+      { source: 'default', value: 'x-forwarded-for' },
+      {
+        note: 'a header with more than one address is not read',
+        source: 'default',
+        value: '(none)',
+      },
+    ])
+    expect(
+      domain('visitor address', {
+        AUTH_IP_ADDRESS_HEADERS: 'cf-connecting-ip',
+        AUTH_TRUSTED_PROXIES: '10.0.0.0/8, 192.0.2.10',
+      }).entries,
+    ).toMatchObject([
+      { source: 'env', value: 'cf-connecting-ip' },
+      { source: 'env', value: '10.0.0.0/8, 192.0.2.10' },
+    ])
+  })
+
   it('counts the encryption keys and never prints one', () => {
     const secret = 'A'.repeat(44)
     const report = domain('field encryption', {

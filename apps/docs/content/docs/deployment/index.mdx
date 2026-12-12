@@ -116,6 +116,28 @@ On a container platform, `vercel.json` is ignored. Four things change:
    purges the cached pages of the instance that saved it, and the others
    keep serving the old copy until it expires.
 
+### Behind a proxy
+
+The sign-in rate limits count per visitor address. By default it is read
+from `x-forwarded-for` when that header holds one address, as on Vercel.
+Behind two proxies, such as Cloudflare in front of your own reverse proxy,
+the header holds two, and every visitor shares one count. Set one of these:
+
+| Variable                  | What to set                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| `AUTH_IP_ADDRESS_HEADERS` | The header your outermost proxy sets to the visitor's address: `cf-connecting-ip` for Cloudflare |
+| `AUTH_TRUSTED_PROXIES`    | Your proxies' addresses or CIDR ranges, comma-separated, so `x-forwarded-for` is read past them |
+
+<Callout type="warn">
+  Anyone can send a header. Name one only when your server accepts traffic
+  from that proxy alone, for example by allowing only Cloudflare's addresses
+  in its firewall.
+</Callout>
+
+An entry that cannot be used stops the start. The boot report's "visitor
+address" line shows what is read. When it works, the server log has no
+"could not determine a client IP" warning from Better Auth.
+
 ## Set the secrets
 
 Set each of these to its own random value. The scaffold

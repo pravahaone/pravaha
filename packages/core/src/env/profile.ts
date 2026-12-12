@@ -25,6 +25,8 @@ const POST_LOGIN_PATH_VAR = 'AUTH_DEFAULT_POST_LOGIN_PATH'
 const KEYS_VAR = 'FIELD_ENCRYPTION_KEYS'
 const RECOVERY_WINDOW_VAR = 'ACCOUNT_RECOVERY_WINDOW_DAYS'
 const SECRET_VAR = 'BETTER_AUTH_SECRET'
+const IP_HEADERS_VAR = 'AUTH_IP_ADDRESS_HEADERS'
+const TRUSTED_PROXIES_VAR = 'AUTH_TRUSTED_PROXIES'
 /** Better Auth's own variable for its base URL, not read: the base URL is the site's. */
 const RETIRED_URL_VAR = 'NEXT_PUBLIC_BETTER_AUTH_URL'
 
@@ -182,6 +184,34 @@ const describeSignIn: ConfigDescriber = (env) => {
   }
 }
 
+/** Where the visitor's address is read, which the sign-in limits count by; profile refuses a value it cannot use. */
+const describeVisitorAddress: ConfigDescriber = (env) => {
+  const headers = envList(env[IP_HEADERS_VAR])
+  const proxies = envList(env[TRUSTED_PROXIES_VAR])
+  return {
+    domain: 'visitor address',
+    entries: [
+      {
+        envVar: IP_HEADERS_VAR,
+        name: 'address headers',
+        source: headers.length > 0 ? 'env' : 'default',
+        value: headers.join(', ') || 'x-forwarded-for',
+      },
+      {
+        envVar: TRUSTED_PROXIES_VAR,
+        name: 'trusted proxies',
+        ...(proxies.length > 0
+          ? {}
+          : { note: 'a header with more than one address is not read' }),
+        source: proxies.length > 0 ? 'env' : 'default',
+        value: proxies.join(', ') || '(none)',
+      },
+    ],
+    knownEnvVars: [IP_HEADERS_VAR, TRUSTED_PROXIES_VAR],
+    warnings: [],
+  }
+}
+
 /** How many field-encryption keys are set, never a key; they serve profile's birthdate and location's signatures. */
 export const describeFieldEncryption: ConfigDescriber = (env): ConfigDomain => {
   const keys = envList(env[KEYS_VAR])
@@ -244,4 +274,5 @@ export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
   describeFieldEncryption,
   describeAuth,
   describeSignIn,
+  describeVisitorAddress,
 ]

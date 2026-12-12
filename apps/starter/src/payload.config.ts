@@ -304,6 +304,10 @@ export default buildConfig({
         baseUrl: siteUrl,
         secret: process.env.BETTER_AUTH_SECRET,
         trustedOrigins: previewOrigins,
+        ipAddress: {
+          ipAddressHeaders: envList(process.env.AUTH_IP_ADDRESS_HEADERS),
+          trustedProxies: envList(process.env.AUTH_TRUSTED_PROXIES),
+        },
       },
       crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) },
       documents: {

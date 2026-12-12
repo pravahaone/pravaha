@@ -20,6 +20,8 @@ const VARIABLES = [
   'AUTH_DEFAULT_POST_LOGIN_PATH',
   'AUTH_DEFAULT_TIMEZONE',
   'AUTH_REQUIRE_FIRST_NAME',
+  'AUTH_IP_ADDRESS_HEADERS',
+  'AUTH_TRUSTED_PROXIES',
   'FIELD_ENCRYPTION_KEYS',
   'APPLE_CLIENT_ID',
   'APPLE_CLIENT_SECRET',
@@ -61,7 +63,7 @@ const expectAgreement = async (env: Record<string, string>) => {
       ? 'resend-rest'
       : undefined,
   )
-  const { crypto, recovery, signup, social } = options
+  const { auth, crypto, recovery, signup, social } = options
   expect(String(recovery.windowDays)).toBe(
     valueOf(report, 'recovery window (days)'),
   )
@@ -81,6 +83,12 @@ const expectAgreement = async (env: Record<string, string>) => {
   )
   expect(signup.defaultPostLoginPath || '(locale home page)').toBe(
     valueOf(report, 'default post-login path'),
+  )
+  expect(auth.ipAddress.ipAddressHeaders?.join(', ') ?? 'x-forwarded-for').toBe(
+    valueOf(report, 'address headers'),
+  )
+  expect(auth.ipAddress.trustedProxies?.join(', ') ?? '(none)').toBe(
+    valueOf(report, 'trusted proxies'),
   )
   expect(String(crypto.encryptionKeys.length)).toBe(
     valueOf(report, 'encryption keys'),
@@ -109,6 +117,8 @@ describe('the environment, as the plugins and the report read it', () => {
       AUTH_DEFAULT_POST_LOGIN_PATH: '//evil.example',
       AUTH_DEFAULT_TIMEZONE: 'America/Chicago',
       AUTH_REQUIRE_FIRST_NAME: 'ture',
+      AUTH_IP_ADDRESS_HEADERS: ' cf-connecting-ip, ',
+      AUTH_TRUSTED_PROXIES: '10.0.0.0/8',
       FIELD_ENCRYPTION_KEYS: ` ${'A'.repeat(44)}, ,${'B'.repeat(44)} `,
       APPLE_CLIENT_ID: 'apple-id',
       GOOGLE_CLIENT_ID: 'google-id',

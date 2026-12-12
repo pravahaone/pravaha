@@ -267,3 +267,5 @@ Sign-in, password reset and the other auth routes are held by Better Auth's
 rate limits. The counts are kept in the `rateLimits` collection, so every
 server instance counts against the same limit. A limit counts per IP
 address, and a window starts again after it has passed with no request.
+Behind a proxy, set where the address is read, or every visitor shares one
+count: see [Behind a proxy](/docs/deployment#behind-a-proxy).

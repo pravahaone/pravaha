@@ -156,7 +156,7 @@ export const payloadConfigFile = (
     '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',
     has('payment') &&
       `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
-    `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy: { ageOfMajority: 18, collectBirthdate: false, minimumAge: 16, restrictMinorAccounts: true }, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
+    `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: envList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: envList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
     `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
     has('publication') &&
       `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
@@ -167,7 +167,7 @@ export const payloadConfigFile = (
     has('donation') &&
       `donationPlugin({ access: fromRoles(DONATION_PERMISSIONS), captcha: { verify }, currency: config.currency, notify: { failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments) }, letter: { logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('reservation') &&
-      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt)${stays ? ', stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true' : ' }'}, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), ageOfMajority: memberPolicy.ageOfMajority, captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt)${stays ? ', stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true' : ' }'}, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('store') &&
       `storePlugin({ access: fromRoles(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) } }),`,
     'searchIndex,',
@@ -247,7 +247,21 @@ const markedLanguages: { label: string; value: string }[] = [
   // { label: 'Français', value: 'fr' },
 ]
 
-/** A sign-in provider, on only with both of its values. */
+${
+  has('profile') || has('reservation')
+    ? `// Legal thresholds, kept in source with the rest of the config: the account
+// plugin's, and the age reservation counts a guest a minor below. A site
+// that serves only the United States may set \`minimumAge\` to 13.
+const memberPolicy = {
+  ageOfMajority: 18,
+  collectBirthdate: false,
+  minimumAge: 16,
+  restrictMinorAccounts: true,
+}
+
+`
+    : ''
+}/** A sign-in provider, on only with both of its values. */
 const oauth = (clientId?: string, clientSecret?: string) =>
   clientId && clientSecret ? { clientId, clientSecret } : undefined
 
