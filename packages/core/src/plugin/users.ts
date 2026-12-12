@@ -1,9 +1,12 @@
 import type { Config, Field, FieldAccess, UnnamedGroupField } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
+import { staffOnlyAuthorship } from '@pravahaone/shared/payload'
+
 import {
   createPersonField,
   readPersonField,
+  userCanReadUsers,
   writePersonField,
 } from '../access/users'
 import { USERS_SLUG } from '../slugs'
@@ -130,5 +133,10 @@ export const guardUsersFields = (config: Config): void => {
   if (!users) return
   const { createFields, editFields, findFields } =
     pravahaRegistry(config).access.people
-  users.fields = guard(users.fields, { createFields, editFields, findFields })
+  // Payload adds `createdBy` and `updatedBy` after every plugin, with no read
+  // rule: given here, who made or changed an account is for whoever reads people.
+  const { fields } = staffOnlyAuthorship(users, ({ req }) =>
+    userCanReadUsers(req),
+  )
+  users.fields = guard(fields, { createFields, editFields, findFields })
 }

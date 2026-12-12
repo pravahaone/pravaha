@@ -161,6 +161,18 @@ describe('who reads an account that is not their own', () => {
     expect(readPersonField(asked(member))).toBe(false)
   })
 
+  it('shows who made or changed an account to whoever reads people, never to its person', async () => {
+    const fields = fieldsOf(built)
+    for (const name of ['createdBy', 'updatedBy']) {
+      const read = fields[name]?.access?.read
+      expect(read, name).toBeDefined()
+      expect(await read!(asked(member, 'm')), name).toBe(false)
+      expect(await read!(asked(finder, 'someone-else')), name).toBe(false)
+      expect(await read!(asked(reader, 'someone-else')), name).toBe(true)
+      expect(await read!(asked(superuser, 'm')), name).toBe(true)
+    }
+  })
+
   it('keeps a rule a field already had, which only narrows', async () => {
     const read = fieldsOf(built).token!.access!.read!
     expect(await read(asked(superuser, 'someone-else'))).toBe(false)
