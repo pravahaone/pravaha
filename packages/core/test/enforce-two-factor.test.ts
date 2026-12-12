@@ -43,6 +43,13 @@ describe('enforceTwoFactor', () => {
     expect(enforceTwoFactor(false)).toBe(true)
   })
 
+  it('reads yes and no as every other switch does', () => {
+    env({ ENFORCE_TWO_FACTOR: 'yes', NODE_ENV: 'development' })
+    expect(enforceTwoFactor(undefined)).toBe(true)
+    env({ ENFORCE_TWO_FACTOR: 'No', NODE_ENV: 'production' })
+    expect(enforceTwoFactor(undefined)).toBe(false)
+  })
+
   it('ignores a value it cannot read: a typo must not switch it off', () => {
     env({ ENFORCE_TWO_FACTOR: 'nope', NODE_ENV: 'production' })
     expect(enforceTwoFactor(undefined)).toBe(true)

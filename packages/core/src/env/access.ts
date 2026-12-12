@@ -1,4 +1,5 @@
 import type { AgentReach } from '../access/default-access'
+import { envBoolean } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
@@ -18,13 +19,6 @@ const describeAgents = (agents: AgentReach, mounted: boolean): string => {
     : `${lists}; not mounted: agents() is not in payload.config.ts`
 }
 
-const parseSwitch = (raw: string | undefined): boolean | undefined => {
-  const value = raw?.trim().toLowerCase()
-  if (value === 'true' || value === 'on' || value === '1') return true
-  if (value === 'false' || value === 'off' || value === '0') return false
-  return undefined
-}
-
 /**
  * Whether a role that asks for two-step verification is inert until its
  * holder has enrolled. **On in production, off
@@ -40,7 +34,7 @@ const parseSwitch = (raw: string | undefined): boolean | undefined => {
  * @param configured `access.enforceTwoFactor` from `pravaha.config.ts`.
  */
 export const enforceTwoFactor = (configured: boolean | undefined): boolean =>
-  parseSwitch(process.env[ENFORCE_VAR]) ??
+  envBoolean(process.env[ENFORCE_VAR]) ??
   configured ??
   process.env.NODE_ENV === 'production'
 
@@ -65,7 +59,7 @@ export const describeAccess =
       envVar: ENFORCE_VAR,
       fallback,
       name: 'two-step verification for roles',
-      parsed: parseSwitch(process.env[ENFORCE_VAR]),
+      parsed: envBoolean(process.env[ENFORCE_VAR]),
       raw: process.env[ENFORCE_VAR],
       render: (value) =>
         value

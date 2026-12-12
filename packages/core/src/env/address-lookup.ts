@@ -1,3 +1,4 @@
+import { billedSwitch } from './parsers'
 import type { ConfigDescriber } from './report'
 
 const KEY_VAR = 'NEXT_PUBLIC_GOOGLE_MAPS_API_KEY'
@@ -13,7 +14,7 @@ export const googleMapsApiKey = (): string | undefined =>
 
 /** Whether a US or Puerto Rico address is also put to USPS's CASS check. */
 export const googleAddressUspsCass = (): boolean =>
-  process.env.NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS === 'true'
+  billedSwitch(process.env.NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS)
 
 /** Whether the address fields offer Google's lookup, as a privacy policy says it. */
 export const addressLookupOn = (): boolean => Boolean(googleMapsApiKey())
@@ -34,10 +35,10 @@ export const describeAddressLookup: ConfigDescriber = (env) => {
       {
         envVar: CASS_VAR,
         name: 'USPS CASS',
-        // Billed per check, so only the exact word turns it on.
+        // Billed per check, so only the exact word turns it on (`billedSwitch`).
         note: 'on only when set to true',
         source: env[CASS_VAR] === undefined ? 'default' : 'env',
-        value: String(env[CASS_VAR] === 'true'),
+        value: String(billedSwitch(env[CASS_VAR])),
       },
     ],
     envPrefix: 'NEXT_PUBLIC_GOOGLE_',

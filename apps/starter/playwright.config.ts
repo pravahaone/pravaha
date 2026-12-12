@@ -178,6 +178,7 @@ export default defineConfig({
       SMS_SINK_DIR: process.env.SMS_SINK_DIR ?? '.sms-sink',
       // Cloudflare's always-passing test secret, so the endpoints behind the
       // captcha take any token; set only where a real secret is configured.
+      // A production build allows it, and no secret, on a localhost address.
       // A reused server keeps its own, and the specs that need it then skip.
       ...(process.env.TURNSTILE_SECRET_KEY
         ? { TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA' }

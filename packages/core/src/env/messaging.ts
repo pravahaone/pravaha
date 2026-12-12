@@ -6,6 +6,7 @@ import type {
   ConfigEntry,
   ConfigWarning,
 } from './report'
+import { isThisMachine } from './server-url'
 
 // The report on the variables a Pravaha site builds its delivery
 // adapters from in its `src/adapters/delivery.ts`, read beside the options
@@ -260,9 +261,6 @@ export const describeSms: ConfigDescriber = (env): ConfigDomain => {
   }
 }
 
-/** The hosts of a site that runs on this machine. */
-const LOOPBACK = new Set(['127.0.0.1', '[::1]', 'localhost'])
-
 /**
  * Whether a sink must be refused: a production build or start whose site
  * is not this machine's. A local address is allowed, since end-to-end tests
@@ -270,10 +268,7 @@ const LOOPBACK = new Set(['127.0.0.1', '[::1]', 'localhost'])
  */
 const sinkRefused = (serverURL: string | undefined): boolean => {
   if (process.env.NODE_ENV !== 'production') return false
-  const host = URL.canParse(serverURL ?? '')
-    ? new URL(serverURL!).hostname
-    : undefined
-  return !(host && LOOPBACK.has(host))
+  return !isThisMachine(serverURL)
 }
 
 /**

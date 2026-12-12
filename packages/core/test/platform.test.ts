@@ -52,6 +52,29 @@ describe('platform environment', () => {
     expect(warnings).toHaveLength(1)
     expect(warnings[0]!.message).toContain('"example.com"')
   })
+
+  it('warns when the cron secret is shorter than 32 characters', () => {
+    const warned = () =>
+      describePlatform(process.env).warnings.some(
+        ({ envVar }) => envVar === 'CRON_SECRET',
+      )
+    process.env.CRON_SECRET = 'cron'
+    expect(warned()).toBe(true)
+    process.env.CRON_SECRET = 'a'.repeat(32)
+    expect(warned()).toBe(false)
+  })
+
+  it('warns a production build with no cron secret of what stops', () => {
+    delete process.env.CRON_SECRET
+    const warning = (env: Record<string, string>) =>
+      describePlatform(env).warnings.find(
+        ({ envVar }) => envVar === 'CRON_SECRET',
+      )
+    expect(warning({ NODE_ENV: 'development' })).toBeUndefined()
+    expect(warning({ NODE_ENV: 'production' })?.message).toMatch(
+      /captured.*scheduled publishing/s,
+    )
+  })
 })
 
 describe('the database bounds', () => {

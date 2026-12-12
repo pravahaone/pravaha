@@ -1,10 +1,29 @@
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
 
-const SERVER_URL_VAR = 'NEXT_PUBLIC_SERVER_URL'
-const VERCEL_ENV_VAR = 'VERCEL_ENV'
-const VERCEL_PRODUCTION_URL_VAR = 'VERCEL_PROJECT_PRODUCTION_URL'
-const VERCEL_URL_VAR = 'VERCEL_URL'
+/** The variables the site's origin is read from. */
+export const SERVER_URL_VARS = {
+  configured: 'NEXT_PUBLIC_SERVER_URL',
+  vercelEnv: 'VERCEL_ENV',
+  vercelProduction: 'VERCEL_PROJECT_PRODUCTION_URL',
+  vercelUrl: 'VERCEL_URL',
+} as const
+
+const {
+  configured: SERVER_URL_VAR,
+  vercelEnv: VERCEL_ENV_VAR,
+  vercelProduction: VERCEL_PRODUCTION_URL_VAR,
+  vercelUrl: VERCEL_URL_VAR,
+} = SERVER_URL_VARS
+
+const LOOPBACK = new Set(['127.0.0.1', '[::1]', 'localhost'])
+
+/**
+ * Returns whether an address is this machine's, as it is when the
+ * end-to-end tests run a production build.
+ */
+export const isThisMachine = (url: string | undefined): boolean =>
+  URL.canParse(url ?? '') && LOOPBACK.has(new URL(url!).hostname)
 
 /** Returns the origin of an http or https address, else undefined. */
 const originOf = (raw: string | undefined): string | undefined => {
@@ -17,15 +36,13 @@ const originOf = (raw: string | undefined): string | undefined => {
 }
 
 /**
- * Returns the variable the site's origin comes from in an environment, and
- * the origin. A `NEXT_PUBLIC_SERVER_URL` that is not an http or https
- * address is left out and returned as `refused`, for the boot report to warn.
+ * Returns where the site's origin comes from, and the origin; a value that is
+ * not an http or https address is returned as `refused`, for the report.
  */
 export const serverUrlSource = (
   env: Env,
 ): { envVar?: string; refused?: string; url: string } => {
-  // A preview deployment answers at its own address, so its panel calls its
-  // own API and its mail links back to it, not to production.
+  // A preview answers at its own address, and its mail links back to it.
   const preview =
     env[VERCEL_ENV_VAR] === 'preview' ? env[VERCEL_URL_VAR]?.trim() : undefined
   if (preview) return { envVar: VERCEL_URL_VAR, url: `https://${preview}` }
@@ -40,12 +57,10 @@ export const serverUrlSource = (
 }
 
 /**
- * The site's absolute origin in an environment: on a Vercel preview the
- * deployment's own address, on Vercel otherwise its production address,
- * else the origin of `NEXT_PUBLIC_SERVER_URL`, else the local dev server.
- * Every absolute link is built on it, and Better Auth's base URL is it.
+ * Returns the site's origin: a Vercel preview's own address, else Vercel's
+ * production address, else `NEXT_PUBLIC_SERVER_URL`'s origin, else localhost.
  */
 export const serverUrlFrom = (env: Env): string => serverUrlSource(env).url
 
-/** The site's absolute origin in this process's environment (`serverUrlFrom`). */
+/** Returns the site's origin in this process's environment. */
 export const serverUrl = (): string => serverUrlFrom(process.env)

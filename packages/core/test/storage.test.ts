@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { s3Storage } from '@payloadcms/storage-s3'
 import type { Config } from 'payload'
@@ -85,6 +85,15 @@ describe('storage settings', () => {
       region: 'auto',
       secretAccessKey: 'secret-value-long',
     })
+  })
+
+  it('reads S3_FORCE_PATH_STYLE as every other switch does', () => {
+    clearStorageEnv()
+    s3Env()
+    process.env.S3_FORCE_PATH_STYLE = 'on'
+    expect(storageSettings()).toMatchObject({ forcePathStyle: true })
+    process.env.S3_FORCE_PATH_STYLE = 'yes'
+    expect(storageSettings()).toMatchObject({ forcePathStyle: true })
   })
 
   it('never prints a key, and names what an incomplete configuration is missing', () => {
@@ -297,10 +306,28 @@ describe('uploads on a disk the next deploy discards', () => {
     expect(describeStorage(process.env).warnings[0]?.message).toMatch(/lost/)
   })
 
-  it("are a developer's own business off Vercel", () => {
+  it("are a developer's own business off Vercel, where the site keeps its files on disk", () => {
     clearStorageEnv()
     process.env.VERCEL_ENV = 'production'
     expect(registered()).not.toThrow()
+  })
+
+  it('stop any production build where the site names a bucket and some files would still stay on disk', () => {
+    clearStorageEnv()
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      // A provider named with a variable missing: every file on disk.
+      process.env.STORAGE_PROVIDER = 's3'
+      expect(registered()).toThrow(/^Storage: media, user-documents/)
+      // S3 without the private bucket: the private uploads on disk.
+      s3Env()
+      expect(() => registered()(buckets(true))).toThrow(
+        /^Storage: user-documents would keep/,
+      )
+      expect(() => registered()(buckets())).not.toThrow()
+    } finally {
+      vi.unstubAllEnvs()
+    }
   })
 })
 

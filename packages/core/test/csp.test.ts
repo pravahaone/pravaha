@@ -104,4 +104,16 @@ describe('the content-security policy', () => {
     )
     expect(policyOf(staff!)).not.toContain('challenges.cloudflare.com')
   })
+
+  it('reads the storage provider as the storage settings do', () => {
+    for (const provider of ['S3', ' s3 ']) {
+      const [, panel] = rules({
+        S3_ENDPOINT: 'https://account.r2.example',
+        STORAGE_PROVIDER: provider,
+      })
+      expect(directive(policyOf(panel!), 'connect-src')).toContain(
+        'https://*.account.r2.example',
+      )
+    }
+  })
 })

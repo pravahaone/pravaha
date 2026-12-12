@@ -33,13 +33,15 @@ plugin therefore needs a private bucket, which only `s3` offers.
 
 A production build on Vercel refuses to build or start while any upload
 collection would keep its files on disk, since the next release would
-discard them. The error names the collections. A preview is warned in the
-boot report instead.
+discard them. So does any production build whose `STORAGE_PROVIDER` names
+`s3` or `vercel-blob` and still leaves a collection on disk: a required
+variable missing, or `s3` without `S3_PRIVATE_BUCKET`. The error names the
+collections. A preview is warned in the boot report instead.
 
 ## Set the storage variables
 
 A provider with a required variable missing falls back to `local`, and the
-boot report says so.
+boot report says so. A production build refuses to start so.
 
 | Variable                | Required for  | What it is                                                                                                      |
 | ----------------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +51,7 @@ boot report says so.
 | `S3_ACCESS_KEY_ID`      | `s3`          | The access key                                                                                                  |
 | `S3_SECRET_ACCESS_KEY`  | `s3`          | The secret key                                                                                                  |
 | `S3_PUBLIC_BUCKET`      | `s3`          | The bucket for public collections                                                                               |
-| `S3_PRIVATE_BUCKET`     |               | The bucket for private collections. Unset, private uploads stay on the local disk                               |
+| `S3_PRIVATE_BUCKET`     |               | The bucket for private collections. Unset, private uploads stay on the local disk, which a production build refuses |
 | `ASSETS_URL`            |               | The public bucket's own hostname, such as `https://assets.example.org`. See [Serve the files](#serve-the-files) |
 | `S3_FORCE_PATH_STYLE`   |               | `true` for MinIO and proxies that cannot address a bucket by subdomain. Default `false`                         |
 | `BLOB_READ_WRITE_TOKEN` | `vercel-blob` | The Vercel Blob store's token                                                                                   |

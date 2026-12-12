@@ -125,7 +125,7 @@ openssl rand -hex 32
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `PAYLOAD_SECRET`        | Signs Payload's tokens and keys what Payload encrypts, API keys among them                                                                            | Payload refuses to start                                                           |
 | `BETTER_AUTH_SECRET`    | Signs sessions                                                                                                                                        | A production build stops with an error. Elsewhere, a public default signs sessions |
-| `CRON_SECRET`           | The bearer token a scheduler sends to the job queue                                                                                                   | No scheduler can run the queue                                                     |
+| `CRON_SECRET`           | The bearer token a scheduler sends to the job queue. The boot report warns when it is shorter than 32 characters                                     | No scheduler can run the queue                                                     |
 | `PREVIEW_SECRET`        | The secret the admin panel's preview links carry                                                                                                      | Every preview is refused                                                           |
 | `FIELD_ENCRYPTION_KEYS` | Comma-separated keys for the fields encrypted at rest: a legal entity's signature image, and the birthdate when `memberPolicy.collectBirthdate` is on | Neither can be saved                                                               |
 
@@ -189,7 +189,10 @@ keys, or neither:
 | `TURNSTILE_SECRET_KEY`           | The secret the server checks each answer with                      |
 
 Without the secret, nothing is checked and a warning is logged. That is
-fine locally and never in production. A check is accepted only when it was
+fine locally. A production build refuses to start without the secret, or
+with one of Cloudflare's test secrets, unless the site's address is
+localhost, as in an end-to-end run. To run a site without a captcha on
+purpose, set `ALLOW_NO_CAPTCHA=true`. A check is accepted only when it was
 made on an address your site answers at.
 
 ## Set what your pages may load

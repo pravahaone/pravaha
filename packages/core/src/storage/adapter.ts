@@ -82,8 +82,9 @@ const onDiskOf = (
 
 /**
  * Stops a build or a boot that would keep uploads on a disk the next
- * deploy discards, naming the collections and the adapters given: every
- * file sent there would be lost without a word.
+ * deploy discards, or that the site meant to keep in a bucket
+ * (`diskUploadsRefused`), naming the collections and the adapters given:
+ * every file sent there would be lost without a word.
  */
 const refuseLostUploads = (
   onDisk: readonly string[],
@@ -92,9 +93,10 @@ const refuseLostUploads = (
   if (onDisk.length === 0 || !diskUploadsRefused()) return
   const given = adapters.map((adapter) => adapter.name).join(', ') || 'none'
   throw new Error(
-    `Storage: ${onDisk.join(', ')} would keep their files on the disk of a ` +
-      `production deployment that loses it at the next deploy (storage ` +
-      `adapters given: ${given}). Give pravaha() a \`storage\` whose ` +
+    `Storage: ${onDisk.join(', ')} would keep their files on the disk of ` +
+      `this server in production, which other servers do not share and a ` +
+      `deploy may discard (storage adapters given: ${given}). Give ` +
+      `pravaha() a \`storage\` whose ` +
       "adapters keep them; the starter's reads STORAGE_PROVIDER=s3 with " +
       'S3_ENDPOINT, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_PUBLIC_BUCKET ' +
       'and, for private collections, S3_PRIVATE_BUCKET.',

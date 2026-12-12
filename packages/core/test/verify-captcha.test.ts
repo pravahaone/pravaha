@@ -206,3 +206,42 @@ describe('turnstileCaptcha', () => {
     })
   })
 })
+
+describe('a production build', () => {
+  const site = ['https://example.com']
+
+  it('refuses to start without a secret, unless the site runs without one on purpose', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      expect(() =>
+        turnstileCaptcha({ origins: site, secretKey: undefined }),
+      ).toThrow(/ALLOW_NO_CAPTCHA/)
+      vi.stubEnv('ALLOW_NO_CAPTCHA', 'true')
+      expect(turnstileCaptcha({ origins: site, secretKey: undefined })).toEqual(
+        {},
+      )
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
+  it('refuses a test secret, except where the site is this machine', () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('ALLOW_NO_CAPTCHA', 'true')
+    try {
+      const secretKey = '1x0000000000000000000000000000000AA'
+      expect(() => turnstileCaptcha({ origins: site, secretKey })).toThrow(
+        /test secret/,
+      )
+      expect(
+        turnstileCaptcha({ origins: ['http://localhost:3000'], secretKey })
+          .verify,
+      ).toBeDefined()
+      expect(
+        turnstileCaptcha({ origins: site, secretKey: SECRET }).verify,
+      ).toBeDefined()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+})

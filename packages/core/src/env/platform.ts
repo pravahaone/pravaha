@@ -7,7 +7,7 @@ import {
   type ConfigEntry,
   type ConfigWarning,
 } from './report'
-import { serverUrlFrom, serverUrlSource } from './server-url'
+import { SERVER_URL_VARS, serverUrlFrom, serverUrlSource } from './server-url'
 
 /**
  * The platform's own environment: the variables core reads, and the
@@ -17,11 +17,13 @@ import { serverUrlFrom, serverUrlSource } from './server-url'
 
 const BOOTSTRAP_VAR = 'BOOTSTRAP_ADMIN_EMAILS'
 const CRON_VAR = 'CRON_SECRET'
-const SERVER_URL_VAR = 'NEXT_PUBLIC_SERVER_URL'
-const VERCEL_ENV_VAR = 'VERCEL_ENV'
-const VERCEL_PRODUCTION_URL_VAR = 'VERCEL_PROJECT_PRODUCTION_URL'
+const {
+  configured: SERVER_URL_VAR,
+  vercelEnv: VERCEL_ENV_VAR,
+  vercelProduction: VERCEL_PRODUCTION_URL_VAR,
+  vercelUrl: VERCEL_URL_VAR,
+} = SERVER_URL_VARS
 const VERCEL_BRANCH_URL_VAR = 'VERCEL_BRANCH_URL'
-const VERCEL_URL_VAR = 'VERCEL_URL'
 const POOL_TIMEOUT_VAR = 'DATABASE_POOL_TIMEOUT_MS'
 const IDLE_TRANSACTION_VAR = 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS'
 
@@ -97,6 +99,9 @@ export const absoluteUrl = (
   target: string,
 ): string => new URL(target, payload.config.serverURL).toString()
 
+/** The length under which the boot report warns that the cron secret can be guessed. */
+const SHORTEST_CRON_SECRET = 32
+
 /** The bearer token a scheduler presents to run the job queue. */
 export const cronSecret = (): string | undefined =>
   process.env[CRON_VAR]?.trim() || undefined
@@ -148,6 +153,22 @@ export const describePlatform: ConfigDescriber = (env) => {
       ? '(set)'
       : '(unset: only admins can run the job queue)',
   })
+  const cron = cronSecret()
+  // The platform's cron is the only runner of the queue, and it is refused
+  // without the secret, so in production nothing scheduled would run.
+  if (!cron && env.NODE_ENV === 'production') {
+    warnings.push({
+      envVar: CRON_VAR,
+      message:
+        "UNSET in a production build. The hosting platform's cron cannot run the job queue, so nothing scheduled runs: held card payments are never captured, and lapses, reminders, mail retries, the bank feed and scheduled publishing stop. Set it to: openssl rand -hex 32",
+    })
+  }
+  if (cron && cron.length < SHORTEST_CRON_SECRET) {
+    warnings.push({
+      envVar: CRON_VAR,
+      message: `Shorter than ${SHORTEST_CRON_SECRET} characters, so it can be guessed, and the job queue run by anyone. Generate one with: openssl rand -hex 32`,
+    })
+  }
 
   for (const [envVar, name, fallback] of [
     [POOL_TIMEOUT_VAR, 'connection wait', 30_000],

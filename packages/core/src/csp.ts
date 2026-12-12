@@ -1,3 +1,5 @@
+import { storageProviderOf } from './env/storage-provider'
+
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
 
@@ -80,7 +82,8 @@ const googleOf = (env: Env): PolicySources =>
 /** What Payload's admin panel loads beyond the pages' services. */
 const panelServicesOf = (env: Env): PolicySources[] => {
   const endpoint =
-    env.STORAGE_PROVIDER === 's3' && URL.canParse(env.S3_ENDPOINT ?? '')
+    storageProviderOf(env.STORAGE_PROVIDER) === 's3' &&
+    URL.canParse(env.S3_ENDPOINT ?? '')
       ? new URL(env.S3_ENDPOINT!).host
       : undefined
   const bucket = endpoint

@@ -1,9 +1,11 @@
+import { envBoolean } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
   type ConfigEntry,
   type ConfigWarning,
 } from './report'
+import { storageProviderOf, type StorageProvider } from './storage-provider'
 
 /**
  * Where uploads live, read once here for `pravaha()` to declare the adapters
@@ -47,9 +49,6 @@ const KNOWN_VARS = [
   BLOB_TOKEN_VAR,
 ] as const
 
-const PROVIDERS = ['local', 's3', 'vercel-blob'] as const
-type StorageProvider = (typeof PROVIDERS)[number]
-
 /** How long a signed URL for a private file stays valid, in seconds. */
 export const SIGNED_URL_TTL_SECONDS = 5 * 60
 
@@ -78,13 +77,6 @@ export type StorageSettings =
 const text = (name: string): string | undefined =>
   process.env[name]?.trim() || undefined
 
-const parseProvider = (
-  raw: string | undefined,
-): StorageProvider | undefined => {
-  const value = raw?.trim().toLowerCase()
-  return PROVIDERS.find((provider) => provider === value)
-}
-
 const parseUrl = (raw: string | undefined): string | undefined => {
   const value = raw?.trim()
   if (!value) return undefined
@@ -97,24 +89,23 @@ const parseUrl = (raw: string | undefined): string | undefined => {
   }
 }
 
-const parseBoolean = (raw: string | undefined): boolean | undefined => {
-  const value = raw?.trim().toLowerCase()
-  if (value === 'true' || value === '1') return true
-  if (value === 'false' || value === '0') return false
-  return undefined
-}
-
 /** Whether this process runs where the filesystem does not outlive a deploy. */
 const ephemeralFilesystem = (): boolean => Boolean(process.env.VERCEL)
 
 /**
- * Whether an upload kept on this host's disk is refused: on a production
+ * Whether an upload kept on this server's disk is refused: on a production
  * site whose filesystem goes with the next deploy, every such file
- * would be lost, so the build or the boot stops instead. A preview, whose
- * uploads go with it anyway, is warned.
+ * would be lost, so the build or the boot stops instead; and in any
+ * production build whose `STORAGE_PROVIDER` names a bucket, where a file on
+ * disk is one the site meant for the bucket (a variable missing, or S3
+ * without its private bucket). A preview, whose uploads go with it anyway,
+ * is warned.
  */
 export const diskUploadsRefused = (): boolean =>
-  ephemeralFilesystem() && process.env.VERCEL_ENV === 'production'
+  (ephemeralFilesystem() && process.env.VERCEL_ENV === 'production') ||
+  (process.env.NODE_ENV === 'production' &&
+    process.env.VERCEL_ENV !== 'preview' &&
+    (storageProviderOf(process.env[PROVIDER_VAR]) ?? 'local') !== 'local')
 
 /**
  * The storage settings in effect. A provider whose required variables are
@@ -123,7 +114,7 @@ export const diskUploadsRefused = (): boolean =>
  * `diskUploadsRefused` stops it.
  */
 export const storageSettings = (): StorageSettings => {
-  const provider = parseProvider(process.env[PROVIDER_VAR]) ?? 'local'
+  const provider = storageProviderOf(process.env[PROVIDER_VAR]) ?? 'local'
 
   if (provider === 'vercel-blob') {
     const token = text(BLOB_TOKEN_VAR)
@@ -143,7 +134,7 @@ export const storageSettings = (): StorageSettings => {
       accessKeyId,
       assetsUrl: parseUrl(process.env[ASSETS_URL_VAR]),
       endpoint,
-      forcePathStyle: parseBoolean(process.env[S3_PATH_STYLE_VAR]) ?? false,
+      forcePathStyle: envBoolean(process.env[S3_PATH_STYLE_VAR]) ?? false,
       privateBucket: text(S3_PRIVATE_BUCKET_VAR),
       publicBucket,
       region: text(S3_REGION_VAR) ?? 'auto',
@@ -169,7 +160,7 @@ export const describeStorage: ConfigDescriber = () => {
     envVar: PROVIDER_VAR,
     fallback: 'local',
     name: 'provider',
-    parsed: parseProvider(process.env[PROVIDER_VAR]),
+    parsed: storageProviderOf(process.env[PROVIDER_VAR]),
     raw: process.env[PROVIDER_VAR],
   })
   entries.push(provider.entry)
@@ -228,7 +219,7 @@ export const describeStorage: ConfigDescriber = () => {
       envVar: S3_PATH_STYLE_VAR,
       fallback: false,
       name: 'path-style addressing',
-      parsed: parseBoolean(process.env[S3_PATH_STYLE_VAR]),
+      parsed: envBoolean(process.env[S3_PATH_STYLE_VAR]),
       raw: process.env[S3_PATH_STYLE_VAR],
     })
     entries.push(pathStyle.entry)

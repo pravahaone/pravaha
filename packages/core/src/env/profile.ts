@@ -1,4 +1,5 @@
 import { isTestCaptchaSecret, turnstileCaptcha } from '../captcha/verify'
+import { NO_CAPTCHA_VAR } from './captcha'
 import {
   envBoolean,
   envList,
@@ -126,12 +127,12 @@ const describeSignIn: ConfigDescriber = (env) => {
   if (!captcha) {
     warnings.push({
       envVar: 'TURNSTILE_SECRET_KEY',
-      message: `No captcha secret: ${forms} are unprotected against bots. Acceptable in local development; never in production.`,
+      message: `No captcha secret: ${forms} are unprotected against bots. Acceptable in local development; a production build refuses to start unless ${NO_CAPTCHA_VAR}=true.`,
     })
   } else if (testSecret) {
     warnings.push({
       envVar: 'TURNSTILE_SECRET_KEY',
-      message: `A Cloudflare test secret: ${forms} ${passes ? 'accept any token' : 'refuse every token'}. For tests only; never in production.`,
+      message: `A Cloudflare test secret: ${forms} ${passes ? 'accept any token' : 'refuse every token'}. For tests only; a production build refuses to start with it unless the site's address is this machine.`,
     })
   }
   if (captcha && !env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim()) {
@@ -173,6 +174,7 @@ const describeSignIn: ConfigDescriber = (env) => {
       'APPLE_CLIENT_SECRET',
       'GOOGLE_CLIENT_ID',
       'GOOGLE_CLIENT_SECRET',
+      NO_CAPTCHA_VAR,
       'NEXT_PUBLIC_TURNSTILE_SITE_KEY',
       'TURNSTILE_SECRET_KEY',
     ],

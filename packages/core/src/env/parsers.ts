@@ -37,6 +37,10 @@ export const envBoolean = (raw: string | undefined): boolean | undefined => {
   return undefined
 }
 
+/** A billed switch, on for the word `true` alone: not a habitual `1` or `yes`. */
+export const billedSwitch = (value: string | undefined): boolean =>
+  value?.trim() === 'true'
+
 /** Returns a zone as this runtime names it, or undefined for one it does not know. */
 export const runtimeZoneOf = (name: string): string | undefined => {
   try {
