@@ -25,6 +25,10 @@ limit, or the waitlist promotes it, it keeps an `overrideReason` and an
 `manageBookings` and the coordinators read them. Registrations have no
 versions.
 
+A party row of a registration or a stay may link to an account (`account`).
+The guest it names reads that booking, reduced to their own row; see
+[Related people on a booking](/docs/modules/reservation/related-people).
+
 A write that passes the `skipRegistrationHooks` context, as an import does,
 is saved as it is, without the placement rules.
 
@@ -33,6 +37,7 @@ The module also adds fields to collections it does not own:
 | Collection        | Fields added                                                        |
 | ----------------- | ------------------------------------------------------------------- |
 | `locations`       | `selfServiceDeadlineHours`, `guestContact`, and the waiver settings |
+| `users`           | No field. An erasure clears the guest rows that link to the account |
 | `posts`, `albums` | `event`, when the content plugin is installed                       |
 
 With stays, `payload-reserve`'s `phone` and `notes` fields on `users` are
@@ -49,6 +54,9 @@ All paths are under `/api`. "Owner" means the member who made the booking.
 | `POST /registrations/request`                   | A member, or a visitor with `guest` and a captcha | Registers for an event's sessions with a party and `waiverAccepted`. Answers `checkoutUrl` when paid now       |
 | `PUT /registrations/:id/change`                 | Owner, desk, `manageBookings`                     | Changes sessions or party. See [Change a registration](/docs/modules/reservation/events#change-a-registration) |
 | `POST /registrations/:id/cancel?key=`           | A visitor, with the ticket link's key             | Cancels, before the self-service deadline                                                                      |
+| `GET /registrations/guest-suggestions` | A signed-in member | The people the member may add as guests. See [Suggest names](/docs/modules/reservation/related-people#suggest-names) |
+| `GET /registrations/linked` | A signed-in member | The registrations others made with the member as a linked guest, as the linked guest sees them |
+| `POST /registrations/:id/not-right` | The linked guest | Tells staff the booking is not right, and changes nothing |
 | `POST /registrations/:id/approve`               | `manageBookings`, event coordinator               | Confirms over capacity, with a reason                                                                          |
 | `POST /registrations/:id/vouch`                 | `manageBookings`, event coordinator               | Confirms a registration waiting for staff, with a reason                                                       |
 | `POST /registrations/:id/checkout`              | Owner, or a visitor with `key`                    | Opens the Stripe page for what is owed                                                                         |
@@ -77,6 +85,8 @@ All paths are under `/api`. "Owner" means the member who made the booking.
 | `GET /reservations/houses`                                                       | Anyone                                | The houses that take stays, with their stay types and prices                      |
 | `GET /reservations/pricing`                                                      | Anyone                                | A stay type's price                                                               |
 | `POST /reservations/:id/checkout`                                                | Owner                                 | Opens the Stripe page for what is owed                                            |
+| `GET /reservations/linked` | A signed-in member | The stays others made with the member as a linked guest, as the linked guest sees them |
+| `POST /reservations/:id/not-right` | The linked guest | Tells staff the booking is not right, and changes nothing |
 | `GET /reservations/:id/view?key=`                                                | A visitor, with the stay link's key   | The stay's page                                                                   |
 | `POST /reservations/:id/cancel?key=`                                             | A visitor, with the stay link's key   | Cancels, before the self-service deadline                                         |
 | `GET /reservations/house/:house?day=`                                            | House desk                            | The house's day                                                                   |

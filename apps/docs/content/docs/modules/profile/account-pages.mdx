@@ -25,7 +25,7 @@ sign-in pages are built from:
 | `AuthUIProvider`, `AuthUIView`                      | The sign-in screens, better-auth-ui's views at `/<locale>/login/<view>`                                                                                              |
 | `AccountShell`, `AccountSettingsNav`                | The account area's layout and its tabs                                                                                                                               |
 | `ProfileClient`, `SecurityClient`                   | The Profile and Security tabs                                                                                                                                        |
-| The sections                                        | `EmailManagementSection`, `PhoneSection`, `AddressSection`, `BirthdateSection`, `TwoFactorChannelSection`, `DeleteAccountSection`, `UserDocumentsSection` and others |
+| The sections                                        | `EmailManagementSection`, `PhoneSection`, `AddressSection`, `BirthdateSection`, `TwoFactorChannelSection`, `DeleteAccountSection`, `UserDocumentsSection`, `RelatedPeopleSection`, `MergeAccountsSection` and others |
 | `PreferencesMenu`, `LocaleSync`, `ColorSchemeSync`  | The language and color scheme choices, kept in step with the account                                                                                                 |
 | `AccountNudges`, `AccountNudgeToasts`, `AccountNav` | What is outstanding on the account (below)                                                                                                                           |
 | `ProfileBadges`                                     | The badges on the Profile tab (below)                                                                                                                                |
@@ -88,8 +88,9 @@ A page that needs an account is checked twice:
 
 The pages an email link opens stay open, since that browser may not be
 signed in. They are each area's `publicSubpaths` (under `/account`:
-`add-email`, `revert-email`, `merge/confirm`, `delete-account/confirm`), and
-each checks its link's token.
+`add-email`, `revert-email`, `merge/confirm`, `delete-account/confirm`,
+`invitation`), and each checks its link's token. `which-address` is open
+too: it takes an address from someone who cannot sign in.
 
 To add an area, add one entry to the list and one `RouteAuthGate`. The
 donate page and the store's checkout are not areas: a guest can donate or

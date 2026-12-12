@@ -117,6 +117,8 @@ const PROTECTED_ROUTES: readonly ProtectedRoute[] = [
       '/account/add-email',
       '/account/revert-email',
       '/account/merge/confirm',
+      '/account/invitation',
+      '/account/which-address',
       '/account/delete-account/confirm',
     ],
   },

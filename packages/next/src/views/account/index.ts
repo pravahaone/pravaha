@@ -10,10 +10,14 @@ export {
   generateAccountAddEmailMetadata,
   AccountCloseConfirmPage,
   generateAccountCloseConfirmMetadata,
+  AccountInvitationPage,
+  generateAccountInvitationMetadata,
   AccountMergeConfirmPage,
   generateAccountMergeConfirmMetadata,
   AccountRevertEmailPage,
   generateAccountRevertEmailMetadata,
+  AccountWhichAddressPage,
+  generateAccountWhichAddressMetadata,
 } from './links'
 export { AccountPage } from './profile'
 export {

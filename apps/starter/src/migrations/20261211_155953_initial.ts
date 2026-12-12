@@ -4,6 +4,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    CREATE TYPE "public"."_locales" AS ENUM('en', 'es');
   CREATE TYPE "public"."enum_users_relationships_type" AS ENUM('spouse', 'parent', 'children', 'sibling', 'relatedTo', 'colleague', 'knows', 'handles-affairs', 'affairs-handled-by');
+  CREATE TYPE "public"."enum_users_relationship_invitations_type" AS ENUM('spouse', 'parent', 'children', 'sibling', 'relatedTo');
   CREATE TYPE "public"."enum_users_emails_provider" AS ENUM('google', 'apple');
   CREATE TYPE "public"."enum_users_addresses_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_users_preferred_locale" AS ENUM('en', 'es');
@@ -447,6 +448,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"note" varchar
   );
   
+  CREATE TABLE "users_relationship_invitations" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"id" varchar PRIMARY KEY NOT NULL,
+  	"type" "enum_users_relationship_invitations_type" NOT NULL,
+  	"email" varchar,
+  	"token_hash" varchar,
+  	"invited_at" timestamp(3) with time zone NOT NULL,
+  	"expires_at" timestamp(3) with time zone NOT NULL
+  );
+  
   CREATE TABLE "users_emails" (
   	"_order" integer NOT NULL,
   	"_parent_id" uuid NOT NULL,
@@ -622,6 +634,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"survivor_email_snapshot" varchar NOT NULL,
   	"loser_email_snapshot" varchar NOT NULL,
   	"status" "enum_user_merge_requests_status" DEFAULT 'pending' NOT NULL,
+  	"member_started" boolean DEFAULT false,
   	"note" varchar,
   	"survivor_token_hash" varchar,
   	"survivor_token_expires_at" timestamp(3) with time zone,
@@ -3384,6 +3397,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"name" varchar,
   	"age_group" "enum_registrations_party_age_group" NOT NULL,
   	"gender" "enum_registrations_party_gender",
+  	"account_id" uuid,
   	"needs_bed" boolean DEFAULT false
   );
   
@@ -3636,7 +3650,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" varchar PRIMARY KEY NOT NULL,
   	"name" varchar NOT NULL,
   	"age_group" "enum_reservations_party_age_group" NOT NULL,
-  	"gender" "enum_reservations_party_gender"
+  	"gender" "enum_reservations_party_gender",
+  	"account_id" uuid
   );
   
   CREATE TABLE "reservations_payment_entries" (
@@ -5108,6 +5123,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "users_grants" ADD CONSTRAINT "users_grants_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_relationships" ADD CONSTRAINT "users_relationships_related_user_id_users_id_fk" FOREIGN KEY ("related_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "users_relationships" ADD CONSTRAINT "users_relationships_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "users_relationship_invitations" ADD CONSTRAINT "users_relationship_invitations_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_emails" ADD CONSTRAINT "users_emails_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_addresses" ADD CONSTRAINT "users_addresses_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "users_phones" ADD CONSTRAINT "users_phones_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
@@ -5556,6 +5572,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_events_v_rels" ADD CONSTRAINT "_events_v_rels_stay_types_fk" FOREIGN KEY ("stay_types_id") REFERENCES "public"."stay_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_events_v_rels" ADD CONSTRAINT "_events_v_rels_tags_fk" FOREIGN KEY ("tags_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "registrations_sessions" ADD CONSTRAINT "registrations_sessions_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."registrations"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "registrations_party" ADD CONSTRAINT "registrations_party_account_id_users_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "registrations_party" ADD CONSTRAINT "registrations_party_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."registrations"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "registrations_payment_entries" ADD CONSTRAINT "registrations_payment_entries_entered_by_id_users_id_fk" FOREIGN KEY ("entered_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "registrations_payment_entries" ADD CONSTRAINT "registrations_payment_entries_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."registrations"("id") ON DELETE cascade ON UPDATE no action;
@@ -5596,6 +5613,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_resource_id_stay_rooms_id_fk" FOREIGN KEY ("resource_id") REFERENCES "public"."stay_rooms"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_service_id_stay_types_id_fk" FOREIGN KEY ("service_id") REFERENCES "public"."stay_types"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_items" ADD CONSTRAINT "reservations_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "reservations_party" ADD CONSTRAINT "reservations_party_account_id_users_id_fk" FOREIGN KEY ("account_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_party" ADD CONSTRAINT "reservations_party_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "reservations_payment_entries" ADD CONSTRAINT "reservations_payment_entries_entered_by_id_users_id_fk" FOREIGN KEY ("entered_by_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "reservations_payment_entries" ADD CONSTRAINT "reservations_payment_entries_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."reservations"("id") ON DELETE cascade ON UPDATE no action;
@@ -5914,6 +5932,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "users_relationships_order_idx" ON "users_relationships" USING btree ("_order");
   CREATE INDEX "users_relationships_parent_id_idx" ON "users_relationships" USING btree ("_parent_id");
   CREATE INDEX "users_relationships_related_user_idx" ON "users_relationships" USING btree ("related_user_id");
+  CREATE INDEX "users_relationship_invitations_order_idx" ON "users_relationship_invitations" USING btree ("_order");
+  CREATE INDEX "users_relationship_invitations_parent_id_idx" ON "users_relationship_invitations" USING btree ("_parent_id");
+  CREATE INDEX "users_relationship_invitations_token_hash_idx" ON "users_relationship_invitations" USING btree ("token_hash");
   CREATE INDEX "users_emails_order_idx" ON "users_emails" USING btree ("_order");
   CREATE INDEX "users_emails_parent_id_idx" ON "users_emails" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "users_emails_address_idx" ON "users_emails" USING btree ("address");
@@ -6867,6 +6888,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "registrations_sessions_session_idx" ON "registrations_sessions" USING btree ("session");
   CREATE INDEX "registrations_party_order_idx" ON "registrations_party" USING btree ("_order");
   CREATE INDEX "registrations_party_parent_id_idx" ON "registrations_party" USING btree ("_parent_id");
+  CREATE INDEX "registrations_party_account_idx" ON "registrations_party" USING btree ("account_id");
   CREATE INDEX "registrations_payment_entries_order_idx" ON "registrations_payment_entries" USING btree ("_order");
   CREATE INDEX "registrations_payment_entries_parent_id_idx" ON "registrations_payment_entries" USING btree ("_parent_id");
   CREATE INDEX "registrations_payment_entries_entered_by_idx" ON "registrations_payment_entries" USING btree ("entered_by_id");
@@ -6942,6 +6964,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "reservations_items_service_idx" ON "reservations_items" USING btree ("service_id");
   CREATE INDEX "reservations_party_order_idx" ON "reservations_party" USING btree ("_order");
   CREATE INDEX "reservations_party_parent_id_idx" ON "reservations_party" USING btree ("_parent_id");
+  CREATE INDEX "reservations_party_account_idx" ON "reservations_party" USING btree ("account_id");
   CREATE INDEX "reservations_payment_entries_order_idx" ON "reservations_payment_entries" USING btree ("_order");
   CREATE INDEX "reservations_payment_entries_parent_id_idx" ON "reservations_payment_entries" USING btree ("_parent_id");
   CREATE INDEX "reservations_payment_entries_entered_by_idx" ON "reservations_payment_entries" USING btree ("entered_by_id");
@@ -7434,6 +7457,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "media_folders_rels" CASCADE;
   DROP TABLE "users_grants" CASCADE;
   DROP TABLE "users_relationships" CASCADE;
+  DROP TABLE "users_relationship_invitations" CASCADE;
   DROP TABLE "users_emails" CASCADE;
   DROP TABLE "users_addresses" CASCADE;
   DROP TABLE "users_phones" CASCADE;
@@ -7831,6 +7855,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload_jobs_stats" CASCADE;
   DROP TYPE "public"."_locales";
   DROP TYPE "public"."enum_users_relationships_type";
+  DROP TYPE "public"."enum_users_relationship_invitations_type";
   DROP TYPE "public"."enum_users_emails_provider";
   DROP TYPE "public"."enum_users_addresses_country";
   DROP TYPE "public"."enum_users_preferred_locale";

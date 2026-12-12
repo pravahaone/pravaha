@@ -183,7 +183,16 @@ export function HouseStaySheet({
             {day(stay.arrival)} – {day(stay.departure)}
           </dd>
           <dt className="font-medium">{t('party')}</dt>
-          <dd>{[stay.name, ...stay.party].join(', ')}</dd>
+          <dd>
+            {[
+              stay.name,
+              ...stay.party.map((name, index) =>
+                stay.accounts[index]
+                  ? `${name} (${td('linkedAccount', { name: stay.accounts[index] })})`
+                  : name,
+              ),
+            ].join(', ')}
+          </dd>
           {stay.purpose ? (
             <>
               <dt className="font-medium">{t('purpose')}</dt>

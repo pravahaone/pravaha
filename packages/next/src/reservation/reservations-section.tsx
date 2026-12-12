@@ -30,6 +30,7 @@ import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import type { RESERVATIONS_SLUG } from '@pravahaone/payload-reservation'
 import { cancelStay, type StayRow } from '@pravahaone/payload-reservation/api'
 import {
+  useLinkedStays,
   useStayLocations,
   useStays,
 } from '@pravahaone/payload-reservation/client/react'
@@ -46,6 +47,7 @@ import { Badge } from '@pravahaone/ui/components/ui/badge'
 import { CancelConfirm } from './cancel-confirm'
 import { EditReservationDialog } from './edit-reservation-dialog'
 import { OfflinePayment } from './how-to-pay'
+import { LinkedBookings } from './linked-bookings'
 import { NewReservationDialog } from './new-reservation-dialog'
 import { PayNowButton } from './pay-now-button'
 import { moneyAction, paymentLabel } from './price-chooser'
@@ -161,6 +163,7 @@ const ReservationsContent = ({
 
   const locations = useStayLocations()
   const { refresh: refreshStays, stays: reservations } = useStays(user.id)
+  const linked = useLinkedStays(user.id)
   const instructions = usePaymentInstructions({ locale, purpose: 'bookings' })
   // What a checkout that came back, or one that would not open, says.
   const [said, setSaid] = useState<null | string>(
@@ -404,6 +407,7 @@ const ReservationsContent = ({
           />
         </div>
       </SettingsCard>
+      <LinkedBookings bookings={linked} collection="reservations" />
     </div>
   )
 }

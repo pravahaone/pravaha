@@ -1,4 +1,12 @@
 {
   "title": "Reservation",
-  "pages": ["events", "stays", "payments", "tickets", "check-in", "reference"]
+  "pages": [
+    "events",
+    "stays",
+    "payments",
+    "tickets",
+    "related-people",
+    "check-in",
+    "reference"
+  ]
 }

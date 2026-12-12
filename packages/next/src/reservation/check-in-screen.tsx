@@ -310,6 +310,11 @@ export function CheckInScreen({
                   <>
                     <span aria-hidden>✓</span>
                     <span className="font-medium">{attendee.name}</span>
+                    {attendee.accountName ? (
+                      <span className="text-muted-foreground">
+                        {t('linkedAccount', { name: attendee.accountName })}
+                      </span>
+                    ) : null}
                     {attendee.minor ? (
                       <Badge variant="outline">{t('minor')}</Badge>
                     ) : null}

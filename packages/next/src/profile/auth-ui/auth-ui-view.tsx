@@ -118,6 +118,14 @@ export const AuthUIView = ({
             {t.rich('consent.signin', legal)}
           </p>
         ) : null}
+        {path === 'sign-in' ? (
+          <Link
+            className="text-sm underline"
+            href={`/${locale}/account/which-address`}
+          >
+            {t('whichAddress')}
+          </Link>
+        ) : null}
       </div>
     </AuthUIProvider>
   )

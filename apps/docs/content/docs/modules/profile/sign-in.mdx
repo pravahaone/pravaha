@@ -37,7 +37,7 @@ as a new one, and the owner is emailed instead. The sign-up screen says
 "check your email" and never that an account was made.
 
 The routes that answer the same whatever the address (sign-up, password
-reset, magic link, emailed code and `POST /api/users/which-address`) mail
+reset, magic link, emailed code and `POST /api/auth/which-address`) mail
 only an address with an account. Where the site passes Next's `after` to
 the messaging plugin as `mail.afterResponse`, that mail is sent after the
 answer, so the answer also takes the same time. Without it, the mail is sent
@@ -142,7 +142,9 @@ connected sign-ins and added addresses.
 The second factors are an authenticator app (TOTP), a one-time code, and
 backup codes. The code goes by email, or by text message to a verified
 primary phone when the member chooses `twoFactorOtpChannel: sms`. It falls
-back to email when the site has no SMS gateway. The sign-in challenge opens
+back to email when the site has no SMS gateway, and when the gateway refuses
+the text. A code that no provider takes is answered with
+`TWO_FACTOR_CODE_NOT_SENT`, not as sent. The sign-in challenge opens
 on the authenticator app, with a switch to the code or a backup code.
 
 To add a second factor or a passkey, a member needs a verified email address
@@ -168,8 +170,8 @@ sign-in screen never reveals which addresses belong to staff.
 ## Bot checks and rate limits
 
 The `captcha` option puts Better Auth's captcha plugin on email and password
-sign-up (`/sign-up/email`) only, because the admin panel's login sends no
-token. Without it the boot report's sign-in section warns. A Pravaha site
+sign-up (`/sign-up/email`) and "which address did I use?"
+(`/which-address`) only, because the admin panel's login sends no token. Without it the boot report's sign-in section warns. A Pravaha site
 passes Cloudflare Turnstile with `TURNSTILE_SECRET_KEY`. The widget belongs
 to [core](/docs/modules/core) and is shared with every form a visitor sends
 without signing in.

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { idOf } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -42,8 +43,10 @@ export type EditableReservation = {
 const detailsOf = (reservation: EditableReservation): StayDetails => ({
   gender: reservation.gender ?? '',
   party: (reservation.party ?? []).map((member) => ({
+    account: idOf(member.account) ?? null,
     ageGroup: member.ageGroup ?? '',
     gender: member.gender ?? '',
+    id: member.id ?? null,
     name: member.name ?? '',
   })),
   purpose: reservation.purpose ?? '',

@@ -1544,7 +1544,7 @@ export interface User {
    */
   minorRestrictedAt?: string | null;
   /**
-   * Staff-only. Never shown to users, and grants NOTHING — no shared view, no sign-in, and above all no role inheritance.
+   * Each person sees their own rows of spouse, parent, child, sibling and other family, and may end one; never the note, and never the other types. Grants NOTHING: no shared view, no sign-in, and above all no role inheritance.
    */
   relationships?:
     | {
@@ -1563,6 +1563,19 @@ export interface User {
          * Optional context. Personal data about both people, disclosable to either on a subject access request: keep it factual.
          */
         note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Invitations this person sent to record a relationship, waiting to be accepted. The address is the one the invitation was sent to; it is deleted when the invitation is accepted, declined or expires.
+   */
+  relationshipInvitations?:
+    | {
+        type: 'spouse' | 'parent' | 'children' | 'sibling' | 'relatedTo';
+        email?: string | null;
+        tokenHash?: string | null;
+        invitedAt: string;
+        expiresAt: string;
         id?: string | null;
       }[]
     | null;
@@ -2835,6 +2848,10 @@ export interface Reservation {
         name: string;
         ageGroup: 'adult' | 'minor';
         gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
+        /**
+         * The guest's own account, where the member picked a person related to them. The guest then sees this booking under their own bookings. Set or clear it to correct a link.
+         */
+        account?: (string | null) | User;
         id?: string | null;
       }[]
     | null;
@@ -4725,6 +4742,10 @@ export interface Registration {
         name?: string | null;
         ageGroup: 'adult' | 'minor';
         gender?: ('female' | 'male' | 'other' | 'prefer-not-to-say') | null;
+        /**
+         * The guest's own account, where the member picked a person related to them. The guest then sees this booking under their own bookings. Set or clear it to correct a link.
+         */
+        account?: (string | null) | User;
         /**
          * Whether this guest stays at the event. Only read when the event offers lodging and the registration asks for it.
          */
@@ -7203,6 +7224,10 @@ export interface UserMergeRequest {
   loserEmailSnapshot: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired';
   /**
+   * Started by the member from their account, which stays. It runs once both accounts confirm, without a staff step.
+   */
+  memberStarted?: boolean | null;
+  /**
    * The staff member who initiated this merge request.
    */
   createdBy?: {
@@ -9179,6 +9204,16 @@ export interface UsersSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  relationshipInvitations?:
+    | T
+    | {
+        type?: T;
+        email?: T;
+        tokenHash?: T;
+        invitedAt?: T;
+        expiresAt?: T;
+        id?: T;
+      };
   memorializedAt?: T;
   deathDate?: T;
   erasedAt?: T;
@@ -9316,6 +9351,7 @@ export interface UserMergeRequestsSelect<T extends boolean = true> {
   survivorEmailSnapshot?: T;
   loserEmailSnapshot?: T;
   status?: T;
+  memberStarted?: T;
   createdBy?: T;
   note?: T;
   survivorTokenHash?: T;
@@ -10703,6 +10739,7 @@ export interface RegistrationsSelect<T extends boolean = true> {
         name?: T;
         ageGroup?: T;
         gender?: T;
+        account?: T;
         needsBed?: T;
         id?: T;
       };
@@ -10955,6 +10992,7 @@ export interface ReservationsSelect<T extends boolean = true> {
         name?: T;
         ageGroup?: T;
         gender?: T;
+        account?: T;
         id?: T;
       };
   gender?: T;

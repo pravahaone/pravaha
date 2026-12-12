@@ -2,7 +2,9 @@ import {
   AddEmailClient,
   ConfirmAccountDeletionClient,
   ConfirmMergeClient,
+  RelationshipInvitationClient,
   RevertEmailClient,
+  WhichAddressClient,
 } from '@pravahaone/next/profile'
 import { profileOptions } from '@pravahaone/payload-profile/options'
 
@@ -37,12 +39,22 @@ const confirmMerge = tokenView(
   'confirmMerge',
   (locale, param) => (
     <ConfirmMergeClient
+      by={param('by')}
       locale={locale}
       requestId={param('requestId')}
+      side={param('side')}
       token={param('token')}
     />
   ),
 )
+
+const invitation = tokenView('profile.pages', 'invitation', (locale, param) => (
+  <RelationshipInvitationClient locale={locale} token={param('token')} />
+))
+
+const whichAddress = tokenView('profile.pages', 'whichAddress', (locale) => (
+  <WhichAddressClient locale={locale} />
+))
 
 /** The page a mailed link to add an email address opens. */
 export const AccountAddEmailPage = addEmail.View
@@ -60,3 +72,11 @@ export const generateAccountCloseConfirmMetadata = closeAccount.generateMetadata
 export const AccountMergeConfirmPage = confirmMerge.View
 /** Returns the merge confirmation page's title, never indexed. */
 export const generateAccountMergeConfirmMetadata = confirmMerge.generateMetadata
+/** The page an invitation to record a relationship opens. */
+export const AccountInvitationPage = invitation.View
+/** Returns the invitation page's title, never indexed. */
+export const generateAccountInvitationMetadata = invitation.generateMetadata
+/** "Which address did I use?", offered from the sign-in screen. */
+export const AccountWhichAddressPage = whichAddress.View
+/** Returns the "Which address did I use?" page's title, never indexed. */
+export const generateAccountWhichAddressMetadata = whichAddress.generateMetadata

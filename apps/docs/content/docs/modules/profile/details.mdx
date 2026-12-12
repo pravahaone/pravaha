@@ -133,9 +133,35 @@ the module already has, or one given twice, stops the start with an error.
 ## Relationships
 
 `relationships` records how two people are related: spouse, parent,
-sibling, or `handles-affairs`. Only staff see and set them, and the inverse
-link is kept on the other person. A relationship grants nothing: no shared
-view, no session and no role.
+sibling, or `handles-affairs`. Staff set them, and the inverse link is kept
+on the other person. Each change goes in both people's journals. A
+relationship grants nothing: no shared view, no session and no role.
+
+A member sees their own relationships of five types on the Profile tab, in
+"People related to me": spouse or partner, parent, child, sibling and
+other family. They never see the staff note, `colleague`, `knows` or the
+affairs types. From there a member can:
+
+- end a relationship, which ends it on both people;
+- invite someone by email, or copy a link to send themselves. The link is
+  not tied to the address. Whoever opens it at `/account/invitation` signs
+  in, or creates an account, then accepts or declines;
+- withdraw an invitation that is still waiting.
+
+When staff record a relationship of these types, both people get one mail.
+When an invitation is accepted, the inviter gets a mail naming who
+accepted. Both pages say "People related to you can register you for
+events."
+
+To help a person who has more than one account:
+
+- the invitation page asks to sign in first, and an account made after the
+  invitation was sent is stopped once before it accepts;
+- `/account/which-address`, linked from the sign-in screen, mails an
+  address that has an account and answers the same for every address,
+  through the captcha;
+- "I have another account" on the Profile tab starts a merge. See
+  [Merge two accounts](/docs/modules/profile/records#merge-two-accounts).
 
 ## Tiers
 

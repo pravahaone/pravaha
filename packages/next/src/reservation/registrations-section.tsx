@@ -30,6 +30,7 @@ import {
   type RegistrationRow,
 } from '@pravahaone/payload-reservation/api'
 import {
+  useLinkedRegistrations,
   useOpenEvents,
   useRegistrations,
   useStayPricing,
@@ -53,8 +54,9 @@ import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import { CancelConfirm } from './cancel-confirm'
 import { EditRegistrationPartyDialog } from './edit-registration-party-dialog'
 import { DeclaredMethodField, OfflinePayment } from './how-to-pay'
+import { LinkedBookings } from './linked-bookings'
 import { NightsFields } from './nights-fields'
-import { PartyFields } from './party-fields'
+import { PartyFields, rowOf } from './party-fields'
 import { PayNowButton } from './pay-now-button'
 import { moneyAction, paymentLabel, PriceChooser } from './price-chooser'
 
@@ -252,6 +254,7 @@ const RegistrationsContent = ({
   const events = useOpenEvents(locale)
   const { refresh: refreshRegistrations, registrations: registrations } =
     useRegistrations(user.id, locale)
+  const linked = useLinkedRegistrations(user.id, locale)
   const [notice, setNotice] = useState<string | null>(
     checkoutResult && checkoutResult in CHECKOUT_NOTICE_KEYS
       ? t(
@@ -323,6 +326,7 @@ const RegistrationsContent = ({
             : { requested: false },
           waiverAccepted: value.waiverAccepted,
           party: value.party.map((member) => ({
+            account: idOf(member.account) ?? undefined,
             ageGroup: member.ageGroup,
             gender: (lodgingAsked && member.gender) || undefined,
             name: names ? member.name : undefined,
@@ -600,6 +604,12 @@ const RegistrationsContent = ({
                         needsBed: lodgingAsked,
                       })
                     }
+                    onPick={(person) =>
+                      field.pushValue({
+                        ...rowOf(person),
+                        needsBed: lodgingAsked,
+                      })
+                    }
                     onRemove={(index) => field.removeValue(index)}
                     onUpdate={(index, changes) =>
                       field.replaceValue(index, {
@@ -830,6 +840,7 @@ const RegistrationsContent = ({
           />
         </SettingsCard>
       ) : null}
+      <LinkedBookings bookings={linked} collection="registrations" />
     </div>
   )
 }

@@ -24,8 +24,10 @@ import { AccountGate, useAccountUser } from './account-gate'
 import { AddressSection } from './address-section'
 import { BirthdateSection } from './birthdate-section'
 import { EmailManagementSection } from './email-management-section'
+import { MergeAccountsSection } from './merge-accounts-section'
 import { PhoneSection } from './phone-section'
 import { ProfileBadges } from './profile-badges'
+import { RelatedPeopleSection } from './related-people-section'
 
 /**
  * The Profile tab: identity, contact information and email. Email lives
@@ -180,6 +182,10 @@ const ProfileContent = ({
       />
 
       <PhoneSection onChanged={refresh} user={user} />
+
+      <RelatedPeopleSection />
+
+      <MergeAccountsSection />
     </div>
   )
 }

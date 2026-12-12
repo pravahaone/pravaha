@@ -1585,6 +1585,128 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.users_relationship_invitations": {
+      "name": "users_relationship_invitations",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "type": {
+          "name": "type",
+          "type": "enum_users_relationship_invitations_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "invited_at": {
+          "name": "invited_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "users_relationship_invitations_order_idx": {
+          "name": "users_relationship_invitations_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_relationship_invitations_parent_id_idx": {
+          "name": "users_relationship_invitations_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_relationship_invitations_token_hash_idx": {
+          "name": "users_relationship_invitations_token_hash_idx",
+          "columns": [
+            {
+              "expression": "token_hash",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_relationship_invitations_parent_id_fk": {
+          "name": "users_relationship_invitations_parent_id_fk",
+          "tableFrom": "users_relationship_invitations",
+          "tableTo": "users",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.users_emails": {
       "name": "users_emails",
       "schema": "",
@@ -3450,6 +3572,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'pending'"
+        },
+        "member_started": {
+          "name": "member_started",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
         },
         "note": {
           "name": "note",
@@ -39773,6 +39902,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
         "needs_bed": {
           "name": "needs_bed",
           "type": "boolean",
@@ -39811,9 +39946,37 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "registrations_party_account_idx": {
+          "name": "registrations_party_account_idx",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
+        "registrations_party_account_id_users_id_fk": {
+          "name": "registrations_party_account_id_users_id_fk",
+          "tableFrom": "registrations_party",
+          "tableTo": "users",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "registrations_party_parent_id_fk": {
           "name": "registrations_party_parent_id_fk",
           "tableFrom": "registrations_party",
@@ -42965,6 +43128,12 @@
           "typeSchema": "public",
           "primaryKey": false,
           "notNull": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
         }
       },
       "indexes": {
@@ -42997,9 +43166,37 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
+        },
+        "reservations_party_account_idx": {
+          "name": "reservations_party_account_idx",
+          "columns": [
+            {
+              "expression": "account_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
         }
       },
       "foreignKeys": {
+        "reservations_party_account_id_users_id_fk": {
+          "name": "reservations_party_account_id_users_id_fk",
+          "tableFrom": "reservations_party",
+          "tableTo": "users",
+          "columnsFrom": [
+            "account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
         "reservations_party_parent_id_fk": {
           "name": "reservations_party_parent_id_fk",
           "tableFrom": "reservations_party",
@@ -62707,6 +62904,17 @@
         "affairs-handled-by"
       ]
     },
+    "public.enum_users_relationship_invitations_type": {
+      "name": "enum_users_relationship_invitations_type",
+      "schema": "public",
+      "values": [
+        "spouse",
+        "parent",
+        "children",
+        "sibling",
+        "relatedTo"
+      ]
+    },
     "public.enum_users_emails_provider": {
       "name": "enum_users_emails_provider",
       "schema": "public",
@@ -68848,6 +69056,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "0fd9ebd0-4573-4d5c-87c3-d2e6b350ce8a",
+  "id": "6fa2ea0c-ba1d-4618-936f-b51e88454514",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

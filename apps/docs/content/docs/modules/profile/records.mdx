@@ -117,6 +117,9 @@ page (`GET /api/users/export-data`). The file is JSON and holds:
 - a consent record whole, where its relationship field says
   `custom: { includeWholeInExport: true }`, as the newsletter's
   `subscribers.account` does
+- a booking the member is a linked guest on, as they may see it: the
+  reservation module reads it for the file, since the member's own access
+  leaves it out
 - the form submissions they sent while signed in
 - the account's history from the journal, without who acted, and with the
   detail only where it is about the person alone (such as `terms-accepted`)
@@ -141,6 +144,13 @@ the endpoint directly with a `reason`, which both accounts' journals record.
 When one person has two accounts, staff with `profile.mergeUsers` start a
 merge from the user document. Both accounts confirm by an emailed link.
 Then the records move to the account that stays, and the other is deleted.
+
+A member can start one too, from "I have another account" on the Profile
+tab. They give an address of the other account, and the account they are
+signed in to stays. The page answers the same whether or not the address
+has an account. Both accounts confirm by an emailed link, and the merge
+runs on the second confirmation, with no staff step. Staff see these
+requests in `user-merge-requests`, marked as started by the member.
 
 - Email addresses, postal addresses and phone numbers the remaining account
   lacks are added, never as primary.

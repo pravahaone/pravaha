@@ -401,9 +401,14 @@ export function CheckInList({
                     {row.party.length > 0
                       ? row.party
                           .map((member) =>
-                            member.minor
-                              ? t('minorName', { name: member.name })
-                              : member.name,
+                            [
+                              member.minor
+                                ? t('minorName', { name: member.name })
+                                : member.name,
+                              member.accountName
+                                ? ` (${t('linkedAccount', { name: member.accountName })})`
+                                : '',
+                            ].join(''),
                           )
                           .join(', ')
                       : '-'}

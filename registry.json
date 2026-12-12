@@ -5479,7 +5479,7 @@
       "name": "profile-account-confirm-account-deletion-client",
       "type": "registry:block",
       "title": "ConfirmAccountDeletionClient",
-      "description": "Redeems the confirmation link requestAccountDeletionEndpoint mails, the second gate of account closure.",
+      "description": "The page the confirmation link requestAccountDeletionEndpoint mails opens, the second gate of account closure: a prompt and one button (RedeemLink) that closes the account, then signs this browser out.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5495,18 +5495,23 @@
           "path": "packages/next/src/profile/account/confirm-account-deletion-client.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/confirm-account-deletion-client.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/redeem-link.tsx"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 104
+        "files": 2,
+        "lines": 163
       }
     },
     {
       "name": "profile-account-confirm-merge-client",
       "type": "registry:block",
       "title": "ConfirmMergeClient",
-      "description": "Redeems one side of the dual-confirmation link the merge request mails to both accounts (the user-merge-requests collection holds the full design).",
+      "description": "The page one side of the dual-confirmation link the merge request mails to both accounts opens (the user-merge-requests collection holds the full design): a prompt and one button (RedeemLink) that confirms this side.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5522,11 +5527,16 @@
           "path": "packages/next/src/profile/account/confirm-merge-client.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/confirm-merge-client.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/redeem-link.tsx"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 90
+        "files": 2,
+        "lines": 160
       }
     },
     {
@@ -5722,6 +5732,36 @@
       "meta": {
         "files": 2,
         "lines": 552
+      }
+    },
+    {
+      "name": "profile-account-merge-accounts-section",
+      "type": "registry:block",
+      "title": "MergeAccountsSection",
+      "description": "\"I have another account\": the member gives an address of their other account, to merge it into this one.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "label",
+        "ui-feedback-form-status",
+        "ui-layout-settings-card"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/merge-accounts-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/merge-accounts-section.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 77
       }
     },
     {
@@ -5960,6 +6000,7 @@
         "input-group",
         "input-otp",
         "label",
+        "native-select",
         "popover",
         "select",
         "skeleton",
@@ -6124,6 +6165,11 @@
           "target": "components/pravaha/profile/account/add-email-dialog.tsx"
         },
         {
+          "path": "packages/next/src/profile/account/merge-accounts-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/merge-accounts-section.tsx"
+        },
+        {
           "path": "packages/next/src/profile/account/phone-section.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/phone-section.tsx"
@@ -6157,11 +6203,16 @@
           "path": "packages/next/src/profile/account/role-badges.ts",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/role-badges.ts"
+        },
+        {
+          "path": "packages/next/src/profile/account/related-people-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/related-people-section.tsx"
         }
       ],
       "meta": {
-        "files": 37,
-        "lines": 5247,
+        "files": 39,
+        "lines": 5610,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6200,10 +6251,72 @@
       }
     },
     {
+      "name": "profile-account-related-people-section",
+      "type": "registry:block",
+      "title": "RelatedPeopleSection",
+      "description": "\"People related to me\": the member's relationships in the member's types, each with what the person is to them, and a way to end one, which ends it on both people.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "lucide-react",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "badge",
+        "button",
+        "dropdown-menu",
+        "input",
+        "label",
+        "native-select",
+        "ui-feedback-form-status",
+        "ui-layout-settings-card"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/related-people-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/related-people-section.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 282
+      }
+    },
+    {
+      "name": "profile-account-relationship-invitation-client",
+      "type": "registry:block",
+      "title": "RelationshipInvitationClient",
+      "description": "The page an invitation's link opens.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "ui-feedback-form-status"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/relationship-invitation-client.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/relationship-invitation-client.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 218
+      }
+    },
+    {
       "name": "profile-account-revert-email-client",
       "type": "registry:block",
       "title": "RevertEmailClient",
-      "description": "Redeems the revert link sent to the old address: undoes an email-address change the account holder did not make.",
+      "description": "The page the revert link sent to the old address opens: a prompt and one button (RedeemLink) that undoes an email-address change the account holder did not make.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6218,11 +6331,16 @@
           "path": "packages/next/src/profile/account/revert-email-client.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/revert-email-client.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/redeem-link.tsx"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 88
+        "files": 2,
+        "lines": 134
       }
     },
     {
@@ -6602,6 +6720,36 @@
       "meta": {
         "files": 1,
         "lines": 230
+      }
+    },
+    {
+      "name": "profile-account-which-address-client",
+      "type": "registry:block",
+      "title": "WhichAddressClient",
+      "description": "\"Which address did I use?\": a person enters an address, and the page answers the same way whatever it is.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "label",
+        "ui-feedback-form-status"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/which-address-client.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/which-address-client.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 89
       }
     },
     {
@@ -6989,7 +7137,7 @@
       ],
       "meta": {
         "files": 34,
-        "lines": 4076,
+        "lines": 4084,
         "betterAuthUi": {
           "files": 27,
           "lines": 3561
@@ -7432,7 +7580,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 1202
+        "lines": 1207
       }
     },
     {
@@ -7479,7 +7627,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 837
+        "lines": 842
       }
     },
     {
@@ -7581,14 +7729,19 @@
           "target": "components/pravaha/reservation/how-to-pay.tsx"
         },
         {
+          "path": "packages/next/src/reservation/linked-bookings.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/linked-bookings.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/pay-now-button.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/pay-now-button.tsx"
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 2692
+        "files": 11,
+        "lines": 2874
       }
     },
     {
@@ -7687,7 +7840,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 505
+        "lines": 514
       }
     },
     {
@@ -7709,7 +7862,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 168
+        "lines": 210
       }
     },
     {
@@ -7823,6 +7976,11 @@
           "target": "components/pravaha/reservation/how-to-pay.tsx"
         },
         {
+          "path": "packages/next/src/reservation/linked-bookings.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/linked-bookings.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/nights-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/nights-fields.tsx"
@@ -7839,8 +7997,8 @@
         }
       ],
       "meta": {
-        "files": 8,
-        "lines": 1862
+        "files": 9,
+        "lines": 2044
       }
     },
     {
@@ -7901,6 +8059,11 @@
           "target": "components/pravaha/reservation/how-to-pay.tsx"
         },
         {
+          "path": "packages/next/src/reservation/linked-bookings.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/linked-bookings.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/new-reservation-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
@@ -7922,8 +8085,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 1830
+        "files": 11,
+        "lines": 2007
       }
     },
     {
@@ -8129,6 +8292,11 @@
           "target": "components/pravaha/reservation/party-fields.tsx"
         },
         {
+          "path": "packages/next/src/reservation/linked-bookings.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/linked-bookings.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/new-reservation-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
@@ -8145,8 +8313,8 @@
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 1968
+        "files": 12,
+        "lines": 2145
       }
     },
     {

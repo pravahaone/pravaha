@@ -1,0 +1,107 @@
+---
+title: Related people on a booking
+description: "Suggested guest names, a guest row linked to a related person's account, and what that person sees, gets and may do"
+---
+
+A member adding guests to a registration or a stay is offered the people
+they may add instead of typing each name. A person recorded as related to
+them can be added by their account: that person is told, and sees the
+booking under their own bookings. This page covers what each person sees and
+what staff do with a link.
+
+- [Suggest names](#suggest-names)
+- [Link a guest to their account](#link-a-guest-to-their-account)
+- [What the linked guest sees and gets](#what-the-linked-guest-sees-and-gets)
+- [Who may change the booking](#who-may-change-the-booking)
+- [When a link is wrong](#when-a-link-is-wrong)
+- [The link and the account's records](#the-link-and-the-accounts-records)
+
+## Suggest names
+
+When a signed-in member adds a guest, the form lists, above the guest rows:
+
+1. The people the [profile](/docs/modules/profile) records as related to
+   them: spouse, parent, child, sibling and other relatives. The staff-only
+   relationships (colleague, knows, and the affairs pair) are never offered.
+2. The names they gave on their own earlier registrations and stays, newest
+   first.
+
+Each name appears once. Picking one adds a row with the name, age group and
+gender filled in; the booking keeps its own copy, so a later change on the
+profile does not change it. A visitor without an account is offered nothing,
+and nothing new is stored.
+
+Core passes the profile's related people to the module as its
+`relatedPeople` option when the profile plugin is installed. Pass your own
+function to offer other people, or `async () => []` to offer only earlier
+names.
+
+## Link a guest to their account
+
+A row picked from the related people keeps a link to that person's account.
+A name typed by hand, or picked from an earlier booking, stays a plain name.
+
+When the booking is saved, the server asks `relatedPeople` again and refuses
+an account it does not return. It also refuses the member's own account,
+since the booking already counts them. A link made before stays when the
+relationship ends later: it is a record of who came. A new link to that
+person is then refused.
+
+Either of two related people may add the other. Staff may set or clear a
+row's **Linked account** in the admin panel.
+
+<Callout type="info">
+  A bed booked with a registration is its own stay, and does not carry the
+  link. The linked guest sees the registration.
+</Callout>
+
+## What the linked guest sees and gets
+
+The linked person gets one email when they are added, in their language,
+saying who added them and to what, and that people related to them can
+register them for events. A closed, memorialized or restricted account gets
+none. The ticket and the reminder go to the member who booked, as before.
+
+On the account's registrations and reservations pages, the linked person
+sees a list of the bookings made for them. Each shows:
+
+- the event or the house, the dates and the place,
+- their own row, and
+- "Registered by" with the name of the member who made it.
+
+They do not see the rest of the party, the payment, the ticket or staff's
+fields. The page reads them from `GET /api/registrations/linked` and
+`GET /api/reservations/linked`, which answer only these fields. The
+collections' own API does not let the linked guest read the booking, so no
+search can ask about a field they do not see.
+
+## Who may change the booking
+
+Only the member who made the booking, or staff, change the party, a seat, or
+cancel it. A refund goes to whoever paid. The linked guest cannot cancel the
+booking and cannot remove the link: every way to change a booking refuses
+them.
+
+## When a link is wrong
+
+The linked guest may choose **This is not right** on the booking. Staff who
+are told of new bookings at that place (`notify.bookings` for a
+registration, `notify.stays` for a stay) get an email with a link to the
+booking in the admin panel, once a day for each person and booking. Nothing
+on the booking changes until staff correct the row or clear its link.
+
+At the check-in desk and on the house desk's stay sheet, staff see the name
+of the account a guest row links to.
+
+## The link and the account's records
+
+The link is a record about the linked person, kept on someone else's
+booking:
+
+| When                     | What happens to the link                                                       |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| The person exports their data | The bookings they are linked to are in it, as they may see them           |
+| The account is erased    | The link is cleared. The row keeps the name                                    |
+| Two accounts are merged  | The link moves to the account that remains                                     |
+| Staff reassign records   | The link moves with the bookings, like the booking's own member                |
+| The account closes       | The account's deletion summary counts these bookings among its records         |

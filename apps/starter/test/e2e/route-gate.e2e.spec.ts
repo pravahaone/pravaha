@@ -30,6 +30,8 @@ test.describe('the route gate', () => {
       '/en/account/add-email',
       '/en/account/revert-email',
       '/en/account/merge/confirm',
+      '/en/account/invitation',
+      '/en/account/which-address',
       '/en/account/delete-account/confirm',
       '/en/store',
       '/en/donation/donate',

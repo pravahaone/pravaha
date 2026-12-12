@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { idOf, zoneOptions } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
@@ -31,7 +31,7 @@ import {
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
 
-import { PartyFields } from './party-fields'
+import { PartyFields, rowOf } from './party-fields'
 
 export type EditableRegistration = {
   id: number | string
@@ -56,6 +56,7 @@ const partyFromRegistration = (
   registration: EditableRegistration,
 ): PartyMember[] =>
   (registration.party ?? []).map((member) => ({
+    account: idOf(member.account) ?? null,
     ageGroup: member.ageGroup ?? '',
     gender: member.gender ?? '',
     id: member.id ?? null,
@@ -147,6 +148,7 @@ export const EditRegistrationPartyDialog = ({
       const outcome = await changeRegistration(registration.id, {
         locale,
         party: party.map((member) => ({
+          account: idOf(member.account) ?? null,
           ageGroup: member.ageGroup,
           gender: (lodging && member.gender) || undefined,
           id: member.id ?? undefined,
@@ -236,6 +238,9 @@ export const EditRegistrationPartyDialog = ({
             names={names}
             ageOfMajority={ageOfMajority}
             onAdd={addPartyMember}
+            onPick={(person) =>
+              setParty((current) => [...current, rowOf(person)])
+            }
             onRemove={removePartyMember}
             onUpdate={updatePartyMember}
             party={party}

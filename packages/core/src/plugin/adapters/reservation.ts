@@ -10,6 +10,7 @@ import {
   type ListableFilter,
   type SearchableEntry,
 } from '@pravahaone/payload-content/registries'
+import { relatedPeople } from '@pravahaone/payload-profile/account'
 import {
   calendarPath,
   CHECK_IN_SEGMENT,
@@ -99,6 +100,7 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
 const FIND_USERS = 'profile.find'
 
 const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
+const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
 const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
 
 /**
@@ -313,8 +315,14 @@ export const withReservation = (
   plugins: Record<string, unknown>,
 ): void => {
   // The plugin has not resolved its options yet: read as the site gave it.
-  const { options } = plugins[RESERVATION_PLUGIN_SLUG] as {
-    options?: { stays?: boolean }
+  const plugin = plugins[RESERVATION_PLUGIN_SLUG] as {
+    options?: { relatedPeople?: unknown; stays?: boolean }
+  }
+  const { options } = plugin
+  // A member adds the people the profile records as related to them by
+  // their account, unless the site passed its own list.
+  if (plugins[PROFILE_PLUGIN_SLUG] && !options?.relatedPeople) {
+    plugin.options = { ...options, relatedPeople }
   }
   const { capabilities, roles } =
     options?.stays === true
