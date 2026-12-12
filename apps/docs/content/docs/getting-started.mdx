@@ -214,7 +214,7 @@ pnpm check
 It runs `turbo run check lint`, then the workspace scripts.
 
 - **`lint`** is oxlint in every workspace with code, from the shared
-  configs in `tools/oxlint-config` (`next` for an app, `module` for a
+  configs in `plugins/tools/oxlint-config` (`next` for an app, `module` for a
   package). An error or a warning fails it.
 - **`check`** in each package runs `tsc --noEmit`. The two Next apps first
   regenerate Next's route types (`next typegen`), so the check never reads
@@ -248,14 +248,16 @@ runs them:
 | `check-payload-peers.mjs`     | A package takes `payload` or a `@payloadcms/*` package as a dependency instead of a peer                         |
 | `check-ui-strings.mjs`        | A component writes out text a visitor reads instead of using a message                                           |
 | `check-literal-colors.mjs`    | A color is written outside the theme                                                                             |
-| `check-link-roles.mjs`        | A link is rendered as a `Button`, so a screen reader announces a button                                          |
 | `check-form-state.mjs`        | A form of more than three inputs keeps its values in component state instead of a form library                   |
 | `check-url-reads.mjs`         | A page reads its query in the browser instead of on the server                                                   |
-| `check-zone-reads.mjs`        | Code reads the browser's time zone anywhere but shared's `browserZone()`                                         |
 | `check-endpoint-answers.mjs`  | An endpoint answers with a document it read or wrote past access                                                 |
 | `check-server-strings.mjs`    | A server writes a sentence for a person to read, when the page should word it                                    |
 | `check-access.mjs`            | An access check reads a designation, or a route handler does not say who may call it                             |
 | `check-comments.mjs`          | A comment carries history (a date, an issue number), or comments are more than 30% of a file of 50 lines or more |
+
+The lint rules `pravaha/link-roles` (a link rendered as a `Button`, so a
+screen reader announces a button) and `pravaha/zone-reads` (the browser's
+time zone read anywhere but shared's `browserZone()`) run with `pnpm lint`.
 
 Last come `knip` (unused files and exports), the registry check
 (`generate-registry.mjs --check`) and the checks that the vendored

@@ -13,13 +13,7 @@ import {
 import { join } from 'node:path'
 
 // The guards an app opts in to by name.
-const GUARDS = [
-  'form-state',
-  'link-roles',
-  'literal-colors',
-  'server-strings',
-  'ui-strings',
-]
+const GUARDS = ['form-state', 'literal-colors', 'server-strings', 'ui-strings']
 
 const workspaces = (root, top) =>
   existsSync(join(root, top))

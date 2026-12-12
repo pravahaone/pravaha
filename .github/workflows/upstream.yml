@@ -1,0 +1,117 @@
+# The suites against what the release does not take yet, once a day, so a
+# break in Payload's next release or a dependency's shows before it ships.
+# Two legs, each through the tiers of test.yml that need no browser:
+#
+#   canary:  Payload's newest canary at least a day old, for every
+#            `payload` and `@payloadcms/*` package, with the `peers`
+#            catalog opened to it (plugins/tools/scripts/upstream.mjs canary).
+#   latest:  every other dependency at its newest release, within what
+#            Payload pins and peers, and vitest on its prerelease line
+#            (plugins/tools/scripts/upstream.mjs latest).
+#
+# The plugins come from the submodule, as in test.yml, and install from
+# this workspace's catalogs. The versions are taken in the runner's
+# checkout only; nothing is committed and no issue is opened. A failure
+# fails this run, and never blocks a merge: the workflow runs on no push
+# and no pull request.
+
+name: upstream
+
+on:
+  schedule:
+    - cron: '53 9 * * *'
+  # On demand too, to try a fix against the same versions.
+  workflow_dispatch:
+
+concurrency:
+  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+env:
+  # Not secrets: test-only values so the app boots, as in test.yml.
+  NEXT_PUBLIC_SERVER_URL: http://localhost:3000
+  PAYLOAD_SECRET: ci-only-not-a-secret-0000000000000000
+  BETTER_AUTH_SECRET: ci-only-not-a-secret-1111111111111111
+  TURBO_ENV_MODE: loose
+
+jobs:
+  guards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [canary, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm check
+
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [canary, latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm test:unit
+
+  int:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: [canary, latest]
+
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-retries 5
+          --health-timeout 5s
+        ports:
+          - 5432:5432
+
+    env:
+      PRAVAHA_INT_DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm test:int:fresh

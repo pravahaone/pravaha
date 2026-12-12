@@ -29,7 +29,7 @@
         "$TURBO_ROOT$/pnpm-lock.yaml",
         "$TURBO_ROOT$/packages/theme/scripts/**",
         "$TURBO_ROOT$/registry.json",
-        "$TURBO_ROOT$/tools/typescript-config/**"
+        "$TURBO_ROOT$/plugins/tools/typescript-config/**"
       ]
     }
   }

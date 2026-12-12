@@ -30,7 +30,7 @@ describe("the guards' reach into a site's app", () => {
 
   it('takes an app that opts in, to all or to the one named, and no other', () => {
     expect(guardedApps(root, 'ui-strings').sort()).toEqual([every, listed])
-    expect(guardedApps(root, 'link-roles')).toEqual([every])
+    expect(guardedApps(root, 'form-state')).toEqual([every])
   })
 
   it('stops on a guard it does not know', () => {
