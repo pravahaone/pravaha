@@ -31,7 +31,9 @@ describe('a quote with its original', () => {
   it('leads with the reader’s language, the original beneath with its language, and the transliteration folded away', async () => {
     const html = await draw(saying, 'en')
     expect(html).toContain('<p>Working together makes the work easier.</p>')
-    expect(html).toMatch(/<p[^>]*lang="bn"[^>]*>একসঙ্গে কাজ করলে কাজ সহজ হয়<\/p>/)
+    expect(html).toMatch(
+      /<p[^>]*dir="auto" lang="bn"[^>]*>একসঙ্গে কাজ করলে কাজ সহজ হয়<\/p>/,
+    )
     expect(html).toContain(
       '<summary class="cursor-pointer">Read it aloud</summary>',
     )
@@ -41,7 +43,9 @@ describe('a quote with its original', () => {
 
   it('shows the original alone to a reader of its language', async () => {
     const html = await draw(saying, 'bn')
-    expect(html).toMatch(/<p lang="bn">একসঙ্গে কাজ করলে কাজ সহজ হয়<\/p>/)
+    expect(html).toMatch(
+      /<p dir="auto" lang="bn">একসঙ্গে কাজ করলে কাজ সহজ হয়<\/p>/,
+    )
     expect(html).not.toContain('Working together')
     expect(html).not.toContain('Our translation')
   })

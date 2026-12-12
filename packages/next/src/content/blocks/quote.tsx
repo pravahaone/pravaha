@@ -44,13 +44,16 @@ export function QuoteView({ className, saying }: QuoteViewProps) {
         className="text-xl/relaxed font-medium text-pretty"
       >
         {asOriginal ? (
-          <p lang={original.lang}>{original.text}</p>
+          <p dir="auto" lang={original.lang}>
+            {original.text}
+          </p>
         ) : (
           <p>{saying.text}</p>
         )}
         {original && !asOriginal && (
           <p
             className="mt-3 text-base font-normal text-muted-foreground"
+            dir="auto"
             lang={original.lang}
           >
             {original.text}

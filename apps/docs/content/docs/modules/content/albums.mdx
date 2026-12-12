@@ -164,9 +164,10 @@ content({
 ```
 
 The kind is a select, so a changed list needs a migration.
-`records.languages` lets an editor mark a name written in its own script,
-and a quote's original, with their language. With none, neither field is
-added. `records.overrides` changes each record collection, as `overrides`
+`records.languages` lets an editor write a person's name in its own script
+and a quote's original, each with its language. With none, the biography
+has no `nameInScript` or `nameLanguage` field and the quote no `original`
+or `originalLanguage`, so their columns are not in your schema. `records.overrides` changes each record collection, as `overrides`
 does the others.
 
 `facilityField()` adds a field that names a facility to a collection of

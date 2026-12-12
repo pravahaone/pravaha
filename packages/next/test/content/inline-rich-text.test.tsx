@@ -58,7 +58,7 @@ describe('InlineRichText', () => {
       />,
     )
     expect(html).toMatch(/^<div class="payload-richtext text-sm">/)
-    expect(html).toContain('<span lang="bn">আজ বন্ধ</span>')
+    expect(html).toContain('<span dir="auto" lang="bn">আজ বন্ধ</span>')
     expect(html).toMatch(/<a [^>]*href="https:\/\/example.org\/closure"/)
     expect(html).toContain('Read more</a>')
   })

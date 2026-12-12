@@ -262,12 +262,14 @@ export const PreferencesMenu = ({
                     <span
                       aria-hidden="true"
                       className="flex size-6 shrink-0 items-center justify-center rounded-sm border border-border text-[0.6875rem] leading-none font-medium text-muted-foreground"
+                      dir="auto"
                       lang={target.code}
                     >
                       {target.badge ?? target.code.toUpperCase()}
                     </span>
                     <span
                       className="min-w-0 flex-1 truncate"
+                      dir="auto"
                       lang={target.code}
                     >
                       {target.label}

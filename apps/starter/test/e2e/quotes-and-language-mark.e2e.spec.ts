@@ -2,10 +2,11 @@ import { Fixtures, getPayloadClient, uniqueSlug } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
 /**
- * A checked quote with its speaker and translator, and a run of prose
- * marked with its language, which the page sets `lang` on. The starter
- * marks no language on a quote's original, so none is shown. The fixtures
- * are the spec's own.
+ * A checked quote with its original, and a run of prose marked with its
+ * language: the page leads
+ * with the reader's language, sets `lang` on the original and on the
+ * marked run, and keeps the transliteration behind "Read it aloud". The
+ * fixtures are the spec's own.
  */
 test.describe('a saying in its original language', () => {
   const fixtures = new Fixtures()
@@ -14,7 +15,7 @@ test.describe('a saying in its original language', () => {
     await fixtures.cleanup()
   })
 
-  test('shows the quote with its speaker and translator, and a marked run with its language', async ({
+  test('shows the quote’s original beneath its translation, and a marked run with its language', async ({
     page,
   }) => {
     const payload = await getPayloadClient()
@@ -30,9 +31,12 @@ test.describe('a saying in its original language', () => {
       data: {
         _status: 'published',
         checked: { against: 'The Allotment Year, second edition' },
+        original: 'العمل معًا يجعل العمل أسهل',
+        originalLanguage: 'ar',
         speaker: speaker.id,
         text: `Working together makes the work easier ${slug}`,
         translator: 'Our translation',
+        transliteration: 'Al-amal maan yajal al-amal ashal',
       },
       overrideAccess: true,
     })
@@ -76,9 +80,9 @@ test.describe('a saying in its original language', () => {
                     version: 1,
                   },
                   {
-                    $: { lang: 'hi' },
+                    $: { lang: 'fr' },
                     format: 0,
-                    text: 'मिलकर काम करें',
+                    text: 'Travaillons ensemble',
                     type: 'text',
                     version: 1,
                   },
@@ -102,10 +106,24 @@ test.describe('a saying in its original language', () => {
     await expect(quote.locator('blockquote p').first()).toHaveText(
       `Working together makes the work easier ${slug}`,
     )
+    const arabic = quote.locator('p[lang="ar"]')
+    await expect(arabic).toHaveText('العمل معًا يجعل العمل أسهل')
+    // The direction comes from the text: Arabic reads right to left.
+    await expect(arabic).toHaveAttribute('dir', 'auto')
+    await expect(arabic).toHaveCSS('direction', 'rtl')
     await expect(quote.getByText(`Mira Okafor ${slug}`)).toBeVisible()
     await expect(quote.getByText('Translation: Our translation')).toBeVisible()
     await expect(
-      page.locator('span[lang="hi"]').filter({ hasText: 'मिलकर काम करें' }),
-    ).toHaveText('मिलकर काम करें')
+      quote.getByText('Al-amal maan yajal al-amal ashal'),
+    ).toBeHidden()
+    await quote.getByText('Read it aloud').click()
+    await expect(
+      quote.getByText('Al-amal maan yajal al-amal ashal'),
+    ).toBeVisible()
+    await expect(
+      page
+        .locator('span[lang="fr"]')
+        .filter({ hasText: 'Travaillons ensemble' }),
+    ).toHaveText('Travaillons ensemble')
   })
 })

@@ -157,7 +157,7 @@ export const payloadConfigFile = (
     has('payment') &&
       `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
     `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, requireTwoFactor: twoFactorByRoles }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy: { ageOfMajority: 18, collectBirthdate: false, minimumAge: 16, restrictMinorAccounts: true }, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
-    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} } }),`,
+    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
     has('publication') &&
       `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
     has('subscription') &&
@@ -240,6 +240,13 @@ const { auth: signUpCaptcha, verify } = turnstileCaptcha({ origins: siteOriginsF
 // at too.
 const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
 
+// The languages a run of rich text, a name in its own script and a
+// quote's original may be marked in, each labeled in its own language.
+// None to start with: list your site's.
+const markedLanguages: { label: string; value: string }[] = [
+  // { label: 'Français', value: 'fr' },
+]
+
 /** A sign-in provider, on only with both of its values. */
 const oauth = (clientId?: string, clientSecret?: string) =>
   clientId && clientSecret ? { clientId, clientSecret } : undefined
@@ -264,7 +271,7 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en, es },
   },
-  editor: defaultEditor({ linkCollections: ['pages', 'posts'] }),
+  editor: defaultEditor({ languages: markedLanguages.map(({ label, value }) => ({ name: label, value })), linkCollections: ['pages', 'posts'] }),
   db: databaseAdapter,
   serverURL: payloadServerUrlFrom(process.env),
   cors: siteOriginsFrom(process.env),

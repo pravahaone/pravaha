@@ -66,7 +66,9 @@ export const inlineConverters: JSXConvertersFunction<DefaultNodeTypes> = ({
         : args.node.text
     const lang = (args.node as { $?: { lang?: unknown } }).$?.lang
     return typeof lang === 'string' && lang ? (
-      <span lang={lang}>{drawn}</span>
+      <span dir="auto" lang={lang}>
+        {drawn}
+      </span>
     ) : (
       drawn
     )

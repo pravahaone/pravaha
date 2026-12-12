@@ -150,8 +150,11 @@ To let editors mark a run of text as another language, pass the languages:
 defaultEditor({ languages: [{ name: 'French', value: 'fr' }] })
 ```
 
-The page then sets `lang` on that run. With no languages, the editor offers
+The page then sets `lang` and `dir="auto"` on that run, so a right-to-left
+language such as Arabic reads in its own direction. With no languages, the editor offers
 no mark. `records.languages` does the same for the editorial records.
+`payload.config.ts` passes one `markedLanguages` list to both. A new site's
+is empty: add your site's languages to it.
 
 `RichText` from `@pravahaone/next/content` renders every rich-text field on
 the site. Internal links get the page's language prefix.

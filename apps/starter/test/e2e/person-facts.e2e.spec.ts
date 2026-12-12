@@ -3,7 +3,8 @@ import { expect, test } from './fixtures/test'
 
 /**
  * A person's page: the facts block reads
- * the biography (the dates as far as they are known, the earlier name), and a timeline
+ * the biography (the name in its own script marked with its language,
+ * the dates as far as they are known, the earlier name), and a timeline
  * of the entries naming the person prints each date as far as it is
  * known, oldest first. The fixtures are the spec's own.
  */
@@ -31,6 +32,8 @@ test.describe('a person’s page', () => {
         },
         earlierName: 'Elinor Harwood',
         name: `Elin Hart ${slug}`,
+        nameInScript: 'Έλιν Χαρτ',
+        nameLanguage: 'el',
         role: 'A founding volunteer',
         slug,
       },
@@ -86,6 +89,7 @@ test.describe('a person’s page', () => {
 
     const response = await page.goto(`/en/${pageSlug}`)
     expect(response?.status()).toBe(200)
+    await expect(page.locator('p[lang="el"]')).toHaveText('Έλιν Χαρτ')
     await expect(page.getByText('A founding volunteer')).toBeVisible()
     await expect(page.getByText('Elinor Harwood')).toBeVisible()
     await expect(

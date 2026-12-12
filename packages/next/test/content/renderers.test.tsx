@@ -129,7 +129,7 @@ describe('the section registry', () => {
       />,
     )
     expect(html).toContain(
-      '<span lang="hi"><strong>मिलकर काम करें</strong></span>',
+      '<span dir="auto" lang="hi"><strong>मिलकर काम करें</strong></span>',
     )
     expect(html).toContain('The motto is ')
   })

@@ -112,6 +112,16 @@ const { auth: signUpCaptcha, verify } = turnstileCaptcha({
 // at too.
 const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
 
+// The languages a run of rich text, a name in its own script and a
+// quote's original may be marked in, each labeled in its own language:
+// one written left to right in Latin letters, one in another script and
+// one written right to left. A site lists its own.
+const markedLanguages = [
+  { label: 'Français', value: 'fr' },
+  { label: 'Ελληνικά', value: 'el' },
+  { label: 'العربية', value: 'ar' },
+]
+
 // Legal thresholds, kept in source with the rest of the config: the account
 // plugin's, and the age reservation counts a guest a minor below. A site
 // that serves only the United States may set `minimumAge` to 13.
@@ -200,7 +210,13 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en, es },
   },
-  editor: defaultEditor({ linkCollections: ['pages', 'posts'] }),
+  editor: defaultEditor({
+    languages: markedLanguages.map(({ label, value }) => ({
+      name: label,
+      value,
+    })),
+    linkCollections: ['pages', 'posts'],
+  }),
   db: databaseAdapter,
   cli: {
     commands: {
@@ -343,6 +359,7 @@ export default buildConfig({
       // A post names its authors by their biographies, by a printed name
       // for a contributor who has none, or both.
       byline: { posts: 'mixed' },
+      records: { languages: markedLanguages },
     }),
     // This site's own block, offered in the footer's rich text; its
     // renderer is named in `renderers.ts`.

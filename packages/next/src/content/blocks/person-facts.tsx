@@ -142,7 +142,7 @@ export async function PersonFactsView({
       <div className="flex flex-col gap-1">
         <p className="text-xl font-medium">{person.name}</p>
         {person.nameInScript && (
-          <p className="text-lg" lang={person.nameInScript.lang}>
+          <p className="text-lg" dir="auto" lang={person.nameInScript.lang}>
             {person.nameInScript.text}
           </p>
         )}
