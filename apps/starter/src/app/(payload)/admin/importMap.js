@@ -20,6 +20,7 @@ import { NullField as NullField_3817bf644402e67bfe6577f60ef982de } from '@payloa
 import { AltTextField as AltTextField_0a0a871430f540863f89f94882312cf1 } from '@jhb.software/payload-alt-text-plugin/client'
 import { BulkGenerateAltTextsButton as BulkGenerateAltTextsButton_0a0a871430f540863f89f94882312cf1 } from '@jhb.software/payload-alt-text-plugin/client'
 import { HierarchyButton as HierarchyButton_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
+import { FolderIcon as FolderIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { GrantRoleField as GrantRoleField_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { GrantRowLabel as GrantRowLabel_c8d1878e5f50c14b8ae30ddc96d01f50 } from '@pravahaone/core/client'
 import { ResendVerificationButton as ResendVerificationButton_ee744979e6a275ed069af5386ee39c1a } from '@pravahaone/payload-profile/client'
@@ -43,6 +44,7 @@ import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { NeedsReviewBadge as NeedsReviewBadge_b1b0b285ae25d9936fdde59f99e3fdd9 } from '@pravahaone/payload-translate/client'
 import { RefreshTranslationButton as RefreshTranslationButton_b1b0b285ae25d9936fdde59f99e3fdd9 } from '@pravahaone/payload-translate/client'
+import { DiagramIcon as DiagramIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { RegistrySelect as RegistrySelect_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
 import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { UploadFeatureClient as UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -66,6 +68,7 @@ import { VariantOptionsSelector as VariantOptionsSelector_b91672ccd6e8b071c11142
 import { PriceCell as PriceCell_e27bf7b8cc50640dcdd584767b8eac3c } from '@payloadcms/plugin-ecommerce/client'
 import { PriceInput as PriceInput_b91672ccd6e8b071c11142ab941fedfb } from '@payloadcms/plugin-ecommerce/rsc'
 import { ScanCodePreview as ScanCodePreview_f2968d56388858e700296487c2dbc1fc } from '@pravahaone/payload-store/client'
+import { OrderRefund as OrderRefund_f2968d56388858e700296487c2dbc1fc } from '@pravahaone/payload-store/client'
 import { PostalAddressWarning as PostalAddressWarning_ab31862faa75c6a4dc541edb9c750627 } from '@pravahaone/payload-subscription/rsc'
 import { ResumeIssueField as ResumeIssueField_ab31862faa75c6a4dc541edb9c750627 } from '@pravahaone/payload-subscription/rsc'
 import { LinkToDoc as LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634 } from '@payloadcms/plugin-search/client'
@@ -83,9 +86,7 @@ import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@
 import { RolesNavLink as RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { AdminNudges as AdminNudges_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { QueryProvider as QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50 } from '@pravahaone/core/client'
-import { FolderIcon as FolderIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { HierarchySidebarTabServer as HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
-import { TagIcon as TagIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { RolesView as RolesView_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { LoginViewWrapper as LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e } from '@delmaredigital/payload-better-auth/rsc'
 import { AvailabilityOverview as AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84 } from 'payload-reserve/client'
@@ -124,6 +125,7 @@ export const importMap = {
   "@jhb.software/payload-alt-text-plugin/client#AltTextField": AltTextField_0a0a871430f540863f89f94882312cf1,
   "@jhb.software/payload-alt-text-plugin/client#BulkGenerateAltTextsButton": BulkGenerateAltTextsButton_0a0a871430f540863f89f94882312cf1,
   "@payloadcms/ui/rsc#HierarchyButton": HierarchyButton_ab83ff7e88da8d3530831f296ec4756a,
+  "@payloadcms/ui#FolderIcon": FolderIcon_3817bf644402e67bfe6577f60ef982de,
   "@pravahaone/core/admin#GrantRoleField": GrantRoleField_f448b322898e8bf25d64ce4bcfc69a52,
   "@pravahaone/core/client#GrantRowLabel": GrantRowLabel_c8d1878e5f50c14b8ae30ddc96d01f50,
   "@pravahaone/payload-profile/client#ResendVerificationButton": ResendVerificationButton_ee744979e6a275ed069af5386ee39c1a,
@@ -147,6 +149,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@pravahaone/payload-translate/client#NeedsReviewBadge": NeedsReviewBadge_b1b0b285ae25d9936fdde59f99e3fdd9,
   "@pravahaone/payload-translate/client#RefreshTranslationButton": RefreshTranslationButton_b1b0b285ae25d9936fdde59f99e3fdd9,
+  "@payloadcms/ui#DiagramIcon": DiagramIcon_3817bf644402e67bfe6577f60ef982de,
   "@pravahaone/payload-content/client#RegistrySelect": RegistrySelect_d7ab6669f3ebdc3493f71e9d795dd245,
   "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#UploadFeatureClient": UploadFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -170,6 +173,7 @@ export const importMap = {
   "@payloadcms/plugin-ecommerce/client#PriceCell": PriceCell_e27bf7b8cc50640dcdd584767b8eac3c,
   "@payloadcms/plugin-ecommerce/rsc#PriceInput": PriceInput_b91672ccd6e8b071c11142ab941fedfb,
   "@pravahaone/payload-store/client#ScanCodePreview": ScanCodePreview_f2968d56388858e700296487c2dbc1fc,
+  "@pravahaone/payload-store/client#OrderRefund": OrderRefund_f2968d56388858e700296487c2dbc1fc,
   "@pravahaone/payload-subscription/rsc#PostalAddressWarning": PostalAddressWarning_ab31862faa75c6a4dc541edb9c750627,
   "@pravahaone/payload-subscription/rsc#ResumeIssueField": ResumeIssueField_ab31862faa75c6a4dc541edb9c750627,
   "@payloadcms/plugin-search/client#LinkToDoc": LinkToDoc_aead06e4cbf6b2620c5c51c9ab283634,
@@ -187,9 +191,7 @@ export const importMap = {
   "@pravahaone/core/admin#RolesNavLink": RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52,
   "@pravahaone/core/admin#AdminNudges": AdminNudges_f448b322898e8bf25d64ce4bcfc69a52,
   "@pravahaone/core/client#QueryProvider": QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50,
-  "@payloadcms/ui#FolderIcon": FolderIcon_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#HierarchySidebarTabServer": HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a,
-  "@payloadcms/ui#TagIcon": TagIcon_3817bf644402e67bfe6577f60ef982de,
   "@pravahaone/core/admin#RolesView": RolesView_f448b322898e8bf25d64ce4bcfc69a52,
   "@delmaredigital/payload-better-auth/rsc#LoginViewWrapper": LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e,
   "payload-reserve/client#AvailabilityOverview": AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84,

@@ -32,6 +32,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { lightColors, mailOf } from '../../packages/theme/scripts/look-css.mjs'
+import { sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = join(ROOT, 'registry.json')
@@ -269,16 +270,9 @@ const items = []
 // shadcn's own `ui/`, each its own item.
 const UI = join(ROOT, 'packages/ui/src')
 const composites = join(UI, 'components')
-const walk = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) {
-      if (entry !== 'ui') walk(path, out)
-    } else if (/\.tsx?$/.test(entry)) out.push(path)
-  }
-  return out
-}
-for (const file of walk(composites).sort()) {
+for (const file of sourceFiles(composites, '**/*.{ts,tsx}', {
+  skip: ['ui'],
+})) {
   const within = relative(composites, file).replace(/\.tsx?$/, '')
   const source = readFileSync(file, 'utf8')
   const exports = [

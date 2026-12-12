@@ -37,6 +37,10 @@ test.describe('categories hierarchy field', () => {
   })
 
   test('⚠️ `_h_slugPath`/`_h_titlePath` are `parent/child`, not just the child', async () => {
+    // Payload 4.0.0-beta.14 names the parent by its id in a create's answer,
+    // pinned in the store's category-paths.int.test.ts: once this passes,
+    // Payload has fixed it, so drop this line.
+    test.fail()
     // Breadcrumb-style UI reads the ancestor chain from these paths; the
     // child's own slug or title alone would lose it.
     const books = await fixtures.category({ title: 'E2E Books' })

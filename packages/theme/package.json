@@ -38,7 +38,6 @@
     "@pravahaone/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
-    "@typescript/native": "catalog:",
     "oxfmt": "catalog:",
     "react": "catalog:",
     "tailwindcss": "catalog:",

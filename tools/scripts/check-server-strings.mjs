@@ -44,18 +44,19 @@
 //
 // Usage: node tools/scripts/check-server-strings.mjs [--lower | --list <path>]   (exit 1 on findings)
 
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
+// move to 7.1's `typescript/ast` once that API is final.
+import ts from 'typescript-6'
 
-import { guardedApps, guardedPackages, packageDirs } from './lib/guarded.mjs'
+import {
+  guardedApps,
+  guardedPackages,
+  packageDirs,
+  sourceFiles,
+} from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const ALLOWANCE_PATH = join(ROOT, 'tools/scripts/server-strings-allowance.json')
@@ -75,21 +76,10 @@ const SKIP_DIRS = new Set([
 const NOT_SERVER = /\/src\/(ui|client|admin|email|emails|pdf|sms)\//
 const ADMIN_APP = /\/\(payload\)\/|\/admin\//
 
-const walk = (dir, out = []) => {
-  if (!existsSync(dir)) return out
-  for (const name of readdirSync(dir)) {
-    if (SKIP_DIRS.has(name)) continue
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) walk(path, out)
-    else if (
-      /\.(ts|tsx)$/.test(name) &&
-      !/\.(test|spec|stories)\./.test(name) &&
-      !name.endsWith('.d.ts')
-    )
-      out.push(path)
-  }
-  return out
-}
+const walk = (dir) =>
+  sourceFiles(dir, '**/*.{ts,tsx}', { skip: [...SKIP_DIRS] }).filter(
+    (file) => !/\.(test|spec|stories)\./.test(file) && !file.endsWith('.d.ts'),
+  )
 
 const packages = guardedPackages(ROOT).filter((dir) =>
   existsSync(join(dir, 'src')),

@@ -62,19 +62,10 @@ test.describe('a session in the panel', () => {
     made.push({ collection: 'events', id: event.id })
 
     await auth.signInAsAdmin(context)
-    // Payload's tabs field selects the saved tab when the document's
-    // preferences arrive, undoing a click made before then.
-    const preferences = page.waitForResponse(
-      (response) =>
-        response.request().method() === 'GET' &&
-        response
-          .url()
-          .includes(`/payload-preferences/collection-events-${event.id}`),
-    )
     await page.goto(`/admin/collections/events/${event.id}`)
-    await (await preferences).finished()
-    // A click before the panel hydrates selects nothing: click until the
-    // session's field shows.
+    // The saved tab comes with the page and a click outlasts later form
+    // state, but a click before the panel hydrates selects nothing: click
+    // until the session's field shows.
     const sessionsTab = page.getByRole('tab', { name: 'Sessions' })
     const start = page.locator('#field-sessions__0__startTime')
     await expect(async () => {

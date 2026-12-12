@@ -29,6 +29,7 @@
   "collections.orders POST /:id/cancel": "owner — the order's customer, or a guest holding its link's key",
   "collections.orders POST /:id/paid": "owner — the order's customer, or a guest holding its link's key",
   "collections.orders POST /:id/pay-again": "owner — the order's customer, or a guest holding its link's key",
+  "collections.orders POST /:id/refund": "store.manageOrders",
   "collections.payment-reports POST /:id/close": "payment.reconcilePayments — or the capability the report's target registers (reservation.manageBookings, store.manageOrders, donation.manageDonations): whoever works the inbox or looks after what the report is for",
   "collections.payment-reports POST /:id/receive": "payment.reconcilePayments — or the capability the report's target registers (reservation.manageBookings, store.manageOrders, donation.manageDonations): whoever works the inbox or may allocate a payment to what the report is for",
   "collections.payment-reports POST /:id/withdraw": "owner",

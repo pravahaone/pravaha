@@ -37,7 +37,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { packageDirs } from './lib/guarded.mjs'
+import { packageDirs, sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GENERATED = [
@@ -73,16 +73,7 @@ const PAST_THE_ROUTER = {
 const ADDRESS_READ =
   /\blocation\.search\b|\blocation\.href\b(?!\s*=(?!=))|\bdocument\.URL\b/
 
-const sources = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === 'dist' || entry === '.next')
-      continue
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) sources(path, out)
-    else if (/\.tsx?$/.test(path)) out.push(path)
-  }
-  return out
-}
+const sources = (dir) => sourceFiles(dir, '**/*.{ts,tsx}')
 
 const roots = [
   ...packageDirs(ROOT).map((dir) => join(dir, 'src')),

@@ -22,6 +22,8 @@ import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { sourceFiles } from './lib/guarded.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GENERATED = ['packages/next/src/profile/better-auth-ui/']
 const THE_ONE = 'plugins/packages/shared/src/browser-zone.ts'
@@ -34,16 +36,8 @@ const RESOLVES = [
 const ZONE_READ =
   /DateTimeFormat\(((?:[^()]|\([^()]*\))*)\)\s*\.\s*resolvedOptions\(\)\s*\.\s*timeZone/g
 
-const sources = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === 'dist' || entry === '.next')
-      continue
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) sources(path, out)
-    else if (/\.[cm]?[jt]sx?$/.test(path)) out.push(path)
-  }
-  return out
-}
+const sources = (dir) =>
+  sourceFiles(dir, '**/*.{js,jsx,ts,tsx,cjs,cts,mjs,mts}')
 
 const roots = ['packages', 'plugins/packages', 'apps']
   .flatMap((top) =>

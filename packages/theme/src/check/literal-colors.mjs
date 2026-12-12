@@ -13,7 +13,7 @@
  *
  * @packageDocumentation
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -36,16 +36,17 @@ const HEX_COLOR =
 /** Where a line keeps a literal color on purpose, and says why. */
 const EXEMPT = /(?:\/\/|\/\*)\s*color:\s*\S/
 
-const walk = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    if (entry === 'node_modules' || entry === 'dist' || entry === '.next')
-      continue
-    const full = path.join(dir, entry)
-    if (statSync(full).isDirectory()) walk(full, out)
-    else if (/\.tsx?$/.test(entry) && !entry.endsWith('.d.ts')) out.push(full)
-  }
-  return out
-}
+const BUILT = new Set(['node_modules', 'dist', '.next'])
+
+const walk = (dir) =>
+  globSync(['**/*.{ts,tsx}', '**/.*/**/*.{ts,tsx}'], {
+    cwd: dir,
+    exclude: (entry) =>
+      BUILT.has(typeof entry === 'string' ? path.basename(entry) : entry.name),
+  })
+    .filter((file) => !file.endsWith('.d.ts'))
+    .sort()
+    .map((file) => path.join(dir, file))
 
 /**
  * Returns the literal colors in the source under `root`.

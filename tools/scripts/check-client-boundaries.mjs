@@ -37,9 +37,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
+// move to 7.1's `typescript/ast` once that API is final.
+import ts from 'typescript-6'
 
-import { packageDirs } from './lib/guarded.mjs'
+import { packageDirs, sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -87,15 +89,7 @@ const packages = new Map(
   ),
 )
 
-const walkFiles = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) {
-      if (entry !== 'node_modules') walkFiles(path, out)
-    } else if (/\.(ts|tsx)$/.test(entry)) out.push(path)
-  }
-  return out
-}
+const walkFiles = (dir) => sourceFiles(dir, '**/*.{ts,tsx}')
 
 const isClientModule = (source) =>
   /^\s*(?:\/\/[^\n]*\n|\/\*[\s\S]*?\*\/\s*)*['"]use client['"]/.test(source)

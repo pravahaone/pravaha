@@ -8,7 +8,7 @@ and the end-to-end suite runs against this app.
 
 ## Run it
 
-From the repository root, with Node 24 and a Postgres database:
+From the repository root, with Node 26 and a Postgres database:
 
 ```shell
 pnpm install

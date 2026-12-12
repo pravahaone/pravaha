@@ -3,7 +3,13 @@
 // the names below. The reference app and the docs site opt in to all of
 // them.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import {
+  existsSync,
+  globSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+} from 'node:fs'
 import { join } from 'node:path'
 
 // The guards an app opts in to by name.
@@ -50,3 +56,26 @@ export const guardedWorkspaces = (root, guard) => [
   ...guardedPackages(root),
   ...guardedApps(root, guard),
 ]
+
+/** The folders no check reads: installs and build output. */
+const NOT_SOURCE = ['node_modules', 'dist', '.next', '.turbo']
+
+/**
+ * Returns the files under `dir` whose path matches `pattern` (Node's
+ * `fs.globSync`), dot folders included, leaving out any folder named in
+ * `skip`. Every check walks the tree through this one call.
+ */
+export const sourceFiles = (dir, pattern, { dot = true, skip = [] } = {}) => {
+  if (!existsSync(dir)) return []
+  const skipped = new Set([...NOT_SOURCE, ...skip])
+  return globSync(dot ? [pattern, `**/.*/${pattern}`] : pattern, {
+    cwd: dir,
+    exclude: (entry) =>
+      skipped.has(
+        typeof entry === 'string' ? entry.split('/').at(-1) : entry.name,
+      ),
+  })
+    .sort()
+    .map((file) => join(dir, file))
+    .filter((file) => statSync(file).isFile())
+}

@@ -5671,6 +5671,10 @@ export interface Product {
   id: string;
   title: string;
   slug: string;
+  /**
+   * Your own code for this item, unique in the store. A spreadsheet import matches rows on it, so an import updates this item instead of adding another.
+   */
+  sku?: string | null;
   description?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
   /**
    * Mark at most one image as primary - the storefront uses the first image if none is marked.
@@ -5714,6 +5718,10 @@ export interface Product {
    */
   weight: number;
   /**
+   * Empty for the standard rate. A code from the tax rates in the store's settings, such as reduced or zero, taxes this product at that class's rate, or at the standard rate where the destination has none.
+   */
+  taxClass?: string | null;
+  /**
    * Enable to assemble this product from other products (e.g. "Field Guides - Full Set" from its 10 volumes, or "New Year Bundle" from unrelated items). Component products stay independently listed and purchasable; buying the bundle does not change their stock.
    */
   isBundle?: boolean | null;
@@ -5727,6 +5735,10 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A cancelled or lapsed order gives its items back. When not ticked, the counts are a record only.
+   */
+  trackStock?: boolean | null;
   /**
    * Stock on hand at each pickup-enabled location. A location left out of this list is not tracked here at all - treat that as unavailable for pickup there, not as zero stock.
    */
@@ -5749,6 +5761,10 @@ export interface Product {
    * This price will also be used for sorting and filtering products. If you have variants enabled then you can enter the lowest or average price to help with search and filtering, but this price will not be used for checkout.
    */
   priceInUSD?: number | null;
+  /**
+   * A higher price shown struck through beside the price, for a sale. Shown only, never charged. In the smallest unit of the currency; leave empty for none.
+   */
+  compareAtPrice?: number | null;
   meta?: {
     title?: string | null;
     /**
@@ -5779,14 +5795,6 @@ export interface Category {
   parent?: (string | null) | Category;
   title: string;
   slug: string;
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5795,6 +5803,14 @@ export interface Category {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
@@ -5816,14 +5832,6 @@ export interface ProductCollection {
    */
   image?: (string | null) | Media;
   slug: string;
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5832,6 +5840,14 @@ export interface ProductCollection {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -5889,6 +5905,14 @@ export interface Variant {
    */
   priceInUSD?: number | null;
   /**
+   * Your own code for this item, unique in the store. A spreadsheet import matches rows on it, so an import updates this item instead of adding another.
+   */
+  sku?: string | null;
+  /**
+   * A higher price shown struck through beside the price, for a sale. Shown only, never charged. In the smallest unit of the currency; leave empty for none.
+   */
+  compareAtPrice?: number | null;
+  /**
    * Optional detail specific to this variant (e.g. "Large, with a gift box") - not shown if left blank.
    */
   description?: string | null;
@@ -5925,6 +5949,10 @@ export interface Variant {
    * In grams. Overrides the product's weight for this variant; leave empty to use the product's.
    */
   weight?: number | null;
+  /**
+   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A cancelled or lapsed order gives its items back. When not ticked, the counts are a record only.
+   */
+  trackStock?: boolean | null;
   /**
    * Stock on hand at each pickup-enabled location. A location left out of this list is not tracked here at all - treat that as unavailable for pickup there, not as zero stock.
    */
@@ -8494,6 +8522,18 @@ export interface Order {
     phone?: string | null;
   };
   /**
+   * The version of the terms of use the buyer accepted with this order. Empty where no terms were published. Set automatically.
+   */
+  termsAcceptedVersion?: string | null;
+  /**
+   * The id of the published version of the terms text that was accepted. Set automatically.
+   */
+  termsAcceptedVersionId?: string | null;
+  /**
+   * When the buyer accepted the terms of use. Set automatically.
+   */
+  termsAcceptedAt?: string | null;
+  /**
    * What was charged, line by line, as priced at confirmation.
    */
   lines?: {
@@ -8518,6 +8558,7 @@ export interface Order {
        */
       rate?: number | null;
       amount?: number | null;
+      included?: boolean | null;
     };
     shipping?: {
       label?: string | null;
@@ -8532,13 +8573,17 @@ export interface Order {
    * The hold on the card and how the order was paid, as the customer sees it. The transaction holds the rest. Capture happens when the order is marked shipped or collected, or by the job on the sixth day.
    */
   payment?: {
-    status?: ('due' | 'authorized' | 'paid' | 'failed' | 'released' | 'refunded') | null;
+    status?: ('due' | 'authorized' | 'paid' | 'partiallyRefunded' | 'failed' | 'released' | 'refunded') | null;
     /**
      * From the payment plugin’s one list of payment methods: a card (or a wallet over one), a bank debit, PayPal, cash, a check, Zelle, or other. The method is the instrument, never the processor.
      */
     method?: string | null;
     cardBrand?: string | null;
     cardLast4?: string | null;
+    /**
+     * What has been refunded of the payment so far, in the smallest unit of the currency.
+     */
+    refundedAmount?: number | null;
     /**
      * How Stripe names the instrument (card, link, us_bank_account, cashapp), for an order Stripe took.
      */
@@ -8599,18 +8644,40 @@ export interface Order {
    */
   contactPhone?: string | null;
   /**
-   * Recorded by staff when the order is handed over or posted. Marking it shipped mails the customer.
+   * What the buyer wrote to the store at checkout, as they wrote it.
+   */
+  note?: string | null;
+  /**
+   * Recorded by staff as the order moves: ready for pickup, shipped or collected. Each step mails the customer, and shipped or collected charges the hold.
    */
   fulfillment: {
-    status: 'pending' | 'shipped' | 'collected';
+    status: 'pending' | 'ready' | 'shipped' | 'collected';
     /**
      * The carrier's reference, if there is one; it goes in the mail.
      */
     trackingReference?: string | null;
     /**
-     * Stamped when the status leaves pending.
+     * Stamped when the order is shipped or collected.
      */
     fulfilledAt?: string | null;
+  };
+  /**
+   * What this order took from stock when it was placed, by location. It is given back once if the order is cancelled or lapses.
+   */
+  stock?: {
+    taken?:
+      | {
+          product: string | Product;
+          variant?: (string | null) | Variant;
+          location: string | Location;
+          quantity: number;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * When the stock was given back. Empty while the order holds it.
+     */
+    returnedAt?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -8679,6 +8746,18 @@ export interface Transaction {
     phone?: string | null;
   };
   /**
+   * The version of the terms of use the buyer accepted with this order. Empty where no terms were published. Set automatically.
+   */
+  termsAcceptedVersion?: string | null;
+  /**
+   * The id of the published version of the terms text that was accepted. Set automatically.
+   */
+  termsAcceptedVersionId?: string | null;
+  /**
+   * When the buyer accepted the terms of use. Set automatically.
+   */
+  termsAcceptedAt?: string | null;
+  /**
    * What was charged, line by line, as priced at confirmation.
    */
   lines?: {
@@ -8703,6 +8782,7 @@ export interface Transaction {
        */
       rate?: number | null;
       amount?: number | null;
+      included?: boolean | null;
     };
     shipping?: {
       label?: string | null;
@@ -8725,6 +8805,10 @@ export interface Transaction {
    * How to reach the customer about this order. Required for a shipment; optional for a pickup.
    */
   contactPhone?: string | null;
+  /**
+   * What the buyer wrote to the store at checkout, as they wrote it.
+   */
+  note?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -11613,10 +11697,10 @@ export interface CategoriesSelect<T extends boolean = true> {
   parent?: T;
   title?: T;
   slug?: T;
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _h_slugPath?: T;
@@ -11631,10 +11715,10 @@ export interface ProductCollectionsSelect<T extends boolean = true> {
   description?: T;
   image?: T;
   slug?: T;
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11667,6 +11751,8 @@ export interface VariantsSelect<T extends boolean = true> {
   options?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  sku?: T;
+  compareAtPrice?: T;
   description?: T;
   images?:
     | T
@@ -11686,6 +11772,7 @@ export interface VariantsSelect<T extends boolean = true> {
   scanCode?: T;
   scanCodeFormat?: T;
   weight?: T;
+  trackStock?: T;
   inventoryByLocation?:
     | T
     | {
@@ -11730,6 +11817,7 @@ export interface VariantOptionsSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
+  sku?: T;
   description?: T;
   images?:
     | T
@@ -11751,6 +11839,7 @@ export interface ProductsSelect<T extends boolean = true> {
   scanCode?: T;
   scanCodeFormat?: T;
   weight?: T;
+  taxClass?: T;
   isBundle?: T;
   bundleItems?:
     | T
@@ -11759,6 +11848,7 @@ export interface ProductsSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
+  trackStock?: T;
   inventoryByLocation?:
     | T
     | {
@@ -11771,6 +11861,7 @@ export interface ProductsSelect<T extends boolean = true> {
   variants?: T;
   priceInUSDEnabled?: T;
   priceInUSD?: T;
+  compareAtPrice?: T;
   meta?:
     | T
     | {
@@ -11844,6 +11935,9 @@ export interface OrdersSelect<T extends boolean = true> {
         country?: T;
         phone?: T;
       };
+  termsAcceptedVersion?: T;
+  termsAcceptedVersionId?: T;
+  termsAcceptedAt?: T;
   lines?:
     | T
     | {
@@ -11864,6 +11958,7 @@ export interface OrdersSelect<T extends boolean = true> {
           | {
               rate?: T;
               amount?: T;
+              included?: T;
             };
         shipping?:
           | T
@@ -11880,6 +11975,7 @@ export interface OrdersSelect<T extends boolean = true> {
         method?: T;
         cardBrand?: T;
         cardLast4?: T;
+        refundedAmount?: T;
         processorMethod?: T;
         authorizedAt?: T;
         captureBy?: T;
@@ -11903,12 +11999,27 @@ export interface OrdersSelect<T extends boolean = true> {
   fulfillmentMethod?: T;
   pickupLocation?: T;
   contactPhone?: T;
+  note?: T;
   fulfillment?:
     | T
     | {
         status?: T;
         trackingReference?: T;
         fulfilledAt?: T;
+      };
+  stock?:
+    | T
+    | {
+        taken?:
+          | T
+          | {
+              product?: T;
+              variant?: T;
+              location?: T;
+              quantity?: T;
+              id?: T;
+            };
+        returnedAt?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -11964,6 +12075,9 @@ export interface TransactionsSelect<T extends boolean = true> {
         country?: T;
         phone?: T;
       };
+  termsAcceptedVersion?: T;
+  termsAcceptedVersionId?: T;
+  termsAcceptedAt?: T;
   lines?:
     | T
     | {
@@ -11984,6 +12098,7 @@ export interface TransactionsSelect<T extends boolean = true> {
           | {
               rate?: T;
               amount?: T;
+              included?: T;
             };
         shipping?:
           | T
@@ -11996,6 +12111,7 @@ export interface TransactionsSelect<T extends boolean = true> {
   fulfillmentMethod?: T;
   pickupLocation?: T;
   contactPhone?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -13098,7 +13214,11 @@ export interface StoreSetting {
       }[]
     | null;
   /**
-   * A rate by the order's destination: the pickup location's country and region, or the shipping address's. Unmatched destinations are taxed at 0%.
+   * Tick when your prices already include tax, as is usual where prices are shown with VAT. The tax is then taken out of the prices for the order's tax line instead of being added to them.
+   */
+  pricesIncludeTax?: boolean | null;
+  /**
+   * A rate by the order's destination: the pickup location's country and region, or the shipping address's, and by tax class for products that name one. Unmatched destinations are taxed at 0%.
    */
   taxRates?:
     | {
@@ -13357,6 +13477,10 @@ export interface StoreSetting {
          * The code of a state or province, where the country needs one; leave empty for the whole country.
          */
         region?: string | null;
+        /**
+         * Empty for the standard rate. A code such as reduced or zero makes this the rate for products of that tax class.
+         */
+        taxClass?: string | null;
         percent: number;
         id?: string | null;
       }[]
@@ -13657,11 +13781,13 @@ export interface StoreSettingsSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  pricesIncludeTax?: T;
   taxRates?:
     | T
     | {
         country?: T;
         region?: T;
+        taxClass?: T;
         percent?: T;
         id?: T;
       };

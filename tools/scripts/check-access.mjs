@@ -35,12 +35,14 @@
 // plugin brings. Neither is repeated here.
 //
 // Usage: node tools/scripts/check-access.mjs [--endpoints]   (exit 1 on findings)
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
+// move to 7.1's `typescript/ast` once that API is final.
+import ts from 'typescript-6'
 
-import { packageDirs } from './lib/guarded.mjs'
+import { packageDirs, sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 /** Where a route handler is listed: beside its app. */
@@ -68,16 +70,10 @@ const WHO = new Set([
 ])
 const CAPABILITY = /^[a-z][a-z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/
 
-const walk = (dir, out = []) => {
-  if (!existsSync(dir)) return out
-  for (const name of readdirSync(dir)) {
-    if (SKIP_DIRS.has(name)) continue
-    const path = join(dir, name)
-    if (statSync(path).isDirectory()) walk(path, out)
-    else if (/\.(ts|tsx)$/.test(name) && !name.endsWith('.d.ts')) out.push(path)
-  }
-  return out
-}
+const walk = (dir) =>
+  sourceFiles(dir, '**/*.{ts,tsx}', { skip: [...SKIP_DIRS] }).filter(
+    (file) => !file.endsWith('.d.ts'),
+  )
 
 const rel = (file) => relative(ROOT, file)
 

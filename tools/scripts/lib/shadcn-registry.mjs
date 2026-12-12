@@ -6,16 +6,12 @@
 // folder to that lock, offline.
 import { execFileSync, spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import {
-  existsSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  writeFileSync,
-} from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { sourceFiles } from './guarded.mjs'
 
 /** The workspace root. */
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -183,11 +179,7 @@ const declared = (workspace) => {
   ])
 }
 
-const filesIn = (dir) =>
-  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = join(dir, entry.name)
-    return entry.isDirectory() ? filesIn(path) : [path]
-  })
+const filesIn = (dir) => sourceFiles(dir, '**/*')
 
 /** The npm packages the files in a folder import, by name. */
 const packagesImportedIn = (folder) =>

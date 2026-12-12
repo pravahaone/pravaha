@@ -429,7 +429,6 @@ const DEV_DEPENDENCIES: readonly string[] = [
   '@types/node',
   '@types/react',
   '@types/react-dom',
-  '@typescript/native',
   'babel-plugin-react-compiler',
   'oxlint',
   'oxlint-tsgolint',

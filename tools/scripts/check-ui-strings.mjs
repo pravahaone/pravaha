@@ -62,12 +62,14 @@
 //
 // Usage: node tools/scripts/check-ui-strings.mjs [--lower | --list <path>]   (exit 1 on findings)
 
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
+// move to 7.1's `typescript/ast` once that API is final.
+import ts from 'typescript-6'
 
-import { guardedWorkspaces } from './lib/guarded.mjs'
+import { guardedWorkspaces, sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -140,15 +142,8 @@ const EXEMPT = /\bui-string:/
 /** Two letters in a row, once character references (`&copy;`, `&nbsp;`) are set aside. */
 const hasLanguage = (text) => /\p{L}{2,}/u.test(text.replace(/&#?\w+;/g, ''))
 
-const tsxFiles = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    if (SKIP_DIRS.has(entry) || entry.startsWith('.')) continue
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) tsxFiles(full, out)
-    else if (entry.endsWith('.tsx')) out.push(full)
-  }
-  return out
-}
+const tsxFiles = (dir) =>
+  sourceFiles(dir, '**/*.tsx', { dot: false, skip: [...SKIP_DIRS] })
 
 /** The string literals an expression can evaluate to, where that is plain to see. */
 const literalsOf = (node, out = []) => {

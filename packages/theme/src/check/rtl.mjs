@@ -1,22 +1,20 @@
 /**
- * Guard against directional styling that breaks under an RTL locale, where
- * the class lint cannot see it. A physical class (`ml-`, `text-left`, …) is
- * `better-tailwindcss/enforce-logical-properties`'s, in the lint config.
+ * A check for directional styling that breaks under a right-to-left locale
+ * where the class lint cannot see it; a physical class (`ml-`, `text-left`,
+ * …) is the lint's (`better-tailwindcss/enforce-logical-properties`).
  *
- * Two rules with different scopes:
+ * 1. An inline style names the logical property (`paddingInlineStart`), not
+ *    the physical one (`paddingLeft`). Files `exclude` matches are skipped
+ *    (the generated shadcn primitives, where a hand edit would be
+ *    overwritten), and so are comments.
+ * 2. An icon whose glyph points along the inline axis (`ChevronLeft`,
+ *    `ArrowRight`, …) carries `rtl:rotate-180`, since logical padding mirrors
+ *    the box, not the glyph. Every file is read, generated ones included,
+ *    because regeneration drops the class.
  *
- * 1. Inline styles name the logical property (`paddingInlineStart`), not
- *    the physical one (`paddingLeft`). Generated shadcn primitives are
- *    excluded: they are regenerated, and a hand edit would be overwritten.
- * 2. Icons whose glyph points along the inline axis (`ChevronLeft`,
- *    `ArrowRight`, …) must carry `rtl:rotate-180`. Logical padding mirrors the
- *    box, not the glyph. This rule is NOT excluded for generated primitives,
- *    because regeneration silently drops the class.
- *
- * Comments are skipped by tracking block-comment state, not by line prefix:
- * a checker that flags its own documentation gets switched off.
+ * @packageDocumentation
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { globSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
@@ -33,19 +31,18 @@ const PHYSICAL_STYLE =
 const DIRECTIONAL_ICON =
   /<((?:Chevron|Arrow|Caret|Move|CircleArrow|SquareArrow|CornerUp|CornerDown)[A-Za-z]*?(?:Left|Right)[A-Za-z]*)\b/g
 
-/** Either mirroring spelling counts. */
+/** The classes that mirror an icon: a 180° turn or a horizontal flip. */
 const MIRRORED = /rtl:(-?rotate-180|scale-x-\[?-1\]?)/
 
-const walk = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    const full = path.join(dir, entry)
-    if (statSync(full).isDirectory()) walk(full, out)
-    else if (/\.tsx?$/.test(entry)) out.push(full)
-  }
-  return out
-}
+const walk = (dir) =>
+  globSync(['**/*.{ts,tsx}', '**/.*/**/*.{ts,tsx}'], { cwd: dir })
+    .sort()
+    .map((file) => path.join(dir, file))
 
 /**
+ * Returns the physical inline styles and the unmirrored directional icons
+ * under `root`.
+ *
  * @param {{ root: string | string[], exclude?: RegExp[], cwd?: string }} options
  *   `root` is one directory or several; `exclude` removes files from rule 1
  *   only (paths relative to `cwd`).

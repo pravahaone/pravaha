@@ -16,12 +16,14 @@
 //
 // Usage: node tools/scripts/check-panel-keys.mjs   (exit 1 on findings)
 
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
+// move to 7.1's `typescript/ast` once that API is final.
+import ts from 'typescript-6'
 
-import { packageDirs } from './lib/guarded.mjs'
+import { packageDirs, sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GENERATED = [
@@ -94,17 +96,10 @@ const namespaceOf = (dir) => {
 const KEYS = Object.fromEntries(namespaces.map(namespaceOf))
 const KEY = new RegExp(`^(${Object.keys(KEYS).join('|')}):([A-Za-z0-9_.-]+)$`)
 
-const sources = (dir, out = []) => {
-  for (const entry of readdirSync(dir)) {
-    if (['node_modules', 'dist', '.next', 'translations'].includes(entry))
-      continue
-    const path = join(dir, entry)
-    if (statSync(path).isDirectory()) sources(path, out)
-    else if (/\.(ts|tsx)$/.test(entry) && !/\.d\.ts$/.test(entry))
-      out.push(path)
-  }
-  return out
-}
+const sources = (dir) =>
+  sourceFiles(dir, '**/*.{ts,tsx}', { skip: ['translations'] }).filter(
+    (file) => !file.endsWith('.d.ts'),
+  )
 
 const files = [
   ...packageDirs(ROOT).flatMap((dir) => {

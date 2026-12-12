@@ -40,11 +40,11 @@
     "@swc/cli": "catalog:",
     "@swc/core": "catalog:",
     "@types/node": "catalog:",
-    "@typescript/native": "catalog:",
     "oxfmt": "catalog:",
     "rimraf": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
+    "typescript-6": "catalog:",
     "vitest": "catalog:"
   }
 }

@@ -16,9 +16,9 @@
     "test:unit": "node --test test/"
   },
   "dependencies": {
-    "fumadocs-core": "16.20.1",
-    "fumadocs-mdx": "16.0.1",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.1",
+    "fumadocs-core": "16.20.4",
+    "fumadocs-mdx": "16.1.2",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@16.20.4",
     "lucide-react": "catalog:",
     "next": "catalog:",
     "react": "catalog:",
@@ -32,13 +32,12 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
-    "@typescript/native": "catalog:",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
     "tsx": "catalog:",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
-    "typescript": "catalog:",
+    "typescript": "catalog:typedoc",
     "zod": "catalog:"
   },
   "pravaha": {
