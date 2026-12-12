@@ -10,7 +10,12 @@ import { listingItemsOf } from '@pravahaone/payload-content/server/listing'
 import { RESERVATION_PATHS } from '@pravahaone/payload-reservation'
 
 import config from '../../dev/reservation.config'
-import { accessOf, capabilityScope, declarationOf } from '../../src/access'
+import {
+  accessOf,
+  capabilityScope,
+  declarationOf,
+  userHasPermissionIn,
+} from '../../src/access'
 import { grantRole, revokeRole } from '../../src/cli/users'
 import {
   accountNavOf,
@@ -44,11 +49,25 @@ describe('reservationPlugin() under pravaha()', () => {
       'reservation.coordinateStaysAt',
       'reservation.checkInGuestsAt',
       'reservation.manageEvents',
-      'reservation.stayWithoutCharge',
       'reservation.manageStaySetup',
     ]) {
       expect(capabilities.get(key)?.module, key).toBe('reservation')
     }
+    // A member's perk: held without two-step verification, and not the
+    // module's staff to deny-by-default access.
+    expect(capabilities.get('reservation.stayWithoutCharge')?.module).toBe(
+      'reservation-perks',
+    )
+    expect(roles.get('reservation:free-stay')?.requires).toEqual({
+      twoFactor: false,
+    })
+    expect(
+      userHasPermissionIn(
+        accessOf(payload),
+        { grants: [{ role: 'reservation:free-stay' }] },
+        'reservation',
+      ),
+    ).toBe(false)
     // The desk is a site page: its role opens no panel.
     expect(roles.get('reservation:check-in')?.grants).toEqual([
       'reservation.checkInGuestsAt',

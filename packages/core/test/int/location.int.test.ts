@@ -78,7 +78,8 @@ describe('locationPlugin() under pravaha()', () => {
     expect(
       declarationOf(defaultAccess.own.get('collections.locations.read')),
     ).toEqual({
-      kind: 'public',
+      capabilities: ['location.manageLocations'],
+      kind: 'narrowed',
     })
     // A transparent 1×1 PNG, re-encoded as itself.
     const png = Buffer.from(

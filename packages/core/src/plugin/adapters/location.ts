@@ -137,7 +137,11 @@ export const closeLocation = (config: Config): void => {
     collections: {
       activities: keptBy(MANAGE_ACTIVITIES),
       'legal-entities': keptBy(MANAGE_LEGAL_ENTITIES),
-      locations: keptBy(MANAGE_LOCATIONS),
+      // Narrowed to the active locations for anyone; every one for whoever keeps them.
+      locations: {
+        ...keptBy(MANAGE_LOCATIONS),
+        read: { capabilities: [MANAGE_LOCATIONS], kind: 'narrowed' },
+      },
     },
   })
 }

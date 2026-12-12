@@ -156,7 +156,16 @@ const ROLES = (
   description: inEveryLanguage(`reservation.roles.${key}.description`),
   grants: [...grants] as string[],
   ...(PER_LOCATION_ROLES.has(key) ? { scope: 'location' as const } : {}),
+  // A member's perk, not staff's: held without two-step verification.
+  ...(key === 'free-stay' ? { requires: { twoFactor: false } } : {}),
 })) satisfies RoleInput[]
+
+/**
+ * The module the free-stay perk is registered under: not the module's own,
+ * so deny-by-default access does not take its holder for the module's
+ * staff on every collection of it.
+ */
+const PERKS_MODULE = 'reservation-perks'
 
 /** The capabilities only stays ask for. */
 const STAYS_CAPABILITIES = new Set<string>(
@@ -328,7 +337,16 @@ export const withReservation = (
     options?.stays === true
       ? { capabilities: CAPABILITIES, roles: ROLES }
       : WITHOUT_STAYS
-  registerCapabilities(config, 'reservation', capabilities)
+  registerCapabilities(
+    config,
+    'reservation',
+    capabilities.filter(({ key }) => key !== STAY_WITHOUT_CHARGE),
+  )
+  registerCapabilities(
+    config,
+    PERKS_MODULE,
+    capabilities.filter(({ key }) => key === STAY_WITHOUT_CHARGE),
+  )
   registerRoles(config, 'reservation', roles)
   registerDefaultAccess(config, 'reservation', {
     collections: {
