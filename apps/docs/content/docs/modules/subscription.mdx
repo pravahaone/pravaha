@@ -63,7 +63,7 @@ plugins: [
 | ---------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `access`               | `object`                                                       | Required. Staff permissions, each `({ req }) => boolean`: `readIssues`, `resendIssues`, `manageIssueRecords`, `manageSubscribers`, `removeSuppressions`. A member always keeps their own subscriptions                                            |
 | `collections`          | `SubscriptionCollection[]`                                     | The collections whose documents email their tags' subscribers. A slug reads the fields of Payload's website template posts. An object `{ slug, toIssue?, tagsField?, readersOnly? }` reads another shape. See [Publish to send](#publish-to-send) |
-| `blocks`               | `Record<string, BlockRenderer>`                                | Email renderers by block slug, for the blocks a listed collection's body may hold. A body with a block that has no renderer is refused, and the issue names the block                                                                             |
+| `blocks`               | `Record<string, BlockRenderer>`                                | Email renderers by block slug, for the blocks a listed collection's body may hold. A block with no renderer links to the page; with no page, the body is refused and the issue names the block                                                                           |
 | `tags`                 | `string`                                                       | The collection subscriptions point at. Default `tags`                                                                                                                                                                                             |
 | `cancelWindowMinutes`  | `number`                                                       | How long a new issue waits before it sends. `0` sends at the next queue run. Default `15`                                                                                                                                                         |
 | `digest`               | `{ hour?, weekday? }`                                          | When digests go out: `hour` on the site's clock (`site.timeZone`), and `weekday` for weekly tags. Default: Mondays, 07:00                                                                                                                         |
@@ -160,6 +160,12 @@ in an old email still works.
   Changing `PAYLOAD_SECRET` ends every unsubscribe link already sent.
 </Callout>
 
+An issue's footer names the tags the reader subscribed to and has a link for
+each, `Unsubscribe from {tag}`, beside "Unsubscribe from all". A tag's link
+carries `tag`, the tag's id, which the `GET` redirect passes on to the page;
+a tag whose slug changed since the mail was sent is still found. The
+`List-Unsubscribe` header always ends everything.
+
 With no tag, an unsubscribe ends every subscription and adds the address to
 the do-not-mail list (`suppressions`). Dropping one tag does not. A
 suppression's reason decides whether it can be undone:
@@ -192,6 +198,11 @@ Later edits change the page, never an inbox.
    within the window is sent to nobody, and its issue is dropped. A language
    unpublished on its own is left out, and its readers get the default
    language.
+
+When the document has a page, the email's heading links to it and the email
+ends with a `Read on {site}` button. A block with no mail renderer becomes a
+line, "This part is best seen on our site", linking to the page. An
+email-only document with such a block is refused.
 
 An issue goes to whoever was subscribed when it was made. Its
 `recipientCount` is counted before the first email, so a finished issue
@@ -226,6 +237,15 @@ issue. It refuses a document that is unpublished or under no subscribable
 tag. `/api/issues/preview` gives the count of recipients to confirm. For a
 list too long to count in ten seconds, it gives the subscribed rows as an
 upper bound, with `estimated` set.
+
+### Preview and test
+
+"Preview the mail" and "Send a test to me", in the sidebar for staff who may
+send again, call `POST /api/issues/test` with `{ collection, id, locale }`.
+It renders the document's latest version, a draft included, as an issue in
+that language and emails it to the staff member, the subject marked
+`[Test]` and the footer's links dead. With `preview: true` it only returns
+`{ subject, html }`, which the panel shows. Nothing is scheduled.
 
 ## Send a digest
 
@@ -351,7 +371,7 @@ module does not ship ([translate](/docs/modules/translate)).
 | `subscriptionScheduleIssue`     | Creates an issue for a document, for code that queues it by slug, such as the event reminder                                                                                                                                                             |
 | `subscriptionCollectDigests`    | Hourly: collects each digest tag's documents into an issue                                                                                                                                                                                               |
 | `subscriptionDeleteUnconfirmed` | Daily: deletes subscribers whose every subscription is still pending a week after the link expired                                                                                                                                                       |
-| Endpoints                       | `/api/subscribers/subscribe`, `confirm-subscription`, `unsubscribe` (`GET`, `POST`), `preferences` (`GET`, `POST`); `/api/issues/preview`, `resend`, `:id/cancel`, `:id/resume`; the webhook                                                             |
+| Endpoints                       | `/api/subscribers/subscribe`, `confirm-subscription`, `unsubscribe` (`GET`, `POST`), `preferences` (`GET`, `POST`); `/api/issues/preview`, `resend`, `test`, `:id/cancel`, `:id/resume`; the webhook                                                           |
 
 The module reserves `/newsletter/confirm` and `/newsletter/unsubscribe`
 (`SUBSCRIPTION_PATHS`). Under Pravaha, core adds a Notifications entry to the

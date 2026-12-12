@@ -360,8 +360,9 @@ go into the browser bundle.
 `RichText` lays out a Lexical rich-text field for email, in your theme's
 colors and fonts, with every link absolute. Images use the smallest
 generated size that covers the column twice. Internal links resolve
-through `hrefFor`, which defaults to `defaultHrefFor`: pages at the locale
-root, other collections under their slug.
+through `hrefFor`, which defaults to `defaultHrefFor`: the document's
+stored `path` under the locale, else pages at the locale root and other
+collections under their slug.
 
 Blocks render through `blocks`, a map from block slug to a renderer. A
 block with no renderer is left out, so a sender checks

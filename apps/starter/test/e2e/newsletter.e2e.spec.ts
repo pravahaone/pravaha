@@ -37,6 +37,12 @@ const bodyWithBanner = (text: string, banner: string): Post['content'] => {
   } as Post['content']
 }
 
+/** An issue's "Unsubscribe from all" link: the one with a token and no tag. */
+const unsubscribeAllIn = (text: string): string =>
+  (text.match(/https?:\/\/[^\s<>"')\]]+/g) ?? []).find(
+    (url) => url.includes('token=') && !url.includes('tag='),
+  )!
+
 /**
  * The newsletter, end to end, through the mail sink: a footer subscription
  * becomes a confirmation request in the subscriber's language, the
@@ -341,10 +347,15 @@ test.describe('newsletter', () => {
     expect(content.en?.subject).toBe('September letter, corrected')
     expect(content.es?.html).toContain('Noticias del mes')
 
-    const unsubscribe = actionLinkIn(mail.text)
-    const url = new URL(unsubscribe)
+    const url = new URL(unsubscribeAllIn(mail.text))
     expect(url.pathname).toBe('/api/subscribers/unsubscribe')
     expect(url.searchParams.get('locale')).toBe('es')
+    // The footer names the topic and has a link that leaves only it, by the
+    // tag's id, which a renamed slug does not change.
+    expect(mail.text).toContain('porque te suscribiste a Carta mensual en')
+    expect(new URL(actionLinkIn(mail.text)).searchParams.get('tag')).toBe(
+      String(tagId),
+    )
   })
 
   test('sending again is a staff action with a reason, cancellable inside the window', async ({
@@ -411,6 +422,41 @@ test.describe('newsletter', () => {
     await expect(
       page.getByText('Cancelled. Nothing will be sent.'),
     ).toBeVisible()
+    expect((await issuesOf(postId)).totalDocs).toBe(1)
+  })
+
+  test('staff preview the mail and send a test of it to their own address', async ({
+    context,
+  }) => {
+    test.skip(!subscribed, 'needs the post the earlier tests published')
+
+    const admin = await auth.signInAsAdmin(context)
+    const after = mailSink.latestFor(admin.email)?.file
+    const subject = '[Prueba] Carta de septiembre'
+
+    const shown = await context.request.post('/api/issues/test', {
+      data: { collection: 'posts', id: postId, locale: 'es', preview: true },
+    })
+    expect(shown.status()).toBe(200)
+    const preview = (await shown.json()) as { html: string; subject: string }
+    expect(preview.subject).toBe(subject)
+    expect(preview.html).toContain('Noticias del mes')
+    expect(preview.html).toContain('Leer en ')
+
+    const sent = await context.request.post('/api/issues/test', {
+      data: { collection: 'posts', id: postId, locale: 'es' },
+    })
+    expect(sent.status()).toBe(200)
+    await expect
+      .poll(
+        () =>
+          mailSink
+            .all(admin.email, after)
+            .filter((mail) => mail.subject === subject).length,
+        { timeout: 20_000 },
+      )
+      .toBe(1)
+    // A test schedules nothing for subscribers.
     expect((await issuesOf(postId)).totalDocs).toBe(1)
   })
 
@@ -497,7 +543,7 @@ test.describe('newsletter', () => {
     test.skip(!subscribed, 'needs the subscriber the first test confirms')
 
     const issue = mailSink.latestFor(email)!
-    const link = actionLinkIn(issue.text)
+    const link = unsubscribeAllIn(issue.text)
 
     // A person's client opening the header link is redirected to the page.
     const redirect = await request.get(link, { maxRedirects: 0 })

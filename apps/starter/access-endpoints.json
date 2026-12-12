@@ -23,6 +23,7 @@
   "collections.issues POST /:id/resume": "subscription.resendIssues",
   "collections.issues POST /preview": "subscription.readIssues",
   "collections.issues POST /resend": "subscription.resendIssues",
+  "collections.issues POST /test": "subscription.resendIssues",
   "collections.legal-documents GET /policy-check": "content.updateLegalDocuments",
   "collections.orders GET /:id/view": "owner — a guest's order, opened by its link's key; an account's is its customer's",
   "collections.orders POST /:id/cancel": "owner — the order's customer, or a guest holding its link's key",

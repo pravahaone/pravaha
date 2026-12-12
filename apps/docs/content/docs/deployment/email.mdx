@@ -11,6 +11,7 @@ which core's `emailSettings()` and `smsSettings()` read and check.
 - [Choose an email adapter](#choose-an-email-adapter)
 - [Set the sender](#set-the-sender)
 - [Record bounces and complaints](#record-bounces-and-complaints)
+- [Send queued mail](#send-queued-mail)
 - [Turn off the mail sink](#turn-off-the-mail-sink)
 - [Send text messages](#send-text-messages)
 - [Register the sender number](#register-the-sender-number)
@@ -67,6 +68,16 @@ not retried.
 
 SMTP has no delivery events, since a bounce comes back as an email. Over
 SMTP, only unsubscribes add to the do-not-mail list.
+
+## Send queued mail
+
+A request's own mail goes right after its response. Everything else,
+retries included, is sent by your scheduler through Payload's job run: the
+starter's `vercel.json` calls `/api/payload-jobs/run?allQueues=true` and
+`/api/payload-jobs/run?queue=mail&limit=10` every minute. Payload's run
+takes 10 jobs a call unless the URL carries `limit`, and runs them side by
+side, so keep the email call's `limit` within what your provider accepts at
+once.
 
 ## Turn off the mail sink
 

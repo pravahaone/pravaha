@@ -291,7 +291,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'subscription.capabilities.manageSubscribers':
       'Leer la lista de suscriptores y la lista de exclusión de envíos, añadir una dirección a cualquiera de las dos, corregir una fila y eliminar un suscriptor. No quitar una dirección de la lista de exclusión: eso enviaría correo a alguien que pidió silencio.',
     'subscription.capabilities.removeSuppressions':
-      'Quitar una dirección de la lista de exclusión de envíos, lo que permite volver a escribirle después de que pidiera silencio, rebotara o fuera suprimida. Ningún rol la incluye: es del superusuario.',
+      'Quitar o cambiar una entrada de la lista de exclusión de envíos, lo que puede permitir volver a escribir a una dirección después de que pidiera silencio, rebotara o fuera suprimida. Ningún rol la incluye: es del superusuario.',
     'subscription.events.remindDaysBefore':
       'Días antes del evento para recordar a los suscriptores',
     'subscription.events.remindDaysBeforeDescription':

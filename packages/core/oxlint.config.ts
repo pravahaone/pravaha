@@ -12,5 +12,10 @@ export default {
       files: ['src/env/**'],
       rules: { 'pravaha/restricted-syntax': 'off' },
     },
+    {
+      // Resolves the zone the site names to the runtime's spelling.
+      files: ['src/env/parsers.ts'],
+      rules: { 'pravaha/zone-reads': 'off' },
+    },
   ],
 }

@@ -4,6 +4,10 @@
     {
       "path": "/api/payload-jobs/run?allQueues=true",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/payload-jobs/run?queue=mail&limit=10",
+      "schedule": "* * * * *"
     }
   ]
 }

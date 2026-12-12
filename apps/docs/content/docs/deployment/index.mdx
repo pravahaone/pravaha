@@ -91,12 +91,17 @@ On a container platform, `vercel.json` is ignored. Four things change:
 
 1. In `next.config.ts`, set `output: 'standalone'`, and set
    `outputFileTracingRoot` to the repository's root.
-2. Call the job queue every minute from the platform's scheduler:
+2. Call the job queue every minute from the platform's scheduler, the
+   same two calls `vercel.json` makes:
 
    ```sh
    curl -fsS -H "Authorization: Bearer $CRON_SECRET" \
      "https://example.com/api/payload-jobs/run?allQueues=true"
+   curl -fsS -H "Authorization: Bearer $CRON_SECRET" \
+     "https://example.com/api/payload-jobs/run?queue=mail&limit=10"
    ```
+
+   Any scheduler that can call a URL with the bearer secret does the same.
 
    Call the route even on a container that keeps running. Payload's
    `jobs.autoRun` and `payload jobs:run` run jobs outside a request, where a
@@ -355,8 +360,10 @@ edited, removed or no longer the oldest migration.
 
 Scheduled and queued work runs on Payload's
 [Jobs Queue](https://payloadcms.com/docs/jobs-queue/overview), and only when
-something calls `GET /api/payload-jobs/run?allQueues=true`. On Vercel, the cron in
-`vercel.json` calls it every minute.
+something calls `GET /api/payload-jobs/run`. On Vercel, the crons in
+`vercel.json` make two calls every minute: `?allQueues=true` for every
+queue, and `?queue=mail&limit=10` for email alone, so email neither waits
+behind other jobs nor crowds them out.
 
 The queue accepts a request with `Authorization: Bearer <CRON_SECRET>`.
 Vercel sends that header with each cron call when the project has
@@ -370,9 +377,11 @@ session. A call runs any schedules that are due, unless it adds
 - `mail`, where an email written during a save waits for the save to finish
 
 Email queued during a request is sent once the response is out, through
-Next.js's `after`. The cron sends the rest: email queued by a seed, a script
+Next.js's `after`. The crons send the rest: email queued by a seed, a script
 or a job, and email the provider refused and that is waiting to be tried
-again.
+again. Payload runs the jobs of one call side by side, and the email
+provider takes about 10 requests a second, so the email call keeps
+`limit=10`.
 
 Without a scheduler, pages and the admin panel still work, but queued and
 scheduled work stops. For example:

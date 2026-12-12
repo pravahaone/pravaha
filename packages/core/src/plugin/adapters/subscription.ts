@@ -99,6 +99,7 @@ const SUBSCRIPTION_ACCESS: AccessDeclarations = {
   [SUPPRESSIONS_SLUG]: {
     ...WORKS_THE_LISTS,
     delete: asks(REMOVE_SUPPRESSIONS),
+    update: asks(REMOVE_SUPPRESSIONS),
   },
 }
 

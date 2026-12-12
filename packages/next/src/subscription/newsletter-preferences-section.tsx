@@ -66,20 +66,27 @@ export const NewsletterPreferencesSection = ({
     setSelected(activeSlugsKey === '' ? [] : activeSlugsKey.split(','))
   }
 
-  // What a save says: the tags a suppression held back, or that the
-  // rest is saved (pending, where a link went out).
+  // What a save says: the tags a suppression held back, those that wait
+  // on a link sent a short time ago, or that the rest is saved (pending,
+  // where a link went out).
   const save = useMutation({
     mutationFn: async (): Promise<{ error?: string; notice?: string }> => {
       const saved = await savePreferences({ locale, tags: selected })
       if (!saved.ok) throw new FormRefusal(t('saveFailed'))
-      const blocked = saved.blockedTags
-      if (blocked.length > 0) {
-        const blockedNames = tags
+      const { blockedTags: blocked, skippedTags: skipped } = saved
+      const namesOf = (slugs: string[]) =>
+        (tags
           ? tags
-              .filter((tag) => blocked.includes(tag.slug))
+              .filter((tag) => slugs.includes(tag.slug))
               .map((tag) => tag.title)
-          : blocked
-        return { error: t('blocked', { tags: blockedNames.join(', ') }) }
+          : slugs
+        ).join(', ')
+      if (blocked.length > 0) {
+        return { error: t('blocked', { tags: namesOf(blocked) }) }
+      }
+      // A link went out a short time ago, so none went for these.
+      if (skipped.length > 0) {
+        return { error: t('skipped', { tags: namesOf(skipped) }) }
       }
       // A newly checked tag that was neither active nor blocked has just
       // been sent a confirmation link: nothing is subscribed until it is
