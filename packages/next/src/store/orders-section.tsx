@@ -108,9 +108,12 @@ const canPayAgain = (order: OrderRow): boolean =>
   (order.fulfillment?.status ?? 'pending') === 'pending' &&
   order.payment?.status === 'failed'
 
-const titleOf = (
-  product: null | string | undefined | { title?: null | string },
-) => (typeof product === 'object' && product?.title ? product.title : null)
+/**
+ * Returns an item's product or variant as the list names it; a variant's
+ * title carries its product's and its options.
+ */
+const titleOf = (doc: null | string | undefined | { title?: null | string }) =>
+  typeof doc === 'object' && doc?.title ? doc.title : null
 
 // ui-string: card brands are names, the same in every language
 const CARD_BRAND_NAMES: Record<string, string> = {
@@ -390,7 +393,8 @@ const OrderDetails = ({
           {(order.items ?? []).map((item, index) => (
             <div className="contents" key={index}>
               <dt className="text-muted-foreground">
-                {titleOf(item.product) ?? t('item')} × {item.quantity}
+                {titleOf(item.variant) ?? titleOf(item.product) ?? t('item')} ×{' '}
+                {item.quantity}
               </dt>
               <dd />
             </div>
@@ -696,7 +700,10 @@ const OrdersContent = ({
                 <ul className="text-sm text-muted-foreground">
                   {(order.items ?? []).map((item, index) => (
                     <li key={index}>
-                      {titleOf(item.product) ?? t('item')} × {item.quantity}
+                      {titleOf(item.variant) ??
+                        titleOf(item.product) ??
+                        t('item')}{' '}
+                      × {item.quantity}
                     </li>
                   ))}
                 </ul>

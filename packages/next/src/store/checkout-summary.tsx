@@ -23,20 +23,24 @@ const REFUSAL_KEYS = {
 /**
  * The estimate before the card is asked for: the coupon box and the
  * lines the server priced (subtotal, each discount, tax, shipping and
- * the total), or why the order cannot be completed yet. The lines are
- * the server's; nothing here computes a price.
+ * the total), or why the order cannot be completed yet, the server's
+ * reason where it refused to price it. The lines are the server's;
+ * nothing here computes a price.
  */
 export const CheckoutSummary = ({
   couponCode,
   format,
   loading,
   onCouponChange,
+  refused,
   response,
 }: {
   couponCode: string
   format: (amount: number) => string
   loading: boolean
   onCouponChange: (code: string) => void
+  /** Why the server refused to price the order, in words. */
+  refused: null | string
   response: null | QuoteResponse
 }) => {
   const t = useTranslations('store.summary')
@@ -129,6 +133,8 @@ export const CheckoutSummary = ({
             </dd>
           </div>
         </dl>
+      ) : refused && !loading ? (
+        <FormStatus error={refused} />
       ) : (
         <p className="text-sm text-muted-foreground">
           {loading ? t('pricing') : t('chooseFirst')}

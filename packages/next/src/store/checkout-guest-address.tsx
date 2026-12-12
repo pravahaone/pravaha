@@ -3,8 +3,6 @@
 import { useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
-import { defaultCountries } from '@payloadcms/plugin-ecommerce/client/react'
-
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
   PostalAddressFields,
@@ -19,12 +17,10 @@ import type { ShippingAddressInput } from '@pravahaone/payload-store/lib'
 import { usePravahaForm } from '@pravahaone/ui/components/form/form'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
-/** The countries the ecommerce plugin ships to. */
-const SHIPPING_COUNTRIES = defaultCountries.map((option) => option.value)
-
 /**
- * A shipping address given for this order: who receives it and where,
- * kept on the order. A guest's is never saved; a member may also save its
+ * A shipping address given for this order: who receives it and where, in
+ * any country, kept on the order; the summary says where the store's rates
+ * do not ship. A guest's is never saved; a member may also save its
  * address to their profile (`onSaveToProfile`), the one address book. Once
  * given it reads as one line the customer may change.
  */
@@ -53,15 +49,12 @@ export const CheckoutGuestAddress = ({
   const locale = useLocale()
   const [problems, setProblems] = useState<PostalAddressProblems>({})
   const [profileFailed, setProfileFailed] = useState(false)
-  const country = SHIPPING_COUNTRIES.includes(defaultCountry)
-    ? defaultCountry
-    : SHIPPING_COUNTRIES[0]!
 
   const form = usePravahaForm({
     defaultValues: {
       address: postalAddressForEdit({
         city: given?.city ?? '',
-        country: given?.country ?? country,
+        country: given?.country ?? defaultCountry,
         extendedAddress: given?.addressLine2 ?? '',
         postalCode: given?.postalCode ?? '',
         state: given?.state ?? '',
@@ -167,7 +160,6 @@ export const CheckoutGuestAddress = ({
         <form.Field name="address">
           {(field) => (
             <PostalAddressFields
-              countries={SHIPPING_COUNTRIES}
               idPrefix="checkout-guest"
               locale={locale}
               onChange={(next) => {

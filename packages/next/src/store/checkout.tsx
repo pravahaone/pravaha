@@ -28,6 +28,7 @@ import { turnstileEnabled, useRefusalMessage } from '@pravahaone/core/react'
 import { Media, useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
+import { confirmMemberOrder } from '@pravahaone/payload-store/api'
 import { useCartQuote } from '@pravahaone/payload-store/client/react'
 import {
   guestOrderPath,
@@ -193,6 +194,7 @@ const CheckoutForm = ({
   const { clearSession } = useEcommerce()
   const { currency, formatCurrency: formatIn } = useCurrency()
   const t = useTranslations('store.checkout')
+  const tSummary = useTranslations('store.summary')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const formatAs = useFormattingLocale()
   const formatCurrency = useCallback(
@@ -291,8 +293,8 @@ const CheckoutForm = ({
         return
       }
       setLeaving(true)
-      // A guest's cart is spent; the next visit opens a new one.
-      if (result.orderKey) clearSession()
+      // The cart is spent; the next visit opens a new one.
+      clearSession()
       router.push(placedPath(locale, result))
     },
     onSettled: () => {
@@ -304,15 +306,21 @@ const CheckoutForm = ({
   const step = pay.isPending ? pay.variables.kind : null
 
   // Stripe's page returns with the Checkout session in the query. The
-  // order is recorded from it once the cart it was for is restored, once
-  // rather than on every read of it, and the page says the order is being
-  // placed until that ends; a failure is reported and the payment step
-  // comes back.
+  // order is recorded from it once, rather than on every read of it: a
+  // member's by their account, a guest's once the cart it was for is
+  // restored. The page says the order is being placed until that ends; a
+  // failure is reported and the payment step comes back.
   const [returnError, setReturnError] = useState<null | string>(null)
   const recordReturnedOrder = useEffectEvent((sessionID: string) =>
-    confirmOrder('stripe', { additionalData: { sessionID } })
+    (user
+      ? confirmMemberOrder(sessionID).then((confirmed) => {
+          if (!confirmed.ok) throw new Error(JSON.stringify(confirmed.refused))
+          return confirmed.result
+        })
+      : confirmOrder('stripe', { additionalData: { sessionID } })
+    )
       .then((placed) => {
-        if ((placed as Placed).orderKey) clearSession()
+        clearSession()
         router.push(placedPath(locale, placed as Placed))
       })
       .catch((error: unknown) =>
@@ -323,12 +331,13 @@ const CheckoutForm = ({
   // StrictMode runs effects twice in development; a session is confirmed
   // once.
   const confirmed = useRef<null | string>(null)
+  const member = Boolean(user)
   useEffect(() => {
-    if (cartId == null || !returnedSession) return
+    if ((!member && cartId == null) || !returnedSession) return
     if (confirmed.current === returnedSession) return
     confirmed.current = returnedSession
     void recordReturnedOrder(returnedSession)
-  }, [returnedSession, cartId])
+  }, [returnedSession, cartId, member])
   const placing =
     step === 'pickup' ||
     leaving ||
@@ -366,7 +375,13 @@ const CheckoutForm = ({
   // The last quote stays on screen while the next is asked for.
   const quoting =
     quoteInputs !== null && (quote.isPending || quote.isPlaceholderData)
-  const quoteResponse = quoteInputs ? (quote.data ?? null) : null
+  // A refused quote shows its reason, never the last price.
+  const quoteResponse =
+    quoteInputs && !quote.isError ? (quote.data ?? null) : null
+  const quoteRefused =
+    quoteInputs && quote.isError
+      ? reasonOf(quote.error, tSummary('quoteFailed'), refusal)
+      : null
 
   const onChoice = useCallback((next: FulfillmentChoice) => setChoice(next), [])
 
@@ -636,6 +651,7 @@ const CheckoutForm = ({
           format={formatCurrency}
           loading={quoting}
           onCouponChange={setCouponCode}
+          refused={quoteRefused}
           response={quoteResponse}
         />
       </section>

@@ -185,8 +185,11 @@ export function AddToCartSection({
           id="product-quantity"
           min={1}
           onChange={(event) =>
-            setQuantity(Math.max(1, Number(event.target.value) || 1))
+            setQuantity(
+              Math.max(1, Math.floor(Number(event.target.value)) || 1),
+            )
           }
+          step={1}
           type="number"
           value={quantity}
         />

@@ -2371,6 +2371,14 @@ export interface Location {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * Overrides the app’s self-service edit and cancel deadline for reservations and registrations at this location. Leave empty for the app’s. An event’s own override takes precedence over this one when both are set.
    */
@@ -2403,14 +2411,6 @@ export interface Location {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4840,6 +4840,14 @@ export interface Event {
     image?: (string | null) | Media;
     description?: string | null;
   };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   tags?: (string | Tag)[] | null;
   newsletter?: {
     /**
@@ -4867,14 +4875,6 @@ export interface Event {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7199,14 +7199,6 @@ export interface Activity {
     until?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
     id?: string | null;
   }[];
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -7215,6 +7207,14 @@ export interface Activity {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -10990,6 +10990,8 @@ export interface LocationsSelect<T extends boolean = true> {
       };
   slug?: T;
   pages?: T;
+  createdBy?: T;
+  updatedBy?: T;
   selfServiceDeadlineHours?: T;
   guestContact?:
     | T
@@ -11003,8 +11005,6 @@ export interface LocationsSelect<T extends boolean = true> {
   offersPickup?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11066,10 +11066,10 @@ export interface ActivitiesSelect<T extends boolean = true> {
         until?: T;
         id?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11221,6 +11221,8 @@ export interface EventsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
   tags?: T;
   newsletter?:
     | T
@@ -11232,8 +11234,6 @@ export interface EventsSelect<T extends boolean = true> {
       };
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -12302,6 +12302,10 @@ export interface PaymentInstruction {
     relationTo: 'users';
     value: string | User;
   } | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The give page offers a donor giving by card or bank account a box, unticked, to add the processor’s fee so the whole of their gift arrives. What they add is part of their donation and of its receipt. Enter your card rates as the processor’s dashboard shows them: a nonprofit rate once it is granted.
    */
@@ -12359,10 +12363,6 @@ export interface PaymentInstruction {
         id?: string | null;
       }[]
     | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -13438,6 +13438,7 @@ export interface PaymentInstructionsSelect<T extends boolean = true> {
         id?: T;
       };
   updatedBy?: T;
+  createdBy?: T;
   processingFee?:
     | T
     | {
@@ -13464,7 +13465,6 @@ export interface PaymentInstructionsSelect<T extends boolean = true> {
         link?: T;
         id?: T;
       };
-  createdBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
