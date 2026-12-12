@@ -265,8 +265,8 @@ better-auth-ui and shadcn files are unchanged.
 
 ```shell
 pnpm test:unit
-pnpm test:int:fresh            # every package's integration suite
-pnpm test:int:fresh store      # one package's
+pnpm test:int:fresh            # every package's and plugin's integration suite
+pnpm test:int:fresh store      # one plugin's, by its folder name
 pnpm starter test:int          # the app's, on the migrated database
 pnpm starter test:e2e
 ```
@@ -281,8 +281,8 @@ push at it.
 
 `pnpm test:int:fresh` runs them:
 
-1. For each package, it drops and creates `pravaha_int_<package>` and hands
-   it to the suite.
+1. For each package in `packages/` and `plugins/packages/`, it drops and
+   creates `pravaha_int_<package>` and hands it to the suite.
 2. It runs core's suite first and alone, then the rest three at a time. Set
    `--jobs <n>` or `PRAVAHA_INT_JOBS` to change that. A machine with fewer
    than four cores runs one at a time.

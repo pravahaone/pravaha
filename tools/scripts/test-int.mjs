@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Every package's integration suite, each against a database made for the
- * run: `node tools/scripts/test-int.mjs [package…] [--keep]`.
+ * The integration suite of every package in `packages/` and
+ * `plugins/packages/`, each against a database made for the run:
+ * `node tools/scripts/test-int.mjs [package…] [--keep]`, a package named by
+ * its folder.
  *
  * A package's suite boots Payload on its `dev/` config, which pushes the
  * schema; a push onto last week's schema stops to ask about a rename, so a
@@ -23,7 +25,7 @@
  * end-to-end run uses (`pnpm starter test:int`).
  */
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { availableParallelism } from 'node:os'
 import path from 'node:path'
@@ -52,9 +54,32 @@ const jobs =
       ? 3
       : 1
 
-const available = readdirSync(path.join(root, 'packages')).filter((name) =>
-  existsSync(path.join(root, 'packages', name, 'vitest.int.config.ts')),
+/** The folders under `dir` with an integration suite. */
+const suitesIn = (dir) =>
+  readdirSync(path.join(root, dir)).filter((name) =>
+    existsSync(path.join(root, dir, name, 'vitest.int.config.ts')),
+  )
+// How each suite is started, from the root. A plugin goes by its exact
+// package name: pnpm run inside `plugins/` would treat it as its own
+// workspace and install there.
+const commands = new Map(
+  suitesIn('packages').map((name) => [
+    name,
+    ['--dir', path.join('packages', name), 'test:int'],
+  ]),
 )
+for (const name of suitesIn('plugins/packages')) {
+  const manifest = path.join(root, 'plugins/packages', name, 'package.json')
+  const packageName = existsSync(manifest)
+    ? JSON.parse(readFileSync(manifest, 'utf8')).name
+    : undefined
+  if (!packageName) {
+    console.error(`test-int: plugins/packages/${name} has no package name.`)
+    process.exit(2)
+  }
+  commands.set(name, ['--filter', packageName, 'run', 'test:int'])
+}
+const available = [...commands.keys()]
 const unknown = named.filter((name) => !available.includes(name))
 if (unknown.length > 0) {
   console.error(
@@ -124,23 +149,16 @@ const runSuite = async (name) => {
   const started = Date.now()
   const output = []
   const status = await new Promise((resolve) => {
-    const child = spawn(
-      'pnpm',
-      // By its folder, not a package name built from it: a filter that
-      // matches nothing runs nothing and passes.
-      ['--dir', path.join('packages', name), 'test:int'],
-      {
-        cwd: root,
-        env: {
-          ...process.env,
-          FORCE_COLOR: process.env.FORCE_COLOR ?? '1',
-          PAYLOAD_SECRET:
-            process.env.PAYLOAD_SECRET ?? 'integration-tests-only',
-          [variable]: urlFor(database),
-        },
-        stdio: ['ignore', 'pipe', 'pipe'],
+    const child = spawn('pnpm', commands.get(name), {
+      cwd: root,
+      env: {
+        ...process.env,
+        FORCE_COLOR: process.env.FORCE_COLOR ?? '1',
+        PAYLOAD_SECRET: process.env.PAYLOAD_SECRET ?? 'integration-tests-only',
+        [variable]: urlFor(database),
       },
-    )
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
     child.stdout.on('data', (chunk) => output.push(chunk))
     child.stderr.on('data', (chunk) => output.push(chunk))
     child.on('error', (error) => {

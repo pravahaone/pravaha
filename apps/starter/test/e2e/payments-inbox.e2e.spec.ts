@@ -91,7 +91,7 @@ test.describe('the payments inbox', () => {
       await page.getByRole('button', { name: 'Read the export' }).click()
       await expect(
         page.getByText(
-          '1 new, 0 already in the inbox, 0 other rows passed over.',
+          '1 new, 0 already in the inbox, 0 other rows passed over, 0 rows not read.',
         ),
       ).toBeVisible()
     }
