@@ -20,7 +20,6 @@
     "./editor": "./src/editor/index.ts",
     "./env": "./src/env/index.ts",
     "./fields": "./src/fields/index.ts",
-    "./hooks": "./src/hooks/index.ts",
     "./lib": "./src/lib/index.ts",
     "./media": "./src/media/index.ts",
     "./plugin": "./src/plugin/index.ts",
