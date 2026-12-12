@@ -509,7 +509,7 @@ describe('who changes a person’s record, and keeps records about them', () => 
       data: {
         createdBy: asStamp(colleague),
         detail: 'Closure requested by phone.',
-        event: 'closure-requested',
+        event: 'other',
         user: person.id,
       } as never,
       depth: 0,

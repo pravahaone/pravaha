@@ -24,6 +24,7 @@ import {
   bylineNames,
   postPath,
 } from '@pravahaone/payload-content/lib'
+import { addressReaderLinks } from '@pravahaone/payload-content/registries'
 import {
   feedPath,
   getImageURL,
@@ -288,7 +289,10 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
 
       <Section as="div" flush="top">
         <RichText
-          data={post.content}
+          data={await addressReaderLinks(
+            { locale, payload, user: null },
+            post.content,
+          )}
           enableGutter={false}
           reading={{ locale, payload }}
           registry={sections}

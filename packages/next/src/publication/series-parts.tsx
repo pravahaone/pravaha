@@ -8,25 +8,36 @@ import type {
 /**
  * The parts of a series, across the publications that carry them, with the
  * part being read marked. `hrefOf` maps a part to its page, since the
- * locale prefix is the app's.
+ * locale prefix is the app's; `href` is the series page, which the label
+ * links to. Beside an entry it shows only where there is another part.
  */
 export function SeriesParts({
   current,
+  href,
   hrefOf,
   label,
   parts,
   partLabel,
 }: {
-  current: number | string
+  current?: number | string
+  href?: string
   hrefOf: (publication: Publication, entry: PublicationEntry) => string
   label: string
   parts: readonly (PublicationEntry & { publication: Publication })[]
   partLabel: (part: number) => string
 }) {
-  if (parts.length < 2) return null
+  if (parts.length < (current === undefined ? 1 : 2)) return null
   return (
     <nav aria-label={label} className="rounded-lg border border-border p-4">
-      <p className="mb-2 font-medium">{label}</p>
+      <p className="mb-2 font-medium">
+        {href ? (
+          <Link className="hover:underline" href={href}>
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </p>
       <ol className="flex list-none flex-col gap-1 p-0 text-sm">
         {parts.map((part) => (
           <li key={part.id}>

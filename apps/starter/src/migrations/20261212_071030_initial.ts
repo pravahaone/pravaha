@@ -17,7 +17,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_pronouns" AS ENUM('he-him', 'she-her', 'they-them');
   CREATE TYPE "public"."enum_users_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_user_documents_category" AS ENUM('general', 'tax-receipt');
-  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erasure-warned', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-refused', 'sar-answered', 'terms-accepted', 'tiers-changed', 'other');
+  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erasure-warned', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-restriction-lifted', 'age-refused', 'sar-answered', 'terms-accepted', 'tiers-changed', 'two-factor-reset', 'other');
   CREATE TYPE "public"."enum_user_merge_requests_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'expired');
   CREATE TYPE "public"."enum_incoming_payments_allocations_kind" AS ENUM('settle', 'create', 'attach');
   CREATE TYPE "public"."enum_incoming_payments_kind" AS ENUM('payment', 'refund');
@@ -198,6 +198,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_registrations_party_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_registrations_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_registrations_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
+  CREATE TYPE "public"."enum_registrations_guest_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_registrations_status" AS ENUM('pending', 'confirmed', 'waitlisted', 'cancelled', 'attended');
   CREATE TYPE "public"."enum_registrations_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_registrations_payment_status" AS ENUM('none', 'due', 'processing', 'reported', 'paid');
@@ -221,6 +222,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_reservations_party_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_reservations_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_reservations_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
+  CREATE TYPE "public"."enum_reservations_guest_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_reservations_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'no-show');
   CREATE TYPE "public"."enum_reservations_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_reservations_purpose" AS ENUM('personal-retreat', 'family-visit', 'volunteer-work', 'event-attendance', 'other');
@@ -262,10 +264,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_issues_status" AS ENUM('scheduled', 'sending', 'sent', 'failed');
   CREATE TYPE "public"."enum_subscribers_subscriptions_status" AS ENUM('pending', 'subscribed', 'unsubscribed');
   CREATE TYPE "public"."enum_suppressions_reason" AS ENUM('unsubscribed', 'bounced', 'complained', 'erased', 'manual');
-  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
-  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
-  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
+  CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
   CREATE TYPE "public"."enum_payment_instructions_methods_offered_for" AS ENUM('donations', 'bookings', 'orders');
   CREATE TYPE "public"."enum_payment_instructions_methods_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_payment_instructions_methods_bank_details" AS ENUM('on-request', 'published');
@@ -519,6 +521,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"email" varchar NOT NULL,
   	"email_verified" boolean DEFAULT false,
   	"two_factor_enabled" boolean DEFAULT false,
+  	"two_factor_reset_at" timestamp(3) with time zone,
+  	"two_factor_reset_token_hash" varchar,
   	"phone_number" varchar,
   	"phone_number_verified" boolean DEFAULT false,
   	"image" varchar,
@@ -1809,6 +1813,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"review_note" varchar,
   	"review_by_id" uuid,
   	"review_at" timestamp(3) with time zone,
+  	"review_consent_wording" varchar,
   	"access" varchar DEFAULT 'member' NOT NULL,
   	"album_access" varchar,
   	"prefix" varchar DEFAULT '',
@@ -2664,7 +2669,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"published_on" timestamp(3) with time zone,
   	"provenance" "enum_publications_provenance" DEFAULT 'authored',
   	"original_id" uuid,
-  	"epub_stale" boolean DEFAULT false,
+  	"epub_changed_at" timestamp(3) with time zone,
   	"epub_generated_at" timestamp(3) with time zone,
   	"access" "enum_publications_access" DEFAULT 'member',
   	"source_updated_at" timestamp(3) with time zone,
@@ -2705,7 +2710,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_published_on" timestamp(3) with time zone,
   	"version_provenance" "enum__publications_v_version_provenance" DEFAULT 'authored',
   	"version_original_id" uuid,
-  	"version_epub_stale" boolean DEFAULT false,
+  	"version_epub_changed_at" timestamp(3) with time zone,
   	"version_epub_generated_at" timestamp(3) with time zone,
   	"version_access" "enum__publications_v_version_access" DEFAULT 'member',
   	"version_source_updated_at" timestamp(3) with time zone,
@@ -2849,8 +2854,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"publication_id" uuid NOT NULL,
   	"kind" "enum_publication_files_kind" DEFAULT 'original' NOT NULL,
   	"locale" varchar,
-  	"content_hash" varchar,
-  	"access" "enum_publication_files_access" DEFAULT 'member' NOT NULL,
+  	"built_from" timestamp(3) with time zone,
+  	"access" "enum_publication_files_access" DEFAULT 'member',
   	"prefix" varchar DEFAULT '',
   	"_objectkey" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -3444,7 +3449,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"guest_email" varchar,
   	"guest_phone" varchar,
   	"guest_honorific" varchar,
-  	"guest_address" varchar,
+  	"guest_address_street_address" varchar,
+  	"guest_address_extended_address" varchar,
+  	"guest_address_city" varchar,
+  	"guest_address_state" varchar,
+  	"guest_address_postal_code" varchar,
+  	"guest_address_country" "enum_registrations_guest_address_country",
   	"guest_locale" varchar,
   	"guest_notes" varchar,
   	"booked_by_id" uuid,
@@ -3677,7 +3687,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"guest_email" varchar,
   	"guest_phone" varchar,
   	"guest_honorific" varchar,
-  	"guest_address" varchar,
+  	"guest_address_street_address" varchar,
+  	"guest_address_extended_address" varchar,
+  	"guest_address_city" varchar,
+  	"guest_address_state" varchar,
+  	"guest_address_postal_code" varchar,
+  	"guest_address_country" "enum_reservations_guest_address_country",
   	"guest_locale" varchar,
   	"guest_notes" varchar,
   	"start_time" timestamp(3) with time zone NOT NULL,
@@ -5946,6 +5961,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "users_phones_number_idx" ON "users_phones" USING btree ("number");
   CREATE INDEX "users_public_id_idx" ON "users" USING btree ("public_id");
   CREATE UNIQUE INDEX "users_email_idx" ON "users" USING btree ("email");
+  CREATE INDEX "users_two_factor_reset_token_hash_idx" ON "users" USING btree ("two_factor_reset_token_hash");
   CREATE UNIQUE INDEX "users_phone_number_idx" ON "users" USING btree ("phone_number");
   CREATE INDEX "users_deletion_token_hash_idx" ON "users" USING btree ("deletion_token_hash");
   CREATE UNIQUE INDEX "users_stripe_customer_id_idx" ON "users" USING btree ("stripe_customer_id");
@@ -8049,6 +8065,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_registrations_party_gender";
   DROP TYPE "public"."enum_registrations_payment_entries_method";
   DROP TYPE "public"."enum_registrations_payment_entries_source";
+  DROP TYPE "public"."enum_registrations_guest_address_country";
   DROP TYPE "public"."enum_registrations_status";
   DROP TYPE "public"."enum_registrations_gender";
   DROP TYPE "public"."enum_registrations_payment_status";
@@ -8072,6 +8089,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_reservations_party_gender";
   DROP TYPE "public"."enum_reservations_payment_entries_method";
   DROP TYPE "public"."enum_reservations_payment_entries_source";
+  DROP TYPE "public"."enum_reservations_guest_address_country";
   DROP TYPE "public"."enum_reservations_status";
   DROP TYPE "public"."enum_reservations_gender";
   DROP TYPE "public"."enum_reservations_purpose";

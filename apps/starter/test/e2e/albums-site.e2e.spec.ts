@@ -10,7 +10,8 @@ import { expect, test } from './fixtures/test'
  * by key and closes on Escape; every picture is fetched from its generated
  * sizes, never through the image optimizer. A members' album asks a
  * signed-out reader to sign in and is kept out of the index and of search
- * engines. An event's page lists the albums of its photos.
+ * engines. A large album shows its photos a hundred at a time. An event's
+ * page lists the albums of its photos.
  */
 
 const auth = new AuthFixtures()
@@ -89,7 +90,7 @@ test.describe('the albums on the site', () => {
     const thumbnails = page.locator('[data-album-photo]')
     await expect(thumbnails).toHaveCount(2)
     await expect(
-      page.getByText('to see all the photos in this album'),
+      page.getByText('to see more photos in this album'),
     ).toBeVisible()
     await expect(
       page.getByRole('link', { name: 'Ask us to remove it' }),
@@ -128,7 +129,7 @@ test.describe('the albums on the site', () => {
     await memberPage.goto(`/en/albums/${slug}`)
     await expect(memberPage.locator('[data-album-photo]')).toHaveCount(3)
     await expect(
-      memberPage.getByText('to see all the photos in this album'),
+      memberPage.getByText('to see more photos in this album'),
     ).toHaveCount(0)
     await signedIn.close()
   })
@@ -168,6 +169,29 @@ test.describe('the albums on the site', () => {
     await memberPage.goto('/en/albums')
     await expect(memberPage.getByRole('link', { name: slug })).toBeVisible()
     await signedIn.close()
+  })
+
+  test('a large album shows its photos a hundred at a time, with a link to show more', async ({
+    page,
+  }) => {
+    test.slow()
+    const { slug } = await publishedAlbum(
+      'public',
+      Array.from({ length: 101 }, () => 'public'),
+    )
+
+    await page.goto(`/en/albums/${slug}`)
+    const thumbnails = page.locator('[data-album-photo]')
+    await expect(thumbnails).toHaveCount(100)
+    await expect(page.getByText('101 photos')).toBeVisible()
+    await page
+      .getByRole('link', { exact: true, name: 'Show more photos' })
+      .click()
+    await expect(page).toHaveURL(new RegExp(`/en/albums/${slug}\\?page=2$`))
+    await expect(thumbnails).toHaveCount(101)
+    await expect(
+      page.getByRole('link', { exact: true, name: 'Show more photos' }),
+    ).toHaveCount(0)
   })
 
   test('an event’s page lists the albums of its photos', async ({ page }) => {

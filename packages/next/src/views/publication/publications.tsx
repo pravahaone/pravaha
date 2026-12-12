@@ -5,15 +5,22 @@ import { getTranslations } from 'next-intl/server'
 
 import type { Payload } from 'payload'
 
-import { Media, RichText } from '@pravahaone/next/content'
+import { Media, Pagination, RichText } from '@pravahaone/next/content'
 import {
   Contents,
   DownloadLink,
   PublicationCard,
 } from '@pravahaone/next/publication'
-import { publicationOptions } from '@pravahaone/payload-publication'
-import { publicationPath } from '@pravahaone/payload-publication/lib'
 import {
+  numberedKind,
+  publicationOptions,
+} from '@pravahaone/payload-publication'
+import {
+  entryNumbers,
+  publicationPath,
+} from '@pravahaone/payload-publication/lib'
+import {
+  addressBookLinks,
   readDownload,
   readEntries,
   readPublication,
@@ -25,9 +32,10 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, pageMetadata, readerOf } from '../shared/site'
+import { contentOf, localeIn, readerOf } from '../shared/site'
 
 type PublicationArgs = ViewArgs<{ locale: string; slug: string }>
+type PublicationsArgs = ViewArgs<{ locale: string; pageNumber?: string }>
 
 type Translate = Awaited<ReturnType<typeof getTranslations<'publication'>>>
 
@@ -55,23 +63,31 @@ export const publicationOf: (
   readPublication(await readerOf(config, locale), slug),
 )
 
-/** The publications the reader may see, as cards. */
-export async function PublicationsPage({ config, params }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+/**
+ * A page of the publications the reader may see, as cards: `<basePath>`
+ * is page 1, `<basePath>/page/<n>` the rest.
+ */
+export async function PublicationsPage({ config, params }: PublicationsArgs) {
+  const { locale: raw, pageNumber } = await params
+  const locale = await localeIn(config, raw)
+  const page = pageNumber === undefined ? 1 : Number(pageNumber)
+  if (!Number.isInteger(page) || page < 1) notFound()
   const t = await getTranslations({ locale, namespace: 'publication' })
   const reader = await readerOf(config, locale)
-  const publications = await readPublications(reader)
+  const publications = await readPublications(reader, { page })
+  // Past the last page is not a page; the first stays one, empty or not.
+  if (page > 1 && publications.docs.length === 0) notFound()
   const { basePath } = publicationOptions(reader.payload)
 
   return (
     <>
       <PageHeader lede={t('intro')} title={t('title')} />
       <Section as="div">
-        {publications.length === 0 ? (
+        {publications.docs.length === 0 ? (
           <p className="text-muted-foreground">{t('empty')}</p>
         ) : (
           <CardGrid columns={4}>
-            {publications.map((publication) => (
+            {publications.docs.map((publication) => (
               <li key={publication.id}>
                 <PublicationCard
                   href={publicationPath(basePath, locale, publication.slug)}
@@ -82,26 +98,58 @@ export async function PublicationsPage({ config, params }: ViewArgs) {
             ))}
           </CardGrid>
         )}
+        {publications.totalPages > 1 && (
+          <Pagination
+            base={publicationPath(basePath, locale)}
+            className="mt-section-tight"
+            page={page}
+            totalPages={publications.totalPages}
+          />
+        )}
       </Section>
     </>
   )
 }
 
-/** The publications page's title. */
-export const generatePublicationsMetadata = pageMetadata('publication', 'title')
+/**
+ * Returns the publications page's title, with its number from page 2 on.
+ */
+export async function generatePublicationsMetadata({
+  config,
+  params,
+}: PublicationsArgs): Promise<Metadata> {
+  const { locale: raw, pageNumber } = await params
+  const t = await getTranslations({
+    locale: await localeIn(config, raw),
+    namespace: 'publication',
+  })
+  return {
+    title: pageNumber ? t('titlePage', { page: pageNumber }) : t('title'),
+  }
+}
 
 /** A publication's front page: its cover, summary, contents and download. */
 export async function PublicationPage({ config, params }: PublicationArgs) {
   const { locale: raw, slug } = await params
   const locale = await localeIn(config, raw)
   const publication = await publicationOf(config, locale, slug)
-  if (!publication) notFound()
-
   const reader = await readerOf(config, locale)
-  const [t, tree, download] = await Promise.all([
+  if (!publication) {
+    // An address no publication has goes to the redirect rules.
+    const { Redirects } = contentOf(config)
+    const url = publicationPath(
+      publicationOptions(reader.payload).basePath,
+      locale,
+      slug,
+    )
+    return <Redirects locale={locale} url={url} />
+  }
+
+  const [t, tree, download, summary] = await Promise.all([
     getTranslations({ locale, namespace: 'publication' }),
     readEntries(reader, publication.id),
     readDownload(reader, publication),
+    publication.summary ? addressBookLinks(reader, publication.summary) : null,
   ])
   const base = publicationPath(
     publicationOptions(reader.payload).basePath,
@@ -132,7 +180,7 @@ export async function PublicationPage({ config, params }: PublicationArgs) {
           />
         ) : (
           publication.provenance === 'authored' &&
-          publication.epubStale && (
+          publication.epubChangedAt && (
             <p className="text-sm text-muted-foreground">
               {t('downloadPending')}
             </p>
@@ -152,14 +200,21 @@ export async function PublicationPage({ config, params }: PublicationArgs) {
           />
         )}
         <div className="flex flex-col gap-8">
-          {publication.summary && (
-            <RichText data={publication.summary} enableGutter={false} />
-          )}
+          {summary && <RichText data={summary} enableGutter={false} />}
           <section aria-labelledby="contents-heading">
             <h2 className="mb-4 font-heading text-2xl" id="contents-heading">
               {t('contents')}
             </h2>
-            <Contents base={base} label={t('contents')} tree={tree} />
+            <Contents
+              base={base}
+              label={t('contents')}
+              numbers={
+                numberedKind(reader.payload, publication.kind)
+                  ? entryNumbers(tree)
+                  : undefined
+              }
+              tree={tree}
+            />
           </section>
         </div>
       </Section>

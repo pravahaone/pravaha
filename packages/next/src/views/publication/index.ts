@@ -10,3 +10,4 @@ export {
   generatePublicationsMetadata,
   PublicationsPage,
 } from './publications'
+export { generateSeriesMetadata, SeriesPage } from './series'

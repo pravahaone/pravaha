@@ -97,4 +97,36 @@ test.describe('a permanent rule', () => {
     await fixtures.cleanup()
     await auth.cleanup()
   })
+
+  test('is served with 308, and a temporary one with 307', async ({
+    context,
+    page,
+  }) => {
+    await auth.signInAs(context, 'content:administrator')
+    const target = await fixtures.page({ bodyText: 'The rule reaches here.' })
+    const reference = { relationTo: 'pages', value: target.id }
+
+    for (const type of ['308', '307']) {
+      const from = `/${target.slug}-${type}`
+      // Through the server, so its cached rules are refreshed.
+      const created = await context.request.post('/api/redirects', {
+        data: { from, to: { reference, type: 'reference' }, type },
+      })
+      expect(created.status(), `${type} rule created`).toBe(201)
+      fixtures.track('redirects', (await created.json()).doc.id)
+
+      const response = await page.request.get(`/en${from}`, {
+        maxRedirects: 0,
+      })
+      expect(response.status(), `${type} rule served`).toBe(Number(type))
+      const locations = response
+        .headersArray()
+        .filter((header) => header.name.toLowerCase() === 'location')
+        .map((header) => header.value)
+      expect(locations.length).toBeGreaterThan(0)
+      for (const location of locations) {
+        expect(location).toBe(`/en/${target.slug}`)
+      }
+    }
+  })
 })

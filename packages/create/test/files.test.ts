@@ -83,3 +83,44 @@ describe("the reference app's files", () => {
     }
   })
 })
+
+describe("the site's origin in next.config.ts", () => {
+  it("is read by core's reader, in the scaffold and the starter alike", async () => {
+    const { nextConfigFile } = await import('../src/configs')
+    const starter = readFileSync(
+      join(ROOT, 'apps/starter/next.config.ts'),
+      'utf8',
+    )
+    for (const config of [
+      nextConfigFile(new Set(), { workspace: false }),
+      starter,
+    ]) {
+      expect(config).toContain(
+        "import { serverUrlFrom } from '@pravahaone/core/server-url'",
+      )
+      expect(config).not.toContain('process.env.VERCEL_URL')
+      // HTTPS only, on every host, not just where Vercel adds it.
+      expect(config).toContain("key: 'Strict-Transport-Security'")
+    }
+  })
+})
+
+describe('the proxy and the adapters a site keeps', () => {
+  // A fix to the session gate, the locale prefixing or the reading of a
+  // variable reaches a site made earlier only if these files hold none.
+  it('name the adapters and leave the rest to the packages', () => {
+    for (const path of [
+      'src/proxy.ts',
+      'src/adapters/database.ts',
+      'src/adapters/delivery.ts',
+      'src/adapters/storage.ts',
+      'src/adapters/wallets.ts',
+    ]) {
+      expect(PACKED, path).toHaveProperty([path])
+      const source = readFileSync(join(APP, path), 'utf8')
+      expect(source, path).not.toContain('process.env')
+      expect(source, path).not.toContain('NextResponse')
+      expect(source.split('\n').length, path).toBeLessThan(40)
+    }
+  })
+})

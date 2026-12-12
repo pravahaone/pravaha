@@ -15,6 +15,7 @@ import {
 } from '@pravahaone/next/content'
 import { contentSlugsOf } from '@pravahaone/payload-content'
 import { breadcrumbJsonLd, pagePath } from '@pravahaone/payload-content/lib'
+import { addressReaderLinks } from '@pravahaone/payload-content/registries'
 import type { Page } from '@pravahaone/payload-content/types'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
@@ -134,6 +135,12 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
     payloadOf(config),
     trailOf(config, page, locale),
   ])
+  // Links to a module's documents, as a publication's entries, take their
+  // paths.
+  const { hero, layout } = await addressReaderLinks(
+    { locale, payload, user: null },
+    { hero: page.hero, layout: page.layout },
+  )
 
   return (
     // A hero meets the header: each block's `Section` owns its own spacing.
@@ -154,9 +161,9 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
         label={t('edit')}
       />
 
-      <RenderHero {...page.hero} registry={sections} />
+      <RenderHero {...hero} registry={sections} />
       <RenderBlocks
-        blocks={page.layout}
+        blocks={layout}
         document={
           page.id
             ? { collection: contentSlugsOf(payload).pages, id: String(page.id) }

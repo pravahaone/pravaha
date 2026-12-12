@@ -58,7 +58,7 @@ plugins: [
 | Option                                            | Type                                   | Description                                                                                                                                                                                                                                                                                |
 | ------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `access`                                          | `object`                               | Required. Staff permissions, each `({ req }) => boolean`: `managePublications`, `managePublicationFiles`, `deletePublicationFiles`, `readRestrictedPublications`. See [Decide who may read a publication](#decide-who-may-read-a-publication)                                              |
-| `kinds`                                           | `PublicationKind[]`                    | The kinds a publication may be, each `{ label, value }`, in place of the built-in `periodical`. The first is a new publication's. Stored as text, so a site changes its list without a migration. A label is a string or a key of the `publication` namespace. Default `PUBLICATION_KINDS` |
+| `kinds`                                           | `PublicationKind[]`                    | The kinds a publication may be, each `{ label, value }`, in place of the built-in `periodical`. The first is a new publication's. Stored as text, so a site changes its list without a migration. A label is a string or a key of the `publication` namespace. `numbered: true` numbers a kind's entries. Default `PUBLICATION_KINDS` |
 | `epub`                                            | `Record<kind, boolean \| { locales }>` | Which kinds get an ePub, by `value`: `true`, `false`, or `{ locales: ['en'] }`. A key that names no kind stops the start. Default: every kind, every language                                                                                                                              |
 | `files.staticDir`                                 | `string`                               | Where local storage keeps the generated and uploaded files. Never under `public/`: the files are served only through Payload's file route, which checks read access. Default `publication-files/`                                                                                          |
 | `basePath`                                        | `string`                               | The path the reader's pages are mounted under, which search and listings link to and the module reserves. Default `/publications`                                                                                                                                                          |
@@ -111,9 +111,21 @@ unique within the publication, for the reader's URL and the search row. A
 parent must belong to the same publication. The path helpers are the content
 module's, shared with `pages`.
 
+An entry has one address in every language: its slug and path are not
+localized. Localizing them later would move every stored address and break
+every link to an entry.
+
 Moving or renaming an entry rewrites its descendants' paths without saving
 them again, so a change an editor has pending on a published entry is not
 published by it.
+
+An editor orders siblings by dragging. For an entry with a pending draft,
+Payload saves the new order as a draft, so the site shows it when that entry
+is published.
+
+A kind with `numbered: true` numbers its entries from their place in the
+tree (`1`, `1.1`, `1.2`) in the contents, an entry's title and the ePub.
+Nothing is stored.
 
 Each entry has an `order` among its siblings, a rich text body (headings to
 `h4`, lists, quotes, rules and uploads), a byline and authors, a series and
@@ -128,7 +140,8 @@ kind. One job runs and one waits per publication and language.
 1. The job renders the published entries in tree order to XHTML with
    Payload's `convertLexicalToHTML`. A heading carries its anchor, and an
    upload becomes an image inside the book.
-2. It builds the EPUB 3 package: the contents as nested lists, a stylesheet
+2. It builds the EPUB 3 package: the contents as nested lists down to each
+   entry's `h2` headings, a stylesheet
    and one file per entry. No fonts are embedded, so the ePub uses the
    reader's.
 3. It stores the file in `publication-files` with the publication's read
@@ -156,13 +169,24 @@ enforced:
 
 | Reader                    | What it returns                                                                                           |
 | ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `readPublications`        | The publications the reader may see                                                                       |
+| `readPublications`        | One page of the publications the reader may see, with `page` and `totalPages`                             |
 | `readPublication`         | One publication                                                                                           |
 | `readEntries`             | The tree of entries                                                                                       |
 | `readEntry`               | One entry, by its path                                                                                    |
 | `neighbors`, `ancestors` | Previous and next in reading order, and the breadcrumb                                                    |
 | `readDownload`            | The original file, or the ePub in the reader's language, else the default language's. Nothing while stale |
+| `readSeries`              | One series, by slug                                                                                       |
 | `readSeriesParts`         | The other parts of an entry's series                                                                      |
+
+An entry's page shows the publication's contents beside the text, with the
+entry being read marked; on a small screen they fold under the title. An
+entry with no text of its own lists the entries beneath it.
+
+A series has a page at `/publications/series/<slug>`, which lists its parts
+in order. The box of a series' parts beside an entry links to it. The list
+of publications shows 12 to a page, the further pages at
+`/publications/page/<n>`. No publication may take the slug `series` or
+`page`.
 
 `@pravahaone/next/publication` holds the components: `Contents`,
 `Breadcrumb`, `EntryNavigation`, `InPageToc`, `SeriesParts`,
@@ -174,7 +198,8 @@ repeat numbered), and is never stored. The page, the table of contents and the e
 same anchors, and a renamed heading gets a new one.
 
 `@pravahaone/payload-publication/lib` is the pure part: `buildEpub`,
-`richTextToXhtml`, `extractHeadings`, `entryTree` and `flattenTree`.
+`richTextToXhtml`, `extractHeadings`, `entryTree`, `flattenTree`,
+`childrenOf` and `entryNumbers`.
 `./messages` ships the `publication` namespace for next-intl.
 
 ## What it installs

@@ -1,6 +1,9 @@
+import { unstable_cache } from 'next/cache'
+
 import type { Payload } from 'payload'
 
 import { siteCountryOf } from '@pravahaone/core/lib'
+import { LISTING_TAG } from '@pravahaone/payload-content/lib'
 import {
   listingContext,
   listingItems,
@@ -15,9 +18,9 @@ import { RichText } from '../rich-text'
 const unviewed = new Set<string>()
 
 /**
- * The listing block on a page: the items its query
- * gives, drawn by the renderer the site's registry names for its view
- * and variant, else the view's default. A view nothing draws renders
+ * The listing block on a page: the items its query gives, cached under
+ * `LISTING_TAG`, drawn by the renderer the site's registry names for its
+ * view and variant, else the view's default. A view nothing draws renders
  * nothing and says so once.
  */
 export async function ListingBlock({
@@ -53,7 +56,19 @@ export async function ListingBlock({
     }
     return null
   }
-  const items = await listingItems(payload, query, { document, locale })
+  // Read under the listing tag, which Next puts on the page's cache entry:
+  // a listed document published, changed or withdrawn purges the page.
+  const items = await unstable_cache(
+    () => listingItems(payload, query, { document, locale }),
+    [
+      'listing',
+      JSON.stringify(query),
+      document?.collection ?? '',
+      document?.id ?? '',
+      locale,
+    ],
+    { revalidate: 3600, tags: [LISTING_TAG] },
+  )()
   const context = listingContext(payload, query, locale)
   if (items.length === 0 && !introContent) return null
 

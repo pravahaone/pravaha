@@ -15,6 +15,7 @@ import {
 import { contentSlugsOf } from '@pravahaone/payload-content'
 import { albumPath, imageGalleryJsonLd } from '@pravahaone/payload-content/lib'
 import {
+  ALBUM_PAGE_SIZE,
   albumAwaitsSignIn,
   readAlbum,
   readAlbums,
@@ -32,6 +33,7 @@ import {
   localeIn,
   pageMetadata,
   readerOf,
+  searchParam,
 } from '../shared/site'
 
 type AlbumArgs = ViewArgs<{ locale: string; slug: string }>
@@ -89,11 +91,20 @@ export const generateAlbumsMetadata = pageMetadata('content.albums', 'title')
 
 /** One read per request for an album's page and its metadata. */
 const albumOf = cache(
-  async (config: ConfigArg, locale: string, slug: string) => {
+  async (config: ConfigArg, locale: string, slug: string, pages: number) => {
     const reader = await readerOf(config, locale)
-    return { reader, view: await readAlbum(reader, slug) }
+    return {
+      reader,
+      view: await readAlbum(reader, slug, { limit: ALBUM_PAGE_SIZE * pages }),
+    }
   },
 )
+
+/** How many pages of photos `?page=` asks for: 1 unless it names more. */
+const pagesOf = async (searchParams: AlbumArgs['searchParams']) => {
+  const pages = Number(searchParam((await searchParams)?.page))
+  return Number.isInteger(pages) && pages > 1 ? pages : 1
+}
 
 /**
  * An album's page, read with the reader's session: the album's wall and
@@ -101,11 +112,12 @@ const albumOf = cache(
  * is not public is asked to sign in; anyone else who may not see it is
  * told there is nothing there.
  */
-export async function AlbumPage({ config, params }: AlbumArgs) {
+export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
   const { locale: raw, slug } = await params
   const locale = await localeIn(config, raw)
   const t = await getTranslations({ locale, namespace: 'content.albums' })
-  const { reader, view } = await albumOf(config, locale, slug)
+  const pages = await pagesOf(searchParams)
+  const { reader, view } = await albumOf(config, locale, slug, pages)
   const signIn = signInPath(locale, `/${locale}${albumPath(slug)}`)
 
   if (!view) {
@@ -121,7 +133,7 @@ export async function AlbumPage({ config, params }: AlbumArgs) {
     notFound()
   }
 
-  const { album, morePhotosSignedIn, photos } = view
+  const { album, morePhotosSignedIn, photos, totalPhotos } = view
   const format = await formatterOf(config, locale)
   const gallery: GalleryPhoto[] = photos.flatMap((photo) =>
     photo.width && photo.height
@@ -164,7 +176,7 @@ export async function AlbumPage({ config, params }: AlbumArgs) {
       <PageHeader
         eyebrow={[
           album.date ? format.dateTime(new Date(album.date), DAY) : null,
-          t('photoCount', { count: gallery.length }),
+          t('photoCount', { count: totalPhotos }),
         ]
           .filter(Boolean)
           .join(' · ')}
@@ -176,6 +188,18 @@ export async function AlbumPage({ config, params }: AlbumArgs) {
           <AlbumGallery photos={gallery} />
         ) : (
           <p className="text-muted-foreground">{t('noPhotos')}</p>
+        )}
+        {photos.length < totalPhotos && (
+          <Link
+            className={buttonVariants({
+              className: 'self-start',
+              variant: 'outline',
+            })}
+            href={`/${locale}${albumPath(slug)}?page=${pages + 1}`}
+            scroll={false}
+          >
+            {t('showMore')}
+          </Link>
         )}
         {morePhotosSignedIn && (
           <p className="text-sm">
@@ -210,10 +234,16 @@ export async function AlbumPage({ config, params }: AlbumArgs) {
 export async function generateAlbumMetadata({
   config,
   params,
+  searchParams,
 }: AlbumArgs): Promise<Metadata> {
   const { locale: raw, slug } = await params
   const locale = await localeIn(config, raw)
-  const { reader, view } = await albumOf(config, locale, slug)
+  const { reader, view } = await albumOf(
+    config,
+    locale,
+    slug,
+    await pagesOf(searchParams),
+  )
   if (!view) return { robots: { follow: false, index: false } }
   const { album } = view
   const everyone = album.access === 'public'

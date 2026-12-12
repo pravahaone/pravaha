@@ -53,4 +53,30 @@ describe('RichText headings', () => {
       ),
     ).toContain('<h2 id="notes">Notes</h2>')
   })
+
+  it('reads a heading split over marks, a link and a line break as the ePub and the table of contents do', () => {
+    const mixed = {
+      children: [
+        { format: 0, text: ' Chapter ', type: 'text', version: 1 },
+        { format: 1, text: 'One', type: 'text', version: 1 },
+        {
+          children: [{ format: 0, text: ': the', type: 'text', version: 1 }],
+          fields: { linkType: 'custom', url: 'https://example.com' },
+          type: 'link',
+          version: 1,
+        },
+        { type: 'linebreak', version: 1 },
+        { format: 2, text: ' Start ', type: 'text', version: 1 },
+      ],
+      direction: null,
+      format: '',
+      indent: 0,
+      tag: 'h2',
+      type: 'heading',
+      version: 1,
+    }
+    expect(
+      renderToStaticMarkup(<RichText data={body(mixed) as never} />),
+    ).toContain('<h2 id="chapter-one-the-start">')
+  })
 })

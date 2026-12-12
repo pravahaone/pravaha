@@ -13,6 +13,7 @@ export function Contents({
   className,
   current,
   label,
+  numbers,
   tree,
 }: {
   base: string
@@ -21,12 +22,19 @@ export function Contents({
   current?: string
   /** The accessible name of the navigation region. */
   label: string
+  /** Each entry's number by id (`entryNumbers`), where its kind is numbered. */
+  numbers?: ReadonlyMap<string, string>
   tree: readonly EntryNode[]
 }) {
   if (tree.length === 0) return null
   return (
     <nav aria-label={label} className={cn('text-foreground', className)}>
-      <ContentsList base={base} current={current} tree={tree} />
+      <ContentsList
+        base={base}
+        current={current}
+        numbers={numbers}
+        tree={tree}
+      />
     </nav>
   )
 }
@@ -35,11 +43,13 @@ function ContentsList({
   base,
   current,
   depth = 0,
+  numbers,
   tree,
 }: {
   base: string
   current?: string
   depth?: number
+  numbers?: ReadonlyMap<string, string>
   tree: readonly EntryNode[]
 }) {
   return (
@@ -59,6 +69,13 @@ function ContentsList({
             )}
             href={`${base}/${entry.path}`}
           >
+            {numbers?.has(String(entry.id)) && (
+              <>
+                <span className="tabular-nums">
+                  {numbers.get(String(entry.id))}
+                </span>{' '}
+              </>
+            )}
             {entry.title}
           </Link>
           {entry.standfirst && depth === 0 && (
@@ -69,6 +86,7 @@ function ContentsList({
               base={base}
               current={current}
               depth={depth + 1}
+              numbers={numbers}
               tree={children}
             />
           )}

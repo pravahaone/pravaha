@@ -178,17 +178,12 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import { withPayload } from '@payloadcms/next/withPayload'
 
 import { contentSecurityPolicy } from '@pravahaone/core/csp'
+import { serverUrlFrom } from '@pravahaone/core/server-url'
 
 import { ADMIN_ROUTE } from './src/routes'
 
-${workspace ? 'const filename = fileURLToPath(import.meta.url)\nconst dirname = path.dirname(filename)\n\n' : ''}// The site's origin as core's \`serverUrlFrom\` reads it, a preview
-// deployment's own address first.
-const NEXT_PUBLIC_SERVER_URL =
-  process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_URL
-    ? \`https://\${process.env.VERCEL_URL}\`
-    : process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? \`https://\${process.env.VERCEL_PROJECT_PRODUCTION_URL}\`
-      : process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000'
+${workspace ? 'const filename = fileURLToPath(import.meta.url)\nconst dirname = path.dirname(filename)\n\n' : ''}// The site's origin, a preview deployment's own address first.
+const NEXT_PUBLIC_SERVER_URL = serverUrlFrom(process.env)
 
 // The hosts \`next/image\` may fetch from: the site itself, the public
 // bucket's hostname when one serves the media, and this site's own
@@ -226,13 +221,17 @@ const nextConfig: NextConfig = {
   // reminders too (\`experimental.agentUpgrade\` below).
   agentRules: false,
   // Framed by this site alone, since Payload's live preview frames the site
-  // in the panel; a response's type is the one it declares; and what a page
-  // and the panel may load, from where.
+  // in the panel; a response's type is the one it declares; HTTPS only, on
+  // any host (Vercel adds this itself); and what a page and the panel may
+  // load, from where.
   headers: async () => [
     {
       headers: [
         { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
         { key: 'X-Content-Type-Options', value: 'nosniff' },
+        ...(NEXT_PUBLIC_SERVER_URL.startsWith('https:')
+          ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000' }]
+          : []),
       ],
       source: '/:path*',
     },

@@ -14,9 +14,10 @@ export const dynamic = 'force-dynamic'
 
 type Args = RouteArgs<{ locale: string; slug: string }>
 
-export const generateMetadata = ({ params }: Args) =>
-  generateAlbumMetadata({ config, params })
+export const generateMetadata = ({ params, searchParams }: Args) =>
+  generateAlbumMetadata({ config, params, searchParams })
 
-const Page = ({ params }: Args) => AlbumPage({ config, params })
+const Page = ({ params, searchParams }: Args) =>
+  AlbumPage({ config, params, searchParams })
 
 export default Page

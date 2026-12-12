@@ -89,14 +89,15 @@ about, as for a post, and a photo may have its own.
 
 `/albums` lists the published albums the reader may see, newest first.
 `/albums/<slug>` shows an album's photos in the order they were dragged
-into, each opening in a lightbox. Both pages are rendered per request,
-with the reader's session.
+into, each opening in a lightbox. It shows 100 photos at a time, with a
+"Show more photos" link while there are more. Both pages are rendered per
+request, with the reader's session.
 
-| Reader                         | What they see                                                          |
-| ------------------------------ | ---------------------------------------------------------------------- |
-| Signed out, on a public album  | The public photos, and a note that more need signing in, with no count |
-| Signed out, on any other album | A request to sign in                                                   |
-| Signed in, without access      | A note that there is nothing there                                     |
+| Reader                         | What they see                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Signed out, on a public album  | The public photos, and a note, with no count, when there are `member` photos that signing in shows |
+| Signed out, on any other album | A request to sign in                                                                              |
+| Signed in, without access      | Not found (404)                                                                                   |
 
 Only public albums are indexed. Other album pages say `noindex`, and
 search and the sitemap cover public albums only. Every

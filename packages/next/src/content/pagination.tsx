@@ -14,11 +14,11 @@ import {
 } from '@pravahaone/ui/components/ui/pagination'
 
 /**
- * Page links for the posts archive: Next's `Link`, styled as the registry's
- * pagination buttons. Not the registry's `PaginationLink`, which renders
- * Base UI's `Button` over an anchor and so announces each page as a button;
- * a page is somewhere to go. A step with nowhere to go (no previous page on
- * the first) is text, marked disabled, not a link.
+ * Page links for a paged index, such as the posts or the publications: Next's
+ * `Link`, styled as the registry's pagination buttons. The registry's
+ * `PaginationLink` renders Base UI's `Button` over an anchor, which announces
+ * each page as a button rather than a link. A step with nowhere to go (no
+ * previous page on the first) is text marked disabled, not a link.
  */
 export function Pagination({
   base,
@@ -27,8 +27,8 @@ export function Pagination({
   totalPages,
 }: {
   /**
-   * The index the pages are of, with its locale: `/en/posts`, or a kind's
-   * `/en/articles`.
+   * The index the pages are of, with its locale: `/en/posts`, a kind's
+   * `/en/articles`, or `/en/publications`.
    */
   base: string
   className?: string

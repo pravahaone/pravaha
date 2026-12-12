@@ -15,7 +15,11 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 import type { Payload } from 'payload'
 
-import { headingAnchors, sayingOf } from '@pravahaone/payload-content/lib'
+import {
+  headingAnchors,
+  headingText,
+  sayingOf,
+} from '@pravahaone/payload-content/lib'
 import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
@@ -66,13 +70,6 @@ const CodeBlock = dynamic(() =>
   import('./blocks/code/component').then((mod) => mod.CodeBlock),
 )
 
-const textOf = (node: { children?: unknown[]; text?: unknown }): string =>
-  typeof node.text === 'string'
-    ? node.text
-    : ((node.children ?? []) as { children?: unknown[]; text?: unknown }[])
-        .map(textOf)
-        .join('')
-
 /**
  * A heading renders with an anchor derived from its text (`headingAnchors`),
  * so an in-page table of contents and any other rendering of the same body
@@ -84,7 +81,7 @@ const headingConverter = (): Pick<JSXConverters<NodeTypes>, 'heading'> => {
   return {
     heading: ({ node, nodesToJSX }) => {
       const Tag = node.tag
-      const text = textOf(node as SerializedHeadingNode).trim()
+      const text = headingText(node as SerializedHeadingNode)
       return (
         <Tag id={text ? anchorOf(text) : undefined}>
           {nodesToJSX({ nodes: node.children })}

@@ -92,14 +92,16 @@ test.describe('the albums', () => {
       { timeout: 30_000 },
     )
 
+    // The file is stored under a random name, so the photo is found by the
+    // id its page opened at, never by the name it was uploaded with.
     const payload = await getPayloadClient()
-    const { docs } = await payload.find({
+    const stored = await payload.findByID({
       collection: 'album-photos',
+      id: new URL(page.url()).pathname.split('/').pop()!,
       overrideAccess: true,
-      where: { filename: { equals: name } },
     })
-    const stored = docs[0]!
     created.photos.push(String(stored.id))
+    expect(stored.filename).not.toBe(name)
     expect(stored.review?.status).toBe('pending')
     expect(stored.access).toBe('member')
     const uploader = stored.createdBy?.value
