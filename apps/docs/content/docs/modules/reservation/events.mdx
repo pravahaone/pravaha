@@ -66,9 +66,10 @@ other. A session's taken seats are the people of every `confirmed` or
 
 - The party fits every session it asked for: the registration is `confirmed`.
 - It does not fit: the registration is `waitlisted`.
-- The party is larger than the event's `largestParty`, or else the site's:
-  the request is refused, naming the limit
-  (`reservation.refusals.partyTooLarge`).
+- The party is larger than the event's `largestParty`, or else the site's
+  (10 unless set): the request is refused, naming the limit
+  (`reservation.refusals.partyTooLarge`). No request may send more than 100
+  guest rows, a stay's included.
 
 A member holds one registration per event, enforced by a unique index. A
 new request after a cancellation reopens the cancelled one.

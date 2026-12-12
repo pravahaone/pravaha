@@ -4,6 +4,7 @@ import { APPLE_WWDR_G4 } from '@pravahaone/payload-reservation/lib'
 import {
   DEFAULT_CHECK_IN_OPENS_MINUTES_BEFORE,
   DEFAULT_DEADLINES,
+  DEFAULT_LARGEST_PARTY,
   type ResolvedReservationOptions,
 } from '@pravahaone/payload-reservation/options'
 
@@ -66,7 +67,7 @@ export const describeDeadlines =
         {
           envVar: LARGEST_PARTY_VAR,
           name: 'largest party per registration, unless the event sets one',
-          source: largestParty === null ? 'default' : 'env',
+          source: largestParty === DEFAULT_LARGEST_PARTY ? 'default' : 'env',
           value: largestParty === null ? '(none: no limit)' : `${largestParty}`,
         },
         {

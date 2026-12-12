@@ -528,6 +528,8 @@ export interface Config {
       subscriptionSendIssue: TaskSubscriptionSendIssue;
       subscriptionCollectDigests: TaskSubscriptionCollectDigests;
       subscriptionScheduleIssue: TaskSubscriptionScheduleIssue;
+      subscriptionDeleteUnconfirmed: TaskSubscriptionDeleteUnconfirmed;
+      contentSyncIndexedNames: TaskContentSyncIndexedNames;
       translateContent: TaskTranslateContent;
       remindEventSubscribers: TaskRemindEventSubscribers;
       schedulePublish: TaskSchedulePublish;
@@ -705,6 +707,14 @@ export interface Page {
    * The page’s address on the site, from its parent’s and its own slug. Moving or renaming a page changes it, and the pages beneath follow.
    */
   path?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
@@ -717,14 +727,6 @@ export interface Page {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -777,6 +779,14 @@ export interface Post {
    * The post’s address on the site, from its kind and its slug. Changing either changes it, and the old address redirects.
    */
   path?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
@@ -811,14 +821,6 @@ export interface Post {
    * How the last save arrived: REST is the panel or the site, MCP an AI agent acting for the person in Updated by, local the server itself (a seed, an import, a job). Empty for a save from before it was recorded.
    */
   updatedVia?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -1491,6 +1493,11 @@ export interface User {
   emailVerified?: boolean | null;
   twoFactorEnabled?: boolean | null;
   /**
+   * When a reset of a lost authenticator app was started. It is removed 7 days later unless the member signs in with it or cancels. Clear it to cancel the reset.
+   */
+  twoFactorResetAt?: string | null;
+  twoFactorResetTokenHash?: string | null;
+  /**
    * Derived: the verified primary number from the phone list below. Where SMS codes go.
    */
   phoneNumber?: string | null;
@@ -1540,7 +1547,7 @@ export interface User {
    */
   birthdate?: string | null;
   /**
-   * Set automatically when a birthdate puts this person under the app’s age threshold: marketing consent is withdrawn and the account is flagged. It does NOT block sign-in, and it does not clear itself when they come of age — a human clears it, so there is a record of who decided the account may be mailed again.
+   * Set automatically when a birthdate puts this person under the app’s age threshold: marketing consent is withdrawn and the account is flagged. It does NOT block sign-in. It is cleared once a day after they reach the age threshold, with a journal entry.
    */
   minorRestrictedAt?: string | null;
   /**
@@ -1936,7 +1943,7 @@ export interface User {
     totalDocs?: number;
   };
   /**
-   * This user's ecommerce cart(s), via the plugin's own `customer` relationship. Read-only - carts are managed through the storefront, never edited here.
+   * This user's open cart, via the plugin's own `customer` relationship; a cart once ordered is not listed. Read-only - carts are managed through the storefront, never edited here.
    */
   cart?: {
     docs?: (string | Cart)[];
@@ -2756,14 +2763,6 @@ export interface LegalDocument {
     title?: string | null;
     description?: string | null;
   };
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -2772,6 +2771,14 @@ export interface LegalDocument {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -2799,7 +2806,267 @@ export interface Reservation {
     /**
      * Contact address, as the guest gave it. Entered here, looked up nowhere.
      */
-    address?: string | null;
+    address?: {
+      streetAddress?: string | null;
+      extendedAddress?: string | null;
+      city?: string | null;
+      state?: string | null;
+      postalCode?: string | null;
+      country?:
+        | (
+            | 'AF'
+            | 'AX'
+            | 'AL'
+            | 'DZ'
+            | 'AS'
+            | 'AD'
+            | 'AO'
+            | 'AI'
+            | 'AQ'
+            | 'AG'
+            | 'AR'
+            | 'AM'
+            | 'AW'
+            | 'AU'
+            | 'AT'
+            | 'AZ'
+            | 'BS'
+            | 'BH'
+            | 'BD'
+            | 'BB'
+            | 'BY'
+            | 'BE'
+            | 'BZ'
+            | 'BJ'
+            | 'BM'
+            | 'BT'
+            | 'BO'
+            | 'BA'
+            | 'BW'
+            | 'BV'
+            | 'BR'
+            | 'IO'
+            | 'VG'
+            | 'BN'
+            | 'BG'
+            | 'BF'
+            | 'BI'
+            | 'KH'
+            | 'CM'
+            | 'CA'
+            | 'CV'
+            | 'BQ'
+            | 'KY'
+            | 'CF'
+            | 'TD'
+            | 'CL'
+            | 'CN'
+            | 'CX'
+            | 'CC'
+            | 'CO'
+            | 'KM'
+            | 'CG'
+            | 'CD'
+            | 'CK'
+            | 'CR'
+            | 'CI'
+            | 'HR'
+            | 'CU'
+            | 'CW'
+            | 'CY'
+            | 'CZ'
+            | 'DK'
+            | 'DJ'
+            | 'DM'
+            | 'DO'
+            | 'EC'
+            | 'EG'
+            | 'SV'
+            | 'GQ'
+            | 'ER'
+            | 'EE'
+            | 'SZ'
+            | 'ET'
+            | 'FK'
+            | 'FO'
+            | 'FJ'
+            | 'FI'
+            | 'FR'
+            | 'GF'
+            | 'PF'
+            | 'TF'
+            | 'GA'
+            | 'GM'
+            | 'GE'
+            | 'DE'
+            | 'GH'
+            | 'GI'
+            | 'GR'
+            | 'GL'
+            | 'GD'
+            | 'GP'
+            | 'GU'
+            | 'GT'
+            | 'GG'
+            | 'GN'
+            | 'GW'
+            | 'GY'
+            | 'HT'
+            | 'HM'
+            | 'HN'
+            | 'HK'
+            | 'HU'
+            | 'IS'
+            | 'IN'
+            | 'ID'
+            | 'IR'
+            | 'IQ'
+            | 'IE'
+            | 'IM'
+            | 'IL'
+            | 'IT'
+            | 'JM'
+            | 'JP'
+            | 'JE'
+            | 'JO'
+            | 'KZ'
+            | 'KE'
+            | 'KI'
+            | 'XK'
+            | 'KW'
+            | 'KG'
+            | 'LA'
+            | 'LV'
+            | 'LB'
+            | 'LS'
+            | 'LR'
+            | 'LY'
+            | 'LI'
+            | 'LT'
+            | 'LU'
+            | 'MO'
+            | 'MG'
+            | 'MW'
+            | 'MY'
+            | 'MV'
+            | 'ML'
+            | 'MT'
+            | 'MH'
+            | 'MQ'
+            | 'MR'
+            | 'MU'
+            | 'YT'
+            | 'MX'
+            | 'FM'
+            | 'MD'
+            | 'MC'
+            | 'MN'
+            | 'ME'
+            | 'MS'
+            | 'MA'
+            | 'MZ'
+            | 'MM'
+            | 'NA'
+            | 'NR'
+            | 'NP'
+            | 'NL'
+            | 'NC'
+            | 'NZ'
+            | 'NI'
+            | 'NE'
+            | 'NG'
+            | 'NU'
+            | 'NF'
+            | 'KP'
+            | 'MK'
+            | 'MP'
+            | 'NO'
+            | 'OM'
+            | 'PK'
+            | 'PW'
+            | 'PS'
+            | 'PA'
+            | 'PG'
+            | 'PY'
+            | 'PE'
+            | 'PH'
+            | 'PN'
+            | 'PL'
+            | 'PT'
+            | 'PR'
+            | 'QA'
+            | 'RE'
+            | 'RO'
+            | 'RU'
+            | 'RW'
+            | 'WS'
+            | 'SM'
+            | 'ST'
+            | 'SA'
+            | 'SN'
+            | 'RS'
+            | 'SC'
+            | 'SL'
+            | 'SG'
+            | 'SX'
+            | 'SK'
+            | 'SI'
+            | 'SB'
+            | 'SO'
+            | 'ZA'
+            | 'GS'
+            | 'KR'
+            | 'SS'
+            | 'ES'
+            | 'LK'
+            | 'BL'
+            | 'SH'
+            | 'KN'
+            | 'LC'
+            | 'MF'
+            | 'PM'
+            | 'VC'
+            | 'SD'
+            | 'SR'
+            | 'SJ'
+            | 'SE'
+            | 'CH'
+            | 'SY'
+            | 'TW'
+            | 'TJ'
+            | 'TZ'
+            | 'TH'
+            | 'TL'
+            | 'TG'
+            | 'TK'
+            | 'TO'
+            | 'TT'
+            | 'TN'
+            | 'TR'
+            | 'TM'
+            | 'TC'
+            | 'TV'
+            | 'UM'
+            | 'VI'
+            | 'UG'
+            | 'UA'
+            | 'AE'
+            | 'GB'
+            | 'US'
+            | 'UY'
+            | 'UZ'
+            | 'VU'
+            | 'VA'
+            | 'VE'
+            | 'VN'
+            | 'WF'
+            | 'EH'
+            | 'YE'
+            | 'ZM'
+            | 'ZW'
+          )
+        | null;
+    };
     /**
      * The site language the guest’s confirmation is sent in; empty for the site’s default.
      */
@@ -4621,6 +4888,14 @@ export interface Tag {
   parent?: (string | null) | Tag;
   title: string;
   slug: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * People subscribe to tags. A document under a subscribable tag mails its subscribers when it first publishes.
    */
@@ -4646,21 +4921,13 @@ export interface Tag {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
   _h_titlePath?: string | null;
 }
 /**
- * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A hand-edited status records nothing, and a hand-edited party or sessions is refused. Cancel a registration rather than delete it: a deletion tells nobody and lets nobody in from the waitlist.
+ * A member’s registration for an event. Its sessions and party change through the change action below, which checks capacity and the price and records a reason when staff go over; confirm one over capacity with the approve action there. A status set to confirmed by hand is refused when the party does not fit, and records nothing; a hand-edited party or sessions is refused, and so is a change of event. Cancel a registration rather than delete it: a deletion tells nobody and lets nobody in from the waitlist.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "registrations".
@@ -4686,7 +4953,267 @@ export interface Registration {
     /**
      * Contact address, as the guest gave it. Entered here, looked up nowhere.
      */
-    address?: string | null;
+    address?: {
+      streetAddress?: string | null;
+      extendedAddress?: string | null;
+      city?: string | null;
+      state?: string | null;
+      postalCode?: string | null;
+      country?:
+        | (
+            | 'AF'
+            | 'AX'
+            | 'AL'
+            | 'DZ'
+            | 'AS'
+            | 'AD'
+            | 'AO'
+            | 'AI'
+            | 'AQ'
+            | 'AG'
+            | 'AR'
+            | 'AM'
+            | 'AW'
+            | 'AU'
+            | 'AT'
+            | 'AZ'
+            | 'BS'
+            | 'BH'
+            | 'BD'
+            | 'BB'
+            | 'BY'
+            | 'BE'
+            | 'BZ'
+            | 'BJ'
+            | 'BM'
+            | 'BT'
+            | 'BO'
+            | 'BA'
+            | 'BW'
+            | 'BV'
+            | 'BR'
+            | 'IO'
+            | 'VG'
+            | 'BN'
+            | 'BG'
+            | 'BF'
+            | 'BI'
+            | 'KH'
+            | 'CM'
+            | 'CA'
+            | 'CV'
+            | 'BQ'
+            | 'KY'
+            | 'CF'
+            | 'TD'
+            | 'CL'
+            | 'CN'
+            | 'CX'
+            | 'CC'
+            | 'CO'
+            | 'KM'
+            | 'CG'
+            | 'CD'
+            | 'CK'
+            | 'CR'
+            | 'CI'
+            | 'HR'
+            | 'CU'
+            | 'CW'
+            | 'CY'
+            | 'CZ'
+            | 'DK'
+            | 'DJ'
+            | 'DM'
+            | 'DO'
+            | 'EC'
+            | 'EG'
+            | 'SV'
+            | 'GQ'
+            | 'ER'
+            | 'EE'
+            | 'SZ'
+            | 'ET'
+            | 'FK'
+            | 'FO'
+            | 'FJ'
+            | 'FI'
+            | 'FR'
+            | 'GF'
+            | 'PF'
+            | 'TF'
+            | 'GA'
+            | 'GM'
+            | 'GE'
+            | 'DE'
+            | 'GH'
+            | 'GI'
+            | 'GR'
+            | 'GL'
+            | 'GD'
+            | 'GP'
+            | 'GU'
+            | 'GT'
+            | 'GG'
+            | 'GN'
+            | 'GW'
+            | 'GY'
+            | 'HT'
+            | 'HM'
+            | 'HN'
+            | 'HK'
+            | 'HU'
+            | 'IS'
+            | 'IN'
+            | 'ID'
+            | 'IR'
+            | 'IQ'
+            | 'IE'
+            | 'IM'
+            | 'IL'
+            | 'IT'
+            | 'JM'
+            | 'JP'
+            | 'JE'
+            | 'JO'
+            | 'KZ'
+            | 'KE'
+            | 'KI'
+            | 'XK'
+            | 'KW'
+            | 'KG'
+            | 'LA'
+            | 'LV'
+            | 'LB'
+            | 'LS'
+            | 'LR'
+            | 'LY'
+            | 'LI'
+            | 'LT'
+            | 'LU'
+            | 'MO'
+            | 'MG'
+            | 'MW'
+            | 'MY'
+            | 'MV'
+            | 'ML'
+            | 'MT'
+            | 'MH'
+            | 'MQ'
+            | 'MR'
+            | 'MU'
+            | 'YT'
+            | 'MX'
+            | 'FM'
+            | 'MD'
+            | 'MC'
+            | 'MN'
+            | 'ME'
+            | 'MS'
+            | 'MA'
+            | 'MZ'
+            | 'MM'
+            | 'NA'
+            | 'NR'
+            | 'NP'
+            | 'NL'
+            | 'NC'
+            | 'NZ'
+            | 'NI'
+            | 'NE'
+            | 'NG'
+            | 'NU'
+            | 'NF'
+            | 'KP'
+            | 'MK'
+            | 'MP'
+            | 'NO'
+            | 'OM'
+            | 'PK'
+            | 'PW'
+            | 'PS'
+            | 'PA'
+            | 'PG'
+            | 'PY'
+            | 'PE'
+            | 'PH'
+            | 'PN'
+            | 'PL'
+            | 'PT'
+            | 'PR'
+            | 'QA'
+            | 'RE'
+            | 'RO'
+            | 'RU'
+            | 'RW'
+            | 'WS'
+            | 'SM'
+            | 'ST'
+            | 'SA'
+            | 'SN'
+            | 'RS'
+            | 'SC'
+            | 'SL'
+            | 'SG'
+            | 'SX'
+            | 'SK'
+            | 'SI'
+            | 'SB'
+            | 'SO'
+            | 'ZA'
+            | 'GS'
+            | 'KR'
+            | 'SS'
+            | 'ES'
+            | 'LK'
+            | 'BL'
+            | 'SH'
+            | 'KN'
+            | 'LC'
+            | 'MF'
+            | 'PM'
+            | 'VC'
+            | 'SD'
+            | 'SR'
+            | 'SJ'
+            | 'SE'
+            | 'CH'
+            | 'SY'
+            | 'TW'
+            | 'TJ'
+            | 'TZ'
+            | 'TH'
+            | 'TL'
+            | 'TG'
+            | 'TK'
+            | 'TO'
+            | 'TT'
+            | 'TN'
+            | 'TR'
+            | 'TM'
+            | 'TC'
+            | 'TV'
+            | 'UM'
+            | 'VI'
+            | 'UG'
+            | 'UA'
+            | 'AE'
+            | 'GB'
+            | 'US'
+            | 'UY'
+            | 'UZ'
+            | 'VU'
+            | 'VA'
+            | 'VE'
+            | 'VN'
+            | 'WF'
+            | 'EH'
+            | 'YE'
+            | 'ZM'
+            | 'ZW'
+          )
+        | null;
+    };
     /**
      * The site language the guest’s confirmation is sent in; empty for the site’s default.
      */
@@ -5471,14 +5998,6 @@ export interface Biography {
     page?: (string | null) | Page;
     url?: string | null;
   };
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5487,6 +6006,14 @@ export interface Biography {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -5538,6 +6065,14 @@ export interface Album {
   date?: string | null;
   tags?: (string | Tag)[] | null;
   slug: string;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
@@ -5554,14 +6089,6 @@ export interface Album {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -5593,13 +6120,22 @@ export interface AlbumPhoto {
     note?: string | null;
     by?: (string | null) | User;
     at?: string | null;
+    consentWording?: string | null;
   };
+  /**
+   * Asked when a photo of a published album is approved or shown to more people, and kept with its review.
+   */
+  confirmConsent?: boolean | null;
   /**
    * Anyone signed in, unless you choose otherwise. A reader must also pass the album’s setting, so a photo can be narrower than its album, never wider.
    */
   access: string;
   albumAccess?: string | null;
   createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
     relationTo: 'users';
     value: string | User;
   } | null;
@@ -5610,10 +6146,6 @@ export interface AlbumPhoto {
   keywords?: string[] | null;
   prefix?: string | null;
   _objectKey?: string | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -5752,9 +6284,9 @@ export interface Publication {
    */
   original?: (string | null) | PublicationFile;
   /**
-   * Set when an entry changed after the ePub was generated; the download is withheld until the next generation.
+   * When an entry last changed. An ePub generated from entries read before this time is withheld until the next generation.
    */
-  epubStale?: boolean | null;
+  epubChangedAt?: string | null;
   epubGeneratedAt?: string | null;
   meta?: {
     title?: string | null;
@@ -5768,14 +6300,6 @@ export interface Publication {
    * Who may read this publication and download it: everyone, anyone signed in, or, for a restricted one, whoever holds `publication.readRestrictedPublications`, which a site bundles into a role of its own. Whoever keeps publications always reads.
    */
   access: 'public' | 'member' | 'restricted';
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5784,6 +6308,14 @@ export interface Publication {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -5803,15 +6335,13 @@ export interface PublicationFile {
    */
   locale?: string | null;
   /**
-   * A digest of the entries the ePub was generated from.
+   * When the entries this ePub was generated from were read.
    */
-  contentHash?: string | null;
+  builtFrom?: string | null;
   /**
    * Copied from the publication; change it there.
    */
-  access: 'public' | 'member' | 'restricted';
-  prefix?: string | null;
-  _objectKey?: string | null;
+  access?: ('public' | 'member' | 'restricted') | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5820,6 +6350,8 @@ export interface PublicationFile {
     relationTo: 'users';
     value: string | User;
   } | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -5969,14 +6501,6 @@ export interface Quote {
     by?: string | null;
     on?: string | null;
   };
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -5985,6 +6509,14 @@ export interface Quote {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6468,14 +7000,6 @@ export interface Place {
     page?: (string | null) | Page;
     url?: string | null;
   };
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -6484,6 +7008,14 @@ export interface Place {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6537,6 +7069,14 @@ export interface Facility {
     page?: (string | null) | Page;
     url?: string | null;
   };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
@@ -6549,14 +7089,6 @@ export interface Facility {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6606,6 +7138,14 @@ export interface TimelineEntry {
     page?: (string | null) | Page;
     url?: string | null;
   };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
@@ -6618,14 +7158,6 @@ export interface TimelineEntry {
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
   localeSyncedAt?: string | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7153,7 +7685,7 @@ export interface UserJournal {
    */
   user: string | User;
   /**
-   * A fixed vocabulary rather than free text, so the trail is filterable and one event means one thing across a whole app.
+   * A fixed vocabulary rather than free text, so the trail is filterable and one event means one thing across a whole app. Staff can add only “Other”; the system writes every other event.
    */
   event:
     | 'closure-requested'
@@ -7171,10 +7703,12 @@ export interface UserJournal {
     | 'memorialized'
     | 'records-reassigned'
     | 'age-restricted'
+    | 'age-restriction-lifted'
     | 'age-refused'
     | 'sar-answered'
     | 'terms-accepted'
     | 'tiers-changed'
+    | 'two-factor-reset'
     | 'other';
   /**
    * What happened and why: how the request arrived, how identity was checked, who authorized it. This is personal data, disclosable on a subject access request, and it is cleared on erasure while the entry itself is kept.
@@ -7547,15 +8081,7 @@ export interface PublicationEntry {
   /**
    * Copied from the publication; change it there.
    */
-  access: 'public' | 'member' | 'restricted';
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
+  access?: ('public' | 'member' | 'restricted') | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -7564,6 +8090,14 @@ export interface PublicationEntry {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7581,14 +8115,6 @@ export interface Series {
   title: string;
   slug: string;
   description?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -7597,6 +8123,14 @@ export interface Series {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -7622,10 +8156,6 @@ export interface FormSubmission {
    * The account that was signed in when this was sent. Empty: not signed in, or the form does not record who sent it.
    */
   createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
     relationTo: 'users';
     value: string | User;
   } | null;
@@ -7891,11 +8421,11 @@ export interface Coupon {
    */
   redemptions?: number | null;
   /**
-   * Empty: valid at once.
+   * From the start of this day on the site’s clock. Empty: valid at once.
    */
   validFrom?: string | null;
   /**
-   * Empty: never expires.
+   * Through the end of this day on the site’s clock. Empty: never expires.
    */
   validUntil?: string | null;
   /**
@@ -8592,6 +9122,8 @@ export interface PayloadJob {
           | 'subscriptionSendIssue'
           | 'subscriptionCollectDigests'
           | 'subscriptionScheduleIssue'
+          | 'subscriptionDeleteUnconfirmed'
+          | 'contentSyncIndexedNames'
           | 'translateContent'
           | 'remindEventSubscribers'
           | 'schedulePublish';
@@ -8653,6 +9185,8 @@ export interface PayloadJob {
                 | 'subscriptionSendIssue'
                 | 'subscriptionCollectDigests'
                 | 'subscriptionScheduleIssue'
+                | 'subscriptionDeleteUnconfirmed'
+                | 'contentSyncIndexedNames'
                 | 'translateContent'
                 | 'remindEventSubscribers'
                 | 'schedulePublish'
@@ -8691,6 +9225,8 @@ export interface PayloadJob {
         | 'subscriptionSendIssue'
         | 'subscriptionCollectDigests'
         | 'subscriptionScheduleIssue'
+        | 'subscriptionDeleteUnconfirmed'
+        | 'contentSyncIndexedNames'
         | 'translateContent'
         | 'remindEventSubscribers'
         | 'schedulePublish'
@@ -9179,6 +9715,8 @@ export interface UsersSelect<T extends boolean = true> {
   email?: T;
   emailVerified?: T;
   twoFactorEnabled?: T;
+  twoFactorResetAt?: T;
+  twoFactorResetTokenHash?: T;
   phoneNumber?: T;
   phoneNumberVerified?: T;
   image?: T;
@@ -9619,11 +10157,11 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   slug?: T;
   path?: T;
+  createdBy?: T;
+  updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9659,6 +10197,8 @@ export interface PostsSelect<T extends boolean = true> {
       };
   slug?: T;
   path?: T;
+  createdBy?: T;
+  updatedBy?: T;
   location?: T;
   event?: T;
   newsletter?:
@@ -9671,8 +10211,6 @@ export interface PostsSelect<T extends boolean = true> {
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
   updatedVia?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9685,6 +10223,8 @@ export interface TagsSelect<T extends boolean = true> {
   parent?: T;
   title?: T;
   slug?: T;
+  createdBy?: T;
+  updatedBy?: T;
   newsletter?:
     | T
     | {
@@ -9694,8 +10234,6 @@ export interface TagsSelect<T extends boolean = true> {
       };
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _h_slugPath?: T;
@@ -9718,10 +10256,10 @@ export interface LegalDocumentsSelect<T extends boolean = true> {
         title?: T;
         description?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9747,12 +10285,12 @@ export interface AlbumsSelect<T extends boolean = true> {
   date?: T;
   tags?: T;
   slug?: T;
+  createdBy?: T;
+  updatedBy?: T;
   location?: T;
   event?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9774,15 +10312,17 @@ export interface AlbumPhotosSelect<T extends boolean = true> {
         note?: T;
         by?: T;
         at?: T;
+        consentWording?: T;
       };
+  confirmConsent?: T;
   access?: T;
   albumAccess?: T;
   createdBy?: T;
+  updatedBy?: T;
   alt?: T;
   keywords?: T;
   prefix?: T;
   _objectKey?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -9929,10 +10469,10 @@ export interface BiographiesSelect<T extends boolean = true> {
         page?: T;
         url?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -9962,10 +10502,10 @@ export interface PlacesSelect<T extends boolean = true> {
         page?: T;
         url?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10005,11 +10545,11 @@ export interface FacilitiesSelect<T extends boolean = true> {
         page?: T;
         url?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10042,11 +10582,11 @@ export interface TimelineEntriesSelect<T extends boolean = true> {
         page?: T;
         url?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10072,10 +10612,10 @@ export interface QuotesSelect<T extends boolean = true> {
         by?: T;
         on?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10271,7 +10811,6 @@ export interface FormSubmissionsSelect<T extends boolean = true> {
       };
   locale?: T;
   createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -10292,7 +10831,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   authors?: T;
   provenance?: T;
   original?: T;
-  epubStale?: T;
+  epubChangedAt?: T;
   epubGeneratedAt?: T;
   meta?:
     | T
@@ -10302,10 +10841,10 @@ export interface PublicationsSelect<T extends boolean = true> {
         description?: T;
       };
   access?: T;
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10330,10 +10869,10 @@ export interface PublicationEntriesSelect<T extends boolean = true> {
   provenance?: T;
   pageRange?: T;
   access?: T;
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -10348,10 +10887,10 @@ export interface SeriesSelect<T extends boolean = true> {
   title?: T;
   slug?: T;
   description?: T;
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -10363,12 +10902,12 @@ export interface PublicationFilesSelect<T extends boolean = true> {
   publication?: T;
   kind?: T;
   locale?: T;
-  contentHash?: T;
+  builtFrom?: T;
   access?: T;
-  prefix?: T;
-  _objectKey?: T;
   createdBy?: T;
   updatedBy?: T;
+  prefix?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -10713,7 +11252,16 @@ export interface RegistrationsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         honorific?: T;
-        address?: T;
+        address?:
+          | T
+          | {
+              streetAddress?: T;
+              extendedAddress?: T;
+              city?: T;
+              state?: T;
+              postalCode?: T;
+              country?: T;
+            };
         locale?: T;
         notes?: T;
       };
@@ -10963,7 +11511,16 @@ export interface ReservationsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         honorific?: T;
-        address?: T;
+        address?:
+          | T
+          | {
+              streetAddress?: T;
+              extendedAddress?: T;
+              city?: T;
+              state?: T;
+              postalCode?: T;
+              country?: T;
+            };
         locale?: T;
         notes?: T;
       };
@@ -12096,14 +12653,6 @@ export interface Header {
         id?: string | null;
       }[]
     | null;
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -12112,6 +12661,14 @@ export interface Header {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -12218,14 +12775,6 @@ export interface Footer {
         id?: string | null;
       }[]
     | null;
-  /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
-   */
-  sourceUpdatedAt?: string | null;
-  /**
-   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
-   */
-  localeSyncedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -12234,6 +12783,14 @@ export interface Footer {
     relationTo: 'users';
     value: string | User;
   } | null;
+  /**
+   * When this document was last saved in the default locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeSyncedAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -12797,7 +13354,7 @@ export interface StoreSetting {
           | 'ZM'
           | 'ZW';
         /**
-         * A state or province, where the country needs one; leave empty for the whole country.
+         * The code of a state or province, where the country needs one; leave empty for the whole country.
          */
         region?: string | null;
         percent: number;
@@ -12999,10 +13556,10 @@ export interface HeaderSelect<T extends boolean = true> {
         dismissible?: T;
         id?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -13065,10 +13622,10 @@ export interface FooterSelect<T extends boolean = true> {
             };
         id?: T;
       };
-  sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceUpdatedAt?: T;
+  localeSyncedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -13353,12 +13910,25 @@ export interface TaskMessagingDeliverEmail {
     text: string;
     html?: string | null;
     replyTo?: string | null;
+    cc?: string | null;
+    bcc?: string | null;
+    from?: string | null;
     attachments?:
       | {
           content: string;
           contentType: string;
+          encoding?: string | null;
           filename: string;
         }[]
+      | null;
+    sentMark?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
       | null;
   };
   output?: unknown;
@@ -13501,6 +14071,7 @@ export interface TaskReservationClearGuestContact {
 export interface TaskReservationSyncEventTimezones {
   input: {
     location: string;
+    after?: string | null;
   };
   output: {
     moved?: number | null;
@@ -13661,6 +14232,46 @@ export interface TaskSubscriptionScheduleIssue {
   };
   output: {
     issue?: string | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSubscriptionDeleteUnconfirmed".
+ */
+export interface TaskSubscriptionDeleteUnconfirmed {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskContentSyncIndexedNames".
+ */
+export interface TaskContentSyncIndexedNames {
+  input: {
+    collection?: string | null;
+    id?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    documents?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output: {
+    synced?: number | null;
   };
 }
 /**
