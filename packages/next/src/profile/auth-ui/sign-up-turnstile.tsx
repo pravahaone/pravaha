@@ -8,11 +8,12 @@ import { Turnstile } from '@pravahaone/core/react'
 /**
  * The captcha the library draws on its forms, drawn on sign-up only.
  *
- * The server guards `/sign-up/email` and nothing else: the adapter's staff
- * login view calls `/sign-in/email` and `/request-password-reset` and can
- * send no token, so guarding those would lock the panel out. A widget on
- * the other forms would be a challenge nothing checks, so everywhere but
- * sign-up this renders nothing and the form sends no header.
+ * Of the library's forms the server guards only sign-up (`/sign-up/email`,
+ * and a link request carrying the terms tick, which `LinkSignUp` sends):
+ * the adapter's staff login view calls `/sign-in/email` and
+ * `/request-password-reset` and can send no token, so guarding those would
+ * lock the admin panel out. Everywhere but sign-up this renders nothing
+ * and the form sends no header.
  */
 export const SignUpTurnstile = ({
   setToken,

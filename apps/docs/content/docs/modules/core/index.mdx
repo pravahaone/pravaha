@@ -52,8 +52,9 @@ plugins: [
 | `storage`         | Optional. `{ adapters, replaceObject }`: your storage adapters, given the slug of every upload collection the modules registered, and the function that writes a cleaned image over a direct upload. Without `replaceObject`, direct uploads are off. None keeps files on disk                                                                                 |
 
 Core imports no storage provider. As in Payload's templates, your site
-makes the adapters. The starter's `src/adapters/storage.ts` picks S3 or
-Vercel Blob by `STORAGE_PROVIDER`. See
+makes the adapters. The starter's `src/adapters/storage.ts` hands its
+storage libraries to `siteStorage` (`@pravahaone/core/storage`), which
+picks S3 or Vercel Blob by `STORAGE_PROVIDER`. See
 [Storage and media](/docs/deployment/storage).
 
 ## What `pravaha()` installs

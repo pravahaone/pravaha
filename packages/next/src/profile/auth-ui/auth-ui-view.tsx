@@ -7,7 +7,10 @@ import { useTranslations } from 'next-intl'
 
 import { Auth } from '../better-auth-ui/components/auth/auth'
 import { AuthUIProvider } from './auth-ui-provider'
+import { LinkSignUp } from './link-sign-up'
+import { LostSecondStep } from './lost-second-step'
 import { useNameFields } from './name-fields'
+import { PasskeyStep } from './passkey-step'
 
 type SocialProvider = 'apple' | 'google'
 
@@ -37,6 +40,8 @@ const legalLink = (href: null | string) =>
  *   required tick stating the site's minimum age, sent with the form and
  *   dropped by the server, which records the acceptance and that age
  *   itself on every account-creation path.
+ * - Below it, a sign-up by emailed link with no password, which reads the
+ *   form's one terms tick and sends the captcha token.
  * - A social provider whose sign-up the server has turned off is left off
  *   the sign-up screen; it stays on sign-in.
  * - The sign-in screens say what continuing accepts and states, since a
@@ -112,7 +117,10 @@ export const AuthUIView = ({
       socialProviders={providers}
     >
       <div className="flex w-full flex-col items-center gap-4">
+        {path === 'two-factor' ? <PasskeyStep /> : null}
         <Auth className="w-full" path={path} />
+        {path === 'two-factor' ? <LostSecondStep /> : null}
+        {isSignUp ? <LinkSignUp landing={`/${locale}${redirectTo}`} /> : null}
         {path === 'sign-in' || path === 'magic-link' || path === 'email-otp' ? (
           <p className="max-w-sm text-xs opacity-70">
             {t.rich('consent.signin', legal)}

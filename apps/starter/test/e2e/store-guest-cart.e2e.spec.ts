@@ -26,7 +26,7 @@ test.describe('a guest cart, on signing in', () => {
         .locator('[data-slot="alert-description"]')
         .filter({ hasText: 'Added to your cart.' }),
     ).toBeVisible()
-    const id = await page.evaluate(() => localStorage.getItem('cart'))
+    const id = await page.evaluate(() => localStorage.getItem('store:cart'))
     expect(id).toBeTruthy()
     fixtures.track('carts', id!)
     return id!
@@ -62,7 +62,7 @@ test.describe('a guest cart, on signing in', () => {
       .poll(async () => (await cartOf(guestCart)).customer)
       .toBe(member.id)
     expect(
-      await page.evaluate(() => localStorage.getItem('cart_secret')),
+      await page.evaluate(() => localStorage.getItem('store:cart_secret')),
     ).toBeNull()
   })
 

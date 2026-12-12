@@ -366,7 +366,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1768
+        "lines": 1766
       }
     },
     {
@@ -688,7 +688,7 @@
       ],
       "meta": {
         "files": 56,
-        "lines": 3913
+        "lines": 3925
       }
     },
     {
@@ -1247,7 +1247,7 @@
       ],
       "meta": {
         "files": 32,
-        "lines": 2002
+        "lines": 2000
       }
     },
     {
@@ -1774,7 +1774,7 @@
       "name": "content-pagination",
       "type": "registry:block",
       "title": "Pagination",
-      "description": "Page links for the posts archive: Next's Link, styled as the registry's pagination buttons.",
+      "description": "Page links for a paged index, such as the posts or the publications: Next's Link, styled as the registry's pagination buttons.",
       "dependencies": [
         "@pravahaone/payload-content",
         "cn",
@@ -1959,7 +1959,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1676,
+        "lines": 1674,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2127,7 +2127,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1639,
+        "lines": 1637,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2420,7 +2420,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 2561,
+        "lines": 2559,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2654,7 +2654,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1639,
+        "lines": 1637,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2902,7 +2902,7 @@
       ],
       "meta": {
         "files": 29,
-        "lines": 1879,
+        "lines": 1877,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3075,7 +3075,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1661,
+        "lines": 1659,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3248,7 +3248,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1707,
+        "lines": 1705,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3988,7 +3988,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1639
+        "lines": 1637
       }
     },
     {
@@ -4208,7 +4208,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1926
+        "lines": 1924
       }
     },
     {
@@ -4347,7 +4347,7 @@
       ],
       "meta": {
         "files": 22,
-        "lines": 2487
+        "lines": 2478
       }
     },
     {
@@ -5086,7 +5086,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 404
+        "lines": 383
       }
     },
     {
@@ -5130,7 +5130,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 688
+        "lines": 676
       }
     },
     {
@@ -5139,6 +5139,7 @@
       "title": "AccountNudgesProvider, useAccountNudges",
       "description": "One reading of what is outstanding on the signed-in member's account, for everything that shows it: the number on the header's avatar, the box on the account pages and the reminder outside them, so the three agree.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-profile"
       ],
       "registryDependencies": [],
@@ -5156,7 +5157,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 250
+        "lines": 238
       }
     },
     {
@@ -5573,7 +5574,7 @@
       "name": "profile-account-delete-account-client",
       "type": "registry:block",
       "title": "DeleteAccountClient",
-      "description": "/account/delete-account: the self-service closure flow.",
+      "description": "/account/delete-account: closing the account takes the password (and a second-factor code when enrolled) here, then an emailed link (/account/delete-account/confirm).",
       "dependencies": [
         "@better-auth-ui/core",
         "@pravahaone/core",
@@ -5589,6 +5590,7 @@
         "dialog",
         "input",
         "label",
+        "native-select",
         "ui-feedback-dialog-body",
         "ui-feedback-form-status",
         "ui-layout-settings-card"
@@ -5628,11 +5630,21 @@
           "path": "packages/next/src/profile/account/security-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/security-card.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/second-factor-code.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/second-factor-code.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/hooks/use-auth-error-message.ts",
+          "type": "registry:hook",
+          "target": "components/pravaha/profile/hooks/use-auth-error-message.ts"
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 538
+        "files": 9,
+        "lines": 624
       }
     },
     {
@@ -5690,7 +5702,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 107
+        "lines": 94
       }
     },
     {
@@ -5813,7 +5825,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 624
+        "lines": 612
       }
     },
     {
@@ -5927,6 +5939,7 @@
       "title": "ProfileBadges",
       "description": "The badges a member has earned, on their own account page and nowhere else (ProfileBadge says why).",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-profile",
         "lucide-react",
         "next-intl"
@@ -5959,7 +5972,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 319
+        "lines": 307
       }
     },
     {
@@ -6212,7 +6225,7 @@
       ],
       "meta": {
         "files": 39,
-        "lines": 5610,
+        "lines": 5600,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6383,6 +6396,7 @@
         "input-otp",
         "item",
         "label",
+        "native-select",
         "popover",
         "radio-group",
         "select",
@@ -6618,14 +6632,34 @@
           "target": "components/pravaha/profile/account/delete-account-section.tsx"
         },
         {
+          "path": "packages/next/src/profile/account/new-app-setup.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/new-app-setup.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/turn-off-two-factor.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/turn-off-two-factor.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/hooks/use-auth-error-message.ts",
+          "type": "registry:hook",
+          "target": "components/pravaha/profile/hooks/use-auth-error-message.ts"
+        },
+        {
+          "path": "packages/next/src/profile/account/second-factor-code.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/second-factor-code.tsx"
+        },
+        {
           "path": "packages/next/src/profile/account/two-factor-channel-section.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/two-factor-channel-section.tsx"
         }
       ],
       "meta": {
-        "files": 45,
-        "lines": 4786,
+        "files": 49,
+        "lines": 5072,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -6749,7 +6783,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 89
+        "lines": 93
       }
     },
     {
@@ -6916,7 +6950,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 473,
+        "lines": 475,
         "betterAuthUi": {
           "files": 8,
           "lines": 265
@@ -6955,6 +6989,7 @@
         "field",
         "input",
         "input-group",
+        "label",
         "popover",
         "select",
         "slider",
@@ -7125,6 +7160,16 @@
           "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/link-sign-up.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/link-sign-up.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/lost-second-step.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/lost-second-step.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/name-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/name-fields.tsx"
@@ -7133,14 +7178,24 @@
           "path": "packages/next/src/profile/honorifics.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/honorifics.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/passkey-step.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/passkey-step.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
         }
       ],
       "meta": {
-        "files": 34,
-        "lines": 4084,
+        "files": 38,
+        "lines": 4340,
         "betterAuthUi": {
-          "files": 27,
-          "lines": 3561
+          "files": 28,
+          "lines": 3642
         }
       }
     },
@@ -7259,6 +7314,7 @@
       "title": "ColorSchemeSync",
       "description": "A component that applies a signed-in member's saved color scheme once per browser tab per sign-in.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-profile",
         "@pravahaone/theme"
       ],
@@ -7272,7 +7328,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 35
+        "lines": 26
       }
     },
     {
@@ -7295,7 +7351,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 47
+        "lines": 37
       }
     },
     {
@@ -7327,7 +7383,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 266
+        "lines": 263
       }
     },
     {
@@ -7372,7 +7428,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 76
+        "lines": 94
       }
     },
     {
@@ -7488,7 +7544,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 54
+        "lines": 65
       }
     },
     {
@@ -8329,7 +8385,8 @@
         "@pravahaone/payload-store",
         "@tanstack/react-query",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "button",
@@ -8342,11 +8399,16 @@
           "path": "packages/next/src/store/add-to-cart-section.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/add-to-cart-section.tsx"
+        },
+        {
+          "path": "packages/next/src/store/populated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/populated.ts"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 199
+        "files": 2,
+        "lines": 203
       }
     },
     {
@@ -8365,7 +8427,8 @@
         "cn",
         "lucide-react",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "button",
@@ -8413,14 +8476,19 @@
           "target": "components/pravaha/store/checkout-summary.tsx"
         },
         {
+          "path": "packages/next/src/store/populated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/populated.ts"
+        },
+        {
           "path": "packages/next/src/store/store-provider.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/store-provider.tsx"
         }
       ],
       "meta": {
-        "files": 8,
-        "lines": 1578
+        "files": 9,
+        "lines": 1589
       }
     },
     {
@@ -8429,7 +8497,6 @@
       "title": "CheckoutAddressStep",
       "description": "A member's address step: pick one of the addresses on their profile, each shown by its label, or give another for this order, with the offer to save it to the profile too.",
       "dependencies": [
-        "@payloadcms/plugin-ecommerce",
         "@pravahaone/core",
         "@pravahaone/next",
         "@pravahaone/payload-profile",
@@ -8460,7 +8527,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 428
+        "lines": 422
       }
     },
     {
@@ -8469,7 +8536,6 @@
       "title": "CheckoutFulfillmentStep",
       "description": "The fulfillment step: how the order reaches the customer, and a phone to reach them at.",
       "dependencies": [
-        "@payloadcms/plugin-ecommerce",
         "@pravahaone/core",
         "@pravahaone/next",
         "@pravahaone/payload-profile",
@@ -8509,14 +8575,14 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 571
+        "lines": 565
       }
     },
     {
       "name": "store-checkout-summary",
       "type": "registry:block",
       "title": "CheckoutSummary",
-      "description": "The estimate before the card is asked for: the coupon box and the lines the server priced (subtotal, each discount, tax, shipping and the total), or why the order cannot be completed yet.",
+      "description": "The estimate before the card is asked for: the coupon box and the lines the server priced (subtotal, each discount, tax, shipping and the total), or why the order cannot be completed yet, the server's reason where it refused to price it.",
       "dependencies": [
         "@pravahaone/payload-store",
         "next-intl"
@@ -8536,7 +8602,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 133
+        "lines": 139
       }
     },
     {
@@ -8569,7 +8635,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 767
+        "lines": 774
       }
     },
     {
@@ -8582,7 +8648,8 @@
         "@pravahaone/next",
         "@pravahaone/payload-store",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "badge",
@@ -8593,11 +8660,16 @@
           "path": "packages/next/src/store/product-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/product-card.tsx"
+        },
+        {
+          "path": "packages/next/src/store/populated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/populated.ts"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 97
+        "files": 2,
+        "lines": 105
       }
     },
     {
@@ -8613,7 +8685,8 @@
         "@tanstack/react-query",
         "cn",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "button",
@@ -8635,14 +8708,19 @@
           "target": "components/pravaha/store/add-to-cart-section.tsx"
         },
         {
+          "path": "packages/next/src/store/populated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/populated.ts"
+        },
+        {
           "path": "packages/next/src/store/product-gallery.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/product-gallery.tsx"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 368
+        "files": 4,
+        "lines": 372
       }
     },
     {
@@ -8680,7 +8758,8 @@
         "@pravahaone/payload-store",
         "cn",
         "next",
-        "next-intl"
+        "next-intl",
+        "payload"
       ],
       "registryDependencies": [
         "badge",
@@ -8697,11 +8776,16 @@
           "path": "packages/next/src/store/product-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/product-card.tsx"
+        },
+        {
+          "path": "packages/next/src/store/populated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/populated.ts"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 242
+        "files": 3,
+        "lines": 250
       }
     },
     {
@@ -8739,6 +8823,7 @@
       "description": "Mounts the plugin's EcommerceProvider only while the route is inside the store; everywhere else the children pass through and no cart state or fetch exists.",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
+        "@pravahaone/core",
         "@pravahaone/payload-store",
         "next"
       ],
@@ -8752,7 +8837,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 134
+        "lines": 121
       }
     },
     {
@@ -8812,7 +8897,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 163
+        "lines": 170
       }
     },
     {
@@ -8848,7 +8933,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 180
+        "lines": 187
       }
     },
     {

@@ -33,7 +33,7 @@ describe('the page a refused sign-in lands on', () => {
     const html = draw('SIGN_IN_NEEDS_TWO_FACTORS')
 
     expect(html).toContain(
-      'This account signs in with a password and a code, or with a passkey.',
+      'This account signs in with its passkey, or with its password and the code from its authenticator app.',
     )
     expect(html).toMatch(
       /<a[^>]*href="\/en\/login\/forgot-password"[^>]*>Forgot password\?<\/a>/,
@@ -53,6 +53,15 @@ describe('the page a refused sign-in lands on', () => {
 
   it("points a member's own account not yet connected to the Security tab", () => {
     expect(draw('account_not_linked')).toContain('Security tab')
+  })
+
+  it("still words the profile plugin's own codes by its messages", () => {
+    expect(draw('TWO_FACTOR_RESET_INVALID')).not.toContain(
+      authLocale.localization.auth.callbackGenericErrorDescription,
+    )
+    expect(draw('EMAIL_CLAIMED_BY_ANOTHER_PROFILE')).toContain(
+      'This email address is already on an account here.',
+    )
   })
 
   it("words a code the library knows in the library's words", () => {

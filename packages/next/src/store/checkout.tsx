@@ -55,14 +55,9 @@ import {
   type GuestDetails,
 } from './checkout-guest-details'
 import { CheckoutSummary } from './checkout-summary'
+import { isPopulated } from './populated'
 import { prefillCheckoutAddress } from './prefill-checkout-address'
 import { guestCartSecret } from './store-provider'
-
-function isObject<T>(
-  value: null | number | string | T | undefined,
-): value is T {
-  return typeof value === 'object' && value !== null
-}
 
 type NonNullableImage = {
   media: MediaType | string
@@ -421,19 +416,19 @@ const CheckoutForm = ({
         ) : (
           <ul className="flex flex-col gap-3">
             {items.map((item) => {
-              const product = isObject(item.product) ? item.product : null
+              const product = isPopulated(item.product) ? item.product : null
               const productId = product ? product.id : item.product
-              const variant = isObject(item.variant) ? item.variant : null
+              const variant = isPopulated(item.variant) ? item.variant : null
               const variantId = variant ? variant.id : item.variant
 
               // "Size: Large, Color: Red": each option with the label of
               // its type, which the cart query resolves three hops deep.
               const resolvedOptions: VariantOption[] = (
                 variant?.options ?? []
-              ).filter(isObject<VariantOption>)
+              ).filter(isPopulated<VariantOption>)
               const variantOptionsLabel = resolvedOptions
                 .map((option) => {
-                  const typeLabel = isObject<VariantType>(option.variantType)
+                  const typeLabel = isPopulated<VariantType>(option.variantType)
                     ? option.variantType.label
                     : null
                   return typeLabel

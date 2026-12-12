@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 
+import { readStored, writeStored } from '@pravahaone/core/api'
 import { useHydrated } from '@pravahaone/core/react'
 import type { Header as HeaderType } from '@pravahaone/payload-content/types'
 
@@ -38,16 +39,6 @@ const noticeKey = (notice: Notification, index: number): string => {
   return `nav-notice:${notice.id ?? index}:${(hash >>> 0).toString(36)}`
 }
 
-// Whether a notice was dismissed on an earlier visit; a `localStorage` that
-// throws (private mode, blocked site data) shows it.
-const storedAsDismissed = (key: string): boolean => {
-  try {
-    return window.localStorage.getItem(key) !== null
-  } catch {
-    return false
-  }
-}
-
 /**
  * The strips above the header (a closure, an appeal, an event), each
  * dismissible on its own. A dismissal is keyed on the row's id and a hash of
@@ -74,12 +65,8 @@ export function NotificationBar({
 
   const dismiss = (key: string) => {
     setDismissedHere((current) => new Set(current).add(key))
-
-    try {
-      window.localStorage.setItem(key, '1')
-    } catch {
-      // The dismissal holds for this page view only.
-    }
+    // Where storage keeps nothing, the dismissal holds for this page only.
+    writeStored('local', key, '1')
   }
 
   if (rows.length === 0) return null
@@ -95,7 +82,9 @@ export function NotificationBar({
         // A row that cannot be dismissed renders at once.
         if (
           dismissible &&
-          (!hydrated || dismissedHere.has(key) || storedAsDismissed(key))
+          (!hydrated ||
+            dismissedHere.has(key) ||
+            readStored('local', key) !== null)
         ) {
           return null
         }

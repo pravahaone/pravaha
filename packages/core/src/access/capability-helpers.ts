@@ -5,7 +5,7 @@ import type {
   SanitizedConfig,
 } from 'payload'
 
-import { accessOf, capabilityScope, rolesHeld, userCan } from './capabilities'
+import { accessOf, capabilityScope, userCan } from './capabilities'
 import { capabilityAccess } from './declare'
 
 /** What a check reads of a request: the config the predicate sits on, and who is asking. */
@@ -26,17 +26,6 @@ export type CapabilityHelpers = {
 
 /** One permission a site gives of the request's person, answered at once. */
 export type Permission = (args: { req: CapabilityRequest }) => boolean
-
-/**
- * Whether the request's person holds a role that asks for two-step
- * verification: what a site passes a module that must know who signs in
- * with two factors. Whatever `access.enforceTwoFactor` says, which decides
- * only whether such a role grants anything before its holder enrolls.
- */
-export const twoFactorByRoles: Permission = ({ req }) =>
-  rolesHeld(accessOf(req.payload.config), req.user).some(
-    (role) => role.requires.twoFactor,
-  )
 
 /**
  * A permission a site answers by location: `true` everywhere,

@@ -29,11 +29,14 @@ phone number belongs to one account across the whole site.
 | Email and password       | Signs up and signs in. The address must be verified first (`requireEmailVerification`). A new password needs at least 15 characters; an older, shorter one still signs in |
 | Google                   | Signs up and signs in. Links to an existing account with the same verified address                                                                                        |
 | Apple                    | Signs in and links to an existing account, but never creates one. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set                                           |
-| Passkey                  | Signs in once registered. Registering one has the same rules as a second factor                                                                                           |
-| Magic link, emailed code | Sign-in only. An unknown address gets the same answer as a known one. The email says what the code is for: signing in, confirming an address or resetting a password      |
+| Passkey | Signs in once registered, with its PIN or fingerprint; a security key without either is refused. Registering one has the same rules as a second factor |
+| Magic link | Signs in, and signs up with no password from the sign-up screen, which asks for the same terms tick as a sign-up by password and passes the captcha. Without the tick, an unknown address is mailed nothing. Every address gets the same answer |
+| Emailed code | Sign-in only. An unknown address gets the same answer as a known one. The email says what the code is for: signing in, confirming an address or resetting a password |
 
-A sign-up with an address that already has an account gets the same answer
-as a new one, and the owner is emailed instead. The sign-up screen says
+A sign-up by password over HTTP is refused with `TERMS_NOT_ACCEPTED` unless
+it sends the terms tick (`acceptedTerms: true`); the acceptance is recorded
+only then. A sign-up with an address that already has an account gets the
+same answer as a new one, and the owner is emailed instead. The sign-up screen says
 "check your email" and never that an account was made.
 
 The routes that answer the same whatever the address (sign-up, password
@@ -147,25 +150,109 @@ the text. A code that no provider takes is answered with
 `TWO_FACTOR_CODE_NOT_SENT`, not as sent. The sign-in challenge opens
 on the authenticator app, with a switch to the code or a backup code.
 
-To add a second factor or a passkey, a member needs a verified email address
-and a first factor that is not the mailbox. A magic link and an emailed code
-only prove control of the mailbox, which is also how an account is
-recovered. The Security tab says why in place of the card.
-`enrollmentGuardPlugin` refuses the enrollment endpoints for anyone else,
-with `ENROLLMENT_EMAIL_UNVERIFIED` or `ENROLLMENT_NO_FIRST_FACTOR` (`403`).
+To add a second factor or a passkey, a member needs a verified email
+address, and no password: an account made by a magic link may add a passkey
+or an authenticator app, and link Google or Apple. The Security tab says why
+in place of the card until the address is verified. `enrollmentGuardPlugin`
+refuses the enrollment endpoints before that with
+`ENROLLMENT_EMAIL_UNVERIFIED` (`403`).
 
-A magic link, an emailed code and a provider's sign-in ask for no second
-factor. For a member, whoever controls the mailbox controls the account.
+A password sign-in offers the account's passkey and its authenticator app,
+passkey first, and the code by email or text only to an account with
+neither. An
+account with a passkey or an app is never sent a code, and a magic link or
+an emailed code opens no session for it: the person is told to use the
+passkey or the password and app. Nothing is refused before the mailbox is
+proved, so the sign-in screen never reveals which accounts these are.
 
-`auth.requireTwoFactor` names the accounts that must sign in with two
-factors. A Pravaha site passes `twoFactorByRoles`: the holders of a role
-that asks for two-step verification. Such an account gets no session from a
-magic link, an emailed code or a provider.
+An account with a passkey is asked for it at a password sign-in even if
+its owner never turned two-step on: once the password is accepted, the
+sign-in turns it on, so a password reset by mail does not open the account
+either. A wrong password changes nothing.
 
-Once the person has proved the mailbox or the provider, they are told to
-sign in with a password and a code, or a passkey, with "Forgot password?"
-for one with no password yet. Nothing is refused before that proof, so the
-sign-in screen never reveals which addresses belong to staff.
+Google and Apple sign-ins ask for no second step, for members and staff
+alike.
+
+<Callout type="warn">
+  `twoFactor.emailAndTextFallback: true` keeps the emailed and texted code,
+  and the emailed link, for every account. A member who lost a phone can
+  then sign in at once, but whoever holds a mailbox can open its account
+  again, staff accounts included. An authenticator app then protects only
+  against a stolen password.
+</Callout>
+
+An account whose only second step is the emailed or texted code gets a step
+on its account checklist to add a passkey or an authenticator app. The
+`/api/users/me` answer says whether the account has an app
+(`authenticatorApp`) for that step.
+
+### Turn two-step verification off
+
+Turning it off needs the account's password, where it has one, and a
+current code: from the app (`method: 'totp'`), a backup code
+(`method: 'backup'`), or the emailed or texted code (`method: 'otp'`).
+Without a `method`, the app is assumed where the account has one, else
+the emailed code. An app counts only once it is confirmed. Without a code
+it is refused with `TWO_FACTOR_CODE_NEEDED`. Wrong answers count toward
+the same 15-minute lock as other confirmations. Closing the account checks
+the code the same way. The Security tab has a form for it under the
+two-step card.
+
+When it is turned off, every browser remembered for the second step is
+forgotten, and every verified address of the account is mailed. A password
+reset and "sign out everywhere" forget remembered browsers too. The owner
+is also mailed at every verified address when a passkey is removed and
+when backup codes are renewed.
+
+### Recover from a lost authenticator app
+
+A member who lost the app signs in with a backup code, or with a passkey.
+With neither, the second-step page has "I cannot use any of these":
+
+1. It mails a link to the primary address. Only a browser midway through a
+   password sign-in can ask, so the password is proven first.
+2. The link opens `/<locale>/auth/two-factor-reset`, a page with one
+   button. Pressing it starts a wait of 7 days, and every verified address
+   is mailed with a link to cancel, which opens the same page.
+3. A sign-in that passes the second step cancels the reset, and so does the
+   button the cancel link opens.
+4. After the wait, the member signs in with the password, opens the same
+   link again and presses the button. The app is removed and the journal
+   records `two-factor-reset`. In mandatory mode the account falls back to
+   the emailed code; otherwise two-step verification is off.
+
+Only the button acts: it posts the link's token to
+`POST /api/auth/two-factor/reset`. Opening a link changes nothing, because
+mail security gateways open every link in a message before the reader
+does. A `GET` of that route only redirects to the page.
+
+Each step lands on the sign-in error page, which says what happened.
+
+Staff can see whether two-step verification is on (`twoFactorEnabled`) and
+whether a reset is pending (`twoFactorResetAt`), and can cancel a reset by
+clearing that field. Nobody can turn two-step off for someone else or
+delete their app from the admin panel or the REST API, whatever their
+permissions.
+
+### Make two-step verification mandatory
+
+`twoFactor.mode` is `voluntary` by default: a person turns two-step
+verification on if they wish. With `mandatory`, every account has it on:
+
+- a new account from the moment it is created, by any route;
+- an older account at its next password sign-in, once the password is
+  accepted;
+- an account with nothing set up gets its code by email, so nobody has to
+  prepare anything before signing in;
+- turning it off is refused with `TWO_FACTOR_REQUIRED`. A person can still
+  add a passkey or an authenticator app, and set the app up again on a new
+  phone with the password and a current code (`code` in the body of
+  `/two-factor/enable`). The Security tab says it stays on, and offers
+  "Set up the app on a new phone" to an account with an app. Between asking
+  for the new set-up and entering its first code, the account's second step
+  is the emailed code.
+
+Google, Apple and a passkey still ask for no second step.
 
 ## Bot checks and rate limits
 

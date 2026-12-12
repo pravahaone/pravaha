@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 
+import { readStored, writeStored } from '@pravahaone/core/api'
 import {
   useCurrentUser,
   useEnrollmentEligibility,
@@ -104,14 +105,17 @@ export const AccountNudgesProvider = ({
   const [remindersOf, setRemindersOf] = useState<typeof userId>(undefined)
   if (userId !== undefined && userId !== remindersOf) {
     setRemindersOf(userId)
-    setRemindersState(parseNudgeReminders(read(nudgeRemindersKey(userId))))
+    // A choice that storage could not keep reads as one nobody stated.
+    setRemindersState(
+      parseNudgeReminders(readStored('local', nudgeRemindersKey(userId))),
+    )
   }
 
   const setReminders = useCallback(
     (next: NudgeReminders) => {
       setRemindersState(next)
       if (userId !== undefined) {
-        write(nudgeRemindersKey(userId), JSON.stringify(next))
+        writeStored('local', nudgeRemindersKey(userId), JSON.stringify(next))
       }
     },
     [userId],
@@ -202,22 +206,4 @@ const useIdle = (): boolean => {
     return () => clearTimeout(timer)
   }, [])
   return idle
-}
-
-// Storage throws in a private window and when site data is blocked; a
-// preference that cannot be kept is one nobody stated.
-const read = (key: string): null | string => {
-  try {
-    return window.localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-const write = (key: string, value: string) => {
-  try {
-    window.localStorage.setItem(key, value)
-  } catch {
-    // Kept for this page only.
-  }
 }

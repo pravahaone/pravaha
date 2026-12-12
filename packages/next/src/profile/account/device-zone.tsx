@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
-import { browserZone } from '@pravahaone/core/api'
+import { browserZone, readStored, writeStored } from '@pravahaone/core/api'
 import {
   CURRENT_USER_KEY,
   sameZone,
@@ -22,22 +22,6 @@ const keptKey = (account: string, device: string) =>
 
 /** Marks that this browser session has been offered the device's zone. */
 const OFFERED = 'pravaha:device-zone:offered'
-
-const stored = (storage: () => Storage, key: string): boolean => {
-  try {
-    return storage().getItem(key) !== null
-  } catch {
-    return false
-  }
-}
-
-const store = (storage: () => Storage, key: string) => {
-  try {
-    storage().setItem(key, '1')
-  } catch {
-    // A browser that keeps nothing is asked again; nothing else changes.
-  }
-}
 
 /** A zone as a person names it: its place, `Asia/Tokyo` as "Tokyo". */
 const placeOf = (zone: string) =>
@@ -81,9 +65,10 @@ export const DeviceZone = ({ quiet = [] }: { quiet?: readonly string[] }) => {
   useEffect(() => {
     if (!user || !device || !account || account === AUTO_TIMEZONE) return
     if (isQuiet || sameZone(account, device)) return
-    if (stored(() => localStorage, keptKey(account, device))) return
-    if (stored(() => sessionStorage, OFFERED)) return
-    store(() => sessionStorage, OFFERED)
+    // A browser that keeps nothing is asked again; nothing else changes.
+    if (readStored('local', keptKey(account, device)) !== null) return
+    if (readStored('session', OFFERED) !== null) return
+    writeStored('session', OFFERED, '1')
 
     const adopt = async () => {
       // A request that never arrives fails the same way as a refusal.
@@ -103,7 +88,7 @@ export const DeviceZone = ({ quiet = [] }: { quiet?: readonly string[] }) => {
       },
       cancel: {
         label: t('keep', { account: placeOf(account) }),
-        onClick: () => store(() => localStorage, keptKey(account, device)),
+        onClick: () => writeStored('local', keptKey(account, device), '1'),
       },
       description: t('description', {
         account: placeOf(account),

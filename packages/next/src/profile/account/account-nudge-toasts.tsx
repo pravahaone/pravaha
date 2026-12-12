@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { localeLabelOf, type SiteLocale } from '@pravahaone/core'
+import { readStored, writeStored } from '@pravahaone/core/api'
 import { mayRemind, NUDGE_SNOOZE_MS } from '@pravahaone/payload-profile/lib'
 import { toast } from '@pravahaone/ui/components/feedback/toast-region'
 import { Button } from '@pravahaone/ui/components/ui/button'
@@ -154,18 +155,8 @@ export const AccountNudgeToasts = ({
 }
 
 // Storage throws in a private window; then every page load is a session.
-const sessionFlag = (userId: number | string): boolean => {
-  try {
-    return window.sessionStorage.getItem(remindedKey(userId)) === '1'
-  } catch {
-    return false
-  }
-}
+const sessionFlag = (userId: number | string): boolean =>
+  readStored('session', remindedKey(userId)) === '1'
 
-const setSessionFlag = (userId: number | string) => {
-  try {
-    window.sessionStorage.setItem(remindedKey(userId), '1')
-  } catch {
-    // Nothing to keep it in.
-  }
-}
+const setSessionFlag = (userId: number | string) =>
+  writeStored('session', remindedKey(userId), '1')

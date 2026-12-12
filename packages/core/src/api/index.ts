@@ -5,6 +5,8 @@ export {
   configureRequests,
   docsOf,
   read,
+  readStored,
   send,
+  writeStored,
   type Outcome,
 } from '@pravahaone/shared'

@@ -20,7 +20,6 @@ export { can, canFieldLevel } from './can'
 export {
   permissionHelpers,
   fromRoles,
-  twoFactorByRoles,
   type CapabilityRequest,
   type Permission,
   type ScopedPermission,

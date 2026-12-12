@@ -19,7 +19,7 @@ We collect what you give us to use the site, what our payment providers and bank
 - <legalFeature feature="tiers"/>**Membership:** the membership level our staff record for you. You can see it on your account page. From our staff.
 - <legalFeature feature="googleSignIn"/>**From Google**, if you sign in with it: your name, email address and profile photo.
 - <legalFeature feature="appleSignIn"/>**From Apple**, if you sign in with it: your email address.
-- **Sign-in and security:** passkeys, two-factor settings, the device and browser you sign in from, its IP address, and the time zone your device reports. From your browser, when you sign in and use the site.
+- **Sign-in and security:** passkeys, two-factor settings and, while one is pending, when you started a reset of them, the device and browser you sign in from, its IP address, and the time zone your device reports. From your browser, when you sign in and use the site.
 - <legalFeature feature="events"/>**Registrations:** how many are coming, adults and minors, and where the event asks for it, the name of each person in your party; the dates; notes you add; and the waiver you accept. An event with a waiver or with lodging always asks for each name. When you register without an account, also your name, email address, phone number if you give it, and language. From you, when you register.
 - <legalFeature feature="stays"/>**Stays:** as for a registration, and for each person staying their gender and what their room needs, so we can give out rooms. From you, when you request a stay.
 - <legalFeature feature="store"/>**Store orders:** what you ordered, a shipping or pickup address, and a contact phone. From you, at checkout.
@@ -135,7 +135,7 @@ You can ask us to give you a copy of your information in a form you can reuse, t
 
 **Children.** Accounts are for people aged <legalValue name="minimumAge"/> and over, and you confirm your age when you sign up. A parent or guardian may register minors with their family: by name and whether each is a minor, and for a stay what they need for a room. We use that only for the event or stay. We do not knowingly let a child under 13 give us information. If we learn that an account belongs to one, we close and erase it.
 
-**Security.** We use sign-in protection such as passkeys and two-factor codes, encrypted connections, and providers who protect the data they hold. Sign-in links, reset links and one-time codes are stored only in scrambled (hashed) form. Passwords must be at least 15 characters. We never ask for, or store, a full card number, a full bank account number or a bank password. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.
+**Security.** We use sign-in protection such as passkeys and two-factor codes, encrypted connections, and providers who protect the data they hold. Sign-in links, reset links and emailed codes are stored only in scrambled (hashed) form. A code texted to confirm a phone number is kept as it is for the five minutes it works. Passwords must be at least 15 characters. We never ask for, or store, a full card number, a full bank account number or a bank password. No system is perfectly secure; if a breach affects you, we will tell you as the law requires.
 
 **Changes.** If we change this policy, we post the new version here with its date, and tell account holders by email when the change matters.
 

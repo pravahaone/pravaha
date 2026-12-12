@@ -46,6 +46,12 @@ sign-in by phone.
 
 A number is read in `site.defaultCountry` when it has no country code.
 
+Texts go only to numbers in the countries `sms.countries` names, the site's
+own country by default: another number is refused with
+`phoneCountryNotTexted`, and a texted second-step code goes by email
+instead. Set the same list at your SMS provider. An account may ask for one
+code a minute and ten a day, counted one request at a time.
+
 ## Postal addresses
 
 A person has up to `MAX_ADDRESSES` labeled addresses, at most one primary.

@@ -16,9 +16,11 @@ model that can write alt text for the media library.
 ## Choose a storage provider
 
 `STORAGE_PROVIDER` picks where uploads are kept. The starter's
-`src/adapters/storage.ts` reads it and builds Payload's `s3Storage` or
-`vercelBlobStorage` [storage adapter](https://payloadcms.com/docs/upload/storage-adapters). If your site uses only one, you may remove the other
-and its package.
+`src/adapters/storage.ts` hands the storage libraries it installs to core's
+`siteStorage` (`@pravahaone/core/storage`), which reads the variable and
+builds Payload's `s3Storage` or `vercelBlobStorage` [storage adapter](https://payloadcms.com/docs/upload/storage-adapters). A site that never
+uses Vercel Blob may leave `vercelBlobStorage` out of the call and remove
+its package.
 
 | Provider      | What it keeps                                                           | Use it for                                                                                             |
 | ------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |

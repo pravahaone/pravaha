@@ -21,21 +21,9 @@ import { Button } from '@pravahaone/ui/components/ui/button'
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
+import { isPopulated, typeIdOf } from './populated'
+
 type ResolvedVariant = Omit<Variant, 'options'> & { options: VariantOption[] }
-
-function isObject<T>(
-  value: null | number | string | T | undefined,
-): value is T {
-  return typeof value === 'object' && value !== null
-}
-
-/** The id of an option's type, populated or not, as a string: a site chooses its id type. */
-const typeIdOf = (option: VariantOption): string =>
-  String(
-    typeof option.variantType === 'object'
-      ? option.variantType.id
-      : option.variantType,
-  )
 
 /**
  * The variant picker and "add to cart" of a product's page, for a member
@@ -62,17 +50,17 @@ export function AddToCartSection({
   const [quantity, setQuantity] = useState(1)
 
   const variantTypes = useMemo(
-    () => (product.variantTypes ?? []).filter(isObject<VariantType>),
+    () => (product.variantTypes ?? []).filter(isPopulated<VariantType>),
     [product.variantTypes],
   )
 
   const variants = useMemo<ResolvedVariant[]>(
     () =>
       (product.variants?.docs ?? [])
-        .filter(isObject<Variant>)
+        .filter(isPopulated<Variant>)
         .map((variant) => ({
           ...variant,
-          options: (variant.options ?? []).filter(isObject<VariantOption>),
+          options: (variant.options ?? []).filter(isPopulated<VariantOption>),
         })),
     [product.variants],
   )

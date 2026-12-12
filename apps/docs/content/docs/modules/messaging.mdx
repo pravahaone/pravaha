@@ -40,8 +40,9 @@ Setting up email and text messages for production is on
 
 The email adapter is Payload's own
 [`email`](https://payloadcms.com/docs/email/overview) key, not a plugin
-option. The starter builds it, the bulk mailer and the SMS gateway from
-its environment in `src/adapters/delivery.ts`:
+option. The starter builds it, the bulk mailer and the SMS gateway in
+`src/adapters/delivery.ts`, from what core's `emailSettings()` and
+`smsSettings()` read of its environment:
 
 ```ts
 import { after } from 'next/server'
@@ -109,8 +110,9 @@ once at start when it is not set.
 
 ## Set the environment
 
-Your site's `src/adapters/delivery.ts` reads the email adapter, the sender,
-the mail sink and the SMS gateway from environment variables. They are
+Your site's email adapter, sender, mail sink and SMS gateway come from
+environment variables, read by core (`emailSettings()`, `smsSettings()`)
+for `src/adapters/delivery.ts`. They are
 listed on [Email and text messages](/docs/deployment/email).
 `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` become `mail.sender`, and
 `MAIL_SINK_DIR` becomes `mail.sink`.

@@ -1,10 +1,6 @@
 import { formatPhoneDisplay } from '@pravahaone/core/lib'
 
-import {
-  AuthFixtures,
-  secretFromSetupKey,
-  throttleSignIn,
-} from './fixtures/auth'
+import { AuthFixtures, postTwoFactor, throttleSignIn } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
 import { smsSink } from './fixtures/sms'
 import { expect, test, type Page } from './fixtures/test'
@@ -160,37 +156,20 @@ test.describe('a phone number on the account page', () => {
       0,
     )
 
-    // Where codes go is a choice once two-step sign-in is on: turn it on
-    // through the card.
+    // Where codes go is a choice once two-step sign-in is on with codes
+    // sent to the member and no app: an account with an app is offered the
+    // app alone at sign-in. The library's card enrolls an app only, so the
+    // sent code is turned on by its route, in this signed-in context.
+    const enabled = await postTwoFactor(
+      context.request,
+      '/api/auth/two-factor/enable',
+      { method: 'otp', password: user.password },
+    )
+    expect(enabled.ok(), await enabled.text()).toBe(true)
     await page.goto('/en/account/security')
     await expect(
       page.getByRole('heading', { name: 'Two-factor authentication' }),
     ).toBeVisible({ timeout: 20_000 })
-    await page.getByRole('button', { name: 'Enable two-factor' }).click()
-    const twoFactorDialog = page.getByRole('dialog')
-    await twoFactorDialog.locator('#two-factor-password').fill(user.password)
-    await twoFactorDialog
-      .getByRole('button', { name: 'Enable two-factor' })
-      .click()
-    const setupKey = await twoFactorDialog
-      .locator('#two-factor-setup-key')
-      .inputValue({ timeout: 15_000 })
-    const totp = twoFactorDialog
-      .locator('input[autocomplete="one-time-code"]')
-      .first()
-    for (let attempt = 0; attempt < 4; attempt += 1) {
-      const verified = page.waitForResponse((response) =>
-        response.url().includes('/two-factor/verify-totp'),
-      )
-      await totp.fill('')
-      await totp.fill(await auth.totpCode(secretFromSetupKey(setupKey)))
-      if ((await verified).status() !== 429) break
-      await page.waitForTimeout(11_000)
-    }
-    await expect(
-      twoFactorDialog.getByText(/^Save these somewhere safe/),
-    ).toBeVisible({ timeout: 15_000 })
-    await twoFactorDialog.getByRole('button', { name: 'Done' }).click()
 
     // The number is offered, and choosing it is stored.
     const channel = page.locator('#account-two-factor-channel')
@@ -235,9 +214,7 @@ test.describe('a phone number on the account page', () => {
       timeout: 20_000,
     })
 
-    // The challenge opens on the authenticator; the code method is the
-    // other one it offers.
-    await page.getByRole('button', { name: 'Use a code we send you' }).click()
+    // The challenge opens on the code we send, the account's one method.
     const beforeSignIn = smsSink.latestFor(number)?.file
     for (let attempt = 0; attempt < 4; attempt += 1) {
       const sent = page.waitForResponse((response) =>

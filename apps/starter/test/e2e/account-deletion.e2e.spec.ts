@@ -1,4 +1,10 @@
-import { actionLinkIn, AuthFixtures, mailSink, tokenIn } from './fixtures/auth'
+import {
+  actionLinkIn,
+  AuthFixtures,
+  mailSink,
+  postTwoFactor,
+  tokenIn,
+} from './fixtures/auth'
 import type { TestUser } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
@@ -219,6 +225,49 @@ test.describe('self-service account closure', () => {
       await auth.signIn(setupContext, user)
       ;({ secret } = await auth.enableTotp(setupContext, user))
       await setupContext.close()
+    })
+
+    test('the closing form sends an emailed code and takes it', async ({
+      context,
+      page,
+    }) => {
+      // An account of its own whose second step is the emailed code: the
+      // starter sends no emailed code to an account with an app.
+      const holder = await auth.createUser()
+      await auth.signIn(context, holder)
+      const enabled = await postTwoFactor(
+        context.request,
+        '/api/auth/two-factor/enable',
+        { method: 'otp', password: holder.password },
+      )
+      expect(enabled.ok(), 'two-step turned on with the emailed code').toBe(
+        true,
+      )
+
+      await page.goto('/en/account/delete-account')
+      await page.locator('#delete-account-password').fill(holder.password)
+      await page
+        .getByLabel('Where the code comes from')
+        .selectOption({ label: 'Email or text message' })
+      const beforeCode = mailSink.latestFor(holder.email)?.file
+      await page.getByRole('button', { name: 'Send me a code' }).click()
+      await expect(
+        page.getByRole('button', { name: 'Send another code' }),
+      ).toBeVisible()
+      const sent = await mailSink.waitFor(holder.email, { after: beforeCode })
+      const code = sent.text.match(/\b(\d{6})\b/)?.[1]
+      expect(code, 'the mailed second-step code').toBeTruthy()
+
+      await page.locator('#delete-account-code').fill(code!)
+      const beforeLink = mailSink.latestFor(holder.email)?.file
+      await page
+        .getByRole('button', { name: 'Send confirmation email' })
+        .click()
+      await expect(
+        page.getByText('We sent a confirmation link to your email address.'),
+      ).toBeVisible()
+      const link = await mailSink.waitFor(holder.email, { after: beforeLink })
+      expect(link.subject).toMatch(/clos/i)
     })
 
     test('a correct TOTP code passes the step-up and arms a request', async ({

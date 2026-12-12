@@ -323,7 +323,7 @@ const PROFILE_ACCESS: AccessDeclarations = {
   'pending-email-links': { create: NOBODY, delete: NOBODY, update: NOBODY },
   rateLimits: IDENTITY_ONLY,
   sessions: IDENTITY_ONLY,
-  twoFactors: IDENTITY_ONLY,
+  twoFactors: { ...IDENTITY_ONLY, delete: NOBODY },
   'user-documents': {
     create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
     delete: asks(MANAGE_USER_RECORDS),

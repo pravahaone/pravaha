@@ -318,7 +318,8 @@ DATABASE_URL='<direct connection string>' pnpm starter payload migrate
 ```
 
 In production, the app also applies any pending migration when it connects
-(`prodMigrations` in `src/adapters/database.ts`). Such a migration fails if
+(`prodMigrations`, which core's `postgresArgs` sets from the migrations
+`src/adapters/database.ts` passes). Such a migration fails if
 it waits more than 30 seconds for a lock.
 
 Until your site is in production, its schema is one migration, regenerated

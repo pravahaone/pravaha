@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 
+import { readStored, writeStored } from '@pravahaone/core/api'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import type { User } from '@pravahaone/payload-profile/types'
 import { isColorSchemeChoice, useColorScheme } from '@pravahaone/theme/react'
@@ -23,21 +24,11 @@ export const ColorSchemeSync = () => {
 
     const marker = `themeSynced:${user.id}`
 
-    let alreadyChecked = false
-    try {
-      alreadyChecked = sessionStorage.getItem(marker) === '1'
-    } catch {
-      // Treated as not yet checked.
-    }
-    if (alreadyChecked) return
+    if (readStored('session', marker) === '1') return
 
     if (isColorSchemeChoice(user.theme)) setChoice(user.theme)
 
-    try {
-      sessionStorage.setItem(marker, '1')
-    } catch {
-      // Nothing persisted, nothing broken.
-    }
+    writeStored('session', marker, '1')
   }, [user, setChoice])
 
   return null

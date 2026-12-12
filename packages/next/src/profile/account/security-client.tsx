@@ -16,7 +16,9 @@ import { AccountGate, useAccountUser } from './account-gate'
 import { CurrentSessionLine } from './current-session-line'
 import { DataExportSection } from './data-export-section'
 import { DeleteAccountSection } from './delete-account-section'
+import { NewAppSetup, offersNewAppSetup } from './new-app-setup'
 import { SecurityCard } from './security-card'
+import { TurnOffTwoFactor } from './turn-off-two-factor'
 import { TwoFactorChannelSection } from './two-factor-channel-section'
 
 type SocialProvider = 'apple' | 'google'
@@ -75,11 +77,11 @@ const SecurityContent = ({
 }
 
 /**
- * The second factor and passkeys, once the account may enroll them: a
- * verified email and a first factor that is not the mailbox. Until then,
- * why not, in words the member can act on; the server refuses the same
- * enrollments (`enrollmentGuardPlugin`). An account that already has either
- * keeps its cards, so it can always turn them off.
+ * The second factor and passkeys, once the account may enroll them, which
+ * takes a verified email. Until then, why not, in words the member can act
+ * on; the server refuses the same enrollments (`enrollmentGuardPlugin`). An
+ * account that already has either keeps its cards, so it can turn them
+ * off.
  */
 const SecondFactors = ({
   user,
@@ -101,11 +103,7 @@ const SecondFactors = ({
   ) {
     return (
       <SecurityCard id="account-two-factor" title={localization.twoFactor}>
-        <p className="text-sm">
-          {eligibility.reason === 'email-unverified'
-            ? t('ineligible.emailUnverified')
-            : t('ineligible.noFirstFactor')}
-        </p>
+        <p className="text-sm">{t('ineligible.emailUnverified')}</p>
       </SecurityCard>
     )
   }
@@ -122,6 +120,21 @@ const SecondFactors = ({
       >
         <TwoFactorSettings />
       </div>
+      {(user as { twoFactorMandatory?: boolean }).twoFactorMandatory ? (
+        <>
+          <p className="text-sm">{t('mandatory')}</p>
+          {offersNewAppSetup(
+            user as {
+              authenticatorApp?: boolean
+              twoFactorMandatory?: boolean
+            },
+          ) ? (
+            <NewAppSetup />
+          ) : null}
+        </>
+      ) : user.twoFactorEnabled ? (
+        <TurnOffTwoFactor hasPassword={eligibility.hasPassword} />
+      ) : null}
       <div
         className="**:data-[slot=empty-content]:hidden"
         id="account-passkeys"

@@ -1,11 +1,6 @@
 import { formatDateTime } from '@pravahaone/core/lib'
 
-import {
-  AUTH_ORIGIN,
-  AuthFixtures,
-  postTwoFactor,
-  secretFromSetupKey,
-} from './fixtures/auth'
+import { AUTH_ORIGIN, AuthFixtures, secretFromSetupKey } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
@@ -94,10 +89,11 @@ test.describe('the Security tab', () => {
         .getByText('Two-factor authentication is on'),
     ).toBeVisible()
     // The rest of the page reads the account again: the channel choice
-    // appears and the checklist counts the step done.
+    // appears and the checklist counts the step done, with the step that
+    // asks for an app or a passkey, which the app now fills.
     await expect(page.locator('#account-two-factor-channel')).toBeVisible()
     await expect(
-      page.locator('#account-checklist').getByText('1 of 3 done'),
+      page.locator('#account-checklist').getByText('2 of 4 done'),
     ).toBeVisible()
 
     const payload = await getPayloadClient()
@@ -109,7 +105,7 @@ test.describe('the Security tab', () => {
     expect(stored.twoFactorEnabled).toBe(true)
   })
 
-  test('a member whose only way in is the mailbox is told why, and the server refuses', async ({
+  test('a member whose only way in is the mailbox may turn on two-step and add a passkey', async ({
     context,
     page,
   }) => {
@@ -132,32 +128,15 @@ test.describe('the Security tab', () => {
 
     await page.goto('/en/account/security')
     await expect(
-      page.getByText(/Set a password or connect Google first/),
-    ).toBeVisible({ timeout: 20_000 })
-    await expect(
       page.getByRole('button', { name: 'Enable two-factor' }),
-    ).toHaveCount(0)
+    ).toBeVisible({ timeout: 20_000 })
 
-    // The screen is not the rule: a caller going straight to the endpoints
-    // is refused with the reason by code.
-    const enable = await postTwoFactor(
-      context.request,
-      '/api/auth/two-factor/enable',
-      { method: 'totp' },
-    )
-    expect(enable.status()).toBe(403)
-    expect(((await enable.json()) as { code?: string }).code).toBe(
-      'ENROLLMENT_NO_FIRST_FACTOR',
-    )
-
+    // The server agrees: a verified address is all it asks.
     const register = await context.request.get(
       '/api/auth/passkey/generate-register-options',
       { failOnStatusCode: false, headers: { origin: AUTH_ORIGIN } },
     )
-    expect(register.status()).toBe(403)
-    expect(((await register.json()) as { code?: string }).code).toBe(
-      'ENROLLMENT_NO_FIRST_FACTOR',
-    )
+    expect(register.status()).toBe(200)
 
     const stored = await payload.findByID({
       collection: 'users',

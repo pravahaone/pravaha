@@ -15,7 +15,6 @@ import {
 import {
   cancelAccountDeletion,
   requestAccountDeletion,
-  type StepUp,
 } from '@pravahaone/payload-profile/api'
 import {
   useDeletionImpact,
@@ -30,39 +29,25 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 
 import { AccountGate, useAccountUser } from './account-gate'
 import { DataExportLink } from './data-export-section'
-
-/**
- * `/account/delete-account`: the self-service closure flow. Two gates:
- * password (plus a second-factor code when enrolled) here, then a separate
- * emailed link (`/account/delete-account/confirm`).
- *
- * Three states, decided by what the signed-in user's own document says, so
- * no separate status endpoint is needed:
- *
- *   - A request is already pending (`user.deletionRequestedAt` is set):
- *     show the "check your email" state with a way to cancel, so a member
- *     who changed their mind, or is worried the email went somewhere they
- *     do not control, is not stuck.
- *   - Otherwise, the request form: the impact summary, password, and
- *     (conditionally) a second-factor code.
- *   - A request just made counts as pending whatever the account read
- *     back says, so the UI does not flash back to the form for one render.
- */
-
-type SecondFactorMethod = NonNullable<StepUp['method']>
-
-const METHOD_KEYS = {
-  totp: 'methods.totp',
-  otp: 'methods.otp',
-  backup: 'methods.backup',
-} as const satisfies Record<SecondFactorMethod, string>
+import { SecondFactorCode, type SecondFactorMethod } from './second-factor-code'
 
 type DeleteAccountProps = {
-  /** Whether a closed account is erased when its recovery window ends (profile's `recovery.eraseAfterWindow`). */
+  /**
+   * Whether a closed account is erased when its recovery window ends (the
+   * profile plugin's `recovery.eraseAfterWindow`).
+   */
   eraseAfterWindow: boolean
   locale: string
 }
 
+/**
+ * `/account/delete-account`: closing the account takes the password (and a
+ * second-factor code when enrolled) here, then an emailed link
+ * (`/account/delete-account/confirm`). While a request is pending
+ * (`user.deletionRequestedAt` is set, or one was just made) the page says
+ * to check the email and offers to cancel; otherwise it shows the impact
+ * summary and the form.
+ */
 export const DeleteAccountClient = (props: DeleteAccountProps) => (
   <AccountGate locale={props.locale}>
     <DeleteAccountContent {...props} />
@@ -234,35 +219,15 @@ const DeleteAccountContent = ({
         )}
 
         {twoFactorEnabled && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <div className="flex flex-1 flex-col gap-1">
-              <Label htmlFor="delete-account-method">{t('form.method')}</Label>
-              <select
-                id="delete-account-method"
-                className="rounded-md border px-3 py-2 text-sm"
-                value={method}
-                onChange={(event) =>
-                  setMethod(event.target.value as SecondFactorMethod)
-                }
-              >
-                {(Object.keys(METHOD_KEYS) as SecondFactorMethod[]).map(
-                  (value) => (
-                    <option key={value} value={value}>
-                      {t(METHOD_KEYS[value])}
-                    </option>
-                  ),
-                )}
-              </select>
-            </div>
-            <div className="flex flex-1 flex-col gap-1">
-              <Label htmlFor="delete-account-code">{t('form.code')}</Label>
-              <Input
-                id="delete-account-code"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(event) => setCode(event.target.value)}
-              />
-            </div>
+          <div className="flex flex-col gap-1">
+            <SecondFactorCode
+              code={code}
+              failed={t('errors.network')}
+              idPrefix="delete-account"
+              method={method}
+              onCode={setCode}
+              onMethod={setMethod}
+            />
           </div>
         )}
 

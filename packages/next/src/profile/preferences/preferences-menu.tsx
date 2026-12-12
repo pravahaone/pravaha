@@ -20,6 +20,7 @@ import {
   swapLocaleInPath,
   type SiteLocale,
 } from '@pravahaone/core'
+import { readStored, writeStored } from '@pravahaone/core/api'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import type { ColorSchemeChoice } from '@pravahaone/theme'
@@ -62,20 +63,16 @@ type PendingLanguageSwitch = {
 
 const PENDING_KEY = 'profile:languageSwitch'
 
-const writePending = (pending: PendingLanguageSwitch) => {
-  try {
-    sessionStorage.setItem(PENDING_KEY, JSON.stringify(pending))
-  } catch {
-    // Storage blocked: the navigation still happens, the preference is
-    // simply not saved.
-  }
-}
+// Where storage is blocked the navigation still happens, and the
+// preference is not saved.
+const writePending = (pending: PendingLanguageSwitch) =>
+  writeStored('session', PENDING_KEY, JSON.stringify(pending))
 
 const takePending = (): null | PendingLanguageSwitch => {
+  const raw = readStored('session', PENDING_KEY)
+  if (!raw) return null
+  writeStored('session', PENDING_KEY, null)
   try {
-    const raw = sessionStorage.getItem(PENDING_KEY)
-    if (!raw) return null
-    sessionStorage.removeItem(PENDING_KEY)
     return JSON.parse(raw) as PendingLanguageSwitch
   } catch {
     return null

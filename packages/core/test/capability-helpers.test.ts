@@ -9,7 +9,6 @@ import {
   declareCapabilities,
   declareRoles,
   fromRoles,
-  twoFactorByRoles,
   type CapabilityRequest,
   type Permission,
 } from '../src/access'
@@ -125,66 +124,6 @@ describe('fromRoles()', () => {
     expect(manageOrders(asking(clerk, underPravaha))).toBe(true)
     expect(manageOrders(asking({ grants: [] }, underPravaha))).toBe(false)
     expect(manageOrders(asking(clerk, {}))).toBe(false)
-  })
-})
-
-describe('twoFactorByRoles', () => {
-  const asking = (user: unknown, enforceTwoFactor: boolean) => {
-    const registry = createAccessRegistry()
-    registry.enforceTwoFactor = enforceTwoFactor
-    declareRoles(registry, 'shop', [
-      {
-        key: 'clerk',
-        label: 'Clerk',
-        description: 'Works the orders.',
-        grants: ['shop.orders'],
-      },
-      {
-        key: 'writer',
-        label: 'Writer',
-        description: 'Writes the pages.',
-        grants: ['shop.pages'],
-        requires: { twoFactor: false },
-      },
-    ])
-    return {
-      req: {
-        payload: {
-          config: {
-            custom: { pravaha: { access: registry } },
-          } as unknown as SanitizedConfig,
-        },
-        user,
-      } as CapabilityRequest,
-    }
-  }
-  const clerk = { grants: [{ role: 'shop:clerk' }] }
-
-  it('says yes for the holder of a role that asks for two-step verification, enrolled or not, enforced or not', () => {
-    expect(twoFactorByRoles(asking(clerk, true))).toBe(true)
-    expect(
-      twoFactorByRoles(asking({ ...clerk, twoFactorEnabled: true }, true)),
-    ).toBe(true)
-    expect(twoFactorByRoles(asking(clerk, false))).toBe(true)
-  })
-
-  it('says no for a member with no such role, whatever they turned on, and for a grant that has lapsed', () => {
-    expect(twoFactorByRoles(asking({ grants: [] }, true))).toBe(false)
-    expect(
-      twoFactorByRoles(asking({ grants: [], twoFactorEnabled: true }, true)),
-    ).toBe(false)
-    expect(
-      twoFactorByRoles(asking({ grants: [{ role: 'shop:writer' }] }, true)),
-    ).toBe(false)
-    expect(
-      twoFactorByRoles(
-        asking(
-          { grants: [{ role: 'shop:clerk', until: '2000-01-01T00:00:00Z' }] },
-          true,
-        ),
-      ),
-    ).toBe(false)
-    expect(twoFactorByRoles(asking(null, true))).toBe(false)
   })
 })
 

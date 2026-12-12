@@ -39,56 +39,59 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
     },
   })
 
-  if (ask.data) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p>{t('answer', { email: ask.data })}</p>
-        <Button
-          className="w-fit"
-          onClick={() => {
-            setEmail('')
-            ask.reset()
-          }}
-          type="button"
-          variant="outline"
-        >
-          {t('another')}
-        </Button>
-        <Link className="underline" href={signInPath(locale)}>
-          {t('signIn')}
-        </Link>
-      </div>
-    )
-  }
-
+  // One widget for both views, in the same place, reset once after each
+  // request: a widget made again for each address would start a second
+  // challenge at once.
   return (
-    <form
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (email.trim()) ask.mutate(email.trim())
-      }}
-    >
-      <p>{t('intro')}</p>
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="which-address-email">{t('label')}</Label>
-        <Input
-          autoComplete="email"
-          id="which-address-email"
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          type="email"
-          value={email}
-        />
-      </div>
-      <FormStatus error={formError(ask.error, t('failed'))} />
-      <Button
-        className="w-fit"
-        disabled={ask.isPending || !email.trim()}
-        type="submit"
-      >
-        {t('submit')}
-      </Button>
-    </form>
+    <div className="flex flex-col gap-4">
+      {ask.data ? (
+        <div className="flex flex-col gap-4">
+          <p>{t('answer', { email: ask.data })}</p>
+          <Button
+            className="w-fit"
+            onClick={() => {
+              setEmail('')
+              ask.reset()
+            }}
+            type="button"
+            variant="outline"
+          >
+            {t('another')}
+          </Button>
+          <Link className="underline" href={signInPath(locale)}>
+            {t('signIn')}
+          </Link>
+        </div>
+      ) : (
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={(event) => {
+            event.preventDefault()
+            if (email.trim()) ask.mutate(email.trim())
+          }}
+        >
+          <p>{t('intro')}</p>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="which-address-email">{t('label')}</Label>
+            <Input
+              autoComplete="email"
+              id="which-address-email"
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              type="email"
+              value={email}
+            />
+          </div>
+          <FormStatus error={formError(ask.error, t('failed'))} />
+          <Button
+            className="w-fit"
+            disabled={ask.isPending || !email.trim()}
+            type="submit"
+          >
+            {t('submit')}
+          </Button>
+        </form>
+      )}
+    </div>
   )
 }

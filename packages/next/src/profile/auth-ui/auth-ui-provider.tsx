@@ -29,7 +29,8 @@ import { SignUpTurnstile } from './sign-up-turnstile'
  * magic link and email code sign in only, email verification and password
  * reset stay links, two-factor may be enrolled without a password, and the
  * captcha is drawn on sign-up alone. On sign-up the passwordless plugins
- * run without their buttons: both sign in only.
+ * run without their buttons: the sign-up by link is `LinkSignUp`, which
+ * sends the terms tick, and the emailed code signs in only.
  */
 const plugins = (signUp: boolean) => {
   const passwordless = <T extends { authButtons?: unknown[] }>(plugin: T) =>

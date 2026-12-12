@@ -76,7 +76,8 @@ test.describe('sign-in-time two-factor challenge', () => {
       signInBody.twoFactorRedirect,
       '⚠️ a correct password on a 2FA-enrolled account must NOT sign in on its own',
     ).toBe(true)
-    expect(signInBody.twoFactorMethods).toContain('totp')
+    // Only the app: an emailed code would let the mailbox in past it.
+    expect(signInBody.twoFactorMethods).toEqual(['totp'])
 
     // Better Auth withholds the session here rather than creating one and
     // upgrading it; checked on the cookie jar the sign-in just used.

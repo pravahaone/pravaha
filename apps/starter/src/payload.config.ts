@@ -7,11 +7,7 @@ import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
 import { buildConfig } from 'payload'
 
-import {
-  audiencesByRoles,
-  fromRoles,
-  twoFactorByRoles,
-} from '@pravahaone/core/access'
+import { audiencesByRoles, fromRoles } from '@pravahaone/core/access'
 import { agents } from '@pravahaone/core/agents'
 import { turnstileCaptcha } from '@pravahaone/core/captcha'
 import { defaultEditor } from '@pravahaone/core/editor'
@@ -308,7 +304,6 @@ export default buildConfig({
         baseUrl: siteUrl,
         secret: process.env.BETTER_AUTH_SECRET,
         trustedOrigins: previewOrigins,
-        requireTwoFactor: twoFactorByRoles,
       },
       crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) },
       documents: {

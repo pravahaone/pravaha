@@ -22,11 +22,7 @@ import {
   CardTitle,
 } from '@pravahaone/ui/components/ui/card'
 
-function isObject<T>(
-  value: null | number | string | T | undefined,
-): value is T {
-  return typeof value === 'object' && value !== null
-}
+import { isPopulated } from './populated'
 
 /**
  * One tile of the catalog grid: a link to the product's page, no "add
@@ -52,7 +48,7 @@ export function ProductCard({
   const primaryImage = images.find((image) => image.isPrimary) ?? images[0]
 
   const variantPrices = (product.variants?.docs ?? [])
-    .filter(isObject<Variant>)
+    .filter(isPopulated<Variant>)
     .map((variant) => priceOf(variant, currency.code))
     .filter((price): price is number => typeof price === 'number')
 

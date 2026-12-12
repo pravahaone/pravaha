@@ -8,6 +8,7 @@ import {
   useEcommerce,
 } from '@payloadcms/plugin-ecommerce/client/react'
 
+import { readStored } from '@pravahaone/core/api'
 import { STORE_PAYMENT_METHODS } from '@pravahaone/payload-store/client/react'
 import {
   currencyFor,
@@ -15,41 +16,29 @@ import {
   priceFieldsOf,
 } from '@pravahaone/payload-store/lib'
 
-/** Where the plugin's provider keeps a cart's id, and `<key>_secret` a guest cart's secret. */
-const CART_STORAGE_KEY = 'cart'
+/** Where the provider keeps a cart's id, and `<key>_secret` a guest cart's secret; not a plain `cart` a site's script may use. */
+const CART_STORAGE_KEY = 'store:cart'
 
 /**
- * The secret of the guest cart the provider holds, which the store's own
- * requests name the cart by: the provider keeps it
- * in this browser's storage and never hands it out. None for a member's
- * cart, or where storage is closed.
+ * Returns the secret of the guest cart the provider keeps in this browser
+ * and never hands out, which the store's own requests name the cart by;
+ * none for a member's cart, or where storage is closed.
  */
-export const guestCartSecret = (): string | undefined => {
-  try {
-    return localStorage.getItem(`${CART_STORAGE_KEY}_secret`) ?? undefined
-  } catch {
-    return undefined
-  }
-}
+export const guestCartSecret = (): string | undefined =>
+  readStored('local', `${CART_STORAGE_KEY}_secret`) ?? undefined
 
 /** The id of the guest cart this browser holds by its secret, if it holds one. */
-const storedGuestCart = (): string | undefined => {
-  try {
-    return guestCartSecret()
-      ? (localStorage.getItem(CART_STORAGE_KEY) ?? undefined)
-      : undefined
-  } catch {
-    return undefined
-  }
-}
+const storedGuestCart = (): string | undefined =>
+  guestCartSecret()
+    ? (readStored('local', CART_STORAGE_KEY) ?? undefined)
+    : undefined
 
 /**
  * Hands the guest cart this browser holds to the account signed in when
  * the store mounts, through the plugin's `onLogin`: moved to them, or
- * merged into the cart they already have. The
- * cart is read before the provider rewrites storage, and the plugin is
- * asked only while it holds that cart and knows the account, since it
- * moves the cart it holds.
+ * merged into the cart they already have. The cart is read before the
+ * provider rewrites storage, and the plugin is asked only while it holds
+ * that cart and knows the account, since it moves the cart it holds.
  */
 function ClaimGuestCart() {
   const { cart, onLogin, user } = useEcommerce()
@@ -72,11 +61,9 @@ function ClaimGuestCart() {
  * alone, so the header's cart icon has the provider on the same pages the
  * store's content does.
  *
- * Crossing the store boundary therefore remounts everything beneath: the
- * header loses its measured height and dismissed notification, the page
- * mounts fresh. That is accepted: a storefront is expected to feel like
- * its own section, and the alternative is one fetch on every page of the
- * site, forever, to save a remount at a boundary a visitor crosses rarely.
+ * Crossing the store boundary therefore remounts everything beneath (the
+ * header's measured height, a dismissal storage could not keep), which a
+ * visitor does rarely; the alternative is a cart fetch on every page.
  *
  * The cart query resolves three hops so a cart line can show its
  * variant's option labels with the type each belongs to, and names the
