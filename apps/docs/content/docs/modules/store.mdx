@@ -10,7 +10,8 @@ platform's access rules, and adds pricing, payment and the pages a shop
 needs. A customer buys with their account, or as a guest.
 
 - A catalog of products with variants, categories and merchandising collections
-- Stock kept per location
+- Stock kept per location, and taken by each order where an item tracks it
+- Optional CSV import and export of the catalog, matched on a unique `sku`
 - Discounts, coupons, shipping and tax, priced on the server
 - Payment on Stripe Checkout: the card is held, then charged when the order ships or is collected
 - Pickup at a location, and optionally payment when the order is collected
@@ -24,6 +25,7 @@ This page covers:
 - [How a customer pays](#how-a-customer-pays) and [When the card is charged](#when-the-card-is-charged)
 - [Payment at pickup](#payment-at-pickup)
 - [Addresses](#addresses) and [Stock](#stock)
+- [Import and export the catalog](#import-and-export-the-catalog)
 - [The pages](#the-pages)
 - [What it installs](#what-it-installs)
 
@@ -116,7 +118,7 @@ operation for the whole organization.
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `store.manageProducts`      | Creates, changes, publishes and removes products, variants and their types and options, prices, images and product collections; reads unpublished products.                           |
 | `store.manageInventory`     | Changes how many of a product or variant each location holds, and nothing else of it. A save keeps the product's status. Reads unpublished products.                                  |
-| `store.manageOrders`        | Reads every order and its payment, marks one shipped or collected, records a payment taken at pickup and settles an order from the payments inbox. Receives the store's staff emails. |
+| `store.manageOrders`        | Reads every order and its payment, marks one ready for pickup, shipped or collected, records a payment taken at pickup and settles an order from the payments inbox. Receives the store's staff emails. |
 | `store.manageStoreSettings` | Coupons, shipping rates and the other settings; removes an order; reads and corrects customers' carts and payment records.                                                            |
 
 | Role                      | Capabilities                                                                                         |
@@ -139,9 +141,12 @@ The `store-settings` global holds the rules, and only
 - `shippingRates`: a label in each language, the countries covered (none
   means everywhere else), weight bands of an upper bound and an amount, and
   an optional `freeAbove` subtotal.
-- `taxRates`: a country, an optional region and a percentage. A region is
-  the code of a state or province of that country, such as `IL`; the
-  settings refuse a name or an unknown code.
+- `pricesIncludeTax`: whether the prices already include tax, as they do
+  where prices are shown with VAT.
+- `taxRates`: a country, an optional region, an optional tax class and a
+  percentage. A region is the code of a state or province of that country,
+  such as `IL`; the settings refuse a name or an unknown code. A tax class
+  is a code such as `reduced`, which a product names in its `taxClass`.
 
 A cart is priced in this order:
 
@@ -154,10 +159,14 @@ A cart is priced in this order:
    the last band cannot ship there, and the checkout says so. A pickup has
    no shipping.
 4. Tax is the destination's rate on the discounted goods: the shipping
-   address's, or the pickup location's. A region's rate wins over its
-   country's. A state given by its name is matched by its code, and a
-   state its country does not list is refused at checkout.
-5. The total is the discounted goods, plus tax, plus shipping.
+   address's, or the pickup location's. Each product's tax class is taxed
+   at its own rate there, or at the standard rate where the class has
+   none. A region's rate wins over its country's. A state given by its
+   name is matched by its code, and a state its country does not list is
+   refused at checkout.
+5. The total is the discounted goods, plus shipping, plus tax. Where
+   prices include tax, the tax is taken out of them and the line reads
+   "Includes tax". Shipping is not taxed.
 
 A coupon is a code worth a percentage or a fixed amount, with an optional
 number of uses and a start and end date. A coupon given a `customer`
@@ -211,6 +220,10 @@ The hold is charged once, by whichever comes first:
 `storeRemindStaff` emails staff on the third and fifth days while the order
 is still pending.
 
+Before an order to be collected is handed over, staff can mark it ready for
+pickup. The customer is emailed where to collect it. Nothing is charged
+until it is collected, and the customer can still cancel it.
+
 If the charge is declined, the order cannot ship. The customer is emailed a
 three-day deadline and a "Pay again" button on their order. It opens a new
 Stripe Checkout page that charges the card at once, card only, and returns to
@@ -238,9 +251,14 @@ taken.
 Stripe's events keep the order right when staff act in the Stripe
 Dashboard. A charge made there marks the order paid. A hold released there,
 or expired, cancels the order. A whole refund marks the order refunded and
-emails the customer. A partial refund goes to the payments inbox for a
-person. A refund or dispute that reaches the site before the payment is
+emails the customer. A partial refund records the amount on the order as
+partially refunded, emails the customer, and is raised in the payments
+inbox. A refund or dispute that reaches the site before the payment is
 recorded is applied when it is.
+
+Staff who manage orders refund a card payment, whole or in part, from the
+**Refund** panel on the order in the admin panel. Money taken at pickup is
+given back by hand and recorded in the payments inbox.
 
 ## Payment at pickup
 
@@ -282,9 +300,51 @@ Stock is a count per location that offers pickup, on the product or on
 each variant. A location left out of the list is not tracked there. A site
 without the location module keeps no count.
 
-Stock is a record that staff keep. Nothing checks it when an item is added
-to a cart, and nothing lowers it when an order is placed. If an item
-oversells, staff correct it by hand.
+Tick `trackStock` on a product or variant to make orders draw on its
+counts. A checkout that wants more than the counts hold is refused. A
+placed order takes its items, from the pickup location, or for a shipment
+from the locations in their listed order. A cancelled order gives them
+back once, as does one refunded whole before it is handed over. The
+product page shows "Sold out" when nothing is left.
+
+Without `trackStock`, the counts are a record only.
+
+## Import and export the catalog
+
+Spreadsheets are optional, and the starter has none. To add them, install
+Payload's
+[import-export plugin](https://payloadcms.com/docs/plugins/import-export)
+(`pnpm add @payloadcms/plugin-import-export`) and add it to your
+`plugins` after the store, with the store's options:
+
+```ts
+import { importExportPlugin } from '@payloadcms/plugin-import-export'
+import { storeImportExport } from '@pravahaone/payload-store/import-export'
+
+// in `plugins`, after `storePlugin(...)`:
+Object.assign(importExportPlugin(storeImportExport()), { order: 100 }),
+```
+
+Then regenerate your migration. Each catalog list in the admin panel has
+**Export** and **Import**: products, variants, categories, collections, and
+variant types and options. An export runs as a job; an import runs in the
+request that uploads it. The files are in the `exports` and `imports`
+collections, kept in the private bucket.
+
+Give each product or variant a `sku`, unique in its collection. Import with
+**Upsert** matched on `sku` to update what is there. A variant's `product`
+column takes the product's `sku` or slug, and a product's `categories`
+columns take category slugs. Images, variant options and stock locations
+are ids. The plugin's
+[guide](https://pravahaone.github.io/payload-plugins/docs/store#import-and-export-the-catalog)
+has the order to load a catalog in.
+
+The orders list has **Export** for the books. Filter it by date, then
+export: a CSV has a row an order with its date, number, status,
+subtotal, discounts, tax (and whether it is inside the prices), shipping,
+total and refunds, whatever columns the export form lists.
+
+Staff open the files of the collections their capabilities cover.
 
 ## The pages
 
@@ -293,7 +353,7 @@ The pages are in `@pravahaone/next/store`. The starter mounts them at
 
 | Component           | What it shows                                                                                                                                                                                           |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `StoreCatalog`      | The products, filtered by category or collection, with the filter in the URL. A category includes all the categories under it.                                                                          |
+| `StoreCatalog`      | The products, 24 to a page, filtered by category or collection and searched by title, with all of it in the URL (`?category=`, `?collection=`, `?q=`, `?page=`). A category includes all the categories under it. |
 | `ProductDetail`     | A product's page: the gallery, the description, the identifiers, what a bundle includes, and `AddToCartSection` with a picker for the product's variants.                                               |
 | `Checkout`          | The cart, a guest's email and name, the delivery step, the summary with the coupon box, and the payment step. Takes `returnedSession` and `stripeConfigured` from the page.                             |
 | `OrdersSection`     | The member's orders: each one's number, date, items, total and status, and its details. A pending order has "Cancel order"; a declined one "Pay again". Takes `returnedPayment` and `stripeConfigured`. |
@@ -312,14 +372,15 @@ renamed while it offers pickup, the checkout is rebuilt in every language.
 
 | Collection or global                         | What it holds                                                                                                                                                                             |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `products`                                   | Title, slug, description, image gallery, `categories`, `collections`, identifiers, scan code, bundle items, stock per location, prices and variants. Drafts. Searchable and translatable. |
+| `products`                                   | Title, slug, `sku`, description, image gallery, `categories`, `collections`, identifiers, scan code, bundle items, stock per location, prices, `compareAtPrice` and variants. Drafts. Searchable and translatable. |
 | `variants`, `variantTypes`, `variantOptions` | The ecommerce plugin's variants, each with its own description, images, identifiers, scan code and stock.                                                                                 |
 | `categories`                                 | The product taxonomy, a nested tree, separate from the content module's tags. Translatable.                                                                                               |
 | `product-collections`                        | Flat merchandising groups: title, description, image and slug. Translatable.                                                                                                              |
 | `coupons`                                    | Codes worth a percentage or a fixed amount.                                                                                                                                               |
 | `store-settings`                             | The pricing rules.                                                                                                                                                                        |
 | `carts`                                      | A member's or a guest's cart.                                                                                                                                                             |
-| `orders`                                     | The order: what was bought, the lines it was charged, the delivery and contact, the buyer, `payment` and `fulfillment`.                                                                   |
+| `orders`                                     | The order: what was bought, the lines it was charged, the delivery and contact, the buyer's `note`, the buyer, `payment` and `fulfillment`.                                                                   |
+| `exports`, `imports`                         | The import-export plugin's files, for staff, where the site adds it.                                                                                                                                              |
 | `transactions`                               | Each payment attempt, with its Stripe ids (`stripe.checkoutSessionID`, `stripe.paymentIntentID`). For staff only.                                                                         |
 
 The ecommerce plugin's `addresses` collection is turned off. The `users`

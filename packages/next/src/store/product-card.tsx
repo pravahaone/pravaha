@@ -64,6 +64,14 @@ export function ProductCard({
       : product.enableVariants
         ? t('from', { price: formatCurrency(price, { locale: formatAs }) })
         : formatCurrency(price, { locale: formatAs })
+  // A sale's earlier price, struck through, where the product has one.
+  const was =
+    !product.enableVariants &&
+    typeof price === 'number' &&
+    typeof product.compareAtPrice === 'number' &&
+    product.compareAtPrice > price
+      ? formatCurrency(product.compareAtPrice, { locale: formatAs })
+      : null
 
   return (
     <Card className="relative isolate h-full overflow-hidden pt-0">
@@ -90,6 +98,12 @@ export function ProductCard({
         {priceLabel && (
           <CardDescription className="mt-2 text-base text-foreground">
             {priceLabel}
+            {was ? (
+              <s className="ms-2 text-sm text-muted-foreground">
+                <span className="sr-only">{t('wasPrice')} </span>
+                {was}
+              </s>
+            ) : null}
           </CardDescription>
         )}
       </CardContent>

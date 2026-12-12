@@ -26,9 +26,10 @@ import {
 const storeOf = (config: ConfigArg) => bound(config, storeServer)
 
 /**
- * The catalog, the store's landing page, for the facet the URL chooses
- * (`?category=`, `?collection=`): the products are read for it on the
- * server, so a request is answered as the catalog stands.
+ * The catalog, the store's landing page, for the facet, the search and the
+ * page the URL chooses (`?category=`, `?collection=`, `?q=`, `?page=`):
+ * the products are read for it on the server, so a request is answered as
+ * the catalog stands.
  */
 export async function StorePage({ config, params, searchParams }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
@@ -38,6 +39,8 @@ export async function StorePage({ config, params, searchParams }: ViewArgs) {
     category: searchParam(query.category),
     collection: searchParam(query.collection),
     locale,
+    page: searchParam(query.page),
+    search: searchParam(query.q),
   })
 
   return (

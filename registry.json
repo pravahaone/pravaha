@@ -8408,7 +8408,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 203
+        "lines": 224
       }
     },
     {
@@ -8436,6 +8436,7 @@
         "label",
         "radio-group",
         "select",
+        "textarea",
         "ui-feedback-form-status",
         "ui-form-form"
       ],
@@ -8488,7 +8489,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1589
+        "lines": 1610
       }
     },
     {
@@ -8549,6 +8550,7 @@
         "label",
         "radio-group",
         "select",
+        "textarea",
         "ui-form-form"
       ],
       "files": [
@@ -8575,7 +8577,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 565
+        "lines": 578
       }
     },
     {
@@ -8602,7 +8604,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 139
+        "lines": 143
       }
     },
     {
@@ -8635,7 +8637,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 774
+        "lines": 805
       }
     },
     {
@@ -8669,7 +8671,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 105
+        "lines": 119
       }
     },
     {
@@ -8720,7 +8722,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 372
+        "lines": 393
       }
     },
     {
@@ -8751,19 +8753,23 @@
       "name": "store-store-catalog",
       "type": "registry:block",
       "title": "StoreCatalog",
-      "description": "The catalog: the category tree and the merchandising groups as filter facets beside the product grid, which shows the products the page read for the facet chosen (getCatalog).",
+      "description": "The catalog: the category tree and the merchandising groups as filter facets beside a search box and the product grid, which shows one page of the products the page read for the facet and the words chosen (getCatalog), with links to the oth",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
         "@pravahaone/next",
         "@pravahaone/payload-store",
         "cn",
+        "lucide-react",
         "next",
         "next-intl",
         "payload"
       ],
       "registryDependencies": [
         "badge",
+        "button",
         "card",
+        "input",
+        "label",
         "ui-layout-card-grid"
       ],
       "files": [
@@ -8785,7 +8791,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 250
+        "lines": 369
       }
     },
     {

@@ -9,7 +9,7 @@ import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 
 import { useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
-import { priceOf } from '@pravahaone/payload-store/lib'
+import { isSoldOut, priceOf } from '@pravahaone/payload-store/lib'
 import type {
   Product,
   Variant,
@@ -111,8 +111,22 @@ export function AddToCartSection({
   const activePrice = product.enableVariants
     ? priceOf(matchedVariant, currency.code)
     : priceOf(product, currency.code)
+  // A sale's earlier price, struck through: the variant's own, else the
+  // product's.
+  const compareAt = product.enableVariants
+    ? matchedVariant?.compareAtPrice
+    : product.compareAtPrice
+  const was =
+    typeof activePrice === 'number' &&
+    typeof compareAt === 'number' &&
+    compareAt > activePrice
+      ? compareAt
+      : null
 
-  const canAddToCart = product.enableVariants ? Boolean(matchedVariant) : true
+  // Shown from the counts the page was built with; the checkout decides.
+  const soldOut = isSoldOut(product.enableVariants ? matchedVariant : product)
+  const canAddToCart =
+    !soldOut && (product.enableVariants ? Boolean(matchedVariant) : true)
 
   // The provider's addItem resolves whether or not the server took the
   // item; the cart it sets anew when it did is the sign.
@@ -140,10 +154,17 @@ export function AddToCartSection({
       {typeof activePrice === 'number' ? (
         <p className="text-2xl font-medium">
           {formatCurrency(activePrice, { locale: formatAs })}
+          {was !== null ? (
+            <s className="ms-3 text-base font-normal text-muted-foreground">
+              <span className="sr-only">{t('wasPrice')} </span>
+              {formatCurrency(was, { locale: formatAs })}
+            </s>
+          ) : null}
         </p>
       ) : product.enableVariants ? (
         <p className="text-sm text-muted-foreground">{t('selectOptions')}</p>
       ) : null}
+      {soldOut ? <p className="text-sm font-medium">{t('soldOut')}</p> : null}
 
       {variantTypes.map((type) => {
         const typeId = String(type.id)

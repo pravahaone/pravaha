@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@pravahaone/ui/components/ui/select'
+import { Textarea } from '@pravahaone/ui/components/ui/textarea'
 
 import { CheckoutAddressStep } from './checkout-address-step'
 import { CheckoutGuestAddress } from './checkout-guest-address'
@@ -38,6 +39,8 @@ export type FulfillmentChoice = {
    */
   given: null | ShippingAddressInput
   contactPhone: string
+  /** What the customer wants the store to know, if anything. */
+  note: string
 }
 
 /**
@@ -145,6 +148,17 @@ export const CheckoutFulfillmentStep = ({
         <p className="text-xs text-muted-foreground">
           {choice.method === 'ship' ? t('phoneHelpShip') : t('phoneHelpPickup')}
         </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="checkout-note">{t('note')}</Label>
+        <Textarea
+          id="checkout-note"
+          maxLength={500}
+          onChange={(event) => update({ note: event.target.value })}
+          rows={3}
+          value={choice.note}
+        />
       </div>
     </div>
   )

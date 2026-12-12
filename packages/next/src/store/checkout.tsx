@@ -120,6 +120,8 @@ type PaymentRequest = {
   customerName?: null | string
   fulfillment: FulfillmentRequest
   locale: string
+  /** What the customer wants the store to know. */
+  note: null | string
   /** The browser's zone, which a guest's mail reads its times on. */
   timeZone: null | string
 }
@@ -234,6 +236,7 @@ const CheckoutForm = ({
     address: null,
     contactPhone: user ? (prefillCheckoutAddress(user).phone ?? '') : '',
     given: null,
+    note: '',
   }))
   // A guest says who buys: the address the order is sent to, and a name,
   // and answers the page's challenge, which each opened payment spends.
@@ -415,6 +418,7 @@ const CheckoutForm = ({
         }),
     fulfillment,
     locale,
+    note: choice.note.trim() || null,
     timeZone: browserZone(),
   }
 

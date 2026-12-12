@@ -83,6 +83,8 @@ const badgeOf = (
           return { label: t('badge.paymentNeeded'), variant: 'destructive' }
         case 'paid':
           return { label: t('badge.paid'), variant: 'default' }
+        case 'partiallyRefunded':
+          return { label: t('badge.partlyRefunded'), variant: 'secondary' }
         case 'due':
           return { label: t('badge.payAtPickup'), variant: 'secondary' }
         default:
@@ -92,12 +94,21 @@ const badgeOf = (
 }
 
 /**
+ * Returns whether the order is still in the store's hands: pending, or
+ * ready to collect.
+ */
+const notHandedOver = (order: OrderRow): boolean => {
+  const status = order.fulfillment?.status ?? 'pending'
+  return status === 'pending' || status === 'ready'
+}
+
+/**
  * Returns whether the order is still in the store's hands and the customer
  * may cancel it: not while a payment they reported sending is open.
  */
 const canCancel = (order: OrderRow): boolean =>
   (order.status ?? 'processing') === 'processing' &&
-  (order.fulfillment?.status ?? 'pending') === 'pending' &&
+  notHandedOver(order) &&
   (order.payment?.status === 'authorized' ||
     order.payment?.status === 'paid' ||
     (order.payment?.status === 'due' && !order.payment.report))
@@ -105,7 +116,7 @@ const canCancel = (order: OrderRow): boolean =>
 /** Returns whether the hold was declined and the customer may pay again. */
 const canPayAgain = (order: OrderRow): boolean =>
   (order.status ?? 'processing') === 'processing' &&
-  (order.fulfillment?.status ?? 'pending') === 'pending' &&
+  notHandedOver(order) &&
   order.payment?.status === 'failed'
 
 /**
@@ -223,6 +234,11 @@ const paymentSentence = (
         : t('sentence.neverCharged')
     case 'refunded':
       return t('sentence.refunded', { label })
+    case 'partiallyRefunded':
+      return t('sentence.partlyRefunded', {
+        amount: formatAmount(payment?.refundedAmount ?? 0, currency, locale),
+        label,
+      })
     default:
       return payment?.captureBy
         ? t('sentence.heldBy', {
@@ -261,6 +277,11 @@ const progressOf = (order: OrderRow, t: Translate): string => {
   }
   const status = order.fulfillment?.status ?? 'pending'
   if (status === 'collected') return t('progress.collected')
+  if (status === 'ready') {
+    const at =
+      typeof order.pickupLocation === 'object' && order.pickupLocation?.name
+    return at ? t('progress.readyAt', { location: at }) : t('progress.ready')
+  }
   if (status === 'shipped') {
     return order.fulfillment?.trackingReference
       ? t('progress.shippedTracking', {
@@ -415,7 +436,13 @@ const OrderDetails = ({
           ))}
           {lines?.tax?.amount ? (
             <>
-              <dt>{t('tax', { rate: String(lines.tax.rate ?? 0) })}</dt>
+              <dt>
+                {typeof lines.tax.rate === 'number'
+                  ? t(lines.tax.included ? 'taxIncluded' : 'tax', {
+                      rate: String(lines.tax.rate),
+                    })
+                  : t(lines.tax.included ? 'taxIncludedMixed' : 'taxMixed')}
+              </dt>
               <dd className="text-end">{money(lines.tax.amount)}</dd>
             </>
           ) : null}
@@ -456,6 +483,11 @@ const OrderDetails = ({
           {order.contactPhone ? (
             <p className="text-muted-foreground">
               {t('contact', { phone: order.contactPhone })}
+            </p>
+          ) : null}
+          {order.note ? (
+            <p className="text-muted-foreground">
+              {t('note', { note: order.note })}
             </p>
           ) : null}
         </div>

@@ -102,9 +102,13 @@ export const CheckoutSummary = ({
           ))}
           <div className="flex justify-between">
             <dt className="text-muted-foreground">
-              {quote.tax.rate
-                ? t('taxRate', { rate: String(quote.tax.rate) })
-                : t('tax')}
+              {quote.tax.included
+                ? quote.tax.rate
+                  ? t('taxIncludedRate', { rate: String(quote.tax.rate) })
+                  : t('taxIncluded')
+                : quote.tax.rate
+                  ? t('taxRate', { rate: String(quote.tax.rate) })
+                  : t('tax')}
             </dt>
             <dd>{format(quote.tax.amount)}</dd>
           </div>

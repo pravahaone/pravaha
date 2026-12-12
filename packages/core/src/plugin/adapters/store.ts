@@ -21,6 +21,7 @@ import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
+import { registerUploads } from '../registry'
 import { registerAccountNav, reservePaths } from '../routes'
 import { asks, declareAccess } from './declare-access'
 
@@ -126,6 +127,20 @@ const PRODUCT = {
   update: asks(MANAGE_PRODUCTS, MANAGE_INVENTORY),
 }
 const OWN = { capabilities: [MANAGE_STORE_SETTINGS], kind: 'owner' } as const
+// A spreadsheet is reached by staff, each the files of the collections
+// their capabilities cover.
+const BY_STAFF = asks(
+  MANAGE_PRODUCTS,
+  MANAGE_INVENTORY,
+  MANAGE_ORDERS,
+  MANAGE_STORE_SETTINGS,
+)
+const SPREADSHEETS = {
+  create: BY_STAFF,
+  delete: BY_STAFF,
+  read: BY_STAFF,
+  update: { kind: 'nobody' },
+} as const
 
 const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
 
@@ -147,6 +162,10 @@ export const withStore = (
       carts: { guests: true, kind: 'account-owned' },
       categories: 'public-read',
       coupons: 'staff',
+      // The catalog's spreadsheets, where the site adds Payload's
+      // import-export plugin with the store's entry.
+      exports: 'staff',
+      imports: 'staff',
       orders: 'account-owned',
       'product-collections': 'public-read',
       products: 'public-read',
@@ -185,12 +204,20 @@ export const withStore = (
 }
 
 /**
- * Store's part once every plugin has run: its paths and navigation, and
+ * Store's part once every plugin has run: its paths and navigation, the
+ * spreadsheets' files stored where member documents are, and
  * the collections it and the ecommerce plugin make declared to the access
  * audit. `pravaha()`'s closing plugin calls it before the survey.
  */
 export const closeStore = (config: Config): void => {
   reservePaths(config, 'store', STORE_PATHS)
+  // A spreadsheet of orders holds people's details: the private bucket,
+  // where the site has the spreadsheets.
+  registerUploads(config, {
+    private: ['exports', 'imports'].filter((slug) =>
+      config.collections?.some((collection) => collection.slug === slug),
+    ),
+  })
   registerAccountNav(config, 'store', [
     {
       href: ORDERS_PATH,
@@ -219,6 +246,8 @@ export const closeStore = (config: Config): void => {
         },
         update: asks(MANAGE_ORDERS),
       },
+      exports: SPREADSHEETS,
+      imports: SPREADSHEETS,
       'product-collections': CATALOG_LIST,
       products: PRODUCT,
       transactions: {
