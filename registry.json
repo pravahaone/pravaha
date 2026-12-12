@@ -5316,7 +5316,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 711
+        "lines": 734
       }
     },
     {
@@ -5363,7 +5363,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 976
+        "lines": 1001
       }
     },
     {
@@ -6161,7 +6161,7 @@
       ],
       "meta": {
         "files": 37,
-        "lines": 5222,
+        "lines": 5247,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -8193,9 +8193,6 @@
         "@pravahaone/next",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-store",
-        "@pravahaone/theme",
-        "@stripe/react-stripe-js",
-        "@stripe/stripe-js",
         "@tanstack/react-query",
         "cn",
         "lucide-react",
@@ -8228,24 +8225,19 @@
           "target": "components/pravaha/store/checkout-address-step.tsx"
         },
         {
-          "path": "packages/next/src/store/prefill-checkout-address.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/store/prefill-checkout-address.ts"
-        },
-        {
           "path": "packages/next/src/store/checkout-guest-address.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/checkout-guest-address.tsx"
         },
         {
+          "path": "packages/next/src/store/prefill-checkout-address.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/prefill-checkout-address.ts"
+        },
+        {
           "path": "packages/next/src/store/checkout-guest-details.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/checkout-guest-details.tsx"
-        },
-        {
-          "path": "packages/next/src/store/checkout-payment-step.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/store/checkout-payment-step.tsx"
         },
         {
           "path": "packages/next/src/store/checkout-summary.tsx",
@@ -8259,15 +8251,15 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 1991
+        "files": 8,
+        "lines": 1578
       }
     },
     {
       "name": "store-checkout-address-step",
       "type": "registry:block",
       "title": "CheckoutAddressStep",
-      "description": "The checkout's address step: pick a saved shipping address or add one, with the offer to keep it on the profile too.",
+      "description": "A member's address step: pick one of the addresses on their profile, each shown by its label, or give another for this order, with the offer to save it to the profile too.",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
         "@pravahaone/core",
@@ -8288,14 +8280,19 @@
           "target": "components/pravaha/store/checkout-address-step.tsx"
         },
         {
+          "path": "packages/next/src/store/checkout-guest-address.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/store/checkout-guest-address.tsx"
+        },
+        {
           "path": "packages/next/src/store/prefill-checkout-address.ts",
           "type": "registry:component",
           "target": "components/pravaha/store/prefill-checkout-address.ts"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 422
+        "files": 3,
+        "lines": 428
       }
     },
     {
@@ -8332,49 +8329,19 @@
           "target": "components/pravaha/store/checkout-address-step.tsx"
         },
         {
-          "path": "packages/next/src/store/prefill-checkout-address.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/store/prefill-checkout-address.ts"
-        },
-        {
           "path": "packages/next/src/store/checkout-guest-address.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/checkout-guest-address.tsx"
+        },
+        {
+          "path": "packages/next/src/store/prefill-checkout-address.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/store/prefill-checkout-address.ts"
         }
       ],
       "meta": {
         "files": 4,
-        "lines": 728
-      }
-    },
-    {
-      "name": "store-checkout-payment-step",
-      "type": "registry:block",
-      "title": "CheckoutPaymentStep",
-      "description": "The payment step: Stripe's Payment Element for the PaymentIntent the server opened (a hold at checkout, a charge when paying again after a decline), confirmed in the browser, then recorded by the server.",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/payload-store",
-        "@pravahaone/theme",
-        "@stripe/react-stripe-js",
-        "@stripe/stripe-js",
-        "@tanstack/react-query",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "button",
-        "ui-feedback-form-status"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/store/checkout-payment-step.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/store/checkout-payment-step.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 201
+        "lines": 571
       }
     },
     {
@@ -8408,16 +8375,13 @@
       "name": "store-orders-section",
       "type": "registry:block",
       "title": "GuestOrderSection, OrdersSection",
-      "description": "The member's orders, on the account.",
+      "description": "The member's orders on the account page, newest first: the reference, when it was placed, what is in it, what it cost, and where it stands.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-store",
-        "@pravahaone/theme",
-        "@stripe/react-stripe-js",
-        "@stripe/stripe-js",
         "@tanstack/react-query",
         "lucide-react",
         "next-intl"
@@ -8433,16 +8397,11 @@
           "path": "packages/next/src/store/orders-section.tsx",
           "type": "registry:component",
           "target": "components/pravaha/store/orders-section.tsx"
-        },
-        {
-          "path": "packages/next/src/store/checkout-payment-step.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/store/checkout-payment-step.tsx"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 1013
+        "files": 1,
+        "lines": 767
       }
     },
     {
@@ -8625,7 +8584,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 132
+        "lines": 134
       }
     },
     {

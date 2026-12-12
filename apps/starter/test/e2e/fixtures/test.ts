@@ -30,15 +30,6 @@ export const atPanel = (path: '' | `/${string}` = '') =>
 const ACCEPTED: readonly RegExp[] = [
   /Failed to load resource: the server responded with a status of \d{3}/,
   /Download the React DevTools/,
-  // Stripe.js's advice about its test environment, on every checkout that
-  // reaches the card; a real Stripe.js error carries none of these prefixes.
-  /You may test your Stripe\.js integration over HTTP/,
-  /Origin trial controlled feature not enabled/,
-  /^\[Stripe\.js\] /,
-  // hCaptcha, inside Stripe's Payment Element, loads from hosts of its own
-  // (a numbered subdomain among them) that some networks refuse or drop;
-  // only those hosts' failures are accepted.
-  /^Failed to load resource: net::ERR_\w+ {2}\(https:\/\/(?:[a-z0-9-]+\.)*hcaptcha\.com\//,
   // An avatar from Gravatar (the panel's and the account's) when the
   // network drops or refuses Gravatar: a picture missing, not the page's
   // failure. A status Gravatar answers is the first rule's.

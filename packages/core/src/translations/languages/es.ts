@@ -265,13 +265,13 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'store.capabilities.manageProducts':
       'Crear, cambiar, publicar y eliminar productos, sus variantes y opciones, precios, imágenes y las categorías y colecciones que los agrupan, y leer un producto que aún no está publicado.',
     'store.capabilities.manageStoreSettings':
-      'Gestionar las reglas de la tienda: cupones, tarifas de envío y los demás ajustes; eliminar un pedido, y leer y corregir los carritos, las direcciones guardadas y los registros de pago de los clientes.',
+      'Gestionar los cupones; eliminar un pedido, y leer y corregir los carritos y los registros de pago de los clientes. Las tarifas de envío y de impuestos se fijan en la configuración del sitio.',
     'store.capabilities.manageOrders':
       'Leer todos los pedidos y lo que se pagó por ellos, marcar uno como enviado o recogido, registrar un pago cobrado al recogerlo y saldar un pedido desde la bandeja de entrada de pagos. Un cliente lee y cancela los suyos sin ella.',
     'store.capabilities.manageInventory':
       'Cambiar cuántas unidades de un producto o de una variante tiene cada sede, y nada más de él; leer un producto que aún no está publicado.',
     'store.roles.administrator.description':
-      'Responde de la tienda: todo lo que pueden hacer el responsable de catálogo y la preparación de pedidos, además de los cupones, las tarifas de envío, los ajustes y la eliminación de un pedido.',
+      'Responde de la tienda: todo lo que pueden hacer el responsable de catálogo y la preparación de pedidos, además de los cupones, los carritos de los clientes y la eliminación de un pedido.',
     'store.roles.administrator.label': 'Administrador de la tienda',
     'store.roles.fulfillment.description':
       'Procesa los pedidos de todas las sedes: lee cada uno, lo marca como enviado o recogido, registra un pago cobrado en la recogida y salda un pedido desde la bandeja de entrada de pagos. No cambia productos, precios ni cupones.',

@@ -561,11 +561,14 @@ for (const [file, source] of sources) {
 // them, so a site that mounts Payload's panel takes React Query, which
 // `pravaha()` provides. `@pravahaone/shared` asks for `payload` at its
 // `./payload` entry and `@date-fns/tz` at its `./zones` entry alone, and
-// the fields package `@payloadcms/plugin-seo` at its `./seo` entry. That
+// the fields package `@payloadcms/plugin-seo` at its `./seo` entry, and the
+// payment plugin `stripe` at its `./stripe` entry, and the translate
+// plugin `@google-cloud/translate` at its `./google-cloud` entry. That
 // holds only while no other tier imports one;
 // a package's `./testing` entry, loaded by tests alone, may import any.
 const PEER_TIERS = {
   '@date-fns/tz': ['src/zones/'],
+  '@google-cloud/translate': ['src/provider/google-cloud.ts'],
   '@payloadcms/plugin-seo': ['src/seo.ts'],
   '@payloadcms/ui': ['src/client/'],
   '@tanstack/react-query': ['src/client/', 'src/react/'],
@@ -579,6 +582,7 @@ const PEER_TIERS = {
   'next-intl': ['src/client/', 'src/react/', 'src/server/'],
   payload: ['src/payload/'],
   react: ['src/client/', 'src/react/'],
+  stripe: ['src/stripe/'],
 }
 // A template literal's import names its package in its static head.
 const dynamicImports = (source) =>

@@ -9,8 +9,7 @@ The site sets only the cookies it needs for something you asked for:
 - **Signing in:** a session cookie, for <legalValue name="sessionDays"/> days and renewed while you use the site; the way you last signed in, for <legalValue name="lastSignInMethodDays"/> days; a cookie that lasts minutes while a sign-in with a provider, a passkey or a second factor is under way; and, if you tick "trust this device", one that skips the second factor on this browser for <legalValue name="trustedDeviceDays"/> days.
 - **A browser you have signed in from:** a cookie that lets us tell you when someone signs in from a new one, for <legalValue name="knownBrowserDays"/> days after your last sign-in.
 - <legalFeature feature="turnstile"/>**Spam protection:** Cloudflare Turnstile keeps its own storage on a page with its check.
-- <legalFeature feature="stripe"/>**Payments:** when you pay by card on Stripe’s own checkout page, Stripe sets its cookies there, to prevent fraud, under its own policy.
-- <legalFeature feature="stripe"/><legalFeature feature="store"/>**Store payments:** our store’s checkout page shows Stripe’s card form, which sets Stripe’s cookies on our site, to prevent fraud, under Stripe’s policy.
+- <legalFeature feature="stripe"/>**Payments:** when you pay by card, you go to Stripe’s own checkout page. Stripe sets its cookies there, to prevent fraud, under its own policy. Our pages set none for Stripe.
 
 Your color scheme and the notices you dismiss are kept in your browser’s own storage, not in a cookie. The language is part of the page’s address.
 

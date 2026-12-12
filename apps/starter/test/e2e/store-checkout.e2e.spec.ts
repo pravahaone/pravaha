@@ -1,5 +1,3 @@
-import type { FrameLocator, Page } from '@playwright/test'
-
 import { AuthFixtures, mailSink, type TestUser } from './fixtures/auth'
 import { Fixtures, getPayloadClient } from './fixtures/content'
 import { deliver, stripeClient } from './fixtures/stripe'
@@ -8,23 +6,23 @@ import { expect, test } from './fixtures/test'
 /**
  * The store's payment, end to end against Stripe's test mode (the
  * `stripe` project in `playwright.config.ts`, present only where the
- * platform's three keys are). What a unit test cannot prove: a card
- * entered in the Payment Element's iframe places a hold on a
- * PaymentIntent the server priced, the order the server records from it
- * is what the customer sees, and the customer's cancel releases the hold
- * on Stripe's side; a hold placed without the browser's confirm is turned
- * into the order by `payment_intent.amount_capturable_updated` on the
- * platform's webhook route, marking the order shipped captures it on
- * Stripe's side, and a refund made there comes back through
- * `charge.refunded` and marks the order. The
- * webhook events are signed here with the site's own secret and
- * posted to the route, so the route's signature check and dispatch are
- * under test and no listener is needed for the run; a `stripe listen`
- * that is also forwarding delivers the same events again, which the
- * handlers absorb.
+ * platform's three keys are). What a unit test cannot prove: the checkout
+ * sends the customer to a real Checkout Session for the total the server
+ * priced, a hold placed for it is turned into the order by
+ * `payment_intent.amount_capturable_updated` on the platform's webhook
+ * route, the page Stripe returns to lands the customer on that order, and
+ * the customer's cancel releases the hold on Stripe's side; marking the
+ * order shipped captures it there, and a refund made there comes back
+ * through `charge.refunded` and marks the order. As in the donation and
+ * booking specs, the payment Stripe's hosted page would take is made here
+ * through the API with Stripe's test card, on an intent carrying the
+ * session's metadata as the page's own would, and the hosted page itself
+ * is not opened. The webhook events are signed here with the site's own
+ * secret and posted to the route, so the route's signature check and
+ * dispatch are under test and no listener is needed for the run; a
+ * `stripe listen` that is also forwarding delivers the same events again,
+ * which the handlers absorb.
  */
-
-const CARD = '4242424242424242'
 
 const payloadOf = getPayloadClient
 
@@ -41,33 +39,35 @@ const rules = {
   volumeTiers: [],
 }
 
+/** The id Stripe gives a Checkout Session, out of the hosted page's address. */
+const sessionIdOf = (url: string): string => {
+  const id = /cs_(?:test|live)_[A-Za-z0-9]+/.exec(url)?.[0]
+  if (!id) throw new Error(`no Checkout Session id in ${url}`)
+  return id
+}
+
 /**
- * The Payment Element's frame that holds the card fields. Stripe mounts
- * several iframes under the same title (an accessory frame beside the
- * one with the inputs), so the frame is found by what is inside it.
+ * The hold Stripe's page would place for a Checkout Session: an intent for
+ * its total, on its customer, with its metadata, confirmed with Stripe's
+ * test card and left to be captured.
  */
-const cardFrame = async (page: Page): Promise<FrameLocator> => {
-  const frames = page.locator('iframe[title="Secure payment input frame"]')
-  let found: FrameLocator | undefined
-  await expect
-    .poll(
-      async () => {
-        for (let i = 0; i < (await frames.count()); i += 1) {
-          const candidate = frames.nth(i).contentFrame()
-          if (await candidate.getByPlaceholder('1234 1234 1234 1234').count()) {
-            found = candidate
-            return true
-          }
-        }
-        return false
-      },
-      {
-        message: 'the Payment Element never showed a card number field',
-        timeout: 20_000,
-      },
-    )
-    .toBe(true)
-  return found!
+const holdFor = async (sessionId: string) => {
+  const stripe = stripeClient()
+  const session = await stripe.checkout.sessions.retrieve(sessionId)
+  const held = await stripe.paymentIntents.create({
+    amount: session.amount_total ?? 0,
+    capture_method: 'manual',
+    confirm: true,
+    currency: session.currency ?? 'usd',
+    ...(typeof session.customer === 'string'
+      ? { customer: session.customer }
+      : {}),
+    metadata: session.metadata ?? {},
+    payment_method: 'pm_card_visa',
+    allowed_payment_method_types: ['card'],
+  })
+  expect(held.status).toBe('requires_capture')
+  return held
 }
 
 test.describe('the store takes payment through Stripe', () => {
@@ -109,24 +109,29 @@ test.describe('the store takes payment through Stripe', () => {
     await auth.cleanup()
   })
 
-  /** A customer with a saved address and a cart holding two of the product. */
+  /** A customer with an address on their profile and a cart holding two of the product. */
   const customerWithCart = async (user: TestUser) => {
     const payload = await payloadOf()
-    const address = await payload.create({
-      collection: 'addresses',
+    const profile = (await payload.update({
+      collection: 'users',
       data: {
-        addressLine1: '1 Test Street',
-        city: 'Springfield',
-        country: 'US',
-        customer: user.id,
-        firstName: 'E2E',
-        lastName: 'Customer',
-        postalCode: '62701',
-        state: 'IL',
+        addresses: [
+          {
+            city: 'Springfield',
+            country: 'US',
+            label: 'Home',
+            postalCode: '62701',
+            state: 'IL',
+            streetAddress: '1 Test Street',
+          },
+        ],
+        familyName: 'Customer',
+        givenName: 'E2E',
       } as never,
+      id: user.id,
       overrideAccess: true,
-    })
-    fixtures.track('addresses', address.id)
+    })) as unknown as { addresses: { id: string }[] }
+    const address = profile.addresses[0]!
     const cart = await payload.create({
       collection: 'carts',
       data: {
@@ -139,12 +144,12 @@ test.describe('the store takes payment through Stripe', () => {
     return { address, cart }
   }
 
-  test('a card paid in the Payment Element becomes the order the customer sees', async ({
+  test('a hold placed for the Checkout Session becomes the order the customer comes back to', async ({
     context,
     page,
   }) => {
-    // Three round trips to Stripe and, on a dev server, the first compile
-    // of the orders page and its API: this one needs longer than the rest.
+    // Round trips to Stripe and, on a dev server, the first compile of the
+    // orders page and its API: this one needs longer than the rest.
     test.slow()
     const user = await auth.createUser()
     await auth.signIn(context, user)
@@ -153,79 +158,40 @@ test.describe('the store takes payment through Stripe', () => {
 
     await page.goto('/en/store/checkout')
     await expect(page.getByText('E2E paid book')).toBeVisible()
+    // The profile's address, by its label, is the one chosen.
+    await expect(page.getByRole('radio', { name: /^Home/ })).toBeChecked()
     await page.getByLabel('Contact phone').fill('+13125550100')
 
     // The summary is the server's price: 2 × $12.50 plus the $4.00 rate.
     await expect(page.getByText('$29.00').first()).toBeVisible()
-    await page.getByRole('button', { name: 'Continue to payment' }).click()
-
-    const element = await cardFrame(page)
-    await element.getByPlaceholder('1234 1234 1234 1234').fill(CARD)
-    await element.getByPlaceholder('MM / YY').fill('12 / 34')
-    await element.getByPlaceholder('CVC').fill('123')
-    const zip = element.getByPlaceholder('12345')
-    if (await zip.count()) await zip.fill('62701')
-
-    // What the pay step said and did, for the failure that names nothing.
-    const responses: string[] = []
-    page.on('response', (response) => {
-      const url = response.url()
-      if (url.includes('/api/payments/')) {
-        void response
-          .text()
-          .catch(() => '')
-          .then((body) =>
-            responses.push(`${response.status()} ${url} ${body.slice(0, 300)}`),
-          )
-      } else if (/stripe\.com\/v1\//.test(url)) {
-        responses.push(`${response.status()} ${url}`)
-      }
-    })
-    const consoleErrors: string[] = []
-    page.on('console', (message) => {
-      if (message.type() !== 'log') {
-        consoleErrors.push(`[${message.type()}] ${message.text()}`)
-      }
-    })
-    const paymentSection = page.locator('section', {
-      has: page.getByRole('heading', { name: 'Payment' }),
-    })
-
-    // The site's header is sticky; a button scrolled to the viewport's top
-    // edge sits under it, so the button is centered before the click.
-    const pay = page.getByRole('button', { name: /^Pay \$29\.00$/ })
-    await pay.evaluate((element) =>
-      element.scrollIntoView({ block: 'center', behavior: 'instant' }),
+    // Stripe's hosted page is not opened: the browser stops at its address.
+    await page.route('https://checkout.stripe.com/**', (route) =>
+      route.fulfill({ body: 'Stripe Checkout', contentType: 'text/plain' }),
     )
-    await pay.click()
-    const seen: string[] = []
-    const placed = () => /\/en\/account\/orders\?placed=/.test(page.url())
-    const deadline = Date.now() + 60_000
-    while (!placed() && Date.now() < deadline) {
-      await page.waitForTimeout(500)
-      if (placed()) break
-      // A bounded read: once the checkout navigates away the section is
-      // gone, and an unbounded locator would wait for it forever.
-      const text = await paymentSection
-        .innerText({ timeout: 1_000 })
-        .catch(() => '(gone)')
-      if (seen.at(-1) !== text) seen.push(text)
-    }
-    if (!placed()) {
-      await test.info().attach('after-pay', {
-        body: await page.screenshot({ fullPage: true }),
-        contentType: 'image/png',
-      })
-      throw new Error(
-        [
-          `No orders page after paying; the browser is at ${page.url()}.`,
-          `Payment section over time:\n${seen.join('\n---\n')}`,
-          `Payment section: ${await paymentSection.innerText({ timeout: 1_000 }).catch(() => '(gone)')}`,
-          `Payment responses:\n${responses.join('\n') || '(none)'}`,
-          `Console errors:\n${consoleErrors.join('\n') || '(none)'}`,
-        ].join('\n\n'),
+    await page.getByRole('button', { name: 'Continue to payment' }).click()
+    await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//)
+    const sessionId = sessionIdOf(page.url())
+    const session = await stripeClient().checkout.sessions.retrieve(sessionId)
+    expect(session.amount_total).toBe(2900)
+    expect(session.mode).toBe('payment')
+
+    // Held on Stripe's side, and Stripe's word on it delivered twice.
+    const held = await holdFor(sessionId)
+    for (const attempt of [1, 2]) {
+      const answered = await deliver(
+        context.request,
+        'payment_intent.amount_capturable_updated',
+        held,
       )
+      expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
+
+    // Stripe's page returns to the checkout with the session, which lands
+    // the customer on the order.
+    await page.goto(`/en/store/checkout?session_id=${sessionId}`)
+    await page.waitForURL(/\/en\/account\/orders\?placed=/, {
+      timeout: 60_000,
+    })
     // The page reads `?placed=` and hands it to the section, which lists the
     // orders it fetches; the notice follows the fetch. `FormStatus` renders it twice,
     // once for screen readers, so the visible alert is the one asserted.
@@ -299,6 +265,8 @@ test.describe('the store takes payment through Stripe', () => {
     // their orders, which releases it there.
     const stripe = stripeClient()
     const intentId = transaction.stripe?.paymentIntentID as string
+    expect(intentId).toBe(held.id)
+    expect(transaction.stripe?.checkoutSessionID).toBe(sessionId)
     expect((await stripe.paymentIntents.retrieve(intentId)).status).toBe(
       'requires_capture',
     )
@@ -344,19 +312,12 @@ test.describe('the store takes payment through Stripe', () => {
       },
     })
     expect(opened.status()).toBe(200)
-    const { paymentIntentID } = (await opened.json()) as {
-      paymentIntentID: string
-    }
+    const { sessionID } = (await opened.json()) as { sessionID: string }
 
-    // Held on Stripe's side; the browser that would have confirmed is gone.
+    // Held on Stripe's side; the browser that would have come back is gone.
     const stripe = stripeClient()
-    const held = await stripe.paymentIntents.confirm(paymentIntentID, {
-      payment_method: 'pm_card_visa',
-      // Required by an intent that allows redirect-based methods, as the
-      // browser's own confirm supplies; a card never uses it.
-      return_url: 'http://localhost:3000/en/store/checkout',
-    })
-    expect(held.status).toBe('requires_capture')
+    const held = await holdFor(sessionID)
+    const paymentIntentID = held.id
     expect(held.amount).toBe(2900)
 
     const first = await deliver(

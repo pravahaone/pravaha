@@ -30,7 +30,6 @@ import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import { useCartQuote } from '@pravahaone/payload-store/client/react'
 import {
-  checkoutPath,
   guestOrderPath,
   ordersPath,
   PICKUP_PAYMENT_METHOD,
@@ -44,7 +43,6 @@ import type {
   VariantOption,
   VariantType,
 } from '@pravahaone/payload-store/types'
-import { useColorScheme } from '@pravahaone/theme/react'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
@@ -56,7 +54,6 @@ import {
   CheckoutGuestDetails,
   type GuestDetails,
 } from './checkout-guest-details'
-import { CheckoutPaymentStep } from './checkout-payment-step'
 import { CheckoutSummary } from './checkout-summary'
 import { prefillCheckoutAddress } from './prefill-checkout-address'
 import { guestCartSecret } from './store-provider'
@@ -98,7 +95,6 @@ const placedPath = (
     ? `${guestOrderPath(locale, placed.orderID, placed.orderKey)}&placed=${encodeURIComponent(String(placed.orderID))}`
     : ordersPath(locale, placed.orderID)
 
-/** What Stripe puts in the query when a payment method leaves the page and returns. */
 /**
  * The reason a payment step failed, in words. The plugin's client throws the
  * response body as the error's message, a JSON envelope; `refusal` words
@@ -117,17 +113,6 @@ const reasonOf = (
     return fallback
   }
 }
-
-type Payment = {
-  clientSecret: string
-  paymentIntentID: string
-  /** Where a payment method that leaves the page comes back to. */
-  returnUrl: string
-  total: number
-}
-
-/** The card step as it was opened, for the price inputs it was opened on. */
-type Opened = Payment & { for: object }
 
 /** What the server prices and records an order with; a guest says who buys. */
 type PaymentRequest = {
@@ -150,22 +135,21 @@ type Placed = { orderID?: number | string; orderKey?: string }
 
 /** A step of paying, as the checkout asks the server for it. */
 type PayStep =
-  | { kind: 'card'; paymentIntentID: string }
   | { kind: 'pickup'; request: PaymentRequest }
-  | { for: object; kind: 'start'; request: PaymentRequest; total: number }
+  | { kind: 'start'; request: PaymentRequest }
 
 type CheckoutProps = {
   defaultCountry: CountryCode
   locale: string
   pickupLocations: PickupLocation[]
   /**
-   * The PaymentIntent the page arrived with, read from its query on the
-   * server (`returnedIntentOf`): a payment method that left the page and
-   * came back.
+   * The Stripe Checkout session the page arrived with, read from its query
+   * on the server (`returnedSessionOf`): the customer is back from Stripe's
+   * page.
    */
-  returnedIntent?: null | string
-  /** The site's key for Stripe.js; without one there is no payment step. */
-  stripePublishableKey?: string
+  returnedSession?: null | string
+  /** Whether the site takes card payments through Stripe; without it there is no card payment. */
+  stripeConfigured?: boolean
 }
 
 /**
@@ -185,14 +169,12 @@ export const Checkout = (props: CheckoutProps) => {
 /**
  * The cart with its quantities, who buys where it is a guest, the
  * fulfillment step, the summary the server prices, and the payment step. The
- * estimate is fetched whenever the fulfillment or the
- * coupon changes and shown before any card is asked for; the payment
- * step opens a PaymentIntent for the same cart priced the same way, and
- * any change after that closes the step until it is opened again, so
- * the card is only ever charged the total on screen. Once Stripe has
- * confirmed the payment the server records the order and the customer
- * lands on their orders, a guest on the order's own page with the cart
- * let go. One shared error region serves every cart
+ * estimate is fetched whenever the fulfillment or the coupon changes and
+ * shown before the customer goes to pay; the payment step opens a Stripe
+ * Checkout page for the same cart priced the same way, and the customer
+ * enters their card there. Back from it, the server records the order and
+ * the customer lands on their orders, a guest on the order's own page with
+ * the cart let go. One shared error region serves every cart
  * action: a failure is a network blip, and the control stays where it
  * was for the retry.
  */
@@ -200,8 +182,8 @@ const CheckoutForm = ({
   defaultCountry,
   locale,
   pickupLocations,
-  returnedIntent = null,
-  stripePublishableKey,
+  returnedSession = null,
+  stripeConfigured,
 }: CheckoutProps) => {
   const router = useRouter()
   const { user } = useCurrentUser()
@@ -222,7 +204,6 @@ const CheckoutForm = ({
     (amount: number) => formatIn(amount, { locale: formatAs }),
     [formatIn, formatAs],
   )
-  const { resolved: colorScheme } = useColorScheme()
 
   // A line's quantity changed, or the line removed; the line is busy
   // until the cart says it is done. Decrementing at one removes the line,
@@ -278,25 +259,21 @@ const CheckoutForm = ({
     }
   }
   const [couponCode, setCouponCode] = useState('')
-  const [opened, setOpened] = useState<null | Opened>(null)
   const [payWhenCollected, setPayWhenCollected] = useState(false)
   // The order placed, the browser on its way to the orders page.
   const [leaving, setLeaving] = useState(false)
+  // The browser on its way to Stripe's page.
+  const [toStripe, setToStripe] = useState(false)
   const fulfillment = useMemo(() => fulfillmentOf(choice), [choice])
   const itemCount = (cart?.items ?? []).length
 
-  // A step of paying: the card step opened for the cart priced as it is,
-  // a card payment recorded by the server from its PaymentIntent, or an
-  // order placed to be paid when it is collected, which has no card step:
-  // the server prices the cart again and records the order as due. An
-  // order placed takes the customer to their orders.
+  // A step of paying: Stripe's Checkout page opened for the cart priced as
+  // it is, which the browser goes to, or an order placed to be paid when it
+  // is collected, which has no card step: the server prices the cart again
+  // and records the order as due. An order placed takes the customer to
+  // their orders.
   const pay = useMutation({
-    mutationFn: async (step: PayStep): Promise<{ opened: Opened } | Placed> => {
-      if (step.kind === 'card') {
-        return (await confirmOrder('stripe', {
-          additionalData: { paymentIntentID: step.paymentIntentID },
-        })) as Placed
-      }
+    mutationFn: async (step: PayStep): Promise<{ url: string } | Placed> => {
       if (step.kind === 'pickup') {
         const transaction = (await initiatePayment(PICKUP_PAYMENT_METHOD, {
           additionalData: step.request,
@@ -308,23 +285,14 @@ const CheckoutForm = ({
       }
       const started = (await initiatePayment('stripe', {
         additionalData: step.request,
-      })) as { clientSecret?: string; paymentIntentID?: string }
-      if (!started.clientSecret || !started.paymentIntentID) {
-        throw new Error(t('startFailed'))
-      }
-      return {
-        opened: {
-          clientSecret: started.clientSecret,
-          for: step.for,
-          paymentIntentID: started.paymentIntentID,
-          returnUrl: `${window.location.origin}${checkoutPath(locale)}`,
-          total: step.total,
-        },
-      }
+      })) as { url?: string }
+      if (!started.url) throw new Error(t('startFailed'))
+      return { url: started.url }
     },
     onSuccess: (result) => {
-      if ('opened' in result) {
-        setOpened(result.opened)
+      if ('url' in result) {
+        setToStripe(true)
+        window.location.assign(result.url)
         return
       }
       setLeaving(true)
@@ -332,22 +300,22 @@ const CheckoutForm = ({
       if (result.orderKey) clearSession()
       router.push(placedPath(locale, result))
     },
-    onSettled: (_result, _error, attempt) => {
-      if (user || attempt.kind === 'card') return
+    onSettled: () => {
+      if (user) return
       setGuest((current) => ({ ...current, captchaToken: null }))
       resetCaptcha.current?.()
     },
   })
   const step = pay.isPending ? pay.variables.kind : null
 
-  // A payment method that left the page returns with the intent in the
-  // query. The order is recorded from it once the cart it was for is
-  // restored, once rather than on every read of it, and the page says the
-  // order is being placed until that ends; a failure is reported and the
-  // payment step comes back.
+  // Stripe's page returns with the Checkout session in the query. The
+  // order is recorded from it once the cart it was for is restored, once
+  // rather than on every read of it, and the page says the order is being
+  // placed until that ends; a failure is reported and the payment step
+  // comes back.
   const [returnError, setReturnError] = useState<null | string>(null)
-  const recordReturnedOrder = useEffectEvent((paymentIntentID: string) =>
-    confirmOrder('stripe', { additionalData: { paymentIntentID } })
+  const recordReturnedOrder = useEffectEvent((sessionID: string) =>
+    confirmOrder('stripe', { additionalData: { sessionID } })
       .then((placed) => {
         if ((placed as Placed).orderKey) clearSession()
         router.push(placedPath(locale, placed as Placed))
@@ -357,32 +325,28 @@ const CheckoutForm = ({
       ),
   )
   const cartId = cart?.id
-  // StrictMode runs effects twice in development; an intent is confirmed once.
+  // StrictMode runs effects twice in development; a session is confirmed
+  // once.
   const confirmed = useRef<null | string>(null)
   useEffect(() => {
-    if (cartId == null || !returnedIntent) return
-    if (confirmed.current === returnedIntent) return
-    confirmed.current = returnedIntent
-    void recordReturnedOrder(returnedIntent)
-  }, [returnedIntent, cartId])
+    if (cartId == null || !returnedSession) return
+    if (confirmed.current === returnedSession) return
+    confirmed.current = returnedSession
+    void recordReturnedOrder(returnedSession)
+  }, [returnedSession, cartId])
   const placing =
-    (step !== null && step !== 'start') ||
+    step === 'pickup' ||
     leaving ||
-    (returnedIntent !== null && returnError === null)
-  const starting = step === 'start'
+    (returnedSession !== null && returnError === null)
+  const starting = step === 'start' || toStripe
   const paymentError = pay.error
-    ? reasonOf(
-        pay.error,
-        pay.variables?.kind === 'card' ? t('recordFailed') : t('startFailed'),
-        refusal,
-      )
+    ? reasonOf(pay.error, t('startFailed'), refusal)
     : returnError
 
-  // What the price is made from. A quote, and the payment step opened on
-  // one, belong to the inputs they were made for: anything that changes the
-  // price is a new object here, the payment step closes, and the quote is
-  // asked for again. The cart's lines change the price too; the cart object
-  // is the signal.
+  // What the price is made from. A quote belongs to the inputs it was made
+  // for: anything that changes the price is a new object here, and the
+  // quote is asked for again. The cart's lines change the price too; the
+  // cart object is the signal.
   const quoteInputs = useMemo(
     () =>
       fulfillment && itemCount > 0 && (user || cart?.id != null)
@@ -408,7 +372,6 @@ const CheckoutForm = ({
   const quoting =
     quoteInputs !== null && (quote.isPending || quote.isPlaceholderData)
   const quoteResponse = quoteInputs ? (quote.data ?? null) : null
-  const payment = opened?.for === quoteInputs ? opened : null
 
   const onChoice = useCallback((next: FulfillmentChoice) => setChoice(next), [])
 
@@ -684,7 +647,7 @@ const CheckoutForm = ({
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-medium">{t('payment')}</h2>
-        {mayPayAtPickup && !placing && !payment ? (
+        {mayPayAtPickup && !placing ? (
           <fieldset className="flex flex-col gap-2 text-sm">
             <legend className="mb-1 font-medium">{t('payChoice')}</legend>
             <label className="flex items-center gap-2">
@@ -725,22 +688,10 @@ const CheckoutForm = ({
               </Button>
             </div>
           )
-        ) : !stripePublishableKey ? (
+        ) : !stripeConfigured ? (
           <p className="text-sm opacity-70">{t('notConfigured')}</p>
         ) : placing ? (
           <p className="text-sm opacity-70">{t('recording')}</p>
-        ) : payment ? (
-          <CheckoutPaymentStep
-            clientSecret={payment.clientSecret}
-            dark={colorScheme === 'dark'}
-            locale={locale}
-            onPaid={(paymentIntentID) =>
-              Promise.resolve(pay.mutate({ kind: 'card', paymentIntentID }))
-            }
-            publishableKey={stripePublishableKey}
-            returnUrl={payment.returnUrl}
-            total={formatCurrency(payment.total)}
-          />
         ) : (
           <div className="flex flex-col gap-3">
             <p className="text-sm opacity-70">
@@ -757,17 +708,7 @@ const CheckoutForm = ({
             <Button
               className="self-start"
               disabled={!ready || starting || quoting}
-              onClick={() =>
-                request &&
-                quoteInputs &&
-                typeof total === 'number' &&
-                pay.mutate({
-                  for: quoteInputs,
-                  kind: 'start',
-                  request,
-                  total,
-                })
-              }
+              onClick={() => request && pay.mutate({ kind: 'start', request })}
               type="button"
             >
               {starting ? t('starting') : t('toPayment')}

@@ -14,11 +14,8 @@ import {
   organizationIdentity,
 } from '@pravahaone/payload-location'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
-import {
-  PAYMENT_PERMISSIONS,
-  paymentPlugin,
-  stripeAdapter,
-} from '@pravahaone/payload-payment'
+import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
+import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 
 import { fromRoles } from '../src/access'
@@ -56,10 +53,12 @@ export default buildConfig({
     paymentPlugin({
       access: fromRoles(PAYMENT_PERMISSIONS),
       payee: organizationIdentity,
-      stripe: stripeAdapter({
-        secretKey: 'sk_test_fake',
-        webhookSecret: 'whsec_fake',
-      }),
+      processors: [
+        stripeAdapter({
+          secretKey: 'sk_test_fake',
+          webhookSecret: 'whsec_fake',
+        }),
+      ],
     }),
     locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS) }),
     donationPlugin({

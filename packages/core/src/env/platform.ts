@@ -128,7 +128,12 @@ export const describePlatform: ConfigDescriber = (env) => {
     source: server.envVar ? 'env' : 'default',
     value: server.url,
   })
-  if (!server.envVar && env.NODE_ENV === 'production') {
+  if (server.refused) {
+    warnings.push({
+      envVar: SERVER_URL_VAR,
+      message: `"${server.refused}" is not an http or https address; ${server.url} is used instead.`,
+    })
+  } else if (!server.envVar && env.NODE_ENV === 'production') {
     warnings.push({
       envVar: SERVER_URL_VAR,
       message: `UNSET in a production build. Every absolute link (auth mail, receipts, feeds, the sitemap) points at ${server.url}, and sign-in from any other address is refused. Set it to the site's address; on Vercel the deployment supplies it.`,

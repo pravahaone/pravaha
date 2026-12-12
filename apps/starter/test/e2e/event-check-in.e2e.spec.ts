@@ -650,7 +650,7 @@ test.describe('the front desk', () => {
     // One paid by a bank debit that has not cleared, one that owes.
     const inFlight = await register({
       settlement: 'now',
-      stripeProcessingPaymentIntentId: 'pi_e2e_in_flight',
+      processingPaymentId: 'pi_e2e_in_flight',
     })
     const owes = await register({ settlement: 'on-arrival' })
 

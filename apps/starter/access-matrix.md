@@ -22,7 +22,6 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `accounts` | ---- | ---- | ---- | ---- | ---- | -R-D | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
 | `activities` | -R-- | -R-- | -R-- | -R-- | -R-- | CRUD | -R-- | -R-- | CRUD | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | -R-- | ---- |
-| `addresses` | ---- | Crud | Crud | Crud | Crud | CRUD | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | CRUD | Crud | Crud | Crud | ---- |
 | `album-photos` | -r-- | -r-- | CRUD | -r-- | CRud | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `albums` | -r-- | -r-- | CRUD | -r-- | -R-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `biographies` | -r-- | -r-- | CRUD | CRud | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |

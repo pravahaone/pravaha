@@ -8,10 +8,12 @@ import { messagingPlugin } from '@pravahaone/payload-messaging'
 import {
   PAYMENT_PERMISSIONS,
   paymentPlugin,
-  stripeAdapter,
-  stripeBankFeed,
   type BankProfile,
 } from '@pravahaone/payload-payment'
+import {
+  stripeAdapter,
+  stripeBankFeed,
+} from '@pravahaone/payload-payment/stripe'
 
 import { fromRoles } from '../src/access'
 import { defaultEditor } from '../src/editor'
@@ -79,10 +81,12 @@ export default buildConfig({
         feed: stripeBankFeed({ profile: bank }),
         profiles: [bank],
       },
-      stripe: stripeAdapter({
-        secretKey: 'sk_test_fake',
-        webhookSecret: 'whsec_fake',
-      }),
+      processors: [
+        stripeAdapter({
+          secretKey: 'sk_test_fake',
+          webhookSecret: 'whsec_fake',
+        }),
+      ],
     }),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',

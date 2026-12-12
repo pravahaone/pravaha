@@ -1,3 +1,5 @@
+import ConnectionParameters from 'pg/lib/connection-parameters'
+
 import { envCount } from './parsers'
 
 /** What `onConnect` uses of a pooled client. */
@@ -45,4 +47,18 @@ export const postgresArgs = <Migrations>({
     prodMigrations: migrations,
     push: false,
   }
+}
+
+const LOCAL_HOSTS = new Set(['127.0.0.1', '::1', '[::1]', 'localhost'])
+const LOCAL_SOCKET_DIRS = ['/tmp', '/private/tmp', '/var/run/postgresql']
+
+/** Whether the pool would connect to this machine: its parser reads a `host` parameter, the address, then `PGHOST`. */
+export const databaseOnThisMachine = (url: string | undefined): boolean => {
+  const host = new ConnectionParameters(url || {}).host ?? 'localhost'
+  if (host.startsWith('/')) {
+    return LOCAL_SOCKET_DIRS.some(
+      (dir) => host === dir || host.startsWith(`${dir}/`),
+    )
+  }
+  return LOCAL_HOSTS.has(host)
 }

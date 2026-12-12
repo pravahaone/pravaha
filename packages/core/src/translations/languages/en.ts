@@ -262,13 +262,13 @@ export const enTranslations = {
     'store.capabilities.manageProducts':
       'Create, change, publish and remove products, their variants and options, prices, images and the categories and collections that group them, and read a product that is not published yet.',
     'store.capabilities.manageStoreSettings':
-      'Manage the store’s rules: coupons, shipping rates and the other settings; remove an order, and read and correct customers’ carts, saved addresses and payment records.',
+      'Manage the coupons; remove an order, and read and correct customers’ carts and payment records. Shipping and tax rates are set in the site’s configuration.',
     'store.capabilities.manageOrders':
       'Read every order and what was paid for it, mark one shipped or collected, record a payment taken when it is collected, and settle an order from the payments inbox. A customer reads and cancels their own without it.',
     'store.capabilities.manageInventory':
       'Change how many of a product or a variant each location holds, and nothing else about it; read a product that is not published yet.',
     'store.roles.administrator.description':
-      'Answers for the store: everything the merchandiser and fulfillment may do, and coupons, shipping rates and settings, and the removal of an order.',
+      'Answers for the store: everything the merchandiser and fulfillment may do, and coupons, customers’ carts and the removal of an order.',
     'store.roles.administrator.label': 'Store administrator',
     'store.roles.fulfillment.description':
       'Processes the orders at every location: reads each one, marks it shipped or collected, records a payment taken at pickup and settles an order from the payments inbox. Does not change a product, a price or a coupon.',

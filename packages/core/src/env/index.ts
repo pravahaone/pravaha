@@ -45,7 +45,7 @@ export {
   type S3Settings,
   type StorageSettings,
 } from './storage'
-export { postgresArgs } from './database'
+export { databaseOnThisMachine, postgresArgs } from './database'
 export {
   emailSettings,
   smsSettings,

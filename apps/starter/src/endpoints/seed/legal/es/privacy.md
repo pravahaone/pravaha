@@ -24,7 +24,7 @@ Recogemos lo que usted nos da para usar el sitio, lo que nuestros proveedores de
 - <legalFeature feature="stays"/>**Estancias:** lo mismo que en una inscripción y, para cada persona que se aloja, su género y lo que necesita su habitación, para que podamos asignar las habitaciones. De usted, al solicitar una estancia.
 - <legalFeature feature="store"/>**Pedidos de la tienda:** lo que pidió, una dirección de envío o de recogida, y un teléfono de contacto. De usted, al pagar.
 - <legalFeature feature="donations"/>**Donativos:** su nombre y su dirección de correo electrónico, el importe, la fecha, el lugar al que apoya, cómo donó, el idioma en que donó y los recibos enviados. Los cambios que nuestro personal hace en el registro de un donativo se conservan, con quién los hizo y cuándo. De usted y de nuestros proveedores de pago.
-- <legalFeature feature="stripe"/>**Pagos con tarjeta y desde una cuenta bancaria:** usted introduce su tarjeta en el propio formulario de Stripe, que la envía a Stripe, nunca a nosotros. Recibimos el importe y la fecha del pago, y la marca y los cuatro últimos dígitos de la tarjeta, o que el pago vino de una cuenta bancaria. Nunca vemos ni guardamos un número completo de tarjeta o de cuenta.
+- <legalFeature feature="stripe"/>**Pagos con tarjeta y desde una cuenta bancaria:** usted introduce su tarjeta en la propia página de pago de Stripe, nunca en la nuestra. Recibimos el importe y la fecha del pago, y la marca y los cuatro últimos dígitos de la tarjeta, o que el pago vino de una cuenta bancaria. Nunca vemos ni guardamos un número completo de tarjeta o de cuenta.
 - **Pagos que nos dice que envió:** el importe; para Zelle, el número de la transacción y, si quiere, el nombre de la cuenta de origen; para un cheque, su número, su fecha, el número de ruta y el nombre del banco, y los **cuatro últimos dígitos** de la cuenta. Nunca el número completo de la cuenta, y nunca una foto del cheque. De usted, a través de "¿Pagó con Zelle o con cheque?".
 - **Dinero recibido en nuestra cuenta bancaria:** depósitos, transferencias y pagos de Zelle que entran, con el importe, la fecha y la descripción que imprime el banco, que a menudo incluye el nombre de quien envía y, para un Zelle, el número de la transacción; y, una vez que nuestro personal lo confirma, a qué miembro pertenece el nombre de quien envía. De nuestro propio banco, a través de sus extractos.
 - <legalFeature feature="bankFeed"/>**Nuestra cuenta bancaria, leída por un tercero para nosotros:** lo mismo, a través de Stripe Financial Connections, que lee nuestra cuenta para nosotros cada <legalValue name="bankFeedReadMinutes"/> minutos.
@@ -35,9 +35,7 @@ Recogemos lo que usted nos da para usar el sitio, lo que nuestros proveedores de
 
 No usamos cookies de publicidad ni rastreadores de analítica de terceros. El sitio pone las cookies que necesita para mantener su sesión iniciada, para terminar un inicio de sesión en curso y para reconocer un navegador desde el que ya inició sesión, para poder avisarle de un inicio de sesión desde uno nuevo. Su combinación de colores se recuerda en su navegador, y en su cuenta cuando ha iniciado sesión.
 
-<legalFeature feature="stripe"/>Cuando paga con tarjeta en la propia página de pago de Stripe, Stripe pone allí sus cookies según la política de Stripe.
-
-<legalFeature feature="stripe"/><legalFeature feature="store"/>La página de pago de nuestra tienda muestra el formulario de tarjeta de Stripe, que pone las cookies de Stripe en nuestro sitio según la política de Stripe.
+<legalFeature feature="stripe"/>Cuando paga con tarjeta, lo hace en la propia página de pago de Stripe, que pone allí las cookies de Stripe según la política de Stripe.
 
 No le seguimos por otros sitios, y no dejamos que nadie lo haga aquí. Por eso una señal "No rastrear" (Do Not Track) o Global Privacy Control de su navegador no tiene nada que desactivar.
 
@@ -68,7 +66,7 @@ No vendemos su información, no la usamos para publicidad y no tomamos sobre ust
 
 Nunca vendemos su información. Solo la compartimos con los proveedores de servicios con los que funciona el sitio, cada uno para su propia tarea, y con las autoridades cuando la ley lo exige.
 
-- <legalFeature feature="stripe"/>**Stripe, nuestro procesador de pagos**, gestiona los pagos con tarjeta y desde cuentas bancarias. Recibe su nombre y su dirección de correo electrónico, lo que paga y los datos de pago que introduce en su formulario. Guarda una tarjeta que usted elige guardar. Cuando suprimimos su cuenta, también eliminamos el registro de cliente que Stripe guarda de usted; Stripe conserva los registros de pagos anteriores que la ley le exige.
+- <legalFeature feature="stripe"/>**Stripe, nuestro procesador de pagos**, gestiona los pagos con tarjeta y desde cuentas bancarias. Recibe su nombre y su dirección de correo electrónico, lo que paga y los datos de pago que introduce en su propia página de pago. Guarda una tarjeta que usted elige guardar. Cuando suprimimos su cuenta, también eliminamos el registro de cliente que Stripe guarda de usted; Stripe conserva los registros de pagos anteriores que la ley le exige.
 - <legalFeature feature="bankFeed"/>**Stripe también lee nuestra propia cuenta bancaria** para nosotros, a través de Financial Connections, y por eso recibe lo que nuestro banco muestra del dinero que usted nos envía.
 - **Alojamiento web y base de datos** (<legalValue name="hostingProvider" value="[proveedor]"/>) hacen funcionar el sitio y guardan sus registros. Reciben la información descrita arriba.
 - **Almacenamiento de archivos** (<legalValue name="fileStorageProvider" value="[proveedor]"/>) guarda las imágenes y los documentos subidos. Recibe los archivos que usted o nosotros subimos.

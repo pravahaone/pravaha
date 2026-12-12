@@ -44,6 +44,14 @@ describe('platform environment', () => {
     expect(JSON.stringify(domain)).not.toContain('hunter2')
     expect(cronSecret()).toBe('hunter2')
   })
+
+  it('warns of a server URL that is not a web address', () => {
+    const warnings = describePlatform({
+      NEXT_PUBLIC_SERVER_URL: 'example.com',
+    }).warnings.filter(({ envVar }) => envVar === 'NEXT_PUBLIC_SERVER_URL')
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]!.message).toContain('"example.com"')
+  })
 })
 
 describe('the database bounds', () => {

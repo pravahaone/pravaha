@@ -260,6 +260,9 @@ catalogs:
     '@types/node':
       specifier: ^26.6.11
       version: 26.6.12
+    '@types/pg':
+      specifier: 8.20.0
+      version: 8.20.0
     '@types/qrcode':
       specifier: 1.5.6
       version: 1.5.6
@@ -356,6 +359,9 @@ catalogs:
     payload-reserve:
       specifier: 5.0.0-next.1
       version: 5.0.0-next.1
+    pg:
+      specifier: 8.20.0
+      version: 8.20.0
     postcss:
       specifier: ^8.5.34
       version: 8.5.34
@@ -744,6 +750,9 @@ importers:
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
+      stripe:
+        specifier: 'catalog:'
+        version: 23.3.0(@types/node@26.6.12)
       twilio:
         specifier: 'catalog:'
         version: 6.4.0(debug@4.4.3)(supports-color@7.2.0)
@@ -898,6 +907,9 @@ importers:
       lucide-react:
         specifier: 'catalog:'
         version: 1.90.0(@types/react@19.3.3)(react@19.3.1)
+      pg:
+        specifier: 'catalog:'
+        version: 8.20.0
       sharp:
         specifier: 'catalog:'
         version: 0.35.6(@types/node@26.6.12)
@@ -926,6 +938,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
+      '@types/pg':
+        specifier: 'catalog:'
+        version: 8.20.0
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.3
@@ -1016,12 +1031,6 @@ importers:
       '@react-pdf/tailwind':
         specifier: ^0.2.2
         version: 0.2.2
-      '@stripe/react-stripe-js':
-        specifier: ^8.0.0
-        version: 8.0.0(@stripe/stripe-js@10.5.0)(react-dom@19.3.1)(react@19.3.1)
-      '@stripe/stripe-js':
-        specifier: 'catalog:'
-        version: 10.5.0
       '@tanstack/react-form':
         specifier: 'catalog:'
         version: 1.33.6(react-dom@19.3.1)(react@19.3.1)
@@ -1692,9 +1701,6 @@ importers:
       date-fns:
         specifier: 'catalog:'
         version: 4.4.0
-      stripe:
-        specifier: 'catalog:'
-        version: 23.3.0(@types/node@26.6.12)
     devDependencies:
       '@payloadcms/db-postgres':
         specifier: catalog:payload
@@ -1744,6 +1750,9 @@ importers:
       rimraf:
         specifier: 'catalog:'
         version: 6.1.4
+      stripe:
+        specifier: 'catalog:'
+        version: 23.3.0(@types/node@26.6.12)
       typescript:
         specifier: 'catalog:'
         version: '@typescript/typescript6@6.0.2'
@@ -2086,6 +2095,12 @@ importers:
       jsbarcode:
         specifier: ^3.12.3
         version: 3.12.3
+      lib-address:
+        specifier: 'catalog:'
+        version: 0.7.0
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.18
       qrcode:
         specifier: 'catalog:'
         version: 1.5.4
@@ -5447,13 +5462,6 @@ packages:
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
-
-  '@stripe/react-stripe-js@8.0.0':
-    resolution: {integrity: sha512-8ygdInpm78TRcndxOtz1jCncXcqwrIDfS18G+WHDC2oIePVyrDqUlKqKe+1nC947E2j3C0mPI6Ilbsxd6UNHIA==}
-    peerDependencies:
-      '@stripe/stripe-js': '>=10.3.0 <11.0.0'
-      react: '>=16.8.0 <20.0.0'
-      react-dom: '>=16.8.0 <20.0.0'
 
   '@stripe/stripe-js@10.5.0':
     resolution: {integrity: sha512-gqWxMPhiu7YcrQKFYbHsZr8m0Ws0kgp8Xtts55lzfCpfksnJVy/vVjF/o7H0RI3y5b9ldPi3aRrZWK4j8mpaag==}
@@ -13570,13 +13578,6 @@ snapshots:
   '@socket.io/component-emitter@3.1.2': {}
 
   '@standard-schema/spec@1.1.0': {}
-
-  '@stripe/react-stripe-js@8.0.0(@stripe/stripe-js@10.5.0)(react-dom@19.3.1)(react@19.3.1)':
-    dependencies:
-      '@stripe/stripe-js': 10.5.0
-      prop-types: 15.8.1
-      react: 19.3.1
-      react-dom: 19.3.1(react@19.3.1)
 
   '@stripe/stripe-js@10.5.0': {}
 

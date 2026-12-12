@@ -24,7 +24,7 @@ We collect what you give us to use the site, what our payment providers and bank
 - <legalFeature feature="stays"/>**Stays:** as for a registration, and for each person staying their gender and what their room needs, so we can give out rooms. From you, when you request a stay.
 - <legalFeature feature="store"/>**Store orders:** what you ordered, a shipping or pickup address, and a contact phone. From you, at checkout.
 - <legalFeature feature="donations"/>**Donations:** your name and email address, the amount, date, the place it supports, how you donated, the language you donated in, and receipts sent. Changes our staff make to a donation record are kept, with who made them and when. From you, and our payment providers.
-- <legalFeature feature="stripe"/>**Card and bank payments:** you enter your card in Stripe’s own form, which sends it to Stripe, never to us. We receive the payment’s amount and date, and the card brand and last four digits, or that it came from a bank account. We never see or store a full card or account number.
+- <legalFeature feature="stripe"/>**Card and bank payments:** you enter your card on Stripe’s own checkout page, never on ours. We receive the payment’s amount and date, and the card brand and last four digits, or that it came from a bank account. We never see or store a full card or account number.
 - **Payments you tell us you sent:** the amount; for Zelle, the transaction number, and optionally the name on the account it came from; for a check, its number, its date, the bank’s routing number and name, and the **last four digits** of the account. Never the whole account number, and never a photo of the check. From you, through "Paid by Zelle or check?".
 - **Money received in our bank account:** incoming deposits, transfers and Zelle payments, with the amount, the date and the description the bank prints, which often includes the sender’s name and, for a Zelle, the transaction number; and, once our staff confirm it, which member a sender’s name belongs to. From our own bank, through its statements.
 - <legalFeature feature="bankFeed"/>**Our bank account, read for us:** the same, through Stripe Financial Connections, which reads our account for us every <legalValue name="bankFeedReadMinutes"/> minutes.
@@ -35,9 +35,7 @@ We collect what you give us to use the site, what our payment providers and bank
 
 We do not use advertising cookies or third-party analytics trackers. The site sets the cookies it needs to keep you signed in, to finish a sign-in in progress, and to recognize a browser you have signed in from before, so we can tell you about a sign-in from a new one. Your color scheme is remembered in your browser, and on your account when you are signed in.
 
-<legalFeature feature="stripe"/>When you pay by card on Stripe’s own checkout page, Stripe sets its cookies there under Stripe’s policy.
-
-<legalFeature feature="stripe"/><legalFeature feature="store"/>Our store’s checkout page shows Stripe’s card form, which sets Stripe’s cookies on our site under Stripe’s policy.
+<legalFeature feature="stripe"/>When you pay by card, you do it on Stripe’s own checkout page, which sets Stripe’s cookies there under Stripe’s policy.
 
 We do not track you across other sites, and we let no one else do so here. A "Do Not Track" or Global Privacy Control signal from your browser therefore has nothing to turn off.
 
@@ -68,7 +66,7 @@ We do not sell your information, use it for advertising, or make automated decis
 
 We never sell your information. We share it only with the service providers the site runs on, each for its own task, and with authorities when the law requires.
 
-- <legalFeature feature="stripe"/>**Stripe, our payment processor**, handles card and bank payments. It receives your name and email address, what you are paying for, and the payment details you enter in its form. It keeps a card you choose to save. When we erase your account, we also delete the customer record Stripe keeps for you; Stripe keeps the records of past payments that the law requires of it.
+- <legalFeature feature="stripe"/>**Stripe, our payment processor**, handles card and bank payments. It receives your name and email address, what you are paying for, and the payment details you enter on its own checkout page. It keeps a card you choose to save. When we erase your account, we also delete the customer record Stripe keeps for you; Stripe keeps the records of past payments that the law requires of it.
 - <legalFeature feature="bankFeed"/>**Stripe also reads our own bank account** for us, through Financial Connections, and so receives what our bank shows of money you send us.
 - **Website hosting and database** (<legalValue name="hostingProvider" value="[provider]"/>) run the site and store its records. They receive the information described above.
 - **File storage** (<legalValue name="fileStorageProvider" value="[provider]"/>) keeps uploaded images and documents. It receives files you or we upload.

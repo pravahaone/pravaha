@@ -1,21 +1,5 @@
 'use client'
 
-/**
- * The customer's orders, newest first: the reference, when it was placed,
- * what is in it, what it cost, and where it stands: placed with the
- * card held, paid, shipped with the carrier's reference, collected,
- * cancelled, or refunded. Each opens to its details: every line charged,
- * the delivery address or pickup location with the contact phone, and
- * how it is paid: what a statement or a carrier's note can be checked
- * against, and for an order to be paid at pickup the organization's ways
- * to pay it. While an order is pending the customer may cancel it, and
- * after a hold declined they may pay again on the same card form as the
- * checkout. Reads through the collection API as
- * the signed-in customer, so the rows are their own; a guest's one order
- * by its link's key. An order just placed is
- * greeted by its reference at the top: the checkout names it in the
- * query, which the page reads on the server and hands down.
- */
 import {
   useEffect,
   useEffectEvent,
@@ -67,18 +51,11 @@ import {
   useGuestOrder,
   useOrders,
 } from '@pravahaone/payload-store/client/react'
-import {
-  guestOrderPath,
-  orderNumberOf,
-  ORDERS_PATH,
-} from '@pravahaone/payload-store/lib'
-import { useColorScheme } from '@pravahaone/theme/react'
+import { orderNumberOf } from '@pravahaone/payload-store/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 import { Button } from '@pravahaone/ui/components/ui/button'
-
-import { CheckoutPaymentStep } from './checkout-payment-step'
 
 /** The `store.orders` translator, handed to the helpers below. */
 type Translate = ReturnType<typeof useTranslations<'store.orders'>>
@@ -302,8 +279,8 @@ const progressOf = (order: OrderRow, t: Translate): string => {
 type OrdersArrival = {
   /** The order the checkout just placed (`?placed=`). */
   placed?: null | string
-  /** A payment made again that left the page and came back (`returnedPaymentOf`). */
-  returnedPayment?: null | { intent: string; order: string }
+  /** A payment made again, back from Stripe's page (`returnedPaymentOf`). */
+  returnedPayment?: null | { order: string; session: string }
 }
 
 /** What every orders page takes from the server. */
@@ -311,11 +288,26 @@ type OrdersPage = OrdersArrival & {
   /** The store's currency (`storeOptions(payload).currency.code`), for an order that names none. */
   currency: string
   locale: string
-  /** The site's key for Stripe.js; without one there is no paying again. */
-  stripePublishableKey?: string
+  /**
+   * Whether the site takes card payments through Stripe; without it there is
+   * no paying again.
+   */
+  stripeConfigured?: boolean
 }
 
-/** The member's orders, on the account. */
+/**
+ * The member's orders on the account page, newest first: the reference,
+ * when it was placed, what is in it, what it cost, and where it stands.
+ * Each opens to its details: every line charged, the delivery address or
+ * pickup location with the contact phone, and how it is paid, with the
+ * organization's ways to pay for an order paid at pickup.
+ *
+ * While an order is pending the customer may cancel it, and after a
+ * declined hold they may pay again on Stripe's Checkout page. Reads through
+ * the collection API as the signed-in customer. An order just placed is
+ * named at the top: the checkout puts it in the query, which the page reads
+ * on the server and passes down.
+ */
 export const OrdersSection = ({
   placed = null,
   returnedPayment = null,
@@ -328,19 +320,13 @@ export const OrdersSection = ({
 
 const MemberOrders = (props: Required<OrdersArrival> & OrdersPage) => {
   const { user } = useAccountUser()
-  return (
-    <OrdersContent
-      {...props}
-      payAgainReturn={(id) => `/${props.locale}${ORDERS_PATH}?pay-again=${id}`}
-      source={useOrders(user.id)}
-    />
-  )
+  return <OrdersContent {...props} source={useOrders(user.id)} />
 }
 
 /**
- * A guest's order, opened by its link's key: the
- * same card as an account's orders, open, with the same acts on it, the
- * key carried on each; the payments reported ahead are an account's.
+ * A guest's order, opened by its link's key: the same card as on an
+ * account's orders, open, with the same actions, each carrying the key.
+ * Reporting a payment sent outside the processor is for accounts only.
  */
 export const GuestOrderSection = ({
   orderId,
@@ -352,9 +338,6 @@ export const GuestOrderSection = ({
   <OrdersContent
     {...page}
     orderKey={orderKey}
-    payAgainReturn={(id) =>
-      `${guestOrderPath(page.locale, id, orderKey)}&pay-again=${encodeURIComponent(id)}`
-    }
     placed={placed}
     returnedPayment={returnedPayment}
     source={useGuestOrder(orderId, orderKey)}
@@ -522,8 +505,6 @@ const OrderDetails = ({
   )
 }
 
-type PayAgain = { clientSecret: string; orderId: string; total: number }
-
 /** What a cancellation says, by what became of the money. */
 const CANCELLED_KEYS = {
   none: 'cancelledUnpaid',
@@ -535,20 +516,16 @@ const OrdersContent = ({
   currency,
   locale,
   orderKey,
-  payAgainReturn,
   placed,
   returnedPayment,
   source: { failed, orders, refresh },
-  stripePublishableKey,
+  stripeConfigured,
 }: Required<OrdersArrival> &
   OrdersPage & {
     /** A guest's link's key, which every act on their order carries. */
     orderKey?: string
-    /** The page a payment made again comes back to, for the order's id. */
-    payAgainReturn: (id: string) => string
     source: ReturnType<typeof useOrders>
   }) => {
-  const { resolved: colorScheme } = useColorScheme()
   const timeZone = useReaderZone(useTimeZone())
   const t = useTranslations('store.orders')
   const format = useSiteFormatter()
@@ -562,7 +539,8 @@ const OrdersContent = ({
   // they close it ('').
   const [open, setOpen] = useState<null | string>(null)
   const [confirming, setConfirming] = useState<null | string>(null)
-  const [payAgain, setPayAgain] = useState<null | PayAgain>(null)
+  // The order whose payment page the browser is on its way to.
+  const [paying, setPaying] = useState<null | string>(null)
   // How to pay an order at pickup: the organization's ways, offered for
   // orders, in the reader's language. None where the site wrote none.
   const ways = usePaymentInstructions({ locale, purpose: 'orders' })
@@ -592,23 +570,18 @@ const OrdersContent = ({
         }
         return { money: cancelled.result.money }
       }
-      const opened = await openPayAgain(id, orderKey)
+      const opened = await openPayAgain(id, locale, orderKey)
       if (!opened.ok) {
         throw new FormRefusal(refusal(opened.refused, t('startFailed')))
       }
-      if (!opened.result.clientSecret) throw new FormRefusal(t('startFailed'))
-      return { clientSecret: opened.result.clientSecret }
+      if (!opened.result.url) throw new FormRefusal(t('startFailed'))
+      return { url: opened.result.url }
     },
     onMutate: () => setSaid(null),
     onSuccess: async (outcome, { order }) => {
-      const id = String(order.id)
-      if (outcome.clientSecret) {
-        setPayAgain({
-          clientSecret: outcome.clientSecret,
-          orderId: id,
-          total: order.lines?.total ?? order.amount ?? 0,
-        })
-        setOpen(id)
+      if (outcome.url) {
+        setPaying(String(order.id))
+        window.location.assign(outcome.url)
         return
       }
       setConfirming(null)
@@ -636,25 +609,24 @@ const OrdersContent = ({
 
   // The server checks the payment with Stripe and records it; the list
   // is then read again, so the row shows what the server holds.
-  const recordPaid = (orderId: string, paymentIntentID: string) =>
-    markPaid(orderId, paymentIntentID, orderKey).then((recorded) => {
+  const recordPaid = (orderId: string, sessionID: string) =>
+    markPaid(orderId, sessionID, orderKey).then((recorded) => {
       if (!recorded.ok) {
         throw new FormRefusal(refusal(recorded.refused, t('paidNotRecorded')))
       }
-      setPayAgain(null)
       act.reset()
       setSaid({ notice: t('paid', { number: orderNumberOf(orderId) }) })
       return refresh()
     })
 
-  // A payment method that left the page returns with the intent in the
-  // query; it is recorded once, on arrival.
+  // Stripe's page returns with the session in the query; the payment is
+  // recorded once, on arrival.
   // StrictMode runs effects twice in development; the request goes once.
   const recorded = useRef(false)
   const recordReturnedPayment = useEffectEvent(() => {
     if (!returnedPayment || recorded.current) return
     recorded.current = true
-    recordPaid(returnedPayment.order, returnedPayment.intent).catch(
+    recordPaid(returnedPayment.order, returnedPayment.session).catch(
       (caught: unknown) =>
         setSaid({ error: formError(caught, t('recordFailed')) ?? undefined }),
     )
@@ -696,7 +668,6 @@ const OrdersContent = ({
             const progress = progressOf(order, t)
             const expanded = open === id || (Boolean(orderKey) && open === null)
             const detailsId = `order-${order.id}-details`
-            const paying = payAgain?.orderId === id
             return (
               <li
                 className="flex flex-col gap-2 rounded-md border p-4"
@@ -744,14 +715,16 @@ const OrdersContent = ({
                       className={`size-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
                     />
                   </button>
-                  {canPayAgain(order) && stripePublishableKey && !paying ? (
+                  {canPayAgain(order) && stripeConfigured ? (
                     <Button
-                      disabled={busy === id}
+                      disabled={busy === id || paying === id}
                       onClick={() => act.mutate({ kind: 'pay', order })}
                       size="sm"
                       type="button"
                     >
-                      {busy === id ? t('starting') : t('payAgain')}
+                      {busy === id || paying === id
+                        ? t('starting')
+                        : t('payAgain')}
                     </Button>
                   ) : null}
                   {canCancel(order) && confirming !== id ? (
@@ -811,26 +784,6 @@ const OrdersContent = ({
                       order={order}
                       ways={ways}
                     />
-                    {paying && stripePublishableKey ? (
-                      <div className="flex flex-col gap-2 border-t pt-3">
-                        <h3 className="text-sm font-medium">{t('payAgain')}</h3>
-                        <CheckoutPaymentStep
-                          clientSecret={payAgain.clientSecret}
-                          dark={colorScheme === 'dark'}
-                          locale={locale}
-                          onPaid={(paymentIntentId) =>
-                            recordPaid(id, paymentIntentId)
-                          }
-                          publishableKey={stripePublishableKey}
-                          returnUrl={`${window.location.origin}${payAgainReturn(id)}`}
-                          total={formatAmount(
-                            payAgain.total,
-                            order.currency ?? currency,
-                            formatAs,
-                          )}
-                        />
-                      </div>
-                    ) : null}
                   </div>
                 ) : null}
               </li>

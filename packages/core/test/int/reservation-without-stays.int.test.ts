@@ -5,11 +5,8 @@ import { buildConfig } from 'payload'
 
 import { CONTENT_PERMISSIONS, content } from '@pravahaone/payload-content'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
-import {
-  PAYMENT_PERMISSIONS,
-  paymentPlugin,
-  stripeAdapter,
-} from '@pravahaone/payload-payment'
+import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
+import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import {
   RESERVATION_PERMISSIONS,
   RESERVATION_LOCATION_PERMISSIONS,
@@ -44,7 +41,7 @@ it('leaves the stays’ page, desk, capabilities and roles out', async () => {
       messagingPlugin({ site: mailSite(pravahaConfig) }),
       paymentPlugin({
         access: fromRoles(PAYMENT_PERMISSIONS),
-        stripe: stripeAdapter({ secretKey: 'sk_test_fake' }),
+        processors: [stripeAdapter({ secretKey: 'sk_test_fake' })],
       }),
       ...content({
         access: fromRoles(CONTENT_PERMISSIONS),

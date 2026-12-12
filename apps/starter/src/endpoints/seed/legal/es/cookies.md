@@ -9,8 +9,7 @@ El sitio pone solo las cookies que necesita para algo que usted pidió:
 - **Inicio de sesión:** una cookie de sesión, durante <legalValue name="sessionDays"/> días y renovada mientras usa el sitio; la forma en que inició sesión la última vez, durante <legalValue name="lastSignInMethodDays"/> días; una cookie que dura minutos mientras está en curso un inicio de sesión con un proveedor, una llave de acceso o un segundo paso; y, si marca "confiar en este dispositivo", una que omite el segundo paso en este navegador durante <legalValue name="trustedDeviceDays"/> días.
 - **Un navegador desde el que inició sesión:** una cookie que nos permite avisarle cuando alguien inicia sesión desde uno nuevo, durante <legalValue name="knownBrowserDays"/> días después de su último inicio de sesión.
 - <legalFeature feature="turnstile"/>**Protección contra el correo no deseado:** Cloudflare Turnstile guarda sus propios datos en una página con su comprobación.
-- <legalFeature feature="stripe"/>**Pagos:** cuando paga con tarjeta en la propia página de pago de Stripe, Stripe pone allí sus cookies, para prevenir el fraude, según su propia política.
-- <legalFeature feature="stripe"/><legalFeature feature="store"/>**Pagos en la tienda:** la página de pago de nuestra tienda muestra el formulario de tarjeta de Stripe, que pone las cookies de Stripe en nuestro sitio, para prevenir el fraude, según la política de Stripe.
+- <legalFeature feature="stripe"/>**Pagos:** cuando paga con tarjeta, va a la propia página de pago de Stripe. Stripe pone allí sus cookies, para prevenir el fraude, según su propia política. Nuestras páginas no ponen ninguna para Stripe.
 
 Su combinación de colores y los avisos que cierra se guardan en el almacenamiento propio de su navegador, no en una cookie. El idioma forma parte de la dirección de la página.
 

@@ -73,6 +73,10 @@ catalog:
   lucide-react: ^1.88.0
   maplibre-gl: ^6.21.0
   next-intl: ^4.17.1
+  # Exact: the version Payload's Postgres adapter pins, so core reads a
+  # connection string as the pool does.
+  pg: 8.20.0
+  '@types/pg': 8.20.0
   postcss: ^8.5.34
   prism-react-renderer: ^2.4.1
   # The one QR library (the tickets', the letters' and the labels' codes); jsqr reads one and jsbarcode draws a barcode, other jobs.
@@ -161,6 +165,8 @@ catalogs:
     react-dom: ^19.3.1
     # Payload's transformer-sharp pins 0.35.5, so a site may have that one.
     sharp: ^0.35.5
+    # The Stripe adapter's SDK, which a site installs when it charges through Stripe.
+    stripe: ^23.3.0
     tailwindcss: ^4.3.3
   # Payload is pinned to one prerelease build across every package that
   # consumes it: a beta, or a per-commit `internal` build of `main` when one

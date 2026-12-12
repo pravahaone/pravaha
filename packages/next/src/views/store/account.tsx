@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import { GuestOrderSection, OrdersSection } from '@pravahaone/next/store'
-import { stripePublishableKeyOf } from '@pravahaone/payload-payment'
+import { stripeConfigured } from '@pravahaone/payload-payment/stripe'
 import { storeOptions } from '@pravahaone/payload-store'
 import { returnedPaymentOf } from '@pravahaone/payload-store/lib'
 
@@ -11,8 +11,8 @@ import { localeIn, pageMetadata, payloadOf, searchParam } from '../shared/site'
 /**
  * The account's tab of the member's orders, rendered per request since it
  * reads its query: the order the checkout just placed (`?placed=`) and a
- * payment made again that left the page and came back. The publishable
- * key and the store's currency are read on the server and handed down.
+ * payment made again, back from Stripe's page. Whether Stripe is set up and
+ * the store's currency are read on the server and handed down.
  */
 export async function AccountOrdersPage({
   config,
@@ -30,7 +30,7 @@ export async function AccountOrdersPage({
       locale={locale}
       placed={get('placed')}
       returnedPayment={returnedPaymentOf(get)}
-      stripePublishableKey={stripePublishableKeyOf(payload)}
+      stripeConfigured={stripeConfigured(payload)}
     />
   )
 }
@@ -38,10 +38,10 @@ export async function AccountOrdersPage({
 type GuestOrderArgs = ViewArgs<{ id?: string; locale: string }>
 
 /**
- * A guest's order, opened by its link's key,
- * rendered per request since it reads its query: the key, the order the
- * checkout just placed and a payment made again that came back. A link
- * with no key opens nothing.
+ * A guest's order, opened by its link's key, rendered per request since it
+ * reads its query: the key, the order the checkout just placed and a
+ * payment made again, back from Stripe's page. A link with no key opens
+ * nothing.
  */
 export async function GuestOrderPage({
   config,
@@ -65,7 +65,7 @@ export async function GuestOrderPage({
         orderKey={key}
         placed={get('placed')}
         returnedPayment={returnedPaymentOf(get)}
-        stripePublishableKey={stripePublishableKeyOf(payload)}
+        stripeConfigured={stripeConfigured(payload)}
       />
     </div>
   )

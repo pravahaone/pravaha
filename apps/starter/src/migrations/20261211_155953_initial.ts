@@ -199,6 +199,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_registrations_payment_settlement" AS ENUM('now', 'on-arrival');
   CREATE TYPE "public"."enum_registrations_payment_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_registrations_payment_declared_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
+  CREATE TYPE "public"."enum_registrations_payment_processor" AS ENUM('stripe');
   CREATE TYPE "public"."enum_stay_types_duration_type" AS ENUM('fixed', 'flexible', 'full-day');
   CREATE TYPE "public"."enum_stay_types_allow_guest_booking" AS ENUM('inherit', 'enabled', 'disabled');
   CREATE TYPE "public"."enum_stay_types_pricing_mode" AS ENUM('free', 'fixed', 'sliding');
@@ -222,8 +223,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_reservations_payment_settlement" AS ENUM('now', 'on-arrival');
   CREATE TYPE "public"."enum_reservations_payment_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_reservations_payment_declared_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
+  CREATE TYPE "public"."enum_reservations_payment_processor" AS ENUM('stripe');
   CREATE TYPE "public"."enum_coupons_kind" AS ENUM('percent', 'fixed');
-  CREATE TYPE "public"."enum_addresses_country" AS ENUM('US', 'GB', 'CA', 'AU', 'AT', 'BE', 'BR', 'BG', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HK', 'HU', 'IN', 'IE', 'IT', 'JP', 'LV', 'LT', 'LU', 'MY', 'MT', 'MX', 'NL', 'NZ', 'NO', 'PL', 'PT', 'RO', 'SG', 'SK', 'SI', 'ES', 'SE', 'CH');
   CREATE TYPE "public"."enum_variants_identifiers_type" AS ENUM('isbn', 'upc', 'ean', 'asin', 'gtin', 'mpn', 'other');
   CREATE TYPE "public"."enum_variants_scan_code_format" AS ENUM('qr', 'code128', 'ean13', 'upc-a');
   CREATE TYPE "public"."enum_variants_status" AS ENUM('draft', 'published');
@@ -3448,9 +3449,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_gift" numeric DEFAULT 0,
   	"payment_gift_given" boolean DEFAULT false,
   	"payment_discount_reason" varchar,
-  	"payment_stripe_checkout_session_id" varchar,
-  	"payment_stripe_payment_intent_id" varchar,
-  	"payment_stripe_processing_payment_intent_id" varchar,
+  	"payment_processor" "enum_registrations_payment_processor",
+  	"payment_checkout_id" varchar,
+  	"payment_payment_id" varchar,
+  	"payment_processing_payment_id" varchar,
   	"waiver_accepted" boolean DEFAULT false,
   	"waiver_accepted_at" timestamp(3) with time zone,
   	"waiver_locale" varchar,
@@ -3684,9 +3686,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_gift" numeric DEFAULT 0,
   	"payment_gift_given" boolean DEFAULT false,
   	"payment_discount_reason" varchar,
-  	"payment_stripe_checkout_session_id" varchar,
-  	"payment_stripe_payment_intent_id" varchar,
-  	"payment_stripe_processing_payment_intent_id" varchar,
+  	"payment_processor" "enum_reservations_payment_processor",
+  	"payment_checkout_id" varchar,
+  	"payment_payment_id" varchar,
+  	"payment_processing_payment_id" varchar,
   	"free_stay" boolean DEFAULT false,
   	"checked_in_at" timestamp(3) with time zone,
   	"checked_in_by_id" uuid,
@@ -3778,24 +3781,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"parent_id" uuid NOT NULL,
   	"path" varchar NOT NULL,
   	"users_id" uuid
-  );
-  
-  CREATE TABLE "addresses" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"customer_id" uuid,
-  	"title" varchar,
-  	"first_name" varchar,
-  	"last_name" varchar,
-  	"company" varchar,
-  	"address_line1" varchar,
-  	"address_line2" varchar,
-  	"city" varchar,
-  	"state" varchar,
-  	"postal_code" varchar,
-  	"country" "enum_addresses_country" NOT NULL,
-  	"phone" varchar,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
   CREATE TABLE "variants_images" (
@@ -4147,6 +4132,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "orders" (
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"customer_id" uuid,
+  	"customer_email" varchar NOT NULL,
+  	"customer_name" varchar,
+  	"preferred_locale" varchar,
+  	"device_timezone" varchar,
+  	"status" "enum_orders_status" DEFAULT 'processing',
+  	"amount" numeric,
+  	"currency" "enum_orders_currency" DEFAULT 'USD',
   	"shipping_address_title" varchar,
   	"shipping_address_first_name" varchar,
   	"shipping_address_last_name" varchar,
@@ -4158,14 +4151,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"shipping_address_postal_code" varchar,
   	"shipping_address_country" varchar,
   	"shipping_address_phone" varchar,
-  	"customer_id" uuid,
-  	"customer_email" varchar NOT NULL,
-  	"customer_name" varchar,
-  	"preferred_locale" varchar,
-  	"device_timezone" varchar,
-  	"status" "enum_orders_status" DEFAULT 'processing',
-  	"amount" numeric,
-  	"currency" "enum_orders_currency" DEFAULT 'USD',
   	"lines_subtotal" numeric,
   	"lines_total" numeric,
   	"lines_tax_rate" numeric,
@@ -4226,18 +4211,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_method" "enum_transactions_payment_method",
   	"stripe_customer_i_d" varchar,
   	"stripe_payment_intent_i_d" varchar,
+  	"stripe_checkout_session_i_d" varchar,
   	"pickup_agreed_at" timestamp(3) with time zone,
-  	"billing_address_title" varchar,
-  	"billing_address_first_name" varchar,
-  	"billing_address_last_name" varchar,
-  	"billing_address_company" varchar,
-  	"billing_address_address_line1" varchar,
-  	"billing_address_address_line2" varchar,
-  	"billing_address_city" varchar,
-  	"billing_address_state" varchar,
-  	"billing_address_postal_code" varchar,
-  	"billing_address_country" varchar,
-  	"billing_address_phone" varchar,
   	"status" "enum_transactions_status" DEFAULT 'pending' NOT NULL,
   	"customer_id" uuid,
   	"customer_email" varchar,
@@ -4505,7 +4480,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"categories_id" uuid,
   	"product_collections_id" uuid,
   	"coupons_id" uuid,
-  	"addresses_id" uuid,
   	"variants_id" uuid,
   	"variant_types_id" uuid,
   	"variant_options_id" uuid,
@@ -5642,7 +5616,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "coupons" ADD CONSTRAINT "coupons_customer_id_users_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "coupons_rels" ADD CONSTRAINT "coupons_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."coupons"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "coupons_rels" ADD CONSTRAINT "coupons_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "addresses" ADD CONSTRAINT "addresses_customer_id_users_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "variants_images" ADD CONSTRAINT "variants_images_media_id_media_id_fk" FOREIGN KEY ("media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "variants_images" ADD CONSTRAINT "variants_images_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."variants"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "variants_identifiers" ADD CONSTRAINT "variants_identifiers_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."variants"("id") ON DELETE cascade ON UPDATE no action;
@@ -5792,7 +5765,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_categories_fk" FOREIGN KEY ("categories_id") REFERENCES "public"."categories"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_product_collections_fk" FOREIGN KEY ("product_collections_id") REFERENCES "public"."product_collections"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_coupons_fk" FOREIGN KEY ("coupons_id") REFERENCES "public"."coupons"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_addresses_fk" FOREIGN KEY ("addresses_id") REFERENCES "public"."addresses"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_variants_fk" FOREIGN KEY ("variants_id") REFERENCES "public"."variants"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_variant_types_fk" FOREIGN KEY ("variant_types_id") REFERENCES "public"."variant_types"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_variant_options_fk" FOREIGN KEY ("variant_options_id") REFERENCES "public"."variant_options"("id") ON DELETE cascade ON UPDATE no action;
@@ -6904,8 +6876,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "registrations_start_time_idx" ON "registrations" USING btree ("start_time");
   CREATE INDEX "registrations_reservation_idx" ON "registrations" USING btree ("reservation_id");
   CREATE INDEX "registrations_payment_payment_report_idx" ON "registrations" USING btree ("payment_report_id");
-  CREATE INDEX "registrations_payment_payment_stripe_checkout_session_id_idx" ON "registrations" USING btree ("payment_stripe_checkout_session_id");
-  CREATE INDEX "registrations_payment_payment_stripe_payment_intent_id_idx" ON "registrations" USING btree ("payment_stripe_payment_intent_id");
+  CREATE INDEX "registrations_payment_payment_checkout_id_idx" ON "registrations" USING btree ("payment_checkout_id");
+  CREATE INDEX "registrations_payment_payment_payment_id_idx" ON "registrations" USING btree ("payment_payment_id");
   CREATE INDEX "registrations_waiver_waiver_accepted_by_idx" ON "registrations" USING btree ("waiver_accepted_by_id");
   CREATE INDEX "registrations_waiver_waiver_snapshot_idx" ON "registrations" USING btree ("waiver_snapshot_id");
   CREATE INDEX "registrations_vouch_vouch_by_idx" ON "registrations" USING btree ("vouch_by_id");
@@ -6974,8 +6946,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "reservations_waiver_accepted_by_idx" ON "reservations" USING btree ("waiver_accepted_by_id");
   CREATE INDEX "reservations_coordinator_idx" ON "reservations" USING btree ("coordinator_id");
   CREATE INDEX "reservations_payment_payment_report_idx" ON "reservations" USING btree ("payment_report_id");
-  CREATE INDEX "reservations_payment_payment_stripe_checkout_session_id_idx" ON "reservations" USING btree ("payment_stripe_checkout_session_id");
-  CREATE INDEX "reservations_payment_payment_stripe_payment_intent_id_idx" ON "reservations" USING btree ("payment_stripe_payment_intent_id");
+  CREATE INDEX "reservations_payment_payment_checkout_id_idx" ON "reservations" USING btree ("payment_checkout_id");
+  CREATE INDEX "reservations_payment_payment_payment_id_idx" ON "reservations" USING btree ("payment_payment_id");
   CREATE INDEX "reservations_checked_in_at_idx" ON "reservations" USING btree ("checked_in_at");
   CREATE INDEX "reservations_checked_in_by_idx" ON "reservations" USING btree ("checked_in_by_id");
   CREATE INDEX "reservations_checked_out_at_idx" ON "reservations" USING btree ("checked_out_at");
@@ -7014,9 +6986,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "coupons_rels_parent_idx" ON "coupons_rels" USING btree ("parent_id");
   CREATE INDEX "coupons_rels_path_idx" ON "coupons_rels" USING btree ("path");
   CREATE INDEX "coupons_rels_users_id_idx" ON "coupons_rels" USING btree ("users_id");
-  CREATE INDEX "addresses_customer_idx" ON "addresses" USING btree ("customer_id");
-  CREATE INDEX "addresses_updated_at_idx" ON "addresses" USING btree ("updated_at");
-  CREATE INDEX "addresses_created_at_idx" ON "addresses" USING btree ("created_at");
   CREATE INDEX "variants_images_order_idx" ON "variants_images" USING btree ("_order");
   CREATE INDEX "variants_images_parent_id_idx" ON "variants_images" USING btree ("_parent_id");
   CREATE INDEX "variants_images_media_idx" ON "variants_images" USING btree ("media_id");
@@ -7159,6 +7128,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "transactions_lines_discounts_order_idx" ON "transactions_lines_discounts" USING btree ("_order");
   CREATE INDEX "transactions_lines_discounts_parent_id_idx" ON "transactions_lines_discounts" USING btree ("_parent_id");
   CREATE INDEX "transactions_lines_discounts_coupon_idx" ON "transactions_lines_discounts" USING btree ("coupon_id");
+  CREATE UNIQUE INDEX "transactions_stripe_stripe_payment_intent_i_d_idx" ON "transactions" USING btree ("stripe_payment_intent_i_d");
+  CREATE INDEX "transactions_stripe_stripe_checkout_session_i_d_idx" ON "transactions" USING btree ("stripe_checkout_session_i_d");
   CREATE INDEX "transactions_customer_idx" ON "transactions" USING btree ("customer_id");
   CREATE INDEX "transactions_order_idx" ON "transactions" USING btree ("order_id");
   CREATE INDEX "transactions_cart_idx" ON "transactions" USING btree ("cart_id");
@@ -7284,7 +7255,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_categories_id_idx" ON "payload_locked_documents_rels" USING btree ("categories_id");
   CREATE INDEX "payload_locked_documents_rels_product_collections_id_idx" ON "payload_locked_documents_rels" USING btree ("product_collections_id");
   CREATE INDEX "payload_locked_documents_rels_coupons_id_idx" ON "payload_locked_documents_rels" USING btree ("coupons_id");
-  CREATE INDEX "payload_locked_documents_rels_addresses_id_idx" ON "payload_locked_documents_rels" USING btree ("addresses_id");
   CREATE INDEX "payload_locked_documents_rels_variants_id_idx" ON "payload_locked_documents_rels" USING btree ("variants_id");
   CREATE INDEX "payload_locked_documents_rels_variant_types_id_idx" ON "payload_locked_documents_rels" USING btree ("variant_types_id");
   CREATE INDEX "payload_locked_documents_rels_variant_options_id_idx" ON "payload_locked_documents_rels" USING btree ("variant_options_id");
@@ -7731,7 +7701,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "product_collections_rels" CASCADE;
   DROP TABLE "coupons" CASCADE;
   DROP TABLE "coupons_rels" CASCADE;
-  DROP TABLE "addresses" CASCADE;
   DROP TABLE "variants_images" CASCADE;
   DROP TABLE "variants_identifiers" CASCADE;
   DROP TABLE "variants_inventory_by_location" CASCADE;
@@ -8049,6 +8018,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_registrations_payment_settlement";
   DROP TYPE "public"."enum_registrations_payment_currency";
   DROP TYPE "public"."enum_registrations_payment_declared_method";
+  DROP TYPE "public"."enum_registrations_payment_processor";
   DROP TYPE "public"."enum_stay_types_duration_type";
   DROP TYPE "public"."enum_stay_types_allow_guest_booking";
   DROP TYPE "public"."enum_stay_types_pricing_mode";
@@ -8072,8 +8042,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_reservations_payment_settlement";
   DROP TYPE "public"."enum_reservations_payment_currency";
   DROP TYPE "public"."enum_reservations_payment_declared_method";
+  DROP TYPE "public"."enum_reservations_payment_processor";
   DROP TYPE "public"."enum_coupons_kind";
-  DROP TYPE "public"."enum_addresses_country";
   DROP TYPE "public"."enum_variants_identifiers_type";
   DROP TYPE "public"."enum_variants_scan_code_format";
   DROP TYPE "public"."enum_variants_status";

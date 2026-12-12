@@ -9,7 +9,7 @@ import {
   scanForUnknownVars,
   type ConfigDomain,
 } from '../src/env'
-import { serverUrlFrom } from '../src/env/server-url'
+import { serverUrlFrom, serverUrlSource } from '../src/env/server-url'
 
 describe('the site’s origin in an environment', () => {
   it('is a preview deployment’s own address, then production’s, then the configured one', () => {
@@ -27,6 +27,21 @@ describe('the site’s origin in an environment', () => {
       serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: 'https://staging.example.org' }),
     ).toBe('https://staging.example.org')
     expect(serverUrlFrom({})).toBe('http://localhost:3000')
+  })
+
+  it('is the origin of the configured address, and refuses one that is not a web address', () => {
+    expect(
+      serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: 'https://example.com/' }),
+    ).toBe('https://example.com')
+    expect(
+      serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: ' https://example.com/en ' }),
+    ).toBe('https://example.com')
+    for (const refused of ['example.com', 'ftp://example.com']) {
+      expect(serverUrlSource({ NEXT_PUBLIC_SERVER_URL: refused })).toEqual({
+        refused,
+        url: 'http://localhost:3000',
+      })
+    }
   })
 })
 

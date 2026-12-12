@@ -31,7 +31,6 @@ export const PRAVAHA_RECORD_LABELS = {
   'registrations.customer': 'reservation.records.registrations',
   'reservations.customer': 'reservation.records.reservations',
   'reservations.coordinator': 'reservation.records.coordinated',
-  'addresses.customer': 'store.records.addresses',
   'carts.customer': 'store.records.carts',
   'orders.customer': 'store.records.orders',
   'transactions.customer': 'store.records.transactions',

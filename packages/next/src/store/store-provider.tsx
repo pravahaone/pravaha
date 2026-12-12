@@ -130,6 +130,8 @@ export function StoreProvider({
 
   return (
     <EcommerceProvider
+      // shortcut: Payload 4.0.0-beta.13's provider always reads an addresses collection (`users/me` answers with no docs), as `addresses: false` is not honored, remove once it is.
+      addressesSlug={'users/me' as never}
       api={api}
       currenciesConfig={currenciesConfig}
       paymentMethods={STORE_PAYMENT_METHODS}

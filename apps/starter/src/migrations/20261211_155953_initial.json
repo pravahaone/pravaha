@@ -40417,20 +40417,27 @@
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_checkout_session_id": {
-          "name": "payment_stripe_checkout_session_id",
+        "payment_processor": {
+          "name": "payment_processor",
+          "type": "enum_registrations_payment_processor",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payment_checkout_id": {
+          "name": "payment_checkout_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_payment_intent_id": {
-          "name": "payment_stripe_payment_intent_id",
+        "payment_payment_id": {
+          "name": "payment_payment_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_processing_payment_intent_id": {
-          "name": "payment_stripe_processing_payment_intent_id",
+        "payment_processing_payment_id": {
+          "name": "payment_processing_payment_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -40665,11 +40672,11 @@
           "method": "btree",
           "with": {}
         },
-        "registrations_payment_payment_stripe_checkout_session_id_idx": {
-          "name": "registrations_payment_payment_stripe_checkout_session_id_idx",
+        "registrations_payment_payment_checkout_id_idx": {
+          "name": "registrations_payment_payment_checkout_id_idx",
           "columns": [
             {
-              "expression": "payment_stripe_checkout_session_id",
+              "expression": "payment_checkout_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -40680,11 +40687,11 @@
           "method": "btree",
           "with": {}
         },
-        "registrations_payment_payment_stripe_payment_intent_id_idx": {
-          "name": "registrations_payment_payment_stripe_payment_intent_id_idx",
+        "registrations_payment_payment_payment_id_idx": {
+          "name": "registrations_payment_payment_payment_id_idx",
           "columns": [
             {
-              "expression": "payment_stripe_payment_intent_id",
+              "expression": "payment_payment_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -43400,20 +43407,27 @@
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_checkout_session_id": {
-          "name": "payment_stripe_checkout_session_id",
+        "payment_processor": {
+          "name": "payment_processor",
+          "type": "enum_reservations_payment_processor",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "payment_checkout_id": {
+          "name": "payment_checkout_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_payment_intent_id": {
-          "name": "payment_stripe_payment_intent_id",
+        "payment_payment_id": {
+          "name": "payment_payment_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
-        "payment_stripe_processing_payment_intent_id": {
-          "name": "payment_stripe_processing_payment_intent_id",
+        "payment_processing_payment_id": {
+          "name": "payment_processing_payment_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -43612,11 +43626,11 @@
           "method": "btree",
           "with": {}
         },
-        "reservations_payment_payment_stripe_checkout_session_id_idx": {
-          "name": "reservations_payment_payment_stripe_checkout_session_id_idx",
+        "reservations_payment_payment_checkout_id_idx": {
+          "name": "reservations_payment_payment_checkout_id_idx",
           "columns": [
             {
-              "expression": "payment_stripe_checkout_session_id",
+              "expression": "payment_checkout_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -43627,11 +43641,11 @@
           "method": "btree",
           "with": {}
         },
-        "reservations_payment_payment_stripe_payment_intent_id_idx": {
-          "name": "reservations_payment_payment_stripe_payment_intent_id_idx",
+        "reservations_payment_payment_payment_id_idx": {
+          "name": "reservations_payment_payment_payment_id_idx",
           "columns": [
             {
-              "expression": "payment_stripe_payment_intent_id",
+              "expression": "payment_payment_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -45026,172 +45040,6 @@
             "id"
           ],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.addresses": {
-      "name": "addresses",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "title": {
-          "name": "title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "first_name": {
-          "name": "first_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "last_name": {
-          "name": "last_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "company": {
-          "name": "company",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "address_line1": {
-          "name": "address_line1",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "address_line2": {
-          "name": "address_line2",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "city": {
-          "name": "city",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "state": {
-          "name": "state",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "postal_code": {
-          "name": "postal_code",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "country": {
-          "name": "country",
-          "type": "enum_addresses_country",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "phone": {
-          "name": "phone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "addresses_customer_idx": {
-          "name": "addresses_customer_idx",
-          "columns": [
-            {
-              "expression": "customer_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "addresses_updated_at_idx": {
-          "name": "addresses_updated_at_idx",
-          "columns": [
-            {
-              "expression": "updated_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "addresses_created_at_idx": {
-          "name": "addresses_created_at_idx",
-          "columns": [
-            {
-              "expression": "created_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "addresses_customer_id_users_id_fk": {
-          "name": "addresses_customer_id_users_id_fk",
-          "tableFrom": "addresses",
-          "tableTo": "users",
-          "columnsFrom": [
-            "customer_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -49960,6 +49808,58 @@
           "primaryKey": true,
           "notNull": true
         },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "customer_email": {
+          "name": "customer_email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_name": {
+          "name": "customer_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preferred_locale": {
+          "name": "preferred_locale",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "device_timezone": {
+          "name": "device_timezone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum_orders_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'processing'"
+        },
+        "amount": {
+          "name": "amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "enum_orders_currency",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'USD'"
+        },
         "shipping_address_title": {
           "name": "shipping_address_title",
           "type": "varchar",
@@ -50025,58 +49925,6 @@
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
-        },
-        "customer_id": {
-          "name": "customer_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "customer_email": {
-          "name": "customer_email",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "customer_name": {
-          "name": "customer_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "preferred_locale": {
-          "name": "preferred_locale",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "device_timezone": {
-          "name": "device_timezone",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "status": {
-          "name": "status",
-          "type": "enum_orders_status",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'processing'"
-        },
-        "amount": {
-          "name": "amount",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "currency": {
-          "name": "currency",
-          "type": "enum_orders_currency",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'USD'"
         },
         "lines_subtotal": {
           "name": "lines_subtotal",
@@ -50807,75 +50655,15 @@
           "primaryKey": false,
           "notNull": false
         },
+        "stripe_checkout_session_i_d": {
+          "name": "stripe_checkout_session_i_d",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "pickup_agreed_at": {
           "name": "pickup_agreed_at",
           "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_title": {
-          "name": "billing_address_title",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_first_name": {
-          "name": "billing_address_first_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_last_name": {
-          "name": "billing_address_last_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_company": {
-          "name": "billing_address_company",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_address_line1": {
-          "name": "billing_address_address_line1",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_address_line2": {
-          "name": "billing_address_address_line2",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_city": {
-          "name": "billing_address_city",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_state": {
-          "name": "billing_address_state",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_postal_code": {
-          "name": "billing_address_postal_code",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_country": {
-          "name": "billing_address_country",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "billing_address_phone": {
-          "name": "billing_address_phone",
-          "type": "varchar",
           "primaryKey": false,
           "notNull": false
         },
@@ -51087,6 +50875,36 @@
         }
       },
       "indexes": {
+        "transactions_stripe_stripe_payment_intent_i_d_idx": {
+          "name": "transactions_stripe_stripe_payment_intent_i_d_idx",
+          "columns": [
+            {
+              "expression": "stripe_payment_intent_i_d",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "transactions_stripe_stripe_checkout_session_i_d_idx": {
+          "name": "transactions_stripe_stripe_checkout_session_i_d_idx",
+          "columns": [
+            {
+              "expression": "stripe_checkout_session_i_d",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "transactions_customer_idx": {
           "name": "transactions_customer_idx",
           "columns": [
@@ -53940,12 +53758,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "addresses_id": {
-          "name": "addresses_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "variants_id": {
           "name": "variants_id",
           "type": "uuid",
@@ -54809,21 +54621,6 @@
           "method": "btree",
           "with": {}
         },
-        "payload_locked_documents_rels_addresses_id_idx": {
-          "name": "payload_locked_documents_rels_addresses_id_idx",
-          "columns": [
-            {
-              "expression": "addresses_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "payload_locked_documents_rels_variants_id_idx": {
           "name": "payload_locked_documents_rels_variants_id_idx",
           "columns": [
@@ -55647,19 +55444,6 @@
           "tableTo": "coupons",
           "columnsFrom": [
             "coupons_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payload_locked_documents_rels_addresses_fk": {
-          "name": "payload_locked_documents_rels_addresses_fk",
-          "tableFrom": "payload_locked_documents_rels",
-          "tableTo": "addresses",
-          "columnsFrom": [
-            "addresses_id"
           ],
           "columnsTo": [
             "id"
@@ -67191,6 +66975,13 @@
         "other"
       ]
     },
+    "public.enum_registrations_payment_processor": {
+      "name": "enum_registrations_payment_processor",
+      "schema": "public",
+      "values": [
+        "stripe"
+      ]
+    },
     "public.enum_stay_types_duration_type": {
       "name": "enum_stay_types_duration_type",
       "schema": "public",
@@ -67732,58 +67523,19 @@
         "other"
       ]
     },
+    "public.enum_reservations_payment_processor": {
+      "name": "enum_reservations_payment_processor",
+      "schema": "public",
+      "values": [
+        "stripe"
+      ]
+    },
     "public.enum_coupons_kind": {
       "name": "enum_coupons_kind",
       "schema": "public",
       "values": [
         "percent",
         "fixed"
-      ]
-    },
-    "public.enum_addresses_country": {
-      "name": "enum_addresses_country",
-      "schema": "public",
-      "values": [
-        "US",
-        "GB",
-        "CA",
-        "AU",
-        "AT",
-        "BE",
-        "BR",
-        "BG",
-        "CY",
-        "CZ",
-        "DK",
-        "EE",
-        "FI",
-        "FR",
-        "DE",
-        "GR",
-        "HK",
-        "HU",
-        "IN",
-        "IE",
-        "IT",
-        "JP",
-        "LV",
-        "LT",
-        "LU",
-        "MY",
-        "MT",
-        "MX",
-        "NL",
-        "NZ",
-        "NO",
-        "PL",
-        "PT",
-        "RO",
-        "SG",
-        "SK",
-        "SI",
-        "ES",
-        "SE",
-        "CH"
       ]
     },
     "public.enum_variants_identifiers_type": {
@@ -69032,6 +68784,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "bdce1c59-cfad-4bf8-96d0-267c85e6c182",
+  "id": "61a91a27-326b-47cb-9bf4-7545adad0706",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

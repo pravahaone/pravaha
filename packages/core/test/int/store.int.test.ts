@@ -52,12 +52,6 @@ const product = {
 
 /** Each operation's rule as the audit reads it, by `collections.<slug>` or `globals.<slug>`. */
 const DECLARED: Record<string, Record<string, unknown>> = {
-  'collections.addresses': {
-    create: { kind: 'signed-in' },
-    delete: owner(MANAGE_STORE_SETTINGS),
-    read: owner(MANAGE_STORE_SETTINGS),
-    update: owner(MANAGE_STORE_SETTINGS),
-  },
   'collections.carts': {
     create: PUBLIC,
     delete: owner(MANAGE_STORE_SETTINGS),

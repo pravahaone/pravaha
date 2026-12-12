@@ -6,11 +6,8 @@ import { buildConfig, type Access } from 'payload'
 
 import { CONTENT_PERMISSIONS, content } from '@pravahaone/payload-content'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
-import {
-  PAYMENT_PERMISSIONS,
-  paymentPlugin,
-  stripeAdapter,
-} from '@pravahaone/payload-payment'
+import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
+import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 import {
   RESERVATION_PERMISSIONS,
@@ -66,7 +63,7 @@ export default buildConfig({
     profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
     paymentPlugin({
       access: fromRoles(PAYMENT_PERMISSIONS),
-      stripe: stripeAdapter({ secretKey: 'sk_test_fake' }),
+      processors: [stripeAdapter({ secretKey: 'sk_test_fake' })],
     }),
     ...content({
       access: fromRoles(CONTENT_PERMISSIONS),

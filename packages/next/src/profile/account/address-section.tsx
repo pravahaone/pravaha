@@ -47,10 +47,9 @@ type AddressRow = NonNullable<User['addresses']>[number]
  * dialog is mounted once per section, driven by `editingIndex`, rather
  * than once per row with its own trigger inside each kebab.
  *
- * No `label`: an address row, like an email row, is identified by its own
- * content (streetAddress/city/postalCode). `label` stays in the schema,
- * optional, for staff use from `/admin`; this UI never collects or shows
- * one.
+ * A row may carry a `label` ("Home", "Work"), set in `AddressDialog` and
+ * shown before the address; the store's checkout lists the same rows by
+ * it. Without one, the address itself identifies the row.
  *
  * No dedicated backend endpoints, unlike email. Every kebab action below
  * and `AddressDialog` PATCH the same
@@ -191,6 +190,9 @@ export const AddressSection = ({
                 className="flex items-center justify-between gap-3 text-sm"
               >
                 <span className="flex min-w-0 flex-wrap items-center gap-2">
+                  {row.label ? (
+                    <span className="font-medium">{row.label}</span>
+                  ) : null}
                   <span className="break-all">{detail}</span>
                   {row.isPrimary && (
                     <Badge variant="outline">{t('primary')}</Badge>

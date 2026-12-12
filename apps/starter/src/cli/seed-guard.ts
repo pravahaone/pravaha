@@ -1,17 +1,50 @@
+import type { Payload } from 'payload'
+
+import { databaseOnThisMachine } from '@pravahaone/core/env'
+
 /**
- * The seed clears every collection before it writes, so it runs only where
- * that is meant. Under `NODE_ENV=production` it refuses unless the
- * site says, in these words, that it means it: the one vetted first
- * load of a new site. The value is a sentence and not `true` so that nobody
- * sets it out of habit and leaves it set.
+ * The environment variable that lets the seed clear a database it would
+ * otherwise refuse, and the words it must be set to: words, not `true`, so
+ * that nobody sets it out of habit.
  */
 const SEED_SWITCH = 'PRAVAHA_ALLOW_SEED'
 const SEED_SWITCH_VALUE = 'wipe-and-seed'
 
-/** Why the seed may not run in this environment, or null when it may. */
+/** The accounts the seed makes, and deletes again before it makes them. */
+export const SEED_ACCOUNTS = [
+  'demo-author@example.com',
+  'demo-donor@example.com',
+] as const
+
+const allowed = (env: Record<string, string | undefined>): boolean =>
+  env[SEED_SWITCH] === SEED_SWITCH_VALUE
+
+/** Returns why the seed may not run in this environment, or null if it may. */
 export const seedRefusal = (
   env: Record<string, string | undefined>,
 ): null | string =>
-  env.NODE_ENV === 'production' && env[SEED_SWITCH] !== SEED_SWITCH_VALUE
-    ? `The seed clears every collection before it writes. In production it runs only with ${SEED_SWITCH}=${SEED_SWITCH_VALUE}, for the first load of a new site; unset it afterwards.`
-    : null
+  allowed(env) ||
+  (env.NODE_ENV !== 'production' && databaseOnThisMachine(env.DATABASE_URL))
+    ? null
+    : `The seed clears every collection before it writes. Against a database on another machine, or in production, it runs only with ${SEED_SWITCH}=${SEED_SWITCH_VALUE}, for the first load of a new site; unset it afterwards.`
+
+/**
+ * Returns why the seed may not clear this database, or null when it may: a
+ * database that holds an account the seed did not make is a site in use,
+ * even on this machine, so it is cleared only with the switch set.
+ */
+export const occupiedRefusal = async (
+  payload: Payload,
+  env: Record<string, string | undefined>,
+): Promise<null | string> => {
+  if (allowed(env)) return null
+  const { totalDocs } = await payload.count({
+    collection: 'users',
+    overrideAccess: true,
+    trash: true,
+    where: { email: { not_in: [...SEED_ACCOUNTS] } },
+  })
+  return totalDocs === 0
+    ? null
+    : `This database holds ${totalDocs} account(s) the seed did not make, and the seed clears every collection before it writes. To clear it anyway, set ${SEED_SWITCH}=${SEED_SWITCH_VALUE}, as a developer does once in their own environment file.`
+}

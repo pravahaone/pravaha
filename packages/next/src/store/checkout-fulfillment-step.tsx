@@ -30,21 +30,22 @@ import { CheckoutGuestAddress } from './checkout-guest-address'
 export type FulfillmentChoice = {
   method: FulfillmentMethod
   pickupLocationId: null | string
-  /** A member's saved address. */
+  /** An address on the member's profile. */
   address: null | { country: string; id: string }
-  /** A guest's address, given for this order alone. */
+  /**
+   * An address given for this order: a guest's, or a member's other than
+   * their saved ones.
+   */
   given: null | ShippingAddressInput
   contactPhone: string
 }
 
 /**
  * The fulfillment step: how the order reaches the customer, and a phone to
- * reach them at. Collect the order at a location
- * that offers pickup, or have it shipped to an address from the customer's
- * checkout address book, or one a guest gives for this order; and a
- * contact phone, required for a shipment and optional for a pickup,
- * prefilled from the account's primary phone so a member with a number is
- * never asked twice. Pickup is offered only when a location offers it.
+ * reach them at. The order is collected at a location that offers pickup,
+ * or shipped to an address on the member's profile or one given for this
+ * order. The contact phone is required for a shipment and optional for a
+ * pickup, and prefilled from the account's primary phone.
  */
 export const CheckoutFulfillmentStep = ({
   choice,
@@ -114,6 +115,8 @@ export const CheckoutFulfillmentStep = ({
       ) : user ? (
         <CheckoutAddressStep
           defaultCountry={defaultCountry}
+          given={choice.given}
+          onGiven={(given) => update({ given })}
           onSelect={(address) => update({ address })}
           selectedId={choice.address?.id ?? null}
           user={user}

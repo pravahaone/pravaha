@@ -5,7 +5,7 @@ import {
   STRIPE_API_VERSION,
   STRIPE_WEBHOOK_PATH,
   stripeAdapter,
-} from '@pravahaone/payload-payment'
+} from '@pravahaone/payload-payment/stripe'
 
 import pravaha from '@/pravaha.config'
 

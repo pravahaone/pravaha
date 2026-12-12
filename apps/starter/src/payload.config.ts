@@ -64,9 +64,9 @@ import { messagingPlugin } from '@pravahaone/payload-messaging'
 import {
   PAYMENT_PERMISSIONS,
   paymentPlugin,
-  stripeAdapter,
   type BankProfile,
 } from '@pravahaone/payload-payment'
+import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 import {
   PUBLICATION_PERMISSIONS,
@@ -263,13 +263,15 @@ export default buildConfig({
       access: fromRoles(PAYMENT_PERMISSIONS),
       // Who the organization is on a check, as the locations say.
       payee: organizationIdentity,
-      stripe: process.env.STRIPE_SECRET_KEY
-        ? stripeAdapter({
-            publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
-            secretKey: process.env.STRIPE_SECRET_KEY,
-            webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
-          })
-        : undefined,
+      processors: process.env.STRIPE_SECRET_KEY
+        ? [
+            stripeAdapter({
+              publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
+              secretKey: process.env.STRIPE_SECRET_KEY,
+              webhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
+            }),
+          ]
+        : [],
       bank: { profiles: [bank] },
       currency: config.currency,
     }),

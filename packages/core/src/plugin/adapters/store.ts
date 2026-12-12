@@ -143,7 +143,6 @@ export const withStore = (
   registerRoles(config, 'store', ROLES)
   registerDefaultAccess(config, 'store', {
     collections: {
-      addresses: 'account-owned',
       // A guest's cart, reached by its secret.
       carts: { guests: true, kind: 'account-owned' },
       categories: 'public-read',
@@ -203,12 +202,6 @@ export const closeStore = (config: Config): void => {
   ])
   declareAccess(config, {
     collections: {
-      addresses: {
-        create: { kind: 'signed-in' },
-        delete: OWN,
-        read: OWN,
-        update: OWN,
-      },
       carts: { create: PUBLIC, delete: OWN, read: OWN, update: OWN },
       categories: CATALOG_LIST,
       coupons: {

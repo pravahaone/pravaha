@@ -175,7 +175,7 @@ test.describe('a registration paid through Stripe', () => {
         },
       ],
       status: 'paid',
-      stripePaymentIntentId: intent.id,
+      paymentId: intent.id,
     })
 
     await page.goto('/en/account/registrations')
@@ -212,7 +212,7 @@ test.describe('a registration paid through Stripe', () => {
     expect(await paymentOf(id)).toMatchObject({
       amountPaid: 0,
       status: 'processing',
-      stripeProcessingPaymentIntentId: intent.id,
+      processingPaymentId: intent.id,
     })
 
     // The account page says so and offers no way to pay again; the
@@ -260,7 +260,7 @@ test.describe('a registration paid through Stripe', () => {
         },
       ],
       status: 'paid',
-      stripeProcessingPaymentIntentId: null,
+      processingPaymentId: null,
     })
     await page.reload()
     await expect(

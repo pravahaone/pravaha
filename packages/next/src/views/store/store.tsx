@@ -5,8 +5,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { defaultCountry } from '@pravahaone/core/env'
 import { Checkout, ProductDetail, StoreCatalog } from '@pravahaone/next/store'
-import { stripePublishableKeyOf } from '@pravahaone/payload-payment'
-import { returnedIntentOf } from '@pravahaone/payload-store/lib'
+import { stripeConfigured } from '@pravahaone/payload-payment/stripe'
+import { returnedSessionOf } from '@pravahaone/payload-store/lib'
 import { storeServer } from '@pravahaone/payload-store/server'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
@@ -84,11 +84,11 @@ export const generateCheckoutMetadata = pageMetadata(
 )
 
 /**
- * The checkout, rendered per request since it reads its query: a payment
- * method that left the page comes back with its PaymentIntent there.
- * Identity, the cart, the price and the payment resolve in the browser;
- * the publishable key, the default country and the pickup locations are
- * the server's, handed down.
+ * The checkout, rendered per request since it reads its query: Stripe's
+ * Checkout page comes back with its session there. Identity, the cart, the
+ * price and the payment resolve in the browser; whether Stripe is set up,
+ * the default country and the pickup locations are the server's, handed
+ * down.
  */
 export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
@@ -100,8 +100,8 @@ export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
       defaultCountry={defaultCountry()}
       locale={locale}
       pickupLocations={await storeOf(config).getPickupLocations({ locale })}
-      returnedIntent={returnedIntentOf((name) => searchParam(query[name]))}
-      stripePublishableKey={stripePublishableKeyOf(payload)}
+      returnedSession={returnedSessionOf((name) => searchParam(query[name]))}
+      stripeConfigured={stripeConfigured(payload)}
     />
   )
 }

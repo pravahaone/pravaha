@@ -101,7 +101,10 @@ export const withPayment = (config: Config): void => {
       stripe: {
         coveredBy: ['privacy', 'cookies'],
         label: tr('core:policy.stripe'),
-        on: (payload) => paymentOptions(payload).stripe !== undefined,
+        on: (payload) =>
+          paymentOptions(payload).processors.some(
+            ({ name }) => name === 'stripe',
+          ),
       },
     },
     values: {

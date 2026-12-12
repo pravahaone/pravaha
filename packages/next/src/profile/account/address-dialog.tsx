@@ -30,6 +30,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
+import { Input } from '@pravahaone/ui/components/ui/input'
+import { Label } from '@pravahaone/ui/components/ui/label'
 
 import {
   emptyPostalAddress,
@@ -52,16 +54,17 @@ type AddressRow = NonNullable<User['addresses']>[number]
  *
  * Without `editing` it adds, behind its own trigger, and refuses to open
  * at the cap rather than failing on submit; the submit's own check covers
- * the one race the trigger cannot see (another tab adding a row). A new
- * row carries no `label` (an address is known by its content, as an email
- * row is), its country sent explicitly (a whole-array PATCH applies no
- * field default), and is primary when it is the first.
+ * the one race the trigger cannot see (another tab adding a row). A row
+ * may carry a `label` ("Home"), which the account's list and the store's
+ * checkout show it by; a new row sends its country explicitly (a
+ * whole-array PATCH applies no field default), and is primary when it is
+ * the first.
  *
  * With `editing` it is mounted once per section and opened by the row's
  * menu item setting the index, never by a trigger inside the menu, whose
  * focus and close timing with a nested dialog are untested. It spreads the
- * row and overwrites only the fields it shows, so `id`, `isPrimary`,
- * `label`, the map ids and the staff-only validation stamp survive. It
+ * row and overwrites only the fields it shows, so `id`, `isPrimary`, the
+ * map ids and the staff-only validation stamp survive. It
  * re-seeds when a different row starts being edited, during render rather
  * than by a `key`, so it keeps the row while it animates closed.
  *
@@ -107,6 +110,7 @@ export const AddressDialog = ({
     emptyPostalAddress(defaultCountry),
   )
   const [problems, setProblems] = useState<PostalAddressProblems>({})
+  const [label, setLabel] = useState('')
 
   // The confirm step: `form` for the whole happy path, `confirm` only for
   // an address Google flagged.
@@ -118,8 +122,9 @@ export const AddressDialog = ({
   const row = index === null ? null : existingRows[index]
   const open = editing ? index !== null : adding
 
-  const seed = (value: PostalAddressValue) => {
+  const seed = (value: PostalAddressValue, named = '') => {
     setAddress(value)
+    setLabel(named)
     setProblems({})
     setStep('form')
     setSuggested(null)
@@ -139,6 +144,7 @@ export const AddressDialog = ({
           state: row.state ?? '',
           streetAddress: row.streetAddress ?? '',
         }),
+        row.label ?? '',
       )
     }
   }
@@ -148,6 +154,8 @@ export const AddressDialog = ({
       if (atCap) throw new FormRefusal(t('limit', { max: MAX_ADDRESSES }))
       if (editing && !row) return null
       const shown = {
+        // Omitted, not sent as '', when blank, which clears it on an edit.
+        label: label.trim() || undefined,
         streetAddress: fields.streetAddress,
         // Omitted, not sent as '', when blank.
         extendedAddress: fields.extendedAddress || undefined,
@@ -272,18 +280,33 @@ export const AddressDialog = ({
           </DialogHeader>
 
           {step === 'form' ? (
-            <PostalAddressFields
-              idPrefix={editing ? 'edit-address' : 'add-address'}
-              locale={locale}
-              onChange={(next) => {
-                setProblems((current) =>
-                  problemsAfterEdit(current, address, next),
-                )
-                setAddress(next)
-              }}
-              problems={problems}
-              value={address}
-            />
+            <>
+              <div className="flex flex-col gap-1.5 pt-4">
+                <Label
+                  htmlFor={editing ? 'edit-address-label' : 'add-address-label'}
+                >
+                  {t('fields.optional', { label: t('fields.label') })}
+                </Label>
+                <Input
+                  id={editing ? 'edit-address-label' : 'add-address-label'}
+                  onChange={(event) => setLabel(event.target.value)}
+                  placeholder={t('fields.labelPlaceholder')}
+                  value={label}
+                />
+              </div>
+              <PostalAddressFields
+                idPrefix={editing ? 'edit-address' : 'add-address'}
+                locale={locale}
+                onChange={(next) => {
+                  setProblems((current) =>
+                    problemsAfterEdit(current, address, next),
+                  )
+                  setAddress(next)
+                }}
+                problems={problems}
+                value={address}
+              />
+            </>
           ) : (
             <div className="flex flex-col gap-3 py-4 text-sm">
               <p className="text-muted-foreground">

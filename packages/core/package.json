@@ -73,6 +73,7 @@
     "lib-address": "catalog:",
     "libphonenumber-js": "catalog:",
     "lucide-react": "catalog:",
+    "pg": "catalog:",
     "sharp": "catalog:",
     "zod": "catalog:"
   },
@@ -84,6 +85,7 @@
     "@pravahaone/typescript-config": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
+    "@types/pg": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@typescript/native": "catalog:",

@@ -91,6 +91,7 @@
     "react-day-picker": "catalog:",
     "react-dom": "catalog:",
     "sharp": "catalog:",
+    "stripe": "catalog:",
     "twilio": "catalog:"
   },
   "devDependencies": {

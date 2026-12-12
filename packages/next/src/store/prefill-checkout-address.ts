@@ -7,7 +7,7 @@ import type { User } from '@pravahaone/payload-profile/types'
 
 /**
  * Initial values for the checkout's "add a new address" form, in the
- * ecommerce plugin's own `addresses` field names, which differ from the
+ * ecommerce plugin's own address field names, which differ from the
  * profile's address rows and are not a shared type. The binding's, which
  * holds both: the store reads no profile.
  */
@@ -75,7 +75,3 @@ export const prefillCheckoutAddress = (
 
   return prefill
 }
-
-/** Whether the customer has an address on their profile; when not, the checkout offers to save the one entered. */
-export const hasSavedProfileAddress = (user: User): boolean =>
-  (user.addresses ?? []).length > 0

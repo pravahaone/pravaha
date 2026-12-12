@@ -155,7 +155,7 @@ export const payloadConfigFile = (
     // no log, which would hold every code sent.
     '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',
     has('payment') &&
-      `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}stripe: process.env.STRIPE_SECRET_KEY ? stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET }) : undefined, currency: config.currency }),`,
+      `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
     `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, requireTwoFactor: twoFactorByRoles }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry() }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy: { ageOfMajority: 18, collectBirthdate: false, minimumAge: 16, restrictMinorAccounts: true }, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
     `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} } }),`,
     has('publication') &&
@@ -204,7 +204,9 @@ export const payloadConfigFile = (
     "import { nextRevalidate } from '@pravahaone/next/revalidate'",
     "import { messagingPlugin } from '@pravahaone/payload-messaging'",
     has('payment') &&
-      "import { PAYMENT_PERMISSIONS, paymentPlugin, stripeAdapter } from '@pravahaone/payload-payment'",
+      "import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'",
+    has('payment') &&
+      "import { stripeAdapter } from '@pravahaone/payload-payment/stripe'",
     "import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'",
     has('publication') &&
       "import { PUBLICATION_PERMISSIONS, publicationPlugin } from '@pravahaone/payload-publication'",

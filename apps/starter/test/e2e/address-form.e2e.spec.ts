@@ -70,6 +70,7 @@ test.describe('an address form that follows the country', () => {
     await auth.signIn(context, user)
     const dialog = await openAddDialog(page, 'en', 'Add an address')
 
+    await dialog.getByLabel('Label (optional)', { exact: true }).fill('Home')
     await choose(dialog, 'Country', 'United States')
     await dialog.getByLabel('Street', { exact: true }).fill('1 Main Street')
     await dialog.getByLabel('City', { exact: true }).fill('Springfield')
@@ -93,6 +94,8 @@ test.describe('an address form that follows the country', () => {
     await expect(page.locator('#account-addresses')).toContainText(
       '1 Main Street, Springfield, Illinois, 62701',
     )
+    // The label the store's checkout lists the address by.
+    await expect(page.locator('#account-addresses')).toContainText('Home')
     const payload = await getPayloadClient()
     const stored = await payload.findByID({
       collection: 'users',
@@ -102,6 +105,7 @@ test.describe('an address form that follows the country', () => {
     })
     expect(stored.addresses?.[0]).toMatchObject({
       country: 'US',
+      label: 'Home',
       postalCode: '62701',
       state: 'IL',
     })

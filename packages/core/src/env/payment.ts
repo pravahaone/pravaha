@@ -1,7 +1,4 @@
-import {
-  STRIPE_API_VERSION,
-  type ResolvedPaymentOptions,
-} from '@pravahaone/payload-payment/options'
+import type { ResolvedPaymentOptions } from '@pravahaone/payload-payment/options'
 
 import type { ConfigDescriber, ConfigDomain, ConfigWarning } from './report'
 
@@ -19,8 +16,9 @@ const STRIPE_WEBHOOK_SECRET_VAR = 'STRIPE_WEBHOOK_SECRET'
  * confirms them until both are set.
  */
 export const describeStripe =
-  ({ stripe }: ResolvedPaymentOptions): ConfigDescriber =>
+  ({ processors }: ResolvedPaymentOptions): ConfigDescriber =>
   (): ConfigDomain => {
+    const stripe = processors.find(({ name }) => name === 'stripe')
     const warnings: ConfigWarning[] = []
 
     if (stripe && !stripe.webhookSecret) {
@@ -80,7 +78,7 @@ export const describeStripe =
           name: 'API version',
           note: 'the version the webhook endpoint is created on',
           source: 'default',
-          value: STRIPE_API_VERSION,
+          value: stripe?.apiVersion ?? 'not set',
         },
       ],
       warnings,

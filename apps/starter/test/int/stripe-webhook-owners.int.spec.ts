@@ -5,7 +5,7 @@ import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import {
   stripeWebhooksOf,
   type StripeWebhookHandler,
-} from '@pravahaone/payload-payment'
+} from '@pravahaone/payload-payment/stripe'
 
 import configPromise from '@/payload.config'
 

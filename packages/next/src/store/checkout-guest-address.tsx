@@ -23,24 +23,36 @@ import { Button } from '@pravahaone/ui/components/ui/button'
 const SHIPPING_COUNTRIES = defaultCountries.map((option) => option.value)
 
 /**
- * A guest's shipping address: who receives it and
- * where, in the same fields and rules as a member's new address, kept on
- * the order alone, never saved. Once given it reads as one line the guest
- * may change.
+ * A shipping address given for this order: who receives it and where,
+ * kept on the order. A guest's is never saved; a member may also save its
+ * address to their profile (`onSaveToProfile`), the one address book. Once
+ * given it reads as one line the customer may change.
  */
 export const CheckoutGuestAddress = ({
   defaultCountry,
   given,
+  initial,
   onGiven,
+  onSaveToProfile,
 }: {
   defaultCountry: CountryCode
   given: null | ShippingAddressInput
-  /** Called with the address given, and with null when the guest changes it. */
+  /** Who receives it, filled in before anything is given: a member's own name and phone. */
+  initial?: Pick<ShippingAddressInput, 'firstName' | 'lastName' | 'phone'>
+  /**
+   * Called with the address given, and with null when the customer changes it.
+   */
   onGiven: (address: null | ShippingAddressInput) => void
+  /**
+   * Saves the address to the member's profile; absent for a guest, who is
+   * not offered it.
+   */
+  onSaveToProfile?: (address: ShippingAddressInput) => Promise<void>
 }) => {
   const t = useTranslations('store.address')
   const locale = useLocale()
   const [problems, setProblems] = useState<PostalAddressProblems>({})
+  const [profileFailed, setProfileFailed] = useState(false)
   const country = SHIPPING_COUNTRIES.includes(defaultCountry)
     ? defaultCountry
     : SHIPPING_COUNTRIES[0]!
@@ -56,16 +68,17 @@ export const CheckoutGuestAddress = ({
         streetAddress: given?.addressLine1 ?? '',
       }),
       company: given?.company ?? '',
-      firstName: given?.firstName ?? '',
-      lastName: given?.lastName ?? '',
-      phone: given?.phone ?? '',
+      firstName: given?.firstName ?? initial?.firstName ?? '',
+      lastName: given?.lastName ?? initial?.lastName ?? '',
+      phone: given?.phone ?? initial?.phone ?? '',
+      saveToProfile: false,
     },
-    onSubmit: ({ value }) => {
+    onSubmit: async ({ value }) => {
       const found = postalAddressProblems(value.address)
       setProblems(found)
       if (Object.keys(found).length > 0 || !value.firstName.trim()) return
       const saved = postalAddressForSave(value.address)
-      onGiven({
+      const address: ShippingAddressInput = {
         addressLine1: saved.streetAddress,
         addressLine2: saved.extendedAddress || null,
         city: saved.city,
@@ -76,7 +89,14 @@ export const CheckoutGuestAddress = ({
         phone: value.phone.trim() || null,
         postalCode: saved.postalCode || null,
         state: saved.state || null,
-      })
+      }
+      // The order takes the address either way; a profile that could not
+      // be saved is said, and blocks nothing.
+      setProfileFailed(false)
+      if (value.saveToProfile && onSaveToProfile) {
+        await onSaveToProfile(address).catch(() => setProfileFailed(true))
+      }
+      onGiven(address)
     },
   })
 
@@ -99,6 +119,9 @@ export const CheckoutGuestAddress = ({
             { defaultCountry, locale },
           )}
         </span>
+        {profileFailed ? (
+          <span className="opacity-70">{t('profileSaveFailed')}</span>
+        ) : null}
         <Button
           className="self-start"
           onClick={() => onGiven(null)}
@@ -168,6 +191,14 @@ export const CheckoutGuestAddress = ({
             />
           )}
         </form.AppField>
+
+        {onSaveToProfile ? (
+          <form.AppField name="saveToProfile">
+            {(field) => (
+              <field.CheckboxField>{t('saveToProfile')}</field.CheckboxField>
+            )}
+          </form.AppField>
+        ) : null}
 
         <form.SubmitButton className="self-start" pendingLabel={t('saving')}>
           {t('use')}

@@ -101,7 +101,7 @@ export const MODULES: Readonly<Record<ModuleName, PravahaModule>> = {
     views: [],
   },
   payment: {
-    appDependencies: [],
+    appDependencies: ['stripe'],
     base: false,
     messages: true,
     needs: ['messaging'],

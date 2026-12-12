@@ -189,8 +189,6 @@
     "@icons-pack/react-simple-icons": "catalog:",
     "@react-pdf/renderer": "^4.9.2",
     "@react-pdf/tailwind": "^0.2.2",
-    "@stripe/react-stripe-js": "^8.0.0",
-    "@stripe/stripe-js": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-pacer": "catalog:",
     "@vis.gl/react-maplibre": "catalog:",

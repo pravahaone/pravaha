@@ -360,7 +360,6 @@ export interface Config {
     categories: Category;
     'product-collections': ProductCollection;
     coupons: Coupon;
-    addresses: Address;
     variants: Variant;
     variantTypes: VariantType;
     variantOptions: VariantOption;
@@ -453,7 +452,6 @@ export interface Config {
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'product-collections': ProductCollectionsSelect<false> | ProductCollectionsSelect<true>;
     coupons: CouponsSelect<false> | CouponsSelect<true>;
-    addresses: AddressesSelect<false> | AddressesSelect<true>;
     variants: VariantsSelect<false> | VariantsSelect<true>;
     variantTypes: VariantTypesSelect<false> | VariantTypesSelect<true>;
     variantOptions: VariantOptionsSelect<false> | VariantOptionsSelect<true>;
@@ -545,7 +543,6 @@ export interface Config {
    */
   ecommerce: {
     collections: {
-      addresses: Address;
       carts: Cart;
       customers?: User;
       orders: Order;
@@ -3115,12 +3112,13 @@ export interface Reservation {
           id?: string | null;
         }[]
       | null;
-    stripeCheckoutSessionId?: string | null;
-    stripePaymentIntentId?: string | null;
+    processor?: 'stripe' | null;
+    checkoutId?: string | null;
+    paymentId?: string | null;
     /**
-     * The payment intent of a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until Stripe says it cleared or was returned.
+     * The processor’s id for a payment by a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until the processor says it cleared or was returned.
      */
-    stripeProcessingPaymentIntentId?: string | null;
+    processingPaymentId?: string | null;
   };
   /**
    * This stay costs nothing: its guest stays without charge (the “Stays without charge” role), for the whole party. Set when the stay is requested.
@@ -4996,12 +4994,13 @@ export interface Registration {
           id?: string | null;
         }[]
       | null;
-    stripeCheckoutSessionId?: string | null;
-    stripePaymentIntentId?: string | null;
+    processor?: 'stripe' | null;
+    checkoutId?: string | null;
+    paymentId?: string | null;
     /**
-     * The payment intent of a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until Stripe says it cleared or was returned.
+     * The processor’s id for a payment by a method that settles later (a bank debit), while it is in flight: the status reads Processing, and nothing asks for the money again until the processor says it cleared or was returned.
      */
-    stripeProcessingPaymentIntentId?: string | null;
+    processingPaymentId?: string | null;
   };
   /**
    * The guest’s acceptance of the event’s waiver. Required to register where the event asks one; the stamps say what was accepted, when and by whom.
@@ -7888,69 +7887,6 @@ export interface Coupon {
   createdAt: string;
 }
 /**
- * Addresses are associated with customers are used to prefill shipping and billing when placing orders.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "addresses".
- */
-export interface Address {
-  id: string;
-  customer?: (string | null) | User;
-  title?: string | null;
-  firstName?: string | null;
-  lastName?: string | null;
-  company?: string | null;
-  addressLine1?: string | null;
-  addressLine2?: string | null;
-  city?: string | null;
-  state?: string | null;
-  postalCode?: string | null;
-  country:
-    | 'US'
-    | 'GB'
-    | 'CA'
-    | 'AU'
-    | 'AT'
-    | 'BE'
-    | 'BR'
-    | 'BG'
-    | 'CY'
-    | 'CZ'
-    | 'DK'
-    | 'EE'
-    | 'FI'
-    | 'FR'
-    | 'DE'
-    | 'GR'
-    | 'HK'
-    | 'HU'
-    | 'IN'
-    | 'IE'
-    | 'IT'
-    | 'JP'
-    | 'LV'
-    | 'LT'
-    | 'LU'
-    | 'MY'
-    | 'MT'
-    | 'MX'
-    | 'NL'
-    | 'NZ'
-    | 'NO'
-    | 'PL'
-    | 'PT'
-    | 'RO'
-    | 'SG'
-    | 'SK'
-    | 'SI'
-    | 'ES'
-    | 'SE'
-    | 'CH';
-  phone?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Orders represent a customer's intent to purchase products from your store. They include details such as the products ordered, quantities, prices, customer information, and order status.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7966,19 +7902,6 @@ export interface Order {
         id?: string | null;
       }[]
     | null;
-  shippingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
-  };
   customer?: (string | null) | User;
   /**
    * Where the order’s mail goes, unless it is linked to an account, whose own address is used.
@@ -8000,6 +7923,19 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'USD' | null;
+  shippingAddress?: {
+    title?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    company?: string | null;
+    addressLine1?: string | null;
+    addressLine2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
   /**
    * What was charged, line by line, as priced at confirmation.
    */
@@ -8142,25 +8078,13 @@ export interface Transaction {
   stripe?: {
     customerID?: string | null;
     paymentIntentID?: string | null;
+    checkoutSessionID?: string | null;
   };
   /**
    * Paid when the order is collected: the payments are on the order.
    */
   pickup?: {
     agreedAt?: string | null;
-  };
-  billingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
   };
   status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
   customer?: (string | null) | User;
@@ -8962,10 +8886,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'coupons';
         value: string | Coupon;
-      } | null)
-    | ({
-        relationTo: 'addresses';
-        value: string | Address;
       } | null)
     | ({
         relationTo: 'variants';
@@ -10820,9 +10740,10 @@ export interface RegistrationsSelect<T extends boolean = true> {
               enteredBy?: T;
               id?: T;
             };
-        stripeCheckoutSessionId?: T;
-        stripePaymentIntentId?: T;
-        stripeProcessingPaymentIntentId?: T;
+        processor?: T;
+        checkoutId?: T;
+        paymentId?: T;
+        processingPaymentId?: T;
       };
   waiver?:
     | T
@@ -11068,9 +10989,10 @@ export interface ReservationsSelect<T extends boolean = true> {
               enteredBy?: T;
               id?: T;
             };
-        stripeCheckoutSessionId?: T;
-        stripePaymentIntentId?: T;
-        stripeProcessingPaymentIntentId?: T;
+        processor?: T;
+        checkoutId?: T;
+        paymentId?: T;
+        processingPaymentId?: T;
       };
   freeStay?: T;
   checkedInAt?: T;
@@ -11133,26 +11055,6 @@ export interface CouponsSelect<T extends boolean = true> {
   customer?: T;
   createdBy?: T;
   updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "addresses_select".
- */
-export interface AddressesSelect<T extends boolean = true> {
-  customer?: T;
-  title?: T;
-  firstName?: T;
-  lastName?: T;
-  company?: T;
-  addressLine1?: T;
-  addressLine2?: T;
-  city?: T;
-  state?: T;
-  postalCode?: T;
-  country?: T;
-  phone?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11319,6 +11221,15 @@ export interface OrdersSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
+  customer?: T;
+  customerEmail?: T;
+  customerName?: T;
+  preferredLocale?: T;
+  deviceTimezone?: T;
+  transactions?: T;
+  status?: T;
+  amount?: T;
+  currency?: T;
   shippingAddress?:
     | T
     | {
@@ -11334,15 +11245,6 @@ export interface OrdersSelect<T extends boolean = true> {
         country?: T;
         phone?: T;
       };
-  customer?: T;
-  customerEmail?: T;
-  customerName?: T;
-  preferredLocale?: T;
-  deviceTimezone?: T;
-  transactions?: T;
-  status?: T;
-  amount?: T;
-  currency?: T;
   lines?:
     | T
     | {
@@ -11431,26 +11333,12 @@ export interface TransactionsSelect<T extends boolean = true> {
     | {
         customerID?: T;
         paymentIntentID?: T;
+        checkoutSessionID?: T;
       };
   pickup?:
     | T
     | {
         agreedAt?: T;
-      };
-  billingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
       };
   status?: T;
   customer?: T;
