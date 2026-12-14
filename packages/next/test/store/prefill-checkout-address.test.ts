@@ -25,4 +25,16 @@ describe('the checkout address, from the profile', () => {
     ).toBeUndefined()
     expect(prefillCheckoutAddress(customer('IN')).country).toBeUndefined()
   })
+
+  it('labels the title from the site’s titles, and leaves out one not on them', () => {
+    const titled = (honorificPrefix: string) =>
+      ({ ...customer('IN'), honorificPrefix }) as User
+    const titles = [{ label: 'Capt', value: 'capt' }]
+    expect(prefillCheckoutAddress(titled('capt'), [], titles).title).toBe(
+      'Capt',
+    )
+    expect(
+      prefillCheckoutAddress(titled('rev'), [], titles).title,
+    ).toBeUndefined()
+  })
 })

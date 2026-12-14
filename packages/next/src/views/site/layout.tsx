@@ -22,7 +22,10 @@ import {
   SiteProvider,
 } from '@pravahaone/payload-content/client/react'
 import { feedPath, mergeOpenGraph } from '@pravahaone/payload-content/server'
-import { declaredHonorifics } from '@pravahaone/payload-profile/auth'
+import {
+  declaredHonorifics,
+  declaredHonorificSuffixes,
+} from '@pravahaone/payload-profile/auth'
 import { resolveTheme } from '@pravahaone/theme'
 import { ColorSchemeProvider } from '@pravahaone/theme/react'
 import { ToastRegion } from '@pravahaone/ui/components/feedback/toast-region'
@@ -153,7 +156,10 @@ export async function SiteLayout({
               <SiteProvider
                 site={{ ...site, defaultCountry: defaultCountry(site.country) }}
               >
-                <HonorificsProvider honorifics={declaredHonorifics(resolved)}>
+                <HonorificsProvider
+                  honorifics={declaredHonorifics(resolved)}
+                  suffixes={declaredHonorificSuffixes(resolved)}
+                >
                   <LocaleSync locales={site.locales} />
                   <ColorSchemeSync />
                   <Providers>

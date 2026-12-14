@@ -5,6 +5,7 @@ import { getFormFieldErrors, type AdditionalFields } from '@better-auth-ui/core'
 import { useTranslations } from 'next-intl'
 
 import {
+  HONORIFIC_PREFIX_OPTIONS,
   HONORIFIC_SUFFIX_OPTIONS,
   PRONOUN_OPTIONS,
 } from '@pravahaone/payload-profile/labels'
@@ -22,7 +23,10 @@ import {
 } from '@pravahaone/ui/components/ui/select'
 
 import type { AdditionalFieldProps } from '../better-auth-ui/components/auth/additional-field'
-import { useHonorificPrefixOptions } from '../honorifics'
+import {
+  useHonorificPrefixOptions,
+  useHonorificSuffixOptions,
+} from '../honorifics'
 
 // "Not specified", never stored: Base UI's `Select` shows a blank trigger
 // for an empty value, so the unset item needs a real one.
@@ -78,15 +82,15 @@ const OptionalSelectField = ({
 }
 
 /**
- * The name parts as the library's additional fields, one list for the
- * sign-up form and the profile card: the first and last name on both, the
- * title, suffix and pronouns on the card alone, each option shown through
- * its message in the visitor's language (the option list's English label
- * where a code has none), the titles the site declared after the
- * platform's, a staff-only one only where it is `heldTitle`, the title the
- * member holds, and the card's gender select where `genders` are given. `requireFirstName` is the site's sign-up
- * policy; on the card an account keeps a first or a last name, which the
- * users collection holds at both doors.
+ * Returns the name parts as the library's additional fields, one list for
+ * the sign-up form and the profile card: the first and last name on both,
+ * and the title, suffix, pronouns and (where `genders` are given) gender
+ * on the card alone. A staff-only title is offered only where it is
+ * `heldTitle`, the one the member holds. An option shows through its
+ * message in the visitor's language where one exists, else by its label
+ * (the site's, for a built-in code it relabels). `requireFirstName` is the
+ * site's sign-up policy; on the card an account keeps a first or a last
+ * name, which the users collection enforces too.
  */
 export const useNameFields = (
   requireFirstName: boolean,
@@ -96,15 +100,20 @@ export const useNameFields = (
   const t = useTranslations('profile.details')
   const tFields = useTranslations('profile.auth.fields')
   const titles = useHonorificPrefixOptions(heldTitle)
+  const suffixes = useHonorificSuffixOptions()
 
   return useMemo(() => {
     const optionsOf = (
       group: 'pronouns' | 'suffixes' | 'titles',
       options: readonly { label: string; value: string }[],
+      builtIn: readonly { label: string; value: string }[],
     ) =>
       options.map(({ label, value }) => {
         const key = `${group}.${value}`
-        return { label: t.has(key) ? t(key) : label, value }
+        const relabeled = builtIn.some(
+          (option) => option.value === value && option.label !== label,
+        )
+        return { label: !relabeled && t.has(key) ? t(key) : label, value }
       })
     const select = {
       inputType: 'select',
@@ -132,19 +141,19 @@ export const useNameFields = (
         ...select,
         label: t('name.honorific'),
         name: 'honorificPrefix',
-        options: optionsOf('titles', titles),
+        options: optionsOf('titles', titles, HONORIFIC_PREFIX_OPTIONS),
       },
       {
         ...select,
         label: t('name.suffix'),
         name: 'honorificSuffix',
-        options: optionsOf('suffixes', HONORIFIC_SUFFIX_OPTIONS),
+        options: optionsOf('suffixes', suffixes, HONORIFIC_SUFFIX_OPTIONS),
       },
       {
         ...select,
         label: t('name.pronouns'),
         name: 'pronouns',
-        options: optionsOf('pronouns', PRONOUN_OPTIONS),
+        options: optionsOf('pronouns', PRONOUN_OPTIONS, PRONOUN_OPTIONS),
       },
       ...(genders.length > 0
         ? [
@@ -157,5 +166,5 @@ export const useNameFields = (
           ]
         : []),
     ]
-  }, [genders, requireFirstName, t, tFields, titles])
+  }, [genders, requireFirstName, suffixes, t, tFields, titles])
 }

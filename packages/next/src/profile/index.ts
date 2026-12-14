@@ -12,7 +12,11 @@ export { TermsTick, type LegalLinks } from './auth-ui/terms-tick'
 export { useAccountUser, AccountGate } from './account/account-gate'
 export { AccountNudgeToasts } from './account/account-nudge-toasts'
 export { DeviceZone } from './account/device-zone'
-export { HonorificsProvider, useHonorificPrefixOptions } from './honorifics'
+export {
+  HonorificsProvider,
+  useHonorificPrefixOptions,
+  useHonorificSuffixOptions,
+} from './honorifics'
 export { AccountNudges } from './account/account-nudges'
 export {
   AccountNudgesProvider,

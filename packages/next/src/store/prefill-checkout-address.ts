@@ -33,7 +33,7 @@ export type CheckoutAddressPrefill = {
  * plugin's `defaultCountries`, which the address step reads), since a
  * silently wrong country is worse than a blank picker; none are given, no
  * country is. The title is labeled from `titles`, the site's (the
- * platform's own unless given). `company` has no profile analog.
+ * built-in ones unless given). `company` has no profile analog.
  */
 export const prefillCheckoutAddress = (
   user: User,

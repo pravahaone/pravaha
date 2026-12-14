@@ -118,23 +118,45 @@ the profile card, and staff who edit people may correct it. Every gender
 on the list is one the member may choose: none is kept for staff. A booking that
 includes lodging starts from it, and erasure clears it.
 
-## Titles
+## Titles and suffixes
 
-A person may be addressed by a title. The built-in ones are Mr, Mrs, Ms, Dr,
-Rev and Prof. The `honorifics` option adds more, each a lowercase code and a
-label (one string, or one per language), offered after the built-in ones:
+A person may be addressed by a title, and a name may end with a suffix.
+The built-in titles are Mr, Mrs, Ms, Dr, Rev and Prof, and the built-in
+suffixes Jr, Sr and PhD. The `honorifics` option replaces the titles, and
+`honorificSuffixes` the suffixes: each is a list of a lowercase code and an
+English label. Spread the built-in list in to keep it:
 
 ```ts
+import {
+  HONORIFIC_PREFIX_OPTIONS,
+  HONORIFIC_SUFFIX_OPTIONS,
+} from '@pravahaone/payload-profile/labels'
+
 honorifics: [
+  ...HONORIFIC_PREFIX_OPTIONS,
   { label: 'Hon', value: 'hon' },
   { label: 'Chair', staffOnly: true, value: 'chair' },
-]
+],
+honorificSuffixes: HONORIFIC_SUFFIX_OPTIONS.filter(
+  ({ value }) => value !== 'phd',
+),
 ```
+
+A title or suffix is shown through its message in the visitor's language
+where one exists (`profile.details.titles.<code>`,
+`profile.details.suffixes.<code>`), and by its label otherwise. A built-in
+code given a new label is shown by that label.
 
 A title marked `staffOnly` is not among a member's own choices, and a
 member's own write of it is refused (`profile.refusals.titleStaffOnly`).
-Staff who edit people set it, and a member who holds one keeps it. A code
-the module already has, or one given twice, stops the start with an error.
+Staff who edit people set it, and a member who holds one keeps it. An
+empty list, or a code given twice, stops the start with an error.
+
+A code taken off a list shows nothing, and is left out of the person's
+name. A save that carries it is refused as an invalid selection, so clear
+the code from the people who hold it before you take it off. On Postgres
+each list is a database enum, and the migration that drops the code fails
+while any row holds it.
 
 ## Relationships
 

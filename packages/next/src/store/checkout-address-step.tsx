@@ -6,7 +6,10 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import { useAddressFormatsLoaded } from '@pravahaone/core/react'
-import { postalAddressLine } from '@pravahaone/next/profile'
+import {
+  postalAddressLine,
+  useHonorificPrefixOptions,
+} from '@pravahaone/next/profile'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import type { User } from '@pravahaone/payload-profile/types'
@@ -65,7 +68,8 @@ export const CheckoutAddressStep = ({
     if (first) onSelect({ country: first.country, id: first.id })
   }, [giving, onSelect, saved, selectedId])
 
-  const prefill = prefillCheckoutAddress(user)
+  const titles = useHonorificPrefixOptions(user.honorificPrefix)
+  const prefill = prefillCheckoutAddress(user, undefined, titles)
   const saveToProfile = async (address: ShippingAddressInput) => {
     const kept = user.addresses ?? []
     const result = await saveAccount(user.id, {

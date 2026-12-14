@@ -6225,7 +6225,7 @@
       ],
       "meta": {
         "files": 39,
-        "lines": 5600,
+        "lines": 5623,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -7197,7 +7197,7 @@
       ],
       "meta": {
         "files": 39,
-        "lines": 4447,
+        "lines": 4470,
         "betterAuthUi": {
           "files": 28,
           "lines": 3642
@@ -7255,8 +7255,8 @@
     {
       "name": "profile-honorifics",
       "type": "registry:block",
-      "title": "HonorificsProvider, useHonorificPrefixOptions",
-      "description": "The titles the site declared beside the platform's own, for the client components that offer or label one; the site's frame mounts it once.",
+      "title": "HonorificsProvider, useHonorificPrefixOptions, useHonorificSuffixOptions",
+      "description": "The titles and suffixes the site offers, its own or the built-in ones, for the client components that offer or label one; the site's frame mounts it once.",
       "dependencies": [
         "@pravahaone/payload-profile"
       ],
@@ -7270,7 +7270,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 39
+        "lines": 53
       }
     },
     {
@@ -8484,7 +8484,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1655
+        "lines": 1659
       }
     },
     {
@@ -8523,7 +8523,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 422
+        "lines": 426
       }
     },
     {
@@ -8572,7 +8572,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 578
+        "lines": 582
       }
     },
     {

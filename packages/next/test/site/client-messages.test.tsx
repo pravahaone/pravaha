@@ -49,6 +49,7 @@ vi.mock('next-intl/server', () => ({
 }))
 vi.mock('@pravahaone/payload-profile/auth', () => ({
   declaredHonorifics: () => [],
+  declaredHonorificSuffixes: () => [],
 }))
 vi.mock('../../src/views/shared/site', () => ({
   contentOf: () => ({ getCachedTermsVersion: () => async () => null }),
