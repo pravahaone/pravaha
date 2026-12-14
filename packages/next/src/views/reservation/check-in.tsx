@@ -21,6 +21,7 @@ import {
   stayCheckInPath,
   houseStayPath,
   REGISTRATIONS_PATH,
+  TICKET_CANCEL_PARAM,
   TICKET_LINK_PARAM,
   ticketPath,
 } from '@pravahaone/payload-reservation/lib'
@@ -78,6 +79,8 @@ export async function CheckInPage({
   const { code, locale: raw } = await params
   const query = (await searchParams) ?? {}
   const key = searchParam(query[TICKET_LINK_PARAM]) ?? undefined
+  // Only the guest's own mail carries the key that cancels.
+  const cancelKey = searchParam(query[TICKET_CANCEL_PARAM]) ?? undefined
   const view = searchParam(query.view) ?? undefined
   const locale = await localeIn(config, raw)
   const req = await checkInRequest(config, locale)
@@ -117,6 +120,7 @@ export async function CheckInPage({
       // Whoever came with the ticket's key pays by it, before an account
       // claims the registration and after; its owner pays as the account.
       payKey={owner ? undefined : key}
+      cancelKey={owner ? undefined : cancelKey}
       // Where to donate is the site's to name in the plugin's links; the
       // reservation module does not depend on the donation module.
       donateHref={localizeHref(

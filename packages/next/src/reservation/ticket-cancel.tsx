@@ -16,16 +16,17 @@ import { CancelConfirm } from './cancel-confirm'
 
 /**
  * A visitor's way to cancel their registration from its ticket, opened by
- * the link their mail carries: the link's key stands in for the account
+ * the link their mail carries: its cancel key stands in for the account
  * they do not have, and the cancellation window a member has applies. The
  * page is read again once it is done, showing the cancellation.
  */
 export function TicketCancel({
+  cancelKey,
   id,
-  linkKey,
 }: {
+  /** The cancel key the guest's own mail carries. */
+  cancelKey: string
   id: number | string
-  linkKey: string
 }) {
   const t = useTranslations('reservation.registrations')
   const tCommon = useTranslations('reservation.common')
@@ -33,7 +34,7 @@ export function TicketCancel({
   const router = useRouter()
   const cancel = useMutation({
     mutationFn: async () => {
-      const outcome = await cancelVisitorRegistration(id, linkKey)
+      const outcome = await cancelVisitorRegistration(id, cancelKey)
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('errors.cancel')))
       }

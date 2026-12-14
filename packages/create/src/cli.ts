@@ -294,8 +294,12 @@ sign up on the site, open the verification link from the newest file in
 .mail-sink, and make that account the superuser:
   pnpm --filter ${name} payload users:grant-role you@example.org core:superuser
 The staff panel (/admin) has no first-account form: accounts are the site's.
+A production build (build, then start) opens /admin to that account only
+once it has turned on two-step verification, from its security page on the
+site; dev does not ask for it.
 Then make a page whose slug is "home": until there is one, the site's root
-answers 404.`,
+answers 404. Publish the terms of use before you invite anyone: until they
+are published, a sign-up records no acceptance.`,
   )
 }
 

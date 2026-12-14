@@ -8,6 +8,8 @@ import { useTranslations } from 'next-intl'
 import {
   formError,
   FormRefusal,
+  Turnstile,
+  turnstileEnabled,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { whichAddress } from '@pravahaone/payload-profile/api'
@@ -29,9 +31,13 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
   const t = useTranslations('profile.whichAddress')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const [email, setEmail] = useState('')
+  const [token, setToken] = useState<null | string>(null)
+  const [resetCaptcha, setResetCaptcha] = useState<() => void>(() => () => {})
   const ask = useMutation({
     mutationFn: async (address: string) => {
-      const outcome = await whichAddress(address)
+      const outcome = await whichAddress(address, token)
+      // A token is spent by one request, kept or refused.
+      resetCaptcha()
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('failed')))
       }
@@ -85,13 +91,20 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
           <FormStatus error={formError(ask.error, t('failed'))} />
           <Button
             className="w-fit"
-            disabled={ask.isPending || !email.trim()}
+            // A captcha's token is spent by each request: wait for a new one.
+            disabled={
+              ask.isPending || !email.trim() || (turnstileEnabled && !token)
+            }
             type="submit"
           >
             {t('submit')}
           </Button>
         </form>
       )}
+      <Turnstile
+        onReady={(reset) => setResetCaptcha(() => reset)}
+        onToken={setToken}
+      />
     </div>
   )
 }

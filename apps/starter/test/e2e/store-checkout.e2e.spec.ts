@@ -168,6 +168,9 @@ test.describe('the store takes payment through Stripe', () => {
     await page.route('https://checkout.stripe.com/**', (route) =>
       route.fulfill({ body: 'Stripe Checkout', contentType: 'text/plain' }),
     )
+    await page
+      .getByRole('checkbox', { name: /accept the terms of use/ })
+      .check()
     await page.getByRole('button', { name: 'Continue to payment' }).click()
     await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//)
     const sessionId = sessionIdOf(page.url())
@@ -305,6 +308,7 @@ test.describe('the store takes payment through Stripe', () => {
     // The checkout's first step, as the browser makes it.
     const opened = await context.request.post('/api/payments/stripe/initiate', {
       data: {
+        acceptedTerms: true,
         cartID: cart.id,
         contactPhone: '+13125550100',
         currency: 'USD',

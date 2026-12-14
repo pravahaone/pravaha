@@ -6783,7 +6783,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 93
+        "lines": 106
       }
     },
     {
@@ -7188,11 +7188,16 @@
           "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/terms-tick.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/terms-tick.tsx"
         }
       ],
       "meta": {
-        "files": 38,
-        "lines": 4340,
+        "files": 39,
+        "lines": 4447,
         "betterAuthUi": {
           "files": 28,
           "lines": 3642
@@ -7219,6 +7224,32 @@
       "meta": {
         "files": 1,
         "lines": 22
+      }
+    },
+    {
+      "name": "profile-auth-ui-terms-tick",
+      "type": "registry:block",
+      "title": "TermsTick",
+      "description": "The terms tick outside the sign-up form, with the statement the caller chooses: a checkbox and its label, and error, when given and the box is not ticked, shown under it and tied to it.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "checkbox",
+        "field"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth-ui/terms-tick.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/terms-tick.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 128
       }
     },
     {
@@ -7797,7 +7828,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 2874
+        "lines": 2862
       }
     },
     {
@@ -8233,7 +8264,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 805
+        "lines": 811
       }
     },
     {
@@ -8489,7 +8520,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1610
+        "lines": 1655
       }
     },
     {

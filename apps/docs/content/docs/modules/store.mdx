@@ -99,10 +99,15 @@ events.
 | `currency`                                                                                             | `string`                                      | The one currency the store sells in, as a three-letter ISO 4217 code: the site's `currency`. US dollars by default. Prices are whole numbers in its smallest unit. Pass the same code to `StoreProvider`.                                             |
 | `weightUnit`                                                                                           | `'g' \| 'oz'`                                 | The unit product weights and shipping bands are entered in: `'g'` (the default) or `'oz'`. Weights are never converted.                                                                                                                               |
 | `payAtPickup`                                                                                          | `boolean`                                     | Lets an order collected at a location be paid when it is collected. Off by default. Turning it on adds a payment method, which is a schema change, and needs the location module. See [Payment at pickup](#payment-at-pickup).                        |
-| `disabled`                                                                                             | `boolean`                                     | Adds only what shapes the database, so its schema stays the same: the module's collections and the ecommerce plugin's, the global, its fields on accounts and locations, and its four job tasks. No route, endpoint, admin component or Stripe event handler, and saving an order charges, refunds and emails nothing. Of the tasks, only the daily deletion of abandoned checkouts still runs. Off by default. |
+| `pricesIncludeTax` | `boolean` | Whether the prices already hold the tax, as they do where prices are shown with VAT. Off by default: tax is added. On: tax is taken out of the prices for the order's tax line. See [Prices, shipping and tax](#prices-shipping-and-tax). |
+| `shippingRates` | `{ label, countries?, freeAbove?, bands }[]` | The shipping rates by country and weight. None by default, so nothing ships until the site sets one. See [Prices, shipping and tax](#prices-shipping-and-tax). |
+| `taxRates` | `{ country, region?, taxClass?, percent }[]` | The tax rates by the order's destination. None by default, which taxes nothing. See [Prices, shipping and tax](#prices-shipping-and-tax). |
+| `volumeTiers` | `{ threshold, percent }[]` | The storewide volume discount: the highest tier a cart's subtotal reaches comes off the whole order. None by default. See [Prices, shipping and tax](#prices-shipping-and-tax). |
+| `disabled`                                                                                             | `boolean`                                     | Adds only what shapes the database, so its schema stays the same: the module's collections and the ecommerce plugin's, its fields on accounts and locations, and its four job tasks. No route, endpoint, admin component or Stripe event handler, and saving an order charges, refunds and emails nothing. Of the tasks, only the daily deletion of abandoned checkouts still runs. Off by default. |
+| `currentTermsVersion` | `(payload) => Promise<PublishedTerms \| null>` | The terms of use in force. While it returns the published terms, with a version label or without, every order needs the buyer's tick and records the version accepted. A Pravaha site passes the content module's `publishedTermsVersion`. See [The terms of use](#the-terms-of-use). |
 | `captcha.verify`                                                                                       | `(token, action) => Promise<{ ok, reason? }>` | Checks a captcha before a guest's payment opens, with the action `checkout`. Signed-in customers are not checked. A Pravaha site passes Turnstile's (`turnstileCaptcha`).                                                                             |
 | `slugs.users`, `slugs.media`                                                                           | `string`                                      | The auth collection whose accounts are the customers, and the upload collection product images come from. Defaults `users` and `media`.                                                                                                               |
-| `overrides.categories`, `overrides.productCollections`, `overrides.coupons`, `overrides.storeSettings` | `CollectionOverride`, `GlobalOverride`        | `({ defaultCollection }) => CollectionConfig` for the store's own collections, and `({ defaultGlobal }) => GlobalConfig` for its global, as Payload's ecommerce plugin takes. The slug cannot change.                                                 |
+| `overrides.categories`, `overrides.productCollections`, `overrides.coupons` | `CollectionOverride` | `({ defaultCollection }) => CollectionConfig` for the store's own collections, as Payload's ecommerce plugin takes. The slug cannot change. |
 | `revalidate`                                                                                           | `{ path(path), tag(tag) }`                    | The site's cache purge functions, `{ path, tag }`. The store works out a product's pages and the checkout's in every locale, and calls them. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`.                               |
 | `retention.abandonedCheckoutDays`                                                                      | `number \| false`                             | Days a checkout that was never paid keeps the buyer's details, and a cart never ordered is kept, before a daily task deletes them. Default 30; `false` keeps them.                                                                                                                         |
 | `retention.guestOrderLinkDays`                                                                         | `number \| false`                             | Days the link in a guest's order email opens the order, from when it was placed. Default 90; `false` sets no end.                                                                                                                                     |
@@ -119,7 +124,7 @@ operation for the whole organization.
 | `store.manageProducts`      | Creates, changes, publishes and removes products, variants and their types and options, prices, images and product collections; reads unpublished products.                           |
 | `store.manageInventory`     | Changes how many of a product or variant each location holds, and nothing else of it. A save keeps the product's status. Reads unpublished products.                                  |
 | `store.manageOrders`        | Reads every order and its payment, marks one ready for pickup, shipped or collected, records a payment taken at pickup and settles an order from the payments inbox. Receives the store's staff emails. |
-| `store.manageStoreSettings` | Coupons, shipping rates and the other settings; removes an order; reads and corrects customers' carts and payment records.                                                            |
+| `store.manageStoreSettings` | Coupons; removes an order; reads and corrects customers' carts and payment records. Shipping, tax and the volume discount are the site's config, not the panel's. |
 
 | Role                      | Capabilities                                                                                         |
 | ------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -133,20 +138,64 @@ on a location is set by whoever manages locations.
 
 ## Prices, shipping and tax
 
-The `store-settings` global holds the rules, and only
-`store.manageStoreSettings` can change them:
+Shipping, tax and the volume discount are options of `storePlugin()` in
+`payload.config.ts`, not settings in the admin panel. A wrong rate would
+charge every customer the wrong amount, so a change to them is a change to
+the code and goes out with a deploy:
 
-- `volumeTiers`: a subtotal threshold and a percentage. The highest tier
-  reached applies to the whole order.
-- `shippingRates`: a label in each language, the countries covered (none
-  means everywhere else), weight bands of an upper bound and an amount, and
-  an optional `freeAbove` subtotal.
+- `shippingRates`: each a `label`, the `countries` it covers, weight
+  `bands` of an upper bound (`upTo`) and an `amount`, and an optional
+  `freeAbove` subtotal. The label is what the customer reads: one string,
+  or a record by locale such as `{ en: 'Standard post', es: 'Correo
+  ordinario' }`, shown in the customer's locale, else the site's default
+  one, where it must not be empty. A rate with no countries covers every
+  country no other rate names; one rate at most has none, and a country is
+  in one rate at most. Bands are at least one, their `upTo` at least 1 and
+  rising, in `weightUnit`; amounts are whole numbers in the smallest unit
+  of the currency. With no rate, nothing ships and a pickup is the only
+  way to get an order.
+- `volumeTiers`: each a subtotal `threshold` above 0, in the smallest unit
+  of the currency, and a `percent` from 0 to 100. Thresholds rise from one
+  tier to the next. The highest tier reached applies to the whole order.
 - `pricesIncludeTax`: whether the prices already include tax, as they do
   where prices are shown with VAT.
-- `taxRates`: a country, an optional region, an optional tax class and a
-  percentage. A region is the code of a state or province of that country,
-  such as `IL`; the settings refuse a name or an unknown code. A tax class
-  is a code such as `reduced`, which a product names in its `taxClass`.
+- `taxRates`: each a `country`, an optional `region`, an optional
+  `taxClass` and a `percent` from 0 to 100. The country is a two-letter
+  code such as `US`. A region is the code of a state or province of that
+  country, such as `IL`, never its name. A tax class is a code such as
+  `reduced`, which a product names in its `taxClass`. One rate at most for
+  each country, region and tax class.
+
+```ts
+storePlugin({
+  // ...access, notify and the rest
+  shippingRates: [
+    {
+      label: { en: 'Standard post', es: 'Correo ordinario' },
+      countries: ['US'],
+      freeAbove: 20000,
+      bands: [
+        { upTo: 500, amount: 400 },
+        { upTo: 2000, amount: 900 },
+      ],
+    },
+    { label: 'International', bands: [{ upTo: 1000, amount: 2500 }] },
+  ],
+  pricesIncludeTax: false,
+  taxRates: [
+    { country: 'US', region: 'IL', percent: 10.25 },
+    { country: 'US', region: 'IL', taxClass: 'reduced', percent: 1 },
+  ],
+  volumeTiers: [
+    { threshold: 10000, percent: 5 },
+    { threshold: 25000, percent: 10 },
+  ],
+})
+```
+
+A row that breaks one of these rules stops the start with a message that
+names the option and the row, such as
+`store: shippingRates[0].bands[1].upTo must be above shippingRates[0].bands[0].upTo, 500, not 400.`
 
 A cart is priced in this order:
 
@@ -180,6 +229,26 @@ whose variant belongs to another product, has no price, so the cart
 cannot be paid for until it is removed. A quantity is a whole number of
 at least one.
 
+### Upgrading a site that set them in the panel
+
+Before this version, the shipping rates, `volumeTiers`, `pricesIncludeTax`
+and `taxRates` were fields of a `store-settings` global, which is gone. A
+site that filled them in keeps those rows in its database, and once it runs
+the new version it reads none of them. Before you deploy it, run this
+`SELECT` on the site's database and copy what it prints into
+`storePlugin()`. It prints each shipping rate's label in every locale:
+
+```sql
+'''+select+'''
+```
+
+Then a migration made with `payload migrate:create` for the new version
+drops the global. In SQL, that is:
+
+```sql
+'''+drop+'''
+```
+
 ## How a customer pays
 
 1. The customer chooses how to receive the order and sees the total.
@@ -207,6 +276,21 @@ order, nor does a payment for a cart another payment already made an
 order of. Staff with `store.manageOrders` are emailed once, and the
 payment is refunded in Stripe by a person. An order whose total is zero
 cannot be placed.
+
+## The terms of use
+
+Once your terms of use are published, the checkout shows a terms tick
+above "Continue to payment" or "Place order": "I accept the terms of use.
+I have read the privacy policy.", with links to both. Unlike the sign-up
+form's, it states no age. It applies to members and guests, by card or at pickup. Without the tick
+the order is not started, and the server refuses it too.
+
+The order records which version was accepted and when
+(`termsAcceptedVersion`, `termsAcceptedVersionId`, `termsAcceptedAt`),
+read on the server when the payment starts. A terms document with no
+version label still needs the tick, and `termsAcceptedVersion` stays
+empty. Staff see them on the order and cannot change them. Until terms are published there is no tick and
+nothing is recorded.
 
 ## When the card is charged
 
@@ -355,7 +439,7 @@ The pages are in `@pravahaone/next/store`. The starter mounts them at
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `StoreCatalog`      | The products, 24 to a page, filtered by category or collection and searched by title, with all of it in the URL (`?category=`, `?collection=`, `?q=`, `?page=`). A category includes all the categories under it. |
 | `ProductDetail`     | A product's page: the gallery, the description, the identifiers, what a bundle includes, and `AddToCartSection` with a picker for the product's variants.                                               |
-| `Checkout`          | The cart, a guest's email and name, the delivery step, the summary with the coupon box, and the payment step. Takes `returnedSession` and `stripeConfigured` from the page.                             |
+| `Checkout`          | The cart, a guest's email and name, the delivery step, the summary with the coupon box, the terms tick and the payment step. Takes `returnedSession`, `stripeConfigured` and `terms` from the page.                             |
 | `OrdersSection`     | The member's orders: each one's number, date, items, total and status, and its details. A pending order has "Cancel order"; a declined one "Pay again". Takes `returnedPayment` and `stripeConfigured`. |
 | `GuestOrderSection` | The same, for a guest's one order, opened by the key in their email link.                                                                                                                               |
 | `StoreLink`         | The header's link to the store, and inside the store the cart with its count.                                                                                                                           |
@@ -370,16 +454,15 @@ renamed while it offers pickup, the checkout is rebuilt in every language.
 
 ## What it installs
 
-| Collection or global                         | What it holds                                                                                                                                                                             |
+| Collection                                   | What it holds                                                                                                                                                                             |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `products`                                   | Title, slug, `sku`, description, image gallery, `categories`, `collections`, identifiers, scan code, bundle items, stock per location, prices, `compareAtPrice` and variants. Drafts. Searchable and translatable. |
 | `variants`, `variantTypes`, `variantOptions` | The ecommerce plugin's variants, each with its own description, images, identifiers, scan code and stock.                                                                                 |
 | `categories`                                 | The product taxonomy, a nested tree, separate from the content module's tags. Translatable.                                                                                               |
 | `product-collections`                        | Flat merchandising groups: title, description, image and slug. Translatable.                                                                                                              |
 | `coupons`                                    | Codes worth a percentage or a fixed amount.                                                                                                                                               |
-| `store-settings`                             | The pricing rules.                                                                                                                                                                        |
 | `carts`                                      | A member's or a guest's cart.                                                                                                                                                             |
-| `orders`                                     | The order: what was bought, the lines it was charged, the delivery and contact, the buyer's `note`, the buyer, `payment` and `fulfillment`.                                                                   |
+| `orders`                                     | The order: what was bought, the lines it was charged, the delivery and contact, the buyer's `note`, the buyer, the terms accepted, `payment` and `fulfillment`.                                                                   |
 | `exports`, `imports`                         | The import-export plugin's files, for staff, where the site adds it.                                                                                                                                              |
 | `transactions`                               | Each payment attempt, with its Stripe ids (`stripe.checkoutSessionID`, `stripe.paymentIntentID`). For staff only.                                                                         |
 

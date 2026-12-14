@@ -57,9 +57,15 @@ It then prints what to run next:
 5. Start the site, uncomment `MAIL_SINK_DIR` in `.env.local`, sign up, and
    open the verification link from the newest file in `.mail-sink`.
 6. `payload users:grant-role <you> core:superuser`. The admin panel has no
-   first-account form, since accounts are the site's.
-7. Make a page whose slug is `home`. Until there is one, the site's root
-   answers 404.
+   first-account form, since accounts are the site's. In a production
+   build, that account opens `/admin` only once it has turned on two-step
+   verification, from its security page on the site. `dev` does not ask for
+   it.
+7. Make a page whose slug is `home`, with at least one block in its layout.
+   Until there is one, the site's root answers 404.
+8. Publish the terms of use (a legal document of type `terms`) before you
+   invite anyone. Until they are published, a sign-up records no
+   acceptance, and the server log says so.
 
 Each language's badge is its language subtag where no other chosen
 language shares it. A badge in the language's own script is the site's to

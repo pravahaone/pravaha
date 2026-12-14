@@ -119,6 +119,40 @@ test.describe('self-service account closure', () => {
     ).toBe(false)
   })
 
+  test('wrong password is refused, and no request gets armed', async ({
+    context,
+  }) => {
+    const payload = await getPayloadClient()
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const response = await context.request.post(ROUTES.request, {
+      data: { password: 'definitely-not-the-real-password' },
+      failOnStatusCode: false,
+    })
+
+    expect(response.status()).toBe(400)
+    expect(
+      (
+        JSON.parse(await response.text()) as {
+          errors?: { message?: string }[]
+        }
+      ).errors?.[0]?.message,
+    ).toBe('That password was not right.')
+
+    const stored = await payload.findByID({
+      collection: 'users',
+      id: user.id,
+      depth: 0,
+      overrideAccess: true,
+    })
+
+    expect(
+      stored.deletionRequestedAt,
+      'a failed step-up must not arm a pending request',
+    ).toBeFalsy()
+  })
+
   test('cancelling a pending request clears it and allows a fresh one', async ({
     context,
   }) => {
@@ -173,6 +207,83 @@ test.describe('self-service account closure', () => {
     })
   })
 
+  test('a superseded token (requested again) is rejected as invalid', async ({
+    context,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const marker = mailSink.latestFor(user.email)?.file
+    const first = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(first, 'first request-account-deletion')
+    const firstEmail = await mailSink.waitFor(user.email, { after: marker })
+    const staleToken = tokenIn(actionLinkIn(firstEmail.text))
+
+    // A new request replaces the token, so only the newest link works.
+    const second = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(second, 'second request-account-deletion')
+    await mailSink.waitFor(user.email, { after: firstEmail.file })
+
+    const response = await context.request.post(ROUTES.confirm, {
+      data: { token: staleToken },
+      failOnStatusCode: false,
+    })
+
+    expect(response.status()).toBe(400)
+    expect(
+      (
+        JSON.parse(await response.text()) as {
+          errors?: { message?: string }[]
+        }
+      ).errors?.[0]?.message,
+    ).toBe('That link is no longer valid.')
+  })
+
+  test('an expired token is rejected, even though it still matches', async ({
+    context,
+  }) => {
+    const payload = await getPayloadClient()
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const marker = mailSink.latestFor(user.email)?.file
+    const requested = await context.request.post(ROUTES.request, {
+      data: { password: user.password },
+    })
+    await expectOk(requested, 'request-account-deletion')
+    const email = await mailSink.waitFor(user.email, { after: marker })
+    const token = tokenIn(actionLinkIn(email.text))
+
+    // Backdated rather than waiting out the day: the endpoint checks the
+    // stored expiry itself, so a token that still matches can be refused.
+    await payload.update({
+      collection: 'users',
+      id: user.id,
+      data: {
+        deletionTokenExpiresAt: new Date(Date.now() - 1_000).toISOString(),
+      },
+      overrideAccess: true,
+    })
+
+    const response = await context.request.post(ROUTES.confirm, {
+      data: { token },
+      failOnStatusCode: false,
+    })
+
+    expect(response.status()).toBe(400)
+    expect(
+      (
+        JSON.parse(await response.text()) as {
+          errors?: { message?: string }[]
+        }
+      ).errors?.[0]?.message,
+    ).toBe('That link is no longer valid.')
+  })
+
   test('confirming a still-armed token for an already-closed account is idempotent', async ({
     context,
   }) => {
@@ -225,6 +336,44 @@ test.describe('self-service account closure', () => {
       await auth.signIn(setupContext, user)
       ;({ secret } = await auth.enableTotp(setupContext, user))
       await setupContext.close()
+    })
+
+    test('missing method/code is refused once 2FA is enrolled', async ({
+      context,
+    }) => {
+      await auth.signInWithTotp(context, user, secret)
+
+      const response = await context.request.post(ROUTES.request, {
+        data: { password: user.password },
+        failOnStatusCode: false,
+      })
+
+      expect(response.status()).toBe(400)
+      expect(
+        (
+          JSON.parse(await response.text()) as {
+            errors?: { message?: string }[]
+          }
+        ).errors?.[0]?.message,
+      ).toBe('Enter a code from your second-factor method to confirm this.')
+    })
+
+    test('a wrong TOTP code is refused', async ({ context }) => {
+      await auth.signInWithTotp(context, user, secret)
+
+      const response = await context.request.post(ROUTES.request, {
+        data: { password: user.password, method: 'totp', code: '000000' },
+        failOnStatusCode: false,
+      })
+
+      expect(response.status()).toBe(400)
+      expect(
+        (
+          JSON.parse(await response.text()) as {
+            errors?: { message?: string }[]
+          }
+        ).errors?.[0]?.message,
+      ).toBe('That code was not accepted.')
     })
 
     test('the closing form sends an emailed code and takes it', async ({

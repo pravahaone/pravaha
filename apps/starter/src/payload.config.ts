@@ -468,6 +468,8 @@ export default buildConfig({
       captcha: { verify },
       notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) },
       currency: config.currency,
+      // Every order asks for the tick on the published terms of use.
+      currentTermsVersion: publishedTermsVersion,
       payAtPickup: true,
     }),
     searchIndex,

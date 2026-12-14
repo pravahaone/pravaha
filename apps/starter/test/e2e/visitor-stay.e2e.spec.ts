@@ -126,7 +126,7 @@ test.describe('a visitor’s stay by its link', () => {
     await page.getByRole('button', { name: 'Register' }).click()
     await expect(
       page.locator('[data-slot="alert-description"]').filter({
-        hasText: `You're registered. Your ticket is on its way to ${email}.`,
+        hasText: `We sent the details to ${email}: your ticket, or your place on the waitlist, and how to pay where payment is due.`,
       }),
     ).toBeVisible()
 

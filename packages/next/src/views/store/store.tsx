@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server'
 import { defaultCountry } from '@pravahaone/core/lib'
 import { Checkout, ProductDetail, StoreCatalog } from '@pravahaone/next/store'
 import { stripeConfigured } from '@pravahaone/payload-payment/stripe'
+import { memberPolicy } from '@pravahaone/payload-profile/account'
 import { returnedSessionOf } from '@pravahaone/payload-store/lib'
 import { storeServer } from '@pravahaone/payload-store/server'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
@@ -91,13 +92,18 @@ export const generateCheckoutMetadata = pageMetadata(
  * The checkout, rendered per request since it reads its query: Stripe's
  * Checkout page comes back with its session there. Identity, the cart, the
  * price and the payment resolve in the browser; whether Stripe is set up,
- * the default country and the pickup locations are the server's, handed
- * down.
+ * the default country, the pickup locations and the published terms the
+ * order is placed under are the server's, handed down.
  */
 export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
   const query = (await searchParams) ?? {}
   const payload = await payloadOf(config)
+  const content = contentOf(config)
+  const [termsSlug, privacySlug] = await Promise.all([
+    content.getCachedLegalDocumentSlug('terms')(),
+    content.getCachedLegalDocumentSlug('privacy')(),
+  ])
 
   return (
     <Checkout
@@ -106,6 +112,15 @@ export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
       pickupLocations={await storeOf(config).getPickupLocations({ locale })}
       returnedSession={returnedSessionOf((name) => searchParam(query[name]))}
       stripeConfigured={stripeConfigured(payload)}
+      terms={
+        termsSlug
+          ? {
+              minimumAge: memberPolicy(payload).minimumAge,
+              privacyHref: privacySlug && `/${locale}/legal/${privacySlug}`,
+              termsHref: `/${locale}/legal/${termsSlug}`,
+            }
+          : null
+      }
     />
   )
 }

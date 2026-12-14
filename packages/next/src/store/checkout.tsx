@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -26,6 +27,7 @@ import { browserZone } from '@pravahaone/core/api'
 import type { CountryCode } from '@pravahaone/core/lib'
 import { turnstileEnabled, useRefusalMessage } from '@pravahaone/core/react'
 import { Media, useFormattingLocale } from '@pravahaone/next/content'
+import { TermsTick, type LegalLinks } from '@pravahaone/next/profile'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import { confirmMemberOrder } from '@pravahaone/payload-store/api'
@@ -112,6 +114,8 @@ const reasonOf = (
 
 /** What the server prices and records an order with; a guest says who buys. */
 type PaymentRequest = {
+  /** The tick on the site's terms of use, sent where they are published. */
+  acceptedTerms?: boolean
   /** A guest's answer to the page's challenge. */
   captchaToken?: null | string
   contactPhone: null | string
@@ -146,13 +150,21 @@ type CheckoutProps = {
    * page.
    */
   returnedSession?: null | string
-  /** Whether the site takes card payments through Stripe; without it there is no card payment. */
+  /**
+   * Whether the site takes card payments through Stripe; without it there is
+   * no card payment.
+   */
   stripeConfigured?: boolean
+  /**
+   * What the terms tick states and links to, where the site has published
+   * terms; none asks for no tick.
+   */
+  terms?: LegalLinks | null
 }
 
 /**
- * The checkout, for a signed-in customer or a guest, once the session is read, so a member never sees a guest's fields
- * first.
+ * The checkout, for a signed-in customer or a guest, once the session is
+ * read, so a member never sees a guest's fields first.
  */
 export const Checkout = (props: CheckoutProps) => {
   const t = useTranslations('store.checkout')
@@ -165,16 +177,16 @@ export const Checkout = (props: CheckoutProps) => {
 }
 
 /**
- * The cart with its quantities, who buys where it is a guest, the
- * fulfillment step, the summary the server prices, and the payment step. The
- * estimate is fetched whenever the fulfillment or the coupon changes and
- * shown before the customer goes to pay; the payment step opens a Stripe
- * Checkout page for the same cart priced the same way, and the customer
- * enters their card there. Back from it, the server records the order and
- * the customer lands on their orders, a guest on the order's own page with
- * the cart let go. One shared error region serves every cart
- * action: a failure is a network blip, and the control stays where it
- * was for the retry.
+ * The checkout form: the cart with its quantities, who buys where it is a
+ * guest, the fulfillment step, the summary the server prices, and the
+ * payment step, behind the terms tick where the site publishes terms. The
+ * estimate is fetched again whenever the fulfillment or the coupon changes.
+ *
+ * The payment step opens a Stripe Checkout page for the same cart priced
+ * the same way, where the customer enters their card. Back from it, the
+ * server records the order and the customer lands on their orders, a guest
+ * on the order's own page. One shared error region serves every cart
+ * action, and the control stays where it was for a retry.
  */
 const CheckoutForm = ({
   defaultCountry,
@@ -182,6 +194,7 @@ const CheckoutForm = ({
   pickupLocations,
   returnedSession = null,
   stripeConfigured,
+  terms = null,
 }: CheckoutProps) => {
   const router = useRouter()
   const { user } = useCurrentUser()
@@ -197,6 +210,7 @@ const CheckoutForm = ({
   const { currency, formatCurrency: formatIn } = useCurrency()
   const t = useTranslations('store.checkout')
   const tSummary = useTranslations('store.summary')
+  const tRefusals = useTranslations('store.refusals')
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const formatAs = useFormattingLocale()
   const formatCurrency = useCallback(
@@ -266,6 +280,12 @@ const CheckoutForm = ({
   const [toStripe, setToStripe] = useState(false)
   const fulfillment = useMemo(() => fulfillmentOf(choice), [choice])
   const itemCount = (cart?.items ?? []).length
+  // The terms tick, where the site publishes terms: a step tried without
+  // it goes nowhere, says what is missing and moves focus to the tick.
+  const termsId = useId()
+  const termsTick = useRef<HTMLElement>(null)
+  const ticked = useRef(false)
+  const [untick, setUntick] = useState(false)
 
   // A step of paying: Stripe's Checkout page opened for the cart priced as
   // it is, which the browser goes to, or an order placed to be paid when it
@@ -423,6 +443,18 @@ const CheckoutForm = ({
   }
 
   const items = cart?.items ?? []
+
+  const go = (next: PayStep) => {
+    if (terms && !ticked.current) {
+      setUntick(true)
+      termsTick.current?.focus()
+      return
+    }
+    pay.mutate({
+      ...next,
+      request: { ...next.request, ...(terms ? { acceptedTerms: true } : {}) },
+    })
+  }
 
   return (
     <div className="flex flex-col gap-10">
@@ -685,6 +717,22 @@ const CheckoutForm = ({
             </label>
           </fieldset>
         ) : null}
+        {terms && !placing && (atPickup || stripeConfigured) ? (
+          <TermsTick
+            error={untick ? tRefusals('termsNeeded') : null}
+            id={termsId}
+            links={terms}
+            onCheckedChange={(checked) => {
+              ticked.current = checked
+            }}
+            statement="checkout"
+            ref={(node) => {
+              termsTick.current = node
+              // A tick shown again starts unticked.
+              if (!node) ticked.current = false
+            }}
+          />
+        ) : null}
         {atPickup ? (
           placing ? (
             <p className="text-sm opacity-70">{t('placingOrder')}</p>
@@ -694,9 +742,7 @@ const CheckoutForm = ({
               <Button
                 className="self-start"
                 disabled={!ready || quoting}
-                onClick={() =>
-                  request && pay.mutate({ kind: 'pickup', request })
-                }
+                onClick={() => request && go({ kind: 'pickup', request })}
                 type="button"
               >
                 {t('placeOrder')}
@@ -723,7 +769,7 @@ const CheckoutForm = ({
             <Button
               className="self-start"
               disabled={!ready || starting || quoting}
-              onClick={() => request && pay.mutate({ kind: 'start', request })}
+              onClick={() => request && go({ kind: 'start', request })}
               type="button"
             >
               {starting ? t('starting') : t('toPayment')}

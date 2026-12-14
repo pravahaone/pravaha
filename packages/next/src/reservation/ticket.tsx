@@ -37,9 +37,13 @@ export type TicketProps = {
   /** Where the event is held: its name, and the zone its times are written in. */
   location?: null | { name: string; timeZone?: null | string }
   /**
+   * The cancel key a visitor's own mail carries, where the registration has
+   * no account: what cancels it. A shared pass carries none.
+   */
+  cancelKey?: string
+  /**
    * The link key a visitor opened the ticket with, where the registration
-   * has no account: what pays it when payment is due online, and cancels
-   * it.
+   * has no account: what pays it when payment is due online.
    */
   payKey?: string
   registration: Registration
@@ -74,6 +78,7 @@ export async function Ticket({
   donateHref,
   locale,
   location,
+  cancelKey,
   payKey,
   registration,
   waiver,
@@ -174,9 +179,9 @@ export async function Ticket({
             <TicketPay id={registration.id} linkKey={payKey} locale={locale} />
           </div>
         ) : null}
-        {payKey && CANCELLABLE_STATUSES.includes(registration.status) ? (
+        {cancelKey && CANCELLABLE_STATUSES.includes(registration.status) ? (
           <div className="mt-4">
-            <TicketCancel id={registration.id} linkKey={payKey} />
+            <TicketCancel cancelKey={cancelKey} id={registration.id} />
           </div>
         ) : null}
       </Section>

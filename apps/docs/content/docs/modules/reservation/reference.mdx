@@ -51,9 +51,9 @@ All paths are under `/api`. "Owner" means the member who made the booking.
 
 | Endpoint                                | Who                                               | What it does                                                                                                   |
 | --------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `POST /registrations/request`                   | A member, or a visitor with `guest` and a captcha | Registers for an event's sessions with a party and `waiverAccepted`. Answers `checkoutUrl` when paid now       |
+| `POST /registrations/request`                   | A member, or a visitor with `guest` and a captcha | Registers for an event's sessions with a party and `waiverAccepted`. Answers a member `checkoutUrl` when paid now; a visitor `{ sent: true }` |
 | `PUT /registrations/:id/change`                 | Owner, desk, `manageBookings`                     | Changes sessions or party. See [Change a registration](/docs/modules/reservation/events#change-a-registration) |
-| `POST /registrations/:id/cancel?key=`           | A visitor, with the ticket link's key             | Cancels, before the self-service deadline                                                                      |
+| `POST /registrations/:id/cancel?key=`           | A visitor, with the cancel key of their own email | Cancels, before the self-service deadline                                                                      |
 | `GET /registrations/guest-suggestions` | A signed-in member | The people the member may add as guests. See [Suggest names](/docs/modules/reservation/related-people#suggest-names) |
 | `GET /registrations/linked` | A signed-in member | The registrations others made with the member as a linked guest, as the linked guest sees them |
 | `POST /registrations/:id/not-right` | The linked guest | Tells staff the booking is not right, and changes nothing |

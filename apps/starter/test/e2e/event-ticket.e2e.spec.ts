@@ -202,7 +202,7 @@ test.describe('an event ticket', () => {
     // visible alert is the one asserted.
     await expect(
       page.locator('[data-slot="alert-description"]').filter({
-        hasText: `You're registered. Your ticket is on its way to ${email}.`,
+        hasText: `We sent the details to ${email}: your ticket, or your place on the waitlist, and how to pay where payment is due.`,
       }),
     ).toBeVisible()
 
@@ -211,10 +211,21 @@ test.describe('an event ticket', () => {
     expect(mail.subject).toBe(`You are registered for ${eventTitle}`)
     const link = /https?:\/\/\S+\/events\/check-in\/\S+/.exec(mail.text)?.[0]
     expect(link).toBeTruthy()
+    // The guest's own mail carries the key that cancels, beside the one that opens.
+    expect(new URL(link!).searchParams.get('c')).toBeTruthy()
     await page.goto(link!)
     await expect(
       page.getByRole('heading', { name: 'Your ticket' }),
     ).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Cancel/ })).toBeVisible()
+    // The view key alone, as a shared pass carries it, does not offer it.
+    const shared = new URL(link!)
+    shared.searchParams.delete('c')
+    await page.goto(shared.toString())
+    await expect(
+      page.getByRole('heading', { name: 'Your ticket' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Cancel/ })).toHaveCount(0)
     await expect(page.getByText('Walk-Up Visitor').first()).toBeVisible()
     // A guest's registration: no account was made.
     const payload = await getPayloadClient()

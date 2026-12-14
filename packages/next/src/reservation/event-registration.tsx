@@ -224,21 +224,9 @@ const VisitorRegistration = ({
           refusal(outcome.refused, t('visitor.failed')),
         )
       }
-      if (outcome.result.checkoutUrl) {
-        window.location.assign(outcome.result.checkoutUrl)
-        return
-      }
-      const status = outcome.result.status
-      setNotice(
-        t(
-          status === 'waitlisted'
-            ? 'visitor.placed.waitlisted'
-            : status === 'pending'
-              ? 'visitor.placed.pending'
-              : 'visitor.placed.confirmed',
-          { email },
-        ),
-      )
+      // The answer is the same whatever the address: what became of the
+      // registration, and the way to pay, are in the mail.
+      setNotice(t('visitor.sent', { email }))
       formApi.reset()
     },
     validators: {

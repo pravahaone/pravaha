@@ -452,6 +452,9 @@ test.describe('paying outside the processor', () => {
       await page.getByLabel('Pick up at').click()
       await page.getByRole('option', { name: locationName }).click()
       await page.getByRole('radio', { name: 'When I collect it' }).check()
+      await page
+        .getByRole('checkbox', { name: /accept the terms of use/ })
+        .check()
       await page.getByRole('button', { name: 'Place order' }).click()
       await page.waitForURL(/\/en\/account\/orders\?placed=/)
 
@@ -530,6 +533,9 @@ test.describe('paying outside the processor', () => {
       await page.getByLabel('Pick up at').click()
       await page.getByRole('option', { name: locationName }).click()
       await page.getByRole('radio', { name: 'When I collect it' }).check()
+      await page
+        .getByRole('checkbox', { name: /accept the terms of use/ })
+        .check()
       await page.getByRole('button', { name: 'Place order' }).click()
       await page.waitForURL(/\/en\/store\/orders\/[^/?]+\?key=/)
 

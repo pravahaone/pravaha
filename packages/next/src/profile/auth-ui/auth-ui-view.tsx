@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import Link from 'next/link'
 import type { AdditionalFields } from '@better-auth-ui/core'
 import { useTranslations } from 'next-intl'
@@ -11,24 +11,9 @@ import { LinkSignUp } from './link-sign-up'
 import { LostSecondStep } from './lost-second-step'
 import { useNameFields } from './name-fields'
 import { PasskeyStep } from './passkey-step'
+import { useLegalLinks, useTermsStatement } from './terms-tick'
 
 type SocialProvider = 'apple' | 'google'
-
-/** A legal document's link in a sentence; its words alone where none is published yet. */
-const legalLink = (href: null | string) =>
-  function LegalLink(chunks: ReactNode): ReactNode {
-    if (!href) return chunks
-    return (
-      <Link
-        className="underline"
-        href={href}
-        rel="noopener noreferrer"
-        target="_blank"
-      >
-        {chunks}
-      </Link>
-    )
-  }
 
 /**
  * One of the sign-in screens (`path` is the segment under
@@ -76,14 +61,8 @@ export const AuthUIView = ({
 }) => {
   const t = useTranslations('profile.auth')
   const isSignUp = path === 'sign-up'
-  const legal = useMemo(
-    () => ({
-      age: minimumAge,
-      privacy: legalLink(privacyHref),
-      terms: legalLink(termsHref),
-    }),
-    [minimumAge, privacyHref, termsHref],
-  )
+  const legal = useLegalLinks({ minimumAge, privacyHref, termsHref })
+  const statement = useTermsStatement({ minimumAge, privacyHref, termsHref })
 
   const nameFields = useNameFields(requireFirstName)
   const additionalFields = useMemo<AdditionalFields>(
@@ -91,8 +70,7 @@ export const AuthUIView = ({
       ...nameFields,
       {
         inputType: 'checkbox',
-        // One node, so the label's own layout does not split the sentence.
-        label: <span>{t.rich('consent.signup', legal)}</span>,
+        label: statement,
         name: 'acceptedTerms',
         profile: false,
         required: true,
@@ -100,7 +78,7 @@ export const AuthUIView = ({
         type: 'boolean',
       },
     ],
-    [legal, nameFields, t],
+    [nameFields, statement],
   )
 
   const providers = isSignUp

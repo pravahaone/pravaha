@@ -45,4 +45,27 @@ test.describe('what an endpoint refuses, in the visitor’s language', () => {
     )
     await expect(dialog.getByText(/already on your account/i)).toHaveCount(0)
   })
+
+  test('the answer carries the sentence for the log and the key for the page', async ({
+    context,
+    page,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    const response = await page.request.post('/api/users/request-add-email', {
+      data: { newEmail: user.email },
+    })
+
+    expect(response.status()).toBe(400)
+    expect(await response.json()).toEqual({
+      errors: [
+        {
+          data: { refusal: { key: 'profile.refusals.emailAlreadyYours' } },
+          message: 'That address is already on your account.',
+          name: 'APIError',
+        },
+      ],
+    })
+  })
 })

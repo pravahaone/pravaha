@@ -1933,6 +1933,14 @@ export interface User {
         id?: string | null;
       }[]
     | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
   /**
    * Stripe’s Customer id for this account, created when a module first needs one. Not card data; never edited by hand.
    */
@@ -1950,14 +1958,6 @@ export interface User {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -7786,7 +7786,7 @@ export interface UserMergeRequest {
   loserEmailSnapshot: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired';
   /**
-   * Started by the member from their account, which stays. It runs once both accounts confirm, without a staff step.
+   * Started by the member from their account, which stays. It runs once the member confirms the merge from both accounts, without a staff step.
    */
   memberStarted?: boolean | null;
   /**
@@ -9888,11 +9888,11 @@ export interface UsersSelect<T extends boolean = true> {
         verificationRequestedAt?: T;
         id?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
   stripeCustomerId?: T;
   bookings?: T;
   cart?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
