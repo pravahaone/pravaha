@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { dayInZone, zoneOptions, idOf } from '@pravahaone/core/lib'
+import { zoneOptions, idOf } from '@pravahaone/core/lib'
 import {
   formError,
   FormRefusal,
@@ -25,7 +25,6 @@ import {
   asksNames,
   cancelRegistration,
   requestRegistration,
-  type OpenEvent,
   type PartyMember,
   type RegistrationRow,
 } from '@pravahaone/payload-reservation/api'
@@ -38,7 +37,9 @@ import {
 import {
   awaitsVouch,
   CANCELLABLE_STATUSES,
+  eventNights,
   namesOnFile,
+  nightsBetween,
   paymentTimingOf,
   SEAT_HOLDING_STATUSES,
   type RegistrationStatus,
@@ -90,27 +91,6 @@ const NO_REGISTRATION: RegistrationForm = {
   sessionIds: [],
   staying: false,
   waiverAccepted: false,
-}
-
-/**
- * The event's nights for the sessions chosen, as the server computes them,
- * for the date inputs: each session's day on the clock of the event's
- * location.
- */
-export const resolveEventNights = (
-  sessions: readonly Pick<
-    OpenEvent['sessions'][number],
-    'endTime' | 'startTime'
-  >[],
-  timeZone?: null | string,
-) => {
-  if (sessions.length === 0) return { checkIn: '', checkOut: '' }
-  const day = (iso: string) => dayInZone(iso, timeZone)
-  const starts = sessions.map((session) => day(session.startTime)).sort()
-  const ends = sessions.map((session) => day(session.endTime)).sort()
-  const lastEnd = new Date(`${ends[ends.length - 1]}T00:00:00Z`)
-  lastEnd.setUTCDate(lastEnd.getUTCDate() + 1)
-  return { checkIn: starts[0]!, checkOut: lastEnd.toISOString().slice(0, 10) }
 }
 
 /** The `reservation.registrations` translator, handed to the helpers below. */
@@ -398,23 +378,20 @@ const RegistrationsContent = ({
   } = factsOf(values)
   const waiverSlug = waiver?.slug
   const waiverTitle = waiver?.title
-  const nights = resolveEventNights(
+  // The event's own nights, on the clock the server counts them on: the
+  // location's, else the site's.
+  const nights = eventNights(
     (selectedEvent?.sessions ?? []).filter((session) =>
       attendedSessionIds.includes(session.id),
     ),
-    selectedEvent?.location?.timeZone,
+    timeZoneOf(selectedEvent?.location) ?? siteZone,
   )
-  const nightCount =
-    nights.checkIn && nights.checkOut
-      ? Math.max(
-          1,
-          Math.round(
-            (Date.parse(`${values.checkOut || nights.checkOut}T00:00:00Z`) -
-              Date.parse(`${values.checkIn || nights.checkIn}T00:00:00Z`)) /
-              (24 * 60 * 60 * 1000),
-          ),
-        )
-      : 1
+  const nightCount = nights.checkIn
+    ? nightsBetween(
+        values.checkIn || nights.checkIn,
+        values.checkOut || nights.checkOut,
+      )
+    : 1
   // The stay type's price, for a bed whose event inherits it.
   const lodgingMode = selectedEvent?.lodging?.pricing?.mode
   const stayPricing = useStayPricing({

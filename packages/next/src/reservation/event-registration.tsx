@@ -17,6 +17,7 @@ import {
 } from '@pravahaone/payload-reservation/api'
 import { useStayPricing } from '@pravahaone/payload-reservation/client/react'
 import {
+  eventNights,
   nightsBetween,
   type Pricing,
 } from '@pravahaone/payload-reservation/lib'
@@ -29,7 +30,6 @@ import {
 import { NightsFields } from './nights-fields'
 import { PartyFields } from './party-fields'
 import { PriceChooser } from './price-chooser'
-import { resolveEventNights } from './registrations-section'
 
 /** A session the page offers, its time already worded on the event's clock. */
 type OfferedSession = {
@@ -85,7 +85,10 @@ type RegistrationProps = {
   pricing: null | Pricing | undefined
   /** The sessions still open, on the event's clock. */
   sessions: readonly OfferedSession[]
-  /** The zone of the event's location, whose days its nights are. */
+  /**
+   * The zone the event's nights are counted in: its location's, else the
+   * site's.
+   */
   timeZone: string
   /** The event's waiver, by its page where it has one; none asks for none. */
   waiver: null | { slug?: null | string; title?: null | string }
@@ -253,7 +256,7 @@ const VisitorRegistration = ({
   })
   const values = useFormValues(form)
   const bed = staysOver(values)
-  const nights = resolveEventNights(
+  const nights = eventNights(
     sessions.filter((session) => attended(values).includes(session.id)),
     timeZone,
   )

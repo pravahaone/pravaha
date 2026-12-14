@@ -4504,7 +4504,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 948
+        "lines": 962
       }
     },
     {
@@ -7753,21 +7753,15 @@
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
-        "@tanstack/react-query",
         "next",
         "next-intl"
       ],
       "registryDependencies": [
-        "button",
-        "dialog",
         "field",
         "input",
-        "ui-feedback-dialog-body",
-        "ui-feedback-form-status",
         "ui-form-form",
         "ui-layout-page-header",
-        "ui-layout-section",
-        "ui-layout-settings-card"
+        "ui-layout-section"
       ],
       "files": [
         {
@@ -7794,41 +7788,11 @@
           "path": "packages/next/src/reservation/price-chooser.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/price-chooser.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/registrations-section.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/registrations-section.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/cancel-confirm.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/cancel-confirm.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/edit-registration-party-dialog.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/edit-registration-party-dialog.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/how-to-pay.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/how-to-pay.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/linked-bookings.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/linked-bookings.tsx"
-        },
-        {
-          "path": "packages/next/src/reservation/pay-now-button.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/pay-now-button.tsx"
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 2862
+        "files": 5,
+        "lines": 1359
       }
     },
     {
@@ -8085,7 +8049,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 2044
+        "lines": 2022
       }
     },
     {

@@ -22,6 +22,8 @@ import {
   DONATION_DONATIONS_TARGET,
   giftYearOf,
   giftZoneOf,
+  isOrganizationsOwn,
+  receiptingEntityIdOf,
   standingAmountOf,
 } from '@pravahaone/payload-donation/lib'
 import { useOpenPaymentReports } from '@pravahaone/payload-payment/client/react'
@@ -31,10 +33,6 @@ import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 
 /** The letters' PDF module, with @react-pdf, loaded at the first download, not with the page. */
 const letterPdfs = () => import('./download-letter-pdf')
-
-/** True if the organization itself receipts the donation. */
-const isOrganizationsOwn = (donation: DonationRow): boolean =>
-  !donation.receiptedBy || donation.receiptedBy === 'organization'
 
 // ui-string: the letter is a tax document written in English, and what is passed to it matches it
 const LETTER_METHOD_LABELS: Record<string, string> = {
@@ -61,7 +59,9 @@ const methodKey = (method: string): string =>
  * Only a completed donation counts toward a year or gets a download, and
  * counts for what stands of it once a part was refunded; a refunded,
  * disputed or failed row is shown, labeled, so a donor who remembers
- * giving is not left wondering. Renders nothing when there are no rows.
+ * giving is not left wondering. A gift's letter and receipt are offered
+ * once `useLetterIdentities` has answered: until then the page cannot tell
+ * which legal entity received it. Renders nothing when there are no rows.
  */
 export const DonationsSection = ({
   defaultLocale,
@@ -117,16 +117,27 @@ export const DonationsSection = ({
     ) : null
   }
 
-  /** The id of the legal entity that received a donation, or `null` on a site with none. */
-  const entityIdOf = (donation: DonationRow): null | string => {
-    // What whoever keeps the ledger entered holds; with
-    // nothing entered, the entity of the donation's location.
-    if (donation.receiptingEntity) return String(donation.receiptingEntity)
-    const place = identities?.locations.find(
-      (candidate) => candidate.id === String(donation.location ?? ''),
-    )
+  /**
+   * Returns the legal entity a location's gifts go to, as the identities
+   * read answered it.
+   */
+  const entityOfLocation = (location: unknown): null | string => {
+    // The donations are read at depth 0: a location is its id.
+    const place =
+      typeof location === 'number' || typeof location === 'string'
+        ? identities?.locations.find(
+            (candidate) => candidate.id === String(location),
+          )
+        : undefined
     return place ? place.entity : (identities?.fallbackEntity ?? null)
   }
+  /**
+   * Returns the id of the legal entity that received a donation, by
+   * `receiptingEntityIdOf`, which the letter's code and its verification
+   * count by.
+   */
+  const entityIdOf = (donation: DonationRow): null | string =>
+    receiptingEntityIdOf(donation, entityOfLocation)
   const entityById = (id: null | string): LetterEntity | null =>
     identities?.entities.find((entity) => entity.id === id) ?? null
   /** Returns what a letter prints as its sender. */
@@ -255,7 +266,9 @@ export const DonationsSection = ({
         // locations of two entities. A donation a giving platform or a
         // donor-advised fund receipts is in the year's total, which is what
         // the donor donated, and in no letter of ours.
-        const receiptedDonations = completedDonations.filter(isOrganizationsOwn)
+        const receiptedDonations = identities
+          ? completedDonations.filter(isOrganizationsOwn)
+          : []
         const letters = [
           ...new Set(
             receiptedDonations.map((donation) => entityIdOf(donation)),
@@ -362,7 +375,7 @@ export const DonationsSection = ({
                               ),
                           })}
                         </span>
-                      ) : donation.status === 'completed' ? (
+                      ) : donation.status === 'completed' && identities ? (
                         <button
                           className="flex items-center gap-1.5 underline opacity-70 hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
                           disabled={downloadingKey !== null}

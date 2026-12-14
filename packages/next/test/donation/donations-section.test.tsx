@@ -2,12 +2,18 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import type { DonationRow } from '@pravahaone/payload-donation/api'
+import type {
+  DonationRow,
+  letterIdentities,
+} from '@pravahaone/payload-donation/api'
 import { donationMessages } from '@pravahaone/payload-donation/messages'
 
 import { DonationsSection } from '../../src/donation/donations-section'
 
-const rows = vi.hoisted(() => ({ donations: [] as unknown[] }))
+const rows = vi.hoisted(() => ({
+  donations: [] as unknown[],
+  identities: null as unknown,
+}))
 
 vi.mock('@tanstack/react-query', () => ({
   useMutation: () => ({ isError: false, isPending: false, mutate: vi.fn() }),
@@ -18,7 +24,7 @@ vi.mock('@pravahaone/core/react', () => ({
 vi.mock('@pravahaone/next/payment', () => ({ ReportedGifts: () => null }))
 vi.mock('@pravahaone/payload-donation/client/react', () => ({
   useDonations: () => ({ data: rows.donations }),
-  useLetterIdentities: () => ({ data: null }),
+  useLetterIdentities: () => ({ data: rows.identities }),
   useSiteName: () => ({ data: 'Example Organization' }),
 }))
 vi.mock('@pravahaone/payload-payment/client/react', () => ({
@@ -40,9 +46,43 @@ const gift = (id: number, over: Partial<DonationRow>): DonationRow => ({
   ...over,
 })
 
+type LetterIdentities = NonNullable<
+  Awaited<ReturnType<typeof letterIdentities>>
+>
+
+/** A legal entity as the identities read gives it. */
+const entity = (id: string, legalName: string) => ({
+  acknowledgment: null,
+  id,
+  legalName,
+  signatoryName: null,
+  signatoryTitle: null,
+  taxId: null,
+})
+
+/**
+ * Two locations of two legal entities: the main one's gifts are Example
+ * Organization's, the second's Example Foundation's.
+ */
+const twoEntities: LetterIdentities = {
+  entities: [
+    entity('5', 'Example Organization'),
+    entity('6', 'Example Foundation'),
+  ],
+  fallbackEntity: '5',
+  locations: [
+    { entity: '5', id: '1', name: 'Main Hall' },
+    { entity: '6', id: '2', name: 'Side Hall' },
+  ],
+}
+
 /** The account's donations as the page lists them, one line per gift, then the year's total. */
-const draw = (donations: DonationRow[]): string[] => {
+const draw = (
+  donations: DonationRow[],
+  identities: LetterIdentities | null = twoEntities,
+): string[] => {
   rows.donations = donations
+  rows.identities = identities
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
       <DonationsSection defaultLocale="en" />
@@ -95,5 +135,33 @@ describe('a donor’s donations on the account page', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+
+  it('offers one letter per legal entity, by the rule the letter’s code counts by', () => {
+    const [year = ''] = draw([
+      // Entered on the gift, and the main location's: one letter.
+      gift(1, { receiptingEntity: 5 }),
+      gift(2, { location: 1 }),
+      gift(3, {}),
+      gift(4, { location: 2 }),
+      // Received by a donor-advised fund: in no letter of ours.
+      gift(5, { location: 2, receiptedBy: 'donor-advised-fund' }),
+    ])
+    expect(year.match(/Download 2026 letter/g)).toHaveLength(2)
+    expect(year).toContain('from Example Organization')
+    expect(year).toContain('from Example Foundation')
+  })
+
+  it('offers no letter or receipt before it knows which legal entity received each gift', () => {
+    // The page would otherwise print one letter for the gift that names its
+    // entity and another for the one that takes its location's, where the
+    // server counts both toward the main location's entity.
+    const [year = '', ...lines] = draw(
+      [gift(1, { receiptingEntity: 5 }), gift(2, { location: 1 })],
+      null,
+    )
+    expect(year.match(/Download 2026 letter/g)).toBeNull()
+    expect(lines.join('')).not.toContain('Download receipt')
+    expect(lines.at(-1)).toContain('Total: $20.00')
   })
 })
