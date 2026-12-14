@@ -147,6 +147,7 @@ export const CheckoutAddressStep = ({
                     {
                       city: row.city ?? '',
                       country: row.country,
+                      dependentLocality: row.dependentLocality ?? '',
                       extendedAddress: row.extendedAddress ?? '',
                       postalCode: row.postalCode ?? '',
                       state: row.state ?? '',

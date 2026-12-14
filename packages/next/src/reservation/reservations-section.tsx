@@ -209,6 +209,7 @@ const ReservationsContent = ({
     const parts = [
       row.streetAddress,
       row.extendedAddress,
+      row.dependentLocality,
       cityState,
       row.postalCode,
     ]

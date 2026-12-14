@@ -4743,7 +4743,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 247
+        "lines": 253
       }
     },
     {
@@ -4766,7 +4766,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 147
+        "lines": 153
       }
     },
     {
@@ -5317,14 +5317,14 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 734
+        "lines": 770
       }
     },
     {
       "name": "profile-account-address-section",
       "type": "registry:block",
       "title": "AddressSection",
-      "description": "Self-service editing of the addresses array (fields/address-group.ts).",
+      "description": "The member's addresses (addresses on the user): a list with a menu of actions per address, not a form, and each action saves at once.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -5364,7 +5364,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 1001
+        "lines": 1013
       }
     },
     {
@@ -5930,7 +5930,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 361
+        "lines": 392
       }
     },
     {
@@ -6225,7 +6225,7 @@
       ],
       "meta": {
         "files": 39,
-        "lines": 5623,
+        "lines": 5635,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -8137,7 +8137,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 2007
+        "lines": 2008
       }
     },
     {
@@ -8365,7 +8365,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 2145
+        "lines": 2146
       }
     },
     {
@@ -8484,7 +8484,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1659
+        "lines": 1668
       }
     },
     {
@@ -8523,7 +8523,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 426
+        "lines": 435
       }
     },
     {
@@ -8572,7 +8572,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 582
+        "lines": 591
       }
     },
     {
@@ -8632,7 +8632,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 805
+        "lines": 808
       }
     },
     {

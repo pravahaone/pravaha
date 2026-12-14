@@ -83,6 +83,31 @@ describe('the address controls a browser can fill', () => {
     )
   })
 
+  it('give the line below the city its token, only where the country has one', () => {
+    // A combobox's visible input is `off`; its hidden one has the token.
+    const form = (country: string) =>
+      tokensOf(
+        draw(
+          <PostalAddressFields
+            idPrefix="address"
+            locale="en"
+            value={emptyPostalAddress(country)}
+            onChange={() => {}}
+          />,
+        ),
+      ).filter((token) => token !== 'off')
+    expect(form('BR')).toEqual([
+      'country',
+      'address-line1',
+      'address-line2',
+      'address-level3',
+      'address-level2',
+      'address-level1',
+      'postal-code',
+    ])
+    expect(form('US')).not.toContain('address-level3')
+  })
+
   it('give the form block’s country and state theirs, listed or written', () => {
     site.defaultCountry = 'US'
     expect(tokensOf(draw(<FormBlock country />))).toEqual(

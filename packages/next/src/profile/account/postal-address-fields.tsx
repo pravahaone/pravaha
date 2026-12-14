@@ -30,6 +30,7 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 export type PostalAddressValue = {
   city: string
   country: string
+  dependentLocality: string
   extendedAddress: string
   postalCode: string
   state: string
@@ -45,6 +46,7 @@ export type PostalAddressProblems = Partial<
 export const emptyPostalAddress = (country: string): PostalAddressValue => ({
   city: '',
   country,
+  dependentLocality: '',
   extendedAddress: '',
   postalCode: '',
   state: '',
@@ -94,6 +96,7 @@ export const postalAddressForSave = (
   return {
     city: keep('city'),
     country: value.country,
+    dependentLocality: keep('dependentLocality'),
     extendedAddress: value.extendedAddress.trim(),
     postalCode: keep('postalCode').toUpperCase(),
     state: keep('state'),
@@ -128,6 +131,7 @@ export const postalAddressLine = (
   const parts = [
     value.streetAddress,
     value.extendedAddress,
+    value.dependentLocality,
     [value.city, state].filter(Boolean).join(', '),
     value.postalCode,
     country !== defaultCountry ? countryLabel(country, locale) : '',
@@ -135,17 +139,25 @@ export const postalAddressLine = (
   return parts.filter(Boolean).join(', ')
 }
 
-const GRID_COLUMNS = ['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3']
+// Four parts (a line below the city, the city, a state and a postal code)
+// go two by two.
+const GRID_COLUMNS = [
+  '',
+  'sm:grid-cols-1',
+  'sm:grid-cols-2',
+  'sm:grid-cols-3',
+  'sm:grid-cols-2',
+]
 
 /**
  * The fields of a postal address that follow its country, for every form a
  * member writes an address in (the account's, the checkout's). The country
  * comes first; after it, the parts that country's address has, in the order
  * it reads them, named as it names them ("State", "Prefecture", "PIN
- * code", "Eircode"), a state chosen from a list where the country lists
- * them, an example postal code, and each optional part marked. The rules are
- * Google's address metadata, through `@pravahaone/core`'s `addressRules` and
- * `useAddressFormat`.
+ * code", "Eircode", "Neighborhood"), a state chosen from a list where the
+ * country lists them, an example postal code, and each optional part
+ * marked. The rules are Google's address metadata, through
+ * `@pravahaone/core`'s `addressRules` and `useAddressFormat`.
  *
  * Presentation only: the caller holds the value, runs
  * `postalAddressProblems` on submit and hands the result back as
@@ -227,6 +239,25 @@ export const PostalAddressFields = ({
   const placeParts = format.parts.filter((part) => part !== 'streetAddress')
 
   const renderPart = (part: AddressPart) => {
+    if (part === 'dependentLocality') {
+      return (
+        <div key={part} className="flex flex-col gap-1.5">
+          <Label htmlFor={id(part)}>
+            {label(
+              part,
+              t(`dependentLocalityLabel.${format.labels.dependentLocality}`),
+            )}
+          </Label>
+          <Input
+            {...fieldProps(part)}
+            autoComplete="address-level3"
+            value={value.dependentLocality}
+            onChange={(event) => set({ dependentLocality: event.target.value })}
+          />
+          {problemLine(part)}
+        </div>
+      )
+    }
     if (part === 'city') {
       return (
         <div key={part} className="flex flex-col gap-1.5">

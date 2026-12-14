@@ -8,6 +8,7 @@ import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 type Props = {
   appleUrl?: string
   googleUrl?: string
+  openStreetMapUrl?: string
   /** The link's text, already in the visitor's language; core ships no messages of its own. */
   label: string
 }
@@ -23,16 +24,22 @@ function prefersAppleMaps(): boolean {
 }
 
 /**
- * "Get Directions" for an address (`@pravahaone/payload-fields/address`). The rendered href is the
- * Google Maps link, reachable from any device; on an Apple device with both
- * links available the click opens Apple Maps instead. Nothing when the row
- * yields no link at all.
+ * "Get Directions" for an address (`@pravahaone/payload-fields/address`),
+ * with an OpenStreetMap link beside it. The button's href is the Google
+ * Maps link, reachable from any device; on an Apple device with both links
+ * available the click opens Apple Maps instead. Nothing when the row yields
+ * no link at all.
  */
-export function DirectionsLink({ appleUrl, googleUrl, label }: Props) {
-  const fallbackUrl = googleUrl || appleUrl
+export function DirectionsLink({
+  appleUrl,
+  googleUrl,
+  label,
+  openStreetMapUrl,
+}: Props) {
+  const fallbackUrl = googleUrl || appleUrl || openStreetMapUrl
   if (!fallbackUrl) return null
 
-  return (
+  const button = (
     <a
       href={fallbackUrl}
       target="_blank"
@@ -48,5 +55,21 @@ export function DirectionsLink({ appleUrl, googleUrl, label }: Props) {
       <MapPin aria-hidden className="size-4" />
       {label}
     </a>
+  )
+  if (!openStreetMapUrl || openStreetMapUrl === fallbackUrl) return button
+
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      {button}
+      <a
+        href={openStreetMapUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(buttonVariants({ variant: 'link', size: 'sm' }))}
+      >
+        {/* ui-string: the map's own name, which no language translates */}
+        OpenStreetMap
+      </a>
+    </span>
   )
 }

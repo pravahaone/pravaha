@@ -38,4 +38,43 @@ describe('an order’s shipping address', () => {
       'United States',
     ])
   })
+
+  it('prints the name and the company where the country’s format puts them', () => {
+    expect(
+      shippingAddressLines({
+        addressLine1: '123 Main St',
+        city: 'Springfield',
+        company: 'Example Organization',
+        country: 'US',
+        firstName: 'Sam',
+        lastName: 'Smith',
+        postalCode: '62701',
+        state: 'IL',
+      }),
+    ).toEqual([
+      'Sam Smith',
+      'Example Organization',
+      '123 Main St',
+      'Springfield, IL 62701',
+      'United States',
+    ])
+    // Austria writes the organization above the person.
+    expect(
+      shippingAddressLines({
+        addressLine1: 'Musterstraße 1',
+        city: 'Wien',
+        company: 'Example Organization',
+        country: 'AT',
+        firstName: 'Sam',
+        lastName: 'Smith',
+        postalCode: '1010',
+      }),
+    ).toEqual([
+      'Example Organization',
+      'Sam Smith',
+      'Musterstraße 1',
+      '1010 Wien',
+      'Austria',
+    ])
+  })
 })

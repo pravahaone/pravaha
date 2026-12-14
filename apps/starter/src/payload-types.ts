@@ -306,7 +306,7 @@ export interface Config {
     formBlock: FormBlock;
     navPromo: NavPromoBlock;
     listing: ListingBlock;
-    address: AddressBlock_F3D603CA;
+    address: AddressBlock_9417A957;
     locationHeader: LocationHeaderBlock;
   };
   collections: {
@@ -1037,7 +1037,7 @@ export interface User {
    */
   publicId?: string | null;
   /**
-   * Composed from first and last name when either is set. Better Auth requires this field and writes it directly on social sign-up, which is why it is stored rather than virtual.
+   * The name shown for this person. It is built from the name parts until the person sets their own on their account page. Better Auth requires this field and writes it directly on social sign-up, which is why it is stored rather than virtual.
    */
   name?: string | null;
   /**
@@ -1637,6 +1637,7 @@ export interface User {
         label?: string | null;
         streetAddress?: string | null;
         extendedAddress?: string | null;
+        dependentLocality?: string | null;
         city?: string | null;
         state?: string | null;
         postalCode?: string | null;
@@ -1900,6 +1901,10 @@ export interface User {
         isPrimary?: boolean | null;
         appleMapsAuid?: string | null;
         googleMapsPlaceId?: string | null;
+        /**
+         * Written node/123, way/123 or relation/123. A mapper’s edit can change it.
+         */
+        openStreetMapId?: string | null;
         latitude?: number | null;
         longitude?: number | null;
         addressValidationStatus?: string | null;
@@ -2054,6 +2059,7 @@ export interface Location {
   address?: {
     streetAddress?: string | null;
     extendedAddress?: string | null;
+    dependentLocality?: string | null;
     city?: string | null;
     state?: string | null;
     postalCode?: string | null;
@@ -2313,6 +2319,10 @@ export interface Location {
       | null;
     appleMapsAuid?: string | null;
     googleMapsPlaceId?: string | null;
+    /**
+     * Written node/123, way/123 or relation/123. A mapper’s edit can change it.
+     */
+    openStreetMapId?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     addressValidationStatus?: string | null;
@@ -2436,6 +2446,7 @@ export interface LegalEntity {
   mailingAddress?: {
     streetAddress?: string | null;
     extendedAddress?: string | null;
+    dependentLocality?: string | null;
     city?: string | null;
     state?: string | null;
     postalCode?: string | null;
@@ -2809,6 +2820,7 @@ export interface Reservation {
     address?: {
       streetAddress?: string | null;
       extendedAddress?: string | null;
+      dependentLocality?: string | null;
       city?: string | null;
       state?: string | null;
       postalCode?: string | null;
@@ -4956,6 +4968,7 @@ export interface Registration {
     address?: {
       streetAddress?: string | null;
       extendedAddress?: string | null;
+      dependentLocality?: string | null;
       city?: string | null;
       state?: string | null;
       postalCode?: string | null;
@@ -7338,14 +7351,15 @@ export interface NavPromoBlock {
  * Multiple blocks resolve to the `AddressBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "AddressBlock_F3D603CA".
+ * via the `definition` "AddressBlock_9417A957".
  */
-export interface AddressBlock_F3D603CA {
+export interface AddressBlock_9417A957 {
   addresses?:
     | {
         label?: string | null;
         streetAddress?: string | null;
         extendedAddress?: string | null;
+        dependentLocality?: string | null;
         city?: string | null;
         state?: string | null;
         postalCode?: string | null;
@@ -7605,6 +7619,7 @@ export interface AddressBlock_F3D603CA {
           | null;
         appleMapsAuid?: string | null;
         googleMapsPlaceId?: string | null;
+        openStreetMapId?: string | null;
         latitude?: number | null;
         longitude?: number | null;
         addressValidationStatus?: string | null;
@@ -9861,6 +9876,7 @@ export interface UsersSelect<T extends boolean = true> {
         label?: T;
         streetAddress?: T;
         extendedAddress?: T;
+        dependentLocality?: T;
         city?: T;
         state?: T;
         postalCode?: T;
@@ -9868,6 +9884,7 @@ export interface UsersSelect<T extends boolean = true> {
         isPrimary?: T;
         appleMapsAuid?: T;
         googleMapsPlaceId?: T;
+        openStreetMapId?: T;
         latitude?: T;
         longitude?: T;
         addressValidationStatus?: T;
@@ -11038,12 +11055,14 @@ export interface LocationsSelect<T extends boolean = true> {
     | {
         streetAddress?: T;
         extendedAddress?: T;
+        dependentLocality?: T;
         city?: T;
         state?: T;
         postalCode?: T;
         country?: T;
         appleMapsAuid?: T;
         googleMapsPlaceId?: T;
+        openStreetMapId?: T;
         latitude?: T;
         longitude?: T;
         addressValidationStatus?: T;
@@ -11104,6 +11123,7 @@ export interface LegalEntitiesSelect<T extends boolean = true> {
     | {
         streetAddress?: T;
         extendedAddress?: T;
+        dependentLocality?: T;
         city?: T;
         state?: T;
         postalCode?: T;
@@ -11341,6 +11361,7 @@ export interface RegistrationsSelect<T extends boolean = true> {
           | {
               streetAddress?: T;
               extendedAddress?: T;
+              dependentLocality?: T;
               city?: T;
               state?: T;
               postalCode?: T;
@@ -11600,6 +11621,7 @@ export interface ReservationsSelect<T extends boolean = true> {
           | {
               streetAddress?: T;
               extendedAddress?: T;
+              dependentLocality?: T;
               city?: T;
               state?: T;
               postalCode?: T;
@@ -14465,6 +14487,7 @@ export interface AddressBlock {
         label?: string | null;
         streetAddress?: string | null;
         extendedAddress?: string | null;
+        dependentLocality?: string | null;
         city?: string | null;
         state?: string | null;
         postalCode?: string | null;
@@ -14724,6 +14747,7 @@ export interface AddressBlock {
           | null;
         appleMapsAuid?: string | null;
         googleMapsPlaceId?: string | null;
+        openStreetMapId?: string | null;
         latitude?: number | null;
         longitude?: number | null;
         addressValidationStatus?: string | null;

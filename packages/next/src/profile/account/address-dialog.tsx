@@ -139,6 +139,7 @@ export const AddressDialog = ({
         postalAddressForEdit({
           city: row.city ?? '',
           country: row.country ?? defaultCountry,
+          dependentLocality: row.dependentLocality ?? '',
           extendedAddress: row.extendedAddress ?? '',
           postalCode: row.postalCode ?? '',
           state: row.state ?? '',
@@ -159,6 +160,8 @@ export const AddressDialog = ({
         streetAddress: fields.streetAddress,
         // Omitted, not sent as '', when blank.
         extendedAddress: fields.extendedAddress || undefined,
+        // Omitted, not sent as '', when blank.
+        dependentLocality: fields.dependentLocality || undefined,
         city: fields.city,
         state: fields.state,
         postalCode: fields.postalCode,
@@ -233,6 +236,8 @@ export const AddressDialog = ({
     suggested !== null &&
     (suggested.streetAddress !== entered.streetAddress ||
       (suggested.extendedAddress || '') !== (entered.extendedAddress || '') ||
+      (suggested.dependentLocality || '') !==
+        (entered.dependentLocality || '') ||
       suggested.city !== entered.city ||
       suggested.state !== entered.state ||
       suggested.postalCode !== entered.postalCode ||

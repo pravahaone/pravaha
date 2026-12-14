@@ -64,7 +64,9 @@ fields (`PostalAddressFields`), driven by Google's address metadata through
 
 - The country comes first. The fields after it are the ones that country
   uses, in its order and with its names: a state, a prefecture or a county,
-  a ZIP code, a PIN code or an Eircode.
+  a ZIP code, a PIN code or an Eircode, and a neighborhood or district
+  below the city where the country's address has one (Brazil, Mexico,
+  South Korea and 11 others).
 - A field is required where the country requires it.
 - A state is picked from the country's list and stored as its ISO 3166-2
   code.

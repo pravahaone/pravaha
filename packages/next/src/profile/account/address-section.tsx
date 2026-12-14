@@ -35,42 +35,17 @@ import { postalAddressLine } from './postal-address-fields'
 type AddressRow = NonNullable<User['addresses']>[number]
 
 /**
- * Self-service editing of the `addresses` array (`fields/address-group.ts`).
- * Staff can edit every row from `/admin`; this is the member-facing surface.
+ * The member's addresses (`addresses` on the user): a list with a menu of
+ * actions per address, not a form, and each action saves at once. Every
+ * address has Edit; Make primary and Remove are hidden for the primary
+ * one. An address may carry a `label` ("Home", "Work"), shown before it and
+ * used by the store's checkout to list it.
  *
- * A row list, not a form, matching `EmailManagementSection`: one line per
- * row, a kebab menu for the row's actions, no per-field inline editing.
- * Kebab actions fire immediately rather than sitting behind one manual
- * Save. The kebab is rendered for every row, primary included, because
- * every row has at least one action (Edit); Make primary and Remove stay
- * hidden for the primary row. `AddressDialog` explains why the editing
- * dialog is mounted once per section, driven by `editingIndex`, rather
- * than once per row with its own trigger inside each kebab.
- *
- * A row may carry a `label` ("Home", "Work"), set in `AddressDialog` and
- * shown before the address; the store's checkout lists the same rows by
- * it. Without one, the address itself identifies the row.
- *
- * No dedicated backend endpoints, unlike email. Every kebab action below
- * and `AddressDialog` PATCH the same
- * `/api/users/:id` with the whole modified `addresses` array. Addresses
- * accept a self-attested, no-verification-gate whole-array PATCH, which is
- * why one row's action can be immediate (unlike email, where adding a row
- * means proving the address first).
- *
- * `isPrimary` is a plain checkbox at the schema level (zero-or-one, not
- * exactly-one), but this UI presents it as radio-like: making one row
- * primary clears the others client-side, because "which one address is
- * primary" is the only question a member is asked. The field's own
- * `validate` holds the server-side rule this mirrors. Edit never touches
- * `isPrimary`, so the invariant holds for Edit without extra handling.
- *
- * `appleMapsAuid`/`googleMapsPlaceId` are not editable here. They are
- * staff-maintained geocoding metadata for the organization's own
- * locations; a member typing a home address has no such IDs to give. Every
- * PATCH below round-trips each existing row's full object, only ever
- * changing `isPrimary`, dropping a row, or (on Edit) the member-facing
- * fields, so whatever else a row has survives untouched.
+ * Every action and `AddressDialog` send the whole `addresses` array in one
+ * `PATCH /api/users/:id`, which the user's own access allows. Making an
+ * address primary clears the others, as the field's `validate` requires on
+ * the server. Each save sends every existing address whole, so fields this
+ * page does not edit (the staff-kept map ids) survive.
  */
 export const AddressSection = ({
   defaultCountry,
@@ -138,6 +113,7 @@ export const AddressSection = ({
       {
         city: row.city ?? '',
         country: row.country ?? defaultCountry,
+        dependentLocality: row.dependentLocality ?? '',
         extendedAddress: row.extendedAddress ?? '',
         postalCode: row.postalCode ?? '',
         state: row.state ?? '',

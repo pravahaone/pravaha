@@ -55,6 +55,7 @@ export const CheckoutGuestAddress = ({
       address: postalAddressForEdit({
         city: given?.city ?? '',
         country: given?.country ?? defaultCountry,
+        dependentLocality: '',
         extendedAddress: given?.addressLine2 ?? '',
         postalCode: given?.postalCode ?? '',
         state: given?.state ?? '',
@@ -73,7 +74,13 @@ export const CheckoutGuestAddress = ({
       const saved = postalAddressForSave(value.address)
       const address: ShippingAddressInput = {
         addressLine1: saved.streetAddress,
-        addressLine2: saved.extendedAddress || null,
+        // An order's address has no line of its own for a neighborhood or
+        // district; it goes on the second line, which prints below the
+        // street, where the countries that have one put it.
+        addressLine2:
+          [saved.extendedAddress, saved.dependentLocality]
+            .filter(Boolean)
+            .join(', ') || null,
         city: saved.city,
         company: value.company.trim() || null,
         country: saved.country,
@@ -104,6 +111,7 @@ export const CheckoutGuestAddress = ({
             {
               city: given.city,
               country: given.country,
+              dependentLocality: '',
               extendedAddress: given.addressLine2 ?? '',
               postalCode: given.postalCode ?? '',
               state: given.state ?? '',

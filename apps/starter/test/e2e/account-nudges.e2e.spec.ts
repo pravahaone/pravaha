@@ -71,7 +71,7 @@ test.describe('account nudges', () => {
     await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('2')
   })
 
-  test('the name step goes to the profile card, where the name parts are saved', async ({
+  test('the name step goes to the profile card, where the name parts and the name shown are saved', async ({
     context,
     page,
   }) => {
@@ -91,10 +91,18 @@ test.describe('account nudges', () => {
     await page.getByRole('option', { name: 'she/her' }).click()
     await profile.getByRole('button', { name: 'Save changes' }).click()
 
+    // The fixture signs up with a name the parts did not make, as a
+    // provider's sign-up does, so the parts leave it.
     const details = page.locator('#account-details')
-    await expect(details.getByText('Ada Lovelace')).toBeVisible()
+    await expect(details.getByText('E2E fixture user')).toBeVisible()
     await expect(details.getByText('(she/her)')).toBeVisible()
     await expect(card.getByText('1 of 3 done')).toBeVisible()
+
+    // The name shown is the member's own, family name first if they write it
+    // so.
+    await profile.getByLabel('Name as shown').fill('Lovelace Ada')
+    await profile.getByRole('button', { name: 'Save changes' }).click()
+    await expect(details.getByText('Lovelace Ada')).toBeVisible()
 
     // Put back to unset, the pronouns leave the name.
     await profile.getByLabel(/^Pronouns/).click()

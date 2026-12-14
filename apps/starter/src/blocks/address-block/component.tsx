@@ -2,7 +2,11 @@ import { cn } from 'cn'
 
 import type { AddressBlock as AddressBlockProps } from '@/payload-types'
 
-import { appleMapsUrl, googleMapsUrl } from '@pravahaone/core/lib'
+import {
+  appleMapsUrl,
+  googleMapsUrl,
+  openStreetMapUrl,
+} from '@pravahaone/core/lib'
 import { PostalAddress } from '@pravahaone/core/react'
 
 import { Directions } from './directions'
@@ -28,6 +32,7 @@ export function AddressBlockComponent({ className, addresses }: Props) {
           <Directions
             appleUrl={appleMapsUrl(address)}
             googleUrl={googleMapsUrl(address)}
+            openStreetMapUrl={openStreetMapUrl(address)}
           />
         </div>
       ))}

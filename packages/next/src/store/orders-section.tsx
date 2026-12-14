@@ -250,19 +250,22 @@ const paymentSentence = (
 }
 
 /**
- * The address as a parcel's label reads it: the name, the address in its
- * country's order, then the country.
+ * The address as a parcel's label reads it: the name, the company and the
+ * address in its country's order, then the country.
  */
 export const shippingAddressLines = (
   address: NonNullable<OrderRow['shippingAddress']>,
 ): string[] =>
   [
-    [address.firstName, address.lastName].filter(Boolean).join(' '),
     ...addressLines({
       city: address.city,
       country: address.country,
       extendedAddress: address.addressLine2,
+      organization: address.company,
       postalCode: address.postalCode,
+      recipient: [address.firstName, address.lastName]
+        .filter(Boolean)
+        .join(' '),
       state: address.state,
       streetAddress: address.addressLine1,
     }),

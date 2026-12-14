@@ -1,7 +1,12 @@
 import { getTranslations } from 'next-intl/server'
 
 import { serverUrl } from '@pravahaone/core/env'
-import { appleMapsUrl, googleMapsUrl, jsonLdScript } from '@pravahaone/core/lib'
+import {
+  appleMapsUrl,
+  googleMapsUrl,
+  jsonLdScript,
+  openStreetMapUrl,
+} from '@pravahaone/core/lib'
 import {
   DirectionsLink,
   PhoneLinks,
@@ -83,6 +88,7 @@ export async function LocationHeader({
                 appleUrl={appleMapsUrl(address)}
                 googleUrl={googleMapsUrl(address)}
                 label={t('directions')}
+                openStreetMapUrl={openStreetMapUrl(address)}
               />
             </div>
           </div>

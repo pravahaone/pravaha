@@ -1999,6 +1999,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "dependent_locality": {
+          "name": "dependent_locality",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "city": {
           "name": "city",
           "type": "varchar",
@@ -2039,6 +2045,12 @@
         },
         "google_maps_place_id": {
           "name": "google_maps_place_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "open_street_map_id": {
+          "name": "open_street_map_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -35074,6 +35086,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "address_dependent_locality": {
+          "name": "address_dependent_locality",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "address_city": {
           "name": "address_city",
           "type": "varchar",
@@ -35107,6 +35125,12 @@
         },
         "address_google_maps_place_id": {
           "name": "address_google_maps_place_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_open_street_map_id": {
+          "name": "address_open_street_map_id",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -35634,6 +35658,12 @@
         },
         "mailing_address_extended_address": {
           "name": "mailing_address_extended_address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mailing_address_dependent_locality": {
+          "name": "mailing_address_dependent_locality",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -41405,6 +41435,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "guest_address_dependent_locality": {
+          "name": "guest_address_dependent_locality",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
         "guest_address_city": {
           "name": "guest_address_city",
           "type": "varchar",
@@ -44586,6 +44622,12 @@
         },
         "guest_address_extended_address": {
           "name": "guest_address_extended_address",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "guest_address_dependent_locality": {
+          "name": "guest_address_dependent_locality",
           "type": "varchar",
           "primaryKey": false,
           "notNull": false
@@ -72158,6 +72200,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "d8e73c3b-3c1e-4800-a786-20d4c8aa67c9",
+  "id": "155460e4-20e9-4d22-8375-d19bb4257645",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
