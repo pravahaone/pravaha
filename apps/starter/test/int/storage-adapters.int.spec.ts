@@ -1,9 +1,20 @@
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
 import { describe, expect, it } from 'vitest'
 
+import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import type { Config } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { storageOf } from '@/adapters/storage'
+import type { StorageSettings } from '@pravahaone/core/env'
+import { siteStorage } from '@pravahaone/core/storage'
+
+/** The site's storage for `settings`, with the libraries the site passes. */
+const storageOf = (settings: StorageSettings) =>
+  siteStorage(
+    { PutObjectCommand, S3Client, s3Storage, vercelBlobStorage },
+    settings,
+  )
 
 const S3 = {
   accessKeyId: 'key',

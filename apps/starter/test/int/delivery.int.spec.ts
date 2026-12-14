@@ -74,10 +74,14 @@ describe('the delivery adapters', () => {
       args: { defaultFromAddress: string; transportOptions: unknown }
     }
     expect(built.args.defaultFromAddress).toBe('hello@s.example')
+    // A stalled server fails in seconds, not Nodemailer's minutes.
     expect(built.args.transportOptions).toEqual({
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
       host: 'smtp.s.example',
       port: 465,
       secure: true,
+      socketTimeout: 15_000,
     })
     // Nothing batches over SMTP: a mailing needs the sink, or waits.
     expect(delivery.bulkMailer).toBeUndefined()
@@ -94,7 +98,7 @@ describe('the delivery adapters', () => {
           args: { transportOptions: unknown }
         }
       ).args.transportOptions,
-    ).toEqual({ host: 'smtp.s.example', port: 587, secure: false })
+    ).toMatchObject({ host: 'smtp.s.example', port: 587, secure: false })
   })
 
   it('writes texts to the sink it names, and sends none otherwise', async () => {
@@ -127,6 +131,18 @@ describe('the delivery adapters', () => {
       TWILIO_MESSAGING_SERVICE_SID: 'MG123456789',
     })
     expect(byService.smsAdapter?.name).toBe('twilio')
-    expect(byService.smsAdapter?.defaultFrom).toBeUndefined()
+  })
+
+  it('gives a Twilio Messaging Service with no number of its own a sender', async () => {
+    const { smsAdapter } = await deliveryWith({
+      SMS_PROVIDER: 'twilio',
+      TWILIO_ACCOUNT_SID: 'AC1',
+      TWILIO_AUTH_TOKEN: 'tok',
+      TWILIO_MESSAGING_SERVICE_SID: 'MG123456789',
+    })
+    // The SMS plugin's sender is the message's, then the adapter's; with
+    // none it refuses every text before Twilio is asked. Twilio's adapter
+    // sends by the service and ignores the sender when a service is set.
+    expect(smsAdapter?.defaultFrom).toBe('MG123456789')
   })
 })

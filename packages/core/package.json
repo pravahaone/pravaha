@@ -24,6 +24,7 @@
     "./plugin": "./src/plugin/index.ts",
     "./react": "./src/react/index.ts",
     "./refusals": "./src/refusals/index.ts",
+    "./storage": "./src/storage/site-storage.ts",
     "./storage/testing": "./src/storage/testing.ts",
     "./tokens": "./src/tokens.ts",
     "./translations/languages/all": "./src/translations/index.ts",
