@@ -103,8 +103,12 @@ const SUBSCRIPTION_ACCESS: AccessDeclarations = {
   },
 }
 
-/** Registers what the platform knows of subscription; `pravaha()` calls it where the plugin is installed. */
-export const withSubscription = (config: Config): void => {
+/**
+ * Registers what the platform knows of subscription; `pravaha()` calls it
+ * where the plugin is installed. A disabled plugin sends no newsletter, so
+ * the policy's feature reads off; its webhook stays, and so does its report.
+ */
+export const withSubscription = (config: Config, disabled: boolean): void => {
   pravahaRegistry(config).describers.push(describeSubscription)
   registerCapabilities(config, 'subscription', CAPABILITIES)
   registerRoles(config, 'subscription', ROLES)
@@ -117,36 +121,40 @@ export const withSubscription = (config: Config): void => {
   })
   registerPolicy(config, {
     features: {
-      newsletters: { label: tr('core:policy.newsletters'), on: () => true },
+      newsletters: {
+        label: tr('core:policy.newsletters'),
+        on: () => !disabled,
+      },
     },
   })
 }
 
 /**
- * Subscription's part once every plugin has run: its paths and navigation,
- * which follow the account page its options name, and its collections
- * declared to the access audit, each operation wrapped so the declaration
- * rides on a function of the platform's. `pravaha()`'s closing plugin calls
- * it before the survey.
+ * Subscription's part once every plugin has run: its paths and, unless the
+ * plugin is disabled, its navigation, which follow the account page its
+ * options name, and its collections declared to the access audit, each
+ * operation wrapped so the declaration rides on a function of the
+ * platform's. `pravaha()`'s closing plugin calls it before the survey.
  */
-export const closeSubscription = (config: Config): void => {
+export const closeSubscription = (config: Config, disabled: boolean): void => {
   const { accountPath } = subscriptionOptions(config)
   reservePaths(config, 'subscription', [...SUBSCRIPTION_PATHS, accountPath])
-  registerAccountNav(config, 'subscription', [
-    {
-      href: accountPath,
-      label: 'subscription.nav.notifications',
-      icon: 'bell',
-      placement: ['account'],
-      order: 30,
-    },
-    {
-      href: `${accountPath}#account-newsletter`,
-      label: 'subscription.nav.preferences',
-      icon: 'mail',
-      placement: ['avatar'],
-      order: 20,
-    },
-  ])
+  if (!disabled)
+    registerAccountNav(config, 'subscription', [
+      {
+        href: accountPath,
+        label: 'subscription.nav.notifications',
+        icon: 'bell',
+        placement: ['account'],
+        order: 30,
+      },
+      {
+        href: `${accountPath}#account-newsletter`,
+        label: 'subscription.nav.preferences',
+        icon: 'mail',
+        placement: ['avatar'],
+        order: 20,
+      },
+    ])
   declareAccess(config, { collections: SUBSCRIPTION_ACCESS })
 }

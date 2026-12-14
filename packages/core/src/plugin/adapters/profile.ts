@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { Config, Payload } from 'payload'
 
 import {
   COOKIE_DAYS,
@@ -13,6 +13,7 @@ import {
 } from '../../access/capabilities'
 import type { AccessDeclaration } from '../../access/declare'
 import { PROFILE_DESCRIBERS } from '../../env'
+import { describeFieldEncryption } from '../../env/profile'
 import { everyLanguage, tr } from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
@@ -188,9 +189,20 @@ const EDIT_FIELDS = [
   'tiers',
 ]
 
-/** Registers what the platform knows of profile; `pravaha()` calls it where profile is installed. */
-export const withProfile = (config: Config): void => {
-  pravahaRegistry(config).describers.push(...PROFILE_DESCRIBERS)
+/**
+ * Registers what the platform knows of profile; `pravaha()` calls it where
+ * profile is installed. A disabled plugin signs nobody in or up and sets no
+ * cookie, so it adds no entry, reports only its encrypted fields and turns
+ * those policy lines off; its erasure and purge still run.
+ */
+export const withProfile = (config: Config, disabled: boolean): void => {
+  const live =
+    <T>(read: (payload: Payload) => T, off: T) =>
+    (payload: Payload): T =>
+      disabled ? off : read(payload)
+  pravahaRegistry(config).describers.push(
+    ...(disabled ? [describeFieldEncryption] : PROFILE_DESCRIBERS),
+  )
   reservePaths(config, 'profile', PROFILE_PATHS)
   registerCapabilities(config, 'profile', CAPABILITIES)
   registerRoles(config, 'profile', ROLES)
@@ -220,7 +232,7 @@ export const withProfile = (config: Config): void => {
       verifications: 'staff',
     },
   })
-  registerAccountNav(config, 'profile', PROFILE_ACCOUNT_NAV)
+  if (!disabled) registerAccountNav(config, 'profile', PROFILE_ACCOUNT_NAV)
   // A member's documents are private; a photo among them is cleaned of what
   // its camera wrote before it is stored.
   registerUploads(config, { private: ['user-documents'] })
@@ -228,7 +240,10 @@ export const withProfile = (config: Config): void => {
     features: {
       appleSignIn: {
         label: tr('core:profile.policy.appleSignIn'),
-        on: (payload) => Boolean(profileOptions(payload).social.apple),
+        on: live(
+          (payload) => Boolean(profileOptions(payload).social.apple),
+          false,
+        ),
       },
       birthdate: {
         label: tr('core:profile.policy.birthdate'),
@@ -240,17 +255,23 @@ export const withProfile = (config: Config): void => {
       },
       firstNameRequired: {
         label: tr('core:profile.policy.firstNameRequired'),
-        on: (payload) => profileOptions(payload).signup.requireFirstName,
+        on: live(
+          (payload) => profileOptions(payload).signup.requireFirstName,
+          false,
+        ),
       },
       // The viewer's browser loads the picture from Gravatar's servers.
       gravatar: {
         coveredBy: ['privacy', 'cookies'],
         label: tr('core:profile.policy.gravatar'),
-        on: (payload) => profileOptions(payload).avatars.gravatar,
+        on: live((payload) => profileOptions(payload).avatars.gravatar, false),
       },
       googleSignIn: {
         label: tr('core:profile.policy.googleSignIn'),
-        on: (payload) => Boolean(profileOptions(payload).social.google),
+        on: live(
+          (payload) => Boolean(profileOptions(payload).social.google),
+          false,
+        ),
       },
       tiers: {
         label: tr('core:profile.policy.tiers'),
@@ -260,8 +281,12 @@ export const withProfile = (config: Config): void => {
       turnstile: {
         coveredBy: ['privacy', 'cookies'],
         label: tr('core:profile.policy.turnstile'),
-        on: (payload) =>
-          profileOptions(payload).captcha?.provider === 'cloudflare-turnstile',
+        on: live(
+          (payload) =>
+            profileOptions(payload).captcha?.provider ===
+            'cloudflare-turnstile',
+          false,
+        ),
       },
     },
     values: {
@@ -285,24 +310,26 @@ export const withProfile = (config: Config): void => {
       },
       knownBrowserDays: {
         label: tr('core:profile.policy.knownBrowserDays'),
-        read: () => String(COOKIE_DAYS.knownBrowser),
+        read: live(() => String(COOKIE_DAYS.knownBrowser), null),
       },
       lastSignInMethodDays: {
         label: tr('core:profile.policy.lastSignInMethodDays'),
-        read: () => String(COOKIE_DAYS.lastSignInMethod),
+        read: live(() => String(COOKIE_DAYS.lastSignInMethod), null),
       },
       minimumAge: {
         label: tr('core:profile.policy.minimumAge'),
-        read: (payload) =>
-          String(profileOptions(payload).memberPolicy.minimumAge),
+        read: live(
+          (payload) => String(profileOptions(payload).memberPolicy.minimumAge),
+          null,
+        ),
       },
       sessionDays: {
         label: tr('core:profile.policy.sessionDays'),
-        read: () => String(COOKIE_DAYS.session),
+        read: live(() => String(COOKIE_DAYS.session), null),
       },
       trustedDeviceDays: {
         label: tr('core:profile.policy.trustedDeviceDays'),
-        read: () => String(COOKIE_DAYS.trustedDevice),
+        read: live(() => String(COOKIE_DAYS.trustedDevice), null),
       },
     },
   })

@@ -264,3 +264,33 @@ export const withAltText = (
         },
         resolver,
       })(config)
+
+/**
+ * Returns the config with the alt-text fields alone, for a disabled
+ * `pravaha()`: the same `alt` and `keywords` columns as {@link withAltText}
+ * adds, written by hand, with no vision model, endpoint, start-up step,
+ * dashboard widget, list button or hook.
+ */
+export const withAltTextFields = (
+  config: Config,
+  uploads: Pick<UploadRegistrations, 'altText' | 'altTextBy' | 'private'>,
+): Config => {
+  const added = withAltText(config, uploads, unconfiguredResolver)
+  const before = new Map(
+    (config.collections ?? []).map((collection) => [
+      collection.slug,
+      collection,
+    ]),
+  )
+  return {
+    ...added,
+    admin: config.admin,
+    collections: added.collections?.map((collection) => ({
+      ...collection,
+      admin: before.get(collection.slug)?.admin,
+      hooks: before.get(collection.slug)?.hooks,
+    })),
+    endpoints: config.endpoints,
+    onInit: config.onInit,
+  }
+}

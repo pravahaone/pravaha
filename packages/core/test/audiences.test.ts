@@ -115,7 +115,9 @@ describe('a wall', () => {
       Promise.resolve(false)) as unknown as typeof inAudience
     expect(() =>
       accessValuesPassed(asking(userWith()), choir, pending),
-    ).toThrow('`inAudience` (choir.members) answered a promise')
+    ).toThrow(
+      'access: `inAudience` (choir.members) must answer true or false at once, not a promise.',
+    )
   })
 
   it('offers Pravaha’s declared audiences from the roles, read off the config asked', () => {

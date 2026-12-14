@@ -12,24 +12,25 @@ const GOOGLE_TRANSLATE_PROJECT_VAR = 'GOOGLE_TRANSLATE_PROJECT_ID'
 
 /**
  * The translation domain of the boot-time report: which vendor answers,
- * or that none does, and how many collections and globals are kept in
- * sync, never the material.
+ * or that none does or the plugin is disabled, and how many collections
+ * and globals are kept in sync, never the material.
  */
 export const describeTranslate =
-  ({
-    collections,
-    globals,
-    provider,
-  }: ResolvedTranslateOptions): ConfigDescriber =>
+  (
+    { collections, globals, provider }: ResolvedTranslateOptions,
+    { disabled = false }: { disabled?: boolean } = {},
+  ): ConfigDescriber =>
   (): ConfigDomain => {
     const entries: ConfigEntry[] = [
       {
         envVar: GOOGLE_TRANSLATE_PROJECT_VAR,
         name: 'provider',
         source: provider ? 'env' : 'default',
-        value: provider
-          ? provider.name
-          : '(none: locales are kept in sync, nothing is translated)',
+        value: disabled
+          ? '(none: the plugin is disabled, nothing is kept in sync)'
+          : provider
+            ? provider.name
+            : '(none: locales are kept in sync, nothing is translated)',
       },
       {
         name: 'translatable',

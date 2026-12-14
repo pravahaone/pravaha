@@ -317,11 +317,14 @@ const SET_UP = {
  * roles, the stays' only where the site offers stays, its policy, whose
  * answers read the options when asked, and, where the site runs content,
  * its events in the site's search and listings; `pravaha()` calls it where
- * the plugin is installed.
+ * the plugin is installed. A disabled plugin takes no booking and offers no
+ * ticket, so the policy's features read off, as its self-service hours do;
+ * it still clears a hosted guest's contact details.
  */
 export const withReservation = (
   config: Config,
   plugins: Record<string, unknown>,
+  disabled: boolean,
 ): void => {
   // The plugin has not resolved its options yet: read as the site gave it.
   const plugin = plugins[RESERVATION_PLUGIN_SLUG] as {
@@ -365,19 +368,21 @@ export const withReservation = (
     features: {
       appleWallet: {
         label: tr('core:reservation.policy.appleWallet'),
-        on: (payload) => Boolean(reservationOptions(payload).wallet.apple),
+        on: (payload) =>
+          !disabled && Boolean(reservationOptions(payload).wallet.apple),
       },
       googleWallet: {
         label: tr('core:reservation.policy.googleWallet'),
-        on: (payload) => Boolean(reservationOptions(payload).wallet.google),
+        on: (payload) =>
+          !disabled && Boolean(reservationOptions(payload).wallet.google),
       },
       events: {
         label: tr('core:reservation.policy.events'),
-        on: () => true,
+        on: () => !disabled,
       },
       stays: {
         label: tr('core:reservation.policy.stays'),
-        on: (payload) => reservationOptions(payload).stays,
+        on: (payload) => !disabled && reservationOptions(payload).stays,
       },
     },
     values: {
@@ -392,7 +397,9 @@ export const withReservation = (
       selfServiceHours: {
         label: tr('core:reservation.policy.selfServiceHours'),
         read: (payload) =>
-          String(reservationOptions(payload).deadlines.selfServiceHours),
+          disabled
+            ? null
+            : String(reservationOptions(payload).deadlines.selfServiceHours),
       },
     },
   })
@@ -411,28 +418,30 @@ export const withReservation = (
 }
 
 /**
- * Reservation's part once every plugin has run: its paths and navigation,
- * the stays' and the house desk's only where the site offers stays, its
- * report from the options it resolved, and its collections
+ * Reservation's part once every plugin has run: its paths, and its
+ * navigation and report unless the plugin is disabled, the stays' and the
+ * house desk's only where the site offers stays, and its collections
  * declared to the access audit. `pravaha()`'s closing plugin calls it
  * before the survey.
  */
-export const closeReservation = (config: Config): void => {
+export const closeReservation = (config: Config, disabled: boolean): void => {
   const resolved = reservationOptions(config)
   const offered = (path: string) =>
     resolved.stays ||
     (path !== RESERVATIONS_PATH && !path.startsWith(`/${STAYS_SEGMENT}/`))
   reservePaths(config, 'reservation', RESERVATION_PATHS.filter(offered))
-  registerAccountNav(
-    config,
-    'reservation',
-    ACCOUNT_NAV.filter((entry) => offered(entry.href)),
-  )
-  pravahaRegistry(config).describers.push(
-    describeDeadlines(resolved),
-    describeAppleWallet(resolved),
-    describeGoogleWallet(resolved),
-  )
+  if (!disabled) {
+    registerAccountNav(
+      config,
+      'reservation',
+      ACCOUNT_NAV.filter((entry) => offered(entry.href)),
+    )
+    pravahaRegistry(config).describers.push(
+      describeDeadlines(resolved),
+      describeAppleWallet(resolved),
+      describeGoogleWallet(resolved),
+    )
+  }
   declareAccess(config, {
     collections: {
       events: {

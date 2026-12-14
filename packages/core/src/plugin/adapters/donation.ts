@@ -76,9 +76,10 @@ const ROLES: readonly RoleInput[] = [
 
 /**
  * Registers what the platform knows of donation that no option decides;
- * `pravaha()` calls it where the plugin is installed.
+ * `pravaha()` calls it where the plugin is installed. A disabled plugin
+ * takes no gift, so the policy's feature reads off.
  */
-export const withDonation = (config: Config): void => {
+export const withDonation = (config: Config, disabled: boolean): void => {
   registerCapabilities(config, 'donation', CAPABILITIES)
   registerRoles(config, 'donation', ROLES)
   registerDefaultAccess(config, 'donation', {
@@ -89,33 +90,35 @@ export const withDonation = (config: Config): void => {
   })
   registerPolicy(config, {
     features: {
-      donations: { label: tr('core:policy.donations'), on: () => true },
+      donations: { label: tr('core:policy.donations'), on: () => !disabled },
     },
   })
 }
 
 /**
- * Donation's part once every plugin has run: its pages and the account's
- * entry, which follow the account page its options name, and its
- * collections declared to the access audit. `pravaha()`'s closing plugin
- * calls it before the survey.
+ * Donation's part once every plugin has run: its pages and, unless the
+ * plugin is disabled, the account's entry, which follow the account page
+ * its options name, and its collections declared to the access audit.
+ * `pravaha()`'s closing plugin calls it before the survey.
  */
-export const closeDonation = (config: Config): void => {
+export const closeDonation = (config: Config, disabled: boolean): void => {
   const { accountPath } = donationOptions(config)
   reservePaths(config, 'donation', [
     `/${DONATION_SEGMENT}/donate`,
     `/${DONATION_SEGMENT}/verify/*`,
     accountPath,
   ])
-  registerAccountNav(config, 'donation', [
-    {
-      href: accountPath,
-      label: 'donation.nav.donations',
-      icon: 'heart',
-      placement: ['account'],
-      order: 50,
-    },
-  ])
+  if (!disabled) {
+    registerAccountNav(config, 'donation', [
+      {
+        href: accountPath,
+        label: 'donation.nav.donations',
+        icon: 'heart',
+        placement: ['account'],
+        order: 50,
+      },
+    ])
+  }
   const ledger = {
     create: asks(MANAGE_DONATIONS),
     delete: asks(MANAGE_DONATIONS),

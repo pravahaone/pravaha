@@ -188,12 +188,23 @@ const remindDaysBeforeField: Field = {
 }
 
 /**
+ * The reminder job as a disabled plugin registers it: its slug stays a
+ * value of the jobs' task column, and a run, queued before, reminds nobody.
+ */
+const idleRemindSubscribersTask: typeof remindSubscribersTask = {
+  ...remindSubscribersTask,
+  handler: () => ({ output: { result: 'skipped' } }),
+}
+
+/**
  * Once every plugin has run: where events mail, they gain the tags their
  * subscribers follow (the field the subscription plugin reads, unless the
  * site added it), the reminder setting in their newsletter group, the hook
- * that queues it, and its job; their read is declared narrowed.
+ * that queues it, and its job; their read is declared narrowed. Where
+ * either plugin is disabled, the fields and the job stay, so the schema is
+ * the same, and no reminder is queued or sent.
  */
-export const closeEventMail = (config: Config): void => {
+export const closeEventMail = (config: Config, disabled: boolean): void => {
   const options = subscriptionOptions(config)
   const listed = options.collections.find(
     ({ slug }) => (slug as string) === EVENTS,
@@ -224,15 +235,23 @@ export const closeEventMail = (config: Config): void => {
             ]
           : [field],
       ),
-      hooks: {
-        ...collection.hooks,
-        afterChange: [...(collection.hooks?.afterChange ?? []), queueReminder],
-      },
+      hooks: disabled
+        ? collection.hooks
+        : {
+            ...collection.hooks,
+            afterChange: [
+              ...(collection.hooks?.afterChange ?? []),
+              queueReminder,
+            ],
+          },
     }
   })
   config.jobs = {
     ...config.jobs,
-    tasks: [...(config.jobs?.tasks ?? []), remindSubscribersTask as never],
+    tasks: [
+      ...(config.jobs?.tasks ?? []),
+      (disabled ? idleRemindSubscribersTask : remindSubscribersTask) as never,
+    ],
   }
   // An email-only event is hidden from whoever reads events but does not
   // change them, as an email-only post is: the read is narrowed.

@@ -153,6 +153,7 @@ const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
 export const withStore = (
   config: Config,
   plugins: Record<string, unknown>,
+  disabled: boolean,
 ): void => {
   registerCapabilities(config, 'store', CAPABILITIES)
   registerRoles(config, 'store', ROLES)
@@ -177,7 +178,10 @@ export const withStore = (
     globals: { 'store-settings': 'staff' },
   })
   registerPolicy(config, {
-    features: { store: { label: tr('core:policy.store'), on: () => true } },
+    // A disabled store sells nothing, and still deletes abandoned checkouts.
+    features: {
+      store: { label: tr('core:policy.store'), on: () => !disabled },
+    },
     values: {
       abandonedCheckoutDays: {
         label: tr('core:policy.abandonedCheckoutDays'),
@@ -204,12 +208,13 @@ export const withStore = (
 }
 
 /**
- * Store's part once every plugin has run: its paths and navigation, the
- * spreadsheets' files stored where member documents are, and
- * the collections it and the ecommerce plugin make declared to the access
- * audit. `pravaha()`'s closing plugin calls it before the survey.
+ * Store's part once every plugin has run: its paths, its navigation unless
+ * the plugin is disabled, the spreadsheets' files stored where member
+ * documents are, and the collections it and the ecommerce plugin make
+ * declared to the access audit. `pravaha()`'s closing plugin calls it
+ * before the survey.
  */
-export const closeStore = (config: Config): void => {
+export const closeStore = (config: Config, disabled: boolean): void => {
   reservePaths(config, 'store', STORE_PATHS)
   // A spreadsheet of orders holds people's details: the private bucket,
   // where the site has the spreadsheets.
@@ -218,15 +223,17 @@ export const closeStore = (config: Config): void => {
       config.collections?.some((collection) => collection.slug === slug),
     ),
   })
-  registerAccountNav(config, 'store', [
-    {
-      href: ORDERS_PATH,
-      label: 'store.nav.orders',
-      icon: 'package',
-      placement: ['account'],
-      order: 55,
-    },
-  ])
+  if (!disabled) {
+    registerAccountNav(config, 'store', [
+      {
+        href: ORDERS_PATH,
+        label: 'store.nav.orders',
+        icon: 'package',
+        placement: ['account'],
+        order: 55,
+      },
+    ])
+  }
   declareAccess(config, {
     collections: {
       carts: { create: PUBLIC, delete: OWN, read: OWN, update: OWN },

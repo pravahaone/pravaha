@@ -1,4 +1,4 @@
-import { definePlugin, type Plugin } from 'payload'
+import { definePlugin, type Plugin, type PluginsMap } from 'payload'
 import { deepMergeSimple } from 'payload/shared'
 
 import { MESSAGING_PLUGIN_SLUG } from '@pravahaone/payload-messaging'
@@ -43,7 +43,7 @@ import {
 import { meta } from '../globals/globals'
 import { runJobsAccess } from '../jobs/jobs'
 import { media, MEDIA_IMAGE_SETTINGS, mediaFolders } from '../media'
-import { withAltText } from '../media/alt-text'
+import { withAltText, withAltTextFields } from '../media/alt-text'
 import { withPravahaImages } from '../media/images'
 import { MEDIA_FOLDERS_SLUG, MEDIA_SLUG, META_SLUG, USERS_SLUG } from '../slugs'
 import { withPravahaStorage, type PravahaStorage } from '../storage/storage'
@@ -106,8 +106,37 @@ const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
 /** The store plugin's slug, found among the plugins rather than imported. */
 const STORE_PLUGIN_SLUG = '@pravahaone/payload-store'
 
+/** The modules a disabled `pravaha()` disables in turn. */
+const MODULE_PLUGIN_SLUGS = [
+  CONTENT_PLUGIN_SLUG,
+  DONATION_PLUGIN_SLUG,
+  LOCATION_PLUGIN_SLUG,
+  MESSAGING_PLUGIN_SLUG,
+  PAYMENT_PLUGIN_SLUG,
+  PROFILE_PLUGIN_SLUG,
+  PUBLICATION_PLUGIN_SLUG,
+  RESERVATION_PLUGIN_SLUG,
+  STORE_PLUGIN_SLUG,
+  SUBSCRIPTION_PLUGIN_SLUG,
+  TRANSLATE_PLUGIN_SLUG,
+] as const
+
+/** Whether the plugin under `slug` is installed with `disabled: true`. */
+const disabledIn = (plugins: PluginsMap, slug: string): boolean =>
+  (plugins[slug]?.options as undefined | { disabled?: boolean })?.disabled ===
+  true
+
 /** What the platform needs from the site that cannot live in `pravaha.config.ts`. */
 export type PravahaPluginOptions = {
+  /**
+   * Whether the platform adds only what shapes the database: its
+   * collections, global and fields, so the schema stays the same. It mounts
+   * no endpoint, command, start-up step or panel view of its own, and
+   * passes `disabled: true` to every module, each keeping what its own
+   * option keeps. Access rules stay, so a disabled site is never more open.
+   * @default false
+   */
+  disabled?: boolean
   media: {
     /** Where uploads land when no storage adapter claims them, e.g. `public/media`. */
     staticDir: string
@@ -136,9 +165,20 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
   order: PLUGIN_ORDER.platform,
   plugin: ({
     config: payloadConfig,
-    options: { config, ...options },
+    options: { config, disabled = false, ...options },
     plugins,
   }) => {
+    // Each module then keeps its schema and drops its behavior, as this
+    // plugin does; Payload reads a plugin's options when it runs.
+    if (disabled) {
+      for (const slug of MODULE_PLUGIN_SLUGS) {
+        const installed = plugins[slug]
+        if (installed) {
+          installed.options = { ...installed.options, disabled: true }
+        }
+      }
+    }
+    const off = (slug: string) => disabledIn(plugins, slug)
     const { locales, defaultLocale } = config.site
     const registry = createRegistry(payloadConfig, config)
     registry.describers.push(
@@ -154,8 +194,12 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       describeAltText,
       describeAddressLookup,
     )
-    if (plugins[PROFILE_PLUGIN_SLUG]) withProfile(payloadConfig)
-    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) withSubscription(payloadConfig)
+    if (plugins[PROFILE_PLUGIN_SLUG]) {
+      withProfile(payloadConfig, off(PROFILE_PLUGIN_SLUG))
+    }
+    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
+      withSubscription(payloadConfig, off(SUBSCRIPTION_PLUGIN_SLUG))
+    }
     reservePaths(payloadConfig, 'site', config.site.reservedPaths)
     // The generated types keep the JSDoc of every translated description.
     registerDescribedTypes(payloadConfig)
@@ -175,26 +219,33 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
           label: tr('core:policy.addressLookup'),
           on: addressLookupOn,
         },
+        // A disabled platform hands images to no vision model.
         altText: {
           label: tr('core:policy.altText'),
-          on: () => altTextSettings().provider !== 'none',
+          on: () => !disabled && altTextSettings().provider !== 'none',
         },
       },
     })
     if (plugins[PAYMENT_PLUGIN_SLUG]) withPayment(payloadConfig)
-    if (plugins[CONTENT_PLUGIN_SLUG]) withContent(payloadConfig)
+    if (plugins[CONTENT_PLUGIN_SLUG]) {
+      withContent(payloadConfig, off(CONTENT_PLUGIN_SLUG))
+    }
     if (plugins[LOCATION_PLUGIN_SLUG]) {
       withLocation(payloadConfig, plugins[LOCATION_PLUGIN_SLUG])
     }
     if (plugins[PUBLICATION_PLUGIN_SLUG]) withPublication(payloadConfig)
-    if (plugins[DONATION_PLUGIN_SLUG]) withDonation(payloadConfig)
+    if (plugins[DONATION_PLUGIN_SLUG]) {
+      withDonation(payloadConfig, off(DONATION_PLUGIN_SLUG))
+    }
     if (plugins[RESERVATION_PLUGIN_SLUG]) {
-      withReservation(payloadConfig, plugins)
+      withReservation(payloadConfig, plugins, off(RESERVATION_PLUGIN_SLUG))
     }
     if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
       withEventMail(plugins)
     }
-    if (plugins[STORE_PLUGIN_SLUG]) withStore(payloadConfig, plugins)
+    if (plugins[STORE_PLUGIN_SLUG]) {
+      withStore(payloadConfig, plugins, off(STORE_PLUGIN_SLUG))
+    }
 
     payloadConfig.collections = [
       ...(payloadConfig.collections ?? []),
@@ -251,31 +302,37 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       },
       globals: { 'payload-jobs-stats': { always: true, kind: 'staff' } },
     })
+    // The panel's components read through the same query client the
+    // site's sections do.
+    const components = {
+      ...payloadConfig.admin?.components,
+      providers: [
+        ...(payloadConfig.admin?.components?.providers ?? []),
+        '@pravahaone/core/client#QueryProvider',
+      ],
+    }
     payloadConfig.admin = {
       ...payloadConfig.admin,
-      components: {
-        ...payloadConfig.admin?.components,
-        // The panel's onboarding, made from the roles of whoever signed in,
-        // and a link to the view that says what every role may do. Neither offers an act that writes.
-        afterNavLinks: [
-          ...(payloadConfig.admin?.components?.afterNavLinks ?? []),
-          '@pravahaone/core/admin#RolesNavLink',
-        ],
-        // The panel's components read through the same query client the
-        // site's sections do.
-        providers: [
-          ...(payloadConfig.admin?.components?.providers ?? []),
-          '@pravahaone/core/client#QueryProvider',
-        ],
-        views: {
-          ...payloadConfig.admin?.components?.views,
-          roles: {
-            Component: '@pravahaone/core/admin#RolesView',
-            meta: { title: 'Roles' },
-            path: '/roles',
+      components: disabled
+        ? components
+        : {
+            ...components,
+            // The panel's onboarding, made from the roles of whoever signed
+            // in, and a link to the view that says what every role may do.
+            // Neither offers an act that writes.
+            afterNavLinks: [
+              ...(payloadConfig.admin?.components?.afterNavLinks ?? []),
+              '@pravahaone/core/admin#RolesNavLink',
+            ],
+            views: {
+              ...payloadConfig.admin?.components?.views,
+              roles: {
+                Component: '@pravahaone/core/admin#RolesView',
+                meta: { title: 'Roles' },
+                path: '/roles',
+              },
+            },
           },
-        },
-      },
       // The site's zone is Payload's default for its zoned fields, and
       // is offered among them where the default list lacks it. It is the
       // one site zone: the pages read it from the config, the server from
@@ -346,24 +403,30 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       access: { run: runJobsAccess, ...payloadConfig.jobs?.access },
     }
 
-    const cli = payloadConfig.cli || {}
-    payloadConfig.cli = {
-      ...cli,
-      commands: {
-        'access:check': accessCheck,
-        'config:show': configShow,
-        'locales:check': localesCheck,
-        'migrate:baseline': migrateBaseline,
-        'migrate:check': migrateCheck,
-        'migrate:regenerate': migrateRegenerate,
-        'roles:describe': describeRoles,
-        'routes:check': routesCheck,
-        'types:check': typesCheck,
-        'users:grant-role': grantRole,
-        'users:list': listUsers,
-        'users:revoke-role': revokeRole,
-        ...cli.commands,
-      },
+    // The commands and the start-up steps act, so a disabled platform stops
+    // here, as Payload's plugin template does once the schema is in place.
+    if (disabled) return payloadConfig
+
+    // `cli: false` turns Payload's CLI off, which the commands must not undo.
+    if (payloadConfig.cli !== false) {
+      payloadConfig.cli = {
+        ...payloadConfig.cli,
+        commands: {
+          'access:check': accessCheck,
+          'config:show': configShow,
+          'locales:check': localesCheck,
+          'migrate:baseline': migrateBaseline,
+          'migrate:check': migrateCheck,
+          'migrate:regenerate': migrateRegenerate,
+          'roles:describe': describeRoles,
+          'routes:check': routesCheck,
+          'types:check': typesCheck,
+          'users:grant-role': grantRole,
+          'users:list': listUsers,
+          'users:revoke-role': revokeRole,
+          ...payloadConfig.cli?.commands,
+        },
+      }
     }
 
     // The report goes first so the configuration is in the log before
@@ -437,9 +500,11 @@ const oneSiteZone = (
  * What runs once every plugin has, whatever order they were listed in: the
  * Sharp transformer over every image collection a module registered, the
  * storage adapters over every upload collection, the alt-text plugin over
- * the collections that exist, the steps modules asked for
+ * the collections that exist (its fields alone where `pravaha()` is
+ * disabled), the steps modules asked for
  * (`registerAfterPlugins`), then the platform's part of the users
- * collection (`withPlatformUsers`), the people fields' guard, the guard on
+ * collection (`withPlatformUsers`, its `/users/me` answer only where
+ * `pravaha()` is enabled), the people fields' guard, the guard on
  * what an agent saves and deletes with the record of which API saved, and
  * the deny-by-default survey of each collection's own access as the last plugin left
  * it, before Payload wraps it, with the endpoints mounted by then.
@@ -449,8 +514,12 @@ const pravahaClosePlugin = definePlugin({
   order: PLUGIN_ORDER.closing,
   plugin: ({ config: initial, plugins }) => {
     const registry = pravahaRegistry(initial)
+    const disabled = plugins[PRAVAHA_PLUGIN_SLUG]?.options.disabled === true
+    const off = (slug: string) => disabledIn(plugins, slug)
     // Translate's feature before messaging's, the order the policy lists them in.
-    if (plugins[TRANSLATE_PLUGIN_SLUG]) withTranslate(initial)
+    if (plugins[TRANSLATE_PLUGIN_SLUG]) {
+      withTranslate(initial, off(TRANSLATE_PLUGIN_SLUG))
+    }
     if (plugins[MESSAGING_PLUGIN_SLUG]) withMessaging(initial)
     // The modules' uploads before the storage is built over them, and content's feature tags once translate and messaging have
     // declared theirs.
@@ -463,19 +532,31 @@ const pravahaClosePlugin = definePlugin({
       registry.uploads,
       plugins[PRAVAHA_PLUGIN_SLUG]?.options.storage,
     )
-    config = withAltText(config, registry.uploads)
-    config = withPravahaDashboard(config, registry.uploads.altText.size > 0)
+    if (disabled) config = withAltTextFields(config, registry.uploads)
+    else {
+      config = withAltText(config, registry.uploads)
+      config = withPravahaDashboard(config, registry.uploads.altText.size > 0)
+    }
     for (const step of registry.afterPlugins) step(config, registry)
     if (plugins[PROFILE_PLUGIN_SLUG]) closeProfile(config)
-    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) closeSubscription(config)
-    if (plugins[DONATION_PLUGIN_SLUG]) closeDonation(config)
-    if (plugins[RESERVATION_PLUGIN_SLUG]) closeReservation(config)
-    if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      closeEventMail(config)
+    if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
+      closeSubscription(config, off(SUBSCRIPTION_PLUGIN_SLUG))
     }
-    if (plugins[STORE_PLUGIN_SLUG]) closeStore(config)
+    if (plugins[DONATION_PLUGIN_SLUG]) {
+      closeDonation(config, off(DONATION_PLUGIN_SLUG))
+    }
+    if (plugins[RESERVATION_PLUGIN_SLUG]) {
+      closeReservation(config, off(RESERVATION_PLUGIN_SLUG))
+    }
+    if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
+      closeEventMail(
+        config,
+        off(RESERVATION_PLUGIN_SLUG) || off(SUBSCRIPTION_PLUGIN_SLUG),
+      )
+    }
+    if (plugins[STORE_PLUGIN_SLUG]) closeStore(config, off(STORE_PLUGIN_SLUG))
     if (plugins[PAYMENT_PLUGIN_SLUG]) closePayment(config)
-    withPlatformUsers(config)
+    withPlatformUsers(config, disabled)
     guardUsersFields(config)
     guardAgentWrites(config, registry.config.access.agents)
     recordUpdatedVia(config, registry.config.access.agents)

@@ -5,6 +5,8 @@ import type {
   SanitizedConfig,
 } from 'payload'
 
+import { answered as answeredOf } from '@pravahaone/shared/payload'
+
 import { accessOf, capabilityScope, userCan } from './capabilities'
 import { capabilityAccess } from './declare'
 
@@ -40,12 +42,8 @@ export type ScopedPermission = (args: {
  * a `Where` would otherwise read as yes, or, compared to `true`, lock
  * everyone out with no word why.
  */
-export const answered = (answer: unknown, permission: string): boolean => {
-  if (typeof answer === 'boolean') return answer
-  throw new Error(
-    `access: the permission ${permission} answered ${answer instanceof Promise ? 'a promise' : typeof answer}; a permission answers true or false at once.`,
-  )
-}
+export const answered = (answer: unknown, permission: string): boolean =>
+  answeredOf('access', permission, answer)
 
 /**
  * A module's access helpers over the site's permissions: `permissions` names each one's capability, `readAccess` reads them

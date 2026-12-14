@@ -149,9 +149,10 @@ const ROLES: readonly RoleInput[] = [
 /**
  * Registers what the platform knows of content that no slug decides;
  * `pravaha()` calls it where the plugin is installed. The policy reads the
- * forms when it is read.
+ * forms when it is read. A disabled plugin nudges nobody; its task still
+ * deletes the submissions their forms keep no longer.
  */
-export const withContent = (config: Config): void => {
+export const withContent = (config: Config, disabled: boolean): void => {
   registerCapabilities(config, 'content', CAPABILITIES)
   registerRoles(config, 'content', ROLES)
   reservePaths(config, 'content', CONTENT_PATHS)
@@ -177,7 +178,7 @@ export const withContent = (config: Config): void => {
       },
     },
   })
-  registerAdminNudges(config, 'legal', legalNudges)
+  if (!disabled) registerAdminNudges(config, 'legal', legalNudges)
 }
 
 const READS_DRAFTS = [MANAGE_PAGES, MANAGE_POSTS, AUTHOR_POSTS]

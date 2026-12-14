@@ -117,10 +117,15 @@ export const withPayment = (config: Config): void => {
           return minutes === null ? null : String(minutes)
         },
       },
+      // Without a feed, which a disabled plugin drops, nothing is flagged.
       unfoundZelleBusinessDays: {
         label: tr('core:policy.unfoundZelleBusinessDays'),
-        read: (payload) =>
-          String(paymentOptions(payload).bank.unfoundAfterBusinessDays),
+        read: (payload) => {
+          const { bank } = paymentOptions(payload)
+          return bank.feed === undefined
+            ? null
+            : String(bank.unfoundAfterBusinessDays)
+        },
       },
     },
   })

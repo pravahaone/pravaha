@@ -14,14 +14,14 @@ describe('the store’s spreadsheets', () => {
   it('keep their files in the private bucket where the site added them', () => {
     const config = configWith('orders', 'exports', 'imports')
     const registry = createRegistry(config, {} as never)
-    closeStore(config)
+    closeStore(config, false)
     expect([...registry.uploads.private]).toEqual(['exports', 'imports'])
   })
 
   it('register no files where the site has none', () => {
     const config = configWith('orders')
     const registry = createRegistry(config, {} as never)
-    closeStore(config)
+    closeStore(config, false)
     expect([...registry.uploads.private]).toEqual([])
   })
 })

@@ -1,4 +1,9 @@
-import type { CollectionConfig, Config, Field } from 'payload'
+import type {
+  CollectionAfterMeHook,
+  CollectionConfig,
+  Config,
+  Field,
+} from 'payload'
 
 import { createStampPublicIdHook } from '@pravahaone/shared/payload'
 import { COLOR_SCHEMES } from '@pravahaone/theme'
@@ -61,13 +66,35 @@ export const fallbackUsers = (): CollectionConfig => ({
 })
 
 /**
+ * The `afterMe` hook that adds what the signed-in person may do, for the
+ * browser: the roles are declared on the server, so a client component
+ * cannot work it out from `grants` and reads this list (`currentUserCan` in
+ * `@pravahaone/core/react`). It says nothing the person's own grants do
+ * not, and no server check reads it.
+ */
+const answerCapabilities: CollectionAfterMeHook = ({ req, response }) => {
+  // From `req.user`, the document the session was read into, not from the
+  // response's copy, which field access has been through.
+  const answer = response as { user?: null | Record<string, unknown> }
+  return answer.user
+    ? {
+        ...answer,
+        user: {
+          ...answer.user,
+          capabilities: capabilitiesOf(accessOf(req), req.user),
+        },
+      }
+    : response
+}
+
+/**
  * The platform's part of the users collection, added once every plugin has
  * run: the grants, first in the edit view; who may
  * open the panel, make, read, change and remove an account; the
- * capabilities `/users/me` answers with; and the color scheme among the
- * preferences.
+ * capabilities `/users/me` answers with, unless `pravaha()` is disabled;
+ * and the color scheme among the preferences.
  */
-export const withPlatformUsers = (config: Config): void => {
+export const withPlatformUsers = (config: Config, disabled = false): void => {
   const users = config.collections?.find(({ slug }) => slug === USERS_SLUG)
   if (!users) return
   // A site's own rule for each still applies, so it can only narrow ours.
@@ -113,29 +140,9 @@ export const withPlatformUsers = (config: Config): void => {
       fields: [themeField],
     })
   }
+  if (disabled) return
   users.hooks = {
     ...users.hooks,
-    // What the signed-in person may do, for the browser: the roles are
-    // declared on the server, so a client component cannot work it out from
-    // `grants` and reads this list (`currentUserCan` in
-    // `@pravahaone/core/react`). It says nothing the person's own grants do
-    // not, and no server check reads it.
-    afterMe: [
-      ...(users.hooks?.afterMe ?? []),
-      // From `req.user`, the document the session was read into, not from
-      // the response's copy, which field access has been through.
-      ({ req, response }) => {
-        const answer = response as { user?: null | Record<string, unknown> }
-        return answer.user
-          ? {
-              ...answer,
-              user: {
-                ...answer.user,
-                capabilities: capabilitiesOf(accessOf(req), req.user),
-              },
-            }
-          : response
-      },
-    ],
+    afterMe: [...(users.hooks?.afterMe ?? []), answerCapabilities],
   }
 }

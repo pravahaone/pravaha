@@ -69,10 +69,14 @@ describe('permissionHelpers()', () => {
     }
     expect(() =>
       hasAnyPermission(requestDeciding(loose, staff), 'shop.orders'),
-    ).toThrow('the permission `manageOrders` answered object')
+    ).toThrow(
+      'access: `manageOrders` must answer true or false at once, not object.',
+    )
     expect(() =>
       hasAnyPermission(requestDeciding(loose, staff), 'shop.stock'),
-    ).toThrow('the permission `manageInventory` answered a promise')
+    ).toThrow(
+      'access: `manageInventory` must answer true or false at once, not a promise.',
+    )
   })
 
   it('refuses to build a rule asking a capability no permission answers', () => {

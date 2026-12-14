@@ -69,13 +69,15 @@ const emailAdapterId = (
  * messages come from, whether the sink is on, when a message written inside
  * a write goes out, and what sends a mailing, never a key. `given` says
  * whether the site set `config.email` at all, since an adapter the
- * environment did not name is still one. The sink writes live credentials
- * to disk (verification links, one-time codes), so the report warns
- * whenever it is on.
+ * environment did not name is still one; a disabled plugin applies no
+ * sender and queues nothing.
+ *
+ * The sink writes live credentials to disk (verification links, one-time
+ * codes), so the report warns whenever it is on.
  */
 export const describeEmail =
   (
-    { mail, site }: ResolvedMessagingOptions,
+    { disabled, mail, site }: ResolvedMessagingOptions,
     { given }: { given: boolean },
   ): ConfigDescriber =>
   (env): ConfigDomain => {
@@ -112,23 +114,27 @@ export const describeEmail =
         value: `${trimmed(env[SMTP_HOST_VAR]) ?? ''}:${trimmed(env[SMTP_PORT_VAR]) ?? '587'}`,
       })
     }
+    // A disabled plugin applies no sender: the adapter's own goes out.
+    const unapplied = "(the adapter's default: the plugin is disabled)"
     entries.push({
       envVar: EMAIL_FROM_ADDRESS_VAR,
       name: 'from address',
-      source: mail.sender.address ? 'env' : 'default',
-      value:
-        mail.sender.address ??
-        (site.identity
-          ? "(the site's contact address)"
-          : "(the adapter's default)"),
+      source: mail.sender.address && !disabled ? 'env' : 'default',
+      value: disabled
+        ? unapplied
+        : (mail.sender.address ??
+          (site.identity
+            ? "(the site's contact address)"
+            : "(the adapter's default)")),
     })
     entries.push({
       envVar: EMAIL_FROM_NAME_VAR,
       name: 'from name',
-      source: mail.sender.name ? 'env' : 'default',
-      value:
-        mail.sender.name ??
-        (site.identity ? '(the site name)' : "(the adapter's default)"),
+      source: mail.sender.name && !disabled ? 'env' : 'default',
+      value: disabled
+        ? unapplied
+        : (mail.sender.name ??
+          (site.identity ? '(the site name)' : "(the adapter's default)")),
     })
     entries.push({
       envVar: MAIL_SINK_VAR,
@@ -139,9 +145,11 @@ export const describeEmail =
     entries.push({
       name: 'mail from a write',
       source: 'default',
-      value: mail.afterResponse
-        ? 'queued with the write, sent after the response'
-        : 'queued with the write, sent by the scheduled job run',
+      value: disabled
+        ? 'sent at once, not queued: the plugin is disabled'
+        : mail.afterResponse
+          ? 'queued with the write, sent after the response'
+          : 'queued with the write, sent by the scheduled job run',
     })
     entries.push({
       name: 'bulk mailer',
