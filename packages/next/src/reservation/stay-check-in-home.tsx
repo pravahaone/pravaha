@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
-import { houseDayPath } from '@pravahaone/payload-reservation/lib'
+import { buildHouseDayPath } from '@pravahaone/payload-reservation/lib'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
@@ -36,7 +36,7 @@ export async function StayCheckInHome({
               <li key={house.id}>
                 <Link
                   className="font-medium underline"
-                  href={houseDayPath(locale, house.id)}
+                  href={buildHouseDayPath(locale, house.id)}
                 >
                   {house.name}
                 </Link>

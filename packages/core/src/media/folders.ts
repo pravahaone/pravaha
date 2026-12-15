@@ -18,7 +18,7 @@ import { MEDIA_FOLDERS_SLUG } from '../slugs'
  * removing one changes where other people's files are filed, so that is
  * `media.manage`'s.
  */
-export const mediaFolders = (): CollectionConfig => ({
+export const createMediaFoldersCollection = (): CollectionConfig => ({
   slug: MEDIA_FOLDERS_SLUG,
   access: {
     create: can(MEDIA_UPLOAD_CAPABILITY, MEDIA_MANAGE_CAPABILITY),

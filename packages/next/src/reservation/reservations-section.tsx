@@ -6,13 +6,13 @@ import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
 import {
-  countryLabel,
+  getCountryLabel,
   formatPhoneDisplay,
-  zoneOptions,
+  buildDateTimeFormatOptions,
   type CountryCode,
 } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -24,7 +24,7 @@ import {
   PhoneDialog,
   useAccountUser,
 } from '@pravahaone/next/profile'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import type { RESERVATIONS_SLUG } from '@pravahaone/payload-reservation'
@@ -35,8 +35,8 @@ import {
   useStays,
 } from '@pravahaone/payload-reservation/client/react'
 import {
-  namesOnFile,
-  paymentTimingOf,
+  hasNamesOnFile,
+  getPaymentTiming,
 } from '@pravahaone/payload-reservation/lib'
 import type { User } from '@pravahaone/payload-reservation/types'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
@@ -50,7 +50,7 @@ import { OfflinePayment } from './how-to-pay'
 import { LinkedBookings } from './linked-bookings'
 import { NewReservationDialog } from './new-reservation-dialog'
 import { PayNowButton } from './pay-now-button'
-import { moneyAction, paymentLabel } from './price-chooser'
+import { getMoneyAction, formatPaymentLabel } from './price-chooser'
 
 /** The statuses a guest may still cancel a stay from. */
 export const CANCELLABLE_STATUSES = new Set(['confirmed', 'pending'])
@@ -95,7 +95,10 @@ export const ReservationsSection = ({
   locale,
   ageOfMajority,
 }: {
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
   defaultCountry: CountryCode
   /** The site's genders, labeled in the page's language. */
@@ -147,12 +150,12 @@ const ReservationsContent = ({
     format.dateTimeRange(
       new Date(start),
       new Date(end),
-      zoneOptions(
+      buildDateTimeFormatOptions(
         {
           dateStyle: 'medium',
           timeStyle: 'short',
         },
-        timeZoneOf(place) ?? siteZone,
+        getLocationTimezone(place) ?? siteZone,
       ),
     )
 
@@ -191,7 +194,7 @@ const ReservationsContent = ({
   }
 
   // A stay names its guest by both names: asked for here, not at sign-up.
-  const nameOnFile = namesOnFile(user)
+  const nameOnFile = hasNamesOnFile(user)
   const primaryAddress =
     (user.addresses ?? []).find((row) => row.isPrimary) ??
     (user.addresses ?? [])[0] ??
@@ -204,7 +207,7 @@ const ReservationsContent = ({
     nameOnFile && Boolean(primaryAddress) && Boolean(primaryPhone)
 
   const formatAddress = (row: NonNullable<User['addresses']>[number]) => {
-    const cityState = [row.city, row.state].filter(Boolean).join(', ')
+    const cityState = [row.locality, row.region].filter(Boolean).join(', ')
     const country = row.country || defaultCountry
     const parts = [
       row.streetAddress,
@@ -213,7 +216,7 @@ const ReservationsContent = ({
       cityState,
       row.postalCode,
     ]
-    if (country !== defaultCountry) parts.push(countryLabel(country, locale))
+    if (country !== defaultCountry) parts.push(getCountryLabel(country, locale))
     return parts.filter(Boolean).join(', ') || t('details.addressOnFile')
   }
 
@@ -323,14 +326,14 @@ const ReservationsContent = ({
                     >
                       {statusLabel(reservation.status)}
                     </Badge>
-                    {paymentLabel(
+                    {formatPaymentLabel(
                       reservation.payment,
                       tMoney,
                       formatAs,
                       currency,
                     ) ? (
                       <span className="text-sm text-muted-foreground">
-                        {paymentLabel(
+                        {formatPaymentLabel(
                           reservation.payment,
                           tMoney,
                           formatAs,
@@ -338,11 +341,14 @@ const ReservationsContent = ({
                         )}
                       </span>
                     ) : null}
-                    {moneyAction(reservation.status, reservation.payment) && (
+                    {getMoneyAction(
+                      reservation.status,
+                      reservation.payment,
+                    ) && (
                       <PayNowButton
                         collection={'reservations' as typeof RESERVATIONS_SLUG}
                         id={reservation.id}
-                        action={moneyAction(
+                        action={getMoneyAction(
                           reservation.status,
                           reservation.payment,
                         )!}
@@ -377,9 +383,11 @@ const ReservationsContent = ({
                       target="reservation.stays"
                     />
                   ) : null}
-                  {paymentTimingOf(reservation.payment) ? (
+                  {getPaymentTiming(reservation.payment) ? (
                     <p className="basis-full text-xs text-muted-foreground">
-                      {tMoney(`timing.${paymentTimingOf(reservation.payment)}`)}
+                      {tMoney(
+                        `timing.${getPaymentTiming(reservation.payment)}`,
+                      )}
                     </p>
                   ) : null}
                 </li>
@@ -393,7 +401,9 @@ const ReservationsContent = ({
         )}
 
         <FormStatus
-          error={formError(cancel.error, tCommon('unreachable')) ?? said}
+          error={
+            getFormErrorMessage(cancel.error, tCommon('unreachable')) ?? said
+          }
         />
 
         <div>

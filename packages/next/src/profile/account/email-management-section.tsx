@@ -6,12 +6,15 @@ import { MoreHorizontal } from 'lucide-react'
 import { useNow, useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
-import { promoteEmail, SignInAgain } from '@pravahaone/payload-profile/api'
+import {
+  promoteEmail,
+  RecentSignInRequired,
+} from '@pravahaone/payload-profile/api'
 import {
   useEmailChange,
   useEmails,
@@ -132,7 +135,7 @@ const PromoteEmailDialog = ({
             </div>
           )}
 
-          <FormStatus error={formError(promote.error, t('failed'))} />
+          <FormStatus error={getFormErrorMessage(promote.error, t('failed'))} />
 
           <DialogFooter>
             <Button
@@ -197,7 +200,7 @@ export const EmailManagementSection = ({
     const done = await change
       .mutateAsync(request)
       .catch((refused: unknown) =>
-        refused instanceof SignInAgain ? undefined : null,
+        refused instanceof RecentSignInRequired ? undefined : null,
       )
     const { address } = request
 

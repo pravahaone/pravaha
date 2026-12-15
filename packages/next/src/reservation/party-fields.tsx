@@ -6,8 +6,11 @@ import type { PartyMember } from '@pravahaone/payload-reservation/api'
 import { useGuestSuggestions } from '@pravahaone/payload-reservation/client/react'
 import type { GuestSuggestion } from '@pravahaone/payload-reservation/lib'
 
-/** A party row for a person the member picked: the booking keeps its own copy of the name, age group and gender, and the account the site named. */
-export const rowOf = (person: GuestSuggestion): PartyMember => ({
+/**
+ * Returns a party row for a person the member picked: the booking keeps its
+ * own copy of the name, age group and gender, and the person's account.
+ */
+export const buildPartyMember = (person: GuestSuggestion): PartyMember => ({
   ...(person.account === undefined ? {} : { account: person.account }),
   ageGroup: person.ageGroup ?? '',
   gender: person.gender ?? '',
@@ -16,21 +19,16 @@ export const rowOf = (person: GuestSuggestion): PartyMember => ({
 
 /**
  * The accompanying guests of a booking: the count, a row per guest (name,
- * age group, gender) and the controls to add and remove one. One component
- * for the four forms that ask (a new stay, a stay's details, a new
- * registration, a registration's change), so they cannot drift apart and
- * their text is translated once. The member making the booking is counted
- * and never listed.
+ * age group, gender) and the controls to add and remove one. The four forms
+ * that ask (a new stay, a stay's details, a new registration, a
+ * registration's change) share it, so their text is translated once. The
+ * member making the booking is counted and never listed.
  *
- * The caller owns the list and what a change does to it. Where it gives
- * `onPick` and guests are named, the signed-in member is offered the
- * people they may add (`useGuestSuggestions`), each not yet in the party,
- * and picking one hands it to `onPick`.
- * `idPrefix` keeps the inputs' ids unique where two of the forms share a
- * page. `beds` adds the per-guest bed choice a registration with lodging
- * asks for. A row asks a name only where `names` says so, and a gender,
- * from the site's `genders`, only where the booking includes lodging
- * (`lodging`).
+ * The caller owns the list and what a change does to it. With `onPick` and
+ * named guests, the member is offered the people they may add
+ * (`useGuestSuggestions`). A row asks a name only where `names` is set and a
+ * gender only where `lodging` is; `beds` adds the per-guest bed choice, and
+ * `idPrefix` keeps the ids unique where two of the forms share a page.
  */
 export const PartyFields = <Member extends PartyMember>({
   beds = false,

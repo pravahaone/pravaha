@@ -7,14 +7,14 @@ import {
   UserDocumentsSection,
 } from '@pravahaone/next/profile'
 import { getConfiguredSocialProviders } from '@pravahaone/payload-profile/auth'
-import { profileOptions } from '@pravahaone/payload-profile/options'
+import { getProfileOptions } from '@pravahaone/payload-profile/options'
 
 import type { ViewArgs } from '../shared/args'
-import { localeIn, pravahaOf } from '../shared/site'
+import { requireLocale, loadPravahaConfig } from '../shared/site'
 import { PreferencesClient } from './preferences-client'
 
-const localeOf = async ({ config, params }: ViewArgs) =>
-  localeIn(config, (await params).locale)
+const getViewLocale = async ({ config, params }: ViewArgs) =>
+  requireLocale(config, (await params).locale)
 
 /**
  * The page that closes the account: what goes and what stays, then the
@@ -24,9 +24,9 @@ export async function AccountDeleteAccountPage(args: ViewArgs) {
   return (
     <DeleteAccountClient
       eraseAfterWindow={
-        profileOptions(await args.config).recovery.eraseAfterWindow
+        getProfileOptions(await args.config).recovery.eraseAfterWindow
       }
-      locale={await localeOf(args)}
+      locale={await getViewLocale(args)}
     />
   )
 }
@@ -38,9 +38,12 @@ export function AccountDocumentsPage() {
 
 /** The Preferences tab: language, time zone and color scheme. */
 export async function AccountPreferencesPage(args: ViewArgs) {
-  const { site } = await pravahaOf(args.config)
+  const { site } = await loadPravahaConfig(args.config)
   return (
-    <PreferencesClient locale={await localeOf(args)} locales={site.locales} />
+    <PreferencesClient
+      locale={await getViewLocale(args)}
+      locales={site.locales}
+    />
   )
 }
 
@@ -50,7 +53,7 @@ export async function AccountPreferencesPage(args: ViewArgs) {
  * static shell while they do.
  */
 export async function AccountSecurityPage(args: ViewArgs) {
-  const locale = await localeOf(args)
+  const locale = await getViewLocale(args)
   const t = await getTranslations({ locale, namespace: 'profile.pages' })
   return (
     <Suspense

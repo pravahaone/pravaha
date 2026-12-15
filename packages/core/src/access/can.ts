@@ -1,7 +1,7 @@
 import type { FieldAccess } from 'payload'
 
-import { accessOf, userCanAny } from './capabilities'
-import { capabilityAccess } from './declare'
+import { getAccessRegistry, hasAnyCapability } from './capabilities'
+import { attachCapabilityDeclaration } from './declare'
 import type { BooleanAccess } from './types'
 
 /**
@@ -10,8 +10,9 @@ import type { BooleanAccess } from './types'
  * the person alone; it never narrows a result set.
  */
 export const can = (...capabilities: readonly string[]): BooleanAccess =>
-  capabilityAccess(
-    ({ req }) => userCanAny(accessOf(req), req.user, ...capabilities),
+  attachCapabilityDeclaration(
+    ({ req }) =>
+      hasAnyCapability(getAccessRegistry(req), req.user, ...capabilities),
     capabilities,
   )
 
@@ -27,7 +28,8 @@ export const can = (...capabilities: readonly string[]): BooleanAccess =>
 export const canFieldLevel = (
   ...capabilities: readonly string[]
 ): FieldAccess =>
-  capabilityAccess(
-    ({ req }) => userCanAny(accessOf(req), req.user, ...capabilities),
+  attachCapabilityDeclaration(
+    ({ req }) =>
+      hasAnyCapability(getAccessRegistry(req), req.user, ...capabilities),
     capabilities,
   )

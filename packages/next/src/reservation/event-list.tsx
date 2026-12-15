@@ -1,10 +1,13 @@
 import Link from 'next/link'
 import { getTimeZone, getTranslations } from 'next-intl/server'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { getSiteFormatter } from '@pravahaone/next/content'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
-import { eventPath, eventPlace } from '@pravahaone/payload-reservation/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
+import {
+  buildEventPath,
+  getEventVenue,
+} from '@pravahaone/payload-reservation/lib'
 import type { Event } from '@pravahaone/payload-reservation/types'
 
 /** Upcoming events, soonest first, each linking to its page. */
@@ -13,7 +16,10 @@ export async function EventList({
   events,
   locale,
 }: {
-  /** The site's country (`siteCountryOf`), which dates are written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which dates are written in with
+   * the page's language.
+   */
   country?: string
   events: readonly Event[]
   locale: string
@@ -33,12 +39,12 @@ export async function EventList({
             ? event.location
             : null
         const first = event.sessions?.[0]
-        const { heldAt } = eventPlace(event)
+        const { heldAt } = getEventVenue(event)
         return (
           <li className="flex flex-col gap-1" key={event.id}>
             <Link
               className="font-medium underline-offset-4 hover:underline"
-              href={eventPath(locale, event.slug ?? '')}
+              href={buildEventPath(locale, event.slug ?? '')}
             >
               {event.title}
             </Link>
@@ -47,12 +53,12 @@ export async function EventList({
                 ? // On the venue's clock, named, wherever the page is rendered.
                   format.dateTime(
                     new Date(first.startTime),
-                    zoneOptions(
+                    buildDateTimeFormatOptions(
                       {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       },
-                      timeZoneOf(location) ?? siteZone,
+                      getLocationTimezone(location) ?? siteZone,
                     ),
                   )
                 : ''}

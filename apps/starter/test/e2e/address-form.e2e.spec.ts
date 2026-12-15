@@ -107,7 +107,7 @@ test.describe('an address form that follows the country', () => {
       country: 'US',
       label: 'Home',
       postalCode: '62701',
-      state: 'IL',
+      region: 'IL',
     })
   })
 

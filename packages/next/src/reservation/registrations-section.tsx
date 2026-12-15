@@ -6,9 +6,9 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions, idOf } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions, getId } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -18,11 +18,11 @@ import {
   BothNamesDialog,
   useAccountUser,
 } from '@pravahaone/next/profile'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
-  asksNames,
+  shouldAskPartyNames,
   cancelRegistration,
   requestRegistration,
   type PartyMember,
@@ -35,18 +35,18 @@ import {
   useStayPricing,
 } from '@pravahaone/payload-reservation/client/react'
 import {
-  awaitsVouch,
+  isAwaitingVouch,
   CANCELLABLE_STATUSES,
-  eventNights,
-  namesOnFile,
-  nightsBetween,
-  paymentTimingOf,
+  getEventNights,
+  hasNamesOnFile,
+  countNights,
+  getPaymentTiming,
   SEAT_HOLDING_STATUSES,
   type RegistrationStatus,
 } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import {
-  refuseForm,
+  showFormError,
   useFormValues,
   usePravahaForm,
 } from '@pravahaone/ui/components/form/form'
@@ -57,9 +57,13 @@ import { EditRegistrationPartyDialog } from './edit-registration-party-dialog'
 import { DeclaredMethodField, OfflinePayment } from './how-to-pay'
 import { LinkedBookings } from './linked-bookings'
 import { NightsFields } from './nights-fields'
-import { PartyFields, rowOf } from './party-fields'
+import { PartyFields, buildPartyMember } from './party-fields'
 import { PayNowButton } from './pay-now-button'
-import { moneyAction, paymentLabel, PriceChooser } from './price-chooser'
+import {
+  getMoneyAction,
+  formatPaymentLabel,
+  PriceChooser,
+} from './price-chooser'
 
 /** A registration as the member fills it in. */
 type RegistrationForm = {
@@ -70,7 +74,7 @@ type RegistrationForm = {
   eventId: string
   /** The member's own gender, from their profile, asked where they stay. */
   gender: string
-  gift: number
+  donation: number
   lodgingChosenAmount: null | number
   party: PartyMember[]
   sessionIds: string[]
@@ -85,7 +89,7 @@ const NO_REGISTRATION: RegistrationForm = {
   declaredMethod: '',
   eventId: '',
   gender: '',
-  gift: 0,
+  donation: 0,
   lodgingChosenAmount: null,
   party: [],
   sessionIds: [],
@@ -167,7 +171,10 @@ export const RegistrationsSection = ({
   locale,
   ageOfMajority,
 }: {
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
   /** The site's genders in the page's language, asked where a bed is. */
   genders: readonly { label: string; value: string }[]
@@ -213,13 +220,13 @@ const RegistrationsContent = ({
   const dateLabel = (iso: string, place: unknown) =>
     format.dateTime(
       new Date(iso),
-      zoneOptions(SHOWN, timeZoneOf(place) ?? siteZone),
+      buildDateTimeFormatOptions(SHOWN, getLocationTimezone(place) ?? siteZone),
     )
   const spanLabel = (start: string, end: string, place: unknown) =>
     format.dateTimeRange(
       new Date(start),
       new Date(end),
-      zoneOptions(SHOWN, timeZoneOf(place) ?? siteZone),
+      buildDateTimeFormatOptions(SHOWN, getLocationTimezone(place) ?? siteZone),
     )
   // A night is a calendar day, shown as the day it names wherever it is read.
   const nightLabel = (day: string) =>
@@ -252,7 +259,7 @@ const RegistrationsContent = ({
    * in the list or preselected from its page); whether a waiver is asked and
    * which (`askedWaiver`); and whether a bed is asked for.
    */
-  const factsOf = (value: RegistrationForm) => {
+  const getFacts = (value: RegistrationForm) => {
     const selectedEvent = (events ?? []).find(
       (candidate) => String(candidate.id) === value.eventId,
     )
@@ -268,7 +275,7 @@ const RegistrationsContent = ({
         lodgingOffer === 'required' ||
         (lodgingOffer === 'optional' && value.staying),
       lodgingOffer,
-      names: selectedEvent ? asksNames(selectedEvent) : true,
+      names: selectedEvent ? shouldAskPartyNames(selectedEvent) : true,
       selectedEvent,
       // Named and linked when the event's document has a page; otherwise
       // the sentence names it generically.
@@ -287,14 +294,14 @@ const RegistrationsContent = ({
       gender: user.gender ?? '',
     },
     onSubmit: async ({ formApi, value }) => {
-      const { attendedSessionIds, lodgingAsked, names } = factsOf(value)
+      const { attendedSessionIds, lodgingAsked, names } = getFacts(value)
       try {
         const outcome = await requestRegistration({
           chosenAmount: value.chosenAmount,
           declaredMethod: value.declaredMethod || undefined,
           eventId: value.eventId,
           ...(lodgingAsked && value.gender ? { gender: value.gender } : {}),
-          gift: value.gift > 0 ? value.gift : undefined,
+          donation: value.donation > 0 ? value.donation : undefined,
           locale,
           lodging: lodgingAsked
             ? {
@@ -306,7 +313,7 @@ const RegistrationsContent = ({
             : { requested: false },
           waiverAccepted: value.waiverAccepted,
           party: value.party.map((member) => ({
-            account: idOf(member.account) ?? undefined,
+            account: getId(member.account) ?? undefined,
             ageGroup: member.ageGroup,
             gender: (lodgingAsked && member.gender) || undefined,
             name: names ? member.name : undefined,
@@ -316,7 +323,7 @@ const RegistrationsContent = ({
         })
 
         if (!outcome.ok) {
-          refuseForm(formApi, refusal(outcome.refused, t('errors.submit')))
+          showFormError(formApi, refusal(outcome.refused, t('errors.submit')))
           return
         }
 
@@ -339,13 +346,13 @@ const RegistrationsContent = ({
         formApi.reset(NO_REGISTRATION, { keepDefaultValues: true })
         await refreshRegistrations()
       } catch {
-        refuseForm(formApi, t('errors.submit'))
+        showFormError(formApi, t('errors.submit'))
       }
     },
     validators: {
       onSubmit: ({ value }) => {
-        const { asksWaiver, attendedSessionIds, names } = factsOf(value)
-        if (!namesOnFile(user)) return t('errors.names')
+        const { asksWaiver, attendedSessionIds, names } = getFacts(value)
+        if (!hasNamesOnFile(user)) return t('errors.names')
         if (!value.eventId || attendedSessionIds.length === 0) {
           return t('errors.choose')
         }
@@ -375,19 +382,19 @@ const RegistrationsContent = ({
     names,
     selectedEvent,
     waiver,
-  } = factsOf(values)
+  } = getFacts(values)
   const waiverSlug = waiver?.slug
   const waiverTitle = waiver?.title
   // The event's own nights, on the clock the server counts them on: the
   // location's, else the site's.
-  const nights = eventNights(
+  const nights = getEventNights(
     (selectedEvent?.sessions ?? []).filter((session) =>
       attendedSessionIds.includes(session.id),
     ),
-    timeZoneOf(selectedEvent?.location) ?? siteZone,
+    getLocationTimezone(selectedEvent?.location) ?? siteZone,
   )
   const nightCount = nights.checkIn
-    ? nightsBetween(
+    ? countNights(
         values.checkIn || nights.checkIn,
         values.checkOut || nights.checkOut,
       )
@@ -399,7 +406,7 @@ const RegistrationsContent = ({
       Boolean(selectedEvent) &&
       lodgingOffer !== 'none' &&
       (!lodgingMode || lodgingMode === 'inherit'),
-    stayType: idOf(selectedEvent?.lodging?.stayTypes?.[0]),
+    stayType: getId(selectedEvent?.lodging?.stayTypes?.[0]),
   })
   const lodgingPricing =
     selectedEvent?.lodging?.pricing?.mode &&
@@ -583,7 +590,7 @@ const RegistrationsContent = ({
                     }
                     onPick={(person) =>
                       field.pushValue({
-                        ...rowOf(person),
+                        ...buildPartyMember(person),
                         needsBed: lodgingAsked,
                       })
                     }
@@ -629,19 +636,21 @@ const RegistrationsContent = ({
                 <PriceChooser
                   chosen={values.chosenAmount}
                   currency={currency}
-                  gift={values.gift}
+                  donation={values.donation}
                   guestCount={values.party.length + 1}
                   idPrefix="registration"
                   onChosen={(amount) =>
                     form.setFieldValue('chosenAmount', amount)
                   }
-                  onGift={(amount) => form.setFieldValue('gift', amount)}
+                  onDonation={(amount) =>
+                    form.setFieldValue('donation', amount)
+                  }
                   pricing={selectedEvent.pricing}
                   sessions={Math.max(1, attendedSessionIds.length)}
                   subject="registration"
                 />
               ) : null}
-              {awaitsVouch(selectedEvent?.pricing, {
+              {isAwaitingVouch(selectedEvent?.pricing, {
                 amountAgreed: 1,
                 settlement: selectedEvent?.pricing?.settlement ?? 'on-arrival',
               }) &&
@@ -675,7 +684,7 @@ const RegistrationsContent = ({
                 />
               ) : null}
 
-              {namesOnFile(user) ? null : (
+              {hasNamesOnFile(user) ? null : (
                 // A registration names its guest by both names; sign-up asks
                 // for as little as it can, so they are asked for here.
                 <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -734,13 +743,13 @@ const RegistrationsContent = ({
                       {stayLabel(registration, t)
                         ? ` · ${stayLabel(registration, t)}`
                         : ''}
-                      {paymentLabel(
+                      {formatPaymentLabel(
                         registration.payment,
                         tMoney,
                         formatAs,
                         currency,
                       )
-                        ? ` · ${paymentLabel(registration.payment, tMoney, formatAs, currency)}`
+                        ? ` · ${formatPaymentLabel(registration.payment, tMoney, formatAs, currency)}`
                         : ''}
                     </span>
                     {registration.ticketCode &&
@@ -754,11 +763,14 @@ const RegistrationsContent = ({
                           {t('list.ticket')}
                         </Link>
                       )}
-                    {moneyAction(registration.status, registration.payment) && (
+                    {getMoneyAction(
+                      registration.status,
+                      registration.payment,
+                    ) && (
                       <PayNowButton
                         collection="registrations"
                         id={registration.id}
-                        action={moneyAction(
+                        action={getMoneyAction(
                           registration.status,
                           registration.payment,
                         )!}
@@ -801,10 +813,10 @@ const RegistrationsContent = ({
                       target="reservation.registrations"
                     />
                   ) : null}
-                  {paymentTimingOf(registration.payment) ? (
+                  {getPaymentTiming(registration.payment) ? (
                     <p className="basis-full text-xs text-muted-foreground">
                       {tMoney(
-                        `timing.${paymentTimingOf(registration.payment)}`,
+                        `timing.${getPaymentTiming(registration.payment)}`,
                       )}
                     </p>
                   ) : null}
@@ -813,7 +825,10 @@ const RegistrationsContent = ({
             })}
           </ul>
           <FormStatus
-            error={formError(cancel.error, tCommon('unreachable')) ?? unopened}
+            error={
+              getFormErrorMessage(cancel.error, tCommon('unreachable')) ??
+              unopened
+            }
           />
         </SettingsCard>
       ) : null}

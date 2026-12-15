@@ -5,7 +5,7 @@ import { getTranslations } from 'next-intl/server'
 import { RichText } from '@pravahaone/next/content'
 import {
   IDENTIFIER_TYPE_OPTIONS,
-  productPath,
+  buildProductPath,
 } from '@pravahaone/payload-store/lib'
 import type {
   Media as MediaType,
@@ -105,7 +105,10 @@ export async function ProductDetail({
                       >
                         <Link
                           className="text-muted-foreground transition-colors hover:text-foreground"
-                          href={productPath(locale, bundledProduct.slug ?? '')}
+                          href={buildProductPath(
+                            locale,
+                            bundledProduct.slug ?? '',
+                          )}
                         >
                           {bundledProduct.title}
                         </Link>

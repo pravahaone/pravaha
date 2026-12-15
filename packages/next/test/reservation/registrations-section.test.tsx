@@ -2,10 +2,10 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { prerender } from 'react-dom/static'
 import { describe, expect, it, vi } from 'vitest'
 
-import { dayInZone } from '@pravahaone/core/lib'
+import { getDayInZone } from '@pravahaone/core/lib'
 import type { OpenEvent } from '@pravahaone/payload-reservation/api'
-import { reservationMessages } from '@pravahaone/payload-reservation/messages'
-import { lodgingNights } from '@pravahaone/payload-reservation/server'
+import { getReservationMessages } from '@pravahaone/payload-reservation/messages'
+import { getLodgingNights } from '@pravahaone/payload-reservation/server'
 
 import { RegistrationsSection } from '../../src/reservation/registrations-section'
 
@@ -36,7 +36,7 @@ vi.mock('@pravahaone/payload-reservation/client/react', () => ({
   useStayPricing: () => null,
 }))
 
-const en = (await reservationMessages('en')) as AbstractIntlMessages
+const en = (await getReservationMessages('en')) as AbstractIntlMessages
 
 const SITE_ZONE = 'America/Chicago'
 
@@ -91,7 +91,7 @@ describe("the member's registration form", () => {
     ['with no location, on the site’s clock', undefined, SITE_ZONE],
     [
       'at a location, on its clock',
-      { id: 2, name: 'Main Hall', timeZone: 'Asia/Kolkata' },
+      { id: 2, name: 'Main Hall', timezone: 'Asia/Kolkata' },
       'Asia/Kolkata',
     ],
   ])(
@@ -99,17 +99,17 @@ describe("the member's registration form", () => {
     async (_, location, zone) => {
       const event = retreat(location)
       const html = await draw(event)
-      const server = lodgingNights(
+      const server = getLodgingNights(
         { lodging: { nights: 'extendable' } } as never,
         event.sessions,
         {},
         zone,
       )
       expect(bound(html, 'registration-check-in', 'max')).toBe(
-        dayInZone(server.checkIn, zone),
+        getDayInZone(server.checkIn, zone),
       )
       expect(bound(html, 'registration-check-out', 'min')).toBe(
-        dayInZone(server.checkOut, zone),
+        getDayInZone(server.checkOut, zone),
       )
     },
   )

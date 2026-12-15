@@ -34,15 +34,15 @@ const fieldNamed = (
 describe("a plugin's field refusal", () => {
   it("is worded in the panel's language", async () => {
     const config = await configPromise
-    const validatorOf = (collection: string, name: string) =>
+    const getValidator = (collection: string, name: string) =>
       (
         fieldNamed(
           config.collections.find(({ slug }) => slug === collection)!.fields,
           name,
         ) as { validate: Validate }
       ).validate
-    const label = validatorOf('locations', 'label')
-    const slug = validatorOf('legal-documents', 'slug')
+    const label = getValidator('locations', 'label')
+    const slug = getValidator('legal-documents', 'slug')
     const twice = { phones: [{ label: 'Office' }, { label: 'Office' }] }
 
     for (const [language, sameLabel, slashed] of [

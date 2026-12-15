@@ -41,8 +41,8 @@ platform's one webhook route. The [location](/docs/modules/location) module
 is optional: without it, every order ships and no stock is counted.
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
-import { holdersOf } from '@pravahaone/core/plugin'
+import { createRolePermissions } from '@pravahaone/core/access'
+import { createHolderRecipients } from '@pravahaone/core/plugin'
 import {
   LOCATION_PERMISSIONS,
   locationPlugin,
@@ -54,19 +54,19 @@ import {
 import { STORE_PERMISSIONS, storePlugin } from '@pravahaone/payload-store'
 
 plugins: [
-  profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
-  paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), stripe }),
+  profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS) }),
+  paymentPlugin({ access: createRolePermissions(PAYMENT_PERMISSIONS), stripe }),
   ...content({
-    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
-    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+    access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) },
   }),
   locationPlugin({
-    access: fromRoles(LOCATION_PERMISSIONS),
+    access: createRolePermissions(LOCATION_PERMISSIONS),
     collections: ['pages', 'posts'],
   }),
   storePlugin({
-    access: fromRoles(STORE_PERMISSIONS),
-    notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) },
+    access: createRolePermissions(STORE_PERMISSIONS),
+    notify: { orders: createHolderRecipients(STORE_PERMISSIONS.manageOrders) },
   }),
   searchIndex,
   translate(),
@@ -94,8 +94,8 @@ events.
 
 | Option                                                                                                 | Type                                          | Description                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------ | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`                                                                                               | `object`                                      | Required. Who may `manageProducts`, `manageInventory`, `manageOrders` and `manageStoreSettings`, each `({ req }) => boolean`. A customer can always read and change their own carts and orders. A Pravaha site passes `fromRoles(STORE_PERMISSIONS)`. |
-| `notify.orders`                                                                                        | `({ payload, req }) => string[]`              | Required. The email addresses told of an order to fulfill, a hold to charge, and a card payment that does not match its order or is disputed. `() => []` tells nobody. A Pravaha site passes `holdersOf(STORE_PERMISSIONS.manageOrders)`.             |
+| `access`                                                                                               | `object`                                      | Required. Who may `manageProducts`, `manageInventory`, `manageOrders` and `manageStoreSettings`, each `({ req }) => boolean`. A customer can always read and change their own carts and orders. A Pravaha site passes `createRolePermissions(STORE_PERMISSIONS)`. |
+| `notify.orders`                                                                                        | `({ payload, req }) => string[]`              | Required. The email addresses told of an order to fulfill, a hold to charge, and a card payment that does not match its order or is disputed. `() => []` tells nobody. A Pravaha site passes `createHolderRecipients(STORE_PERMISSIONS.manageOrders)`.             |
 | `currency`                                                                                             | `string`                                      | The one currency the store sells in, as a three-letter ISO 4217 code: the site's `currency`. US dollars by default. Prices are whole numbers in its smallest unit. Pass the same code to `StoreProvider`.                                             |
 | `weightUnit`                                                                                           | `'g' \| 'oz'`                                 | The unit product weights and shipping bands are entered in: `'g'` (the default) or `'oz'`. Weights are never converted.                                                                                                                               |
 | `payAtPickup`                                                                                          | `boolean`                                     | Lets an order collected at a location be paid when it is collected. Off by default. Turning it on adds a payment method, which is a schema change, and needs the location module. See [Payment at pickup](#payment-at-pickup).                        |
@@ -104,9 +104,9 @@ events.
 | `taxRates` | `{ country, region?, taxClass?, percent }[]` | The tax rates by the order's destination. None by default, which taxes nothing. See [Prices, shipping and tax](#prices-shipping-and-tax). |
 | `volumeTiers` | `{ threshold, percent }[]` | The storewide volume discount: the highest tier a cart's subtotal reaches comes off the whole order. None by default. See [Prices, shipping and tax](#prices-shipping-and-tax). |
 | `disabled`                                                                                             | `boolean`                                     | Adds only what shapes the database, so its schema stays the same: the module's collections and the ecommerce plugin's, its fields on accounts and locations, and its four job tasks. No route, endpoint, admin component or Stripe event handler, and saving an order charges, refunds and emails nothing. Of the tasks, only the daily deletion of abandoned checkouts still runs. Off by default. |
-| `currentTermsVersion` | `(payload) => Promise<PublishedTerms \| null>` | The terms of use in force. While it returns the published terms, with a version label or without, every order needs the buyer's tick and records the version accepted. A Pravaha site passes the content module's `publishedTermsVersion`. See [The terms of use](#the-terms-of-use). |
+| `currentTermsVersion` | `(payload) => Promise<PublishedTerms \| null>` | The terms of use in force. While it returns the published terms, with a version label or without, every order needs the buyer's tick and records the version accepted. A Pravaha site passes the content module's `getTermsVersion`. See [The terms of use](#the-terms-of-use). |
 | `captcha.verify`                                                                                       | `(token, action) => Promise<{ ok, reason? }>` | Checks a captcha before a guest's payment opens, with the action `checkout`. Signed-in customers are not checked. A Pravaha site passes Turnstile's (`turnstileCaptcha`).                                                                             |
-| `slugs.users`, `slugs.media`                                                                           | `string`                                      | The auth collection whose accounts are the customers, and the upload collection product images come from. Defaults `users` and `media`.                                                                                                               |
+| `slugMap.users`, `slugMap.media`                                                                       | `string`                                      | The auth collection whose accounts are the customers, and the upload collection product images come from. Defaults `users` and `media`.                                                                                                               |
 | `overrides.categories`, `overrides.productCollections`, `overrides.coupons` | `CollectionOverride` | `({ defaultCollection }) => CollectionConfig` for the store's own collections, as Payload's ecommerce plugin takes. The slug cannot change. |
 | `revalidate`                                                                                           | `{ path(path), tag(tag) }`                    | The site's cache purge functions, `{ path, tag }`. The store works out a product's pages and the checkout's in every locale, and calls them. A Next.js site passes `nextRevalidate` from `@pravahaone/next/revalidate`.                               |
 | `retention.abandonedCheckoutDays`                                                                      | `number \| false`                             | Days a checkout that was never paid keeps the buyer's details, and a cart never ordered is kept, before a daily task deletes them. Default 30; `false` keeps them.                                                                                                                         |
@@ -373,10 +373,13 @@ checkout lists them by their label ("Home", "Work").
 At checkout, a member picks a saved address or gives another for this
 order, with who receives it. "Also save this address to my profile" adds it
 to their addresses. A saved address is shipped to the name on the account.
-A guest gives an address for each order, and it is never saved.
+A guest gives an address for each order, and it is never saved. The
+checkout's address form is the Addresses page's, and the checkout refuses
+an address its country's rules refuse, with the same message.
 
-Every order keeps a copy of the address it shipped to, so changing a
-profile address later never changes a past order.
+Every order keeps a copy of the address it shipped to, part for part, the
+district included, so changing a profile address later never changes a
+past order.
 
 ## Stock
 
@@ -403,10 +406,10 @@ Payload's
 
 ```ts
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
-import { storeImportExport } from '@pravahaone/payload-store/import-export'
+import { createStoreImportExportOptions } from '@pravahaone/payload-store/import-export'
 
 // in `plugins`, after `storePlugin(...)`:
-Object.assign(importExportPlugin(storeImportExport()), { order: 100 }),
+Object.assign(importExportPlugin(createStoreImportExportOptions()), { order: 100 }),
 ```
 
 Then regenerate your migration. Each catalog list in the admin panel has
@@ -466,8 +469,9 @@ renamed while it offers pickup, the checkout is rebuilt in every language.
 | `exports`, `imports`                         | The import-export plugin's files, for staff, where the site adds it.                                                                                                                                              |
 | `transactions`                               | Each payment attempt, with its Stripe ids (`stripe.checkoutSessionID`, `stripe.paymentIntentID`). For staff only.                                                                         |
 
-The ecommerce plugin's `addresses` collection is turned off. The `users`
-collection gains the `cart` join, and `locations` gains `offersPickup`.
+The ecommerce plugin's `addresses` collection is left out: a member's
+saved addresses are on their profile. The `users` collection gains the
+`cart` join, and `locations` gains `offersPickup`.
 
 The tasks `storeCaptureHold`, `storeRemindStaff` and `storeCancelLapsedOrder`
 run per order. `storeDeleteAbandonedCheckouts` runs daily at 04:00.

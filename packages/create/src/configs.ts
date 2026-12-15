@@ -1,12 +1,13 @@
 import { MODULE_NAMES, MODULES, type ModuleName } from './catalog'
-import { docComment, type Installed } from './chrome'
+import { formatDocComment, type Installed } from './layout-files'
 
 const capitalized = (name: string) => name[0]!.toUpperCase() + name.slice(1)
 
 /**
  * Returns a module's messages entry, by its package's name from the catalog.
  */
-const messagesOf = (name: ModuleName) => `${MODULES[name].package}/messages`
+const getMessagesPath = (name: ModuleName) =>
+  `${MODULES[name].package}/messages`
 
 /**
  * Returns import lines, `[specifier, clause]`, sorted by specifier, the
@@ -25,8 +26,8 @@ const withMessages = (installed: Installed) =>
 /**
  * Returns `site-messages.ts`: the site's own strings by locale, none at first.
  */
-export const siteMessagesFile = (): string =>
-  `${docComment("The site's own strings by locale, `messages/<locale>.json`, which `src/i18n/request.ts` merges over the modules': a language the modules do not ship, or one of their strings reworded. A key a file leaves out reads the modules' string, in English where they do not ship the language. `payload locales:check` holds the files to the modules' English.")}
+export const buildSiteMessagesFile = (): string =>
+  `${formatDocComment("The site's own strings by locale, `messages/<locale>.json`, which `src/i18n/request.ts` merges over the modules': a language the modules do not ship, or one of their strings reworded. A key a file leaves out reads the modules' string, in English where they do not ship the language. `payload locales:check` holds the files to the modules' English.")}
 export const siteMessages: Record<string, () => Promise<{ default: object }>> =
   {}
 `
@@ -35,27 +36,40 @@ export const siteMessages: Record<string, () => Promise<{ default: object }>> =
  * Returns next-intl's request config: the locale, every module's messages,
  * and the site's time zone.
  */
-export const requestFile = (installed: Installed): string => {
+export const buildRequestFile = (installed: Installed): string => {
   const modules = withMessages(installed)
   return `import { locale as routeLocale } from 'next/root-params'
-import { localeOf } from '@/i18n/locales'
+import { parseLocale } from '@/i18n/locales'
 import { siteMessages } from '@/i18n/site-messages'
 import pravahaConfig from '@/pravaha.config'
 import { getRequestConfig } from 'next-intl/server'
 
 ${importLines([
   ['@pravahaone/core/fields', '{ deepMerge }'],
-  ...modules.map((name) => [messagesOf(name), `{ ${name}Messages }`] as const),
+  ...modules.map(
+    (name) =>
+      [getMessagesPath(name), `{ get${capitalized(name)}Messages }`] as const,
+  ),
 ])}
 
-${docComment("next-intl's per-request configuration: the locale, its messages and the site's zone (`site.timeZone`), which a view reads (`useTimeZone`, `getTimeZone`) for a time whose place is not in hand, so the server and the browser write it on the same clock. The site routes locales with its own proxy (`src/proxy.ts`), which hands next-intl's middleware only a path without a locale to prefix, so the locale is the one a call names (`getTranslations({ locale })`), else the `[locale]` segment above the root layout, read from `next/root-params`, which a route handler or a server action cannot read: there a call names its locale.")}
+/**
+ * next-intl's per-request configuration: the locale, its messages and the
+ * site's time zone (\`site.timezone\`), which a view reads (\`useTimeZone\`,
+ * \`getTimeZone\`) for a time with no place of its own, so the server and the
+ * browser format it alike.
+ *
+ * The locale is the one a call names (\`getTranslations({ locale })\`), else
+ * the \`[locale]\` segment, read from \`next/root-params\`. A route handler or a
+ * server action cannot read that segment, so there a call must name its
+ * locale.
+ */
 export default getRequestConfig(async ({ locale: named }) => {
-  const locale = localeOf(named ?? (await routeLocale()))
+  const locale = parseLocale(named ?? (await routeLocale()))
 
   // Each module ships its own namespace; the site's own strings are
   // merged last, so they win on a clash.
   const modules = await Promise.all([
-${modules.map((name) => `    ${name}Messages(locale),`).join('\n')}
+${modules.map((name) => `    get${capitalized(name)}Messages(locale),`).join('\n')}
   ])
   const own = (await siteMessages[locale]?.())?.default ?? {}
   const messages = [...modules, own].reduce<object>(
@@ -63,7 +77,7 @@ ${modules.map((name) => `    ${name}Messages(locale),`).join('\n')}
     {},
   )
 
-  return { locale, messages, timeZone: pravahaConfig.site.timeZone }
+  return { locale, messages, timeZone: pravahaConfig.site.timezone }
 })
 `
 }
@@ -72,12 +86,15 @@ ${modules.map((name) => `    ${name}Messages(locale),`).join('\n')}
  * Returns the typed message keys: next-intl's `AppConfig` from every
  * module's English messages.
  */
-export const messagesTypesFile = (installed: Installed): string => {
+export const buildMessagesTypesFile = (installed: Installed): string => {
   const modules = withMessages(installed)
   return `${importLines(
     modules.map(
       (name) =>
-        [messagesOf(name), `type { ${capitalized(name)}Messages }`] as const,
+        [
+          getMessagesPath(name),
+          `type { ${capitalized(name)}Messages }`,
+        ] as const,
     ),
   )}
 
@@ -98,12 +115,12 @@ declare module 'use-intl' {
 /**
  * Returns the signed-in-only areas the proxy checks, each module's included.
  */
-export const protectedRoutesFile = (
+export const buildProtectedRoutesFile = (
   installed: Installed,
   { stays = false }: { stays?: boolean } = {},
 ): string => {
   const reservation = installed.has('reservation')
-  return `${reservation ? "import { TICKET_LINK_PARAM } from '@pravahaone/payload-reservation/lib'\n\n" : ''}${docComment("A signed-in-only area, as the proxy checks it: a prefix of the path after its locale, and the sub-paths beneath it that an emailed link opens in a browser that may have no session, each page checking the link's token. `openWith` names a query parameter that does the same for any page of the area. A new area is one entry, with its own carve-outs.")}
+  return `${reservation ? "import { TICKET_LINK_PARAM } from '@pravahaone/payload-reservation/lib'\n\n" : ''}${formatDocComment("A signed-in-only area, as the proxy checks it: a prefix of the path after its locale, and the sub-paths beneath it that an emailed link opens in a browser that may have no session, each page checking the link's token. `openWith` names a query parameter that does the same for any page of the area. A new area is one entry, with its own carve-outs.")}
 type ProtectedRoute = {
   openWith?: string
   prefix: \`/\${string}\`
@@ -159,7 +176,7 @@ export const needsSession = (
  * Returns Next's config: Payload's and next-intl's wrappers, images, the
  * compiler.
  */
-export const nextConfigFile = (
+export const buildNextConfigFile = (
   installed: Installed,
   { agents = false, workspace }: { agents?: boolean; workspace: boolean },
 ): string => {
@@ -178,12 +195,12 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import { withPayload } from '@payloadcms/next/withPayload'
 
 import { contentSecurityPolicy } from '@pravahaone/core/csp'
-import { serverUrlFrom } from '@pravahaone/core/server-url'
+import { getServerUrlFrom } from '@pravahaone/core/server-url'
 
 import { ADMIN_ROUTE } from './src/routes'
 
 ${workspace ? 'const filename = fileURLToPath(import.meta.url)\nconst dirname = path.dirname(filename)\n\n' : ''}// The site's origin, a preview deployment's own address first.
-const NEXT_PUBLIC_SERVER_URL = serverUrlFrom(process.env)
+const NEXT_PUBLIC_SERVER_URL = getServerUrlFrom(process.env)
 
 // The hosts \`next/image\` may fetch from: the site itself, the public
 // bucket's hostname when one serves the media, and this site's own
@@ -319,7 +336,7 @@ export default withNextIntl(
  * Returns the route that answers the agent endpoint's metadata at the site
  * root.
  */
-export const wellKnownRouteFile =
+export const buildWellKnownRouteFile =
   (): string => `import config from '@payload-config'
 import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
 

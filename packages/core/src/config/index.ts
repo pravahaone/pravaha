@@ -2,13 +2,13 @@ export {
   defineConfig,
   pravahaConfigSchema,
   type PravahaConfig,
-  type LocaleOf,
+  type ConfigLocale,
   type PravahaConfigInput,
   type SiteLocale,
 } from './define'
 export {
   AUTO_LOCALE,
   isLocaleCode,
-  localeLabelOf,
+  getLocaleLabel,
   swapLocaleInPath,
 } from './locales'

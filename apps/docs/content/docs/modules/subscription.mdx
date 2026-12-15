@@ -36,7 +36,7 @@ account entry. In any other Payload app, the plugin needs only an auth
 collection and a tags collection: the content module is not required.
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
+import { createRolePermissions } from '@pravahaone/core/access'
 import { contentEmailBlocks } from '@pravahaone/payload-content/email'
 import {
   SUBSCRIPTION_PERMISSIONS,
@@ -44,13 +44,13 @@ import {
 } from '@pravahaone/payload-subscription'
 
 plugins: [
-  profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), currentTermsVersion }),
+  profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS), currentTermsVersion }),
   ...content({
-    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
-    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+    access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) },
   }),
   subscriptionPlugin({
-    access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+    access: createRolePermissions(SUBSCRIPTION_PERMISSIONS),
     blocks: contentEmailBlocks,
     collections: ['posts', 'events'],
   }),
@@ -64,22 +64,22 @@ plugins: [
 | `access`               | `object`                                                       | Required. Staff permissions, each `({ req }) => boolean`: `readIssues`, `resendIssues`, `manageIssueRecords`, `manageSubscribers`, `removeSuppressions`. A member always keeps their own subscriptions                                            |
 | `collections`          | `SubscriptionCollection[]`                                     | The collections whose documents email their tags' subscribers. A slug reads the fields of Payload's website template posts. An object `{ slug, toIssue?, tagsField?, readersOnly? }` reads another shape. See [Publish to send](#publish-to-send) |
 | `blocks`               | `Record<string, BlockRenderer>`                                | Email renderers by block slug, for the blocks a listed collection's body may hold. A block with no renderer links to the page; with no page, the body is refused and the issue names the block                                                                           |
-| `tags`                 | `string`                                                       | The collection subscriptions point at. Default `tags`                                                                                                                                                                                             |
 | `cancelWindowMinutes`  | `number`                                                       | How long a new issue waits before it sends. `0` sends at the next queue run. Default `15`                                                                                                                                                         |
-| `digest`               | `{ hour?, weekday? }`                                          | When digests go out: `hour` on the site's clock (`site.timeZone`), and `weekday` for weekly tags. Default: Mondays, 07:00                                                                                                                         |
+| `digest`               | `{ hour?, weekday? }`                                          | When digests go out: `hour` on the site's clock (`site.timezone`), and `weekday` for weekly tags. Default: Mondays, 07:00                                                                                                                         |
 | `replyTo`              | `string`                                                       | Where replies go. Default: the sender's address                                                                                                                                                                                                     |
 | `postalAddress`        | `(payload, req?) => Promise<{ name?, addressLines? } \| null>` | A function that returns your organization's name and postal address, printed in every issue's footer as anti-spam laws ask. Unset, the start and each issue's screen warn                                                                         |
 | `currentNoticeVersion` | `(payload) => Promise<string \| null>`                         | A function that returns the privacy notice's version, stored with each subscription and the page's language                                                                                                                                       |
 | `captcha.verify`       | `(token, action) => Promise<{ ok, reason? }>`                  | The site's captcha check on a visitor's subscribe request, given the token and the action `subscribe`. `ok: false` refuses                                                                                                                        |
 | `webhook.secret`       | `string`                                                       | The secret Resend signs delivery events with. Unset, the webhook answers that it is not set up                                                                                                                                                    |
 | `accountPath`          | `string`                                                       | The page with the preference center, which the account menu links to. Default `/account/notifications`                                                                                                                                            |
-| `slugs.users`          | `string`                                                       | The site's auth collection, which a subscriber's `account` points at. Default `users`                                                                                                                                                             |
+| `slugMap.tags`         | `string`                                                       | The collection subscriptions point at. Default `tags`                                                                                                                                                                                             |
+| `slugMap.users`        | `string`                                                       | The site's auth collection, which a subscriber's `account` points at. Default `users`                                                                                                                                                             |
 | `disabled`             | `boolean`                                                      | Whether the module adds only its collections, fields and job tasks, so the schema is the same, and mails nothing; a queued send fails, for staff to resume. Unsubscribes, bounces and erasures still take. Default `false`                        |
 
 The starter passes `replyTo` from `EMAIL_REPLY_TO`, `webhook.secret` from
 `RESEND_WEBHOOK_SECRET`, Turnstile as `captcha`, the content plugin's
-`publishedPrivacyVersion` as `currentNoticeVersion`, and the location
-plugin's `organizationIdentity` as `postalAddress`.
+`getPrivacyVersion` as `currentNoticeVersion`, and the location
+plugin's `getOrganizationIdentity` as `postalAddress`.
 
 ### Environment variables
 
@@ -254,7 +254,7 @@ see, and a `frequency`: `immediate`, `daily` or `weekly`. A `daily` or
 `weekly` tag emails nothing as documents publish. The hourly
 `subscriptionCollectDigests` job collects what was first published under it
 up to the latest slot into one issue, once per slot. A slot is the hour
-`digest` sets, on your site's clock (`site.timeZone`): 07:00 every day, and
+`digest` sets, on your site's clock (`site.timezone`): 07:00 every day, and
 Mondays for weekly tags, unless you set it. A document published after a
 slot waits for the next one.
 
@@ -340,8 +340,8 @@ takes effect at once. Adding one goes through the same emailed confirmation
 as the public form.
 
 A site that builds its own views uses `@pravahaone/payload-subscription/api`
-(`subscribe`, `confirmSubscription`, `unsubscribe`, `subscribableTags`,
-`heldSubscriptions`, `savePreferences`), plain functions with no React, and
+(`subscribe`, `confirmSubscription`, `unsubscribe`, `fetchSubscribableTags`,
+`fetchHeldSubscriptions`, `savePreferences`), plain functions with no React, and
 `./client/react` for the tags and the member's subscriptions as queries.
 
 In the admin panel, `NewsletterStatusField` from `./rsc` is the sidebar panel
@@ -353,7 +353,7 @@ holders of `subscription.readIssues`.
 
 The admin panel's labels are the `subscription` namespace of Payload's
 translations, merged for your panel's languages, with your own value for a
-key winning. `subscriptionMessages(locale)` from `./messages` returns the
+key winning. `getSubscriptionMessages(locale)` from `./messages` returns the
 page strings for next-intl. Both fall back to English for a language the
 module does not ship ([translate](/docs/modules/translate)).
 

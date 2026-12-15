@@ -7,7 +7,7 @@ import { CalendarIcon } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -35,13 +35,12 @@ import {
 import { useCalendarLocale } from '../lib/calendar-locales'
 
 /**
- * Dynamic, not a static import. react-day-picker is large, and the calendar
- * grid only renders after `pickerOpen` flips true (inside `PopoverContent`
- * below), but a static import would put it in this section's chunk for
- * every visitor of the Profile tab whether or not they open the picker.
- * `ssr: false` is deliberate: this is a `'use client'` file, so it is
- * allowed, and the calendar has no content value before the popover opens,
- * so nothing SEO-relevant or part of first paint is lost.
+ * The calendar, loaded with `next/dynamic` once the picker opens, so
+ * react-day-picker is not in the Profile tab's chunk for every visitor.
+ * `ssr: false` is allowed in this client file, and the calendar has nothing
+ * to show before the popover opens. English loads with it, for a page whose
+ * language the site gives no calendar locale: without a locale the month
+ * dropdown would read in the browser's language.
  */
 const Calendar = dynamic(
   async () => {
@@ -58,58 +57,13 @@ const Calendar = dynamic(
   { ssr: false },
 )
 
-/**
- * Birthday, as a control that cannot express an invalid date.
- *
- * The full date is required when anything is given: a partial value
- * (day+month with no year, or a year alone) is rejected on write, and a
- * single Calendar/Popover/Input combo is the whole form. There is no UI
- * for completing a partial record. The server-side "add precision, do not
- * rewrite" rule (`fields/birthdate.ts`) still protects any partial record
- * that arrives by another route (an admin edit, an import).
- *
- * A `Calendar`/`Popover` combo rather than `<input type="date">`: native
- * date pickers open on the current month, so someone born in 1985 would
- * navigate back roughly 500 months to reach their own birthday. What makes
- * the `Calendar` safe here is `captionLayout="dropdown"`: the month caption
- * becomes a month and year dropdown, so the jump to 1985 is one click, an
- * affordance no native date input offers. `type="month"` is ruled out too:
- * Safari does not support it and degrades silently to a bare text box
- * expecting `yyyy-MM` typed by hand.
- *
- * The typed input is read by `parseTypedDate`, not `new Date(string)`: a
- * day, a month by name and a four-digit year, in the visitor's language and
- * its own order and digits. A spelled-out month is deliberate: it cannot be
- * misread as a day, which `03/04/1985` can. The placeholder and the hint
- * show the long date `Intl` writes in that language, which is what the
- * parser reads back. It builds a local-time `Date`, so reading it with
- * `.getFullYear()`/`.getMonth()`/`.getDate()` (also local, not the
- * `.getUTC*` family `validateBirthdateParts` uses for its own integer
- * comparison) is the matched pair.
- *
- * Server-side validation is the authority: `validateBirthdateParts` plus
- * the completeness check run on every write. The form holds one picked
- * day, so it cannot send a partial date to be refused. A rule never moves out
- * of the server and into this file; a scripted PATCH does not use a
- * calendar.
- *
- * This component only reflects what is stored: once a birthdate exists at
- * all, the form is replaced by a read-only summary. The account page has
- * no path to change a saved part, only to set one for the first time (the
- * set-once rule in `fields/birthdate.ts`); staff correct a mistake, not the
- * member.
- */
-
 const EARLIEST_BIRTHDATE = new Date(EARLIEST_BIRTH_YEAR, 0, 1)
 
 /**
- * Parse the Input's typed text into a `Date`, or `null` if it is empty,
- * unparseable, or outside the range the server would accept anyway
- * (`EARLIEST_BIRTH_YEAR`, and never in the future). Shared between the
- * `onChange` handler (which needs it to decide which day is picked) and
- * the render (which needs it to decide whether to show
- * the "doesn't look like a date yet" hint): one function, so those two
- * places cannot silently disagree about what counts as valid.
+ * Returns the typed text as a `Date`, or `null` when it is empty,
+ * unreadable, or outside the range the server accepts
+ * (`EARLIEST_BIRTH_YEAR`, and never in the future). The change handler and
+ * the render share it, so they agree on what is valid.
  */
 const parseBirthdateText = (text: string, locale: string): Date | null => {
   const parsed = parseTypedDate(text, locale)
@@ -119,11 +73,22 @@ const parseBirthdateText = (text: string, locale: string): Date | null => {
   return parsed
 }
 
+/**
+ * The member's birthday, as a control that cannot express an invalid date.
+ * The full date is required when anything is given; the server refuses a
+ * partial one and checks every write (`validateBirthdateParts`). Once a
+ * birthdate is stored the form becomes a read-only summary: it is set
+ * once, and staff correct a mistake.
+ *
+ * A `Calendar` in a popover rather than `<input type="date">`, whose picker
+ * opens on the current month: `captionLayout="dropdown"` makes the year one
+ * click away. Typed text is read by `parseTypedDate`: a day, a month by name
+ * and a four-digit year in the visitor's language, since a month by name
+ * cannot be misread as a day, as in `03/04/1985`.
+ */
 export const BirthdateSection = ({
-  // Accepted but unused at this layer: minimum-age enforcement lives
-  // server-side, and what it refuses is worded by `refusal` below. Kept in
-  // the prop type so a future
-  // proactive client-side hint ("must be at least N") has it to hand.
+  // Unused here: the server enforces the minimum age, and `refusal` below
+  // words what it refuses.
   ageOfMajority: _ageOfMajority,
   onChanged,
   user,
@@ -323,7 +288,7 @@ export const BirthdateSection = ({
         </div>
 
         <FormStatus
-          error={formError(save.error, t('unreachable'))}
+          error={getFormErrorMessage(save.error, t('unreachable'))}
           notice={save.isSuccess ? t('saved') : null}
         />
       </SettingsCard>

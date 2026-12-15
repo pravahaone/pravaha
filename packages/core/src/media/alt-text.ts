@@ -20,9 +20,13 @@ import {
 } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { accessOf, MEDIA_MANAGE_CAPABILITY, userCanAny } from '../access'
-import { absoluteUrl } from '../env'
-import { altTextSettings, type AltTextSettings } from '../env/alt-text'
+import {
+  getAccessRegistry,
+  MEDIA_MANAGE_CAPABILITY,
+  hasAnyCapability,
+} from '../access'
+import { getAbsoluteUrl } from '../env'
+import { getAltTextSettings, type AltTextSettings } from '../env/alt-text'
 import type { UploadRegistrations } from '../plugin/registry'
 import { MEDIA_SLUG } from '../slugs'
 
@@ -51,16 +55,18 @@ export const unconfiguredResolver: AltTextResolver = {
  * The house rule added to every provider's own instructions: alt text says
  * what can be seen, never who someone is or what they are assumed to be.
  */
-export const HOUSE_RULE =
+export const ALT_TEXT_RULE =
   'Never name a person or guess who they are. Do not guess anyone’s age, ' +
   'faith, ethnicity or health. Describe what people are doing and what can ' +
   'be seen.'
 
 const withHouseRule: VisionInstructions = ({ defaultInstructions }) =>
-  `${defaultInstructions}\n\n${HOUSE_RULE}`
+  `${defaultInstructions}\n\n${ALT_TEXT_RULE}`
 
 /** The resolver the site's settings name, or none. */
-export const resolverFor = (settings: AltTextSettings): AltTextResolver => {
+export const getAltTextResolver = (
+  settings: AltTextSettings,
+): AltTextResolver => {
   switch (settings.provider) {
     case 'anthropic':
       return anthropicResolver({
@@ -198,7 +204,7 @@ const altTextThumbnail =
     }
     const url = medium?.url ?? (doc.url as null | string | undefined)
     if (!url) throw new Error('The image has no URL to describe.')
-    return absoluteUrl(req.payload, url)
+    return getAbsoluteUrl(req.payload, url)
   }
 
 /**
@@ -234,13 +240,17 @@ const altAsPravahaShowsIt = (field: TextareaField): TextareaField => ({
 export const withAltText = (
   config: Config,
   uploads: Pick<UploadRegistrations, 'altText' | 'altTextBy' | 'private'>,
-  resolver: AltTextResolver = resolverFor(altTextSettings()),
+  resolver: AltTextResolver = getAltTextResolver(getAltTextSettings()),
 ): Config =>
   uploads.altText.size === 0
     ? config
     : payloadAltTextPlugin({
         access: ({ req }) =>
-          userCanAny(accessOf(req), req.user, ...uploads.altTextBy),
+          hasAnyCapability(
+            getAccessRegistry(req),
+            req.user,
+            ...uploads.altTextBy,
+          ),
         collections: [...uploads.altText].map((slug) => ({
           mimeTypes: ALT_TEXT_MIME_TYPES,
           // Registered by modules as text; a site's generated types
@@ -260,7 +270,11 @@ export const withAltText = (
         getImageThumbnail: altTextThumbnail(uploads.private),
         healthCheck: {
           access: ({ req }) =>
-            userCanAny(accessOf(req), req.user, MEDIA_MANAGE_CAPABILITY),
+            hasAnyCapability(
+              getAccessRegistry(req),
+              req.user,
+              MEDIA_MANAGE_CAPABILITY,
+            ),
         },
         resolver,
       })(config)

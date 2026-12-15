@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 
 import {
   COUNTER_PAYMENT_METHODS,
-  paymentReferenceRequired,
+  isPaymentReferenceRequired,
   type CounterPaymentMethod,
 } from '@pravahaone/payload-payment/lib'
 import {
@@ -124,7 +124,7 @@ export const CheckInPaymentForm = ({
                 name={field.name}
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
-                required={paymentReferenceRequired(method)}
+                required={isPaymentReferenceRequired(method)}
                 type="text"
                 value={field.state.value}
               />

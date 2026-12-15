@@ -4,7 +4,7 @@ import { hasLocale } from 'next-intl'
 import createMiddleware from 'next-intl/middleware'
 import { defineRouting } from 'next-intl/routing'
 
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 
 // A literal file (favicon.ico, robots.txt, sitemap.xml) is never prefixed.
 const HAS_FILE_EXTENSION = /\.[^/]+$/
@@ -34,9 +34,10 @@ export type SiteProxyOptions = {
  * A site's `src/proxy.ts` exports it with the `config.matcher` Next reads.
  *
  * @example
- * export const proxy = siteProxy({ adminRoute, defaultLocale, locales, needsSession })
+ * export const proxy = createSiteProxy({ adminRoute, defaultLocale,
+ *   locales, needsSession })
  */
-export const siteProxy = ({
+export const createSiteProxy = ({
   adminRoute,
   defaultLocale,
   locales,
@@ -92,7 +93,7 @@ export const siteProxy = ({
             redirectTo: `${pathname}${query ? `?${query}` : ''}`,
           }).toString()
         } else {
-          signIn.pathname = signInPath(firstSegment)
+          signIn.pathname = buildSignInPath(firstSegment)
           signIn.search = new URLSearchParams({
             redirectTo: `${pathname}${request.nextUrl.search}`,
           }).toString()

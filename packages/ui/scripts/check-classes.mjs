@@ -7,13 +7,13 @@
  * `@pravahaone/theme/check/classes`.
  */
 import { runClassesCheck } from '@pravahaone/theme/check/classes'
-import { BASELINE, DIALECT } from '@pravahaone/theme/dialect'
+import { STANDARD_CSS_NAMES, CUSTOM_CSS_NAMES } from '@pravahaone/theme/dialect'
 
 const EXPECTED = {
-  // The on-media button overrides (components/on-media.ts): stock Tailwind
+  // The on-media button overrides (components/on-media-button.ts): stock Tailwind
   // over the tokens, listed so a renamed token or a mis-escaped arbitrary
   // value fails here, not on a hero.
-  'on-media button overrides (components/on-media.ts)': [
+  'on-media button overrides (components/on-media-button.ts)': [
     'border-current',
     'text-current',
     'hover:text-current',
@@ -28,8 +28,8 @@ const EXPECTED = {
 }
 
 await runClassesCheck({
-  baseline: BASELINE,
-  dialect: DIALECT,
+  baseline: STANDARD_CSS_NAMES,
+  dialect: CUSTOM_CSS_NAMES,
   entry: 'src/styles/globals.css',
   expected: EXPECTED,
 })

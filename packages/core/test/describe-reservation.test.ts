@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { resolveReservationOptions } from '@pravahaone/payload-reservation/options'
-import { testWalletOptions } from '@pravahaone/payload-reservation/testing'
+import { createTestWalletOptions } from '@pravahaone/payload-reservation/testing'
 
 import {
   describeAppleWallet,
@@ -75,7 +75,7 @@ describe('the reservation’s hours and numbers in the boot report', () => {
 })
 
 describe('the wallets in the boot report', () => {
-  const wallet = testWalletOptions()
+  const wallet = createTestWalletOptions()
 
   it('names the pass type and when its certificates run out, and never a key', () => {
     const resolved = resolveReservationOptions({
@@ -116,7 +116,7 @@ describe('the wallets in the boot report', () => {
         {},
       ).warnings.map((warning) => warning.envVar)
     expect(report(wallet.apple)).toEqual([])
-    const other = testWalletOptions().apple
+    const other = createTestWalletOptions().apple
     expect(report({ ...wallet.apple, key: other.key })).toEqual([
       'APPLE_WALLET_KEY',
     ])

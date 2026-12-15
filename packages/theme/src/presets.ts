@@ -85,7 +85,7 @@ export const isPalette = (value: unknown): value is Palette =>
  * either without the other gives gray bars or hard black lines. Nothing
  * refuses such a pairing.
  */
-export const pairingNote = (
+export const getPairingNote = (
   identity: Identity,
   palette: Palette,
 ): null | string => {

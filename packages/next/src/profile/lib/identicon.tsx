@@ -39,8 +39,8 @@ const colorFor = (subject: IdenticonSubject): string => {
 }
 
 /**
- * Same fallback order as `composeName`: given/family, then a composed name,
- * then the email, never nothing.
+ * Returns the initials in the same fallback order as `setNameFromParts`:
+ * given and family name, then a composed name, then the email; never empty.
  */
 const initialsFor = (subject: IdenticonSubject): string => {
   const first = subject.givenName?.trim()

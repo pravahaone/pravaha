@@ -1,4 +1,4 @@
-import { betterAuthSchemaOptions } from '@pravahaone/payload-profile/auth'
+import { buildBetterAuthSchemaOptions } from '@pravahaone/payload-profile/auth'
 
 import { AuthFixtures } from './fixtures/auth'
 import { expect, test } from './fixtures/test'
@@ -13,7 +13,8 @@ import { expect, test } from './fixtures/test'
  * counts a request before the credentials are checked.
  */
 
-const rule = betterAuthSchemaOptions().rateLimit.customRules['/sign-in/email']
+const rule =
+  buildBetterAuthSchemaOptions().rateLimit.customRules['/sign-in/email']
 
 test.describe('sign-in rate limiter', () => {
   const auth = new AuthFixtures()

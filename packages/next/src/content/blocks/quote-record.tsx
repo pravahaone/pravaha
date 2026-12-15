@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { readSaying } from '@pravahaone/payload-content/server/saying'
+import { getStoredSaying } from '@pravahaone/payload-content/server/saying'
 import type { QuoteBlock as QuoteBlockProps } from '@pravahaone/payload-content/types'
 
 import { QuoteView, type QuoteViewProps } from './quote'
@@ -23,6 +23,6 @@ export async function QuoteRecordBlock({
   payload: Payload
   View?: React.ComponentType<QuoteViewProps>
 }) {
-  const saying = await readSaying(payload, block, locale)
+  const saying = await getStoredSaying(payload, block, locale)
   return saying ? <View className={className} saying={saying} /> : null
 }

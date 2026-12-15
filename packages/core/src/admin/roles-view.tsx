@@ -4,21 +4,21 @@ import { formatDate } from '@payloadcms/ui/shared'
 import type { AdminViewServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 
-import { siteZoneOf } from '@pravahaone/shared'
+import { getSiteTimezone } from '@pravahaone/shared'
 
 import {
-  accessOf,
+  getAccessRegistry,
   PANEL_CAPABILITY,
-  rolesHeld,
-  userCan,
-  userIsSuperuser,
+  getRolesHeld,
+  hasCapability,
+  isSuperuser,
 } from '../access'
-import { pravahaRegistry } from '../plugin/registry'
+import { requirePravahaRegistry } from '../plugin/registry'
 import { USERS_SLUG } from '../slugs'
 import type { CoreTranslationKeys } from '../translations'
-import { trServer } from '../translations/labels'
-import { describedRoles } from './describe'
-import { heading, muted, RoleCard, stack } from './role-card'
+import { translateOnServer } from '../translations/labels'
+import { getDescribedRoles } from './describe'
+import { getHeadingStyle, muted, RoleCard, stack } from './role-card'
 
 type Holder = { email: string; id: number | string; until: null | string }
 
@@ -43,16 +43,16 @@ export const RolesView = async ({
       date: iso,
       i18n,
       pattern: payload.config.admin.dateFormat,
-      timezone: siteZoneOf(payload),
+      timezone: getSiteTimezone(payload),
     })
   const t = (
     key: CoreTranslationKeys,
     vars?: Record<string, number | string>,
-  ) => trServer(i18n, key, vars)
+  ) => translateOnServer(i18n, key, vars)
   const adminRoute = payload.config.routes.admin
 
-  const access = accessOf(req)
-  if (!userCan(access, user, PANEL_CAPABILITY)) {
+  const access = getAccessRegistry(req)
+  if (!hasCapability(access, user, PANEL_CAPABILITY)) {
     return (
       <Gutter>
         <p>{t('core:roles.forPanelPeople')}</p>
@@ -60,10 +60,10 @@ export const RolesView = async ({
     )
   }
 
-  const superuser = userIsSuperuser(access, user)
+  const superuser = isSuperuser(access, user)
   const { enforceTwoFactor } = access
-  const registry = pravahaRegistry(payload.config)
-  const roles = describedRoles(access, i18n.language)
+  const registry = requirePravahaRegistry(payload.config)
+  const roles = getDescribedRoles(access, i18n.language)
 
   const holders = new Map<string, Holder[]>()
   if (superuser) {
@@ -76,7 +76,7 @@ export const RolesView = async ({
       where: { 'grants.role': { exists: true } },
     })
     for (const doc of docs) {
-      const inForce = new Set(rolesHeld(access, doc).map((role) => role.key))
+      const inForce = new Set(getRolesHeld(access, doc).map((role) => role.key))
       const grants = (doc as { grants?: { role?: string; until?: string }[] })
         .grants
       for (const grant of grants ?? []) {
@@ -105,7 +105,9 @@ export const RolesView = async ({
     >
       <SetStepNav nav={[{ label: t('core:roles.roles') }]} />
       <Gutter>
-        <h1 style={{ ...heading('large'), marginBlock: '1.5rem 0.75rem' }}>
+        <h1
+          style={{ ...getHeadingStyle('large'), marginBlock: '1.5rem 0.75rem' }}
+        >
           {t('core:roles.roles')}
         </h1>
         <p style={{ ...muted, maxWidth: '60rem' }}>
@@ -122,7 +124,7 @@ export const RolesView = async ({
           <section key={module} style={{ marginBlock: '2rem' }}>
             <h2
               style={{
-                ...heading('medium'),
+                ...getHeadingStyle('medium'),
                 marginBlockEnd: '0.75rem',
                 textTransform: 'capitalize',
               }}
@@ -174,7 +176,12 @@ export const RolesView = async ({
 
         {superuser && reported.length > 0 ? (
           <section style={{ marginBlock: '2rem' }}>
-            <h2 style={{ ...heading('medium'), marginBlockEnd: '0.75rem' }}>
+            <h2
+              style={{
+                ...getHeadingStyle('medium'),
+                marginBlockEnd: '0.75rem',
+              }}
+            >
               {t('core:roles.denyByDefaultHeading')}
             </h2>
             <p style={muted}>{t('core:roles.denyByDefaultReport')}</p>

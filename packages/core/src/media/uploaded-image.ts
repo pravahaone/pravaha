@@ -6,7 +6,7 @@ import type { PayloadRequest } from 'payload'
  * empty. None where no image is being uploaded, as on an edit of the
  * document's other fields.
  */
-export const uploadedImageOf = (
+export const getUploadedImage = (
   file: PayloadRequest['file'],
 ): Buffer | string | undefined => {
   if (!file?.mimetype?.startsWith('image/')) return undefined

@@ -4,7 +4,7 @@
  *
  * @packageDocumentation
  */
-export { AccountNotificationsPage } from './account'
+export { AccountNotificationsPage } from './account-notifications-page'
 export {
   NewsletterConfirmPage,
   generateNewsletterConfirmMetadata,

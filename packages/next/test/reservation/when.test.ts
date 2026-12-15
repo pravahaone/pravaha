@@ -1,9 +1,9 @@
 import { createFormatter } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 
-import { sessionName } from '../../src/reservation/session-name'
+import { formatSessionName } from '../../src/reservation/format-session-name'
 
 const format = createFormatter({ locale: 'en-US' })
 
@@ -14,11 +14,11 @@ const evening = '2026-10-04T00:30:00.000Z'
 describe('a session on the venue’s clock', () => {
   it('names a desk session by its day on that clock', () => {
     const session = { endTime: evening, id: 'one', startTime: evening }
-    expect(sessionName(session, format, 'America/Chicago')).toContain(
+    expect(formatSessionName(session, format, 'America/Chicago')).toContain(
       'Oct 3, 2026',
     )
     expect(
-      sessionName(
+      formatSessionName(
         { ...session, label: 'Evening talk' },
         format,
         'America/Chicago',
@@ -27,9 +27,11 @@ describe('a session on the venue’s clock', () => {
   })
 
   it('reads a location’s zone, and no zone from an id or an unset one', () => {
-    expect(timeZoneOf({ timeZone: 'America/Chicago' })).toBe('America/Chicago')
-    expect(timeZoneOf({ timeZone: null })).toBeUndefined()
-    expect(timeZoneOf('a-location-id')).toBeUndefined()
-    expect(timeZoneOf(null)).toBeUndefined()
+    expect(getLocationTimezone({ timezone: 'America/Chicago' })).toBe(
+      'America/Chicago',
+    )
+    expect(getLocationTimezone({ timezone: null })).toBeUndefined()
+    expect(getLocationTimezone('a-location-id')).toBeUndefined()
+    expect(getLocationTimezone(null)).toBeUndefined()
   })
 })

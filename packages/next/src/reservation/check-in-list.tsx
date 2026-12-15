@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import {
   useFormattingLocale,
@@ -15,8 +15,8 @@ import {
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
-  checkInRegistrationByCode,
-  walkIn as registerWalkIn,
+  fetchCheckInAnswerByCode,
+  registerWalkIn as registerWalkIn,
 } from '@pravahaone/payload-reservation/api'
 import type {
   CheckInRegistration,
@@ -24,11 +24,14 @@ import type {
 } from '@pravahaone/payload-reservation/lib'
 import {
   SEAT_HOLDING_STATUSES,
-  ticketCodeFromScan,
-  ticketPath,
+  parseScannedTicketCode,
+  buildTicketPath,
 } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
-import { refuseForm, usePravahaForm } from '@pravahaone/ui/components/form/form'
+import {
+  showFormError,
+  usePravahaForm,
+} from '@pravahaone/ui/components/form/form'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
@@ -45,7 +48,7 @@ const normalizeCode = (typed: string) =>
 const dateTimeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
   format.dateTime(
     new Date(iso),
-    zoneOptions(
+    buildDateTimeFormatOptions(
       {
         dateStyle: 'medium',
         timeStyle: 'short',
@@ -76,7 +79,10 @@ const noWalkIn = (sessionIds: string[]): WalkIn => ({
 })
 
 export type CheckInListProps = {
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
   checkInHref: string
   /**
@@ -85,7 +91,7 @@ export type CheckInListProps = {
    */
   event: CheckInRegistration['event']
   /**
-   * The most people one registration may bring here (`largestPartyAt`);
+   * The most people one registration may bring here (`getLargestParty`);
    * a walk-in past it asks for a reason. None: no cap.
    */
   largestParty?: null | number
@@ -166,7 +172,7 @@ export function CheckInList({
     setError(null)
     setNotice(null)
     try {
-      const outcome = await checkInRegistrationByCode(code, locale)
+      const outcome = await fetchCheckInAnswerByCode(code, locale)
       if (asked !== latestLookUp.current) return
       if (!outcome.ok) {
         setError(refusal(outcome.refused, t('failed')))
@@ -182,13 +188,13 @@ export function CheckInList({
   }
 
   const jump = () => {
-    const ticket = ticketCodeFromScan(query)
+    const ticket = parseScannedTicketCode(query)
     if (ticket) {
       void lookUp(ticket)
       return
     }
     const hit = rows.find((row) => row.checkInCode === normalizeCode(query))
-    if (hit) router.push(ticketPath(locale, hit.code))
+    if (hit) router.push(buildTicketPath(locale, hit.code))
     else if (/^(RSV-|https?:)/i.test(query.trim())) {
       setNotice(null)
       setError(t('notATicket'))
@@ -214,7 +220,7 @@ export function CheckInList({
           sessionIds: value.sessionIds,
         })
         if (!outcome.ok) {
-          refuseForm(formApi, refusal(outcome.refused, t('failed')))
+          showFormError(formApi, refusal(outcome.refused, t('failed')))
           return
         }
         const placed = outcome.result
@@ -226,12 +232,12 @@ export function CheckInList({
         // The sessions stay chosen for the next walk-in.
         formApi.reset(noWalkIn(value.sessionIds), { keepDefaultValues: true })
         if (placed.status === 'confirmed') {
-          router.push(ticketPath(locale, placed.code))
+          router.push(buildTicketPath(locale, placed.code))
         } else {
           startTransition(() => router.refresh())
         }
       } catch {
-        refuseForm(formApi, tc('unreachable'))
+        showFormError(formApi, tc('unreachable'))
       }
     },
   })
@@ -281,7 +287,7 @@ export function CheckInList({
             <li key={session.id}>
               <span className="font-medium">
                 {session.label ||
-                  dateTimeLabel(session.startTime, format, event.timeZone)}
+                  dateTimeLabel(session.startTime, format, event.timezone)}
               </span>
               : {t('inOfExpected', { checkedIn, expected })} (
               {t('adultsAndMinors', { adults, minors })})
@@ -376,7 +382,7 @@ export function CheckInList({
                 {event.sessions.map((session) => (
                   <th className="py-1 pe-3 text-start" key={session.id}>
                     {session.label ||
-                      dateTimeLabel(session.startTime, format, event.timeZone)}
+                      dateTimeLabel(session.startTime, format, event.timezone)}
                   </th>
                 ))}
               </tr>
@@ -387,7 +393,7 @@ export function CheckInList({
                   <td className="py-2 pe-3">
                     <Link
                       className="underline"
-                      href={ticketPath(locale, row.code)}
+                      href={buildTicketPath(locale, row.code)}
                     >
                       {row.name}
                     </Link>
@@ -439,9 +445,9 @@ export function CheckInList({
                         {t('reportedLine', {
                           date: format.dateTime(
                             new Date(row.reported.at),
-                            zoneOptions(
+                            buildDateTimeFormatOptions(
                               { dateStyle: 'medium' },
-                              event.timeZone,
+                              event.timezone,
                             ),
                           ),
                           method: t(`method_${row.reported.method}` as never),
@@ -562,7 +568,7 @@ export function CheckInList({
                           dateTimeLabel(
                             session.startTime,
                             format,
-                            event.timeZone,
+                            event.timezone,
                           )}
                       </label>
                     ))}

@@ -2,9 +2,9 @@ import sharp from 'sharp'
 
 import type { CollectionBeforeChangeHook, TypeWithID } from 'payload'
 
-import { relativeLuminanceOfRgb } from '@pravahaone/theme/color'
+import { getRgbRelativeLuminance } from '@pravahaone/theme/color'
 
-import { uploadedImageOf } from './uploaded-image'
+import { getUploadedImage } from './uploaded-image'
 
 /**
  * Measures an uploaded image's brightness in a 3×3 grid as `luminance`, so text
@@ -16,12 +16,12 @@ import { uploadedImageOf } from './uploaded-image'
  * blocks one: an SVG or a truncated file leaves the field unset for the
  * fallback scrim.
  */
-export const measureMediaLuminance: CollectionBeforeChangeHook<
+export const setLuminance: CollectionBeforeChangeHook<
   TypeWithID & { luminance?: unknown }
 > = async ({ data, req }) => {
   // An alt-text edit uploads nothing and keeps the old measurement.
   const file = req.file
-  const input = uploadedImageOf(file)
+  const input = getUploadedImage(file)
   if (!input) return data
 
   try {
@@ -61,7 +61,7 @@ const gridLuminance = async (input: Buffer | string): Promise<number[]> => {
     const offset = i * 3
     cells.push(
       round(
-        relativeLuminanceOfRgb(
+        getRgbRelativeLuminance(
           data[offset]!,
           data[offset + 1]!,
           data[offset + 2]!,

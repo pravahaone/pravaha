@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -81,7 +81,9 @@ export const RecurringDonationSection = ({ locale }: { locale: string }) => {
         ) : null}
       </div>
 
-      <FormStatus error={formError(manage.error, t('portalFailed'))} />
+      <FormStatus
+        error={getFormErrorMessage(manage.error, t('portalFailed'))}
+      />
     </SettingsCard>
   )
 }

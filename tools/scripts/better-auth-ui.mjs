@@ -108,7 +108,7 @@ const pinnedVersion = () => {
 }
 
 /** The library's release tag for a version: the version with a `v`. */
-const tagOf = (version) => `v${version}`
+const getTag = (version) => `v${version}`
 
 const check = () => {
   if (!existsSync(LOCK)) fail(`${relative(ROOT, LOCK)} is missing; run --sync`)
@@ -120,9 +120,9 @@ const check = () => {
       `generated against ${lock.version}, the catalog pins ${version}: run --sync`,
     )
   }
-  if (lock.tag !== tagOf(version)) {
+  if (lock.tag !== getTag(version)) {
     problems.push(
-      `built from ${lock.tag ?? 'no tag'}, the catalog pins ${version}: run --sync from ${tagOf(version)}`,
+      `built from ${lock.tag ?? 'no tag'}, the catalog pins ${version}: run --sync from ${getTag(version)}`,
     )
   }
   if (!/^[0-9a-f]{40}$/.test(lock.commit ?? '')) {
@@ -150,7 +150,7 @@ const sync = async (checkout, shadcnCheckout) => {
   }
   const source = resolve(checkout)
   const shadcnSource = resolve(shadcnCheckout)
-  const release = releaseAt(source, tagOf(pinnedVersion()), fail)
+  const release = releaseAt(source, getTag(pinnedVersion()), fail)
   releaseAt(shadcnSource, cli().name, fail)
   // nx as in CI, with nothing to read from: from a terminal it waits, and
   // no daemon is left running in the checkout.

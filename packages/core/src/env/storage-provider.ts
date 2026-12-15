@@ -9,7 +9,7 @@ export type StorageProvider = (typeof PROVIDERS)[number]
  * settings and the content-security policy both read it here, so the two
  * never disagree.
  */
-export const storageProviderOf = (
+export const parseStorageProvider = (
   raw: string | undefined,
 ): StorageProvider | undefined => {
   const value = raw?.trim().toLowerCase()

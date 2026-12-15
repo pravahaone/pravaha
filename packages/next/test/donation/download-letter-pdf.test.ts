@@ -10,9 +10,9 @@ import {
 import type { LetterFont } from '../../src/donation/pdf/letter-fonts'
 
 vi.mock('@pravahaone/payload-donation/api', () => ({
-  letterCode: async () => 'ABCD-1234',
-  letterLogo: async () => null,
-  signatureStamp: async () => null,
+  fetchLetterCode: async () => 'ABCD-1234',
+  fetchLetterLogo: async () => null,
+  fetchSignatureStamp: async () => null,
 }))
 
 // A typeface with Latin Extended-A, from the starter's own dependencies.

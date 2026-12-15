@@ -1,5 +1,5 @@
 import type { AgentReach } from '../access/default-access'
-import { envBoolean } from './parsers'
+import { parseEnvBoolean } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
@@ -33,8 +33,10 @@ const describeAgents = (agents: AgentReach, mounted: boolean): string => {
  *
  * @param configured `access.enforceTwoFactor` from `pravaha.config.ts`.
  */
-export const enforceTwoFactor = (configured: boolean | undefined): boolean =>
-  envBoolean(process.env[ENFORCE_VAR]) ??
+export const shouldEnforceTwoFactor = (
+  configured: boolean | undefined,
+): boolean =>
+  parseEnvBoolean(process.env[ENFORCE_VAR]) ??
   configured ??
   process.env.NODE_ENV === 'production'
 
@@ -59,7 +61,7 @@ export const describeAccess =
       envVar: ENFORCE_VAR,
       fallback,
       name: 'two-step verification for roles',
-      parsed: envBoolean(process.env[ENFORCE_VAR]),
+      parsed: parseEnvBoolean(process.env[ENFORCE_VAR]),
       raw: process.env[ENFORCE_VAR],
       render: (value) =>
         value

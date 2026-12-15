@@ -4,7 +4,7 @@ import { join, resolve } from 'node:path'
 import { strictObject, z } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
-import { reservedPathOwner, reservedPathsOf } from '../plugin/routes'
+import { findReservedPathOwner, getReservedPaths } from '../plugin/routes'
 
 /**
  * The app's locale route directory. An app with a second route group that
@@ -20,7 +20,7 @@ const DEFAULT_DIRS = 'src/app/(frontend)/[locale]'
  * at. `store/products/[slug]` contributes `/store`, `/store/products` and
  * `/store/products/*`; `locations/[slug]/vcard` adds `/locations/*\/vcard`.
  */
-export const staticRoutePaths = (dir: string): string[] => {
+export const getStaticRoutePaths = (dir: string): string[] => {
   const paths = new Set<string>()
   const walk = (current: string, prefix: string) => {
     for (const entry of readdirSync(current)) {
@@ -49,7 +49,7 @@ export const staticRoutePaths = (dir: string): string[] => {
  * contributes `/events/*`, `events/page.tsx` contributes `/events`. The
  * home page and the catch-all are the editors' and are left out.
  */
-export const servedRoutePaths = (dir: string): string[] => {
+export const getServedRoutePaths = (dir: string): string[] => {
   const paths = new Set<string>()
   const walk = (current: string, prefix: string) => {
     for (const entry of readdirSync(current)) {
@@ -104,8 +104,8 @@ export const routesCheck = defineCLICommand({
       .map((entry) => resolve(entry))
     const dir = dirs.join(', ')
     const config = await getConfig()
-    const reserved = reservedPathsOf(config)
-    const routes = [...new Set(dirs.flatMap(staticRoutePaths))].sort()
+    const reserved = getReservedPaths(config)
+    const routes = [...new Set(dirs.flatMap(getStaticRoutePaths))].sort()
     const owned = (route: string) =>
       reserved.some(([path]) => path === route || path.startsWith(`${route}/`))
 
@@ -113,11 +113,11 @@ export const routesCheck = defineCLICommand({
       (path) =>
         path.split('/').length === 2 && !path.endsWith('/*') && !owned(path),
     )
-    const served = [...new Set(dirs.flatMap(servedRoutePaths))].sort()
+    const served = [...new Set(dirs.flatMap(getServedRoutePaths))].sort()
     const shadowing = served.filter(
       (path) =>
         // A dynamic segment matches a `/x/*` reservation like any concrete value.
-        reservedPathOwner(config, path.replaceAll('*', '_')) === undefined,
+        findReservedPathOwner(config, path.replaceAll('*', '_')) === undefined,
     )
     const unmounted = reserved.filter(([path]) => !routes.includes(path))
 

@@ -42,7 +42,12 @@ import { parseArgs } from 'node:util'
 /* ------------------------------------------------------------------ color */
 
 // One contrast implementation, shared with the runtime scrim maths.
-import { contrast, fitSrgb, oklchOfHex, srgbHex } from '../src/color/oklch.ts'
+import {
+  getContrastRatio,
+  fitSrgb,
+  hexToOklch,
+  oklchToHex,
+} from '../src/color/oklch.ts'
 import { STATIC_TOKENS } from './static-tokens.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
@@ -103,7 +108,7 @@ const derive = ({ accent, ruleMode, surfaceChroma, surfaceHue }) => {
         : [0.82, sc * 1.6, sh],
   }
 
-  if (contrast(light['brand-ink'], light.brand) < 4.5) {
+  if (getContrastRatio(light['brand-ink'], light.brand) < 4.5) {
     light['brand-ink'] = [0.16, Math.min(0.012, sc * 2), sh]
   }
 
@@ -127,7 +132,7 @@ const derive = ({ accent, ruleMode, surfaceChroma, surfaceHue }) => {
         : [0.38, sc * 1.6, sh],
   }
 
-  if (contrast(dark['brand-ink'], dark.brand) < 4.5) {
+  if (getContrastRatio(dark['brand-ink'], dark.brand) < 4.5) {
     dark['brand-ink'] = [0.99, 0, sh]
   }
 
@@ -147,7 +152,7 @@ const CHECKS = [
 
 const check = (mode, tokens) =>
   CHECKS.flatMap(([fg, bg, min]) => {
-    const ratio = contrast(tokens[fg], tokens[bg])
+    const ratio = getContrastRatio(tokens[fg], tokens[bg])
     return ratio >= min
       ? []
       : [`  ${mode}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${min}:1`]
@@ -187,7 +192,7 @@ if (!name || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
 // color is taken as given and converted, rounded as the CSS rounds.
 const brandFlag = flag('brand') ?? flag('accent') ?? '0.44,0.055,168'
 const accent = brandFlag.startsWith('#')
-  ? (oklchOfHex(brandFlag)?.map((n, i) => round(n, [3, 4, 1][i])) ?? [NaN])
+  ? (hexToOklch(brandFlag)?.map((n, i) => round(n, [3, 4, 1][i])) ?? [NaN])
   : brandFlag.split(',').map(Number)
 
 if (accent.length !== 3 || accent.some((n) => Number.isNaN(n))) {
@@ -339,7 +344,7 @@ const declared = () => {
     round(C === 0 ? 0 : h, 1),
   ]
   const colors = Object.fromEntries(
-    STATIC_TOKENS.map((token) => [token, srgbHex(...shipped(light[token]))]),
+    STATIC_TOKENS.map((token) => [token, oklchToHex(...shipped(light[token]))]),
   )
   return { colors, label, value: name }
 }

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 
 /**
  * The page's half of a signed-in-only area. The site's proxy sends a
@@ -50,7 +50,7 @@ export const RouteAuthGate = ({
         <p>{message}</p>
         <Link
           className="underline"
-          href={signInPath(locale, redirectTo ?? pathname)}
+          href={buildSignInPath(locale, redirectTo ?? pathname)}
         >
           {t('auth.submit.signin')}
         </Link>

@@ -22,7 +22,9 @@ export function Contents({
   current?: string
   /** The accessible name of the navigation region. */
   label: string
-  /** Each entry's number by id (`entryNumbers`), where its kind is numbered. */
+  /**
+   * Each entry's number by id (`getEntryNumbers`), where its kind is numbered.
+   */
   numbers?: ReadonlyMap<string, string>
   tree: readonly EntryNode[]
 }) {

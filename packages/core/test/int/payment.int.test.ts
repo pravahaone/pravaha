@@ -3,12 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 
 import config from '../../dev/payment.config'
-import { accessOf, declarationOf } from '../../src/access'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
 import { describeConfig } from '../../src/env'
 import {
-  livePolicyFeatures,
-  livePolicyValues,
-  pravahaRegistry,
+  getLivePolicyFeatures,
+  getLivePolicyValues,
+  requirePravahaRegistry,
 } from '../../src/plugin'
 
 /**
@@ -28,7 +28,7 @@ afterAll(async () => {
 
 describe('paymentPlugin() under pravaha()', () => {
   it('declares the capabilities and the bookkeeper, who keeps no ways to pay', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'payment.reconcilePayments',
       'payment.managePaymentInstructions',
@@ -48,17 +48,19 @@ describe('paymentPlugin() under pravaha()', () => {
   })
 
   it('declares its collections to the access audit, and no global', () => {
-    const { own } = pravahaRegistry(payload.config).defaultAccess
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
     expect(
-      declarationOf(own.get('collections.incoming-payments.read')),
+      getAccessDeclaration(own.get('collections.incoming-payments.read')),
     ).toEqual({
       capabilities: ['payment.reconcilePayments'],
       kind: 'capability',
     })
     expect(
-      declarationOf(own.get('collections.incoming-payments.create')),
+      getAccessDeclaration(own.get('collections.incoming-payments.create')),
     ).toEqual({ kind: 'nobody' })
-    expect(declarationOf(own.get('collections.payment-reports.read'))).toEqual({
+    expect(
+      getAccessDeclaration(own.get('collections.payment-reports.read')),
+    ).toEqual({
       capabilities: ['payment.reconcilePayments'],
       kind: 'owner',
     })
@@ -67,10 +69,12 @@ describe('paymentPlugin() under pravaha()', () => {
   })
 
   it('reports the processor and says what a policy covers of the bank feed', async () => {
-    const report = describeConfig(pravahaRegistry(payload.config).describers)
+    const report = describeConfig(
+      requirePravahaRegistry(payload.config).describers,
+    )
     expect(report.map((domain) => domain.domain)).toContain('stripe payments')
-    expect(await livePolicyFeatures(payload)).toContain('bankFeed')
-    const values = await livePolicyValues(payload)
+    expect(await getLivePolicyFeatures(payload)).toContain('bankFeed')
+    const values = await getLivePolicyValues(payload)
     expect(values.get('bankFeedReadMinutes')).toBe('60')
     expect(values.get('unfoundZelleBusinessDays')).toBe('3')
   })

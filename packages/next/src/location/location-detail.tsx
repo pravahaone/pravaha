@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { Media, RichText } from '@pravahaone/next/content'
-import { addressOf } from '@pravahaone/payload-location/lib'
+import { getAddress } from '@pravahaone/payload-location/lib'
 import type {
   Location,
   RelatedDocuments,
@@ -40,9 +40,9 @@ export async function LocationDetail({
     location.heroImage && typeof location.heroImage === 'object'
       ? location.heroImage
       : null
-  const address = addressOf(location)
+  const address = getAddress(location)
   const addressLine = address
-    ? [address.city, address.state].filter(Boolean).join(', ')
+    ? [address.locality, address.region].filter(Boolean).join(', ')
     : undefined
   const hasContactDetails =
     Boolean(address) ||

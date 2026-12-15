@@ -1,7 +1,7 @@
 import type { ServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 
-import { trServer } from '../translations/labels'
+import { translateOnServer } from '../translations/labels'
 
 /** The Roles view's place in the panel's navigation, under the collections. */
 export const RolesNavLink = ({ i18n, payload }: ServerProps) => (
@@ -14,7 +14,7 @@ export const RolesNavLink = ({ i18n, payload }: ServerProps) => (
     id="nav-roles"
   >
     <span className="nav__link-label">
-      {trServer(i18n, 'core:roles.roles')}
+      {translateOnServer(i18n, 'core:roles.roles')}
     </span>
   </a>
 )

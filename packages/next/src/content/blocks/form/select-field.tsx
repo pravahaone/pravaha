@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from '@pravahaone/ui/components/ui/select'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
@@ -106,7 +106,7 @@ export function Select({
               <SelectTrigger
                 className="w-full"
                 id={name}
-                {...invalidProps(name, errors)}
+                {...getInvalidFieldProps(name, errors)}
               >
                 <SelectValue placeholder={label} />
               </SelectTrigger>
@@ -127,7 +127,7 @@ export function Select({
         name={name}
         options={options as Option[]}
       />
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

@@ -8,7 +8,7 @@ import { useTranslations } from 'next-intl'
 import { toWords } from 'payload/shared'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -136,8 +136,10 @@ const DeleteAccountContent = ({
         description={t('pending.description')}
       >
         <p className="text-sm">{t('pending.body')}</p>
-        <DownloadFirst />
-        <FormStatus error={formError(cancel.error, t('errors.network'))} />
+        <DataExportOffer />
+        <FormStatus
+          error={getFormErrorMessage(cancel.error, t('errors.network'))}
+        />
         <Button
           type="button"
           variant="outline"
@@ -161,7 +163,7 @@ const DeleteAccountContent = ({
     >
       <div className="flex flex-col gap-3 text-sm">
         <p>{t('form.warning')}</p>
-        <DownloadFirst />
+        <DataExportOffer />
 
         {impact === null ? (
           <p className="opacity-70">{t('form.checkingImpact')}</p>
@@ -231,7 +233,9 @@ const DeleteAccountContent = ({
           </div>
         )}
 
-        <FormStatus error={formError(request.error, t('errors.network'))} />
+        <FormStatus
+          error={getFormErrorMessage(request.error, t('errors.network'))}
+        />
 
         <Button
           type="submit"
@@ -249,7 +253,7 @@ const DeleteAccountContent = ({
  * The member's data, offered before the account closes: a closed account
  * cannot sign in, and once it is erased the site no longer holds it.
  */
-const DownloadFirst = () => {
+const DataExportOffer = () => {
   const t = useTranslations('profile.closing')
 
   return (

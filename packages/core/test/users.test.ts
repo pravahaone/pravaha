@@ -8,24 +8,28 @@ import {
 } from 'payload/shared'
 
 import {
-  createUsers,
-  createPersonField,
+  canCreateUsers,
+  canCreatePersonField,
   declareCapabilities,
   declareRoles,
-  readUsers,
-  readPersonField,
-  userCanFindUsers,
-  userCanReadUsers,
+  canReadUsers,
+  canReadPersonField,
+  canFindOtherUsers,
+  canReadOtherUsers,
 } from '../src/access'
-import { accessForTests, requestWith, userWith } from '../src/access/testing'
-import { guardUsersFields } from '../src/plugin/users'
+import {
+  createTestAccessRegistry,
+  createTestRequest,
+  createTestUser,
+} from '../src/access/testing'
+import { applyUsersFieldAccess } from '../src/plugin/users'
 
 /**
  * Who reads an account that is not their own: the
  * rule is core's, the capabilities are whoever registers them. Here a test
  * module stands in for the profile module.
  */
-const access = accessForTests()
+const access = createTestAccessRegistry()
 
 const config = (): Config =>
   ({
@@ -62,7 +66,7 @@ const config = (): Config =>
 /** A field as far as this test reads one: its read and create rules. */
 type Guarded = { access?: { create?: FieldAccess; read?: FieldAccess } }
 
-const fieldsOf = (built: Config): Record<string, Guarded> => {
+const getGuardedFields = (built: Config): Record<string, Guarded> => {
   const found: Record<string, Guarded> = {}
   const walk = (fields: Field[]) => {
     for (const field of fields) {
@@ -76,7 +80,7 @@ const fieldsOf = (built: Config): Record<string, Guarded> => {
 }
 
 const asked = (user: unknown, id?: string) =>
-  ({ id, req: requestWith(access, user) }) as never
+  ({ id, req: createTestRequest(access, user) }) as never
 
 beforeAll(() => {
   declareCapabilities(access, 'people', [
@@ -111,9 +115,9 @@ beforeAll(() => {
 
 describe('who reads an account that is not their own', () => {
   const built = config()
-  const finder = { id: 'f', ...userWith('people:finder') }
-  const reader = { id: 'r', ...userWith('people:reader') }
-  const superuser = { id: 's', ...userWith('core:superuser') }
+  const finder = { id: 'f', ...createTestUser('people:finder') }
+  const reader = { id: 'r', ...createTestUser('people:reader') }
+  const superuser = { id: 's', ...createTestUser('core:superuser') }
   const member = { id: 'm' }
 
   beforeAll(() => {
@@ -124,45 +128,45 @@ describe('who reads an account that is not their own', () => {
     for (const field of ['email', 'phoneNumber']) people.findFields.add(field)
     people.create.add('people.create')
     for (const field of ['email', 'name']) people.createFields.add(field)
-    guardUsersFields(built)
+    applyUsersFieldAccess(built)
   })
 
   it('opens the collection to whoever finds people, and leaves everyone else their own document', () => {
-    expect(readUsers(asked(null))).toBe(false)
-    expect(readUsers(asked(member))).toEqual({ id: { equals: 'm' } })
+    expect(canReadUsers(asked(null))).toBe(false)
+    expect(canReadUsers(asked(member))).toEqual({ id: { equals: 'm' } })
     for (const user of [finder, reader, superuser]) {
-      expect(readUsers(asked(user))).toBe(true)
+      expect(canReadUsers(asked(user))).toBe(true)
     }
-    expect(userCanFindUsers(requestWith(access, reader))).toBe(true)
-    expect(userCanReadUsers(requestWith(access, finder))).toBe(false)
+    expect(canFindOtherUsers(createTestRequest(access, reader))).toBe(true)
+    expect(canReadOtherUsers(createTestRequest(access, finder))).toBe(false)
   })
 
   it('shows a finder the find fields and hides every other field, the one added later too', () => {
-    const fields = fieldsOf(built)
+    const fields = getGuardedFields(built)
     for (const name of ['name', 'email', 'phoneNumber']) {
       expect(fields[name]!.access?.read, name).toBeUndefined()
     }
     for (const name of ['birthdate', 'timezone', 'nickname', 'addedLater']) {
-      expect(fields[name]!.access?.read, name).toBe(readPersonField)
+      expect(fields[name]!.access?.read, name).toBe(canReadPersonField)
     }
     // Nothing to read on a button.
     expect(fields.resend!.access?.read).toBeUndefined()
   })
 
   it('reads a hidden field for the person themselves and whoever reads people, and for no finder', () => {
-    expect(readPersonField(asked(member, 'm'))).toBe(true)
-    expect(readPersonField(asked(member, 'someone-else'))).toBe(false)
-    expect(readPersonField(asked(finder, 'someone-else'))).toBe(false)
-    expect(readPersonField(asked(reader, 'someone-else'))).toBe(true)
-    expect(readPersonField(asked(superuser, 'someone-else'))).toBe(true)
+    expect(canReadPersonField(asked(member, 'm'))).toBe(true)
+    expect(canReadPersonField(asked(member, 'someone-else'))).toBe(false)
+    expect(canReadPersonField(asked(finder, 'someone-else'))).toBe(false)
+    expect(canReadPersonField(asked(reader, 'someone-else'))).toBe(true)
+    expect(canReadPersonField(asked(superuser, 'someone-else'))).toBe(true)
     // No document at hand (a `where`, the admin's columns) is somebody
     // else's record: a finder cannot filter by what they may not see.
-    expect(readPersonField(asked(finder))).toBe(false)
-    expect(readPersonField(asked(member))).toBe(false)
+    expect(canReadPersonField(asked(finder))).toBe(false)
+    expect(canReadPersonField(asked(member))).toBe(false)
   })
 
   it('shows who made or changed an account to whoever reads people, never to its person', async () => {
-    const fields = fieldsOf(built)
+    const fields = getGuardedFields(built)
     for (const name of ['createdBy', 'updatedBy']) {
       const read = fields[name]?.access?.read
       expect(read, name).toBeDefined()
@@ -174,28 +178,28 @@ describe('who reads an account that is not their own', () => {
   })
 
   it('keeps a rule a field already had, which only narrows', async () => {
-    const read = fieldsOf(built).token!.access!.read!
+    const read = getGuardedFields(built).token!.access!.read!
     expect(await read(asked(superuser, 'someone-else'))).toBe(false)
     expect(await read(asked(member, 'm'))).toBe(false)
   })
 
   it('lets whoever creates accounts for people fill in the create fields, and nothing a module adds later', () => {
-    const creator = { id: 'c', ...userWith('people:creator') }
-    expect(createUsers(asked(null))).toBe(false)
+    const creator = { id: 'c', ...createTestUser('people:creator') }
+    expect(canCreateUsers(asked(null))).toBe(false)
     for (const user of [member, finder, reader]) {
-      expect(createUsers(asked(user)), String(user.id)).toBe(false)
+      expect(canCreateUsers(asked(user)), String(user.id)).toBe(false)
     }
-    expect(createUsers(asked(creator))).toBe(true)
-    expect(createUsers(asked(superuser))).toBe(true)
+    expect(canCreateUsers(asked(creator))).toBe(true)
+    expect(canCreateUsers(asked(superuser))).toBe(true)
 
-    const fields = fieldsOf(built)
+    const fields = getGuardedFields(built)
     for (const name of ['name', 'email']) {
       expect(fields[name]!.access?.create, name).toBeUndefined()
     }
     for (const name of ['birthdate', 'timezone', 'nickname', 'addedLater']) {
-      expect(fields[name]!.access?.create, name).toBe(createPersonField)
+      expect(fields[name]!.access?.create, name).toBe(canCreatePersonField)
     }
-    expect(createPersonField(asked(creator))).toBe(false)
-    expect(createPersonField(asked(superuser))).toBe(true)
+    expect(canCreatePersonField(asked(creator))).toBe(false)
+    expect(canCreatePersonField(asked(superuser))).toBe(true)
   })
 })

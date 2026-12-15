@@ -4,7 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import { formatPhoneDisplay } from '@pravahaone/core/lib'
-import { formError, FormRefusal } from '@pravahaone/core/react'
+import { getFormErrorMessage, FormRefusal } from '@pravahaone/core/react'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import type { User } from '@pravahaone/payload-profile/types'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
@@ -63,7 +63,7 @@ export const TwoFactorChannelSection = ({
         {t('channel.description')}
       </p>
       <FormStatus
-        error={formError(save.error, t('errors.channelUnreachable'))}
+        error={getFormErrorMessage(save.error, t('errors.channelUnreachable'))}
         notice={notice}
       />
       <RadioGroup

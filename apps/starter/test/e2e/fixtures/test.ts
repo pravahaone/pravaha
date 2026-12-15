@@ -57,7 +57,7 @@ type Entry = { kind: 'console' | 'pageerror'; text: string; url?: string }
  * A private address per test, retry and repeat, so none spends another's
  * share of a limit Better Auth counts per address (`/update-user`).
  */
-const addressOf = (testInfo: TestInfo) => {
+const getAddress = (testInfo: TestInfo) => {
   const [a, b, c] = createHash('sha256')
     .update(`${testInfo.testId}:${testInfo.retry}:${testInfo.repeatEachIndex}`)
     .digest()
@@ -77,7 +77,7 @@ export const test = base.extend<{
   // a spec opens, and the `request` fixture, keep the host's address.
   clientAddress: [
     async ({ baseURL, context }, use, testInfo) => {
-      const address = addressOf(testInfo)
+      const address = getAddress(testInfo)
       if (baseURL) {
         await context.route(new URL('/api/auth/**', baseURL).href, (route) =>
           route.continue({

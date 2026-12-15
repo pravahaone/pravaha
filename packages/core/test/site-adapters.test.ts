@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
-  appleWalletSettings,
-  emailSettings,
-  googleWalletSettings,
+  getAppleWalletSettings,
+  getEmailSettings,
+  getGoogleWalletSettings,
   postgresArgs,
-  smsSettings,
+  getSmsSettings,
 } from '../src/env'
 import { siteStorage } from '../src/storage/site-storage'
 
@@ -23,14 +23,14 @@ afterEach(() => {
 describe("a site's adapters, from its environment", () => {
   it('names the email adapter, and refuses one named without what it needs', () => {
     env({ EMAIL_ADAPTER: undefined, RESEND_API_KEY: 're_key' })
-    expect(emailSettings()).toMatchObject({
+    expect(getEmailSettings()).toMatchObject({
       adapter: 'resend',
       options: { apiKey: 're_key' },
     })
     env({ EMAIL_ADAPTER: 'nodemailer', SMTP_HOST: undefined })
-    expect(() => emailSettings()).toThrow(/SMTP_HOST/)
+    expect(() => getEmailSettings()).toThrow(/SMTP_HOST/)
     env({ EMAIL_ADAPTER: undefined, RESEND_API_KEY: undefined })
-    expect(emailSettings()).toBeUndefined()
+    expect(getEmailSettings()).toBeUndefined()
   })
 
   it('names the text-message gateway, and refuses Twilio without a sender', () => {
@@ -41,9 +41,9 @@ describe("a site's adapters, from its environment", () => {
       TWILIO_FROM: undefined,
       TWILIO_MESSAGING_SERVICE_SID: undefined,
     })
-    expect(() => smsSettings()).toThrow(/TWILIO_FROM/)
+    expect(() => getSmsSettings()).toThrow(/TWILIO_FROM/)
     env({ SMS_PROVIDER: 'sink', SMS_SINK_DIR: '.sms-sink' })
-    expect(smsSettings()).toEqual({ dir: '.sms-sink', provider: 'sink' })
+    expect(getSmsSettings()).toEqual({ dir: '.sms-sink', provider: 'sink' })
   })
 
   it('takes a wallet whole or not at all', () => {
@@ -51,14 +51,14 @@ describe("a site's adapters, from its environment", () => {
       GOOGLE_WALLET_CREDENTIALS_JSON: undefined,
       GOOGLE_WALLET_ISSUER_ID: '338',
     })
-    expect(() => googleWalletSettings()).toThrow(/partly configured/)
+    expect(() => getGoogleWalletSettings()).toThrow(/partly configured/)
     env({
       APPLE_WALLET_CERTIFICATE: undefined,
       APPLE_WALLET_KEY: undefined,
       APPLE_WALLET_PASS_TYPE_ID: undefined,
       APPLE_WALLET_TEAM_ID: undefined,
     })
-    expect(appleWalletSettings()).toBeUndefined()
+    expect(getAppleWalletSettings()).toBeUndefined()
   })
 
   it("gives Postgres the site's migrations and a session on UTC", async () => {

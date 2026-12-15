@@ -4,10 +4,13 @@ import { useMutation } from '@tanstack/react-query'
 import { FileText } from 'lucide-react'
 import { useLocale, useTimeZone, useTranslations } from 'next-intl'
 
-import { addressLines, formattingLocale } from '@pravahaone/core/lib'
+import {
+  formatPostalAddressLines,
+  getFormattingLocale,
+} from '@pravahaone/core/lib'
 import { useReaderZone } from '@pravahaone/core/react'
 import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
-import { ReportedGifts } from '@pravahaone/next/payment'
+import { ReportedDonations } from '@pravahaone/next/payment'
 import { useSite } from '@pravahaone/payload-content/client/react'
 import type {
   DonationRow,
@@ -21,11 +24,11 @@ import {
 import {
   DONATION_DONATIONS_TARGET,
   getLetterDonor,
-  giftYearOf,
-  giftZoneOf,
-  isOrganizationsOwn,
-  receiptingEntityIdOf,
-  standingAmountOf,
+  getDonationYear,
+  getDonationTimezone,
+  isReceiptedByOrganization,
+  getReceiptingEntityId,
+  getNetAmount,
 } from '@pravahaone/payload-donation/lib'
 import { useOpenPaymentReports } from '@pravahaone/payload-payment/client/react'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
@@ -34,7 +37,10 @@ import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 
 import type { LetterFont } from './pdf/letter-fonts'
 
-/** The letters' PDF module, with @react-pdf, loaded at the first download, not with the page. */
+/**
+ * Loads the letters' PDF code, with `@react-pdf/renderer`, at the first
+ * download rather than with the page.
+ */
 const letterPdfs = () => import('./download-letter-pdf')
 
 // ui-string: the letter is a tax document written in English, and what is passed to it matches it
@@ -48,29 +54,27 @@ const LETTER_METHOD_LABELS: Record<string, string> = {
   zelle: 'Zelle',
 }
 
-/** A stored payment method as its message key. */
+/** Returns a stored payment method's message key. */
 const methodKey = (method: string): string =>
   method.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 
 /**
- * The donor's own donations on the account page: the ledger's rows for the
- * signed-in member, by year, with the receipt and the annual letter as
- * downloads. The PDFs are built here, in the browser, from the
- * rows already read: no print-styled page and no second read. The read
- * names the donor itself rather than leaning on the ledger's access:
- * whoever reads every donation would otherwise see, and total, everyone's.
- * Only a completed donation counts toward a year or gets a download, and
- * counts for what stands of it once a part was refunded; a refunded,
- * disputed or failed row is shown, labeled, so a donor who remembers
- * giving is not left wondering. A gift's letter and receipt are offered
- * once `useLetterIdentities` has answered: until then the page cannot tell
- * which legal entity received it. Renders nothing when there are no rows.
+ * The signed-in member's own donations on the account page, by year, with
+ * the receipt and the annual letter as PDFs built in the browser from the
+ * donations already read. Only a completed donation counts toward a year
+ * or gets a download, at what is left of it after a partial refund; a
+ * refunded, disputed or failed one is listed with its status. Letters are
+ * offered once `useLetterIdentities` has answered, since until then the
+ * legal entity that received each donation is unknown.
+ *
+ * Donations reported by Zelle or check are listed too. Renders nothing when
+ * there are neither donations nor open reports.
  */
 export const DonationsSection = ({
   defaultLocale,
   letterFonts = [],
 }: {
-  /** The site's default locale: the language the letters' verification links use. */
+  /** The site's default locale, which the letters' verification links use. */
   defaultLocale: string
   /** The donation plugin's `letter.fonts`, which the letters are drawn in. */
   letterFonts?: readonly LetterFont[]
@@ -79,10 +83,10 @@ export const DonationsSection = ({
   const format = useSiteFormatter()
   const formatAs = useFormattingLocale()
   // The letters are written in English: their dates and amounts too.
-  const letterLocale = formattingLocale('en', useSite().country)
+  const letterLocale = getFormattingLocale('en', useSite().country)
   const locale = useLocale()
   const { user } = useCurrentUser()
-  // A gift's day where it was given; the donor's clock for one that names
+  // A donation's day where it was made; the donor's clock for one that names
   // none, and for the letter's own date.
   const timeZone = useReaderZone(useTimeZone())
   // Read for the signed-in member alone: the donor filter needs a real id,
@@ -90,7 +94,7 @@ export const DonationsSection = ({
   // donations. Most accounts have none; a failed read of an optional
   // section renders nothing rather than a banner on the account page.
   const { data: donations } = useDonations(user?.id)
-  // A gift reported by Zelle or check has no donation until the bank shows
+  // A donation reported by Zelle or check has no record until the bank shows
   // it: those on their way are listed here too, and alone when there is
   // nothing else.
   const reported = useOpenPaymentReports({
@@ -109,7 +113,7 @@ export const DonationsSection = ({
   const downloadError = download.isError ? t('pdfFailed') : null
 
   const onTheWay = (
-    <ReportedGifts
+    <ReportedDonations
       locale={locale}
       member={user?.id}
       target={DONATION_DONATIONS_TARGET}
@@ -124,7 +128,7 @@ export const DonationsSection = ({
   }
 
   /**
-   * Returns the legal entity a location's gifts go to, as the identities
+   * Returns the legal entity a location's donations go to, as the identities
    * read answered it.
    */
   const entityOfLocation = (location: unknown): null | string => {
@@ -139,27 +143,27 @@ export const DonationsSection = ({
   }
   /**
    * Returns the id of the legal entity that received a donation, by
-   * `receiptingEntityIdOf`, which the letter's code and its verification
+   * `getReceiptingEntityId`, which the letter's code and its verification
    * count by.
    */
-  const entityIdOf = (donation: DonationRow): null | string =>
-    receiptingEntityIdOf(donation, entityOfLocation)
+  const getEntityId = (donation: DonationRow): null | string =>
+    getReceiptingEntityId(donation, entityOfLocation)
   const entityById = (id: null | string): LetterEntity | null =>
     identities?.entities.find((entity) => entity.id === id) ?? null
   /** Returns what a letter prints as its sender. */
-  const letterheadOf = (entity: LetterEntity | null) => ({
+  const buildLetterhead = (entity: LetterEntity | null) => ({
     org: {
       acknowledgment: entity?.acknowledgment ?? null,
       taxId: entity?.taxId,
       legalName: entity?.legalName || siteName,
       mailingAddressLines: entity?.mailingAddress
-        ? addressLines(entity.mailingAddress)
+        ? formatPostalAddressLines(entity.mailingAddress)
         : [],
     },
     signatoryName: entity?.signatoryName ?? null,
     signatoryTitle: entity?.signatoryTitle ?? null,
   })
-  const locationNameOf = (donation: DonationRow): null | string =>
+  const getLocationName = (donation: DonationRow): null | string =>
     identities && identities.locations.length > 1
       ? (identities.locations.find(
           (candidate) => candidate.id === String(donation.location ?? ''),
@@ -175,10 +179,10 @@ export const DonationsSection = ({
       locale: letterLocale,
       donatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
         dateStyle: 'long',
-        timeZone: giftZoneOf(donation, timeZone),
+        timeZone: getDonationTimezone(donation, timeZone),
       }).format(new Date(donation.donatedAt)),
       donation: {
-        amount: standingAmountOf(donation),
+        amount: getNetAmount(donation),
         coveredFee: donation.coveredFee,
         currency: donation.currency,
         givenWith: donation.givenWith,
@@ -188,7 +192,7 @@ export const DonationsSection = ({
       donorName,
       filename: `donation-receipt-${donation.id}.pdf`,
       methodLabel: LETTER_METHOD_LABELS[donation.method] ?? donation.method,
-      ...letterheadOf(entityById(entityIdOf(donation))),
+      ...buildLetterhead(entityById(getEntityId(donation))),
     })
 
   const annualPdf = async (
@@ -200,8 +204,7 @@ export const DonationsSection = ({
     for (const donation of completedDonations) {
       totalsByCurrency.set(
         donation.currency,
-        (totalsByCurrency.get(donation.currency) ?? 0) +
-          standingAmountOf(donation),
+        (totalsByCurrency.get(donation.currency) ?? 0) + getNetAmount(donation),
       )
     }
 
@@ -211,7 +214,9 @@ export const DonationsSection = ({
       defaultLocale,
       fonts: letterFonts,
       locale: letterLocale,
-      donorAddressLines: donorAddress ? addressLines(donorAddress) : [],
+      donorAddressLines: donorAddress
+        ? formatPostalAddressLines(donorAddress)
+        : [],
       donorName: accountName || 'Donor',
       entityId,
       filename: `annual-donation-letter-${year}.pdf`,
@@ -220,18 +225,18 @@ export const DonationsSection = ({
         timeZone,
       }).format(new Date()),
       donations: completedDonations.map((donation) => ({
-        amount: standingAmountOf(donation),
+        amount: getNetAmount(donation),
         currency: donation.currency,
         dateLabel: new Intl.DateTimeFormat(letterLocale, {
           dateStyle: 'medium',
-          timeZone: giftZoneOf(donation, timeZone),
+          timeZone: getDonationTimezone(donation, timeZone),
         }).format(new Date(donation.donatedAt)),
         // Which location each donation was for, where the site has several:
         // one entity's letter may cover the donations of two locations.
-        locationLabel: locationNameOf(donation) ?? undefined,
+        locationLabel: getLocationName(donation) ?? undefined,
         methodLabel: LETTER_METHOD_LABELS[donation.method] ?? donation.method,
       })),
-      ...letterheadOf(entityById(entityId)),
+      ...buildLetterhead(entityById(entityId)),
       totals: [...totalsByCurrency.entries()].map(([currency, amount]) => ({
         amount,
         currency,
@@ -241,7 +246,7 @@ export const DonationsSection = ({
   }
 
   const years = [
-    ...new Set(donations.map((donation) => giftYearOf(donation))),
+    ...new Set(donations.map((donation) => getDonationYear(donation))),
   ].sort((a, b) => b - a)
 
   return (
@@ -255,7 +260,7 @@ export const DonationsSection = ({
 
       {years.map((year) => {
         const ofTheYear = donations.filter(
-          (donation) => giftYearOf(donation) === year,
+          (donation) => getDonationYear(donation) === year,
         )
         const completedDonations = ofTheYear.filter(
           (donation) => donation.status === 'completed',
@@ -265,7 +270,7 @@ export const DonationsSection = ({
           totalsByCurrency.set(
             donation.currency,
             (totalsByCurrency.get(donation.currency) ?? 0) +
-              standingAmountOf(donation),
+              getNetAmount(donation),
           )
         }
         // One annual letter per legal entity that receipted a donation this
@@ -274,16 +279,16 @@ export const DonationsSection = ({
         // donor-advised fund receipts is in the year's total, which is what
         // the donor donated, and in no letter of ours.
         const receiptedDonations = identities
-          ? completedDonations.filter(isOrganizationsOwn)
+          ? completedDonations.filter(isReceiptedByOrganization)
           : []
         const letters = [
           ...new Set(
-            receiptedDonations.map((donation) => entityIdOf(donation)),
+            receiptedDonations.map((donation) => getEntityId(donation)),
           ),
         ].map((entityId) => ({
           entityId,
           donations: receiptedDonations.filter(
-            (donation) => entityIdOf(donation) === entityId,
+            (donation) => getEntityId(donation) === entityId,
           ),
           key: `annual:${year}:${entityId ?? ''}`,
         }))
@@ -335,14 +340,14 @@ export const DonationsSection = ({
                     <span className="opacity-70">
                       {format.dateTime(new Date(donation.donatedAt), {
                         dateStyle: 'medium',
-                        timeZone: giftZoneOf(donation, timeZone),
+                        timeZone: getDonationTimezone(donation, timeZone),
                       })}
                       {' · '}
                       {t.has(`methods.${methodKey(donation.method)}`)
                         ? t(`methods.${methodKey(donation.method)}`)
                         : donation.method}
-                      {locationNameOf(donation)
-                        ? ` · ${locationNameOf(donation)}`
+                      {getLocationName(donation)
+                        ? ` · ${getLocationName(donation)}`
                         : ''}
                       {donation.status !== 'completed'
                         ? ` · ${
@@ -370,7 +375,7 @@ export const DonationsSection = ({
                         )}
                       </span>
                       {donation.status === 'completed' &&
-                      !isOrganizationsOwn(donation) ? (
+                      !isReceiptedByOrganization(donation) ? (
                         <span className="opacity-70">
                           {t('receiptedElsewhere', {
                             name:

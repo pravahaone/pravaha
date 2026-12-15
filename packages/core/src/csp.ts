@@ -1,4 +1,4 @@
-import { storageProviderOf } from './env/storage-provider'
+import { parseStorageProvider } from './env/storage-provider'
 
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
@@ -18,7 +18,7 @@ export type PolicyHeader = {
  * nonce would make every static page render per request), images from
  * `blob:` and `data:` URLs, and nothing framed from or posted to elsewhere.
  */
-const baseOf = (env: Env): PolicySources => ({
+const getBaseSources = (env: Env): PolicySources => ({
   'default-src': ["'self'"],
   'script-src': [
     "'self'",
@@ -51,7 +51,7 @@ const merge = (...all: PolicySources[]): Record<string, string[]> => {
 const set = (value: string | undefined) => Boolean(value?.trim())
 
 /** Turnstile, on the pages' forms, where its site key is set. */
-const turnstileOf = (env: Env): PolicySources =>
+const getTurnstileSources = (env: Env): PolicySources =>
   // Cloudflare's CSP reference lists these two; the widget's script is
   // `https://challenges.cloudflare.com/turnstile/v0/api.js`.
   set(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY)
@@ -62,7 +62,7 @@ const turnstileOf = (env: Env): PolicySources =>
     : {}
 
 /** Google's address lookup, on the pages and in the panel, where its key is set. */
-const googleOf = (env: Env): PolicySources =>
+const getGoogleSources = (env: Env): PolicySources =>
   // Address lookup and validation. The script is
   // `https://maps.googleapis.com/maps/api/js`; the rest is Google's CSP guide
   // for the Maps JavaScript API, unverified in a browser for Places and
@@ -80,9 +80,9 @@ const googleOf = (env: Env): PolicySources =>
     : {}
 
 /** What Payload's admin panel loads beyond the pages' services. */
-const panelServicesOf = (env: Env): PolicySources[] => {
+const getPanelServiceSources = (env: Env): PolicySources[] => {
   const endpoint =
-    storageProviderOf(env.STORAGE_PROVIDER) === 's3' &&
+    parseStorageProvider(env.STORAGE_PROVIDER) === 's3' &&
     URL.canParse(env.S3_ENDPOINT ?? '')
       ? new URL(env.S3_ENDPOINT!).host
       : undefined
@@ -156,9 +156,19 @@ export const contentSecurityPolicy = ({
   site?: PolicySources
 }): PolicyHeader[] => {
   const https = serverUrl.startsWith('https:')
-  const base = baseOf(env)
-  const pages = merge(base, site, turnstileOf(env), googleOf(env))
-  const staff = merge(base, panel, googleOf(env), ...panelServicesOf(env))
+  const base = getBaseSources(env)
+  const pages = merge(
+    base,
+    site,
+    getTurnstileSources(env),
+    getGoogleSources(env),
+  )
+  const staff = merge(
+    base,
+    panel,
+    getGoogleSources(env),
+    ...getPanelServiceSources(env),
+  )
   const route = adminRoute.slice(1)
   return [
     {

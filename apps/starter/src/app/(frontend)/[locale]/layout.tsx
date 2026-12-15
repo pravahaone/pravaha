@@ -1,15 +1,15 @@
 import config from '@payload-config'
 
-import { localeParams } from '@pravahaone/next/views'
+import { generateLocaleParams } from '@pravahaone/next/views'
 import { SiteLayout, generateSiteMetadata } from '@pravahaone/next/views/site'
-import { donationPath } from '@pravahaone/payload-donation/lib'
-import { checkoutPath } from '@pravahaone/payload-store/lib'
+import { buildDonationPath } from '@pravahaone/payload-donation/lib'
+import { buildCheckoutPath } from '@pravahaone/payload-store/lib'
 
 import { Providers } from '@/providers/providers'
 import { AccountEnrichment } from '@/components/account/account-enrichment'
 import { Footer } from '@/components/site/footer'
 import { Header } from '@/components/site/header'
-import { localeOf } from '@/i18n/locales'
+import { parseLocale } from '@/i18n/locales'
 import { fontVariables } from '../fonts'
 
 import '@pravahaone/ui/globals.css'
@@ -22,7 +22,7 @@ type Args = {
   params: Promise<{ locale: string }>
 }
 
-export const generateStaticParams = () => localeParams(config)
+export const generateStaticParams = () => generateLocaleParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generateSiteMetadata({ config, params })
@@ -39,11 +39,14 @@ const Layout = ({ children, params }: Args) =>
     children,
     className: fontVariables,
     config,
-    footer: (locale) => <Footer locale={localeOf(locale)} />,
-    header: (locale) => <Header locale={localeOf(locale)} />,
+    footer: (locale) => <Footer locale={parseLocale(locale)} />,
+    header: (locale) => <Header locale={parseLocale(locale)} />,
     params,
     providers: Providers,
-    quiet: (locale) => [donationPath(locale, 'donate'), checkoutPath(locale)],
+    quiet: (locale) => [
+      buildDonationPath(locale, 'donate'),
+      buildCheckoutPath(locale),
+    ],
   })
 
 export default Layout

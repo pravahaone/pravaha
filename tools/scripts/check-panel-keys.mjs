@@ -6,7 +6,7 @@
 // and any later path the types do not cover.
 //
 // A key is a string literal `<namespace>:<key>` for one of the plugins'
-// namespaces, given to a translating call (`t`, `tr`, `trWith`, `trServer`,
+// namespaces, given to a translating call (`t`, `tr`, `createTranslatedLabel`, `translateLabel`, `translateWithValues`, `translateOnServer`,
 // `x.t`) or held by a label-like property (`label`, `description`,
 // `placeholder`, `singular`, `plural`, `title`). Role and capability ids
 // share the `<namespace>:<name>` spelling and sit in neither place. Each is
@@ -30,7 +30,14 @@ const GENERATED = [
   'packages/next/src/profile/better-auth-ui/',
   'packages/ui/src/components/ui/',
 ]
-const CALLS = new Set(['t', 'tr', 'trServer', 'trWith'])
+const CALLS = new Set([
+  't',
+  'tr',
+  'createTranslatedLabel',
+  'translateLabel',
+  'translateOnServer',
+  'translateWithValues',
+])
 const LABELS = new Set([
   'description',
   'label',
@@ -52,7 +59,7 @@ const namespaces = packageDirs(ROOT).filter((dir) => {
  * A package's namespace and its flat keys, read from its English file: the
  * one property of `enTranslations` (`payload-fields` for the fields).
  */
-const namespaceOf = (dir) => {
+const getNamespace = (dir) => {
   const file = join(dir, 'src/translations/languages/en.ts')
   const source = ts.createSourceFile(
     file,
@@ -93,7 +100,7 @@ const namespaceOf = (dir) => {
   return found
 }
 
-const KEYS = Object.fromEntries(namespaces.map(namespaceOf))
+const KEYS = Object.fromEntries(namespaces.map(getNamespace))
 const KEY = new RegExp(`^(${Object.keys(KEYS).join('|')}):([A-Za-z0-9_.-]+)$`)
 
 const sources = (dir) =>
@@ -117,7 +124,7 @@ const files = [
 )
 
 /** Whether a literal sits where a panel string is named. */
-const namesAString = (node) => {
+const isStringArgument = (node) => {
   const parent = node.parent
   if (ts.isCallExpression(parent) && parent.arguments[0] === node) {
     const callee = parent.expression
@@ -148,7 +155,7 @@ for (const file of files) {
   const visit = (node) => {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       const match = node.text.match(KEY)
-      if (match && namesAString(node)) {
+      if (match && isStringArgument(node)) {
         checked += 1
         if (!KEYS[match[1]].has(match[2])) {
           const { line } = source.getLineAndCharacterOfPosition(node.getStart())

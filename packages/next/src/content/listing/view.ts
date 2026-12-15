@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 
 import type { RendererRegistry } from '../renderers'
-import type { ListingViewProps } from './item'
+import type { ListingViewProps } from './listing-view-props'
 
 /** How a view's renderer is drawn; a server component may be async. */
 export type ListingViewComponent = ComponentType<ListingViewProps>
@@ -12,7 +12,7 @@ export type ListingViewComponent = ComponentType<ListingViewProps>
  * (`view:variant` in `defaults`), else the registry's `default` for the
  * view, else the view's own. An unknown value renders as the view's default.
  */
-export const listingView = (
+export const resolveListingView = (
   registry: RendererRegistry,
   defaults: Record<string, ListingViewComponent>,
   view: string,

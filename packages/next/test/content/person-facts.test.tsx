@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { sanitizeFallbackLocale, type Payload } from 'payload'
 
 import {
-  knownDate,
+  parseKnownDate,
   PersonFactsBlock,
   type PersonFactsViewProps,
 } from '../../src/content/blocks/person-facts'
@@ -69,7 +69,7 @@ describe('a person’s facts', () => {
   it('read the biographies under the slug the site gave them', async () => {
     const { findByID, payload } = payloadWith(
       { name: 'A speaker' },
-      { 'pravaha.content': { slugs: { biographies: 'people' } } },
+      { 'pravaha.content': { slugMap: { biographies: 'people' } } },
     )
     await PersonFactsBlock({
       biography: '3',
@@ -139,9 +139,9 @@ describe('a person’s facts', () => {
   })
 
   it('leave out a name in its own script with no language, and a date nobody knows', () => {
-    expect(knownDate({ date: null, precision: 'year' })).toBeUndefined()
+    expect(parseKnownDate({ date: null, precision: 'year' })).toBeUndefined()
     expect(
-      knownDate({
+      parseKnownDate({
         circa: true,
         date: '1857-01-01T12:00:00.000Z',
         end: null,

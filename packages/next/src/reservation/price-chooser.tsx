@@ -5,12 +5,12 @@ import { useTranslations } from 'next-intl'
 import { useFormattingLocale } from '@pravahaone/next/content'
 import {
   formatAmount,
-  minorOf,
-  minorUnitsOf,
+  parseAmount,
+  getMinorUnits,
 } from '@pravahaone/payload-payment/lib'
 import {
   PricingError,
-  quote,
+  quoteBooking,
   type Pricing,
   type PricingProblem,
 } from '@pravahaone/payload-reservation/lib'
@@ -38,7 +38,7 @@ export type PriceSubject = 'booking' | 'registration' | 'stay'
  * told yet: the problem `quote` named, and the bound it missed where there
  * is one, in the currency's smallest unit. The component words it.
  */
-export const quoteLabel = (
+export const getQuoteResult = (
   pricing: null | Pricing | undefined,
   args: {
     chosen?: null | number
@@ -48,7 +48,7 @@ export const quoteLabel = (
   },
 ): { amount?: number; bound?: number; problem?: PricingProblem } => {
   try {
-    return { amount: quote(pricing, args) }
+    return { amount: quoteBooking(pricing, args) }
   } catch (error) {
     return error instanceof PricingError
       ? { bound: error.amount, problem: error.problem }
@@ -73,36 +73,36 @@ export function PriceSummary({
   const mode = pricing?.mode ?? 'free'
   if (mode === 'free' || mode === 'inherit') return <>{t('freeShort')}</>
   const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'person'
-  const amountOf = (amount: number) =>
+  const getAmount = (amount: number) =>
     formatAmount(amount, pricing?.currency ?? currency, formatAs)
   return (
     <>
       {mode === 'fixed'
-        ? t('fixed', { amount: amountOf(pricing?.amount ?? 0), unit })
-        : t('fromAmount', { amount: amountOf(pricing?.minimum ?? 0), unit })}
+        ? t('fixed', { amount: getAmount(pricing?.amount ?? 0), unit })
+        : t('fromAmount', { amount: getAmount(pricing?.minimum ?? 0), unit })}
     </>
   )
 }
 
 /**
- * What a booking costs, and the guest's choice where the price asks for
+ * What a booking costs, with the guest's choice where the price asks for
  * one: a fixed price shows its total; a sliding scale takes an amount
- * between its bounds; a donation takes any amount above its floor,
- * suggesting one. Where the price invites a gift and is paid now, and the
- * form takes one (`onGift`), a gift beside the price: nothing unless the
- * guest adds it, never part of the total, charged with it on the Stripe
- * page and recorded as a donation. Amounts are entered in the currency's
- * major unit and kept in the smallest.
+ * between its bounds; a suggested amount takes any amount above its
+ * minimum. Amounts are entered in the major unit and kept in the smallest.
+ *
+ * Where the price invites a donation, is paid now and the form takes one
+ * (`onDonation`), the guest may add a donation beside the price: never part
+ * of the total, charged with it on the Stripe page and recorded on its own.
  */
 export function PriceChooser({
   chosen,
   currency: pluginCurrency,
-  gift = 0,
+  donation = 0,
   guestCount,
   idPrefix,
   nights = 1,
   onChosen,
-  onGift,
+  onDonation,
   pricing,
   sessions = 1,
   subject = 'booking',
@@ -110,14 +110,17 @@ export function PriceChooser({
   chosen: null | number
   /** The plugin's currency, for a price that names none. */
   currency: string
-  /** The gift beside the price, in the smallest unit. */
-  gift?: number
+  /** The donation beside the price, in the smallest unit. */
+  donation?: number
   guestCount: number
   idPrefix: string
   nights?: number
   onChosen: (amount: null | number) => void
-  /** Where the form takes a gift: what the guest typed, in the smallest unit. */
-  onGift?: (amount: number) => void
+  /**
+   * Where the form takes a donation: called with what the guest typed, in
+   * the smallest unit.
+   */
+  onDonation?: (amount: number) => void
   pricing: null | Pricing | undefined
   /** The sessions a registration holds, for a price per session. */
   sessions?: number
@@ -133,11 +136,16 @@ export function PriceChooser({
   }
   const currency = pricing?.currency ?? pluginCurrency
   const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'person'
-  const total = quoteLabel(pricing, { chosen, guestCount, nights, sessions })
+  const total = getQuoteResult(pricing, {
+    chosen,
+    guestCount,
+    nights,
+    sessions,
+  })
   const amountOf = (amount: number) => formatAmount(amount, currency, formatAs)
   // The yen has no minor unit and the dinar three: a typed amount is scaled
   // by the currency's own.
-  const units = minorUnitsOf(currency)
+  const units = getMinorUnits(currency)
   // A message chooses on these: an amount, or `none` where the price has none.
   const suggested = pricing?.amount ? amountOf(pricing.amount) : 'none'
   const minimum = pricing?.minimum ? amountOf(pricing.minimum) : 'none'
@@ -163,7 +171,7 @@ export function PriceChooser({
                   suggested,
                   unit,
                 })
-              : t('donation', { minimum, suggested, unit })}
+              : t('chosenAmount', { minimum, suggested, unit })}
           </label>
           <input
             aria-describedby={`${idPrefix}-total`}
@@ -174,7 +182,7 @@ export function PriceChooser({
             inputMode="decimal"
             min={0}
             onChange={(event) =>
-              onChosen(minorOf(event.target.value, currency))
+              onChosen(parseAmount(event.target.value, currency))
             }
             step={1 / units}
             type="number"
@@ -201,32 +209,42 @@ export function PriceChooser({
             : t('unpriced')}
       </p>
       {subject === 'stay' &&
-      !(onGift && pricing?.invitesGift && pricing.settlement === 'now') ? (
-        // A stay asks a contribution toward its costs; a gift beyond it is
-        // the guest's own, taken at the house when not on this page.
-        <p className="text-sm text-muted-foreground">{t('stayGift')}</p>
+      !(
+        onDonation &&
+        pricing?.invitesDonation &&
+        pricing.settlement === 'now'
+      ) ? (
+        // A stay's price is asked to help cover its costs; a donation beyond
+        // it is the guest's own, taken at the house when not on this page.
+        <p className="text-sm text-muted-foreground">{t('stayDonation')}</p>
       ) : null}
-      {onGift && pricing?.invitesGift && pricing.settlement === 'now' ? (
+      {onDonation &&
+      pricing?.invitesDonation &&
+      pricing.settlement === 'now' ? (
         <div className="flex flex-col gap-1">
-          <label className="text-sm" htmlFor={`${idPrefix}-gift`}>
-            {t('gift.label')}
+          <label className="text-sm" htmlFor={`${idPrefix}-donation`}>
+            {t('donation.label')}
           </label>
           <input
             className="w-40 rounded-md border px-3 py-2 text-sm"
-            id={`${idPrefix}-gift`}
+            id={`${idPrefix}-donation`}
             inputMode="decimal"
             min={0}
             onChange={(event) =>
-              onGift(Math.max(0, minorOf(event.target.value, currency) ?? 0))
+              onDonation(
+                Math.max(0, parseAmount(event.target.value, currency) ?? 0),
+              )
             }
             step={1 / units}
             type="number"
-            value={gift > 0 ? gift / units : ''}
+            value={donation > 0 ? donation / units : ''}
           />
-          <p className="text-sm text-muted-foreground">{t('gift.note')}</p>
-          {gift > 0 && total.amount !== undefined ? (
+          <p className="text-sm text-muted-foreground">{t('donation.note')}</p>
+          {donation > 0 && total.amount !== undefined ? (
             <p className="text-sm text-muted-foreground">
-              {t('withGift', { amount: amountOf(total.amount + gift) })}
+              {t('totalWithDonation', {
+                amount: amountOf(total.amount + donation),
+              })}
             </p>
           ) : null}
         </div>
@@ -236,11 +254,11 @@ export function PriceChooser({
 }
 
 /**
- * One line on where a booking's money stands, for the account lists, in the
- * reader's language: the caller passes its `reservation.money` translator
- * and the locale amounts are written in (`useFormattingLocale`).
+ * Returns one line on where a booking's money stands, for the account
+ * lists, in the reader's language: the caller passes its `reservation.money`
+ * translator and the locale amounts are written in (`useFormattingLocale`).
  */
-export const paymentLabel = (
+export const formatPaymentLabel = (
   payment:
     | null
     | undefined
@@ -265,11 +283,14 @@ export const paymentLabel = (
   return t('standing.due', { amount })
 }
 
-/** What a booking's money asks for from its owner, to be worded by `reservation.money.actions`. */
+/**
+ * What a booking's money asks of its owner, worded by
+ * `reservation.money.actions`.
+ */
 export type MoneyAction = 'payNow'
 
-/** The button a booking's money asks for from its owner, or nothing. */
-export const moneyAction = (
+/** Returns the action a booking's money asks of its owner, or `null`. */
+export const getMoneyAction = (
   status: null | string | undefined,
   payment:
     | null

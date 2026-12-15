@@ -1,6 +1,6 @@
 import {
-  assertNoSecrets,
-  domainWarnings,
+  redactSecrets,
+  getDomainWarnings,
   type ConfigDescriber,
   type ConfigDomain,
 } from './report'
@@ -31,7 +31,7 @@ export const logEffectiveConfig = (
   for (const domain of domains) {
     const entries: Record<string, Record<string, string>> = {}
 
-    for (const entry of assertNoSecrets(domain.entries)) {
+    for (const entry of redactSecrets(domain.entries)) {
       entries[entry.name] = {
         value: entry.value,
         source: entry.source,
@@ -42,7 +42,7 @@ export const logEffectiveConfig = (
 
     logger.info({ config: domain.domain, entries }, `config: ${domain.domain}`)
 
-    for (const warning of domainWarnings(domain)) {
+    for (const warning of getDomainWarnings(domain)) {
       logger.warn(
         {
           config: domain.domain,

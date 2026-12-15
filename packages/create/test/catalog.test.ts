@@ -2,7 +2,12 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { closureOf, MODULE_NAMES, moduleOfView, MODULES } from '../src/catalog'
+import {
+  getClosure,
+  MODULE_NAMES,
+  getModuleForView,
+  MODULES,
+} from '../src/catalog'
 import { ROOT } from './reach'
 
 /** The packages that are not modules a site chooses: the platform's and the kit's. */
@@ -54,14 +59,15 @@ describe('the catalog', () => {
     })
       .filter((entry) => entry.isDirectory() && entry.name !== 'shared')
       .map((entry) => entry.name)
-    for (const group of groups) expect(moduleOfView(group), group).toBeDefined()
+    for (const group of groups)
+      expect(getModuleForView(group), group).toBeDefined()
     const named = MODULE_NAMES.flatMap((name) => MODULES[name].views).sort()
     expect(named).toEqual([...groups].sort())
   })
 
   it('installs the base and what a choice needs', () => {
-    expect(closureOf([])).toEqual(['content', 'messaging', 'profile'])
-    expect(closureOf(['store'])).toEqual([
+    expect(getClosure([])).toEqual(['content', 'messaging', 'profile'])
+    expect(getClosure(['store'])).toEqual([
       'content',
       'location',
       'messaging',

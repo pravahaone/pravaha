@@ -1,6 +1,6 @@
 import { CMSLink } from '../../link'
 import { Media } from '../../media/media'
-import type { ListingViewProps } from '../item'
+import type { ListingViewProps } from '../listing-view-props'
 
 /**
  * Pictures in a grid with the title beneath each; any count. Needs an

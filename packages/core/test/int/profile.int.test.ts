@@ -3,17 +3,17 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { profileOptions } from '@pravahaone/payload-profile'
-import { authOf } from '@pravahaone/payload-profile/auth'
+import { getProfileOptions } from '@pravahaone/payload-profile'
+import { getAuth } from '@pravahaone/payload-profile/auth'
 import { hashToken } from '@pravahaone/shared/payload'
 
 import config from '../../dev/profile.config'
-import { accessOf, declareRoles } from '../../src/access'
-import { GRANTING } from '../../src/access/testing'
+import { getAccessRegistry, declareRoles } from '../../src/access'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import {
-  accountNavOf,
-  pravahaRegistry,
-  reservedPathsOf,
+  getAccountNav,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 import {
   PROFILE_ACCOUNT_NAV,
@@ -21,8 +21,9 @@ import {
 } from '../../src/plugin/adapters/profile'
 
 /** The fields of `users` people may find, create or edit, sorted. */
-const fieldsOf = (list: 'createFields' | 'editFields' | 'findFields') =>
-  [...accessOf(payload).people[list]].sort()
+const getPeopleFieldList = (
+  list: 'createFields' | 'editFields' | 'findFields',
+) => [...getAccessRegistry(payload).people[list]].sort()
 
 /**
  * Core with the profile plugin, against a real database: what the platform
@@ -41,7 +42,7 @@ afterAll(async () => {
 
 describe('profilePlugin() under pravaha()', () => {
   it('registers its describers', () => {
-    const domains = pravahaRegistry(payload.config).describers.map(
+    const domains = requirePravahaRegistry(payload.config).describers.map(
       (describe) => describe(process.env).domain,
     )
     expect(domains).toEqual(
@@ -55,7 +56,7 @@ describe('profilePlugin() under pravaha()', () => {
   })
 
   it("takes Pravaha's roles as the answer to the site's permissions", () => {
-    const { manageUserRecords } = profileOptions(payload).access
+    const { manageUserRecords } = getProfileOptions(payload).access
     const asking = (user: unknown) => ({
       req: { payload, user: user as never },
     })
@@ -66,11 +67,11 @@ describe('profilePlugin() under pravaha()', () => {
   })
 
   it('reserves its routes and registers its navigation', () => {
-    const reserved = reservedPathsOf(payload.config)
+    const reserved = getReservedPaths(payload.config)
     for (const path of PROFILE_PATHS) {
       expect(reserved).toContainEqual([path, 'profile'])
     }
-    const account = accountNavOf(payload.config, 'account')
+    const account = getAccountNav(payload.config, 'account')
     expect(account.map((entry) => entry.href)).toEqual(
       PROFILE_ACCOUNT_NAV.filter((entry) =>
         entry.placement.includes('account'),
@@ -78,7 +79,7 @@ describe('profilePlugin() under pravaha()', () => {
     )
     expect(account.every((entry) => entry.owner === 'profile')).toBe(true)
     expect(
-      accountNavOf(payload.config, 'avatar').map((entry) => entry.href),
+      getAccountNav(payload.config, 'avatar').map((entry) => entry.href),
     ).toEqual(['/account'])
   })
 })
@@ -99,14 +100,14 @@ describe('who reads a person', () => {
         password: 'int-test-password-1',
         ...data,
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
 
   beforeAll(() => {
     // No role of this module only finds people: that is for the roles of
     // modules that attach records to them. One of the test's stands in.
-    declareRoles(accessOf(payload), 'peopletest', [
+    declareRoles(getAccessRegistry(payload), 'peopletest', [
       {
         key: 'finder',
         label: 'Finder',
@@ -117,7 +118,7 @@ describe('who reads a person', () => {
   })
 
   it('declares the capabilities, the two roles, and what a finder is shown', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'profile.find',
       'profile.readUsers',
@@ -132,11 +133,15 @@ describe('who reads a person', () => {
     ]) {
       expect(capabilities.get(key)?.module, key).toBe('profile')
     }
-    expect(fieldsOf('findFields')).toEqual(['email', 'name', 'phoneNumber'])
-    expect(fieldsOf('editFields')).toEqual(
+    expect(getPeopleFieldList('findFields')).toEqual([
+      'email',
+      'name',
+      'phoneNumber',
+    ])
+    expect(getPeopleFieldList('editFields')).toEqual(
       expect.arrayContaining(['addresses', 'name']),
     )
-    expect(fieldsOf('editFields')).not.toContain('email')
+    expect(getPeopleFieldList('editFields')).not.toContain('email')
 
     const registrar = roles.get('profile:registrar')!.grants as string[]
     const administrator = roles.get('profile:administrator')!.grants as string[]
@@ -262,7 +267,7 @@ describe('who changes a person’s record, and keeps records about them', () => 
         password: 'int-test-password-1',
         ...data,
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
   const stored = async (id: number | string) =>
@@ -476,16 +481,16 @@ describe('who changes a person’s record, and keeps records about them', () => 
       data: { event: 'restored', user: person.id } as never,
       overrideAccess: true,
     })
-    const journal = (user: unknown) =>
+    const getJournalEntries = (user: unknown) =>
       payload.find({
         collection: 'user-journal',
         overrideAccess: false,
         user: user as never,
         where: { user: { equals: person.id } },
       })
-    expect((await journal(registrar)).totalDocs).toBeGreaterThan(0)
-    await expect(journal(finder)).rejects.toThrow(/not allowed/)
-    await expect(journal(person)).rejects.toThrow(/not allowed/)
+    expect((await getJournalEntries(registrar)).totalDocs).toBeGreaterThan(0)
+    await expect(getJournalEntries(finder)).rejects.toThrow(/not allowed/)
+    await expect(getJournalEntries(person)).rejects.toThrow(/not allowed/)
   })
 
   it('names who acted with Payload’s stamp, keeps it through the erase path’s scrub, and names nobody for a mailed link', async () => {
@@ -604,7 +609,7 @@ describe('a closed account', () => {
         name,
         password: 'int-test-password-1',
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
 
@@ -663,7 +668,7 @@ describe('who creates an account for someone', () => {
         name,
         password: 'int-test-password-1',
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
   const createAs = (user: unknown, data: Record<string, unknown>) =>
@@ -675,7 +680,7 @@ describe('who creates an account for someone', () => {
     }) as unknown as Promise<Record<string, unknown>>
 
   it('is the people administrator’s, and not the registrar’s', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     expect(capabilities.get('profile.create')?.module).toBe('profile')
     expect(roles.get('profile:administrator')!.grants).toContain(
       'profile.create',
@@ -683,11 +688,11 @@ describe('who creates an account for someone', () => {
     expect(roles.get('profile:registrar')!.grants).not.toContain(
       'profile.create',
     )
-    expect(fieldsOf('createFields')).toEqual(
+    expect(getPeopleFieldList('createFields')).toEqual(
       expect.arrayContaining(['addresses', 'email', 'givenName']),
     )
-    expect(fieldsOf('createFields')).not.toContain('emailVerified')
-    expect(fieldsOf('createFields')).not.toContain('grants')
+    expect(getPeopleFieldList('createFields')).not.toContain('emailVerified')
+    expect(getPeopleFieldList('createFields')).not.toContain('grants')
   })
 
   it('stores the address as every other is, unverified, with a handle, and drops what is not on the list', async () => {
@@ -716,7 +721,7 @@ describe('who creates an account for someone', () => {
   })
 
   it('refuses the registrar, whoever only finds people, and a member', async () => {
-    declareRoles(accessOf(payload), 'createtest', [
+    declareRoles(getAccessRegistry(payload), 'createtest', [
       {
         key: 'finder',
         label: 'Finder',
@@ -778,10 +783,10 @@ describe('a person’s tiers', () => {
         password: 'int-test-password-1',
         ...data,
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
-  const tiersOf = async (id: number | string) =>
+  const getTiers = async (id: number | string) =>
     (
       (await payload.findByID({
         collection: 'users',
@@ -802,7 +807,7 @@ describe('a person’s tiers', () => {
     })
 
   beforeAll(() => {
-    declareRoles(accessOf(payload), 'tierstest', [
+    declareRoles(getAccessRegistry(payload), 'tierstest', [
       {
         key: 'finder',
         label: 'Finder',
@@ -813,15 +818,15 @@ describe('a person’s tiers', () => {
   })
 
   it('are an edit field, and on the privacy policy where the site lists any', () => {
-    expect(fieldsOf('editFields')).toContain('tiers')
-    expect(fieldsOf('findFields')).not.toContain('tiers')
+    expect(getPeopleFieldList('editFields')).toContain('tiers')
+    expect(getPeopleFieldList('findFields')).not.toContain('tiers')
   })
 
   it('are set by a registrar, stored with the tiers each implies, and journaled with who set them', async () => {
     const person = await account('held')
     const registrar = await account('tier-registrar', {}, ['profile:registrar'])
     await setAs(registrar, person.id, ['coordinator'])
-    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+    expect(await getTiers(person.id)).toEqual(['volunteer', 'coordinator'])
 
     const { docs } = await payload.find({
       collection: 'user-journal',
@@ -844,10 +849,10 @@ describe('a person’s tiers', () => {
 
     // Taking the parent from a coordinator does nothing: the child brings it.
     await setAs(registrar, person.id, ['coordinator'])
-    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+    expect(await getTiers(person.id)).toEqual(['volunteer', 'coordinator'])
     // Taking the child keeps the parent.
     await setAs(registrar, person.id, ['volunteer'])
-    expect(await tiersOf(person.id)).toEqual(['volunteer'])
+    expect(await getTiers(person.id)).toEqual(['volunteer'])
 
     // A query for the parent finds the child's holders, with no helper.
     const coordinator = await account('coord')
@@ -869,7 +874,7 @@ describe('a person’s tiers', () => {
   it('are never the person’s own to set, by Payload or by Better Auth', async () => {
     const owner = await account('self', { tiers: ['member'] })
     await setAs(owner, owner.id, ['coordinator'])
-    expect(await tiersOf(owner.id)).toEqual(['member'])
+    expect(await getTiers(owner.id)).toEqual(['member'])
     // Read as their own.
     const own = (await payload.findByID({
       collection: 'users',
@@ -880,7 +885,7 @@ describe('a person’s tiers', () => {
     })) as unknown as { tiers?: string[] }
     expect(own.tiers).toEqual(['member'])
 
-    const auth = authOf(payload)
+    const auth = getAuth(payload)
     const email = `ba-${stamp}@example.test`
     const password = 'int-test-password-1'
     await auth.api
@@ -896,7 +901,7 @@ describe('a person’s tiers', () => {
         where: { email: { equals: email } },
       })
     ).docs[0]!
-    expect(await tiersOf(person.id)).toEqual([])
+    expect(await getTiers(person.id)).toEqual([])
     await payload.update({
       collection: 'users',
       data: { emailVerified: true } as never,
@@ -917,7 +922,7 @@ describe('a person’s tiers', () => {
         headers: new Headers({ cookie }),
       })
       .catch(() => null)
-    expect(await tiersOf(person.id)).toEqual([])
+    expect(await getTiers(person.id)).toEqual([])
   })
 
   it('are hidden from a finder and from anyone signed out, who cannot filter by them either', async () => {
@@ -973,7 +978,7 @@ describe('a person’s tiers', () => {
         })
       ).totalDocs
     // The account made with tiers stores them closed upward, and journals them.
-    expect(await tiersOf(person.id)).toEqual(['volunteer', 'coordinator'])
+    expect(await getTiers(person.id)).toEqual(['volunteer', 'coordinator'])
     expect(await changes()).toBe(1)
     const eraseEndpoint = (
       payload.collections.users!.config.endpoints || []
@@ -985,7 +990,7 @@ describe('a person’s tiers', () => {
     req.routeParams = { id: String(person.id) }
     const response = (await eraseEndpoint.handler(req)) as Response
     expect(response.status).toBe(200)
-    expect(await tiersOf(person.id)).toEqual([])
+    expect(await getTiers(person.id)).toEqual([])
     expect(await changes()).toBe(1)
   })
 })

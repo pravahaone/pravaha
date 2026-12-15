@@ -4,13 +4,13 @@ import {
   type AccessRegistry,
   type RoleDeclaration,
 } from '../access'
-import { wordsIn } from '../access/capabilities'
-import { everyLanguage } from '../translations/labels'
+import { getWords } from '../access/capabilities'
+import { buildStaticLabel } from '../translations/labels'
 
-const EVERY_CAPABILITY = everyLanguage(
+const EVERY_CAPABILITY = buildStaticLabel(
   (file) => file.core['roles.everyCapability'],
 )
-const NOT_DECLARED = everyLanguage((file) => file.core['roles.notDeclared'])
+const NOT_DECLARED = buildStaticLabel((file) => file.core['roles.notDeclared'])
 
 /** A role as the admin shows it, in `language`: the declaration, with what it bundles spelled out. */
 export type DescribedRole = {
@@ -37,25 +37,25 @@ export const describeRole = (
   return {
     capabilities:
       role.grants === '*'
-        ? [{ description: wordsIn(EVERY_CAPABILITY, language), key: '*' }]
+        ? [{ description: getWords(EVERY_CAPABILITY, language), key: '*' }]
         : role.grants.map((key) => {
             const declared = capabilities.get(key)
             return {
               ...(declared?.audience
                 ? { audience: declared.audience.label }
                 : {}),
-              description: wordsIn(
+              description: getWords(
                 declared?.description ?? NOT_DECLARED,
                 language,
               ),
               key,
             }
           }),
-    description: wordsIn(role.description, language),
+    description: getWords(role.description, language),
     enabled: role.enabled,
     fromShellOnly: role.key === SUPERUSER_ROLE,
     key: role.key,
-    label: wordsIn(role.label, language),
+    label: getWords(role.label, language),
     module: role.module,
     panel: role.grants === '*' || role.grants.includes(PANEL_CAPABILITY),
     scope: role.scope,
@@ -66,7 +66,7 @@ export const describeRole = (
 /**
  * Every role this site declares, read from what the checks run on, in `language`: core's first, then by module and key.
  */
-export const describedRoles = (
+export const getDescribedRoles = (
   access: AccessRegistry,
   language = 'en',
 ): DescribedRole[] =>
@@ -79,7 +79,7 @@ export const describedRoles = (
     .map((role) => describeRole(access, role, language))
 
 /** The modules a role works in: its own, and those of the capabilities it bundles; never `core`. */
-export const modulesOf = (role: RoleDeclaration): string[] => [
+export const getModules = (role: RoleDeclaration): string[] => [
   ...new Set(
     [
       role.module,

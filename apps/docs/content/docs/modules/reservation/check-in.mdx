@@ -106,7 +106,7 @@ The screen shows what is owed and takes payment with
 The payment is added to the booking's `payment.entries`, and the amount paid
 and the status follow. The screen lists every entry, so a transfer sent
 ahead and a check at the door show as two payments. Nothing owed, or more
-than is owed, is refused: the donation page takes gifts. Money for a
+than is owed, is refused: the donation page takes donations. Money for a
 registration that is cancelled or waitlisted is refused too.
 
 When a registration has no waiver acceptance, staff record it at the desk
@@ -141,14 +141,14 @@ has it.
 
 Every desk action (a scan, a check-in, money, the waiver, a walk-in, a change
 and a wallet pass) is refused for an event whose desk the reader does not
-work (`notYourEvent`). The desk's pages list and open only those events.
+work (`createNotYourEventError`). The desk's pages list and open only those events.
 
 Where the desk cannot act, its screen names whoever manages bookings and how
 to reach them: a registration waiting for a vouch, a waitlisted one, and a
 party refused for a full hall.
 
 Each desk endpoint answers with the desk's view of the registration
-(`checkInAnswer`): the people, the check-ins, the money, the waiver, the
+(`getCheckInAnswer`): the people, the check-ins, the money, the waiver, the
 guest's name and how to reach them, and nothing else of the member's
 account.
 
@@ -196,12 +196,12 @@ bookings and the coordinators can read who checked a guest in and out.
 `{ amount, method, reference? }`, as the event's check-in desk does. What is
 owed is added to the stay's payments, with the staff member stamped.
 
-Anything handed over beyond what is owed is a gift. It is recorded as a
-donation from the guest's account, at the stay's location, in the same
-transaction, by the module that records gifts (`registerGiftRecorder` on the
-payment module, which the donation module uses). The donation's receipt is
-sent as for any donation. A stay without an account, or a site without the
-donation module, takes nothing beyond what is owed.
+Anything handed over beyond what is owed is recorded as a donation from the
+guest's account, at the stay's location, in the same transaction, by the module
+that records donations (`registerDonationRecorder` on the payment module, which
+the donation module uses). The donation's receipt is sent as for any donation. A
+stay without an account, or a site without the donation module, takes nothing
+beyond what is owed.
 
-The answer is `{ gift, stay }`: the part recorded as a gift, and the sheet.
-Nothing is taken for a stay that is cancelled or missed.
+The answer is `{ donation, stay }`: the part recorded as a donation, and the
+sheet. Nothing is taken for a stay that is cancelled or missed.

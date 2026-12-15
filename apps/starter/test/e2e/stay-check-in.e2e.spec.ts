@@ -6,7 +6,7 @@ import { expect, test } from './fixtures/test'
  * A house's desk as its coordinator works it on
  * the site: the account menu opens it, a coordinator of one house lands on
  * that house's day, the guest due today is among the arrivals, and the
- * stay's sheet checks them in, takes the stay contribution with a gift
+ * stay's sheet checks them in, takes the stay's price with a donation
  * beyond it, and checks them out. The rules (who may, the refusals, the
  * transaction) are covered by the package's integration tests.
  */
@@ -120,18 +120,19 @@ test.describe('the house desk', () => {
 
   test.afterAll(async () => {
     const payload = await getPayloadClient()
-    const gifts = await payload.find({
+    const donations = await payload.find({
       collection: 'donations',
       depth: 0,
       overrideAccess: true,
       where: { donor: { equals: memberId } },
     })
-    for (const gift of gifts.docs) fixtures.track('donations', gift.id)
+    for (const donation of donations.docs)
+      fixtures.track('donations', donation.id)
     await fixtures.cleanup()
     await auth.cleanup()
   })
 
-  test('checks a guest in, takes the contribution and a gift, and checks them out', async ({
+  test('checks a guest in, takes the stay’s price and a donation, and checks them out', async ({
     context,
     page,
   }) => {
@@ -166,25 +167,25 @@ test.describe('the house desk', () => {
     await expect(page.getByText('Checked in.').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Check out' })).toBeVisible()
 
-    // The contribution is prefilled; what is handed over beyond it is a
-    // gift, recorded as a donation in the same request.
+    // The price is prefilled; what is handed over beyond it is
+    // recorded as a donation in the same request.
     await expect(page.getByLabel('Amount')).toHaveValue('50')
     await page.getByLabel('Amount').fill('70')
     await page.getByRole('button', { name: 'Record payment' }).click()
     await expect(
       page
-        .getByText('Recorded $50.00 toward the stay and a gift of $20.00.')
+        .getByText('Recorded $50.00 toward the stay and a donation of $20.00.')
         .first(),
     ).toBeVisible()
     const payload = await getPayloadClient()
-    const gifts = await payload.find({
+    const donations = await payload.find({
       collection: 'donations',
       depth: 0,
       overrideAccess: true,
       where: { donor: { equals: memberId } },
     })
-    expect(gifts.docs).toHaveLength(1)
-    expect(gifts.docs[0]).toMatchObject({
+    expect(donations.docs).toHaveLength(1)
+    expect(donations.docs[0]).toMatchObject({
       amount: 2000,
       givenWith: `A stay at ${houseName}`,
     })

@@ -8,8 +8,8 @@ import { Calendar } from '@pravahaone/ui/components/ui/calendar'
 
 import { CMSLink } from '../../link'
 import { useFormattingLocale, useSiteFormatter } from '../../use-site-formatter'
-import type { ListingViewProps } from '../item'
-import { byDay, formatDay, formatTime } from '../schedule'
+import type { ListingViewProps } from '../listing-view-props'
+import { groupByDay, formatDay, formatTime } from '../schedule'
 
 /**
  * Returns a day as the browser's local noon: the grid works in local dates,
@@ -26,7 +26,7 @@ const toDate = (day: string): Date => new Date(`${day}T12:00:00`)
 export function MonthView({ items, subscribe }: ListingViewProps) {
   const t = useTranslations('content.listing')
   const formatter = useSiteFormatter()
-  const days = useMemo(() => byDay(items), [items])
+  const days = useMemo(() => groupByDay(items), [items])
   const busy = useMemo(() => days.map(({ day }) => toDate(day)), [days])
   const [chosen, setChosen] = useState<string | undefined>(days[0]?.day)
   const chosenItems = days.find(({ day }) => day === chosen)?.items ?? []
@@ -88,11 +88,11 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
                             {formatTime(
                               item.schedule.start,
                               formatter,
-                              item.timeZone,
+                              item.timezone,
                             )}
                           </time>
                           {item.schedule.end &&
-                            ` – ${formatTime(item.schedule.end, formatter, item.timeZone)}`}
+                            ` – ${formatTime(item.schedule.end, formatter, item.timezone)}`}
                         </span>
                       )}
                     </li>

@@ -10,9 +10,9 @@ import {
   type ListableFilter,
   type SearchableEntry,
 } from '@pravahaone/payload-content/registries'
-import { relatedPeople } from '@pravahaone/payload-profile/account'
+import { getRelatedPeople } from '@pravahaone/payload-profile/account'
 import {
-  calendarPath,
+  buildCalendarPath,
   CHECK_IN_SEGMENT,
   EVENTS_SEGMENT,
   STAY_CHECK_IN_SEGMENT,
@@ -22,7 +22,7 @@ import {
   STAYS_SEGMENT,
 } from '@pravahaone/payload-reservation/lib'
 import {
-  reservationOptions,
+  getReservationOptions,
   STAYS_ONLY_PERMISSIONS,
 } from '@pravahaone/payload-reservation/options'
 import { RESERVATION_PERMISSIONS } from '@pravahaone/payload-reservation/roles'
@@ -38,18 +38,21 @@ import {
   describeDeadlines,
   describeGoogleWallet,
 } from '../../env/reservation'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry } from '../registry'
+import { requirePravahaRegistry } from '../registry'
 import {
   registerAccountNav,
   reservePaths,
   type AccountNavEntry,
 } from '../routes'
-import { asks, declareAccess } from './declare-access'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the reservation plugin:
 // its capabilities and roles, deny-by-default access, its paths and navigation as far as
@@ -70,7 +73,7 @@ const {
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 const PER_LOCATION = new Set<string>([
   COORDINATE_EVENTS_AT,
@@ -271,7 +274,7 @@ const eventsListable = (places: boolean): ListableEntry => ({
     location: ['venue', 'location.name'],
     schedule: { end: 'endTime', start: 'startTime' },
     // A session's clock is its venue's.
-    timeZone: 'location.timeZone',
+    timezone: 'location.timezone',
     title: 'title',
   },
   ...(places
@@ -289,7 +292,7 @@ const eventsListable = (places: boolean): ListableEntry => ({
     : {}),
   // One location's calendar where the listing is narrowed to one location.
   calendarHref: (_locales, locale, filters) =>
-    calendarPath(locale, oneSlug(filters?.location)),
+    buildCalendarPath(locale, oneSlug(filters?.location)),
   href: localizeEventHref,
   label: 'reservation.listing.group',
   sort: 'startTime',
@@ -306,10 +309,14 @@ const EVENT_FILTER: ListableFilter = {
 
 const NOBODY = { kind: 'nobody' } as const
 const SET_UP = {
-  create: asks(MANAGE_STAY_SETUP),
-  delete: asks(MANAGE_STAY_SETUP),
-  read: asks(MANAGE_BOOKINGS, COORDINATE_STAYS_AT, MANAGE_STAY_SETUP),
-  update: asks(MANAGE_STAY_SETUP),
+  create: createCapabilityDeclaration(MANAGE_STAY_SETUP),
+  delete: createCapabilityDeclaration(MANAGE_STAY_SETUP),
+  read: createCapabilityDeclaration(
+    MANAGE_BOOKINGS,
+    COORDINATE_STAYS_AT,
+    MANAGE_STAY_SETUP,
+  ),
+  update: createCapabilityDeclaration(MANAGE_STAY_SETUP),
 }
 
 /**
@@ -321,7 +328,7 @@ const SET_UP = {
  * ticket, so the policy's features read off, as its self-service hours do;
  * it still clears a hosted guest's contact details.
  */
-export const withReservation = (
+export const registerReservation = (
   config: Config,
   plugins: Record<string, unknown>,
   disabled: boolean,
@@ -334,7 +341,7 @@ export const withReservation = (
   // A member adds the people the profile records as related to them by
   // their account, unless the site passed its own list.
   if (plugins[PROFILE_PLUGIN_SLUG] && !options?.relatedPeople) {
-    plugin.options = { ...options, relatedPeople }
+    plugin.options = { ...options, relatedPeople: getRelatedPeople }
   }
   const { capabilities, roles } =
     options?.stays === true
@@ -367,39 +374,43 @@ export const withReservation = (
   registerPolicy(config, {
     features: {
       appleWallet: {
-        label: tr('core:reservation.policy.appleWallet'),
+        label: createTranslatedLabel('core:reservation.policy.appleWallet'),
         on: (payload) =>
-          !disabled && Boolean(reservationOptions(payload).wallet.apple),
+          !disabled && Boolean(getReservationOptions(payload).wallet.apple),
       },
       googleWallet: {
-        label: tr('core:reservation.policy.googleWallet'),
+        label: createTranslatedLabel('core:reservation.policy.googleWallet'),
         on: (payload) =>
-          !disabled && Boolean(reservationOptions(payload).wallet.google),
+          !disabled && Boolean(getReservationOptions(payload).wallet.google),
       },
       events: {
-        label: tr('core:reservation.policy.events'),
+        label: createTranslatedLabel('core:reservation.policy.events'),
         on: () => !disabled,
       },
       stays: {
-        label: tr('core:reservation.policy.stays'),
-        on: (payload) => !disabled && reservationOptions(payload).stays,
+        label: createTranslatedLabel('core:reservation.policy.stays'),
+        on: (payload) => !disabled && getReservationOptions(payload).stays,
       },
     },
     values: {
       hostedGuestContactDays: {
-        label: tr('core:reservation.policy.hostedGuestContactDays'),
+        label: createTranslatedLabel(
+          'core:reservation.policy.hostedGuestContactDays',
+        ),
         read: (payload) => {
           const days =
-            reservationOptions(payload).retention.hostedGuestContactDays
+            getReservationOptions(payload).retention.hostedGuestContactDays
           return days === false ? null : String(days)
         },
       },
       selfServiceHours: {
-        label: tr('core:reservation.policy.selfServiceHours'),
+        label: createTranslatedLabel(
+          'core:reservation.policy.selfServiceHours',
+        ),
         read: (payload) =>
           disabled
             ? null
-            : String(reservationOptions(payload).deadlines.selfServiceHours),
+            : String(getReservationOptions(payload).deadlines.selfServiceHours),
       },
     },
   })
@@ -409,7 +420,7 @@ export const withReservation = (
   // location filter where the site has places, and the posts and albums
   // the plugin let name an event.
   registerAfterPlugins(config, (closing) => {
-    const { places, slugs } = reservationOptions(closing)
+    const { places, slugMap: slugs } = getReservationOptions(closing)
     registerListable(closing, [eventsListable(places)])
     for (const named of [slugs.posts, slugs.albums]) {
       addListableFilters(closing, named, [EVENT_FILTER])
@@ -424,8 +435,11 @@ export const withReservation = (
  * declared to the access audit. `pravaha()`'s closing plugin calls it
  * before the survey.
  */
-export const closeReservation = (config: Config, disabled: boolean): void => {
-  const resolved = reservationOptions(config)
+export const finalizeReservation = (
+  config: Config,
+  disabled: boolean,
+): void => {
+  const resolved = getReservationOptions(config)
   const offered = (path: string) =>
     resolved.stays ||
     (path !== RESERVATIONS_PATH && !path.startsWith(`/${STAYS_SEGMENT}/`))
@@ -436,7 +450,7 @@ export const closeReservation = (config: Config, disabled: boolean): void => {
       'reservation',
       ACCOUNT_NAV.filter((entry) => offered(entry.href)),
     )
-    pravahaRegistry(config).describers.push(
+    requirePravahaRegistry(config).describers.push(
       describeDeadlines(resolved),
       describeAppleWallet(resolved),
       describeGoogleWallet(resolved),
@@ -445,17 +459,20 @@ export const closeReservation = (config: Config, disabled: boolean): void => {
   declareAccess(config, {
     collections: {
       events: {
-        create: asks(MANAGE_EVENTS),
-        delete: asks(MANAGE_EVENTS),
+        create: createCapabilityDeclaration(MANAGE_EVENTS),
+        delete: createCapabilityDeclaration(MANAGE_EVENTS),
         read: {
           capabilities: [MANAGE_EVENTS, MANAGE_BOOKINGS, CHECK_IN_GUESTS_AT],
           kind: 'published',
         },
-        update: asks(MANAGE_EVENTS),
+        update: createCapabilityDeclaration(MANAGE_EVENTS),
       },
       reservations: {
-        create: asks(MANAGE_BOOKINGS, COORDINATE_STAYS_AT),
-        delete: asks(MANAGE_BOOKINGS),
+        create: createCapabilityDeclaration(
+          MANAGE_BOOKINGS,
+          COORDINATE_STAYS_AT,
+        ),
+        delete: createCapabilityDeclaration(MANAGE_BOOKINGS),
         read: {
           capabilities: [MANAGE_BOOKINGS, COORDINATE_STAYS_AT],
           kind: 'owner',
@@ -466,8 +483,8 @@ export const closeReservation = (config: Config, disabled: boolean): void => {
         },
       },
       registrations: {
-        create: asks(MANAGE_BOOKINGS),
-        delete: asks(MANAGE_BOOKINGS),
+        create: createCapabilityDeclaration(MANAGE_BOOKINGS),
+        delete: createCapabilityDeclaration(MANAGE_BOOKINGS),
         read: {
           capabilities: [MANAGE_BOOKINGS, COORDINATE_EVENTS_AT],
           kind: 'owner',
@@ -480,7 +497,7 @@ export const closeReservation = (config: Config, disabled: boolean): void => {
       'waiver-snapshots': {
         create: NOBODY,
         delete: NOBODY,
-        read: asks(MANAGE_BOOKINGS, MANAGE_EVENTS),
+        read: createCapabilityDeclaration(MANAGE_BOOKINGS, MANAGE_EVENTS),
         update: NOBODY,
       },
     },

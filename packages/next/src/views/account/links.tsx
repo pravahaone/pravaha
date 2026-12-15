@@ -6,15 +6,17 @@ import {
   RevertEmailClient,
   WhichAddressClient,
 } from '@pravahaone/next/profile'
-import { profileOptions } from '@pravahaone/payload-profile/options'
+import { getProfileOptions } from '@pravahaone/payload-profile/options'
 
-import { tokenView } from '../shared/token-view'
+import { createTokenView } from '../shared/create-token-view'
 
-const addEmail = tokenView('profile.pages', 'addEmail', (locale, param) => (
-  <AddEmailClient locale={locale} token={param('token')} />
-))
+const addEmail = createTokenView(
+  'profile.pages',
+  'addEmail',
+  (locale, param) => <AddEmailClient locale={locale} token={param('token')} />,
+)
 
-const revertEmail = tokenView(
+const revertEmail = createTokenView(
   'profile.pages',
   'revertEmail',
   (locale, param) => (
@@ -22,19 +24,19 @@ const revertEmail = tokenView(
   ),
 )
 
-const closeAccount = tokenView(
+const closeAccount = createTokenView(
   'profile.pages',
   'closeAccount',
   (locale, param, _site, config) => (
     <ConfirmAccountDeletionClient
-      eraseAfterWindow={profileOptions(config).recovery.eraseAfterWindow}
+      eraseAfterWindow={getProfileOptions(config).recovery.eraseAfterWindow}
       locale={locale}
       token={param('token')}
     />
   ),
 )
 
-const confirmMerge = tokenView(
+const confirmMerge = createTokenView(
   'profile.pages',
   'confirmMerge',
   (locale, param) => (
@@ -48,13 +50,19 @@ const confirmMerge = tokenView(
   ),
 )
 
-const invitation = tokenView('profile.pages', 'invitation', (locale, param) => (
-  <RelationshipInvitationClient locale={locale} token={param('token')} />
-))
+const invitation = createTokenView(
+  'profile.pages',
+  'invitation',
+  (locale, param) => (
+    <RelationshipInvitationClient locale={locale} token={param('token')} />
+  ),
+)
 
-const whichAddress = tokenView('profile.pages', 'whichAddress', (locale) => (
-  <WhichAddressClient locale={locale} />
-))
+const whichAddress = createTokenView(
+  'profile.pages',
+  'whichAddress',
+  (locale) => <WhichAddressClient locale={locale} />,
+)
 
 /** The page a mailed link to add an email address opens. */
 export const AccountAddEmailPage = addEmail.View
@@ -65,9 +73,10 @@ export const AccountRevertEmailPage = revertEmail.View
 /** Returns the revert-email page's title, never indexed. */
 export const generateAccountRevertEmailMetadata = revertEmail.generateMetadata
 /** The page a mailed link to close the account opens. */
-export const AccountCloseConfirmPage = closeAccount.View
+export const AccountDeleteAccountConfirmPage = closeAccount.View
 /** Returns the close-account confirmation page's title, never indexed. */
-export const generateAccountCloseConfirmMetadata = closeAccount.generateMetadata
+export const generateAccountDeleteAccountConfirmMetadata =
+  closeAccount.generateMetadata
 /** The page a mailed link to merge two accounts opens. */
 export const AccountMergeConfirmPage = confirmMerge.View
 /** Returns the merge confirmation page's title, never indexed. */

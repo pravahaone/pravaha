@@ -7,16 +7,22 @@ import {
 } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
-import { siteZoneOf } from '@pravahaone/shared'
-import { instantInZone } from '@pravahaone/shared/zones'
+import { getSiteTimezone } from '@pravahaone/shared'
+import { getInstantInZone } from '@pravahaone/shared/zones'
 
-import { accessOf, grantsOf, idsOf, rolesHeld, type GrantRow } from '../access'
+import {
+  getAccessRegistry,
+  getGrants,
+  getIds,
+  getRolesHeld,
+  type GrantRow,
+} from '../access'
 import { GRANT_SUPERUSER_CONTEXT } from '../users/grants'
 
 type Grant = GrantRow
 
 /** The locations by slug, the location module's collection named rather than imported. */
-const readLocations = async (
+const getLocationSlugs = async (
   payload: Payload,
   where?: Where,
 ): Promise<{ id: number | string; slug?: null | string }[]> =>
@@ -46,7 +52,7 @@ const locationsAt = async (
   if (slugs.length === 0) {
     return `${roles.join(', ')} is granted per location: name where with --at <slug,...>.`
   }
-  const places = await readLocations(payload, { slug: { in: slugs } })
+  const places = await getLocationSlugs(payload, { slug: { in: slugs } })
   const missing = slugs.filter(
     (slug) => !places.some((place) => place.slug === slug),
   )
@@ -72,22 +78,24 @@ export const listUsers = defineCLICommand({
 
     const slugOf = new Map(
       (docs.some((user) =>
-        grantsOf(user).some((grant) => idsOf(grant.locations).length > 0),
+        getGrants(user).some((grant) => getIds(grant.locations).length > 0),
       )
-        ? await readLocations(payload)
+        ? await getLocationSlugs(payload)
         : []
       ).map((place) => [String(place.id), place.slug ?? String(place.id)]),
     )
     const users = docs
       .map((user) => ({
         email: user.email,
-        grants: grantsOf(user).map(({ locations, role, until }) => ({
+        grants: getGrants(user).map(({ locations, role, until }) => ({
           // Where a per-location grant holds, by slug.
-          locations: idsOf(locations).map((id) => slugOf.get(id) ?? id),
+          locations: getIds(locations).map((id) => slugOf.get(id) ?? id),
           role: role ?? '',
           until: until ?? null,
         })),
-        inForce: rolesHeld(accessOf(payload), user).map((role) => role.key),
+        inForce: getRolesHeld(getAccessRegistry(payload), user).map(
+          (role) => role.key,
+        ),
       }))
       .filter((user) => args.all || user.grants.length > 0)
 
@@ -121,12 +129,12 @@ export const listUsers = defineCLICommand({
  * end of that day on the site's clock, and a date and time is taken as
  * written. Undefined for what is no date.
  */
-export const grantEndOf = (
+export const parseGrantEnd = (
   text: string,
   timeZone: string,
 ): Date | undefined => {
   const end = /^\d{4}-\d{2}-\d{2}$/.test(text)
-    ? instantInZone(text, '23:59', timeZone)
+    ? getInstantInZone(text, '23:59', timeZone)
     : new Date(text)
   return Number.isNaN(end.getTime()) ? undefined : end
 }
@@ -177,7 +185,7 @@ export const grantRole = defineCLICommand({
   }),
   handler: async ({ args, getPayload }) => {
     const payload = await getPayload()
-    const { roles } = accessOf(payload)
+    const { roles } = getAccessRegistry(payload)
     const unknown = args.roles.filter((role) => !roles.has(role))
     if (unknown.length > 0) {
       payload.logger.error(
@@ -186,7 +194,7 @@ export const grantRole = defineCLICommand({
       return 1
     }
     const until = args.until
-      ? grantEndOf(args.until, siteZoneOf(payload))
+      ? parseGrantEnd(args.until, getSiteTimezone(payload))
       : null
     if (until === undefined) {
       payload.logger.error(`"${args.until}" is not a date.`)
@@ -225,7 +233,7 @@ export const grantRole = defineCLICommand({
       locations = at
     }
     const held = new Set(
-      rolesHeld(accessOf(payload), user).map((role) => role.key),
+      getRolesHeld(getAccessRegistry(payload), user).map((role) => role.key),
     )
     const added = args.roles.filter(
       (role) => perLocation.includes(role) || !held.has(role),
@@ -233,14 +241,14 @@ export const grantRole = defineCLICommand({
     const endsAt = until?.toISOString() ?? null
     const sameEnd = (grant: Grant) =>
       (grant.until ? new Date(grant.until).toISOString() : null) === endsAt
-    const grants = [...grantsOf(user)]
+    const grants = [...getGrants(user)]
     for (const role of added) {
       const row = perLocation.includes(role)
         ? grants.find((grant) => grant.role === role && sameEnd(grant))
         : undefined
       if (row) {
         row.locations = [
-          ...new Set([...idsOf(row.locations), ...locations.map(String)]),
+          ...new Set([...getIds(row.locations), ...locations.map(String)]),
         ]
         continue
       }
@@ -297,7 +305,7 @@ export const revokeRole = defineCLICommand({
   }),
   handler: async ({ args, getPayload }) => {
     const payload = await getPayload()
-    const { roles } = accessOf(payload)
+    const { roles } = getAccessRegistry(payload)
     let at: null | string[] = null
     if (args.at) {
       const siteWide = args.roles.filter(
@@ -326,17 +334,17 @@ export const revokeRole = defineCLICommand({
       payload.logger.error(`No user found with email "${args.email}".`)
       return 1
     }
-    const before = grantsOf(user)
+    const before = getGrants(user)
     const kept = before.flatMap((grant): Grant[] => {
       if (!args.roles.includes(grant.role ?? '')) return [grant]
       if (!at) return []
-      const left = idsOf(grant.locations).filter((id) => !at.includes(id))
+      const left = getIds(grant.locations).filter((id) => !at.includes(id))
       return left.length > 0 ? [{ ...grant, locations: left }] : []
     })
     const removed = before.filter(
       (grant) =>
         args.roles.includes(grant.role ?? '') &&
-        (!at || idsOf(grant.locations).some((id) => at.includes(id))),
+        (!at || getIds(grant.locations).some((id) => at.includes(id))),
     ).length
     if (removed > 0) {
       await payload.update({

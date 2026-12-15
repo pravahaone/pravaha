@@ -7,7 +7,7 @@ import type {
 
 /**
  * The parts of a series, across the publications that carry them, with the
- * part being read marked. `hrefOf` maps a part to its page, since the
+ * part being read marked. `getPageHref` maps a part to its page, since the
  * locale prefix is the app's; `href` is the series page, which the label
  * links to. Beside an entry it shows only where there is another part.
  */

@@ -1,8 +1,8 @@
 import type { TextFieldServerProps } from 'payload'
 
-import { accessOf } from '../access'
+import { getAccessRegistry } from '../access'
 import { GrantRoleSelect } from '../client/grant-role-select'
-import { describedRoles } from './describe'
+import { getDescribedRoles } from './describe'
 
 /**
  * The `role` of a grant, in the users form: a choice among the roles this
@@ -19,13 +19,13 @@ export const GrantRoleField = ({
   payload,
   readOnly,
 }: TextFieldServerProps) => {
-  const access = accessOf(payload)
+  const access = getAccessRegistry(payload)
   return (
     <GrantRoleSelect
       enforceTwoFactor={access.enforceTwoFactor}
       path={path}
       readOnly={Boolean(readOnly)}
-      roles={describedRoles(access, i18n.language)}
+      roles={getDescribedRoles(access, i18n.language)}
     />
   )
 }

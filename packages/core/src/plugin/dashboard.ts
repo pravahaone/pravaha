@@ -1,7 +1,11 @@
 import type { Config, Widget } from 'payload'
 
-import { accessOf, MEDIA_MANAGE_CAPABILITY, userCanAny } from '../access'
-import { tr } from '../translations/labels'
+import {
+  getAccessRegistry,
+  MEDIA_MANAGE_CAPABILITY,
+  hasAnyCapability,
+} from '../access'
+import { createTranslatedLabel } from '../translations/labels'
 
 /** The slug the roles widget is registered under. */
 const ROLES_WIDGET = 'pravaha-roles'
@@ -9,7 +13,7 @@ const ROLES_WIDGET = 'pravaha-roles'
 /** The roles widget: what each role held is for, and where it works. */
 const rolesWidget: Widget = {
   Component: '@pravahaone/core/admin#RoleDashboard',
-  label: tr('core:roles.dashboardHeading'),
+  label: createTranslatedLabel('core:roles.dashboardHeading'),
   minWidth: 'medium',
   slug: ROLES_WIDGET,
 }
@@ -48,7 +52,11 @@ export const withPravahaDashboard = (
               { widgetSlug: 'collections', width: 'full' },
               { widgetSlug: 'activity', width: 'small' },
               ...(altTextHealth &&
-              userCanAny(accessOf(req), req.user, MEDIA_MANAGE_CAPABILITY)
+              hasAnyCapability(
+                getAccessRegistry(req),
+                req.user,
+                MEDIA_MANAGE_CAPABILITY,
+              )
                 ? [{ widgetSlug: 'alt-text-health', width: 'full' }]
                 : []),
             ] as never),

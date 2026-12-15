@@ -5,34 +5,34 @@ import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
 import { LivePreviewListener, RichText } from '@pravahaone/next/content'
-import { contentSlugsOf } from '@pravahaone/payload-content'
+import { getContentSlugMap } from '@pravahaone/payload-content'
 import type { LegalDocument } from '@pravahaone/payload-content/types'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import {
-  contentOf,
-  formatterOf,
-  localeIn,
-  localeParams,
-  payloadOf,
+  getContentServer,
+  getPageFormatter,
+  requireLocale,
+  generateLocaleParams,
+  loadPayload,
 } from '../shared/site'
-import { pageDocument, publishedSlugs } from './read'
+import { getPageDocument, getPublishedSlugs } from './read'
 
 type LegalArgs = ViewArgs<{ locale: string; slug?: string }>
 
-const legalSlugOf = async (config: ConfigArg) =>
-  contentSlugsOf(await payloadOf(config)).legalDocuments
+const getLegalSlug = async (config: ConfigArg) =>
+  getContentSlugMap(await loadPayload(config)).legalDocuments
 
 /**
  * Reads a legal document once per request, for its page and its metadata.
  */
-const documentOf = cache(
+const getCachedDocument = cache(
   async (config: ConfigArg, slug: string, locale: string) =>
-    pageDocument<LegalDocument>(
+    getPageDocument<LegalDocument>(
       config,
-      await legalSlugOf(config),
+      await getLegalSlug(config),
       { slug: { equals: slug } },
       locale,
     ),
@@ -42,9 +42,9 @@ const documentOf = cache(
  * Returns every published legal document in every language, for the pages'
  * static params.
  */
-export async function legalParams(config: ConfigArg) {
-  const slugs = await publishedSlugs(config, await legalSlugOf(config))
-  return (await localeParams(config)).flatMap(({ locale }) =>
+export async function generateLegalParams(config: ConfigArg) {
+  const slugs = await getPublishedSlugs(config, await getLegalSlug(config))
+  return (await generateLocaleParams(config)).flatMap(({ locale }) =>
     slugs.map((slug) => ({ locale, slug })),
   )
 }
@@ -59,14 +59,14 @@ export async function legalParams(config: ConfigArg) {
  */
 export async function LegalPage({ config, params }: LegalArgs) {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const document = await documentOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const document = await getCachedDocument(config, slug, locale)
   if (!document) notFound()
 
   const [{ isEnabled: draft }, t, format] = await Promise.all([
     draftMode(),
     getTranslations({ locale, namespace: 'content.legal' }),
-    formatterOf(config, locale),
+    getPageFormatter(config, locale),
   ])
   // A day, not a moment: read in UTC, as the day it was stored as.
   const effectiveDate = document.effectiveDate
@@ -111,12 +111,12 @@ export async function generateLegalMetadata({
   params,
 }: LegalArgs): Promise<Metadata> {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const document = await documentOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const document = await getCachedDocument(config, slug, locale)
   if (!document) return {}
   return {
-    ...(await contentOf(config).generateMeta({
-      collection: await legalSlugOf(config),
+    ...(await getContentServer(config).generateMeta({
+      collection: await getLegalSlug(config),
       doc: document,
       locale,
     })),

@@ -6,24 +6,19 @@ import { useTranslations } from 'next-intl'
 
 import { confirmMerge } from '@pravahaone/payload-profile/api'
 
-import { RedeemLink } from './redeem-link'
+import { RedeemLinkPanel } from './redeem-link-panel'
 
 /**
- * The page one side of the dual-confirmation link the merge request mails
- * to both accounts opens (the `user-merge-requests` collection holds the
- * full design): a prompt and one button (`RedeemLink`) that confirms this
- * side.
+ * The page that one side of a merge request's confirmation link opens (the
+ * request mails a link to both accounts): a prompt and one button
+ * (`RedeemLinkPanel`) that confirms this side.
  *
- * No sign-out, unlike the deletion flow. For a merge staff started,
- * confirming only records a confirmed-at timestamp, and the merge is a
- * separate staff step. A merge the member started runs on the second
- * confirmation, the account the member asked from staying; the page says
- * which account stays before the click.
- *
- * Works signed out. The loser-side recipient in particular may not be
- * signed in, or may be on a different device than the one they usually
- * use for that account. This page and the endpoint it calls never check
- * `req.user`; holding the token is the authorization.
+ * It does not sign out. For a merge staff started, confirming only records
+ * the confirmation, and staff merge separately; a merge the member started
+ * runs on the second confirmation, and the account the member asked from
+ * stays, which the page says before the click. It works signed out, since
+ * the account that goes may not be signed in on this device: holding the
+ * token is the proof.
  */
 export const ConfirmMergeClient = ({
   by,
@@ -35,7 +30,9 @@ export const ConfirmMergeClient = ({
   /** The link's `?by=`: who started the merge, for the page's words only. */
   by?: null | string
   locale: string
-  /** The link's `?side=`: whether this account stays, for the page's words only. */
+  /**
+   * The link's `?side=`: whether this account stays, for the page's words only.
+   */
   side?: null | string
   /** The link's `?requestId=`, read by the page on the server. */
   requestId: null | string
@@ -55,7 +52,7 @@ export const ConfirmMergeClient = ({
   )
 
   return (
-    <RedeemLink
+    <RedeemLinkPanel
       action={t('action')}
       done={
         <>

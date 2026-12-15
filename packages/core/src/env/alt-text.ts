@@ -45,7 +45,7 @@ const parseProvider = (
  * none, so a deploy with a missing secret boots and the report says so,
  * rather than failing on the first image.
  */
-export const altTextSettings = (): AltTextSettings => {
+export const getAltTextSettings = (): AltTextSettings => {
   const provider = parseProvider(process.env[PROVIDER_VAR])
   const apiKey = text(API_KEY_VAR)
   if (!provider || !apiKey) return { provider: 'none' }

@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useAddressFormatsLoaded,
   useRefusalMessage,
@@ -30,7 +30,7 @@ import {
 } from '@pravahaone/ui/components/ui/dropdown-menu'
 
 import { AddressDialog } from './address-dialog'
-import { postalAddressLine } from './postal-address-fields'
+import { formatOneLinePostalAddress } from './postal-address-fields'
 
 type AddressRow = NonNullable<User['addresses']>[number]
 
@@ -102,21 +102,21 @@ export const AddressSection = ({
     },
   })
 
-  // A listed state reads by its name, which comes with its country's data.
+  // A listed region reads by its name, which comes with its country's data.
   useAddressFormatsLoaded(rows.map((row) => row.country || defaultCountry))
 
   // The row's display text: with no `label`, the address itself identifies
   // a row. The country is named only when it is not the site's
   // default, so the common case stays short.
   const formatAddress = (row: AddressRow) =>
-    postalAddressLine(
+    formatOneLinePostalAddress(
       {
-        city: row.city ?? '',
+        locality: row.locality ?? '',
         country: row.country ?? defaultCountry,
         dependentLocality: row.dependentLocality ?? '',
         extendedAddress: row.extendedAddress ?? '',
         postalCode: row.postalCode ?? '',
-        state: row.state ?? '',
+        region: row.region ?? '',
         streetAddress: row.streetAddress ?? '',
       },
       { defaultCountry, locale },
@@ -151,7 +151,7 @@ export const AddressSection = ({
       description={t('description')}
     >
       <FormStatus
-        error={formError(save.error, t('unreachable'))}
+        error={getFormErrorMessage(save.error, t('unreachable'))}
         notice={save.isSuccess ? save.variables.notice : null}
       />
 

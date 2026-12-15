@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { altTextSettings, describeAltText } from '../src/env/alt-text'
+import { getAltTextSettings, describeAltText } from '../src/env/alt-text'
 import {
-  HOUSE_RULE,
-  resolverFor,
+  ALT_TEXT_RULE,
+  getAltTextResolver,
   unconfiguredResolver,
   validateAltOnUpload,
 } from '../src/media/alt-text'
@@ -16,9 +16,9 @@ afterEach(() => {
 
 describe('the alt-text provider setting', () => {
   it('is none when nothing is set, or when a provider is named without its key', () => {
-    expect(altTextSettings()).toEqual({ provider: 'none' })
+    expect(getAltTextSettings()).toEqual({ provider: 'none' })
     process.env.ALT_TEXT_PROVIDER = 'anthropic'
-    expect(altTextSettings()).toEqual({ provider: 'none' })
+    expect(getAltTextSettings()).toEqual({ provider: 'none' })
     expect(describeAltText(process.env).warnings[0]?.message).toMatch(
       /ALT_TEXT_API_KEY/,
     )
@@ -28,7 +28,7 @@ describe('the alt-text provider setting', () => {
     process.env.ALT_TEXT_PROVIDER = ' Mistral '
     process.env.ALT_TEXT_API_KEY = 'key-for-a-test'
     process.env.ALT_TEXT_MODEL = 'a-model'
-    expect(altTextSettings()).toEqual({
+    expect(getAltTextSettings()).toEqual({
       apiKey: 'key-for-a-test',
       model: 'a-model',
       provider: 'mistral',
@@ -47,21 +47,21 @@ describe('the alt-text provider setting', () => {
 
 describe('the resolver', () => {
   it('reads nothing when no provider is set, so the Generate button stays off', async () => {
-    const resolver = resolverFor({ provider: 'none' })
+    const resolver = getAltTextResolver({ provider: 'none' })
     expect(resolver).toBe(unconfiguredResolver)
     expect(resolver.supportedMimeTypes).toEqual([])
   })
 
   it('is the named provider’s own', () => {
     for (const provider of ['anthropic', 'mistral', 'openai'] as const) {
-      expect(resolverFor({ apiKey: 'k', provider }).key).toMatch(
+      expect(getAltTextResolver({ apiKey: 'k', provider }).key).toMatch(
         new RegExp(provider, 'i'),
       )
     }
   })
 
   it('asks for what can be seen, never who someone is', () => {
-    expect(HOUSE_RULE).toMatch(/Never name a person/)
+    expect(ALT_TEXT_RULE).toMatch(/Never name a person/)
   })
 })
 
@@ -84,7 +84,7 @@ describe('the media library’s alt-text rule', () => {
 
   it('lets an image be saved first where a provider can generate it', () => {
     const rule = validateAltOnUpload(
-      resolverFor({ apiKey: 'k', provider: 'anthropic' }),
+      getAltTextResolver({ apiKey: 'k', provider: 'anthropic' }),
     )
     expect(rule('', args('create', 'image/jpeg'))).toBe(true)
   })

@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 
 import type { ModuleName } from './catalog'
-import type { Installed } from './chrome'
+import type { Installed } from './layout-files'
 
 /**
  * The reference app's `.env.example` sections, by title, and the module
@@ -34,7 +34,7 @@ const SECTION = /^# --- (.+?) -+$/
  * sections of the modules it does not install. Throws on a section
  * {@link ENV_SECTIONS} does not name, as on an unclassified file.
  */
-export const envExampleFile = (
+export const buildEnvExampleFile = (
   example: string,
   installed: Installed,
 ): string => {
@@ -80,7 +80,7 @@ const ENV_HEADER = `# Written by create-pravahaone: a generated value for each s
  * values are placeholders a reader takes as set. Throws when the example
  * lacks one of the variables it sets.
  */
-export const envFile = (
+export const buildEnvFile = (
   example: string,
   {
     databaseUrl,

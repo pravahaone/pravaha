@@ -71,7 +71,7 @@ export const MODULES: Readonly<Record<ModuleName, PravahaModule>> = {
     messages: true,
     needs: ['location', 'messaging', 'payment'],
     package: '@pravahaone/payload-donation',
-    summary: 'gifts, recurring giving and receipts',
+    summary: 'one-time and recurring donations, and receipts',
     transpile: false,
     views: ['donation'],
   },
@@ -216,7 +216,7 @@ export const MODULE_NAMES = Object.keys(MODULES).sort() as ModuleName[]
  * Returns the modules a site that chose `chosen` installs: the base modules,
  * the chosen ones, and every module any of them needs, in name order.
  */
-export const closureOf = (chosen: readonly ModuleName[]): ModuleName[] => {
+export const getClosure = (chosen: readonly ModuleName[]): ModuleName[] => {
   const installed = new Set<ModuleName>()
   const add = (name: ModuleName) => {
     if (installed.has(name)) return
@@ -232,5 +232,5 @@ export const closureOf = (chosen: readonly ModuleName[]): ModuleName[] => {
  * Returns the module whose pages a view group is, or undefined for a group
  * no module owns.
  */
-export const moduleOfView = (group: string): ModuleName | undefined =>
+export const getModuleForView = (group: string): ModuleName | undefined =>
   MODULE_NAMES.find((name) => MODULES[name].views.includes(group))

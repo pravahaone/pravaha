@@ -19,7 +19,7 @@ import {
   subscriptionPlugin,
 } from '@pravahaone/payload-subscription'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
 import { mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
@@ -60,17 +60,17 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     messagingPlugin({ site: mailSite(config) }),
-    profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+    profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS) }),
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
       processors: [stripeAdapter({ secretKey: 'sk_test_fake' })],
     }),
     ...content({
-      access: fromRoles(CONTENT_PERMISSIONS),
+      access: createRolePermissions(CONTENT_PERMISSIONS),
       notify: { legal: () => [] },
     }),
     reservationPlugin({
-      access: fromRoles(RESERVATION_PERMISSIONS, {
+      access: createRolePermissions(RESERVATION_PERMISSIONS, {
         byLocation: RESERVATION_LOCATION_PERMISSIONS,
       }),
       notify: { bookings: () => [] },
@@ -89,7 +89,7 @@ export default buildConfig({
       },
     }),
     subscriptionPlugin({
-      access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+      access: createRolePermissions(SUBSCRIPTION_PERMISSIONS),
       collections: ['posts', 'events'],
     }),
   ],

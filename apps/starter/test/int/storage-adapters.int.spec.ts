@@ -14,7 +14,7 @@ import type { StorageSettings } from '@pravahaone/core/env'
 import { siteStorage } from '@pravahaone/core/storage'
 
 /** The site's storage for `settings`, with the libraries the site passes. */
-const storageOf = (settings: StorageSettings) =>
+const getStorage = (settings: StorageSettings) =>
   siteStorage(
     {
       DeleteObjectCommand,
@@ -55,7 +55,7 @@ const initialized = async (adapters: { init: (c: Config) => unknown }[]) => {
 
 describe("the site's storage", () => {
   it('serves the public bucket from ASSETS_URL and the private one through the access check', async () => {
-    const storage = storageOf(S3)!
+    const storage = getStorage(S3)!
     const adapters = storage.adapters(UPLOADS)
     expect(adapters.map((adapter) => adapter.collections)).toEqual([
       ['media'],
@@ -81,7 +81,7 @@ describe("the site's storage", () => {
   })
 
   it('keeps only the public files in Vercel Blob, and nothing anywhere for the disk', () => {
-    const blob = storageOf({
+    const blob = getStorage({
       provider: 'vercel-blob',
       token: 'vercel_blob_rw_store_secret',
     })!
@@ -89,6 +89,6 @@ describe("the site's storage", () => {
       ['media'],
     ])
     expect(blob.replaceObject).toBeUndefined()
-    expect(storageOf({ provider: 'local' })).toBeUndefined()
+    expect(getStorage({ provider: 'local' })).toBeUndefined()
   })
 })

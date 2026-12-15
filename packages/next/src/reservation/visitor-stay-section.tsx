@@ -3,18 +3,18 @@
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
 import { cancelVisitorStay } from '@pravahaone/payload-reservation/api'
 import { useVisitorStay } from '@pravahaone/payload-reservation/client/react'
-import { paymentTimingOf } from '@pravahaone/payload-reservation/lib'
+import { getPaymentTiming } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { toast } from '@pravahaone/ui/components/feedback/toast-region'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
@@ -22,7 +22,7 @@ import { Badge } from '@pravahaone/ui/components/ui/badge'
 
 import { CancelConfirm } from './cancel-confirm'
 import { HowToPay } from './how-to-pay'
-import { paymentLabel } from './price-chooser'
+import { formatPaymentLabel } from './price-chooser'
 import {
   CANCELLABLE_STATUSES,
   STATUS_BADGE_VARIANTS,
@@ -42,7 +42,10 @@ export function VisitorStaySection({
   stayId,
   stayKey,
 }: {
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
   locale: string
   stayId: string
@@ -76,8 +79,8 @@ export function VisitorStaySection({
   const status = stay?.status ?? ''
   const payment = stay?.payment
   const owing = (payment?.amountAgreed ?? 0) - (payment?.amountPaid ?? 0)
-  const money = paymentLabel(payment, tMoney, formatAs, currency)
-  const timing = paymentTimingOf(payment)
+  const money = formatPaymentLabel(payment, tMoney, formatAs, currency)
+  const timing = getPaymentTiming(payment)
 
   return (
     <SettingsCard
@@ -93,9 +96,9 @@ export function VisitorStaySection({
               {format.dateTimeRange(
                 new Date(stay.startTime),
                 new Date(stay.endTime),
-                zoneOptions(
+                buildDateTimeFormatOptions(
                   { dateStyle: 'medium', timeStyle: 'short' },
-                  timeZoneOf(stay.location) ?? siteZone,
+                  getLocationTimezone(stay.location) ?? siteZone,
                 ),
               )}
             </span>
@@ -136,7 +139,9 @@ export function VisitorStaySection({
               />
             </div>
           ) : null}
-          <FormStatus error={formError(cancel.error, tCommon('unreachable'))} />
+          <FormStatus
+            error={getFormErrorMessage(cancel.error, tCommon('unreachable'))}
+          />
         </div>
       ) : null}
     </SettingsCard>

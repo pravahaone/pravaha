@@ -1,5 +1,5 @@
 import config from '@payload-config'
 
-import { locationVCard } from '@pravahaone/next/views/location'
+import { createLocationVCardRoute } from '@pravahaone/next/views/location'
 
-export const GET = locationVCard(config)
+export const GET = createLocationVCardRoute(config)

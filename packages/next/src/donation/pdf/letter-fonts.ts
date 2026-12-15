@@ -14,7 +14,7 @@ const registered = new Set<string>()
  * draws only Latin-1. react-pdf draws each character in the first family
  * that has it.
  */
-export const letterFamily = (
+export const registerLetterFonts = (
   fonts: readonly LetterFont[],
 ): string | string[] => {
   for (const { family, src } of fonts) {

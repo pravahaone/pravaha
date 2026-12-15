@@ -4,10 +4,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import { getUploadInstructions } from 'payload/internal'
 
-import { GRANTING } from '../../src/access/testing'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import {
-  fakeS3Env,
-  photoWithGps,
+  buildFakeS3Env,
+  createGpsPhoto,
   sendFromBrowser,
   startFakeS3,
 } from '../../src/storage/testing'
@@ -25,7 +25,7 @@ import {
 const BUCKET = 'direct-uploads'
 const s3 = await startFakeS3()
 for (const [name, value] of Object.entries(
-  fakeS3Env(s3.endpoint, { publicBucket: BUCKET }),
+  buildFakeS3Env(s3.endpoint, { publicBucket: BUCKET }),
 ))
   vi.stubEnv(name, value)
 
@@ -43,7 +43,7 @@ beforeAll(async () => {
       grants: [{ note: 'test', role: 'core:superuser' }],
       password: 'int-test-password-1',
     } as never,
-    context: GRANTING,
+    context: GRANT_SUPERUSER_TEST_CONTEXT,
     overrideAccess: true,
   })) as { id: string }
 })
@@ -66,7 +66,7 @@ afterAll(async () => {
 const sendPhoto = async (name: string) => {
   const before = new Set(s3.objects.keys())
   const { doc, keys } = await sendFromBrowser({
-    bytes: await photoWithGps(),
+    bytes: await createGpsPhoto(),
     collection: 'media',
     data: { alt: 'A photo from a phone' },
     mimeType: 'image/jpeg',

@@ -3,11 +3,11 @@ import { getTranslations } from 'next-intl/server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-import { jsonLdScript } from '@pravahaone/core/lib'
+import { serializeJsonLd } from '@pravahaone/core/lib'
 import { FooterLinkList, SiteFooter } from '@pravahaone/next/content'
-import { organizationJsonLd } from '@pravahaone/payload-content/lib'
-import { feedPath, postKindsOf } from '@pravahaone/payload-content/server'
-import { locationPath } from '@pravahaone/payload-location'
+import { buildOrganizationJsonLd } from '@pravahaone/payload-content/lib'
+import { buildFeedPath, getPostKinds } from '@pravahaone/payload-content/server'
+import { buildLocationPath } from '@pravahaone/payload-location'
 
 import type { Locale } from '@/i18n/locales'
 import { getCachedGlobal, getCachedLegalDocuments } from '@/lib/content/server'
@@ -34,7 +34,7 @@ export async function Footer({ locale }: { locale: Locale }) {
       getCachedLocations(locale)(),
       getPayload({ config: configPromise }),
     ])
-  const kinds = postKindsOf(payload)
+  const kinds = getPostKinds(payload)
   const origin = payload.config.serverURL
   const siteName = metaData?.siteName
 
@@ -43,8 +43,8 @@ export async function Footer({ locale }: { locale: Locale }) {
       {siteName ? (
         <script
           dangerouslySetInnerHTML={{
-            __html: jsonLdScript(
-              organizationJsonLd({
+            __html: serializeJsonLd(
+              buildOrganizationJsonLd({
                 logo: `${origin}/icon.png`,
                 name: siteName,
                 sameAs: (footerData?.socialLinks ?? [])
@@ -69,10 +69,11 @@ export async function Footer({ locale }: { locale: Locale }) {
             {locations.length > 0 && (
               <FooterLinkList
                 items={locations.map(
-                  ({ slug, name, city, state, hasPage }) => ({
+                  ({ slug, name, locality, region, hasPage }) => ({
                     detail:
-                      [city, state].filter(Boolean).join(', ') || undefined,
-                    href: hasPage ? locationPath(locale, slug) : undefined,
+                      [locality, region].filter(Boolean).join(', ') ||
+                      undefined,
+                    href: hasPage ? buildLocationPath(locale, slug) : undefined,
                     label: name,
                   }),
                 )}
@@ -82,13 +83,16 @@ export async function Footer({ locale }: { locale: Locale }) {
             {/* The main feeds; a section's own is linked from its page. */}
             <FooterLinkList
               items={[
-                { href: feedPath(locale, 'posts'), label: tFeeds('allPosts') },
+                {
+                  href: buildFeedPath(locale, 'posts'),
+                  label: tFeeds('allPosts'),
+                },
                 ...kinds.map((kind) => ({
-                  href: feedPath(locale, kind.segment),
+                  href: buildFeedPath(locale, kind.segment),
                   label: tContent(`postKinds.${kind.value}.title` as never),
                 })),
                 {
-                  href: feedPath(locale, 'publications'),
+                  href: buildFeedPath(locale, 'publications'),
                   label: tFeeds('publicationsLink'),
                 },
               ]}

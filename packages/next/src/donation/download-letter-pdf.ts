@@ -5,12 +5,12 @@ import { pdf } from '@react-pdf/renderer'
 import QRCode from 'qrcode'
 
 import {
-  letterCode,
-  letterLogo,
-  signatureStamp,
+  fetchLetterCode,
+  fetchLetterLogo,
+  fetchSignatureStamp,
   type LetterRequest,
 } from '@pravahaone/payload-donation/api'
-import { donationPath } from '@pravahaone/payload-donation/lib'
+import { buildDonationPath } from '@pravahaone/payload-donation/lib'
 
 import {
   AnnualLetterPdfDocument,
@@ -23,7 +23,7 @@ import {
 import {
   getDrawnText,
   hasEveryGlyph,
-  letterFamily,
+  registerLetterFonts,
   type LetterFont,
 } from './pdf/letter-fonts'
 
@@ -39,7 +39,7 @@ const renderQrDataUrl = (value: string): Promise<string> =>
 let cachedLogoAsset: Promise<LetterLogo | null> | undefined
 
 const getLogoAsset = (): Promise<LetterLogo | null> => {
-  cachedLogoAsset ??= letterLogo().catch(() => null)
+  cachedLogoAsset ??= fetchLetterLogo().catch(() => null)
   return cachedLogoAsset
 }
 
@@ -86,10 +86,10 @@ const buildFooter = async (
 ) => {
   // The verification page in the site's default language: a letter is
   // checked by whoever holds it, not only by the donor who chose a language.
-  const verifyUrl = `${window.location.origin}${donationPath(verifyLocale, `verify/${code}`)}`
+  const verifyUrl = `${window.location.origin}${buildDonationPath(verifyLocale, `verify/${code}`)}`
 
   const [stampDataUrl, qrDataUrl] = await Promise.all([
-    signatureStamp(letter).catch(() => null),
+    fetchSignatureStamp(letter).catch(() => null),
     renderQrDataUrl(verifyUrl).catch(() => null),
   ])
 
@@ -124,7 +124,7 @@ export const downloadDonationReceiptPdf = async ({
   donationId: string
   donorName: string
   filename: string
-  /** The letter's language in the site's country (`formattingLocale`). */
+  /** The letter's language in the site's country (`getFormattingLocale`). */
   locale: string
   methodLabel: string
   org: LetterOrg
@@ -132,7 +132,10 @@ export const downloadDonationReceiptPdf = async ({
   signatoryTitle: null | string
 }): Promise<void> => {
   const identity: LetterRequest = { donationId, type: 'donation' }
-  const [code, logo] = await Promise.all([letterCode(identity), getLogoAsset()])
+  const [code, logo] = await Promise.all([
+    fetchLetterCode(identity),
+    getLogoAsset(),
+  ])
   const footer = await buildFooter(
     code,
     identity,
@@ -141,7 +144,7 @@ export const downloadDonationReceiptPdf = async ({
     defaultLocale,
   )
 
-  const family = letterFamily(fonts)
+  const family = registerLetterFonts(fonts)
   const letter = DonationReceiptPdfDocument({
     code,
     family,
@@ -190,7 +193,7 @@ export const downloadAnnualLetterPdf = async ({
   filename: string
   generatedAtLabel: string
   donations: AnnualLetterDonationRow[]
-  /** The letter's language in the site's country (`formattingLocale`). */
+  /** The letter's language in the site's country (`getFormattingLocale`). */
   locale: string
   org: LetterOrg
   signatoryName: null | string
@@ -199,7 +202,10 @@ export const downloadAnnualLetterPdf = async ({
   year: number
 }): Promise<void> => {
   const identity: LetterRequest = { entityId, type: 'annual', year }
-  const [code, logo] = await Promise.all([letterCode(identity), getLogoAsset()])
+  const [code, logo] = await Promise.all([
+    fetchLetterCode(identity),
+    getLogoAsset(),
+  ])
   const footer = await buildFooter(
     code,
     identity,
@@ -208,7 +214,7 @@ export const downloadAnnualLetterPdf = async ({
     defaultLocale,
   )
 
-  const family = letterFamily(fonts)
+  const family = registerLetterFonts(fonts)
   const letter = AnnualLetterPdfDocument({
     code,
     family,

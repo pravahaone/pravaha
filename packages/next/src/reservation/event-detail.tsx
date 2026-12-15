@@ -1,20 +1,24 @@
 import Link from 'next/link'
 import { getNow, getTimeZone, getTranslations } from 'next-intl/server'
 
-import { formattingLocale, idOf, zoneOptions } from '@pravahaone/core/lib'
+import {
+  getFormattingLocale,
+  getId,
+  buildDateTimeFormatOptions,
+} from '@pravahaone/core/lib'
 import {
   formatListingDate,
   getSiteFormatter,
   Media,
   RichText,
 } from '@pravahaone/next/content'
-import { locationPath } from '@pravahaone/payload-location'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { buildLocationPath } from '@pravahaone/payload-location'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
-import { asksNames } from '@pravahaone/payload-reservation/api'
+import { shouldAskPartyNames } from '@pravahaone/payload-reservation/api'
 import {
-  eventCalendarPath,
-  eventPlace,
+  buildEventCalendarPath,
+  getEventVenue,
   REGISTRATIONS_PATH,
 } from '@pravahaone/payload-reservation/lib'
 import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
@@ -65,13 +69,13 @@ const priceLine = (
         minimum: formatAmount(pricing.minimum ?? 0, currency, locale),
         unit,
       })
-    case 'donation':
+    case 'suggested':
       return pricing.amount
-        ? t('price.donationSuggested', {
+        ? t('price.suggested', {
             amount: formatAmount(pricing.amount, currency, locale),
             unit,
           })
-        : t('price.donation')
+        : t('price.chosen')
     default:
       return null
   }
@@ -101,9 +105,15 @@ export async function EventDetail({
    * draws nothing.
    */
   albums?: readonly EventPost[]
-  /** The site's country (`siteCountryOf`), which dates and amounts are written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which dates and amounts are
+   * written in with the page's language.
+   */
   country?: string
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
   event: Event
   /** The site's genders in the page's language, asked where a bed is. */
@@ -132,16 +142,21 @@ export async function EventDetail({
   // On the venue's clock, wherever the page is rendered; the site's (the
   // request's, `i18n/request.ts`) where the venue is not in hand.
   const siteZone = await getTimeZone({ locale })
-  const timeZone = timeZoneOf(location) ?? siteZone
+  const timeZone = getLocationTimezone(location) ?? siteZone
   const sessions = event.sessions ?? []
   const open =
     !event.cancelled &&
     event.registrationOpen !== false &&
     sessions.some((session) => new Date(session.endTime).getTime() > now)
-  const price = priceLine(event, currency, formattingLocale(locale, country), t)
+  const price = priceLine(
+    event,
+    currency,
+    getFormattingLocale(locale, country),
+    t,
+  )
   // Where it is held, and the location that organizes it where the venue
   // is elsewhere.
-  const { heldAt, organizer } = eventPlace(event)
+  const { heldAt, organizer } = getEventVenue(event)
   // A bed is a room at the location, wherever the event is held.
   const venue = location?.name ?? event.venue ?? t('venue')
 
@@ -155,7 +170,7 @@ export async function EventDetail({
               {t.rich('organizedBy', {
                 link: (chunks) =>
                   organizer.slug ? (
-                    <Link href={locationPath(locale, organizer.slug)}>
+                    <Link href={buildLocationPath(locale, organizer.slug)}>
                       {chunks}
                     </Link>
                   ) : (
@@ -165,7 +180,7 @@ export async function EventDetail({
               })}
             </>
           ) : location?.slug ? (
-            <Link href={locationPath(locale, location.slug)}>
+            <Link href={buildLocationPath(locale, location.slug)}>
               {location.name}
             </Link>
           ) : (
@@ -201,7 +216,7 @@ export async function EventDetail({
                   {format.dateTimeRange(
                     new Date(session.startTime),
                     new Date(session.endTime),
-                    zoneOptions(
+                    buildDateTimeFormatOptions(
                       { dateStyle: 'full', timeStyle: 'short' },
                       timeZone,
                     ),
@@ -238,7 +253,7 @@ export async function EventDetail({
               gets. */}
           <a
             className="text-sm text-muted-foreground underline"
-            href={eventCalendarPath(locale, event.slug)}
+            href={buildEventCalendarPath(locale, event.slug)}
           >
             {t('addToCalendar')}
           </a>
@@ -258,10 +273,10 @@ export async function EventDetail({
                 nights: event.lodging?.nights,
                 offer: event.lodging?.offer ?? 'none',
                 pricing: event.lodging?.pricing,
-                stayType: idOf(event.lodging?.stayTypes?.[0]),
+                stayType: getId(event.lodging?.stayTypes?.[0]),
               }}
               ageOfMajority={ageOfMajority}
-              names={asksNames(event)}
+              names={shouldAskPartyNames(event)}
               pricing={event.pricing}
               sessions={sessions
                 .filter(
@@ -272,10 +287,10 @@ export async function EventDetail({
                 .map((session) => ({
                   endTime: session.endTime,
                   id: session.id ?? '',
-                  label: `${session.label ? `${session.label} — ` : ''}${format.dateTimeRange(new Date(session.startTime), new Date(session.endTime), zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZone))}`,
+                  label: `${session.label ? `${session.label}: ` : ''}${format.dateTimeRange(new Date(session.startTime), new Date(session.endTime), buildDateTimeFormatOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZone))}`,
                   startTime: session.startTime,
                 }))}
-              timeZone={timeZone}
+              timezone={timeZone}
               waiver={
                 event.askedWaiver
                   ? typeof event.askedWaiver === 'object'

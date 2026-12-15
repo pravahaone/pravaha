@@ -8,8 +8,8 @@ import { expect, test } from './fixtures/test'
 
 /**
  * The self-service edit and cancel deadline: `@pravahaone/payload-reservation`'s
- * `enforceCancellationWindow` (a cancel or a change of schedule, on both
- * `reservations` and `registrations`) and `enforceEditWindow` (the detail fields
+ * `assertWithinSelfServiceWindow` (a cancel or a change of schedule, on both
+ * `reservations` and `registrations`) and `assertWithinEditWindow` (the detail fields
  * `purpose`, `reference` and `travelNotes`, on `reservations` only).
  *
  * The site default comes from the environment, which this suite does
@@ -21,7 +21,7 @@ import { expect, test } from './fixtures/test'
  *
  * Not covered: the edit dialogs themselves (these specs patch the
  * collections directly), an event's override beating its location's, and
- * `enforceApproval`'s confirm-time gate, which a pending reservation never
+ * `assertCanConfirmStay`'s confirm-time gate, which a pending reservation never
  * reaches.
  */
 
@@ -87,7 +87,7 @@ const seedStayType = async (payload: Payload) =>
   })
 
 /**
- * Pending, not confirmed: `enforceApproval`'s gate fires only on
+ * Pending, not confirmed: `assertCanConfirmStay`'s gate fires only on
  * confirmation and the deadline hooks do not read `status`, so a pending
  * reservation takes the same path without the gate's coordinator setup.
  */
@@ -157,7 +157,7 @@ const seedEvent = async (
 /**
  * A member's registration for every session of the event, seeded through
  * the local API rather than the request endpoint: the deadline hook under
- * test measures from the derived `startTime`, which `spanSessions` sets
+ * test measures from the derived `startTime`, which `setRegistrationSpan` sets
  * from the sessions copied here.
  */
 const seedRegistration = async (

@@ -8,22 +8,22 @@ import { useTranslations } from 'next-intl'
 import {
   AUTO_LOCALE,
   isLocaleCode,
-  localeLabelOf,
+  getLocaleLabel,
   swapLocaleInPath,
   type SiteLocale,
 } from '@pravahaone/core'
-import { browserZone } from '@pravahaone/core/api'
+import { getBrowserZone } from '@pravahaone/core/api'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
-  sameZone,
+  isSameTimezone,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { saveAccount } from '@pravahaone/payload-profile/api'
 import {
   AUTO_TIMEZONE,
   PROFILE_FIELD_REFUSALS,
-  timezoneOffsetLabel,
+  formatTimezoneOffset,
   timezones,
 } from '@pravahaone/payload-profile/lib'
 import type { User } from '@pravahaone/payload-profile/types'
@@ -47,32 +47,16 @@ import {
 } from '@pravahaone/ui/components/ui/select'
 
 /**
- * Self-service editing for `preferredLocale` and `timezone` on Users.
+ * The account card for `preferredLocale` and `timezone`. Changes apply on
+ * pick, with no Save button; a failed save is shown, since this card is
+ * where someone comes to fix these settings. A `preferredLocale` that
+ * differs from the page's locale navigates there at once.
  *
- * `AUTO_LOCALE` and `AUTO_TIMEZONE` are UI-only sentinels; the database
- * never sees them. Base UI's `Select` and `Combobox` treat a falsy
- * controlled `value` as "nothing selected" and render a blank trigger, so
- * "Auto-detect" needs an ordinary non-empty string that matches a real
- * `SelectItem`/`ComboboxItem`. The sentinels cannot be stored either:
- * `preferredLocale` and `timezone` back Postgres ENUM columns, and PATCHing
- * a sentinel through as a literal string fails. The save translates
- * both back to `null` immediately before the request; `null`/unset is what
- * "Auto-detect" means to every reader of these fields, and this file is
- * the only place the two representations meet.
- *
- * Changes apply on pick, with no Save button, mirroring the header locale
- * switcher's background PATCH on select. Unlike that switcher, a failed
- * save is surfaced: the switcher's save is ancillary to a navigation that
- * has already happened, while this card is the place someone came to fix
- * these settings, so `FormStatus` renders a real error.
- *
- * Saving a `preferredLocale` that differs from the current page's locale
- * navigates there immediately, the same path swap the header switcher does.
- *
- * Locale and timezone share one card because they answer the same kind of
- * question, where and in what language the site is experienced, even though
- * they are unrelated fields with no shared validation; each saves
- * independently of the other's current value.
+ * `AUTO_LOCALE` and `AUTO_TIMEZONE` stand for "Auto-detect" in the UI only:
+ * Base UI's `Select` and `Combobox` render a blank trigger for a falsy
+ * value, so "Auto-detect" needs a real item, and the fields back Postgres
+ * enum columns that refuse the sentinels. The save turns both into `null`,
+ * which is what "Auto-detect" means stored.
  */
 export const RegionalSection = ({
   locales,
@@ -87,7 +71,7 @@ export const RegionalSection = ({
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const isLocale = (value: unknown): value is string =>
     isLocaleCode(locales, value)
-  const labelOf = (code: string) => localeLabelOf(locales, code)
+  const getSiteLocaleLabel = (code: string) => getLocaleLabel(locales, code)
 
   // Explicitly `string`, not the narrow generated union: `changeLocale` and
   // `changeTimezone` receive whatever `Select`/`Combobox` hand back (typed
@@ -101,12 +85,10 @@ export const RegionalSection = ({
   )
 
   /**
-   * The combobox's input text is controlled separately from `timezone`.
-   * Base UI's `itemToStringLabel` does not affect the input's text for a
-   * plain string item, so the field would show the raw value "auto" instead
-   * of "Auto-detect". Controlling `inputValue` directly and re-deriving it
-   * on selection (`changeTimezone`) and on popup close owns exactly that
-   * without touching filtering or selection.
+   * Returns a zone's label for the combobox. The input's text is controlled
+   * separately (`inputValue`), since Base UI's `itemToStringLabel` does not
+   * set it for a plain string item, which would show "auto" instead of
+   * "Auto-detect".
    */
   const timezoneLabel = (value: string) =>
     value === AUTO_TIMEZONE
@@ -121,8 +103,8 @@ export const RegionalSection = ({
   const pathname = usePathname() || '/'
   const router = useRouter()
 
-  // Re-seed only when the user identity changes, so an in-progress edit is
-  // never stomped by an unrelated save elsewhere on the page. Adjusted during
+  // Seeded again only when the user changes, so an edit in progress is never
+  // overwritten by an unrelated save elsewhere on the page. Adjusted during
   // render rather than in an effect, so no frame shows the old account's
   // values.
   const [seededFor, setSeededFor] = useState(user.id)
@@ -135,13 +117,13 @@ export const RegionalSection = ({
 
   // Where the browser reports none, the "use my current timezone" button
   // and helper line do not render.
-  const detectedTimezone = browserZone()
+  const detectedTimezone = getBrowserZone()
 
   /**
-   * Shown as a helper line under the language picker while it is on
-   * "Auto-detect". `navigator.language` is the browser's top language
-   * preference, the same signal the server reads from `Accept-Language` on
-   * a first unprefixed visit. Display only: it never writes or redirects.
+   * The browser's top language (`navigator.language`), shown as a helper
+   * line under the language picker while it is on "Auto-detect": the same
+   * signal the server reads from `Accept-Language` on a first visit. Display
+   * only: it never writes or redirects.
    */
   const detectedLocale = (() => {
     if (typeof navigator === 'undefined') return null
@@ -152,10 +134,9 @@ export const RegionalSection = ({
   })()
 
   /**
-   * Fires immediately on every pick, for either field. Takes the full next
-   * pair rather than reading state: React batches updates, so the
-   * `setPreferredLocale`/`setTimezone` call the caller just made has not
-   * necessarily landed by the time this runs.
+   * The save, run on every pick of either field. It takes the full next pair
+   * rather than reading state, since the `setPreferredLocale` or
+   * `setTimezone` call just made may not have landed yet.
    */
   const save = useMutation({
     mutationFn: async (next: { preferredLocale: string; timezone: string }) => {
@@ -228,7 +209,9 @@ export const RegionalSection = ({
               */}
               <SelectValue placeholder={t('auto')}>
                 {(value: string | null) =>
-                  value && isLocale(value) ? labelOf(value) : t('auto')
+                  value && isLocale(value)
+                    ? getSiteLocaleLabel(value)
+                    : t('auto')
                 }
               </SelectValue>
             </SelectTrigger>
@@ -243,7 +226,9 @@ export const RegionalSection = ({
           </Select>
           {preferredLocale === AUTO_LOCALE && detectedLocale ? (
             <p className="text-xs text-muted-foreground">
-              {t('detectedLanguage', { language: labelOf(detectedLocale) })}
+              {t('detectedLanguage', {
+                language: getSiteLocaleLabel(detectedLocale),
+              })}
             </p>
           ) : null}
         </div>
@@ -286,7 +271,7 @@ export const RegionalSection = ({
                     <ComboboxItem key={item} value={item}>
                       {timezoneLabel(item)}
                       <span className="ms-auto text-xs text-muted-foreground">
-                        {timezoneOffsetLabel(item)}
+                        {formatTimezoneOffset(item)}
                       </span>
                     </ComboboxItem>
                   )
@@ -303,7 +288,7 @@ export const RegionalSection = ({
           ) : null}
           {detectedTimezone &&
           timezone !== AUTO_TIMEZONE &&
-          !sameZone(detectedTimezone, timezone) ? (
+          !isSameTimezone(detectedTimezone, timezone) ? (
             <button
               type="button"
               className="self-start text-xs underline opacity-70 hover:opacity-100"
@@ -317,7 +302,7 @@ export const RegionalSection = ({
       </div>
 
       <FormStatus
-        error={formError(save.error, t('errors.network'))}
+        error={getFormErrorMessage(save.error, t('errors.network'))}
         notice={save.isSuccess ? t('saved') : null}
       />
     </SettingsCard>

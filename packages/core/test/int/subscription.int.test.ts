@@ -5,11 +5,11 @@ import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import { SUBSCRIPTION_PATHS } from '@pravahaone/payload-subscription'
 
 import config from '../../dev/subscription.config'
-import { accessOf, declarationOf } from '../../src/access'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
 import {
-  accountNavOf,
-  pravahaRegistry,
-  reservedPathsOf,
+  getAccountNav,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -29,20 +29,20 @@ afterAll(async () => {
 
 describe('subscriptionPlugin() under pravaha()', () => {
   it('reserves its routes and puts its pages in the account navigation', () => {
-    const reserved = reservedPathsOf(payload.config)
+    const reserved = getReservedPaths(payload.config)
     for (const path of [...SUBSCRIPTION_PATHS, '/account/notifications']) {
       expect(reserved).toContainEqual([path, 'subscription'])
     }
     expect(
-      accountNavOf(payload.config, 'account').map((entry) => entry.href),
+      getAccountNav(payload.config, 'account').map((entry) => entry.href),
     ).toContain('/account/notifications')
     expect(
-      accountNavOf(payload.config, 'avatar').map((entry) => entry.href),
+      getAccountNav(payload.config, 'avatar').map((entry) => entry.href),
     ).toContain('/account/notifications#account-newsletter')
   })
 
   it('declares the capabilities, two roles, and two acts no role bundles', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'subscription.readIssues',
       'subscription.manageSubscribers',
@@ -71,12 +71,14 @@ describe('subscriptionPlugin() under pravaha()', () => {
 
   it('declares each of its collections to the access audit by capability', () => {
     // What the audit reads: each operation's own rule, as deny-by-default access kept it.
-    const { own } = pravahaRegistry(payload.config).defaultAccess
-    expect(declarationOf(own.get('collections.issues.read'))).toEqual({
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
+    expect(getAccessDeclaration(own.get('collections.issues.read'))).toEqual({
       capabilities: ['subscription.readIssues'],
       kind: 'capability',
     })
-    expect(declarationOf(own.get('collections.suppressions.delete'))).toEqual({
+    expect(
+      getAccessDeclaration(own.get('collections.suppressions.delete')),
+    ).toEqual({
       capabilities: ['subscription.removeSuppressions'],
       kind: 'capability',
     })

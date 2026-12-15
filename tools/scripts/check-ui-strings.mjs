@@ -146,7 +146,7 @@ const tsxFiles = (dir) =>
   sourceFiles(dir, '**/*.tsx', { dot: false, skip: [...SKIP_DIRS] })
 
 /** The string literals an expression can evaluate to, where that is plain to see. */
-const literalsOf = (node, out = []) => {
+const getLiterals = (node, out = []) => {
   if (!node) return out
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     out.push(node)
@@ -155,8 +155,8 @@ const literalsOf = (node, out = []) => {
       node.head.text + node.templateSpans.map((s) => s.literal.text).join(' ')
     if (hasLanguage(text)) out.push(node)
   } else if (ts.isConditionalExpression(node)) {
-    literalsOf(node.whenTrue, out)
-    literalsOf(node.whenFalse, out)
+    getLiterals(node.whenTrue, out)
+    getLiterals(node.whenFalse, out)
   } else if (
     ts.isBinaryExpression(node) &&
     [
@@ -165,12 +165,12 @@ const literalsOf = (node, out = []) => {
       ts.SyntaxKind.AmpersandAmpersandToken,
     ].includes(node.operatorToken.kind)
   ) {
-    literalsOf(node.right, out)
+    getLiterals(node.right, out)
     if (node.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken) {
-      literalsOf(node.left, out)
+      getLiterals(node.left, out)
     }
   } else if (ts.isParenthesizedExpression(node)) {
-    literalsOf(node.expression, out)
+    getLiterals(node.expression, out)
   }
   return out
 }
@@ -214,7 +214,7 @@ const isPlumbing = (node, tree) => {
   return false
 }
 
-const textOf = (node) =>
+const getNodeText = (node) =>
   ts.isTemplateExpression(node) ? node.getText() : (node.text ?? node.getText())
 
 const ALLOWANCE_FILE = join(
@@ -304,8 +304,9 @@ for (const root of roots) {
         node.parent &&
         (ts.isJsxElement(node.parent) || ts.isJsxFragment(node.parent))
       ) {
-        for (const literal of literalsOf(node.expression)) {
-          if (hasLanguage(textOf(literal))) report(literal, textOf(literal))
+        for (const literal of getLiterals(node.expression)) {
+          if (hasLanguage(getNodeText(literal)))
+            report(literal, getNodeText(literal))
         }
       } else if (
         ts.isJsxAttribute(node) &&
@@ -315,22 +316,25 @@ for (const root of roots) {
         const value = ts.isJsxExpression(node.initializer)
           ? node.initializer.expression
           : node.initializer
-        for (const literal of literalsOf(value)) {
-          if (hasLanguage(textOf(literal))) report(literal, textOf(literal))
+        for (const literal of getLiterals(value)) {
+          if (hasLanguage(getNodeText(literal)))
+            report(literal, getNodeText(literal))
         }
       } else if (
         ts.isPropertyAssignment(node) &&
         READ_PROPERTIES.has(node.name.getText(tree))
       ) {
-        for (const literal of literalsOf(node.initializer)) {
-          if (hasLanguage(textOf(literal))) report(literal, textOf(literal))
+        for (const literal of getLiterals(node.initializer)) {
+          if (hasLanguage(getNodeText(literal)))
+            report(literal, getNodeText(literal))
         }
       } else if (
         ts.isCallExpression(node) &&
         SPOKEN_CALLS.test(node.expression.getText(tree))
       ) {
-        for (const literal of literalsOf(node.arguments[0])) {
-          if (hasLanguage(textOf(literal))) report(literal, textOf(literal))
+        for (const literal of getLiterals(node.arguments[0])) {
+          if (hasLanguage(getNodeText(literal)))
+            report(literal, getNodeText(literal))
         }
       }
       if (
@@ -386,10 +390,13 @@ for (const root of roots) {
           EXEMPT.test(lines[line] ?? '') || EXEMPT.test(lines[line - 1] ?? '')
         for (const property of node.initializer.properties) {
           if (!ts.isPropertyAssignment(property)) continue
-          for (const literal of literalsOf(property.initializer)) {
+          for (const literal of getLiterals(property.initializer)) {
             if (exempt) reported.add(literal)
-            else if (hasLanguage(textOf(literal)) && !reported.has(literal))
-              report(literal, textOf(literal))
+            else if (
+              hasLanguage(getNodeText(literal)) &&
+              !reported.has(literal)
+            )
+              report(literal, getNodeText(literal))
           }
         }
       }

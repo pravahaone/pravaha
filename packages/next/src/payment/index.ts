@@ -1,10 +1,13 @@
-// The section tier: the form a member reports a
-// payment sent outside the processor with, what a record shows while that
-// report is open, and the gifts on their way, which have no record yet. A
-// module's section places them; each reaches the plugin by its package
-// entries, never a relative path, so a site may copy one as a
-// registry item.
+/**
+ * The payment module's sections: the form a member reports a payment sent
+ * outside the processor with, what a record shows while that report is
+ * open, and the reported donations, which have no record yet. Each imports
+ * the plugin by its package entries, never a relative path, so an app may
+ * copy one as a registry item.
+ *
+ * @packageDocumentation
+ */
 export { PaymentWays } from './payment-ways'
-export { ReportPayment } from './report-payment'
-export { ReportedGifts } from './reported-gifts'
+export { PaymentReportForm } from './payment-report-form'
+export { ReportedDonations } from './reported-donations'
 export { ReportedPayment } from './reported-payment'

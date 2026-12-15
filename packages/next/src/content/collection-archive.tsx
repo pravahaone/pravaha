@@ -2,7 +2,7 @@ import { CardGrid } from '@pravahaone/ui/components/layout/card-grid'
 
 import { Card, type CardPostData } from './card'
 
-export type Props = {
+export type CollectionArchiveProps = {
   posts: CardPostData[]
 }
 
@@ -11,7 +11,7 @@ export type Props = {
  * supplies the container (via the page or `RenderBlocks`) and `CardGrid`
  * supplies the columns.
  */
-export function CollectionArchive({ posts }: Props) {
+export function CollectionArchive({ posts }: CollectionArchiveProps) {
   return (
     <CardGrid columns={3}>
       {posts?.map((result, index) => {

@@ -53,7 +53,7 @@ export const deliver = async (
 export type TestInstrument = 'pm_card_visa' | 'pm_usBankAccount_success'
 
 /** The session's customer, or one made for a session that names none. */
-const customerOf = async (
+const getCustomer = async (
   session: { customer: null | string | { id: string } },
   email: string,
 ): Promise<string> =>
@@ -83,7 +83,7 @@ export const payThrough = async (
     confirm: true,
     // The site's, as the session it pays was opened in.
     currency: pravaha.currency.toLowerCase(),
-    customer: await customerOf(session, email),
+    customer: await getCustomer(session, email),
     ...(instrument === 'pm_usBankAccount_success'
       ? { mandate_data: { customer_acceptance: { type: 'offline' } } }
       : {}),

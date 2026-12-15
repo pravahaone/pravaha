@@ -1,4 +1,4 @@
-import { envBoolean, envNumber } from './parsers'
+import { parseEnvBoolean, parseEnvNumber } from './parsers'
 
 const trimmed = (value: string | undefined) => value?.trim() || undefined
 
@@ -36,7 +36,7 @@ export type EmailSettings =
  * naming the variable. Never Nodemailer without a host: given none, it
  * opens a test account on a stranger's server.
  */
-export const emailSettings = (): EmailSettings | undefined => {
+export const getEmailSettings = (): EmailSettings | undefined => {
   const named = process.env.EMAIL_ADAPTER?.trim().toLowerCase()
   const apiKey = trimmed(process.env.RESEND_API_KEY)
   const adapter =
@@ -64,7 +64,7 @@ export const emailSettings = (): EmailSettings | undefined => {
   if (!host) {
     throw new Error('EMAIL_ADAPTER names nodemailer but SMTP_HOST is not set.')
   }
-  const port = envNumber(process.env.SMTP_PORT) ?? 587
+  const port = parseEnvNumber(process.env.SMTP_PORT) ?? 587
   const user = trimmed(process.env.SMTP_USER)
   return {
     adapter,
@@ -76,7 +76,7 @@ export const emailSettings = (): EmailSettings | undefined => {
         greetingTimeout: 10_000,
         host,
         port,
-        secure: envBoolean(process.env.SMTP_SECURE) ?? port === 465,
+        secure: parseEnvBoolean(process.env.SMTP_SECURE) ?? port === 465,
         socketTimeout: 15_000,
         ...(user ? { auth: { pass: process.env.SMTP_PASS ?? '', user } } : {}),
       },
@@ -104,7 +104,7 @@ export type SmsSettings =
  * `TWILIO_FROM` or a Messaging Service); undefined for none. Twilio named
  * without what it needs is refused, naming the variable.
  */
-export const smsSettings = (): SmsSettings | undefined => {
+export const getSmsSettings = (): SmsSettings | undefined => {
   const provider = process.env.SMS_PROVIDER?.trim().toLowerCase()
   if (provider === 'sink') {
     return { dir: trimmed(process.env.SMS_SINK_DIR), provider }

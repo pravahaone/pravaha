@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   describeAddressLookup,
   formatConfigReport,
-  googleAddressUspsCass,
+  isUspsCassEnabled,
 } from '../src/env'
 
 afterEach(() => {
@@ -33,7 +33,7 @@ describe('the address lookup report', () => {
           .entries[1]?.value,
       ).toBe('false')
       vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS', habit)
-      expect(googleAddressUspsCass()).toBe(false)
+      expect(isUspsCassEnabled()).toBe(false)
     }
   })
 })

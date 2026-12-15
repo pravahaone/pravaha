@@ -35,7 +35,7 @@ test.describe('a session in the panel', () => {
       data: {
         name: `Prairie Hall ${stamp}`,
         slug: `prairie-hall-${stamp}`,
-        timeZone: 'America/Chicago',
+        timezone: 'America/Chicago',
       } as never,
       overrideAccess: true,
     })

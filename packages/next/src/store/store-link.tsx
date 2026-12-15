@@ -9,9 +9,9 @@ import { useTranslations } from 'next-intl'
 import { useCart } from '@payloadcms/plugin-ecommerce/client/react'
 
 import {
-  checkoutPath,
+  buildCheckoutPath,
   isStorePath,
-  storePath,
+  buildStorePath,
 } from '@pravahaone/payload-store/lib'
 import {
   Tooltip,
@@ -48,7 +48,7 @@ export function StoreLink({
           <TooltipTrigger
             aria-label={t('store')}
             className={cn(triggerClassName, className)}
-            render={<Link href={storePath(locale)} />}
+            render={<Link href={buildStorePath(locale)} />}
           >
             <Store aria-hidden className="size-4" />
           </TooltipTrigger>
@@ -86,7 +86,7 @@ function CartIcon({
         <TooltipTrigger
           aria-label={label}
           className={cn(triggerClassName, className)}
-          render={<Link href={checkoutPath(locale)} />}
+          render={<Link href={buildCheckoutPath(locale)} />}
         >
           <ShoppingCart aria-hidden className="size-4" />
 

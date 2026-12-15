@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import { ChevronDown } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 
-import { idOf } from '@pravahaone/core/lib'
+import { getId } from '@pravahaone/core/lib'
 import { RichText } from '@pravahaone/next/content'
 import {
   Breadcrumb,
@@ -14,48 +14,48 @@ import {
 } from '@pravahaone/next/publication'
 import { extractPlainText, formatByline } from '@pravahaone/payload-content/lib'
 import {
-  numberedKind,
-  publicationOptions,
+  isKindNumbered,
+  getPublicationOptions,
 } from '@pravahaone/payload-publication'
 import {
-  childrenOf,
-  entryNumbers,
+  getChildEntries,
+  getEntryNumbers,
   extractHeadings,
-  publicationPath,
+  buildPublicationPath,
   SERIES_SEGMENT,
 } from '@pravahaone/payload-publication/lib'
 import {
-  addressBookLinks,
-  ancestors,
-  neighbors,
-  readEntries,
-  readEntry,
-  readSeriesParts,
+  resolvePublicationLinks,
+  getAncestorEntries,
+  getNeighborEntries,
+  getEntries,
+  getEntry,
+  getSeriesParts,
 } from '@pravahaone/payload-publication/server'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, readerOf } from '../shared/site'
-import { publicationOf } from './publications'
+import { getContentServer, requireLocale, getReader } from '../shared/site'
+import { getCachedPublication } from './publications'
 
 type EntryArgs = ViewArgs<{ locale: string; path: string[]; slug: string }>
 
 /** Reads an entry once per request, for its page and its metadata. */
-const entryOf = cache(
+const getCachedEntry = cache(
   async (config: ConfigArg, locale: string, slug: string, path: string) => {
-    const publication = await publicationOf(config, locale, slug)
+    const publication = await getCachedPublication(config, locale, slug)
     if (!publication) return null
-    const reader = await readerOf(config, locale)
-    const entry = await readEntry(reader, publication.id, path)
+    const reader = await getReader(config, locale)
+    const entry = await getEntry(reader, publication.id, path)
     return entry ? { entry, publication, reader } : null
   },
 )
 
-const load = async ({ config, params }: EntryArgs) => {
+const getEntryPage = async ({ config, params }: EntryArgs) => {
   const { locale: raw, path: segments, slug } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const path = segments.join('/')
-  const loaded = await entryOf(config, locale, slug, path)
+  const loaded = await getCachedEntry(config, locale, slug, path)
   return loaded && { ...loaded, locale, path }
 }
 
@@ -65,15 +65,15 @@ const load = async ({ config, params }: EntryArgs) => {
  * it. An entry with no text of its own lists the entries beneath it.
  */
 export async function EntryPage(args: EntryArgs) {
-  const loaded = await load(args)
+  const loaded = await getEntryPage(args)
   if (!loaded) {
     // An address no entry has goes to the redirect rules.
     const { locale: raw, path: segments, slug } = await args.params
-    const locale = await localeIn(args.config, raw)
-    const { Redirects } = contentOf(args.config)
-    const payload = (await readerOf(args.config, locale)).payload
-    const url = publicationPath(
-      publicationOptions(payload).basePath,
+    const locale = await requireLocale(args.config, raw)
+    const { Redirects } = getContentServer(args.config)
+    const payload = (await getReader(args.config, locale)).payload
+    const url = buildPublicationPath(
+      getPublicationOptions(payload).basePath,
       locale,
       slug,
       segments.join('/'),
@@ -83,24 +83,24 @@ export async function EntryPage(args: EntryArgs) {
   const { entry, locale, path, publication, reader } = loaded
 
   const t = await getTranslations({ locale, namespace: 'publication' })
-  const seriesId = idOf(entry.series)
+  const seriesId = getId(entry.series)
   const [tree, parts, body] = await Promise.all([
-    readEntries(reader, publication.id),
-    seriesId ? readSeriesParts(reader, seriesId) : Promise.resolve([]),
-    entry.body ? addressBookLinks(reader, entry.body) : null,
+    getEntries(reader, publication.id),
+    seriesId ? getSeriesParts(reader, seriesId) : Promise.resolve([]),
+    entry.body ? resolvePublicationLinks(reader, entry.body) : null,
   ])
-  const { basePath } = publicationOptions(reader.payload)
-  const base = publicationPath(basePath, locale, publication.slug)
-  const trail = ancestors(tree, path)
-  const { next, previous } = neighbors(tree, path)
+  const { basePath } = getPublicationOptions(reader.payload)
+  const base = buildPublicationPath(basePath, locale, publication.slug)
+  const trail = getAncestorEntries(tree, path)
+  const { next, previous } = getNeighborEntries(tree, path)
   const headings = extractHeadings(entry.body)
-  const numbers = numberedKind(reader.payload, publication.kind)
-    ? entryNumbers(tree)
+  const numbers = isKindNumbered(reader.payload, publication.kind)
+    ? getEntryNumbers(tree)
     : undefined
   const number = numbers?.get(String(entry.id))
   const beneath = extractPlainText(entry.body).trim()
     ? []
-    : childrenOf(tree, path)
+    : getChildEntries(tree, path)
   // The names come from the entry's biographies and printed names, never
   // from `authors`, which says who may edit.
   const byline = formatByline(entry, locale)
@@ -183,7 +183,7 @@ export async function EntryPage(args: EntryArgs) {
             current={entry.id}
             href={
               typeof entry.series === 'object' && entry.series?.slug
-                ? publicationPath(
+                ? buildPublicationPath(
                     basePath,
                     locale,
                     SERIES_SEGMENT,
@@ -192,7 +192,7 @@ export async function EntryPage(args: EntryArgs) {
                 : undefined
             }
             hrefOf={(parent, part) =>
-              publicationPath(basePath, locale, parent.slug, part.path)
+              buildPublicationPath(basePath, locale, parent.slug, part.path)
             }
             label={t('series')}
             partLabel={(number) => t('part', { number })}
@@ -223,7 +223,7 @@ export async function EntryPage(args: EntryArgs) {
 export async function generateEntryMetadata(
   args: EntryArgs,
 ): Promise<Metadata> {
-  const loaded = await load(args)
+  const loaded = await getEntryPage(args)
   if (!loaded) return {}
   const { entry, publication } = loaded
   return {

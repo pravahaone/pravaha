@@ -58,7 +58,7 @@ test.describe('the terms of use at checkout', () => {
       overrideAccess: true,
     })
     fixtures.track('carts', cart.id)
-    const ordersOf = () =>
+    const getOrders = () =>
       payload.find({
         collection: 'orders',
         depth: 0,
@@ -92,14 +92,14 @@ test.describe('the terms of use at checkout', () => {
         }),
       ).toBeVisible()
       await expect(tick).toBeFocused()
-      expect((await ordersOf()).totalDocs).toBe(0)
+      expect((await getOrders()).totalDocs).toBe(0)
 
       await tick.check()
       await expect(page.locator('[data-slot=field-error]')).toHaveCount(0)
       await page.getByRole('button', { name: 'Place order' }).click()
       await page.waitForURL(/\/en\/account\/orders\?placed=/)
 
-      const orders = await ordersOf()
+      const orders = await getOrders()
       expect(orders.totalDocs).toBe(1)
       const order = orders.docs[0]!
       expect(order.termsAcceptedVersion).toBe('1.0')
@@ -114,7 +114,7 @@ test.describe('the terms of use at checkout', () => {
       await expect(version).toHaveValue('1.0')
       await expect(version).toBeDisabled()
     } finally {
-      for (const order of (await ordersOf()).docs) {
+      for (const order of (await getOrders()).docs) {
         fixtures.track('orders', order.id)
       }
       const transactions = await payload.find({

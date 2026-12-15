@@ -111,7 +111,7 @@ export default defineConfig({
       { code: 'es', label: 'Español', badge: 'ES' },
     ],
     defaultLocale: 'en',
-    timeZone: 'America/New_York',
+    timezone: 'America/New_York',
     contactEmail: 'hello@example.com',
   },
   currency: 'USD',
@@ -128,7 +128,7 @@ export default defineConfig({
 | Key                                  | What it sets                                                                                                                                                                        |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `site.locales`, `site.defaultLocale` | The languages content is written in, and the one others fall back to                                                                                                                |
-| `site.timeZone`                      | The site's IANA time zone: a new location's, and an email's for a reader whose own zone is unknown                                                                                  |
+| `site.timezone`                      | The site's IANA time zone: a new location's, and an email's for a reader whose own zone is unknown                                                                                  |
 | `site.country`                       | Optional. With the page's language, decides how dates, numbers and amounts are written: `en` with `GB` writes "10 December 2026"                                                    |
 | `site.contactEmail`                  | Optional. The organization's email address: mail is sent from it where `mail.sender` names none, and the legal documents state it. One that is not an email address stops the start |
 | `site.reservedPaths`                 | Paths your app's own routes use, which no page or module may take                                                                                                                   |
@@ -140,7 +140,7 @@ export default defineConfig({
 Every key is in the [configuration reference](/docs/reference/configuration).
 The root entry of `@pravahaone/core` imports nothing from Payload, so a
 client component can read the config. Server code reads the checked config
-with `pravahaConfigOf(payload)` from `@pravahaone/core/plugin`.
+with `getPravahaConfig(payload)` from `@pravahaone/core/plugin`.
 
 ## Read the configuration report
 
@@ -162,13 +162,13 @@ pages and in `apps/starter/.env.example`.
 
 | Variable                                                                                                                                                                      | Reader                   | What it does                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SERVER_URL`                                                                                                                                                      | `serverUrl()`            | The site's address for links and CORS. On Vercel, a preview's `VERCEL_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, come first      |
-| `BOOTSTRAP_ADMIN_EMAILS`                                                                                                                                                      | `bootstrapAdminEmails()` | Existing accounts, comma-separated, given `core:superuser` at every start once their address is verified                          |
-| `CRON_SECRET`                                                                                                                                                                 | `cronSecret()`           | The bearer token a scheduler sends to run the job queue                                                                           |
-| `ENFORCE_TWO_FACTOR`                                                                                                                                                          | `enforceTwoFactor()`     | Overrides when two-step verification is enforced. See [Roles and access](/docs/modules/core/access#require-two-step-verification) |
+| `NEXT_PUBLIC_SERVER_URL`                                                                                                                                                      | `getServerUrl()`            | The site's address for links and CORS. On Vercel, a preview's `VERCEL_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, come first      |
+| `BOOTSTRAP_ADMIN_EMAILS`                                                                                                                                                      | `getBootstrapAdminEmails()` | Existing accounts, comma-separated, given `core:superuser` at every start once their address is verified                          |
+| `CRON_SECRET`                                                                                                                                                                 | `getCronSecret()`           | The bearer token a scheduler sends to run the job queue                                                                           |
+| `ENFORCE_TWO_FACTOR`                                                                                                                                                          | `shouldEnforceTwoFactor()`     | Overrides when two-step verification is enforced. See [Roles and access](/docs/modules/core/access#require-two-step-verification) |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                                                                                                                      | `turnstileCaptcha()`     | Cloudflare Turnstile on forms a signed-out visitor sends. Unset, no captcha is checked, and a production build refuses to start unless `ALLOW_NO_CAPTCHA=true`                                            |
-| `STORAGE_PROVIDER`                                                                                                                                                            | `storageSettings()`      | `local` (the default), `s3` or `vercel-blob`                                                                                      |
-| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_FORCE_PATH_STYLE`, `ASSETS_URL`, `BLOB_READ_WRITE_TOKEN` | `storageSettings()`      | The S3 and Vercel Blob providers. A missing required value falls back to `local`, and the report says so; a production build refuses it                          |
+| `STORAGE_PROVIDER`                                                                                                                                                            | `getStorageSettings()`      | `local` (the default), `s3` or `vercel-blob`                                                                                      |
+| `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_BUCKET`, `S3_PRIVATE_BUCKET`, `S3_FORCE_PATH_STYLE`, `ASSETS_URL`, `BLOB_READ_WRITE_TOKEN` | `getStorageSettings()`      | The S3 and Vercel Blob providers. A missing required value falls back to `local`, and the report says so; a production build refuses it                          |
 
 `turnstileCaptcha({ origins, secretKey })` from `@pravahaone/core/captcha`
 gives the profile module Better Auth's captcha options and every other

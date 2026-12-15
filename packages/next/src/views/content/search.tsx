@@ -1,22 +1,22 @@
 import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 
-import { Search, SearchResults } from '@pravahaone/next/content'
+import { SearchForm, SearchResults } from '@pravahaone/next/content'
 import {
-  indexSearch,
-  indexSearchCount,
-  searchConfig,
+  getSearchResults,
+  countSearchResults,
+  getSearchConfig,
 } from '@pravahaone/payload-content/search'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ViewArgs } from '../shared/args'
 import {
-  contentOf,
-  localeIn,
-  payloadOf,
-  pravahaOf,
-  searchParam,
+  getContentServer,
+  requireLocale,
+  loadPayload,
+  loadPravahaConfig,
+  getSearchParam,
 } from '../shared/site'
 
 /**
@@ -27,20 +27,20 @@ import {
  * than this one found.
  */
 export async function SearchPage({ config, params, searchParams }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
-  const query = searchParam((await searchParams)?.q) ?? ''
+  const locale = await requireLocale(config, (await params).locale)
+  const query = getSearchParam((await searchParams)?.q) ?? ''
   const [t, payload, { site }] = await Promise.all([
     getTranslations({ locale, namespace: 'content' }),
-    payloadOf(config),
-    pravahaOf(config),
+    loadPayload(config),
+    loadPravahaConfig(config),
   ])
-  const { view } = searchConfig()
+  const { view } = getSearchConfig()
   const fallback = site.defaultLocale
 
   const [hits, found] = await Promise.all([
-    indexSearch({ limit: 24, locale, payload, query }),
+    getSearchResults({ limit: 24, locale, payload, query }),
     locale !== fallback && query
-      ? indexSearchCount({ locale: fallback, payload, query })
+      ? countSearchResults({ locale: fallback, payload, query })
       : 0,
   ])
   const elsewhere =
@@ -59,7 +59,7 @@ export async function SearchPage({ config, params, searchParams }: ViewArgs) {
     <>
       <PageHeader title={t('search.title')}>
         <div className="max-w-200">
-          <Search />
+          <SearchForm />
         </div>
       </PageHeader>
 
@@ -93,10 +93,10 @@ export async function generateSearchMetadata({
   config,
   params,
 }: ViewArgs): Promise<Metadata> {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const [t, site] = await Promise.all([
     getTranslations({ locale, namespace: 'content' }),
-    contentOf(config).siteNameOf(locale),
+    getContentServer(config).siteNameOf(locale),
   ])
   return {
     robots: { follow: true, index: false },

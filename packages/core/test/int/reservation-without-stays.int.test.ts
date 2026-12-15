@@ -14,13 +14,13 @@ import {
 } from '@pravahaone/payload-reservation'
 
 import pravahaConfig from '../../dev/pravaha.config'
-import { accessOf, fromRoles } from '../../src/access'
+import { getAccessRegistry, createRolePermissions } from '../../src/access'
 import { defaultEditor } from '../../src/editor'
 import {
-  accountNavOf,
+  getAccountNav,
   mailSite,
   pravaha,
-  reservedPathsOf,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -40,15 +40,15 @@ it('leaves the stays’ page, desk, capabilities and roles out', async () => {
       ...pravaha(pravahaConfig, { media: { staticDir: 'media' } }),
       messagingPlugin({ site: mailSite(pravahaConfig) }),
       paymentPlugin({
-        access: fromRoles(PAYMENT_PERMISSIONS),
+        access: createRolePermissions(PAYMENT_PERMISSIONS),
         processors: [stripeAdapter({ secretKey: 'sk_test_fake' })],
       }),
       ...content({
-        access: fromRoles(CONTENT_PERMISSIONS),
+        access: createRolePermissions(CONTENT_PERMISSIONS),
         notify: { legal: () => [] },
       }),
       reservationPlugin({
-        access: fromRoles(RESERVATION_PERMISSIONS, {
+        access: createRolePermissions(RESERVATION_PERMISSIONS, {
           byLocation: RESERVATION_LOCATION_PERMISSIONS,
         }),
         notify: { bookings: () => [] },
@@ -56,7 +56,7 @@ it('leaves the stays’ page, desk, capabilities and roles out', async () => {
     ],
     secret: 'without-stays',
   })
-  const reserved = reservedPathsOf(built)
+  const reserved = getReservedPaths(built)
     .filter(([, owner]) => owner === 'reservation')
     .map(([path]) => path)
   expect(reserved).toEqual(
@@ -65,15 +65,15 @@ it('leaves the stays’ page, desk, capabilities and roles out', async () => {
   expect(reserved).not.toContain('/account/reservations')
   expect(reserved).not.toContain('/stays/*')
   const hrefs = [
-    ...accountNavOf(built, 'account'),
-    ...accountNavOf(built, 'avatar'),
+    ...getAccountNav(built, 'account'),
+    ...getAccountNav(built, 'avatar'),
   ].map((entry) => entry.href)
   expect(hrefs).toEqual(
     expect.arrayContaining(['/account/registrations', '/events/check-in']),
   )
   expect(hrefs).not.toContain('/account/reservations')
   expect(hrefs).not.toContain('/stays/check-in')
-  const { capabilities, roles } = accessOf(built)
+  const { capabilities, roles } = getAccessRegistry(built)
   const ours = (keys: Iterable<string>) =>
     [...keys].filter((key) => key.startsWith('reservation')).sort()
   expect(ours(capabilities.keys())).toEqual([

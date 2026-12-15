@@ -5,8 +5,8 @@ import { getPayload, type Payload } from 'payload'
 import { PUBLICATION_PATHS } from '@pravahaone/payload-publication'
 
 import config from '../../dev/publication.config'
-import { accessOf, declarationOf } from '../../src/access'
-import { pravahaRegistry, reservedPathsOf } from '../../src/plugin'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
+import { requirePravahaRegistry, getReservedPaths } from '../../src/plugin'
 
 /**
  * The publication plugin under `pravaha()`: what the platform registers
@@ -25,7 +25,7 @@ afterAll(async () => {
 
 describe('publicationPlugin() under pravaha()', () => {
   it('declares the capabilities and roles', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'publication.managePublications',
       'publication.managePublicationFiles',
@@ -46,21 +46,23 @@ describe('publicationPlugin() under pravaha()', () => {
 
   it('reserves the reader path, keeps the files private, and declares its collections to the audit', () => {
     for (const path of PUBLICATION_PATHS) {
-      expect(reservedPathsOf(payload.config)).toContainEqual([
+      expect(getReservedPaths(payload.config)).toContainEqual([
         path,
         'publication',
       ])
     }
-    const { defaultAccess, uploads } = pravahaRegistry(payload.config)
+    const { defaultAccess, uploads } = requirePravahaRegistry(payload.config)
     expect([...uploads.private]).toContain('publication-files')
     expect(
-      declarationOf(defaultAccess.own.get('collections.publications.read')),
+      getAccessDeclaration(
+        defaultAccess.own.get('collections.publications.read'),
+      ),
     ).toEqual({
       capabilities: ['publication.managePublications'],
       kind: 'narrowed',
     })
     expect(
-      declarationOf(
+      getAccessDeclaration(
         defaultAccess.own.get('collections.publication-files.delete'),
       ),
     ).toEqual({

@@ -3,9 +3,9 @@
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useReaderZone,
   useRefusalMessage,
@@ -56,7 +56,7 @@ export const ReportedPayment = ({
   const open = shown?.status === 'open' && !withdraw.isSuccess
   const status = (
     <FormStatus
-      error={formError(withdraw.error, t('failed'))}
+      error={getFormErrorMessage(withdraw.error, t('failed'))}
       notice={withdraw.isSuccess ? t('withdrawn') : null}
     />
   )
@@ -65,7 +65,7 @@ export const ReportedPayment = ({
     amount: formatAmount(shown.amount, shown.currency, formatAs),
     date: format.dateTime(
       new Date(shown.createdAt),
-      zoneOptions(
+      buildDateTimeFormatOptions(
         {
           dateStyle: 'medium',
         },

@@ -9,7 +9,7 @@ import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 
 import { useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
-import { isSoldOut, priceOf } from '@pravahaone/payload-store/lib'
+import { isSoldOut, getPrice } from '@pravahaone/payload-store/lib'
 import type {
   Product,
   Variant,
@@ -21,7 +21,7 @@ import { Button } from '@pravahaone/ui/components/ui/button'
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
-import { isPopulated, typeIdOf } from './populated'
+import { isPopulated, getVariantTypeId } from './is-populated'
 
 type ResolvedVariant = Omit<Variant, 'options'> & { options: VariantOption[] }
 
@@ -73,7 +73,7 @@ export function AddToCartSection({
     if (!match) return {}
     const preselected: Record<string, string> = {}
     for (const option of match.options) {
-      preselected[typeIdOf(option)] = String(option.id)
+      preselected[getVariantTypeId(option)] = String(option.id)
     }
     return preselected
   })
@@ -82,7 +82,7 @@ export function AddToCartSection({
     const map = new Map<string, Map<string, VariantOption>>()
     for (const variant of variants) {
       for (const option of variant.options) {
-        const typeId = typeIdOf(option)
+        const typeId = getVariantTypeId(option)
         if (!map.has(typeId)) map.set(typeId, new Map())
         map.get(typeId)?.set(String(option.id), option)
       }
@@ -109,8 +109,8 @@ export function AddToCartSection({
   }, [allTypesSelected, product.enableVariants, selected, variants])
 
   const activePrice = product.enableVariants
-    ? priceOf(matchedVariant, currency.code)
-    : priceOf(product, currency.code)
+    ? getPrice(matchedVariant, currency.code)
+    : getPrice(product, currency.code)
   // A sale's earlier price, struck through: the variant's own, else the
   // product's.
   const compareAt = product.enableVariants

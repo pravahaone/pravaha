@@ -7,11 +7,11 @@ import {
   auditAccess,
   can,
   createAccessRegistry,
-  declarationOf,
+  getAccessDeclaration,
   declareCapabilities,
-  declared,
+  attachAccessDeclaration,
   nobody,
-  ownerAccess,
+  attachOwnerDeclaration,
   published,
 } from '../src/access'
 
@@ -29,10 +29,12 @@ describe('auditAccess', () => {
   const inline: Access = ({ req: { user } }) => Boolean(user)
   const signedIn: Access = ({ req: { user } }) => Boolean(user)
   const widgets = {
-    create: declared((() => true) as Access, { kind: 'signed-in' }),
+    create: attachAccessDeclaration((() => true) as Access, {
+      kind: 'signed-in',
+    }),
     delete: can('audit.widgets'),
-    read: ownerAccess(signedIn, ['audit.read', 'audit.widgets']),
-    update: ownerAccess((() => true) as Access, ['audit.widgets']),
+    read: attachOwnerDeclaration(signedIn, ['audit.read', 'audit.widgets']),
+    update: attachOwnerDeclaration((() => true) as Access, ['audit.widgets']),
   }
   const own = new Map<string, Access | undefined>([
     ['collections.widgets.create', widgets.create],
@@ -68,7 +70,7 @@ describe('auditAccess', () => {
     expect(byOperation['gadgets.read']?.kind).toBe('public:published')
     expect(byOperation['legacy.read']?.kind).toBe('public')
     expect(byOperation['settings (global).update']?.kind).toBe('capability')
-    expect(declarationOf(inline)).toBeUndefined()
+    expect(getAccessDeclaration(inline)).toBeUndefined()
   })
 
   it('finds what it cannot trace, and leaves Payload’s own collections alone', () => {

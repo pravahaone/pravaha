@@ -1,26 +1,26 @@
-import { dayInZone } from '@pravahaone/core/lib'
+import { getDayInZone } from '@pravahaone/core/lib'
 import type { ListingItem } from '@pravahaone/payload-content/lib'
 
 import type { SiteFormatter } from '../site-formatter'
 
 /** Returns an item's start: its schedule's, else its date. */
-export const startOf = (item: ListingItem): string | undefined =>
+export const getStart = (item: ListingItem): string | undefined =>
   item.schedule?.start ?? item.date
 
 /**
  * Returns the items with a start, grouped by the day they start in their own
  * zone, in order of start.
  */
-export const byDay = (
+export const groupByDay = (
   items: readonly ListingItem[],
 ): { day: string; items: ListingItem[] }[] => {
   const days = new Map<string, ListingItem[]>()
   for (const item of [...items].sort((a, b) =>
-    (startOf(a) ?? '').localeCompare(startOf(b) ?? ''),
+    (getStart(a) ?? '').localeCompare(getStart(b) ?? ''),
   )) {
-    const start = startOf(item)
+    const start = getStart(item)
     if (!start) continue
-    const day = dayInZone(start, item.timeZone)
+    const day = getDayInZone(start, item.timezone)
     days.set(day, [...(days.get(day) ?? []), item])
   }
   return [...days].map(([day, items]) => ({ day, items }))

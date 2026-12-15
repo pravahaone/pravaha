@@ -10,9 +10,13 @@ import {
   locationPlugin,
 } from '@pravahaone/payload-location'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
-import { holdersOf, pravaha, reservedPathOwner } from '../src/plugin'
+import {
+  createHolderRecipients,
+  pravaha,
+  findReservedPathOwner,
+} from '../src/plugin'
 import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -40,12 +44,14 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     ...content({
-      access: fromRoles(CONTENT_PERMISSIONS),
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
-      reservedPathOwner,
+      access: createRolePermissions(CONTENT_PERMISSIONS),
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
+      reservedPathOwner: findReservedPathOwner,
     }),
     locationPlugin({
-      access: fromRoles(LOCATION_PERMISSIONS),
+      access: createRolePermissions(LOCATION_PERMISSIONS),
       collections: ['pages'],
       pages: 'tree',
       // A development key, for this database alone.

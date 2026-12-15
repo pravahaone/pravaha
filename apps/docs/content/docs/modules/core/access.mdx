@@ -136,7 +136,7 @@ registerCapabilities(payloadConfig, 'web', [
 ```
 
 A record's access setting is one stored value: `public`, `member` (anyone
-signed in) or `audience:<capability>`. `accessValuesPassed` says which a
+signed in) or `audience:<capability>`. `getPassedAccessValues` says which a
 reader passes. A module receives the audiences as `access.audiences` and
 `access.inAudience` beside its permissions. A Pravaha site passes
 `audiencesByRoles`. Photo albums use this. See
@@ -184,30 +184,30 @@ nothing.
 
 The browser cannot evaluate a role. `/api/users/me` answers with the
 signed-in person's `capabilities`, and a client component asks
-`currentUserCan(user, 'core.panel')` from `@pravahaone/core/react` what to
+`hasListedCapability(user, 'core.panel')` from `@pravahaone/core/react` what to
 show. The server checks again when the action is taken.
 
 ## Check access in code
 
 The declarations belong to the config, not to the process.
-`accessOf(source)` returns them from a request, a Payload instance or a
+`getAccessRegistry(source)` returns them from a request, a Payload instance or a
 config. Where `pravaha()` has not run they are empty, and every check
 answers no. These helpers from `@pravahaone/core/access` take them first:
 
 | Helper                                                                                                                                                   | Answers                                                                                                                        |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `userCan(access, user, capability)`                                                                                                                      | Whether a role the user holds now grants it. False for nobody, an unknown capability, an ended grant or a role that is off     |
-| `userCanAll(access, user, ...capabilities)`                                                                                                              | Whether the user has every one                                                                                                 |
-| `userCanAny(access, user, ...capabilities)`                                                                                                              | Whether the user has any of them                                                                                               |
-| `capabilityScope(access, user, capability)`                                                                                                              | The locations where the user holds a per-location capability, or `true` for everywhere                                         |
+| `hasCapability(access, user, capability)`                                                                                                                      | Whether a role the user holds now grants it. False for nobody, an unknown capability, an ended grant or a role that is off     |
+| `hasEveryCapability(access, user, ...capabilities)`                                                                                                              | Whether the user has every one                                                                                                 |
+| `hasAnyCapability(access, user, ...capabilities)`                                                                                                              | Whether the user has any of them                                                                                               |
+| `getCapabilityScope(access, user, capability)`                                                                                                              | The locations where the user holds a per-location capability, or `true` for everywhere                                         |
 | `can(...capabilities)`, `canFieldLevel(...capabilities)`                                                                                                 | The same as collection access and as field access                                                                              |
-| `fromRoles(permissions, { byLocation })`                                                                                                                 | A plugin's named permissions, answered from the roles at request time                                                          |
-| `permissionHelpers(permissions, accessOf)`                                                                                                               | A module's own `hasAnyPermission`, `can` and `canFieldLevel` over your site's permissions                                              |
-| `audiencesByRoles`, `declaredAudiences(access)`, `accessValues(audiences)`, `accessValuesPassed(req, audiences, inAudience)`, `audienceAccessValue(key)` | The audiences, every access value, and which a reader passes                                                                   |
-| `rolesHeld(access, user)`, `userIsSuperuser(access, user)`                                                                                               | The roles held now, and whether one is the superuser's                                                                         |
-| `holdersOf(capability)`, `roleHolders(payload, roles)`                                                                                                   | The email addresses of whoever holds a capability or a role now, the superuser included. A module's `notify` option takes them |
+| `createRolePermissions(permissions, { byLocation })`                                                                                                                 | A plugin's named permissions, answered from the roles at request time                                                          |
+| `createPermissionHelpers(permissions, getAccessRegistry)`                                                                                                               | A module's own `hasAnyPermission`, `can` and `canFieldLevel` over your site's permissions                                      |
+| `audiencesByRoles`, `getDeclaredAudiences(access)`, `getAccessValues(audiences)`, `getPassedAccessValues(req, audiences, inAudience)`, `getAudienceAccessValue(key)` | The audiences, every access value, and which a reader passes                                                                   |
+| `getRolesHeld(access, user)`, `isSuperuser(access, user)`                                                                                               | The roles held now, and whether one is the superuser's                                                                         |
+| `createHolderRecipients(capability)`, `getRoleHolders(payload, roles)`                                                                                                   | The email addresses of whoever holds a capability or a role now, the superuser included. A module's `notify` option takes them |
 
-`holdersOf` chooses who is told about work to do. It grants nothing, and
+`createHolderRecipients` chooses who is told about work to do. It grants nothing, and
 it includes a person who has not yet set up two-step verification.
 
 `can()` and `canFieldLevel()` answer yes or no for the person and never
@@ -225,7 +225,7 @@ The platform's rule: a document exists in a language once it is published
 in that language or in the default one. Until it has its own words, it
 shows the default language's. `published(args)` from
 `@pravahaone/core/access` applies the rule as read access, and
-`publishedWhere(payload, collection, locale)` applies it to a query that
+`buildPublishedWhere(payload, collection, locale)` applies it to a query that
 overrides access. Pages, posts, legal documents, events, products,
 variants and publications read through it, as does a language's ePub.
 

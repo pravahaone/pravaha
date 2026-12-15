@@ -6,7 +6,7 @@ import { defineConfig, devices } from '@playwright/test'
 // `PAYLOAD_SECRET` it exports; the fixtures read them in this process too.
 import { loadEnv } from 'payload/node'
 
-import { testWalletOptions } from '@pravahaone/payload-reservation/testing'
+import { createTestWalletOptions } from '@pravahaone/payload-reservation/testing'
 
 loadEnv()
 
@@ -25,7 +25,7 @@ if (
   !process.env.APPLE_WALLET_PASS_TYPE_ID &&
   !process.env.GOOGLE_WALLET_ISSUER_ID
 ) {
-  const { apple, google } = testWalletOptions()
+  const { apple, google } = createTestWalletOptions()
   process.env.APPLE_WALLET_PASS_TYPE_ID = apple.passTypeIdentifier
   process.env.APPLE_WALLET_TEAM_ID = apple.teamIdentifier
   process.env.APPLE_WALLET_CERTIFICATE = Buffer.from(

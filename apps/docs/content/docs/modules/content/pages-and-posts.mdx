@@ -42,11 +42,11 @@ pending on one of them is not published by the move. Only a holder of
 `content.publishContent` may rename or move a draft page that has published
 pages beneath it.
 
-`pagePath(page)` from `@pravahaone/payload-content/lib` gives a page's
+`buildPagePath(page)` from `@pravahaone/payload-content/lib` gives a page's
 address without its language (`''` for the home page). The tree helpers
-`deriveSlug`, `storePath`, `repathChildren` and `refuseWhileItHasChildren`
+`setSlugFromTitle`, `saveTreePath`, `syncChildPaths` and `assertNoChildren`
 are exported for any collection that nests. The publication module uses
-them. `writeQuietly({ collection, data, id, req })` writes fields to a
+them. `updateWithoutHooks({ collection, data, id, req })` writes fields to a
 document's row and its latest version without hooks or a new version, so a
 pending draft stays pending.
 
@@ -68,7 +68,7 @@ the site the post is listed in and the start of its address:
 Each index is paged at `/<segment>/page/<n>`. `/posts` lists every post,
 and `/posts/<slug>` sends the reader on to the post's address. A post whose
 kind or slug changes leaves a redirect from its old address. Code that
-links to a post reads its address with `postPath` from
+links to a post reads its address with `buildPostPath` from
 `@pravahaone/payload-content/lib`.
 
 The app mounts each kind's three routes as files that name the kind to
@@ -132,7 +132,7 @@ A rule a person made is never deleted by the module. A page cannot take an
 address a hand-made rule stands on: the save is refused and names the
 rule. An automatic rule that a person edits becomes hand-made.
 
-`followMoves` from `@pravahaone/payload-content` gives the same rules to
+`createMoveRedirectHooks` from `@pravahaone/payload-content` gives the same rules to
 any collection that stores a path.
 
 ## Format rich text

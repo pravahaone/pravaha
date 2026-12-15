@@ -5,7 +5,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { subscriptionMessages } from '@pravahaone/payload-subscription/messages'
+import { getSubscriptionMessages } from '@pravahaone/payload-subscription/messages'
 
 import { UnsubscribeClient } from '../../src/subscription/unsubscribe-client'
 
@@ -16,8 +16,8 @@ const unsubscribe = vi.hoisted(() =>
 vi.mock('@pravahaone/payload-subscription/api', () => ({ unsubscribe }))
 
 const messages = {
-  en: (await subscriptionMessages('en')) as AbstractIntlMessages,
-  es: (await subscriptionMessages('es')) as AbstractIntlMessages,
+  en: (await getSubscriptionMessages('en')) as AbstractIntlMessages,
+  es: (await getSubscriptionMessages('es')) as AbstractIntlMessages,
 }
 
 let container: HTMLDivElement

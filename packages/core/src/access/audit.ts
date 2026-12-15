@@ -1,7 +1,7 @@
 import type { Access } from 'payload'
 
 import type { AccessRegistry } from './capabilities'
-import { declarationOf, declaredCapabilities } from './declare'
+import { getAccessDeclaration, resolveDeclaredCapabilities } from './declare'
 
 /**
  * Every collection and global declares every operation through named,
@@ -79,7 +79,7 @@ export const auditAccess = (
         entries.push({ capabilities: [], kind: 'unnamed', operation: name })
         continue
       }
-      const declaration = declarationOf(rule)
+      const declaration = getAccessDeclaration(rule)
       if (!declaration) {
         findings.push({
           detail: 'untraceable',
@@ -91,7 +91,7 @@ export const auditAccess = (
       }
       const capabilities =
         'capabilities' in declaration
-          ? declaredCapabilities(declaration.capabilities, access)
+          ? resolveDeclaredCapabilities(declaration.capabilities, access)
           : []
       for (const capability of capabilities) {
         if (!registered.has(capability)) {

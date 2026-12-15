@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { databaseOnThisMachine } from '@pravahaone/core/env'
+import { isDatabaseOnThisMachine } from '@pravahaone/core/env'
 
 /**
  * The environment variable that lets the seed clear a database it would
@@ -16,15 +16,15 @@ export const SEED_ACCOUNTS = [
   'demo-donor@example.com',
 ] as const
 
-const allowed = (env: Record<string, string | undefined>): boolean =>
+const isSeedSwitchSet = (env: Record<string, string | undefined>): boolean =>
   env[SEED_SWITCH] === SEED_SWITCH_VALUE
 
 /** Returns why the seed may not run in this environment, or null if it may. */
-export const seedRefusal = (
+export const getSeedRefusal = (
   env: Record<string, string | undefined>,
 ): null | string =>
-  allowed(env) ||
-  (env.NODE_ENV !== 'production' && databaseOnThisMachine(env.DATABASE_URL))
+  isSeedSwitchSet(env) ||
+  (env.NODE_ENV !== 'production' && isDatabaseOnThisMachine(env.DATABASE_URL))
     ? null
     : `The seed clears every collection before it writes. Against a database on another machine, or in production, it runs only with ${SEED_SWITCH}=${SEED_SWITCH_VALUE}, for the first load of a new site; unset it afterwards.`
 
@@ -33,11 +33,11 @@ export const seedRefusal = (
  * database that holds an account the seed did not make is a site in use,
  * even on this machine, so it is cleared only with the switch set.
  */
-export const occupiedRefusal = async (
+export const getOccupiedDatabaseRefusal = async (
   payload: Payload,
   env: Record<string, string | undefined>,
 ): Promise<null | string> => {
-  if (allowed(env)) return null
+  if (isSeedSwitchSet(env)) return null
   const { totalDocs } = await payload.count({
     collection: 'users',
     overrideAccess: true,

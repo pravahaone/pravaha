@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { localeLabelOf, type SiteLocale } from '@pravahaone/core'
+import { getLocaleLabel, type SiteLocale } from '@pravahaone/core'
 import { acceptTerms, saveAccount } from '@pravahaone/payload-profile/api'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import type { ProfileEnrichmentItem } from '@pravahaone/payload-profile/lib'
@@ -170,8 +170,8 @@ export const AccountNudges = ({
           <AlertTitle>{t('language.title')}</AlertTitle>
           <AlertDescription>
             {t('language.description', {
-              from: localeLabelOf(locales, localeResetFrom),
-              to: localeLabelOf(locales, defaultLocale),
+              from: getLocaleLabel(locales, localeResetFrom),
+              to: getLocaleLabel(locales, defaultLocale),
             })}
           </AlertDescription>
           <div className="mt-2 flex flex-wrap items-center gap-3 group-has-[>svg]/alert:col-start-2">

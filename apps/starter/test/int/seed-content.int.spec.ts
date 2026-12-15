@@ -5,11 +5,11 @@ import { getPayload } from 'payload'
 
 import { NAV_ICON_VALUES } from '@pravahaone/payload-content/lib'
 
-import { legalDocuments } from '@/endpoints/seed/legal/legal-documents'
-import { markdownReader } from '@/endpoints/seed/markdown'
-import { seededFooter, seededHeader } from '@/endpoints/seed/navigation'
-import { buildPage, PAGE_SPECS } from '@/endpoints/seed/site-pages'
 import configPromise from '@/payload.config'
+import { buildLegalDocuments } from '@/seed/legal/build-legal-documents'
+import { createMarkdownReader } from '@/seed/markdown'
+import { buildSeedFooter, buildSeedHeader } from '@/seed/navigation'
+import { buildPage, PAGE_SPECS } from '@/seed/site-pages'
 
 /**
  * The seed's content builders are pure functions, so they are the part of
@@ -22,7 +22,7 @@ import configPromise from '@/payload.config'
 const media = (id: string) => ({ id }) as Media
 
 // Payload's converter, with the site's editor; no database.
-const markdown = markdownReader(await configPromise)
+const markdown = createMarkdownReader(await configPromise)
 
 const pageMap = () =>
   new Map(
@@ -83,7 +83,7 @@ describe('PAGE_SPECS', () => {
   })
 
   it('fills every section the navigation asks for', () => {
-    // `seededHeader` slices these; an empty section would silently produce an
+    // `buildSeedHeader` slices these; an empty section would silently produce an
     // empty column rather than an error.
     for (const section of ['about', 'get-involved', 'programs', 'visit']) {
       expect(
@@ -148,8 +148,8 @@ describe('buildPage', () => {
   })
 })
 
-describe('seededHeader: the branch coverage that makes it a fixture', () => {
-  const header = () => seededHeader(pageMap(), media('9'), markdown)
+describe('buildSeedHeader: the branch coverage that makes it a fixture', () => {
+  const header = () => buildSeedHeader(pageMap(), media('9'), markdown)
 
   it('produces five top-level items', () => {
     expect(header().navItems).toHaveLength(5)
@@ -294,7 +294,7 @@ describe('seededHeader: the branch coverage that makes it a fixture', () => {
     const incomplete = pageMap()
     incomplete.delete('our-story')
 
-    expect(() => seededHeader(incomplete, media('9'), markdown)).toThrow(
+    expect(() => buildSeedHeader(incomplete, media('9'), markdown)).toThrow(
       /our-story/,
     )
   })
@@ -320,8 +320,8 @@ describe('seededHeader: the branch coverage that makes it a fixture', () => {
   })
 })
 
-describe('seededFooter', () => {
-  const footer = () => seededFooter(pageMap(), 'Demo Site', markdown)
+describe('buildSeedFooter', () => {
+  const footer = () => buildSeedFooter(pageMap(), 'Demo Site', markdown)
 
   it('keeps legal instruments OUT of a navigation column', () => {
     // A "Legal" column beside "Visit" reads as content; boilerplate belongs in
@@ -392,7 +392,7 @@ describe('seededFooter', () => {
 })
 
 /** Every text, link and stated-value node under a Lexical value, in document order; a stated value's `text` is what it states. */
-const nodesOf = (
+const getNodes = (
   node: unknown,
 ): { name?: string; text?: string; type?: string; url?: string }[] => {
   if (!node || typeof node !== 'object') return []
@@ -413,22 +413,22 @@ const nodesOf = (
           },
         ]
       : []),
-    ...nodesOf(root),
-    ...(children ?? []).flatMap(nodesOf),
+    ...getNodes(root),
+    ...(children ?? []).flatMap(getNodes),
   ]
 }
 
-describe('legalDocuments', () => {
+describe('buildLegalDocuments', () => {
   const site = {
     name: 'Example Organization',
     shortName: 'the Organization',
   }
-  let documents: Awaited<ReturnType<typeof legalDocuments>>
+  let documents: Awaited<ReturnType<typeof buildLegalDocuments>>
   const privacy = () =>
-    nodesOf(documents.find(({ data }) => data.type === 'privacy')!.data.body)
+    getNodes(documents.find(({ data }) => data.type === 'privacy')!.data.body)
 
   beforeAll(async () => {
-    documents = await legalDocuments(
+    documents = await buildLegalDocuments(
       await getPayload({ config: configPromise }),
       site,
     )
@@ -453,7 +453,7 @@ describe('legalDocuments', () => {
     for (const { data } of documents) {
       expect(data._status, data.slug).toBe('draft')
       expect(
-        nodesOf(data.body)[1]?.type,
+        getNodes(data.body)[1]?.type,
         `${data.slug} opens with its placeholder`,
       ).toBe('block')
     }
@@ -497,7 +497,7 @@ describe('legalDocuments', () => {
         ['en', data.body],
         ...translations.map(({ body, locale }) => [locale, body] as const),
       ] as const) {
-        const texts = nodesOf(body).map((node) => node.text ?? '')
+        const texts = getNodes(body).map((node) => node.text ?? '')
         expect(
           texts.filter((text) =>
             /^(#|- |\* )|\*\*|<legal(Value|Feature|Placeholder)/.test(text),

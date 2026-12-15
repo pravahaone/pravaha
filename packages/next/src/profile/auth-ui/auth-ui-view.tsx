@@ -8,10 +8,10 @@ import { useTranslations } from 'next-intl'
 import { Auth } from '../better-auth-ui/components/auth/auth'
 import { AuthUIProvider } from './auth-ui-provider'
 import { LinkSignUp } from './link-sign-up'
-import { LostSecondStep } from './lost-second-step'
-import { useNameFields } from './name-fields'
 import { PasskeyStep } from './passkey-step'
-import { useLegalLinks, useTermsStatement } from './terms-tick'
+import { useLegalLinks, useTermsStatement } from './terms-checkbox'
+import { TwoFactorResetRequest } from './two-factor-reset-request'
+import { useNameFields } from './use-name-fields'
 
 type SocialProvider = 'apple' | 'google'
 
@@ -97,7 +97,7 @@ export const AuthUIView = ({
       <div className="flex w-full flex-col items-center gap-4">
         {path === 'two-factor' ? <PasskeyStep /> : null}
         <Auth className="w-full" path={path} />
-        {path === 'two-factor' ? <LostSecondStep /> : null}
+        {path === 'two-factor' ? <TwoFactorResetRequest /> : null}
         {isSignUp ? <LinkSignUp landing={`/${locale}${redirectTo}`} /> : null}
         {path === 'sign-in' || path === 'magic-link' || path === 'email-otp' ? (
           <p className="max-w-sm text-xs opacity-70">

@@ -2,7 +2,7 @@ import type { Config, Payload } from 'payload'
 
 import {
   COOKIE_DAYS,
-  profileOptions,
+  getProfileOptions,
 } from '@pravahaone/payload-profile/options'
 import { PROFILE_PERMISSIONS } from '@pravahaone/payload-profile/roles'
 
@@ -14,20 +14,27 @@ import {
 import type { AccessDeclaration } from '../../access/declare'
 import { PROFILE_DESCRIBERS } from '../../env'
 import { describeFieldEncryption } from '../../env/profile'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry, registerUploads } from '../registry'
+import { requirePravahaRegistry, registerUploads } from '../registry'
 import {
   registerAccountNav,
   reservePaths,
   type AccountNavEntry,
 } from '../routes'
 import { registerUsersAccess } from '../users'
-import { asks, declareAccess, type AccessDeclarations } from './declare-access'
-import { endGrantsOnClosure, journalGrants } from './journal-grants'
+import {
+  createCapabilityDeclaration,
+  declareAccess,
+  type AccessDeclarations,
+} from './declare-access'
+import { endGrantsOnClosure, recordGrantChanges } from './record-grant-changes'
 
 // What the platform knows of the profile plugin: its
 // capabilities and roles, the people access, deny-by-default access, its paths and
@@ -109,7 +116,7 @@ export const PROFILE_ACCOUNT_NAV: readonly AccountNavEntry[] = [
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 const CAPABILITIES: readonly CapabilityDeclaration[] = (
   [
@@ -196,12 +203,12 @@ const EDIT_FIELDS = [
  * cookie, so it adds no entry, reports only its encrypted fields and turns
  * those policy lines off; its erasure and purge still run.
  */
-export const withProfile = (config: Config, disabled: boolean): void => {
+export const registerProfile = (config: Config, disabled: boolean): void => {
   const live =
     <T>(read: (payload: Payload) => T, off: T) =>
     (payload: Payload): T =>
       disabled ? off : read(payload)
-  pravahaRegistry(config).describers.push(
+  requirePravahaRegistry(config).describers.push(
     ...(disabled ? [describeFieldEncryption] : PROFILE_DESCRIBERS),
   )
   reservePaths(config, 'profile', PROFILE_PATHS)
@@ -240,51 +247,57 @@ export const withProfile = (config: Config, disabled: boolean): void => {
   registerPolicy(config, {
     features: {
       appleSignIn: {
-        label: tr('core:profile.policy.appleSignIn'),
+        label: createTranslatedLabel('core:profile.policy.appleSignIn'),
         on: live(
-          (payload) => Boolean(profileOptions(payload).social.apple),
+          (payload) => Boolean(getProfileOptions(payload).social.apple),
           false,
         ),
       },
       birthdate: {
-        label: tr('core:profile.policy.birthdate'),
-        on: (payload) => profileOptions(payload).memberPolicy.collectBirthdate,
+        label: createTranslatedLabel('core:profile.policy.birthdate'),
+        on: (payload) =>
+          getProfileOptions(payload).memberPolicy.collectBirthdate,
       },
       closedAccountsErased: {
-        label: tr('core:profile.policy.closedAccountsErased'),
-        on: (payload) => profileOptions(payload).recovery.eraseAfterWindow,
+        label: createTranslatedLabel(
+          'core:profile.policy.closedAccountsErased',
+        ),
+        on: (payload) => getProfileOptions(payload).recovery.eraseAfterWindow,
       },
       firstNameRequired: {
-        label: tr('core:profile.policy.firstNameRequired'),
+        label: createTranslatedLabel('core:profile.policy.firstNameRequired'),
         on: live(
-          (payload) => profileOptions(payload).signup.requireFirstName,
+          (payload) => getProfileOptions(payload).signup.requireFirstName,
           false,
         ),
       },
       // The viewer's browser loads the picture from Gravatar's servers.
       gravatar: {
         coveredBy: ['privacy', 'cookies'],
-        label: tr('core:profile.policy.gravatar'),
-        on: live((payload) => profileOptions(payload).avatars.gravatar, false),
+        label: createTranslatedLabel('core:profile.policy.gravatar'),
+        on: live(
+          (payload) => getProfileOptions(payload).avatars.gravatar,
+          false,
+        ),
       },
       googleSignIn: {
-        label: tr('core:profile.policy.googleSignIn'),
+        label: createTranslatedLabel('core:profile.policy.googleSignIn'),
         on: live(
-          (payload) => Boolean(profileOptions(payload).social.google),
+          (payload) => Boolean(getProfileOptions(payload).social.google),
           false,
         ),
       },
       tiers: {
-        label: tr('core:profile.policy.tiers'),
-        on: (payload) => profileOptions(payload).tiers.length > 0,
+        label: createTranslatedLabel('core:profile.policy.tiers'),
+        on: (payload) => getProfileOptions(payload).tiers.length > 0,
       },
       // Cloudflare's check keeps its own storage in the browser.
       turnstile: {
         coveredBy: ['privacy', 'cookies'],
-        label: tr('core:profile.policy.turnstile'),
+        label: createTranslatedLabel('core:profile.policy.turnstile'),
         on: live(
           (payload) =>
-            profileOptions(payload).captcha?.provider ===
+            getProfileOptions(payload).captcha?.provider ===
             'cloudflare-turnstile',
           false,
         ),
@@ -292,44 +305,48 @@ export const withProfile = (config: Config, disabled: boolean): void => {
     },
     values: {
       accountRecoveryDays: {
-        label: tr('core:profile.policy.accountRecoveryDays'),
-        read: (payload) => String(profileOptions(payload).recovery.windowDays),
+        label: createTranslatedLabel('core:profile.policy.accountRecoveryDays'),
+        read: (payload) =>
+          String(getProfileOptions(payload).recovery.windowDays),
       },
       ageOfMajority: {
-        label: tr('core:profile.policy.ageOfMajority'),
+        label: createTranslatedLabel('core:profile.policy.ageOfMajority'),
         read: (payload) =>
-          String(profileOptions(payload).memberPolicy.ageOfMajority),
+          String(getProfileOptions(payload).memberPolicy.ageOfMajority),
       },
       // None where a closed account is not erased by itself.
       erasureWarningDays: {
-        label: tr('core:profile.policy.erasureWarningDays'),
+        label: createTranslatedLabel('core:profile.policy.erasureWarningDays'),
         read: (payload) => {
           const { eraseAfterWindow, warningDays } =
-            profileOptions(payload).recovery
+            getProfileOptions(payload).recovery
           return eraseAfterWindow ? String(warningDays) : null
         },
       },
       knownBrowserDays: {
-        label: tr('core:profile.policy.knownBrowserDays'),
+        label: createTranslatedLabel('core:profile.policy.knownBrowserDays'),
         read: live(() => String(COOKIE_DAYS.knownBrowser), null),
       },
       lastSignInMethodDays: {
-        label: tr('core:profile.policy.lastSignInMethodDays'),
+        label: createTranslatedLabel(
+          'core:profile.policy.lastSignInMethodDays',
+        ),
         read: live(() => String(COOKIE_DAYS.lastSignInMethod), null),
       },
       minimumAge: {
-        label: tr('core:profile.policy.minimumAge'),
+        label: createTranslatedLabel('core:profile.policy.minimumAge'),
         read: live(
-          (payload) => String(profileOptions(payload).memberPolicy.minimumAge),
+          (payload) =>
+            String(getProfileOptions(payload).memberPolicy.minimumAge),
           null,
         ),
       },
       sessionDays: {
-        label: tr('core:profile.policy.sessionDays'),
+        label: createTranslatedLabel('core:profile.policy.sessionDays'),
         read: live(() => String(COOKIE_DAYS.session), null),
       },
       trustedDeviceDays: {
-        label: tr('core:profile.policy.trustedDeviceDays'),
+        label: createTranslatedLabel('core:profile.policy.trustedDeviceDays'),
         read: live(() => String(COOKIE_DAYS.trustedDevice), null),
       },
     },
@@ -339,8 +356,8 @@ export const withProfile = (config: Config, disabled: boolean): void => {
 const NOBODY: AccessDeclaration = { kind: 'nobody' }
 const IDENTITY_ONLY = {
   create: NOBODY,
-  delete: asks(MANAGE_CREDENTIALS),
-  read: asks(MANAGE_CREDENTIALS),
+  delete: createCapabilityDeclaration(MANAGE_CREDENTIALS),
+  read: createCapabilityDeclaration(MANAGE_CREDENTIALS),
   update: NOBODY,
 }
 
@@ -353,25 +370,37 @@ const PROFILE_ACCESS: AccessDeclarations = {
   sessions: IDENTITY_ONLY,
   twoFactors: { ...IDENTITY_ONLY, delete: NOBODY },
   'user-documents': {
-    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
-    delete: asks(MANAGE_USER_RECORDS),
-    update: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    create: createCapabilityDeclaration(
+      WRITE_USER_RECORDS,
+      MANAGE_USER_RECORDS,
+    ),
+    delete: createCapabilityDeclaration(MANAGE_USER_RECORDS),
+    update: createCapabilityDeclaration(
+      WRITE_USER_RECORDS,
+      MANAGE_USER_RECORDS,
+    ),
   },
   'user-journal': {
-    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    create: createCapabilityDeclaration(
+      WRITE_USER_RECORDS,
+      MANAGE_USER_RECORDS,
+    ),
     delete: NOBODY,
-    read: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
+    read: createCapabilityDeclaration(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
     update: NOBODY,
   },
   'user-merge-requests': {
     create: NOBODY,
-    delete: asks(MANAGE_USER_RECORDS),
-    read: asks(MERGE_USERS, MANAGE_USER_RECORDS),
-    update: asks(MERGE_USERS, MANAGE_USER_RECORDS),
+    delete: createCapabilityDeclaration(MANAGE_USER_RECORDS),
+    read: createCapabilityDeclaration(MERGE_USERS, MANAGE_USER_RECORDS),
+    update: createCapabilityDeclaration(MERGE_USERS, MANAGE_USER_RECORDS),
   },
   'user-notes': {
-    create: asks(WRITE_USER_RECORDS, MANAGE_USER_RECORDS),
-    delete: asks(MANAGE_USER_RECORDS),
+    create: createCapabilityDeclaration(
+      WRITE_USER_RECORDS,
+      MANAGE_USER_RECORDS,
+    ),
+    delete: createCapabilityDeclaration(MANAGE_USER_RECORDS),
   },
   verifications: IDENTITY_ONLY,
 }
@@ -383,12 +412,12 @@ const PROFILE_ACCESS: AccessDeclarations = {
  * ended with the account. `pravaha()`'s closing plugin calls it before the
  * survey.
  */
-export const closeProfile = (config: Config): void => {
+export const finalizeProfile = (config: Config): void => {
   const users = config.collections?.find(({ slug }) => slug === 'users')
   if (users) {
     users.hooks = {
       ...users.hooks,
-      afterChange: [...(users.hooks?.afterChange ?? []), journalGrants],
+      afterChange: [...(users.hooks?.afterChange ?? []), recordGrantChanges],
       beforeChange: [...(users.hooks?.beforeChange ?? []), endGrantsOnClosure],
     }
   }

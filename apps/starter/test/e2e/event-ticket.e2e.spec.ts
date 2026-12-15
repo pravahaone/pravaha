@@ -1,4 +1,4 @@
-import { ticketLinkKey } from '@pravahaone/payload-reservation/server'
+import { computeTicketLinkKey } from '@pravahaone/payload-reservation/server'
 
 import { AuthFixtures, mailSink } from './fixtures/auth'
 import { Fixtures, getPayloadClient } from './fixtures/content'
@@ -271,7 +271,7 @@ test.describe('an event ticket', () => {
       overrideAccess: true,
     })
     const code = guest.ticketCode!
-    const key = ticketLinkKey(payload.secret, code)
+    const key = computeTicketLinkKey(payload.secret, code)
 
     // The link the message carries opens the ticket with no session.
     await page.goto(`/en/events/check-in/${code}?k=${key}`)

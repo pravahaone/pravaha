@@ -1,21 +1,15 @@
 'use client'
 
-/**
- * One house's day at its desk, phone-first: who is
- * arriving, who is in and leaving, who is in and staying on, each opening
- * the stay's sheet, with a name search over the three and the days either
- * side a tap away. The lists are the server's, drawn on the house's clock.
- */
 import { useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
-  houseDayPath,
-  houseStayPath,
+  buildHouseDayPath,
+  buildHouseStayPath,
   type HouseDay,
   type HouseStayRow,
 } from '@pravahaone/payload-reservation/lib'
@@ -24,7 +18,7 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
-/** The day before or after a `YYYY-MM-DD` day. */
+/** Returns the day `by` days before or after a `YYYY-MM-DD` day. */
 const shiftDay = (day: string, by: number): string => {
   const [year, month, date] = day.split('-').map(Number)
   return new Date(Date.UTC(year!, month! - 1, date! + by))
@@ -43,6 +37,12 @@ export type HouseDayViewProps = {
   today: string
 }
 
+/**
+ * One house's day at its desk, laid out for a phone: who is arriving, who is
+ * in and leaving, and who is in and staying on, each opening the stay's
+ * sheet, with a name search over the three and links to the days either
+ * side. The lists come from the server, on the house's clock.
+ */
 export function HouseDayView({
   day,
   checkInHref,
@@ -54,13 +54,16 @@ export function HouseDayView({
   const format = useSiteFormatter()
   const formatAs = useFormattingLocale()
   const [query, setQuery] = useState('')
-  const zone = day.house.timeZone
+  const zone = day.house.timezone
   const dateLabel = (iso: string) =>
-    format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, zone))
+    format.dateTime(
+      new Date(iso),
+      buildDateTimeFormatOptions({ dateStyle: 'medium' }, zone),
+    )
   // The day itself, read at noon so no zone moves it to another date.
   const dayLabel = format.dateTime(
     new Date(`${day.day}T12:00:00.000Z`),
-    zoneOptions(
+    buildDateTimeFormatOptions(
       {
         dateStyle: 'full',
       },
@@ -82,21 +85,25 @@ export function HouseDayView({
         <nav aria-label={t('days')} className="flex flex-wrap gap-2">
           <Link
             className={buttonVariants({ size: 'sm', variant: 'outline' })}
-            href={houseDayPath(locale, day.house.id, shiftDay(day.day, -1))}
+            href={buildHouseDayPath(
+              locale,
+              day.house.id,
+              shiftDay(day.day, -1),
+            )}
           >
             {t('previousDay')}
           </Link>
           {day.day !== today ? (
             <Link
               className={buttonVariants({ size: 'sm', variant: 'outline' })}
-              href={houseDayPath(locale, day.house.id)}
+              href={buildHouseDayPath(locale, day.house.id)}
             >
               {t('today')}
             </Link>
           ) : null}
           <Link
             className={buttonVariants({ size: 'sm', variant: 'outline' })}
-            href={houseDayPath(locale, day.house.id, shiftDay(day.day, 1))}
+            href={buildHouseDayPath(locale, day.house.id, shiftDay(day.day, 1))}
           >
             {t('nextDay')}
           </Link>
@@ -134,7 +141,7 @@ export function HouseDayView({
                   <li className="py-2" key={row.id}>
                     <Link
                       className="flex flex-col gap-1"
-                      href={houseStayPath(locale, day.house.id, row.id)}
+                      href={buildHouseStayPath(locale, day.house.id, row.id)}
                     >
                       <span className="font-medium underline">
                         {row.name}

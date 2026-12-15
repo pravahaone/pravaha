@@ -31,7 +31,7 @@ import {
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { lightColors, mailOf } from '../../packages/theme/scripts/look-css.mjs'
+import { lightColors, getMail } from '../../packages/theme/scripts/look-css.mjs'
 import { sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -123,7 +123,7 @@ const exportsByFile = (entry) => {
  * with `@pravahaone/ui`'s
  * subpaths kept apart as registry dependencies.
  */
-const closureOf = (file, tier) => {
+const getClosure = (file, tier) => {
   const files = []
   const packages = new Set()
   const uiImports = new Set()
@@ -163,7 +163,7 @@ const closureOf = (file, tier) => {
 }
 
 /** The registry item a `@pravahaone/ui` subpath is: shadcn's own, or a composite of ours. */
-const uiItemOf = (spec) => {
+const getUiItem = (spec) => {
   const rest = spec.slice('@pravahaone/ui/'.length)
   if (rest.startsWith('components/ui/'))
     return { shadcn: rest.slice('components/ui/'.length) }
@@ -194,7 +194,7 @@ const namedFor = (exports, within) => {
 const UPSTREAM_DIR = join(ROOT, 'packages/next/src/profile/better-auth-ui')
 const UPSTREAM = /\/better-auth-ui\//
 
-const linesOf = (path) =>
+const getLines = (path) =>
   readFileSync(path, 'utf8')
     .split('\n')
     .filter((line) => line.trim()).length
@@ -204,10 +204,10 @@ const linesOf = (path) =>
  * non-blank lines, and the share that is better-auth-ui's copies, which
  * follow that library's releases rather than Pravaha's.
  */
-const ownershipOf = (files) => {
+const getOwnership = (files) => {
   const count = (paths) => ({
     files: paths.length,
-    lines: paths.reduce((sum, path) => sum + linesOf(path), 0),
+    lines: paths.reduce((sum, path) => sum + getLines(path), 0),
   })
   const upstream = files.filter((path) => UPSTREAM.test(path))
   return upstream.length
@@ -219,31 +219,31 @@ const ownershipOf = (files) => {
  * A package's folder: the platform's own under `packages/`, a plugin's
  * under `plugins/packages/`, where its repository is mounted.
  */
-const packageDirOf = (folder) =>
+const getPackageDir = (folder) =>
   [join(ROOT, 'packages', folder), join(ROOT, 'plugins/packages', folder)].find(
     (dir) => existsSync(dir),
   )
 
 /** A package's name, from the manifest in its folder. */
-const packageNameOf = (folder) =>
-  JSON.parse(readFileSync(join(packageDirOf(folder), 'package.json'), 'utf8'))
+const getPackageName = (folder) =>
+  JSON.parse(readFileSync(join(getPackageDir(folder), 'package.json'), 'utf8'))
     .name
 
 /** One item: a section's entry file and its closure, for a package's tier. */
-const itemOf = ({ pkg, tier, tierRoot, file, exports, type }) => {
+const getItem = ({ pkg, tier, tierRoot, file, exports, type }) => {
   const within = relative(tier, file)
     .replace(/\.tsx?$/, '')
     .replace(/\/index$/, '')
   const name = `${pkg}-${kebab(within)}`
-  const { files, packages, uiImports } = closureOf(file, tier)
+  const { files, packages, uiImports } = getClosure(file, tier)
   const registryDependencies = new Set()
   for (const spec of uiImports) {
-    const item = uiItemOf(spec)
+    const item = getUiItem(spec)
     if (item.shadcn) registryDependencies.add(item.shadcn)
     if (item.ours) registryDependencies.add(item.ours)
   }
   const dependencies = new Set(packages)
-  if (pkg !== 'ui') dependencies.add(packageNameOf(pkg))
+  if (pkg !== 'ui') dependencies.add(getPackageName(pkg))
   return {
     name,
     type,
@@ -260,7 +260,7 @@ const itemOf = ({ pkg, tier, tierRoot, file, exports, type }) => {
       type: fileType(path),
       target: join(TARGET_ROOT, pkg, relative(tierRoot, path)),
     })),
-    meta: ownershipOf(files),
+    meta: getOwnership(files),
   }
 }
 
@@ -278,10 +278,10 @@ for (const file of sourceFiles(composites, '**/*.{ts,tsx}', {
   const exports = [
     ...source.matchAll(/export\s+(?:const|function|class)\s+(\w+)/g),
   ].map((m) => m[1])
-  const { files, packages, uiImports } = closureOf(file, UI)
+  const { files, packages, uiImports } = getClosure(file, UI)
   const registryDependencies = new Set()
   for (const spec of uiImports) {
-    const item = uiItemOf(spec)
+    const item = getUiItem(spec)
     if (item.shadcn) registryDependencies.add(item.shadcn)
     if (item.ours) registryDependencies.add(item.ours)
   }
@@ -297,7 +297,7 @@ for (const file of sourceFiles(composites, '**/*.{ts,tsx}', {
       type: fileType(path),
       target: join(TARGET_ROOT, 'ui', relative(composites, path)),
     })),
-    meta: ownershipOf(files),
+    meta: getOwnership(files),
   })
 }
 
@@ -306,7 +306,7 @@ for (const file of sourceFiles(composites, '**/*.{ts,tsx}', {
 const NEXT = join(ROOT, 'packages/next/src')
 for (const pkg of readdirSync(NEXT).sort()) {
   // A folder named for a module holds its sections; `views` is the pages.
-  if (!packageDirOf(pkg)) continue
+  if (!getPackageDir(pkg)) continue
   const tier = join(NEXT, pkg)
   const entry = join(tier, 'index.ts')
   if (!existsSync(entry)) continue
@@ -315,7 +315,7 @@ for (const pkg of readdirSync(NEXT).sort()) {
     // exported beside the sections is reached through the package.
     if (!file.endsWith('.tsx')) continue
     items.push(
-      itemOf({
+      getItem({
         pkg,
         tier,
         tierRoot: tier,
@@ -388,7 +388,7 @@ for (const { file, kind, label, map } of LOOK_MAPS) {
       kind === 'listingViews'
         ? { kind, key: name, variant, export: component }
         : { kind, key, export: component }
-    const base = itemOf({
+    const base = getItem({
       pkg: 'content',
       tier: CONTENT,
       tierRoot: CONTENT,
@@ -420,7 +420,7 @@ for (const { file, kind, label, map } of LOOK_MAPS) {
 const GALLERY = join(ROOT, 'packages/theme/gallery')
 const gallery = JSON.parse(readFileSync(join(GALLERY, 'gallery.json'), 'utf8'))
 const LOOKS = {
-  identities: { field: 'mail', kind: 'identity', read: mailOf },
+  identities: { field: 'mail', kind: 'identity', read: getMail },
   palettes: { field: 'colors', kind: 'palette', read: lightColors },
 }
 /** A face as the app's `next/font/google` call loads it. */

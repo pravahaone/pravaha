@@ -4,17 +4,17 @@ import Link from 'next/link'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
-import { refusalOf } from '@pravahaone/core/lib'
+import { getRefusal } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { confirmAccountDeletion } from '@pravahaone/payload-profile/api'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 
-import { RedeemLink } from './redeem-link'
+import { RedeemLinkPanel } from './redeem-link-panel'
 
 /**
  * The page the confirmation link `requestAccountDeletionEndpoint` mails
  * opens, the second gate of account closure: a prompt and one button
- * (`RedeemLink`) that closes the account, then signs this browser out.
+ * (`RedeemLinkPanel`) that closes the account, then signs this browser out.
  */
 export const ConfirmAccountDeletionClient = ({
   eraseAfterWindow,
@@ -54,7 +54,7 @@ export const ConfirmAccountDeletionClient = ({
   const refused = confirm.data?.ok === false ? confirm.data.refused : null
 
   return (
-    <RedeemLink
+    <RedeemLinkPanel
       action={t('confirm.action')}
       destructive
       done={
@@ -80,7 +80,7 @@ export const ConfirmAccountDeletionClient = ({
       failed={
         <>
           <p>
-            {refusalOf(refused)?.key === 'profile.refusals.linkInvalid'
+            {getRefusal(refused)?.key === 'profile.refusals.linkInvalid'
               ? t('confirm.invalid')
               : refusal(refused, t('confirm.invalid'))}
           </p>

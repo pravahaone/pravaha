@@ -11,7 +11,7 @@ import {
   subscriptionPlugin,
 } from '@pravahaone/payload-subscription'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
 import { mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
@@ -61,9 +61,9 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     messagingPlugin({ site: mailSite(config) }),
-    profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+    profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS) }),
     subscriptionPlugin({
-      access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+      access: createRolePermissions(SUBSCRIPTION_PERMISSIONS),
       collections: ['posts'],
     }),
   ],

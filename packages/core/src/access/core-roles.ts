@@ -1,4 +1,4 @@
-import { everyLanguage } from '../translations/labels'
+import { buildStaticLabel } from '../translations/labels'
 import {
   ASSIGN_ROLES_CAPABILITY,
   MEDIA_MANAGE_CAPABILITY,
@@ -15,33 +15,35 @@ import {
 export const CORE_CAPABILITIES: readonly CapabilityDeclaration[] = [
   {
     key: PANEL_CAPABILITY,
-    description: everyLanguage((file) => file.core['capabilities.panel']),
+    description: buildStaticLabel((file) => file.core['capabilities.panel']),
   },
   {
     key: ASSIGN_ROLES_CAPABILITY,
-    description: everyLanguage((file) => file.core['capabilities.assignRoles']),
+    description: buildStaticLabel(
+      (file) => file.core['capabilities.assignRoles'],
+    ),
   },
   {
     key: MEDIA_UPLOAD_CAPABILITY,
-    description: everyLanguage((file) => file.core['capabilities.upload']),
+    description: buildStaticLabel((file) => file.core['capabilities.upload']),
   },
   {
     key: MEDIA_MANAGE_CAPABILITY,
-    description: everyLanguage((file) => file.core['capabilities.manage']),
+    description: buildStaticLabel((file) => file.core['capabilities.manage']),
   },
   {
     key: SITE_IDENTITY_CAPABILITY,
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['capabilities.siteIdentity'],
     ),
   },
   {
     key: RUN_JOBS_CAPABILITY,
-    description: everyLanguage((file) => file.core['capabilities.runJobs']),
+    description: buildStaticLabel((file) => file.core['capabilities.runJobs']),
   },
   {
     key: REMOVE_ACCOUNTS_CAPABILITY,
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['capabilities.removeAccounts'],
     ),
   },
@@ -51,8 +53,8 @@ export const CORE_CAPABILITIES: readonly CapabilityDeclaration[] = [
 export const CORE_ROLES: readonly RoleInput[] = [
   {
     key: 'superuser',
-    label: everyLanguage((file) => file.core['roleWords.superuser.label']),
-    description: everyLanguage(
+    label: buildStaticLabel((file) => file.core['roleWords.superuser.label']),
+    description: buildStaticLabel(
       (file) => file.core['roleWords.superuser.description'],
     ),
     grants: '*',

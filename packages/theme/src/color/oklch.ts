@@ -1,17 +1,13 @@
-/**
- * OKLCH to WCAG contrast and the scrim maths for text over media, one copy for
- * the palette generator and the runtime; erasable syntax, so Node runs it.
- * OKLab: https://bottosson.github.io/posts/oklab/
- */
+// Erasable syntax only: the palette scripts import this file under Node.
 
 /** An OKLCH color as `[L, C, H]`: L 0..1, C ~0..0.3, H in degrees 0..360. */
 export type Oklch = [number, number, number]
 
-/** Options for `scrimAlpha` and `scrimAlphaLight`. */
+/** Options for `getScrimAlpha` and `getLightScrimAlpha`. */
 export type ScrimOptions = {
   /** Alpha used when the backdrop is unmeasured. */
   fallbackAlpha?: number
-  /** Never go below this, even on a backdrop that already passes. */
+  /** The lowest alpha, kept even on a backdrop that already passes. */
   minAlpha?: number
   /** Target contrast ratio; 4.5 is WCAG AA for body text. */
   ratio?: number
@@ -19,7 +15,10 @@ export type ScrimOptions = {
   textLuminance?: number
 }
 
-/** OKLCH to LINEAR sRGB. Linear, so WCAG luminance needs no gamma step. */
+/**
+ * Returns an OKLCH color in linear sRGB, so WCAG luminance needs no gamma
+ * step; the matrices are OKLab's (https://bottosson.github.io/posts/oklab/).
+ */
 const oklchToLinearSrgb = (
   L: number,
   C: number,
@@ -58,14 +57,14 @@ const encode = (linear: number): number => {
 }
 
 /** Returns an OKLCH color as sRGB hex, for mail. */
-export const srgbHex = (L: number, C: number, h: number): string =>
+export const oklchToHex = (L: number, C: number, h: number): string =>
   '#' +
   oklchToLinearSrgb(L, C, h)
     .map((channel) => encode(channel).toString(16).padStart(2, '0'))
     .join('')
 
 /** Returns whether sRGB holds an OKLCH color, allowing for rounding. */
-export const inSrgb = (L: number, C: number, h: number): boolean =>
+export const isInSrgb = (L: number, C: number, h: number): boolean =>
   oklchToLinearSrgb(L, C, h).every((v) => v >= -1e-4 && v <= 1 + 1e-4)
 
 /**
@@ -74,7 +73,7 @@ export const inSrgb = (L: number, C: number, h: number): boolean =>
  */
 export const fitSrgb = ([L, C, h]: Oklch): Oklch => {
   let c = C
-  while (c > 0 && !inSrgb(L, c, h)) {
+  while (c > 0 && !isInSrgb(L, c, h)) {
     c = Math.max(0, Math.round((c - 0.0005) * 10000) / 10000)
   }
   return [L, c, h]
@@ -85,14 +84,14 @@ const decode = (v: number): number =>
   v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)
 
 /** Returns the WCAG 2.x relative luminance of an 8-bit sRGB color. */
-export const relativeLuminanceOfRgb = (r: number, g: number, b: number) =>
+export const getRgbRelativeLuminance = (r: number, g: number, b: number) =>
   0.2126 * decode(r / 255) + 0.7152 * decode(g / 255) + 0.0722 * decode(b / 255)
 
 /**
- * A `#rrggbb` color as OKLCH, the inverse of `srgbHex`: how a brand color
- * given in hex becomes a palette's seed. `undefined` for anything else.
+ * Returns a `#rrggbb` color (the `#` optional) as OKLCH, the inverse of
+ * `oklchToHex`, or `undefined` for any other string.
  */
-export const oklchOfHex = (hex: string): Oklch | undefined => {
+export const hexToOklch = (hex: string): Oklch | undefined => {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
   if (!match) return undefined
   const [r, g, b] = [0, 2, 4].map((at) =>
@@ -110,7 +109,7 @@ export const oklchOfHex = (hex: string): Oklch | undefined => {
 }
 
 /** Returns an OKLCH color's WCAG 2.1 relative luminance, clamped to sRGB. */
-export const luminance = (L: number, C: number, h: number): number => {
+export const getLuminance = (L: number, C: number, h: number): number => {
   const [r, g, b] = oklchToLinearSrgb(L, C, h).map((v) =>
     Math.min(1, Math.max(0, v)),
   ) as [number, number, number]
@@ -124,8 +123,8 @@ const contrastFromLuminance = (a: number, b: number): number => {
 }
 
 /** Returns the WCAG contrast ratio between two OKLCH colors, 1..21. */
-export const contrast = (a: Oklch, b: Oklch): number =>
-  contrastFromLuminance(luminance(...a), luminance(...b))
+export const getContrastRatio = (a: Oklch, b: Oklch): number =>
+  contrastFromLuminance(getLuminance(...a), getLuminance(...b))
 
 /** Returns the highest backdrop luminance at `ratio` to light text. */
 const maxBackdropLuminance = (textLuminance: number, ratio: number): number =>
@@ -143,7 +142,7 @@ const isUnmeasured = (
  * `minAlpha` holds on every backdrop, since the grid is measured on the whole
  * image and an `object-cover` slice behind the text can be brighter.
  */
-export const scrimAlpha = (
+export const getScrimAlpha = (
   backdropLuminance: null | number | undefined,
   {
     fallbackAlpha = 0.55,
@@ -168,7 +167,7 @@ export const scrimAlpha = (
  * `a >= (target - Y) / (1 - Y)`; at most 0.92, and `fallbackAlpha` when
  * unmeasured. The default `textLuminance` approximates the palettes' `--ink`.
  */
-export const scrimAlphaLight = (
+export const getLightScrimAlpha = (
   backdropLuminance: null | number | undefined,
   {
     fallbackAlpha = 0.6,
@@ -193,7 +192,7 @@ export const scrimAlphaLight = (
  * caller's own on-media tokens; `dark` for an unmeasured one. The cut sits at
  * 0.45, since light text on mid-gray fails WCAG sooner than dark text does.
  */
-export const onMediaDirection = (
+export const getOnMediaDirection = (
   backdropLuminance: null | number | undefined,
 ): 'dark' | 'light' =>
   backdropLuminance !== null &&

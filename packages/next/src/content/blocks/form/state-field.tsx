@@ -11,8 +11,8 @@ import type {
 } from '@payloadcms/plugin-form-builder/types'
 
 import {
-  subdivisionKey,
-  subdivisionPostalName,
+  getSubdivisionKey,
+  getSubdivisionPostalName,
   useAddressFormat,
 } from '@pravahaone/core/react'
 import { useSite } from '@pravahaone/payload-content/client/react'
@@ -27,7 +27,7 @@ import {
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
@@ -66,7 +66,7 @@ export function State({
   const country = (countryField ? chosen : defaultCountry) || ''
   const format = useAddressFormat(country || 'ZZ', locale)
   const subdivisions = format.subdivisions
-  const applies = !country || format.parts.includes('state')
+  const applies = !country || format.parts.includes('region')
 
   const { field } = useController({
     control,
@@ -89,7 +89,7 @@ export function State({
     [country, subdivisions],
   )
   const selected = keys.find(
-    (key) => subdivisionPostalName(country, key) === value,
+    (key) => getSubdivisionPostalName(country, key) === value,
   )
 
   // A state that is not one of the new country's is cleared when the
@@ -99,11 +99,11 @@ export function State({
   useEffect(() => {
     if (!value || keys.length === 0) return
     const known = keys.some(
-      (key) => subdivisionPostalName(country, key) === value,
+      (key) => getSubdivisionPostalName(country, key) === value,
     )
     if (known) return
-    const key = subdivisionKey(country, value)
-    onChange(key ? subdivisionPostalName(country, key) : '')
+    const key = getSubdivisionKey(country, value)
+    onChange(key ? getSubdivisionPostalName(country, key) : '')
   }, [country, keys, onChange, value])
 
   if (!applies) return null
@@ -122,10 +122,10 @@ export function State({
           itemToStringLabel={(key: string) => names.get(key) ?? key}
           value={selected ?? null}
           onValueChange={(key: null | string) =>
-            field.onChange(key ? subdivisionPostalName(country, key) : '')
+            field.onChange(key ? getSubdivisionPostalName(country, key) : '')
           }
         >
-          <ComboboxInput id={name} {...invalidProps(name, errors)} />
+          <ComboboxInput id={name} {...getInvalidFieldProps(name, errors)} />
           <ComboboxContent>
             <ComboboxEmpty>{t('noMatch')}</ComboboxEmpty>
             <ComboboxList>
@@ -142,12 +142,12 @@ export function State({
           autoComplete="address-level1"
           id={name}
           value={value}
-          {...invalidProps(name, errors)}
+          {...getInvalidFieldProps(name, errors)}
           onBlur={field.onBlur}
           onChange={(event) => field.onChange(event.target.value)}
         />
       )}
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

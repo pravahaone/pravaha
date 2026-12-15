@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
 
-import { formError, FormRefusal } from '@pravahaone/core/react'
+import { getFormErrorMessage, FormRefusal } from '@pravahaone/core/react'
 import { savePreferences } from '@pravahaone/payload-subscription/api'
 import {
   HELD_SUBSCRIPTIONS_KEY,
@@ -19,21 +19,22 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 
 /**
  * The newsletter preference center for a signed-in member: see, add and
- * remove, in one place. The token-based unsubscribe page exists for
- * someone who may never sign in and can only drop a tag or leave; it
- * never adds one, because a stale bearer token proves nothing about who
- * controls the mailbox today. A session proves who is asking, so this
- * section offers the full set.
+ * remove tags in one place. Unlike the token-based unsubscribe page, which
+ * can only drop a tag or leave, this section can add tags, since a session
+ * proves who is asking and an old token does not.
  *
- * Subscribing here still goes through double opt-in: checking a box and
- * saving sends a confirmation link, exactly like the public form. Only
- * unchecking is immediate. The consent record is the member's subscriber
- * row, read and saved through the module's own endpoints.
+ * Subscribing still goes through double opt-in: checking a box and saving
+ * sends a confirmation link, as the public form does; only unchecking is
+ * immediate. Reads and saves the member's subscriber through the module's
+ * own endpoints.
  */
 export const NewsletterPreferencesSection = ({
   tags: tagsSlug,
 }: {
-  /** The collection subscriptions point at, where the site renamed it (the module's `tags` option). */
+  /**
+   * The collection subscriptions point at, where the site renamed it (the
+   * plugin's `slugMap.tags` option).
+   */
   tags?: string
 }) => {
   const t = useTranslations('subscription.preferences')
@@ -56,9 +57,9 @@ export const NewsletterPreferencesSection = ({
     })
     .map((tag) => tag.slug)
 
-  // The selection is re-seeded when the actual active set changes, keyed
-  // on the sorted slugs rather than on the reads by reference, so a refetch
-  // that changes nothing does not stomp an unsaved selection here.
+  // The selection is seeded again when the active set changes, keyed on the
+  // sorted slugs rather than on the reads by reference, so a refetch that
+  // changes nothing does not overwrite an unsaved selection here.
   const activeSlugsKey = activeSlugs.slice().sort().join(',')
   const [seededFor, setSeededFor] = useState('')
   if (seededFor !== activeSlugsKey) {
@@ -74,7 +75,7 @@ export const NewsletterPreferencesSection = ({
       const saved = await savePreferences({ locale, tags: selected })
       if (!saved.ok) throw new FormRefusal(t('saveFailed'))
       const { blockedTags: blocked, skippedTags: skipped } = saved
-      const namesOf = (slugs: string[]) =>
+      const getTagNames = (slugs: string[]) =>
         (tags
           ? tags
               .filter((tag) => slugs.includes(tag.slug))
@@ -82,11 +83,11 @@ export const NewsletterPreferencesSection = ({
           : slugs
         ).join(', ')
       if (blocked.length > 0) {
-        return { error: t('blocked', { tags: namesOf(blocked) }) }
+        return { error: t('blocked', { tags: getTagNames(blocked) }) }
       }
       // A link went out a short time ago, so none went for these.
       if (skipped.length > 0) {
-        return { error: t('skipped', { tags: namesOf(skipped) }) }
+        return { error: t('skipped', { tags: getTagNames(skipped) }) }
       }
       // A newly checked tag that was neither active nor blocked has just
       // been sent a confirmation link: nothing is subscribed until it is
@@ -174,7 +175,9 @@ export const NewsletterPreferencesSection = ({
         </fieldset>
 
         <FormStatus
-          error={formError(save.error, t('network')) ?? save.data?.error}
+          error={
+            getFormErrorMessage(save.error, t('network')) ?? save.data?.error
+          }
           notice={save.data?.notice}
         />
       </SettingsCard>

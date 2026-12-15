@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { CountryCode } from '@pravahaone/core/lib'
 import { useAddressFormatsLoaded } from '@pravahaone/core/react'
 import {
-  postalAddressLine,
+  formatOneLinePostalAddress,
   useHonorificPrefixOptions,
 } from '@pravahaone/next/profile'
 import { saveAccount } from '@pravahaone/payload-profile/api'
@@ -52,7 +52,7 @@ export const CheckoutAddressStep = ({
     () =>
       (user.addresses ?? []).filter(
         (row): row is typeof row & { country: string; id: string } =>
-          Boolean(row.id && row.streetAddress && row.city && row.country),
+          Boolean(row.id && row.streetAddress && row.country),
       ),
     [user.addresses],
   )
@@ -76,10 +76,11 @@ export const CheckoutAddressStep = ({
       addresses: [
         ...kept,
         {
-          streetAddress: address.addressLine1,
-          extendedAddress: address.addressLine2 || undefined,
-          city: address.city,
-          state: address.state ?? '',
+          streetAddress: address.streetAddress,
+          extendedAddress: address.extendedAddress || undefined,
+          dependentLocality: address.dependentLocality || undefined,
+          locality: address.locality || undefined,
+          region: address.region ?? '',
           postalCode: address.postalCode ?? '',
           country: address.country as CountryCode,
           isPrimary: kept.length === 0,
@@ -97,11 +98,7 @@ export const CheckoutAddressStep = ({
         <CheckoutGuestAddress
           defaultCountry={defaultCountry}
           given={given}
-          initial={{
-            firstName: prefill.firstName ?? '',
-            lastName: prefill.lastName ?? null,
-            phone: prefill.phone ?? null,
-          }}
+          initial={{ recipient: prefill.recipient ?? '' }}
           onGiven={onGiven}
           onSaveToProfile={saveToProfile}
         />
@@ -143,14 +140,14 @@ export const CheckoutAddressStep = ({
               <span className="flex flex-col">
                 {row.label || t('saved')}
                 <span className="opacity-70">
-                  {postalAddressLine(
+                  {formatOneLinePostalAddress(
                     {
-                      city: row.city ?? '',
+                      locality: row.locality ?? '',
                       country: row.country,
                       dependentLocality: row.dependentLocality ?? '',
                       extendedAddress: row.extendedAddress ?? '',
                       postalCode: row.postalCode ?? '',
-                      state: row.state ?? '',
+                      region: row.region ?? '',
                       streetAddress: row.streetAddress ?? '',
                     },
                     { defaultCountry, locale },

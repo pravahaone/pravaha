@@ -3,28 +3,29 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { defaultCountry } from '@pravahaone/core/lib'
+import { getDefaultCountry } from '@pravahaone/core/lib'
 import { Checkout, ProductDetail, StoreCatalog } from '@pravahaone/next/store'
-import { stripeConfigured } from '@pravahaone/payload-payment/stripe'
-import { memberPolicy } from '@pravahaone/payload-profile/account'
-import { returnedSessionOf } from '@pravahaone/payload-store/lib'
-import { storeServer } from '@pravahaone/payload-store/server'
+import { isStripeConfigured } from '@pravahaone/payload-payment/stripe'
+import { getMemberPolicy } from '@pravahaone/payload-profile/account'
+import { getReturnedSession } from '@pravahaone/payload-store/lib'
+import { createStoreServer } from '@pravahaone/payload-store/server'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, LayoutArgs, ViewArgs } from '../shared/args'
 import {
-  bound,
-  contentOf,
-  localeIn,
-  localeParams,
-  pageMetadata,
-  payloadOf,
-  pravahaOf,
-  searchParam,
+  bindModuleServer,
+  getContentServer,
+  requireLocale,
+  generateLocaleParams,
+  createMetadataGenerator,
+  loadPayload,
+  loadPravahaConfig,
+  getSearchParam,
 } from '../shared/site'
 
-const storeOf = (config: ConfigArg) => bound(config, storeServer)
+const getStoreServer = (config: ConfigArg) =>
+  bindModuleServer(config, createStoreServer)
 
 /**
  * The catalog, the store's landing page, for the facet, the search and the
@@ -33,15 +34,15 @@ const storeOf = (config: ConfigArg) => bound(config, storeServer)
  * the catalog stands.
  */
 export async function StorePage({ config, params, searchParams }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'store.pages' })
   const query = (await searchParams) ?? {}
-  const catalog = await storeOf(config).getCatalog({
-    category: searchParam(query.category),
-    collection: searchParam(query.collection),
+  const catalog = await getStoreServer(config).getCatalog({
+    category: getSearchParam(query.category),
+    collection: getSearchParam(query.collection),
     locale,
-    page: searchParam(query.page),
-    search: searchParam(query.q),
+    page: getSearchParam(query.page),
+    search: getSearchParam(query.q),
   })
 
   return (
@@ -59,16 +60,18 @@ export async function generateStoreMetadata({
   config,
   params,
 }: ViewArgs): Promise<Metadata> {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'store.pages' })
   return {
-    title: t('metaTitle', { site: await contentOf(config).siteNameOf(locale) }),
+    title: t('metaTitle', {
+      site: await getContentServer(config).siteNameOf(locale),
+    }),
   }
 }
 
 /** The checkout's chrome: its heading. */
 export async function CheckoutLayout({ children, config, params }: LayoutArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'store.pages' })
 
   return (
@@ -80,7 +83,7 @@ export async function CheckoutLayout({ children, config, params }: LayoutArgs) {
 }
 
 /** Returns the checkout's title, kept from crawlers. */
-export const generateCheckoutMetadata = pageMetadata(
+export const generateCheckoutMetadata = createMetadataGenerator(
   'store.pages',
   'checkout',
   {
@@ -96,10 +99,10 @@ export const generateCheckoutMetadata = pageMetadata(
  * order is placed under are the server's, handed down.
  */
 export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const query = (await searchParams) ?? {}
-  const payload = await payloadOf(config)
-  const content = contentOf(config)
+  const payload = await loadPayload(config)
+  const content = getContentServer(config)
   const [termsSlug, privacySlug] = await Promise.all([
     content.getCachedLegalDocumentSlug('terms')(),
     content.getCachedLegalDocumentSlug('privacy')(),
@@ -107,15 +110,21 @@ export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
 
   return (
     <Checkout
-      defaultCountry={defaultCountry((await pravahaOf(config)).site.country)}
+      defaultCountry={getDefaultCountry(
+        (await loadPravahaConfig(config)).site.country,
+      )}
       locale={locale}
-      pickupLocations={await storeOf(config).getPickupLocations({ locale })}
-      returnedSession={returnedSessionOf((name) => searchParam(query[name]))}
-      stripeConfigured={stripeConfigured(payload)}
+      pickupLocations={await getStoreServer(config).getPickupLocations({
+        locale,
+      })}
+      returnedSession={getReturnedSession((name) =>
+        getSearchParam(query[name]),
+      )}
+      stripeConfigured={isStripeConfigured(payload)}
       terms={
         termsSlug
           ? {
-              minimumAge: memberPolicy(payload).minimumAge,
+              minimumAge: getMemberPolicy(payload).minimumAge,
               privacyHref: privacySlug && `/${locale}/legal/${privacySlug}`,
               termsHref: `/${locale}/legal/${termsSlug}`,
             }
@@ -127,15 +136,18 @@ export async function CheckoutPage({ config, params, searchParams }: ViewArgs) {
 
 type ProductArgs = ViewArgs<{ locale: string; slug?: string }>
 
-/** One read per request for the product's page and its metadata. */
-const productOf = cache(
+/** Reads a product once per request, for its page and its metadata. */
+const getCachedProduct = cache(
   async (config: ConfigArg, slug: string, locale: string) =>
-    storeOf(config).getProductBySlug({ locale, slug }),
+    getStoreServer(config).getProductBySlug({ locale, slug }),
 )
 
-/** Every published product in every language, for the pages' static params. */
-export async function productParams(config: ConfigArg) {
-  const payload = await payloadOf(config)
+/**
+ * Returns every published product in every language, for the pages' static
+ * params.
+ */
+export async function generateProductParams(config: ConfigArg) {
+  const payload = await loadPayload(config)
   const result = await payload.find({
     collection: 'products' as never,
     limit: 1000,
@@ -146,7 +158,7 @@ export async function productParams(config: ConfigArg) {
   const slugs = result.docs
     .map((doc) => (doc as { slug?: null | string }).slug)
     .filter((slug): slug is string => Boolean(slug))
-  return (await localeParams(config)).flatMap(({ locale }) =>
+  return (await generateLocaleParams(config)).flatMap(({ locale }) =>
     slugs.map((slug) => ({ locale, slug })),
   )
 }
@@ -159,8 +171,8 @@ export async function productParams(config: ConfigArg) {
  */
 export async function ProductPage({ config, params }: ProductArgs) {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const product = await productOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const product = await getCachedProduct(config, slug, locale)
   if (!product) notFound()
 
   return <ProductDetail locale={locale} product={product} />
@@ -172,12 +184,12 @@ export async function generateProductMetadata({
   params,
 }: ProductArgs): Promise<Metadata> {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const product = await productOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const product = await getCachedProduct(config, slug, locale)
   if (!product) return {}
 
   return {
-    ...(await contentOf(config).generateMeta({
+    ...(await getContentServer(config).generateMeta({
       collection: 'products',
       doc: product,
       locale,

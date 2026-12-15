@@ -21,7 +21,10 @@ export const formatFileSize = (bytes: number, locale: string): string => {
 /**
  * Returns the kind of file as a reader names it: the extension, upper-cased.
  */
-const kindOf = (filename?: null | string, mimeType?: null | string): string =>
+const getFileKind = (
+  filename?: null | string,
+  mimeType?: null | string,
+): string =>
   filename?.split('.').pop()?.toUpperCase() ??
   mimeType?.split('/').pop()?.toUpperCase() ??
   ''
@@ -49,7 +52,7 @@ export function DocumentsBlock({
             item.file && typeof item.file === 'object' ? item.file : null
           if (!file?.url) return null
           const facts = [
-            kindOf(file.filename, file.mimeType),
+            getFileKind(file.filename, file.mimeType),
             typeof file.filesize === 'number'
               ? formatFileSize(file.filesize, locale)
               : '',

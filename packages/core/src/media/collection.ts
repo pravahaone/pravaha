@@ -9,15 +9,15 @@ import {
   MEDIA_UPLOAD_CAPABILITY,
 } from '../access'
 import { MEDIA_FOLDERS_SLUG, MEDIA_SLUG } from '../slugs'
-import { tr } from '../translations/labels'
-import { blurPlaceholder } from './blur-placeholder'
-import { measureMediaLuminance } from './measure-luminance'
+import { createTranslatedLabel } from '../translations/labels'
+import { setLuminance } from './measure-luminance'
 import {
-  keepFileToManagers,
-  managersWrite,
-  ownUploadsOrAll,
-  uploadFactsKeptByManagers,
+  assertCanChangeFile,
+  canManageMediaField,
+  canUpdateMedia,
+  managerOnlyUploadFields,
 } from './own-uploads'
+import { setBlurDataURL } from './set-blur-data-url'
 
 /**
  * What Payload's Sharp transformer makes of every image collection's
@@ -96,7 +96,7 @@ const MEDIA_MIME_TYPES = [
  * @param staticDir Where files land when no storage adapter claims the
  * collection: a site's `public/media`.
  */
-export const media = ({
+export const createMediaCollection = ({
   staticDir,
 }: {
   staticDir: string
@@ -107,36 +107,36 @@ export const media = ({
     // merchandiser, whoever keeps locations or events). A file is shared by
     // every page that shows it, so replacing or removing one is
     // `media.manage`'s, whoever added it; whoever added it may describe it
-    // better (`ownUploadsOrAll`, `managersWrite`, `keepFileToManagers`).
+    // better (`canUpdateMedia`, `canManageMediaField`, `assertCanChangeFile`).
     create: can(MEDIA_UPLOAD_CAPABILITY, MEDIA_MANAGE_CAPABILITY),
     delete: can(MEDIA_MANAGE_CAPABILITY),
     read: anyone,
-    update: ownUploadsOrAll,
+    update: canUpdateMedia,
   },
   hooks: {
-    beforeOperation: [keepFileToManagers],
-    beforeChange: [measureMediaLuminance, blurPlaceholder],
+    beforeOperation: [assertCanChangeFile],
+    beforeChange: [setLuminance, setBlurDataURL],
   },
   fields: [
     {
-      // Derived on upload by `measureMediaLuminance`; one JSON blob rather than
+      // Derived on upload by `setLuminance`; one JSON blob rather than
       // nine columns because it is never queried. Absent for non-images and
       // for images that could not be measured, which the readers treat as the
       // fallback scrim.
       name: 'luminance',
       type: 'json',
-      access: { update: managersWrite },
+      access: { update: canManageMediaField },
       admin: {
-        description: tr('core:media.luminanceDescription'),
+        description: createTranslatedLabel('core:media.luminanceDescription'),
         readOnly: true,
       },
     },
     {
-      // Made on upload by `blurPlaceholder`: the image at sixteen pixels,
+      // Made on upload by `setBlurDataURL`: the image at sixteen pixels,
       // drawn blurred while the real one loads. Never edited, so never shown.
       name: 'blurDataURL',
       type: 'text',
-      access: { update: managersWrite },
+      access: { update: canManageMediaField },
       admin: { hidden: true },
     },
     {
@@ -151,9 +151,9 @@ export const media = ({
     // file later is the library's.
     {
       ...createFolderField({ relationTo: MEDIA_FOLDERS_SLUG }),
-      access: { update: managersWrite },
+      access: { update: canManageMediaField },
     },
-    ...uploadFactsKeptByManagers(),
+    ...managerOnlyUploadFields(),
   ],
   upload: {
     staticDir,

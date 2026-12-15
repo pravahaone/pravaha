@@ -44,12 +44,12 @@ collection the modules register, so list it after the modules. This is the
 starter's call:
 
 ```ts
-import { audiencesByRoles, fromRoles } from '@pravahaone/core/access'
+import { audiencesByRoles, createRolePermissions } from '@pravahaone/core/access'
 import {
-  holdersOf,
-  policyOf,
-  reservedPathOwner,
-  siteIdentityOf,
+  createHolderRecipients,
+  getPolicy,
+  findReservedPathOwner,
+  getSiteIdentity,
 } from '@pravahaone/core/plugin'
 import { nextRevalidate } from '@pravahaone/next/revalidate'
 import {
@@ -62,13 +62,13 @@ plugins: [
   ...pravaha(config, { media: { staticDir } }),
   // ...the other modules
   ...content({
-    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles },
     revalidate: nextRevalidate,
     captcha: { verify },
-    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
-    legal: { policy: policyOf },
-    reservedPathOwner,
-    site: { identity: siteIdentityOf },
+    notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) },
+    legal: { policy: getPolicy },
+    reservedPathOwner: findReservedPathOwner,
+    site: { identity: getSiteIdentity },
     preview: { secret: process.env.PREVIEW_SECRET },
     albums: { staticDir: path.resolve(dirname, '../album-photos') },
     byline: { posts: 'mixed' },
@@ -77,7 +77,7 @@ plugins: [
 ]
 ```
 
-`fromRoles`, `holdersOf` and the other helpers from `@pravahaone/core`
+`createRolePermissions`, `createHolderRecipients` and the other helpers from `@pravahaone/core`
 answer each option from your site's roles and settings. See
 [Core](/docs/modules/core).
 
@@ -87,21 +87,21 @@ answer each option from your site's roles and settings. See
 
 | Option              | Type                                                            | Description                                                                                                                                                                                                                                                             |
 | ------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`            | `object`                                                        | Required. One rule per staff permission (`managePages`, `publishContent` and the rest in the table above), each `({ req }) => boolean`, with `audiences` and `inAudience` for the albums. A Pravaha site passes `fromRoles(CONTENT_PERMISSIONS)` and `audiencesByRoles` |
+| `access`            | `object`                                                        | Required. One rule per staff permission (`managePages`, `publishContent` and the rest in the table above), each `({ req }) => boolean`, with `audiences` and `inAudience` for the albums. A Pravaha site passes `createRolePermissions(CONTENT_PERMISSIONS)` and `audiencesByRoles` |
 | `notify`            | `{ legal: Recipients }`                                         | Required. Who is emailed when a published legal document no longer matches your settings. `() => []` tells nobody                                                                                                                                                       |
 | `albums`            | `{ staticDir?: string; transformer?: boolean }`                 | `staticDir`: where album photos are kept when no storage adapter takes them. `transformer: false` leaves re-encoding the photos to your own Sharp transformer. [More](/docs/modules/content/albums#store-the-photos)                                                    |
 | `byline`            | `{ posts?: 'linked' \| 'printed' \| 'mixed' }`                  | How a post credits its authors. Default `linked`. Changing it needs a migration. [More](/docs/modules/content/pages-and-posts#credit-the-authors)                                                                                                                       |
 | `captcha`           | `{ verify?: (token, action) => Promise<{ ok: boolean }> }`      | The check on a form a signed-out visitor sends. None checks nothing                                                                                                                                                                                                     |
 | `disabled`          | `boolean`                                                       | `true` keeps the collections, globals and fields, so the schema stays the same, and adds nothing that runs: no endpoints, start-up check, form mail or hooks on other modules' collections. Its tasks stay; only expired form submissions are still deleted. Default `false`                              |
-| `legal`             | `{ policy?: LegalPolicy }`                                      | What a legal text may state and must cover. A Pravaha site passes core's `policyOf`. None leaves the legal documents unchecked                                                                                                                                          |
+| `legal`             | `{ policy?: LegalPolicy }`                                      | What a legal text may state and must cover. A Pravaha site passes core's `getPolicy`. None leaves the legal documents unchecked                                                                                                                                          |
 | `map`               | `{ style?: string; darkStyle?: null \| string; ask?: boolean }` | The listing block's base map. Default: OpenFreeMap's Positron and its dark style. [More](/docs/modules/content/blocks#show-a-map)                                                                                                                                       |
 | `overrides`         | `object`                                                        | `pages`, `posts`, `tags`, `legalDocuments`, `albums`, `albumPhotos`: each `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes. The slug stays                                                                                            |
 | `preview`           | `{ secret?: string }`                                           | The secret a preview link carries. Without it, a preview route that requires one refuses the link                                                                                                                                                                       |
 | `records`           | `object`                                                        | The editorial records' options: `kinds`, `languages` and `overrides`. [More](/docs/modules/content/albums#editorial-records)                                                                                                                                            |
-| `reservedPathOwner` | `(config, path) => string \| undefined`                         | Which module serves a path. A Pravaha site passes core's `reservedPathOwner`. Without it, only the module's own paths are refused                                                                                                                                       |
+| `reservedPathOwner` | `(config, path) => string \| undefined`                         | Which module serves a path. A Pravaha site passes core's `findReservedPathOwner`. Without it, only the module's own paths are refused                                                                                                                                       |
 | `revalidate`        | `{ path, tag }`                                                 | How your site clears its cache of a changed document. A Next.js site passes `nextRevalidate`. None clears nothing                                                                                                                                                       |
-| `site`              | `{ identity?: (payload, locale) => Promise<SiteIdentity> }`     | The site's name, description and share image, which titles and share images fall back to. A Pravaha site passes core's `siteIdentityOf`                                                                                                                                        |
-| `slugs`             | `object`                                                        | The slug of each collection and global the module installs, and of `media` and `users`, where yours differ                                                                                                                                                              |
+| `site`              | `{ identity?: (payload, locale) => Promise<SiteIdentity> }`     | The site's name, description and share image, which titles and share images fall back to. A Pravaha site passes core's `getSiteIdentity`                                                                                                                                        |
+| `slugMap`           | `object`                                                        | The slug of each collection and global the module installs, and of `media` and `users`, where yours differ                                                                                                                                                              |
 
 ## Who may do what
 
@@ -192,16 +192,16 @@ and the dashboard button that Payload's website template has.
 | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@pravahaone/payload-content`              | `content()`, `contentPlugin`, `searchIndex`, `CONTENT_PERMISSIONS`, the tree helpers                                                                  |
 | `@pravahaone/payload-content/registries`   | `registerBlocks`, `registerListable`, `registerListingVariants`, `registerSearchable`                                                                 |
-| `@pravahaone/payload-content/server`       | `contentServer(getPayload)`: cached reads of the globals and legal documents, `generateMeta`, `sitemap`, the `Redirects` component, the album readers |
-| `@pravahaone/payload-content/api`          | The browser's requests as plain functions: `submitForm`, `exitPreview`, `quickSearch`, `pageSuggestions`                                              |
+| `@pravahaone/payload-content/server`       | `createContentServer(getPayload)`: cached reads of the globals and legal documents, `generateMeta`, `sitemap`, the `Redirects` component, the album readers |
+| `@pravahaone/payload-content/api`          | The browser's requests as plain functions: `submitForm`, `exitPreview`, `fetchPaletteResults`, `fetchPageSuggestions`                                              |
 | `@pravahaone/payload-content/client/react` | Providers and hooks with no markup: `SiteProvider`, `useSite`, `useQuickSearch` and the edit-bar hooks                                                |
-| `@pravahaone/payload-content/lib`          | Helpers safe on the client: `pagePath`, `postPath`, `localizeHref`, `formatByline`, the JSON-LD builders                                              |
+| `@pravahaone/payload-content/lib`          | Helpers safe on the client: `buildPagePath`, `buildPostPath`, `localizeHref`, `formatByline`, the JSON-LD builders                                              |
 | `@pravahaone/payload-content/types`        | `Page`, `Post`, `Header` and the block types, from your generated `payload-types.ts` when you have one                                                |
 | `@pravahaone/payload-content/email`        | `contentEmailBlocks`, which the subscription module takes so a post can be emailed                                                                    |
 | `@pravahaone/payload-content/messages`     | The site's `content` messages, for your app to merge                                                                                                  |
 | `@pravahaone/next/content`                 | The sections: `SiteHeader`, `SiteFooter`, `RenderBlocks`, `RenderHero`, `RichText`, the listing views, `defineRenderers`                              |
 
-The cached reads in `contentServer` keep each entry at most an hour. Every
+The cached reads in `createContentServer` keep each entry at most an hour. Every
 save through Payload clears its entry at once. A seed, a migration or a
 direct database edit does not, so its changes can take up to an hour to
 show. The starter's build starts from an empty data cache, so it renders

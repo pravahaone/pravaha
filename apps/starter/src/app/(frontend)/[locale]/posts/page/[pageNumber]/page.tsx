@@ -4,14 +4,14 @@ import type { RouteArgs } from '@pravahaone/next/views'
 import {
   generatePostIndexMetadata,
   PostIndexPage,
-  postPagesParams,
+  generatePostIndexParams,
 } from '@pravahaone/next/views/content'
 
 export const revalidate = 600
 
 type Args = RouteArgs<{ locale: string; pageNumber: string }>
 
-export const generateStaticParams = () => postPagesParams(config)
+export const generateStaticParams = () => generatePostIndexParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generatePostIndexMetadata({ config, params })

@@ -6,9 +6,9 @@ import type {
   StaticLabel,
 } from 'payload'
 
-import { configOf } from '@pravahaone/shared/payload'
+import { getPayloadConfig } from '@pravahaone/shared/payload'
 
-import { pravahaRegistry } from './registry'
+import { requirePravahaRegistry } from './registry'
 
 /**
  * A value a legal document states that a setting decides, a number or an
@@ -52,7 +52,7 @@ export const registerPolicy = (
     values?: Readonly<Record<string, PolicyValue>>
   },
 ): Config => {
-  const { policy } = pravahaRegistry(config)
+  const { policy } = requirePravahaRegistry(config)
   for (const [name, feature] of Object.entries(features)) {
     policy.features.set(name, feature)
   }
@@ -63,20 +63,21 @@ export const registerPolicy = (
 }
 
 /** Every declared value and feature, by name. */
-export const policyOf = (
+export const getPolicy = (
   source: Config | Payload | SanitizedConfig,
-): PolicyRegistrations => pravahaRegistry(configOf(source)).policy
+): PolicyRegistrations =>
+  requirePravahaRegistry(getPayloadConfig(source)).policy
 
 /**
  * Each declared value as the configuration has it now, by name: `null`
  * where the setting does not apply. A reader that throws is logged and
  * left out, since a value that could not be read is unknown, not gone.
  */
-export const livePolicyValues = async (
+export const getLivePolicyValues = async (
   payload: Payload,
 ): Promise<Map<string, null | string>> => {
   const live = new Map<string, null | string>()
-  for (const [name, value] of policyOf(payload).values) {
+  for (const [name, value] of getPolicy(payload).values) {
     try {
       live.set(name, await value.read(payload))
     } catch (error) {
@@ -90,11 +91,11 @@ export const livePolicyValues = async (
 }
 
 /** The names of the declared features switched on now. */
-export const livePolicyFeatures = async (
+export const getLivePolicyFeatures = async (
   payload: Payload,
 ): Promise<Set<string>> => {
   const on = new Set<string>()
-  for (const [name, feature] of policyOf(payload).features) {
+  for (const [name, feature] of getPolicy(payload).features) {
     if (await Promise.resolve(feature.on(payload)).catch(() => false)) {
       on.add(name)
     }

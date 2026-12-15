@@ -7,29 +7,31 @@ import { getSafeRedirect } from 'payload/shared'
 const ZONES = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC'])
 
 /** A comma-separated list, each entry trimmed and the empty ones dropped. */
-export const envList = (raw: string | undefined): string[] =>
+export const parseEnvList = (raw: string | undefined): string[] =>
   (raw ?? '')
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean)
 
 /** A finite number; a blank or a typo is `undefined`. */
-export const envNumber = (raw: string | undefined): number | undefined => {
+export const parseEnvNumber = (raw: string | undefined): number | undefined => {
   if (raw === undefined || raw.trim() === '') return undefined
   const parsed = Number(raw)
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
 /** A positive whole number (hours, minutes, people); zero, a fraction or a typo is `undefined`. */
-export const envCount = (raw: string | undefined): number | undefined => {
-  const parsed = envNumber(raw)
+export const parseEnvCount = (raw: string | undefined): number | undefined => {
+  const parsed = parseEnvNumber(raw)
   return parsed !== undefined && Number.isInteger(parsed) && parsed > 0
     ? parsed
     : undefined
 }
 
 /** `1`, `on`, `true`, `yes` or `0`, `off`, `false`, `no`, in any case; anything else is `undefined`, as `Boolean('false')` would be `true`. */
-export const envBoolean = (raw: string | undefined): boolean | undefined => {
+export const parseEnvBoolean = (
+  raw: string | undefined,
+): boolean | undefined => {
   const value = raw?.trim().toLowerCase()
   if (value === undefined) return undefined
   if (['1', 'on', 'true', 'yes'].includes(value)) return true
@@ -38,11 +40,11 @@ export const envBoolean = (raw: string | undefined): boolean | undefined => {
 }
 
 /** A billed switch, on for the word `true` alone: not a habitual `1` or `yes`. */
-export const billedSwitch = (value: string | undefined): boolean =>
+export const isExactlyTrue = (value: string | undefined): boolean =>
   value?.trim() === 'true'
 
 /** Returns a zone as this runtime names it, or undefined for one it does not know. */
-export const runtimeZoneOf = (name: string): string | undefined => {
+export const getRuntimezone = (name: string): string | undefined => {
   try {
     return new Intl.DateTimeFormat('en', { timeZone: name }).resolvedOptions()
       .timeZone
@@ -57,11 +59,13 @@ export const runtimeZoneOf = (name: string): string | undefined => {
  * its ICU lists `Asia/Calcutta`, `US/Central`, any case) is given as listed,
  * since a zone field's options are that list.
  */
-export const envZone = (raw: string | undefined): string | undefined => {
+export const parseEnvTimezone = (
+  raw: string | undefined,
+): string | undefined => {
   const value = raw?.trim()
   if (!value) return undefined
   if (ZONES.has(value)) return value
-  const listed = runtimeZoneOf(value)
+  const listed = getRuntimezone(value)
   return listed && ZONES.has(listed) ? listed : undefined
 }
 
@@ -70,7 +74,7 @@ export const envZone = (raw: string | undefined): string | undefined => {
  * `getSafeRedirect` keeps one; a path that would leave the site, a blank or
  * a bare `/` is `undefined`.
  */
-export const envRedirectPath = (
+export const parseEnvRedirectPath = (
   raw: string | undefined,
 ): string | undefined => {
   const value = raw?.trim()

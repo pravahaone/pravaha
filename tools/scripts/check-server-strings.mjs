@@ -5,8 +5,8 @@
 // The server's half, in every module's `src` outside its pages, admin
 // components, mail and PDF templates: an `APIError`, a `PricingError`, or a
 // `Response.json({ error | message })` whose text is a sentence is a
-// finding. The sentence belongs in `refuse(status, key, sentence, values)`
-// or `refusalResponse(...)` from `@pravahaone/shared/payload` (core's
+// finding. The sentence belongs in `createRefusalError(status, key, sentence, values)`
+// or `createRefusalResponse(...)` from `@pravahaone/shared/payload` (core's
 // `./refusals` re-exports them), which send the message key beside it. The status makes no difference: a member reads a
 // 500 too. Two things are not findings:
 //
@@ -20,15 +20,15 @@
 //     line above the statement:
 //       // server-string: <reason>
 //
-// Every key given to `refuse` or `refusalResponse`, and to the sign-in
-// refusals built on them (`requireUser`, `signInRequired`), must be a
+// Every key given to `createRefusalError` or `createRefusalResponse`, and to the sign-in
+// refusals built on them (`requireUser`, `createSignInRequiredResponse`), must be a
 // message in the module's `messages/en.json` (`check-locales` holds the other locales to
 // English), and the values given must be the arguments that message takes.
 //
 // The page's half, in every `.tsx` and `.ts` of `@pravahaone/next`, the
 // sections, and under an opted-in app's `src` outside the admin:
 // reading a sentence out of a response is a finding: `body.message`,
-// `data.error`, `errors[0].message`. `refusalMessage` from
+// `data.error`, `errors[0].message`. `formatRefusalMessage` from
 // `@pravahaone/shared` (through a module's `useRefusalMessage`) takes the
 // parsed body and the caller's own failure sentence, and never shows the
 // server's. This half is a tripwire by name (`body`, `data`, `json`,
@@ -94,22 +94,22 @@ const isSentence = (node) => {
   return !ts.isNumericLiteral(node) && node.kind !== ts.SyntaxKind.NullKeyword
 }
 
-const lineOf = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line
+const getLine = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line
 
 /** True when `// server-string:` stands on the node's line, or the line above its statement. */
 const isMarked = (sf, lines, node) => {
   let statement = node
   while (statement.parent && !ts.isStatement(statement))
     statement = statement.parent
-  const first = lineOf(sf, statement.getStart())
-  const last = lineOf(sf, node.getEnd())
+  const first = getLine(sf, statement.getStart())
+  const last = getLine(sf, node.getEnd())
   for (let line = Math.max(0, first - 1); line <= last; line += 1) {
     if (/(\/\/|\/\*)\s*server-string:\s*\S/.test(lines[line] ?? '')) return true
   }
   return false
 }
 
-const pragmaOf = (text) => {
+const getPragma = (text) => {
   const head = text.split('\n').slice(0, 60).join('\n')
   const match = head.match(
     /\/\/\s*server-strings:\s*(staff|unread)\b\s*[—-]\s*\S/,
@@ -130,18 +130,18 @@ const report = (file, sf, node, what) => {
 
 // ---------------------------------------------------------------- messages
 
-const messagesOf = new Map()
+const getMessagesFor = new Map()
 const messageFor = (key) => {
   const [module] = key.split('.')
-  if (!messagesOf.has(module)) {
+  if (!getMessagesFor.has(module)) {
     const dir = packageDirs(ROOT).find((dir) => basename(dir) === module)
     const path = dir && join(dir, 'messages/en.json')
-    messagesOf.set(
+    getMessagesFor.set(
       module,
       path && existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null,
     )
   }
-  let value = messagesOf.get(module)
+  let value = getMessagesFor.get(module)
   for (const part of key.split('.')) {
     if (value === null || typeof value !== 'object') return undefined
     value = value[part]
@@ -150,7 +150,7 @@ const messageFor = (key) => {
 }
 
 /** The argument names of an ICU message, nested `plural`/`select` branches included. */
-const argumentsOf = (message) => {
+const getArguments = (message) => {
   const names = new Set()
   for (const match of message.matchAll(/\{\s*([A-Za-z_]\w*)\s*(?=[,}])/g))
     names.add(match[1])
@@ -165,14 +165,14 @@ const CONSTRUCTORS = /packages[\\/]shared[\\/]src[\\/]payload[\\/]refusals\.ts$/
 const checkServerFile = (file) => {
   const text = readFileSync(file, 'utf8')
   if (
-    !/APIError|PricingError|Response\.json|refuse\(|refusalResponse\(|requireUser\(|signInRequired\(/.test(
+    !/APIError|PricingError|Response\.json|createRefusalError\(|createRefusalResponse\(|requireUser\(|createSignInRequiredResponse\(/.test(
       text,
     )
   )
     return
   const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true)
   const lines = text.split('\n')
-  const excused = pragmaOf(text) !== null
+  const excused = getPragma(text) !== null
 
   const visit = (node) => {
     if (ts.isNewExpression(node) && ts.isIdentifier(node.expression)) {
@@ -221,7 +221,10 @@ const checkServerFile = (file) => {
         }
       }
 
-      if (callee === 'requireUser' || callee === 'signInRequired') {
+      if (
+        callee === 'requireUser' ||
+        callee === 'createSignInRequiredResponse'
+      ) {
         const keyNode = node.arguments[callee === 'requireUser' ? 1 : 0]
         if (!keyNode || !ts.isStringLiteralLike(keyNode)) {
           if (!CONSTRUCTORS.test(file))
@@ -241,7 +244,10 @@ const checkServerFile = (file) => {
         }
       }
 
-      if (callee === 'refuse' || callee === 'refusalResponse') {
+      if (
+        callee === 'createRefusalError' ||
+        callee === 'createRefusalResponse'
+      ) {
         const [, keyNode, , last] = node.arguments
         if (!keyNode || !ts.isStringLiteralLike(keyNode)) {
           // The constructors' own module passes its callers' keys through.
@@ -262,9 +268,9 @@ const checkServerFile = (file) => {
               `no message "${keyNode.text}" in its module's messages/en.json`,
             )
           } else {
-            let valuesNode = callee === 'refuse' ? last : undefined
+            let valuesNode = callee === 'createRefusalError' ? last : undefined
             if (
-              callee === 'refusalResponse' &&
+              callee === 'createRefusalResponse' &&
               last &&
               ts.isObjectLiteralExpression(last)
             ) {
@@ -275,7 +281,7 @@ const checkServerFile = (file) => {
               )
               valuesNode = values?.initializer
             }
-            const wanted = argumentsOf(message)
+            const wanted = getArguments(message)
             if (valuesNode && !ts.isObjectLiteralExpression(valuesNode)) {
               report(
                 file,
@@ -363,7 +369,7 @@ const checkPageFile = (file) => {
           file,
           sf,
           node,
-          `${node.getText(sf).replace(/\s+/g, ' ')} reads a sentence out of a response; use refusalMessage`,
+          `${node.getText(sf).replace(/\s+/g, ' ')} reads a sentence out of a response; use formatRefusalMessage`,
         )
       }
     }
@@ -389,10 +395,10 @@ for (const dir of apps) {
   }
 }
 
-const groupOf = (file) => file.split('/').slice(0, 2).join('/')
+const getGroup = (file) => file.split('/').slice(0, 2).join('/')
 const counts = {}
 for (const finding of findings)
-  counts[groupOf(finding.file)] = (counts[groupOf(finding.file)] ?? 0) + 1
+  counts[getGroup(finding.file)] = (counts[getGroup(finding.file)] ?? 0) + 1
 
 const args = process.argv.slice(2)
 
@@ -438,7 +444,7 @@ for (const group of [...groups].sort()) {
   if (now > allowed) {
     failed = true
     for (const finding of findings.filter(
-      (candidate) => groupOf(candidate.file) === group,
+      (candidate) => getGroup(candidate.file) === group,
     )) {
       console.error(
         `${finding.file}:${finding.line}:${finding.column}  ${finding.what}`,

@@ -2,7 +2,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { donationMessages } from '@pravahaone/payload-donation/messages'
+import { getDonationMessages } from '@pravahaone/payload-donation/messages'
 
 import { VerifyClient } from '../../src/donation/verify-client'
 
@@ -15,7 +15,7 @@ vi.mock('@pravahaone/payload-donation/client/react', () => ({
   useLetterVerification: () => ({ data: answer.data, isError: false }),
 }))
 
-const en = (await donationMessages('en')) as AbstractIntlMessages
+const en = (await getDonationMessages('en')) as AbstractIntlMessages
 
 /** The page as it reads for what the endpoint answered. */
 const draw = (data: Record<string, unknown>): string => {
@@ -28,7 +28,7 @@ const draw = (data: Record<string, unknown>): string => {
 }
 
 describe('the page that verifies a printed code', () => {
-  it('says a receipt whose gift no longer stands was issued and withdrawn, and shows nothing of the gift', () => {
+  it('says a receipt whose donation no longer stands was issued and withdrawn, and shows nothing of the donation', () => {
     const page = draw({
       legalName: 'Example Organization',
       type: 'donation',

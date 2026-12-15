@@ -6,11 +6,11 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
   PostalAddressFields,
-  postalAddressForEdit,
-  postalAddressForSave,
-  postalAddressLine,
-  postalAddressProblems,
-  problemsAfterEdit,
+  resolvePostalAddressSubdivision,
+  normalizePostalAddress,
+  formatOneLinePostalAddress,
+  getPostalAddressProblems,
+  omitEditedProblems,
   type PostalAddressProblems,
 } from '@pravahaone/next/profile'
 import type { ShippingAddressInput } from '@pravahaone/payload-store/lib'
@@ -19,8 +19,9 @@ import { Button } from '@pravahaone/ui/components/ui/button'
 
 /**
  * A shipping address given for this order: who receives it and where, in
- * any country, kept on the order; the summary says where the store's rates
- * do not ship. A guest's is never saved; a member may also save its
+ * any country, in the account page's address form and held to the same
+ * country's rules, kept on the order; the summary says where the store's
+ * rates do not ship. A guest's is never saved; a member may also save its
  * address to their profile (`onSaveToProfile`), the one address book. Once
  * given it reads as one line the customer may change.
  */
@@ -33,8 +34,10 @@ export const CheckoutGuestAddress = ({
 }: {
   defaultCountry: CountryCode
   given: null | ShippingAddressInput
-  /** Who receives it, filled in before anything is given: a member's own name and phone. */
-  initial?: Pick<ShippingAddressInput, 'firstName' | 'lastName' | 'phone'>
+  /**
+   * Who receives it, filled in before anything is given: a member's own name.
+   */
+  initial?: Pick<ShippingAddressInput, 'recipient'>
   /**
    * Called with the address given, and with null when the customer changes it.
    */
@@ -52,43 +55,34 @@ export const CheckoutGuestAddress = ({
 
   const form = usePravahaForm({
     defaultValues: {
-      address: postalAddressForEdit({
-        city: given?.city ?? '',
+      address: resolvePostalAddressSubdivision({
         country: given?.country ?? defaultCountry,
-        dependentLocality: '',
-        extendedAddress: given?.addressLine2 ?? '',
+        dependentLocality: given?.dependentLocality ?? '',
+        extendedAddress: given?.extendedAddress ?? '',
+        locality: given?.locality ?? '',
         postalCode: given?.postalCode ?? '',
-        state: given?.state ?? '',
-        streetAddress: given?.addressLine1 ?? '',
+        region: given?.region ?? '',
+        streetAddress: given?.streetAddress ?? '',
       }),
-      company: given?.company ?? '',
-      firstName: given?.firstName ?? initial?.firstName ?? '',
-      lastName: given?.lastName ?? initial?.lastName ?? '',
-      phone: given?.phone ?? initial?.phone ?? '',
+      organization: given?.organization ?? '',
+      recipient: given?.recipient ?? initial?.recipient ?? '',
       saveToProfile: false,
     },
     onSubmit: async ({ value }) => {
-      const found = postalAddressProblems(value.address)
+      const found = getPostalAddressProblems(value.address)
       setProblems(found)
-      if (Object.keys(found).length > 0 || !value.firstName.trim()) return
-      const saved = postalAddressForSave(value.address)
+      if (Object.keys(found).length > 0 || !value.recipient.trim()) return
+      const saved = normalizePostalAddress(value.address)
       const address: ShippingAddressInput = {
-        addressLine1: saved.streetAddress,
-        // An order's address has no line of its own for a neighborhood or
-        // district; it goes on the second line, which prints below the
-        // street, where the countries that have one put it.
-        addressLine2:
-          [saved.extendedAddress, saved.dependentLocality]
-            .filter(Boolean)
-            .join(', ') || null,
-        city: saved.city,
-        company: value.company.trim() || null,
         country: saved.country,
-        firstName: value.firstName.trim(),
-        lastName: value.lastName.trim() || null,
-        phone: value.phone.trim() || null,
+        dependentLocality: saved.dependentLocality || null,
+        extendedAddress: saved.extendedAddress || null,
+        locality: saved.locality || null,
+        organization: value.organization.trim() || null,
         postalCode: saved.postalCode || null,
-        state: saved.state || null,
+        recipient: value.recipient.trim(),
+        region: saved.region || null,
+        streetAddress: saved.streetAddress,
       }
       // The order takes the address either way; a profile that could not
       // be saved is said, and blocks nothing.
@@ -104,18 +98,18 @@ export const CheckoutGuestAddress = ({
     return (
       <div className="flex flex-col gap-2 rounded-md border p-3 text-sm">
         <span>
-          {[given.firstName, given.lastName].filter(Boolean).join(' ')}
+          {[given.recipient, given.organization].filter(Boolean).join(', ')}
         </span>
         <span className="opacity-70">
-          {postalAddressLine(
+          {formatOneLinePostalAddress(
             {
-              city: given.city,
               country: given.country,
-              dependentLocality: '',
-              extendedAddress: given.addressLine2 ?? '',
+              dependentLocality: given.dependentLocality ?? '',
+              extendedAddress: given.extendedAddress ?? '',
+              locality: given.locality ?? '',
               postalCode: given.postalCode ?? '',
-              state: given.state ?? '',
-              streetAddress: given.addressLine1,
+              region: given.region ?? '',
+              streetAddress: given.streetAddress,
             },
             { defaultCountry, locale },
           )}
@@ -139,29 +133,22 @@ export const CheckoutGuestAddress = ({
   return (
     <form.AppForm>
       <form.FormRoot className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-3">
-          <form.AppField name="firstName">
-            {(field) => (
-              <field.TextField
-                id="checkout-guest-first-name"
-                label={t('firstName')}
-                required
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="lastName">
-            {(field) => (
-              <field.TextField
-                id="checkout-guest-last-name"
-                label={t('lastName')}
-              />
-            )}
-          </form.AppField>
-        </div>
-
-        <form.AppField name="company">
+        <form.AppField name="recipient">
           {(field) => (
-            <field.TextField id="checkout-guest-company" label={t('company')} />
+            <field.TextField
+              id="checkout-guest-recipient"
+              label={t('recipient')}
+              required
+            />
+          )}
+        </form.AppField>
+
+        <form.AppField name="organization">
+          {(field) => (
+            <field.TextField
+              id="checkout-guest-organization"
+              label={t('organization')}
+            />
           )}
         </form.AppField>
 
@@ -172,7 +159,7 @@ export const CheckoutGuestAddress = ({
               locale={locale}
               onChange={(next) => {
                 setProblems((current) =>
-                  problemsAfterEdit(current, field.state.value, next),
+                  omitEditedProblems(current, field.state.value, next),
                 )
                 field.handleChange(next)
               }}
@@ -181,16 +168,6 @@ export const CheckoutGuestAddress = ({
             />
           )}
         </form.Field>
-
-        <form.AppField name="phone">
-          {(field) => (
-            <field.TextField
-              id="checkout-guest-phone"
-              label={t('phone')}
-              type="tel"
-            />
-          )}
-        </form.AppField>
 
         {onSaveToProfile ? (
           <form.AppField name="saveToProfile">

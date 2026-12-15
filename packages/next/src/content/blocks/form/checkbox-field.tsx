@@ -10,7 +10,7 @@ import type { CheckboxField } from '@payloadcms/plugin-form-builder/types'
 import { Checkbox as CheckboxUi } from '@pravahaone/ui/components/ui/checkbox'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
@@ -35,7 +35,7 @@ export function Checkbox({
         <CheckboxUi
           defaultChecked={defaultValue}
           id={name}
-          {...invalidProps(name, errors)}
+          {...getInvalidFieldProps(name, errors)}
           {...props}
           onCheckedChange={(checked) => {
             setValue(props.name, checked)
@@ -46,7 +46,7 @@ export function Checkbox({
           {label}
         </Label>
       </div>
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

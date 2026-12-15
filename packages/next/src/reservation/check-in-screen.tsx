@@ -7,18 +7,22 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import type { Outcome } from '@pravahaone/core/api'
-import { zoneOptions, refusalOf } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions, getRefusal } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import {
   useFormattingLocale,
   useSiteFormatter,
   type SiteFormatter,
 } from '@pravahaone/next/content'
-import { formatAmount, minorOf, typedOf } from '@pravahaone/payload-payment/lib'
+import {
+  formatAmount,
+  parseAmount,
+  formatAmountInput,
+} from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
   changeRegistration,
-  checkIn as checkInAtDesk,
+  checkInAttendees as checkInAtDesk,
   recordCheckInPayment,
   recordCheckInWaiver,
   undoCheckIn,
@@ -38,19 +42,25 @@ import {
   CheckInPaymentForm,
   type CheckInPayment,
 } from './check-in-payment-form'
-import { sessionName } from './session-name'
+import { formatSessionName } from './format-session-name'
 
 // On the venue's clock (the event's location's zone), whatever the phone's.
 const timeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
-  format.dateTime(new Date(iso), zoneOptions({ timeStyle: 'short' }, timeZone))
+  format.dateTime(
+    new Date(iso),
+    buildDateTimeFormatOptions({ timeStyle: 'short' }, timeZone),
+  )
 
 const dateLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
-  format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, timeZone))
+  format.dateTime(
+    new Date(iso),
+    buildDateTimeFormatOptions({ dateStyle: 'medium' }, timeZone),
+  )
 
 const dateTimeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
   format.dateTime(
     new Date(iso),
-    zoneOptions(
+    buildDateTimeFormatOptions(
       {
         dateStyle: 'medium',
         timeStyle: 'short',
@@ -179,7 +189,7 @@ export function CheckInScreen({
         if (!outcome.ok) {
           setError(refusal(outcome.refused, t('failed')))
           setOverCapacity(
-            refusalOf(outcome.refused)?.key ===
+            getRefusal(outcome.refused)?.key ===
               'reservation.refusals.checkIn.overCapacity',
           )
           return false
@@ -203,7 +213,7 @@ export function CheckInScreen({
     act(() => undoCheckIn(registration.id, checkInId), t('undone'))
 
   const pay = ({ amount, method, reference }: CheckInPayment) => {
-    const minor = minorOf(amount, registration.payment.currency) ?? 0
+    const minor = parseAmount(amount, registration.payment.currency) ?? 0
     // The server refuses this too, but a refusal carries no amount, so the
     // page that lets the desk type one says the bound.
     if (minor > owing) {
@@ -292,7 +302,7 @@ export function CheckInScreen({
           {dateTimeLabel(
             session.startTime,
             format,
-            registration.event.timeZone,
+            registration.event.timezone,
           )}
         </legend>
         <ul className="flex flex-col gap-2 text-sm">
@@ -324,7 +334,7 @@ export function CheckInScreen({
                         time: timeLabel(
                           row.at,
                           format,
-                          registration.event.timeZone,
+                          registration.event.timezone,
                         ),
                       })}
                     </span>
@@ -372,7 +382,7 @@ export function CheckInScreen({
               time: dateTimeLabel(
                 session.opensAt,
                 format,
-                registration.event.timeZone,
+                registration.event.timezone,
               ),
             })}
           </p>
@@ -387,10 +397,10 @@ export function CheckInScreen({
             {named
               ? t('checkInFor', {
                   count: chosen.length,
-                  session: sessionName(
+                  session: formatSessionName(
                     session,
                     format,
-                    registration.event.timeZone,
+                    registration.event.timezone,
                   ),
                 })
               : t('checkIn', { count: chosen.length })}
@@ -574,13 +584,13 @@ export function CheckInScreen({
               {dateLabel(
                 registration.stay.stay.arrival,
                 format,
-                registration.event.timeZone,
+                registration.event.timezone,
               )}{' '}
               –{' '}
               {dateLabel(
                 registration.stay.stay.departure,
                 format,
-                registration.event.timeZone,
+                registration.event.timezone,
               )}
             </p>
           ) : null}
@@ -624,7 +634,7 @@ export function CheckInScreen({
                         {dateTimeLabel(
                           entry.at,
                           format,
-                          registration.event.timeZone,
+                          registration.event.timezone,
                         )}
                         {entry.by ? ` · ${entry.by}` : ''}
                         {entry.reference ? ` · ${entry.reference}` : ''}
@@ -642,7 +652,10 @@ export function CheckInScreen({
         registration.payment.status !== 'processing' &&
         (holds || waiting) ? (
           <CheckInPaymentForm
-            initialAmount={typedOf(owing, registration.payment.currency)}
+            initialAmount={formatAmountInput(
+              owing,
+              registration.payment.currency,
+            )}
             onTake={pay}
             pending={busy}
           />
@@ -659,7 +672,7 @@ export function CheckInScreen({
                 ? dateTimeLabel(
                     registration.waiver.acceptedAt,
                     format,
-                    registration.event.timeZone,
+                    registration.event.timezone,
                   )
                 : '-',
               locale: languageName(

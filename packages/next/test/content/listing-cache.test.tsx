@@ -14,8 +14,8 @@ vi.mock('next/cache', () => ({
 }))
 
 vi.mock('@pravahaone/payload-content/server/listing', () => ({
-  listingContext: () => ({}),
-  listingItems: async () => [],
+  getListingContext: () => ({}),
+  getListingItems: async () => [],
 }))
 
 const { ListingBlock } = await import('../../src/content/blocks/listing')

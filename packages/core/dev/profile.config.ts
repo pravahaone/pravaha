@@ -7,7 +7,7 @@ import { buildConfig } from 'payload'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
 import { mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
@@ -44,7 +44,7 @@ export default buildConfig({
     // names the sink on the options it finds on the config.
     messagingPlugin({ site: mailSite(config) }),
     profilePlugin({
-      access: fromRoles(PROFILE_PERMISSIONS),
+      access: createRolePermissions(PROFILE_PERMISSIONS),
       documents: {
         staticDir: path.resolve(dirname, 'private-uploads/documents'),
       },

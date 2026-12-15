@@ -2,7 +2,7 @@ import { createTranslator } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { VerifyEmailPage } from '../../src/views/auth/verify-email'
 
@@ -14,14 +14,14 @@ vi.mock('@pravahaone/payload-profile/auth', () => ({
 }))
 
 vi.mock('../../src/views/shared/site', () => ({
-  localeIn: async (_config: unknown, locale: string) => locale,
-  pageMetadata: () => async () => ({}),
-  payloadOf: async () => ({}),
-  searchParam: (value: string | string[] | undefined) =>
+  requireLocale: async (_config: unknown, locale: string) => locale,
+  createMetadataGenerator: () => async () => ({}),
+  loadPayload: async () => ({}),
+  getSearchParam: (value: string | string[] | undefined) =>
     (Array.isArray(value) ? value[0] : value) ?? null,
 }))
 
-const en = await profileMessages('en')
+const en = await getProfileMessages('en')
 
 vi.mock('next-intl/server', () => ({
   getTranslations: async ({ namespace }: { namespace: string }) =>
@@ -55,7 +55,7 @@ describe('the page a verification mail opens', () => {
 
     expect(html).toContain('An account was just created with pat@example.test.')
     expect(html).toContain(
-      'Earlier gifts, registrations and orders made with it will appear in that account.',
+      'Earlier donations, registrations and orders made with it will appear in that account.',
     )
     expect(html).toContain('do nothing')
     // A form a person submits; a scanner that fetches the page sends nothing.

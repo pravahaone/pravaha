@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { idOf } from '@pravahaone/core/lib'
+import { getId } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -11,7 +11,10 @@ import {
   type PartyMember,
 } from '@pravahaone/payload-reservation/api'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
-import { refuseForm, usePravahaForm } from '@pravahaone/ui/components/form/form'
+import {
+  showFormError,
+  usePravahaForm,
+} from '@pravahaone/ui/components/form/form'
 import { Button } from '@pravahaone/ui/components/ui/button'
 import {
   Dialog,
@@ -23,9 +26,9 @@ import {
 } from '@pravahaone/ui/components/ui/dialog'
 
 import {
-  stayDetailsBody,
+  buildStayDetailsBody,
   StayDetailsFields,
-  stayDetailsProblem,
+  getStayDetailsProblem,
   type StayDetails,
 } from './stay-details-fields'
 
@@ -39,11 +42,14 @@ export type EditableReservation = {
   travelNotes?: null | string
 }
 
-/** The details as the reservation holds them, for the form to start from. */
-const detailsOf = (reservation: EditableReservation): StayDetails => ({
+/**
+ * Returns the details as the reservation holds them, for the form to start
+ * from.
+ */
+const getStayDetails = (reservation: EditableReservation): StayDetails => ({
   gender: reservation.gender ?? '',
   party: (reservation.party ?? []).map((member) => ({
-    account: idOf(member.account) ?? null,
+    account: getId(member.account) ?? null,
     ageGroup: member.ageGroup ?? '',
     gender: member.gender ?? '',
     id: member.id ?? null,
@@ -55,6 +61,12 @@ const detailsOf = (reservation: EditableReservation): StayDetails => ({
   travelNotes: reservation.travelNotes ?? '',
 })
 
+/**
+ * The dialog in which a guest changes an open reservation themselves: the
+ * party and the details, never the dates or the room, which a coordinator
+ * reschedules. The server enforces the deadline for such changes; the
+ * dialog shows its refusal as it comes.
+ */
 export const EditReservationDialog = ({
   ageOfMajority,
   genders,
@@ -76,26 +88,26 @@ export const EditReservationDialog = ({
   const [open, setOpen] = useState(false)
 
   const form = usePravahaForm({
-    defaultValues: { details: detailsOf(reservation) },
+    defaultValues: { details: getStayDetails(reservation) },
     onSubmit: async ({ formApi, value }) => {
       try {
         const outcome = await changeStay(
           reservation.id,
-          stayDetailsBody(value.details),
+          buildStayDetailsBody(value.details),
         )
         if (!outcome.ok) {
-          refuseForm(formApi, refusal(outcome.refused, t('saveFailed')))
+          showFormError(formApi, refusal(outcome.refused, t('saveFailed')))
           return
         }
         await onSaved()
         setOpen(false)
       } catch {
-        refuseForm(formApi, tCommon('unreachable'))
+        showFormError(formApi, tCommon('unreachable'))
       }
     },
     validators: {
       onSubmit: ({ value }) =>
-        stayDetailsProblem(value.details, {
+        getStayDetailsProblem(value.details, {
           incomplete: tParty('incomplete'),
           purpose: tForm('errors.purpose'),
           purposeOther: tForm('errors.purposeOther'),
@@ -109,7 +121,7 @@ export const EditReservationDialog = ({
       onOpenChange={(next) => {
         setOpen(next)
         // Each opening starts from the reservation as it is now.
-        if (next) form.reset({ details: detailsOf(reservation) })
+        if (next) form.reset({ details: getStayDetails(reservation) })
       }}
     >
       <DialogTrigger

@@ -4,9 +4,9 @@ import type { EmailAdapter } from 'payload'
 
 import type { ConfigDomain } from '@pravahaone/core/env'
 import { describeConfig } from '@pravahaone/core/env'
-import { pravahaRegistry } from '@pravahaone/core/plugin'
-import { profileOptions } from '@pravahaone/payload-profile/options'
-import { subscriptionOptions } from '@pravahaone/payload-subscription/options'
+import { requirePravahaRegistry } from '@pravahaone/core/plugin'
+import { getProfileOptions } from '@pravahaone/payload-profile/options'
+import { getSubscriptionOptions } from '@pravahaone/payload-subscription/options'
 
 /**
  * One environment, read twice: by `payload.config.ts`, inline, into each
@@ -32,7 +32,11 @@ const VARIABLES = [
   'RESEND_WEBHOOK_SECRET',
 ]
 
-const valueOf = (domains: ConfigDomain[], name: string, domain?: string) => {
+const getFieldValue = (
+  domains: ConfigDomain[],
+  name: string,
+  domain?: string,
+) => {
   const entry = domains
     .filter((candidate) => !domain || candidate.domain === domain)
     .flatMap((candidate) => candidate.entries)
@@ -48,9 +52,9 @@ const readWith = async (env: Record<string, string>) => {
   const config = await (await import('@/payload.config')).default
   return {
     delivery: await import('@/adapters/delivery'),
-    newsletter: subscriptionOptions(config),
-    options: profileOptions(config),
-    report: describeConfig(pravahaRegistry(config).describers),
+    newsletter: getSubscriptionOptions(config),
+    options: getProfileOptions(config),
+    report: describeConfig(requirePravahaRegistry(config).describers),
   }
 }
 
@@ -59,45 +63,45 @@ const expectAgreement = async (env: Record<string, string>) => {
   const email = delivery.emailAdapter as EmailAdapter | undefined
   // Resend's adapter calls itself `resend-rest`.
   expect(email?.({ payload: undefined as never }).name).toBe(
-    valueOf(report, 'adapter', 'email') === 'resend'
+    getFieldValue(report, 'adapter', 'email') === 'resend'
       ? 'resend-rest'
       : undefined,
   )
   const { auth, crypto, recovery, signup, social } = options
   expect(String(recovery.windowDays)).toBe(
-    valueOf(report, 'recovery window (days)'),
+    getFieldValue(report, 'recovery window (days)'),
   )
   expect(newsletter.replyTo || "(the sender's address)").toBe(
-    valueOf(report, 'reply-to'),
+    getFieldValue(report, 'reply-to'),
   )
   expect(
     newsletter.webhook.secret
       ? 'set'
       : '(unset: the webhook answers 500, and Resend retries)',
-  ).toBe(valueOf(report, 'delivery-event secret'))
+  ).toBe(getFieldValue(report, 'delivery-event secret'))
   expect(String(signup.requireFirstName)).toBe(
-    valueOf(report, 'require first name on signup'),
+    getFieldValue(report, 'require first name on signup'),
   )
   expect(signup.defaultTimezone ?? '(none)').toBe(
-    valueOf(report, 'default timezone'),
+    getFieldValue(report, 'default timezone'),
   )
   expect(signup.defaultPostLoginPath || '(locale home page)').toBe(
-    valueOf(report, 'default post-login path'),
+    getFieldValue(report, 'default post-login path'),
   )
   expect(auth.ipAddress.ipAddressHeaders?.join(', ') ?? 'x-forwarded-for').toBe(
-    valueOf(report, 'address headers'),
+    getFieldValue(report, 'address headers'),
   )
   expect(auth.ipAddress.trustedProxies?.join(', ') ?? '(none)').toBe(
-    valueOf(report, 'trusted proxies'),
+    getFieldValue(report, 'trusted proxies'),
   )
   expect(String(crypto.encryptionKeys.length)).toBe(
-    valueOf(report, 'encryption keys'),
+    getFieldValue(report, 'encryption keys'),
   )
   expect(social.google ? 'on' : 'off').toBe(
-    valueOf(report, 'sign in with Google'),
+    getFieldValue(report, 'sign in with Google'),
   )
   expect(social.apple ? 'on' : 'off').toBe(
-    valueOf(report, 'sign in with Apple'),
+    getFieldValue(report, 'sign in with Apple'),
   )
   return options
 }

@@ -7,10 +7,10 @@
  * configs in one process never share them; declaring one thing twice is
  * harmless, two things under one key an error. Nothing but `payload/shared`
  * is imported from Payload at run time; a client component asks
- * `currentUserCan`.
+ * `hasListedCapability`.
  */
 
-import { idOf } from '@pravahaone/shared'
+import { getId } from '@pravahaone/shared'
 
 /**
  * Words a module states a role or a capability in: English, or a record by
@@ -20,7 +20,7 @@ import { idOf } from '@pravahaone/shared'
 export type Words = string | Record<string, string>
 
 /** The words in `language`, else in English. */
-export const wordsIn = (words: Words, language = 'en'): string =>
+export const getWords = (words: Words, language = 'en'): string =>
   typeof words === 'string' ? words : (words[language] ?? words.en ?? '')
 
 /** What a check names: `<module>.<act>`. */
@@ -123,7 +123,7 @@ export type AccessSource =
   | { custom?: Record<string, unknown> }
   | { payload: { config: { custom?: Record<string, unknown> } } }
 
-const configOf = (source: AccessSource) =>
+const getSourceConfig = (source: AccessSource) =>
   'payload' in source
     ? source.payload.config
     : 'config' in source
@@ -137,9 +137,12 @@ const NONE = createAccessRegistry()
  * The declarations of the config `source` carries, where `pravaha()` keeps
  * them; a config without it declares nothing.
  */
-export const accessOf = (source: AccessSource): AccessRegistry =>
-  (configOf(source).custom?.pravaha as { access?: AccessRegistry } | undefined)
-    ?.access ?? NONE
+export const getAccessRegistry = (source: AccessSource): AccessRegistry =>
+  (
+    getSourceConfig(source).custom?.pravaha as
+      | { access?: AccessRegistry }
+      | undefined
+  )?.access ?? NONE
 
 /** The one sitewide role: every capability, and alone in assigning roles. */
 export const SUPERUSER_ROLE = 'core:superuser'
@@ -168,7 +171,8 @@ export const REMOVE_ACCOUNTS_CAPABILITY = 'core.removeAccounts'
 const CAPABILITY_KEY = /^[a-z][a-z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/
 const ROLE_NAME = /^[a-z][a-z0-9-]*$/
 
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+const isSameDeclaration = (a: unknown, b: unknown) =>
+  JSON.stringify(a) === JSON.stringify(b)
 
 /** Declare a module's capabilities. See `registerCapabilities` in `@pravahaone/core/plugin`. */
 export const declareCapabilities = (
@@ -182,7 +186,7 @@ export const declareCapabilities = (
         `Capability "${key}" is not of the form <module>.<act> (${module}).`,
       )
     }
-    if (!wordsIn(description).trim()) {
+    if (!getWords(description).trim()) {
       throw new Error(`Capability "${key}" needs a description (${module}).`)
     }
     if (audience && !audience.label.trim()) {
@@ -198,7 +202,7 @@ export const declareCapabilities = (
       ...(scope ? { scope } : {}),
     }
     const existing = registry.capabilities.get(key)
-    if (existing && !same(existing, declared)) {
+    if (existing && !isSameDeclaration(existing, declared)) {
       throw new Error(
         `Capability "${key}" is declared twice, differently (${existing.module}, ${module}).`,
       )
@@ -211,7 +215,7 @@ export const declareCapabilities = (
  * Every capability declared as an audience, in the order declared: what a
  * wall's select offers beside `public` and `member`.
  */
-export const declaredAudiences = (
+export const getDeclaredAudiences = (
   registry: AccessRegistry,
 ): AudienceDeclaration[] =>
   [...registry.capabilities.values()].flatMap(({ audience, key, module }) =>
@@ -245,7 +249,7 @@ export const declareRoles = (
         `Role "${module}:${role.key}" is not of the form <module>:<role>.`,
       )
     }
-    if (!wordsIn(role.label).trim() || !wordsIn(role.description).trim()) {
+    if (!getWords(role.label).trim() || !getWords(role.description).trim()) {
       throw new Error(
         `Role "${module}:${role.key}" needs a label and a description: the admin's Roles view is made from them.`,
       )
@@ -270,7 +274,7 @@ export const declareRoles = (
       scope: role.scope ?? 'site',
     }
     const existing = registry.roles.get(key)
-    if (existing && !same(existing, declared)) {
+    if (existing && !isSameDeclaration(existing, declared)) {
       throw new Error(`Role "${key}" is declared twice, differently.`)
     }
     registry.roles.set(key, declared)
@@ -281,7 +285,7 @@ export const declareRoles = (
  * Every role's capabilities must have been declared by someone. Run once
  * the last plugin has registered (`pravaha()` does, when Payload starts).
  */
-export const undeclaredGrants = ({
+export const getUndeclaredGrants = ({
   capabilities,
   roles,
 }: AccessRegistry): string[] => {
@@ -310,7 +314,7 @@ export type GrantRow = {
 }
 
 /** Returns a document's grants, or none where it has none. */
-export const grantsOf = (doc: unknown): GrantRow[] => {
+export const getGrants = (doc: unknown): GrantRow[] => {
   const grants = (doc as { grants?: unknown } | null | undefined)?.grants
   return Array.isArray(grants) ? (grants as GrantRow[]) : []
 }
@@ -319,9 +323,9 @@ export const grantsOf = (doc: unknown): GrantRow[] => {
  * Returns the ids a relationship list holds, as text and sorted, leaving out
  * anything that is no id.
  */
-export const idsOf = (values: unknown): string[] =>
+export const getIds = (values: unknown): string[] =>
   (Array.isArray(values) ? values : [])
-    .map((value) => idOf(value))
+    .map((value) => getId(value))
     .filter((id) => id !== undefined)
     .map(String)
     .sort()
@@ -334,7 +338,7 @@ type UserWithGrants = {
 /** A grant that counts: its role, and for a per-location role where it holds. */
 type GrantHeld = { locations: string[]; role: RoleDeclaration }
 
-const lapsed = (until: null | string | undefined, now: number): boolean => {
+const hasLapsed = (until: null | string | undefined, now: number): boolean => {
   if (!until) return false
   const at = Date.parse(until)
   // A date that cannot be read ends the grant: a mistake fails closed.
@@ -346,7 +350,7 @@ const lapsed = (until: null | string | undefined, now: number): boolean => {
  * enabled, and for a per-location role naming a location; a grant of one
  * that names none holds nowhere.
  */
-const grantsHeld = (
+const getGrantsHeld = (
   { roles }: AccessRegistry,
   user: unknown,
   now: number,
@@ -355,22 +359,22 @@ const grantsHeld = (
   if (!Array.isArray(grants)) return []
   return grants.flatMap((grant) => {
     if (!grant || typeof grant.role !== 'string') return []
-    if (lapsed(grant.until, now)) return []
+    if (hasLapsed(grant.until, now)) return []
     const role = roles.get(grant.role)
     if (!role?.enabled) return []
-    const locations = role.scope === 'location' ? idsOf(grant.locations) : []
+    const locations = role.scope === 'location' ? getIds(grant.locations) : []
     if (role.scope === 'location' && locations.length === 0) return []
     return [{ locations, role }]
   })
 }
 
-/** The grants among `grantsHeld` that count, two-step verification read as `rolesInForce` says. */
-const grantsInForce = (
+/** The grants among `getGrantsHeld` that count, two-step verification read as `getRolesInForce` says. */
+const getGrantsInForce = (
   registry: AccessRegistry,
   user: unknown,
   now = Date.now(),
 ): GrantHeld[] => {
-  const held = grantsHeld(registry, user, now)
+  const held = getGrantsHeld(registry, user, now)
   if (!registry.enforceTwoFactor) return held
   const enrolled = Boolean(
     (user as null | undefined | UserWithGrants)?.twoFactorEnabled,
@@ -378,7 +382,7 @@ const grantsInForce = (
   return held.filter(({ role }) => enrolled || !role.requires.twoFactor)
 }
 
-const distinctRoles = (grants: GrantHeld[]): RoleDeclaration[] => [
+const getDistinctRoles = (grants: GrantHeld[]): RoleDeclaration[] => [
   ...new Map(grants.map(({ role }) => [role.key, role])).values(),
 ]
 
@@ -386,22 +390,22 @@ const distinctRoles = (grants: GrantHeld[]): RoleDeclaration[] => [
  * The roles `user` holds now: granted, not past `until`, declared and enabled.
  * The lapse is read at the check and by no job; a non-user holds none.
  */
-export const rolesHeld = (
+export const getRolesHeld = (
   registry: AccessRegistry,
   user: unknown,
   now = Date.now(),
-): RoleDeclaration[] => distinctRoles(grantsHeld(registry, user, now))
+): RoleDeclaration[] => getDistinctRoles(getGrantsHeld(registry, user, now))
 
 /**
- * The roles among `rolesHeld` whose capabilities count: a role that asks
+ * The roles among `getRolesHeld` whose capabilities count: a role that asks
  * for two-step verification is inert until its holder has enrolled, once
  * the site enforces that (`access.enforceTwoFactor`).
  */
-export const rolesInForce = (
+export const getRolesInForce = (
   registry: AccessRegistry,
   user: unknown,
   now = Date.now(),
-): RoleDeclaration[] => distinctRoles(grantsInForce(registry, user, now))
+): RoleDeclaration[] => getDistinctRoles(getGrantsInForce(registry, user, now))
 
 /**
  * Where `grants` hold `capability`: `true` everywhere, else the locations of
@@ -409,7 +413,7 @@ export const rolesInForce = (
  * capability not declared per location holds everywhere through any grant
  * that bundles it.
  */
-const scopeIn = (
+const getGrantsScope = (
   registry: AccessRegistry,
   grants: GrantHeld[],
   capability: string,
@@ -430,68 +434,66 @@ const scopeIn = (
  * Where `user` has `capability` now: `true` everywhere, else the ids of the
  * locations their per-location grants name, none when they lack it.
  */
-export const capabilityScope = (
+export const getCapabilityScope = (
   registry: AccessRegistry,
   user: unknown,
   capability: string,
 ): string[] | true =>
-  scopeIn(registry, grantsInForce(registry, user), capability)
+  getGrantsScope(registry, getGrantsInForce(registry, user), capability)
 
 /** True if `user` holds `role` (`<module>:<role>`) now, for the few places that ask about a role, not an act. */
-const userHoldsRole = (
+const hasRole = (
   registry: AccessRegistry,
   user: unknown,
   role: string,
-): boolean => rolesInForce(registry, user).some((held) => held.key === role)
+): boolean => getRolesInForce(registry, user).some((held) => held.key === role)
 
 /** True if `user` is the sitewide superuser. */
-export const userIsSuperuser = (
-  registry: AccessRegistry,
-  user: unknown,
-): boolean => userHoldsRole(registry, user, SUPERUSER_ROLE)
+export const isSuperuser = (registry: AccessRegistry, user: unknown): boolean =>
+  hasRole(registry, user, SUPERUSER_ROLE)
 
 /**
  * True if a role `user` holds grants `capability`, anywhere; false for an
  * anonymous request, an unknown capability, a lapsed grant or a role that
- * is off. Where it holds is `capabilityScope`'s to say.
+ * is off. Where it holds is `getCapabilityScope`'s to say.
  */
-export const userCan = (
+export const hasCapability = (
   registry: AccessRegistry,
   user: unknown,
   capability: string,
 ): boolean => {
-  const scope = capabilityScope(registry, user, capability)
+  const scope = getCapabilityScope(registry, user, capability)
   return scope === true || scope.length > 0
 }
 
 /** True if `user` has any of `capabilities`: a record two jobs both need to read. */
-export const userCanAny = (
+export const hasAnyCapability = (
   registry: AccessRegistry,
   user: unknown,
   ...capabilities: readonly string[]
 ): boolean =>
-  capabilities.some((capability) => userCan(registry, user, capability))
+  capabilities.some((capability) => hasCapability(registry, user, capability))
 
 /** True if `user` has every one of `capabilities`: an act that lands in two modules needs both. */
-export const userCanAll = (
+export const hasEveryCapability = (
   registry: AccessRegistry,
   user: unknown,
   ...capabilities: readonly string[]
 ): boolean =>
   capabilities.length > 0 &&
-  capabilities.every((capability) => userCan(registry, user, capability))
+  capabilities.every((capability) => hasCapability(registry, user, capability))
 
 /**
  * True if `user` has any capability a module declared, as deny-by-default access asks: by who declared it, or by its key's prefix where
  * nobody did.
  */
-export const userHasPermissionIn = (
+export const hasCapabilityInModule = (
   registry: AccessRegistry,
   user: unknown,
   module: string,
 ): boolean => {
   const { capabilities } = registry
-  return rolesInForce(registry, user).some(
+  return getRolesInForce(registry, user).some(
     (role) =>
       role.grants === '*' ||
       role.grants.some(
@@ -504,19 +506,19 @@ export const userHasPermissionIn = (
 
 /**
  * True if a role `user` holds grants `capability`, in force or not yet, for
- * choosing whom to tell something; an access check asks `userCan`. Given a
+ * choosing whom to tell something; an access check asks `hasCapability`. Given a
  * location, only where it holds there; given none, a per-location holder is
  * not one, since a booking at no location is the site-wide holders'.
  */
-export const userHoldsCapability = (
+export const hasGrantedCapability = (
   registry: AccessRegistry,
   user: unknown,
   capability: string,
   location?: null | number | string,
 ): boolean => {
-  const scope = scopeIn(
+  const scope = getGrantsScope(
     registry,
-    grantsHeld(registry, user, Date.now()),
+    getGrantsHeld(registry, user, Date.now()),
     capability,
   )
   if (scope === true) return true
@@ -524,11 +526,11 @@ export const userHoldsCapability = (
 }
 
 /** Every capability `user` has now, sorted; the superuser's is every one declared. */
-export const capabilitiesOf = (
+export const getCapabilities = (
   registry: AccessRegistry,
   user: unknown,
 ): string[] => {
-  const roles = rolesInForce(registry, user)
+  const roles = getRolesInForce(registry, user)
   if (roles.some((role) => role.grants === '*')) {
     return [...registry.capabilities.keys()].sort()
   }

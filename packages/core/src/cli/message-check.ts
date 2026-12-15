@@ -47,7 +47,7 @@ const flatten = (
 }
 
 /** The argument names a message uses, plural and select branches included. */
-const argumentsOf = (ast: Element[], out = new Set<string>()): Set<string> => {
+const getArguments = (ast: Element[], out = new Set<string>()): Set<string> => {
   for (const element of ast) {
     if (
       element.type === TYPE.argument ||
@@ -59,11 +59,11 @@ const argumentsOf = (ast: Element[], out = new Set<string>()): Set<string> => {
     } else if (element.type === TYPE.plural || element.type === TYPE.select) {
       out.add(String(element.value))
       for (const option of Object.values(element.options ?? {})) {
-        argumentsOf(option.value, out)
+        getArguments(option.value, out)
       }
     } else if (element.type === TYPE.tag) {
       out.add(`<${String(element.value)}>`)
-      argumentsOf(element.children ?? [], out)
+      getArguments(element.children ?? [], out)
     }
   }
   return out
@@ -86,7 +86,7 @@ const sameEverywhere = (value: string): boolean =>
  * message that is English's own text is one too. A key under one of
  * `open` may be one English lacks.
  */
-export const messageFindings = (
+export const checkMessages = (
   english: object,
   messages: object,
   options: { notEnglish?: boolean; open?: string[]; shipped?: object } = {},
@@ -111,13 +111,13 @@ export const messageFindings = (
     }
     let actual: Set<string>
     try {
-      actual = argumentsOf(parse(value))
+      actual = getArguments(parse(value))
     } catch (error) {
       findings.push(`${key} does not compile: ${(error as Error).message}`)
       continue
     }
     try {
-      const expected = argumentsOf(parse(String(en[key])))
+      const expected = getArguments(parse(String(en[key])))
       const missing = [...expected].filter((name) => !actual.has(name))
       const extra = [...actual].filter((name) => !expected.has(name))
       if (missing.length || extra.length) {
@@ -146,7 +146,7 @@ export const readMessages = (file: string): object =>
  * compiles, and each other language beside it held to it, a copy of the
  * English text included.
  */
-export const messageDirFindings = (dir: string): string[] => {
+export const checkMessageDir = (dir: string): string[] => {
   const files = readdirSync(dir).filter((file) => file.endsWith('.json'))
   if (!files.includes('en.json')) return ['en.json: missing']
   const english = readMessages(join(dir, 'en.json'))
@@ -170,7 +170,7 @@ export const messageDirFindings = (dir: string): string[] => {
       continue
     }
     findings.push(
-      ...messageFindings(english, messages, { notEnglish: true }).map(
+      ...checkMessages(english, messages, { notEnglish: true }).map(
         (finding) => `${file}: ${finding}`,
       ),
     )

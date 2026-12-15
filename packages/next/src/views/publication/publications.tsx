@@ -12,19 +12,19 @@ import {
   PublicationCard,
 } from '@pravahaone/next/publication'
 import {
-  numberedKind,
-  publicationOptions,
+  isKindNumbered,
+  getPublicationOptions,
 } from '@pravahaone/payload-publication'
 import {
-  entryNumbers,
-  publicationPath,
+  getEntryNumbers,
+  buildPublicationPath,
 } from '@pravahaone/payload-publication/lib'
 import {
-  addressBookLinks,
-  readDownload,
-  readEntries,
-  readPublication,
-  readPublications,
+  resolvePublicationLinks,
+  getDownload,
+  getEntries,
+  getPublication,
+  getPublications,
 } from '@pravahaone/payload-publication/server'
 import type { Publication } from '@pravahaone/payload-publication/types'
 import { CardGrid } from '@pravahaone/ui/components/layout/card-grid'
@@ -32,7 +32,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, readerOf } from '../shared/site'
+import { getContentServer, requireLocale, getReader } from '../shared/site'
 
 type PublicationArgs = ViewArgs<{ locale: string; slug: string }>
 type PublicationsArgs = ViewArgs<{ locale: string; pageNumber?: string }>
@@ -43,10 +43,14 @@ type Translate = Awaited<ReturnType<typeof getTranslations<'publication'>>>
  * Returns a kind as a reader sees it: the site's message for it
  * (`publication.kind.<value>`), else the plain label its list gives it.
  */
-const kindLabelOf = (t: Translate, payload: Payload, value: string): string => {
+const getKindLabel = (
+  t: Translate,
+  payload: Payload,
+  value: string,
+): string => {
   const key = `kind.${value}` as Parameters<typeof t.has>[0]
   if (t.has(key)) return t(key)
-  const label = publicationOptions(payload).kinds.find(
+  const label = getPublicationOptions(payload).kinds.find(
     (kind) => kind.value === value,
   )?.label
   return label && !label.startsWith('publication:') ? label : value
@@ -55,12 +59,12 @@ const kindLabelOf = (t: Translate, payload: Payload, value: string): string => {
 /**
  * Reads a publication once per request, for its page and its metadata.
  */
-export const publicationOf: (
+export const getCachedPublication: (
   config: ConfigArg,
   locale: string,
   slug: string,
 ) => Promise<null | Publication> = cache(async (config, locale, slug) =>
-  readPublication(await readerOf(config, locale), slug),
+  getPublication(await getReader(config, locale), slug),
 )
 
 /**
@@ -69,15 +73,15 @@ export const publicationOf: (
  */
 export async function PublicationsPage({ config, params }: PublicationsArgs) {
   const { locale: raw, pageNumber } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const page = pageNumber === undefined ? 1 : Number(pageNumber)
   if (!Number.isInteger(page) || page < 1) notFound()
   const t = await getTranslations({ locale, namespace: 'publication' })
-  const reader = await readerOf(config, locale)
-  const publications = await readPublications(reader, { page })
+  const reader = await getReader(config, locale)
+  const publications = await getPublications(reader, { page })
   // Past the last page is not a page; the first stays one, empty or not.
   if (page > 1 && publications.docs.length === 0) notFound()
-  const { basePath } = publicationOptions(reader.payload)
+  const { basePath } = getPublicationOptions(reader.payload)
 
   return (
     <>
@@ -90,8 +94,12 @@ export async function PublicationsPage({ config, params }: PublicationsArgs) {
             {publications.docs.map((publication) => (
               <li key={publication.id}>
                 <PublicationCard
-                  href={publicationPath(basePath, locale, publication.slug)}
-                  kindLabel={kindLabelOf(t, reader.payload, publication.kind)}
+                  href={buildPublicationPath(
+                    basePath,
+                    locale,
+                    publication.slug,
+                  )}
+                  kindLabel={getKindLabel(t, reader.payload, publication.kind)}
                   publication={publication}
                 />
               </li>
@@ -100,7 +108,7 @@ export async function PublicationsPage({ config, params }: PublicationsArgs) {
         )}
         {publications.totalPages > 1 && (
           <Pagination
-            base={publicationPath(basePath, locale)}
+            base={buildPublicationPath(basePath, locale)}
             className="mt-section-tight"
             page={page}
             totalPages={publications.totalPages}
@@ -120,7 +128,7 @@ export async function generatePublicationsMetadata({
 }: PublicationsArgs): Promise<Metadata> {
   const { locale: raw, pageNumber } = await params
   const t = await getTranslations({
-    locale: await localeIn(config, raw),
+    locale: await requireLocale(config, raw),
     namespace: 'publication',
   })
   return {
@@ -131,14 +139,14 @@ export async function generatePublicationsMetadata({
 /** A publication's front page: its cover, summary, contents and download. */
 export async function PublicationPage({ config, params }: PublicationArgs) {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
-  const publication = await publicationOf(config, locale, slug)
-  const reader = await readerOf(config, locale)
+  const locale = await requireLocale(config, raw)
+  const publication = await getCachedPublication(config, locale, slug)
+  const reader = await getReader(config, locale)
   if (!publication) {
     // An address no publication has goes to the redirect rules.
-    const { Redirects } = contentOf(config)
-    const url = publicationPath(
-      publicationOptions(reader.payload).basePath,
+    const { Redirects } = getContentServer(config)
+    const url = buildPublicationPath(
+      getPublicationOptions(reader.payload).basePath,
       locale,
       slug,
     )
@@ -147,12 +155,14 @@ export async function PublicationPage({ config, params }: PublicationArgs) {
 
   const [t, tree, download, summary] = await Promise.all([
     getTranslations({ locale, namespace: 'publication' }),
-    readEntries(reader, publication.id),
-    readDownload(reader, publication),
-    publication.summary ? addressBookLinks(reader, publication.summary) : null,
+    getEntries(reader, publication.id),
+    getDownload(reader, publication),
+    publication.summary
+      ? resolvePublicationLinks(reader, publication.summary)
+      : null,
   ])
-  const base = publicationPath(
-    publicationOptions(reader.payload).basePath,
+  const base = buildPublicationPath(
+    getPublicationOptions(reader.payload).basePath,
     locale,
     publication.slug,
   )
@@ -164,7 +174,7 @@ export async function PublicationPage({ config, params }: PublicationArgs) {
   return (
     <article>
       <PageHeader
-        eyebrow={[kindLabelOf(t, reader.payload, publication.kind), edition]
+        eyebrow={[getKindLabel(t, reader.payload, publication.kind), edition]
           .filter(Boolean)
           .join(' · ')}
         title={publication.title}
@@ -209,8 +219,8 @@ export async function PublicationPage({ config, params }: PublicationArgs) {
               base={base}
               label={t('contents')}
               numbers={
-                numberedKind(reader.payload, publication.kind)
-                  ? entryNumbers(tree)
+                isKindNumbered(reader.payload, publication.kind)
+                  ? getEntryNumbers(tree)
                   : undefined
               }
               tree={tree}
@@ -228,9 +238,9 @@ export async function generatePublicationMetadata({
   params,
 }: PublicationArgs): Promise<Metadata> {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
-  const publication = await publicationOf(config, locale, slug)
-  return contentOf(config).generateMeta({
+  const locale = await requireLocale(config, raw)
+  const publication = await getCachedPublication(config, locale, slug)
+  return getContentServer(config).generateMeta({
     collection: 'publications',
     doc: publication,
     locale,

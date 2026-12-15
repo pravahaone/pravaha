@@ -10,8 +10,8 @@ import {
 
 import { CMSLink } from '../../link'
 import { Media } from '../../media/media'
-import type { ListingViewProps } from '../item'
 import { ListingDate } from '../listing-date'
+import type { ListingViewProps } from '../listing-view-props'
 
 /** A grid of cards: picture, title, summary, date and where; any count. */
 export function CardsView({ country, items, locale }: ListingViewProps) {
@@ -59,7 +59,7 @@ export function CardsView({ country, items, locale }: ListingViewProps) {
                     date={item.date}
                     dated={item.dated}
                     locale={locale}
-                    timeZone={item.schedule ? item.timeZone : undefined}
+                    timezone={item.schedule ? item.timezone : undefined}
                   />
                 )}
                 {item.location && <span>{item.location}</span>}

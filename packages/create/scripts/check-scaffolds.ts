@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { MODULE_NAMES, MODULES, type ModuleName } from '../src/catalog'
-import { renderersOf } from '../src/own'
+import { readRenderers } from '../src/resolve-owned-renderers'
 import { scaffold } from '../src/scaffold'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -46,7 +46,7 @@ const SETS: Readonly<Record<string, ScaffoldSet>> = {
   every: { modules: MODULE_NAMES, stays: true },
   // Every renderer owned at once: each copy type-checks where the registry's
   // add puts it, named in renderers.ts.
-  owned: { modules: [], own: renderersOf(ROOT).map((item) => item.name) },
+  owned: { modules: [], own: readRenderers(ROOT).map((item) => item.name) },
   ...Object.fromEntries(
     MODULE_NAMES.filter((name) => !MODULES[name].base).map((name) => [
       name,
@@ -123,7 +123,7 @@ const check = async (
         defaultLocale: 'en',
         locales: ['en', 'es'],
         name: `scaffold-${name}`,
-        timeZone: 'America/New_York',
+        timezone: 'America/New_York',
       },
       stays,
       workspace: true,

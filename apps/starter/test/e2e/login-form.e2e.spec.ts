@@ -175,7 +175,7 @@ test.describe('the sign-in screens', () => {
     expect(before.totalDocs, 'no account without the terms ticked').toBe(0)
 
     // Ticked, it goes through, and the account starts with the address's
-    // local part as its name (`signUpNameFallback`).
+    // local part as its name (`getSignUpNameFallback`).
     // By role: Base UI's checkbox is a `span` beside a hidden native input
     // that carries the same label.
     await page

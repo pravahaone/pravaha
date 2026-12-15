@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 import { TRAINING_CRAWLERS } from '@pravahaone/payload-content/lib'
 
 import type { ConfigArg } from '../shared/args'
-import { contentOf, pravahaOf } from '../shared/site'
+import { getContentServer, loadPravahaConfig } from '../shared/site'
 
 /**
  * Returns the site's `robots.ts`: every crawler is welcome, search and AI
@@ -12,9 +12,9 @@ import { contentOf, pravahaOf } from '../shared/site'
  * `disallow` would publish its path to every scanner that reads the file,
  * and Payload already marks the panel's pages `noindex, nofollow`.
  */
-export const siteRobots =
+export const createRobotsRoute =
   (config: ConfigArg) => async (): Promise<MetadataRoute.Robots> => {
-    const { site } = await pravahaOf(config)
+    const { site } = await loadPravahaConfig(config)
     const origin = (await config).serverURL
     return {
       host: origin,
@@ -39,10 +39,10 @@ const MANIFEST_COLOR = '#fff' // color: a browser reads the manifest's colors as
  * read so a save in the panel shows here as it does on the pages. The
  * icons are the site's own files at the root.
  */
-export const siteManifest =
+export const createManifestRoute =
   (config: ConfigArg) => async (): Promise<MetadataRoute.Manifest> => {
-    const { site } = await pravahaOf(config)
-    const content = contentOf(config)
+    const { site } = await loadPravahaConfig(config)
+    const content = getContentServer(config)
     const [meta, siteName] = await Promise.all([
       content
         .getCachedGlobal('meta', site.defaultLocale)()

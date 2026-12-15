@@ -28,14 +28,14 @@ test.describe('a path no locale owns', () => {
   test('answers a page and the panel with their own content-security policy', async ({
     request,
   }) => {
-    const policyOf = async (path: string) =>
+    const fetchPolicy = async (path: string) =>
       (await request.get(path, { maxRedirects: 0 })).headers()[
         'content-security-policy'
       ] ?? ''
-    const site = await policyOf('/en')
+    const site = await fetchPolicy('/en')
     expect(site).toContain("object-src 'none'")
     expect(site).not.toContain('https://cdn.jsdelivr.net')
     // Payload's code editor loads from jsDelivr in the panel alone.
-    expect(await policyOf(panel())).toContain('https://cdn.jsdelivr.net')
+    expect(await fetchPolicy(panel())).toContain('https://cdn.jsdelivr.net')
   })
 })

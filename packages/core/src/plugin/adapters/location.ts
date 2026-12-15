@@ -5,7 +5,7 @@ import {
   LOCATION_TREE_PATHS,
 } from '@pravahaone/payload-location/lib'
 import {
-  locationOptions,
+  getLocationOptions,
   type LocationOptions,
 } from '@pravahaone/payload-location/options'
 import { LOCATION_PERMISSIONS } from '@pravahaone/payload-location/roles'
@@ -17,14 +17,14 @@ import {
   type RoleInput,
 } from '../../access/capabilities'
 import { describeFieldEncryption } from '../../env/profile'
-import { cleaned } from '../../storage/clean-uploads'
-import { everyLanguage } from '../../translations/labels'
+import { stripImageMetadata } from '../../storage/clean-uploads'
+import { buildStaticLabel } from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
-import { pravahaRegistry } from '../registry'
+import { requirePravahaRegistry } from '../registry'
 import { reservePaths } from '../routes'
-import { asks, declareAccess } from './declare-access'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the location plugin: its
 // capabilities and its role, deny-by-default access, its paths by the pages' mode, the
@@ -32,7 +32,7 @@ import { asks, declareAccess } from './declare-access'
 // the audit reads it. Location tells the platform none of it.
 
 const {
-  updateTimeZones: UPDATE_TIME_ZONES,
+  updateTimezones: UPDATE_TIMEZONES,
   manageActivities: MANAGE_ACTIVITIES,
   manageLegalEntities: MANAGE_LEGAL_ENTITIES,
   manageLocations: MANAGE_LOCATIONS,
@@ -40,16 +40,16 @@ const {
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
-// `location.updateTimeZones` is declared and bundled by no role: correcting a zone
+// `location.updateTimezones` is declared and bundled by no role: correcting a zone
 // is the superuser's alone.
 const CAPABILITIES: readonly CapabilityDeclaration[] = (
   [
     [MANAGE_LOCATIONS, 'manageLocations'],
     [MANAGE_LEGAL_ENTITIES, 'manageLegalEntities'],
     [MANAGE_ACTIVITIES, 'manageActivities'],
-    [UPDATE_TIME_ZONES, 'updateTimeZones'],
+    [UPDATE_TIMEZONES, 'updateTimezones'],
   ] as const
 ).map(([key, name]) => ({
   key,
@@ -79,10 +79,10 @@ const ROLES: readonly RoleInput[] = [
 
 /** Every operation by the capability, read by anyone. */
 const keptBy = (capability: string) => ({
-  create: asks(capability),
-  delete: asks(capability),
+  create: createCapabilityDeclaration(capability),
+  delete: createCapabilityDeclaration(capability),
   read: { kind: 'public' } as const,
-  update: asks(capability),
+  update: createCapabilityDeclaration(capability),
 })
 
 /**
@@ -91,9 +91,9 @@ const keptBy = (capability: string) => ({
  * passed its own; `pravaha()` calls it where the plugin is installed, before
  * the plugin runs.
  */
-export const withLocation = (config: Config, plugin: Plugin): void => {
+export const registerLocation = (config: Config, plugin: Plugin): void => {
   // The keys serve the signatures too; profile's report may already name them.
-  const { describers } = pravahaRegistry(config)
+  const { describers } = requirePravahaRegistry(config)
   if (!describers.includes(describeFieldEncryption)) {
     describers.push(describeFieldEncryption)
   }
@@ -104,7 +104,7 @@ export const withLocation = (config: Config, plugin: Plugin): void => {
       normalize:
         options.signatures?.normalize ??
         (async (bytes, mimeType) => ({
-          bytes: (await cleaned(Buffer.from(bytes))) ?? bytes,
+          bytes: (await stripImageMetadata(Buffer.from(bytes))) ?? bytes,
           mimeType,
         })),
     },
@@ -125,11 +125,11 @@ export const withLocation = (config: Config, plugin: Plugin): void => {
  * it resolved, and its collections declared to the access audit;
  * `pravaha()`'s closing plugin calls it.
  */
-export const closeLocation = (config: Config): void => {
+export const finalizeLocation = (config: Config): void => {
   reservePaths(
     config,
     'location',
-    locationOptions(config).pages === 'tree'
+    getLocationOptions(config).pages === 'tree'
       ? LOCATION_TREE_PATHS
       : LOCATION_PATHS,
   )

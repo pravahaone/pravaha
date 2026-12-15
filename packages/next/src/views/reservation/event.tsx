@@ -2,55 +2,65 @@ import { cache } from 'react'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
-import { jsonLdScript, siteCountryOf } from '@pravahaone/core/lib'
+import { serializeJsonLd, getSiteCountry } from '@pravahaone/core/lib'
 import { EventDetail } from '@pravahaone/next/reservation'
-import { listableEntry } from '@pravahaone/payload-content/registries'
+import { getListableEntry } from '@pravahaone/payload-content/registries'
 import { getImageURL } from '@pravahaone/payload-content/server'
-import { listingItemsOf } from '@pravahaone/payload-content/server/listing'
-import { locationPath } from '@pravahaone/payload-location'
-import { placeJsonLd } from '@pravahaone/payload-location/lib'
-import { locationServer } from '@pravahaone/payload-location/server'
-import { memberPolicy } from '@pravahaone/payload-profile/account'
+import { getCollectionListingItems } from '@pravahaone/payload-content/server/listing'
+import { buildLocationPath } from '@pravahaone/payload-location'
+import { buildPlaceJsonLd } from '@pravahaone/payload-location/lib'
+import { createLocationServer } from '@pravahaone/payload-location/server'
+import { getMemberPolicy } from '@pravahaone/payload-profile/account'
 import {
-  reservationGendersOf,
-  reservationOptions,
+  getReservationGenderOptions,
+  getReservationOptions,
 } from '@pravahaone/payload-reservation'
 import {
-  eventJsonLd,
-  eventPath,
-  eventPlace,
+  buildEventJsonLd,
+  buildEventPath,
+  getEventVenue,
 } from '@pravahaone/payload-reservation/lib'
-import { eventServer, heldSeats } from '@pravahaone/payload-reservation/server'
+import {
+  createEventServer,
+  getHeldSeats,
+} from '@pravahaone/payload-reservation/server'
 import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
 
-import { seatsLeftOf } from '../../reservation/seats-left'
+import { getSeatsLeft } from '../../reservation/seats-left'
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { bound, contentOf, localeIn, payloadOf } from '../shared/site'
+import {
+  bindModuleServer,
+  getContentServer,
+  requireLocale,
+  loadPayload,
+} from '../shared/site'
 
 type EventArgs = ViewArgs<{ locale: string; slug?: string }>
 
-const eventsOf = (config: ConfigArg) => bound(config, eventServer)
+const getEventServer = (config: ConfigArg) =>
+  bindModuleServer(config, createEventServer)
 
-/** One read per request for the event's page and its metadata. */
-const eventOf = cache(async (config: ConfigArg, slug: string, locale: string) =>
-  eventsOf(config).getEventBySlug({ locale, slug }),
+/** Reads an event once per request, for its page and its metadata. */
+const getCachedEvent = cache(
+  async (config: ConfigArg, slug: string, locale: string) =>
+    getEventServer(config).getEventBySlug({ locale, slug }),
 )
 
 /**
- * The published documents of a collection that name the event, newest
- * first, through its listing as a visitor reads it:
- * nothing for a collection listed without the event's filter.
+ * Returns the published documents of a collection that name the event,
+ * newest first, through its listing as a visitor reads it: nothing for a
+ * collection listed without the event's filter.
  */
-const findNaming = async (
+const getEventPosts = async (
   config: ConfigArg,
   collection: string,
   event: Pick<Event, 'id'>,
   locale: string,
 ): Promise<EventPost[]> => {
-  const payload = await payloadOf(config)
-  const entry = listableEntry(payload, collection)
+  const payload = await loadPayload(config)
+  const entry = getListableEntry(payload, collection)
   if (!entry?.filters?.some((filter) => filter.name === 'event')) return []
-  const items = await listingItemsOf(payload, entry, {
+  const items = await getCollectionListingItems(payload, entry, {
     limit: 50,
     locale,
     sort: 'newest',
@@ -68,20 +78,20 @@ const findNaming = async (
  */
 export async function EventPage({ config, params }: EventArgs) {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const event = await eventOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const event = await getCachedEvent(config, slug, locale)
   if (!event) notFound()
 
-  const payload = await payloadOf(config)
+  const payload = await loadPayload(config)
   const { albums: albumsSlug, posts: postsSlug } =
-    reservationOptions(payload).slugs
+    getReservationOptions(payload).slugMap
   const [held, posts, albums, locations] = await Promise.all([
-    heldSeats({ event, payload }),
-    findNaming(config, postsSlug, event, locale),
-    findNaming(config, albumsSlug, event, locale),
-    bound(config, locationServer).getCachedLocations(locale)(),
+    getHeldSeats({ event, payload }),
+    getEventPosts(config, postsSlug, event, locale),
+    getEventPosts(config, albumsSlug, event, locale),
+    bindModuleServer(config, createLocationServer).getCachedLocations(locale)(),
   ])
-  const seatsLeft = seatsLeftOf(event, held)
+  const seatsLeft = getSeatsLeft(event, held)
 
   const origin = payload.config.serverURL
   const place = typeof event.location === 'object' ? event.location : null
@@ -90,10 +100,10 @@ export async function EventPage({ config, params }: EventArgs) {
   )
   const placeUrl =
     place && placeHasPage
-      ? `${origin}${locationPath(locale, place.slug ?? '')}`
+      ? `${origin}${buildLocationPath(locale, place.slug ?? '')}`
       : null
-  const { heldAt, organizer } = eventPlace(event)
-  const structured = eventJsonLd({
+  const { heldAt, organizer } = getEventVenue(event)
+  const structured = buildEventJsonLd({
     cancelled: event.cancelled,
     endDate: event.endTime,
     // `Event` is the plugin's fallback type in an app with `stays` off, so
@@ -111,31 +121,31 @@ export async function EventPage({ config, params }: EventArgs) {
     place: organizer
       ? { '@type': 'Place', name: heldAt }
       : place
-        ? placeJsonLd({ ...place, url: placeUrl })
+        ? buildPlaceJsonLd({ ...place, url: placeUrl })
         : heldAt
           ? { '@type': 'Place', name: heldAt }
           : null,
     name: event.title,
     startDate: event.startTime,
-    url: `${origin}${eventPath(locale, event.slug)}`,
+    url: `${origin}${buildEventPath(locale, event.slug)}`,
   })
 
   return (
     <>
       {structured ? (
         <script
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(structured) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }}
           type="application/ld+json"
         />
       ) : null}
       <EventDetail
         albums={albums}
-        country={siteCountryOf(payload)}
-        currency={reservationOptions(payload).currency}
+        country={getSiteCountry(payload)}
+        currency={getReservationOptions(payload).currency}
         event={event}
-        genders={reservationGendersOf(payload, locale)}
+        genders={getReservationGenderOptions(payload, locale)}
         locale={locale}
-        ageOfMajority={memberPolicy(payload).ageOfMajority}
+        ageOfMajority={getMemberPolicy(payload).ageOfMajority}
         posts={posts}
         seatsLeft={seatsLeft}
       />
@@ -149,10 +159,10 @@ export async function generateEventMetadata({
   params,
 }: EventArgs): Promise<Metadata> {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const event = await eventOf(config, slug, locale)
+  const locale = await requireLocale(config, raw)
+  const event = await getCachedEvent(config, slug, locale)
   if (!event) return {}
-  return contentOf(config).generateMeta({
+  return getContentServer(config).generateMeta({
     collection: 'events',
     doc: event as never,
     locale,

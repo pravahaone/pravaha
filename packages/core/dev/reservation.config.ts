@@ -12,7 +12,7 @@ import {
 import {
   LOCATION_PERMISSIONS,
   locationPlugin,
-  organizationIdentity,
+  getOrganizationIdentity,
 } from '@pravahaone/payload-location'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
@@ -24,9 +24,14 @@ import {
   reservationPlugin,
 } from '@pravahaone/payload-reservation'
 
-import { audiencesByRoles, fromRoles } from '../src/access'
+import { audiencesByRoles, createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
-import { holdersOf, mailSite, pravaha, PRAVAHA_RECORDS } from '../src/plugin'
+import {
+  createHolderRecipients,
+  mailSite,
+  pravaha,
+  PRAVAHA_RECORDS,
+} from '../src/plugin'
 import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -57,12 +62,12 @@ export default buildConfig({
     }),
     messagingPlugin({ site: mailSite(config) }),
     profilePlugin({
-      access: fromRoles(PROFILE_PERMISSIONS),
+      access: createRolePermissions(PROFILE_PERMISSIONS),
       records: PRAVAHA_RECORDS,
     }),
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
-      payee: organizationIdentity,
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
+      payee: getOrganizationIdentity,
       processors: [
         stripeAdapter({
           secretKey: 'sk_test_fake',
@@ -71,20 +76,25 @@ export default buildConfig({
       ],
     }),
     ...content({
-      access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+      access: {
+        ...createRolePermissions(CONTENT_PERMISSIONS),
+        ...audiencesByRoles,
+      },
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
     }),
-    locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS) }),
+    locationPlugin({ access: createRolePermissions(LOCATION_PERMISSIONS) }),
     reservationPlugin({
-      access: fromRoles(RESERVATION_PERMISSIONS, {
+      access: createRolePermissions(RESERVATION_PERMISSIONS, {
         byLocation: RESERVATION_LOCATION_PERMISSIONS,
       }),
       notify: {
-        bookings: holdersOf(
+        bookings: createHolderRecipients(
           RESERVATION_PERMISSIONS.manageBookings,
           RESERVATION_PERMISSIONS.coordinateEventsAt,
         ),
-        stays: holdersOf(
+        stays: createHolderRecipients(
           RESERVATION_PERMISSIONS.confirmStays,
           RESERVATION_PERMISSIONS.coordinateStaysAt,
         ),

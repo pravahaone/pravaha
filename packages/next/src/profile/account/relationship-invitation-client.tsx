@@ -6,22 +6,22 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useHydrated,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import {
   answerInvitation,
-  previewInvitation,
+  fetchInvitationPreview,
   requestAddEmail,
 } from '@pravahaone/payload-profile/api'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import {
   PROFILE_FIELD_REFUSALS,
-  signInPath,
-  signUpPath,
+  buildSignInPath,
+  buildSignUpPath,
 } from '@pravahaone/payload-profile/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
@@ -53,7 +53,7 @@ export const RelationshipInvitationClient = ({
   // Read again once the member resolves: whether it is their own, or new.
   const preview = useQuery({
     enabled: Boolean(token) && !isLoading,
-    queryFn: () => previewInvitation(token!),
+    queryFn: () => fetchInvitationPreview(token!),
     queryKey: ['/users/preview-relationship-invitation', token, user?.id],
   })
   const answer = useMutation({
@@ -114,7 +114,7 @@ export const RelationshipInvitationClient = ({
           <div className="flex flex-col gap-2">
             <p>{t('addPrompt', { email: answer.data.addEmail })}</p>
             <FormStatus
-              error={formError(addEmail.error, t('addFailed'))}
+              error={getFormErrorMessage(addEmail.error, t('addFailed'))}
               notice={
                 addEmail.isSuccess
                   ? t('addSent', { email: answer.data.addEmail })
@@ -151,12 +151,15 @@ export const RelationshipInvitationClient = ({
         {canRegister}
         <p className="text-sm opacity-70">{t('signInFirst')}</p>
         <div className="flex flex-wrap gap-2">
-          <Link className={buttonVariants()} href={signInPath(locale, here)}>
+          <Link
+            className={buttonVariants()}
+            href={buildSignInPath(locale, here)}
+          >
             {t('signIn')}
           </Link>
           <Link
             className={buttonVariants({ variant: 'outline' })}
-            href={signUpPath(locale, here)}
+            href={buildSignUpPath(locale, here)}
           >
             {t('signUp')}
           </Link>
@@ -191,7 +194,7 @@ export const RelationshipInvitationClient = ({
           <Button
             onClick={async () => {
               await signOut().catch(() => {})
-              window.location.assign(signInPath(locale, here))
+              window.location.assign(buildSignInPath(locale, here))
             }}
             type="button"
             variant="outline"
@@ -207,7 +210,7 @@ export const RelationshipInvitationClient = ({
     <div className="flex flex-col gap-4">
       <p>{offer}</p>
       {canRegister}
-      <FormStatus error={formError(answer.error, t('failed'))} />
+      <FormStatus error={getFormErrorMessage(answer.error, t('failed'))} />
       <div className="flex flex-wrap gap-2">
         <Button
           disabled={!hydrated || answer.isPending}

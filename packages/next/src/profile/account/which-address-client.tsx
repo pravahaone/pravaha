@@ -6,16 +6,16 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   Turnstile,
   turnstileEnabled,
   useRefusalMessage,
 } from '@pravahaone/core/react'
-import { whichAddress } from '@pravahaone/payload-profile/api'
+import { requestWhichAddress } from '@pravahaone/payload-profile/api'
 import {
   PROFILE_FIELD_REFUSALS,
-  signInPath,
+  buildSignInPath,
 } from '@pravahaone/payload-profile/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { Button } from '@pravahaone/ui/components/ui/button'
@@ -35,7 +35,7 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
   const [resetCaptcha, setResetCaptcha] = useState<() => void>(() => () => {})
   const ask = useMutation({
     mutationFn: async (address: string) => {
-      const outcome = await whichAddress(address, token)
+      const outcome = await requestWhichAddress(address, token)
       // A token is spent by one request, kept or refused.
       resetCaptcha()
       if (!outcome.ok) {
@@ -64,7 +64,7 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
           >
             {t('another')}
           </Button>
-          <Link className="underline" href={signInPath(locale)}>
+          <Link className="underline" href={buildSignInPath(locale)}>
             {t('signIn')}
           </Link>
         </div>
@@ -88,7 +88,7 @@ export const WhichAddressClient = ({ locale }: { locale: string }) => {
               value={email}
             />
           </div>
-          <FormStatus error={formError(ask.error, t('failed'))} />
+          <FormStatus error={getFormErrorMessage(ask.error, t('failed'))} />
           <Button
             className="w-fit"
             // A captcha's token is spent by each request: wait for a new one.

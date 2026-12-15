@@ -2,16 +2,16 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import {
   audiencesByRoles,
-  audienceAccessValue,
+  getAudienceAccessValue,
   createAccessRegistry,
   declareCapabilities,
-  declaredAudiences,
+  getDeclaredAudiences,
   declareRoles,
-  userCan,
-  accessValues,
-  accessValuesPassed,
+  hasCapability,
+  getAccessValues,
+  getPassedAccessValues,
 } from '../src/access'
-import { userWith } from '../src/access/testing'
+import { createTestUser } from '../src/access/testing'
 import { describeRole } from '../src/admin/describe'
 
 /**
@@ -23,7 +23,7 @@ const access = createAccessRegistry()
 const config = { custom: { pravaha: { access } } }
 const asking = (user: unknown) =>
   ({ payload: { config }, user }) as unknown as Parameters<
-    typeof accessValuesPassed
+    typeof getPassedAccessValues
   >[0]
 
 beforeAll(() => {
@@ -48,12 +48,12 @@ beforeAll(() => {
 
 describe('an audience', () => {
   it('is a capability declared with a label, and only those are audiences', () => {
-    expect(declaredAudiences(access)).toContainEqual({
+    expect(getDeclaredAudiences(access)).toContainEqual({
       key: 'choir.members',
       label: 'Choir members',
       module: 'choir',
     })
-    expect(declaredAudiences(access).map(({ key }) => key)).not.toContain(
+    expect(getDeclaredAudiences(access).map(({ key }) => key)).not.toContain(
       'choir.plan',
     )
   })
@@ -71,10 +71,10 @@ describe('an audience', () => {
   })
 
   it('is held as any capability is: through a role', () => {
-    expect(userCan(access, userWith('choir:singer'), 'choir.members')).toBe(
-      true,
-    )
-    expect(userCan(access, userWith(), 'choir.members')).toBe(false)
+    expect(
+      hasCapability(access, createTestUser('choir:singer'), 'choir.members'),
+    ).toBe(true)
+    expect(hasCapability(access, createTestUser(), 'choir.members')).toBe(false)
   })
 
   it('is named in the Roles view', () => {
@@ -94,8 +94,10 @@ describe('a wall', () => {
   const { inAudience } = audiencesByRoles
 
   it('offers public, member and each audience, the audience’s value namespaced', () => {
-    expect(audienceAccessValue('choir.members')).toBe('audience:choir.members')
-    expect(accessValues(choir)).toEqual([
+    expect(getAudienceAccessValue('choir.members')).toBe(
+      'audience:choir.members',
+    )
+    expect(getAccessValues(choir)).toEqual([
       'public',
       'member',
       'audience:choir.members',
@@ -103,18 +105,22 @@ describe('a wall', () => {
   })
 
   it('is passed by nobody signed out, by any account as member, and by an audience’s holders, and refuses an answer that is no boolean', () => {
-    expect(accessValuesPassed(asking(null), choir, inAudience)).toEqual([])
-    expect(accessValuesPassed(asking(userWith()), choir, inAudience)).toEqual([
-      'member',
-    ])
+    expect(getPassedAccessValues(asking(null), choir, inAudience)).toEqual([])
     expect(
-      accessValuesPassed(asking(userWith('choir:singer')), choir, inAudience),
+      getPassedAccessValues(asking(createTestUser()), choir, inAudience),
+    ).toEqual(['member'])
+    expect(
+      getPassedAccessValues(
+        asking(createTestUser('choir:singer')),
+        choir,
+        inAudience,
+      ),
     ).toEqual(['member', 'audience:choir.members'])
     // A site's answer that is no boolean, an async one's promise, is refused.
     const pending = (() =>
       Promise.resolve(false)) as unknown as typeof inAudience
     expect(() =>
-      accessValuesPassed(asking(userWith()), choir, pending),
+      getPassedAccessValues(asking(createTestUser()), choir, pending),
     ).toThrow(
       'access: `inAudience` (choir.members) must answer true or false at once, not a promise.',
     )
@@ -122,7 +128,7 @@ describe('a wall', () => {
 
   it('offers Pravaha’s declared audiences from the roles, read off the config asked', () => {
     expect(audiencesByRoles.audiences(config)).toEqual(
-      declaredAudiences(access),
+      getDeclaredAudiences(access),
     )
   })
 })

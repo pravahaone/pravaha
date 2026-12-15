@@ -8,9 +8,13 @@ import {
 } from 'payload'
 
 import config from '../../dev/payload.config'
-import { accessOf, declareRoles, userCan } from '../../src/access'
-import { GRANTING } from '../../src/access/testing'
-import { policyOf, pravahaRegistry } from '../../src/plugin'
+import {
+  getAccessRegistry,
+  declareRoles,
+  hasCapability,
+} from '../../src/access'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
+import { getPolicy, requirePravahaRegistry } from '../../src/plugin'
 import { bootstrapAdmins, GRANT_SUPERUSER_CONTEXT } from '../../src/users/users'
 
 /**
@@ -54,7 +58,7 @@ describe('pravaha()', () => {
   })
 
   it('gives the legal documents no contact address where the configuration names none', () => {
-    expect(policyOf(payload).values.has('contactEmail')).toBe(false)
+    expect(getPolicy(payload).values.has('contactEmail')).toBe(false)
   })
 
   it('derives content localization from pravaha.config.ts', () => {
@@ -88,7 +92,7 @@ describe('pravaha()', () => {
       ]),
     )
     expect(
-      pravahaRegistry(payload.config).describers.map(
+      requirePravahaRegistry(payload.config).describers.map(
         (describe) => describe(process.env).domain,
       ),
     ).toContain('platform')
@@ -140,14 +144,18 @@ describe('users base', () => {
       role: 'core:superuser',
     })
     expect(promoted.grants?.[0]?.grantedAt).toBeTruthy()
-    expect(userCan(accessOf(payload), promoted, 'core.assignRoles')).toBe(true)
+    expect(
+      hasCapability(getAccessRegistry(payload), promoted, 'core.assignRoles'),
+    ).toBe(true)
     const untouched = await payload.findByID({
       collection: 'users',
       id: first.id,
       overrideAccess: true,
     })
     expect(untouched.grants ?? []).toEqual([])
-    expect(userCan(accessOf(payload), untouched, 'core.panel')).toBe(false)
+    expect(
+      hasCapability(getAccessRegistry(payload), untouched, 'core.panel'),
+    ).toBe(false)
   })
 
   it('refuses the superuser’s role to a write that does not come from a shell, a role nobody declares, and keeps a saved grant’s role and stamps', async () => {
@@ -232,13 +240,13 @@ describe('core’s own records, by capability', () => {
         grants: role ? [{ note: 'test', role }] : [],
         password: 'int-test-password-1',
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
 
   /** An uploader, whose capability is core's, and a keeper of the library and the site identity. */
   const declareTestRoles = () =>
-    declareRoles(accessOf(payload), 'mediatest', [
+    declareRoles(getAccessRegistry(payload), 'mediatest', [
       {
         key: 'uploader',
         label: 'Uploader',
@@ -340,8 +348,11 @@ describe('core’s own records, by capability', () => {
 
   it('keeps running jobs and removing accounts to capabilities no role carries', async () => {
     for (const key of ['core.runJobs', 'core.removeAccounts']) {
-      expect(accessOf(payload).capabilities.get(key)?.module, key).toBe('core')
-      for (const role of accessOf(payload).roles.values()) {
+      expect(
+        getAccessRegistry(payload).capabilities.get(key)?.module,
+        key,
+      ).toBe('core')
+      for (const role of getAccessRegistry(payload).roles.values()) {
         if (role.grants === '*') continue
         expect(role.grants, `${role.key} ${key}`).not.toContain(key)
       }
@@ -363,7 +374,7 @@ describe("Payload's on-demand validation", () => {
   it('follows the update rule of deny-by-default access: whoever may change a document may check a change, and nobody else', async () => {
     const superuser = await payload.create({
       collection: 'users',
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       data: {
         email: `validator-${Date.now().toString(36)}@example.test`,
         grants: [{ note: 'test', role: 'core:superuser' }],
@@ -379,7 +390,7 @@ describe("Payload's on-demand validation", () => {
         grants: [],
         password: 'int-test-password-1',
       } as never,
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       overrideAccess: true,
     })
     for (const [user, allowed] of [

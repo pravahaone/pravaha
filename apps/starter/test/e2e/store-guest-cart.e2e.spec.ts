@@ -33,7 +33,7 @@ test.describe('a guest cart, on signing in', () => {
   }
 
   /** The cart's owner and the products on its lines. */
-  const cartOf = async (id: string) => {
+  const getCart = async (id: string) => {
     const payload = await getPayloadClient()
     const cart = (await payload.findByID({
       collection: 'carts',
@@ -59,7 +59,7 @@ test.describe('a guest cart, on signing in', () => {
     await page.goto('/en/store/checkout')
     await expect(page.getByText(book.title).first()).toBeVisible()
     await expect
-      .poll(async () => (await cartOf(guestCart)).customer)
+      .poll(async () => (await getCart(guestCart)).customer)
       .toBe(member.id)
     expect(
       await page.evaluate(() => localStorage.getItem('store:cart_secret')),
@@ -88,7 +88,7 @@ test.describe('a guest cart, on signing in', () => {
     await auth.signIn(context, member)
     await page.goto('/en/store/checkout')
     await expect
-      .poll(async () => (await cartOf(String(own.id))).products)
+      .poll(async () => (await getCart(String(own.id))).products)
       .toEqual([held.id, added.id].sort())
     await expect(page.getByText(added.title).first()).toBeVisible()
     await expect(page.getByText(held.title).first()).toBeVisible()

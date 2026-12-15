@@ -6,7 +6,7 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../access/capabilities'
-import { pravahaRegistry } from './registry'
+import { requirePravahaRegistry } from './registry'
 
 /**
  * Declare the capabilities a module's checks name:
@@ -19,7 +19,11 @@ export const registerCapabilities = (
   module: string,
   capabilities: readonly CapabilityDeclaration[],
 ): Config => {
-  declareCapabilities(pravahaRegistry(config).access, module, capabilities)
+  declareCapabilities(
+    requirePravahaRegistry(config).access,
+    module,
+    capabilities,
+  )
   return config
 }
 
@@ -34,7 +38,7 @@ export const registerRoles = (
   module: string,
   roles: readonly RoleInput[],
 ): Config => {
-  const registry = pravahaRegistry(config)
+  const registry = requirePravahaRegistry(config)
   const switches = registry.config.access.roles
   declareRoles(
     registry.access,

@@ -24,9 +24,9 @@ test.describe('a page with a location header', () => {
       data: {
         active: true,
         address: {
-          city: 'Springfield',
+          locality: 'Springfield',
           postalCode: '62701',
-          state: 'IL',
+          region: 'IL',
           streetAddress: '12 Elm Street',
         },
         alternateName: 'the Hall',

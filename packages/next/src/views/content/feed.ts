@@ -1,9 +1,9 @@
 import { getTranslations } from 'next-intl/server'
 
-import { feedPath } from '@pravahaone/payload-content/server'
+import { buildFeedPath } from '@pravahaone/payload-content/server'
 
 import type { ConfigArg } from '../shared/args'
-import { contentOf, localeIn } from '../shared/site'
+import { getContentServer, requireLocale } from '../shared/site'
 
 /**
  * Returns the `GET` of `[locale]/feeds/[...feed]`, RSS for what the site
@@ -13,15 +13,15 @@ import { contentOf, localeIn } from '../shared/site'
  * one per language. Every feed is a listing read as a visitor, so a
  * document with restricted access is never in one.
  */
-export const contentFeed =
+export const createFeedRoute =
   (config: ConfigArg) =>
   async (
     _request: Request,
     { params }: { params: Promise<{ feed: string[]; locale: string }> },
   ): Promise<Response> => {
     const { feed: segments, locale: raw } = await params
-    const locale = await localeIn(config, raw)
-    const content = contentOf(config)
+    const locale = await requireLocale(config, raw)
+    const content = getContentServer(config)
     const feed = await content.resolveFeed(segments, locale)
     if (!feed) return new Response('Not found', { status: 404 })
 
@@ -42,7 +42,7 @@ export const contentFeed =
       description: t('feeds.description', { site }),
       feed,
       locale,
-      path: feedPath(locale, ...segments),
+      path: buildFeedPath(locale, ...segments),
       title: t(`feeds.${feed.key}` as never, { site, subject } as never),
     })
   }

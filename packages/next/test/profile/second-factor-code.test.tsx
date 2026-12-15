@@ -3,7 +3,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { DeleteAccountClient } from '../../src/profile/account/delete-account-client'
 import { SecondFactorCode } from '../../src/profile/account/second-factor-code'
@@ -20,7 +20,7 @@ vi.mock('@pravahaone/payload-profile/client/react', () => ({
   useSignInMethods: () => ({ accounts: [] }),
 }))
 
-const en = (await profileMessages('en')) as AbstractIntlMessages
+const en = (await getProfileMessages('en')) as AbstractIntlMessages
 
 const draw = (node: React.ReactNode) =>
   renderToStaticMarkup(

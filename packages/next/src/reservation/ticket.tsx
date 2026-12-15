@@ -1,13 +1,16 @@
 import Link from 'next/link'
 import { getTimeZone, getTranslations } from 'next-intl/server'
 
-import { formattingLocale, zoneOptions } from '@pravahaone/core/lib'
+import {
+  getFormattingLocale,
+  buildDateTimeFormatOptions,
+} from '@pravahaone/core/lib'
 import { getSiteFormatter, RichText } from '@pravahaone/next/content'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import {
   CANCELLABLE_STATUSES,
-  walletBadgePath,
+  buildWalletBadgePath,
   type Wallet,
 } from '@pravahaone/payload-reservation/lib'
 import type { Registration } from '@pravahaone/payload-reservation/types'
@@ -24,18 +27,30 @@ import { TicketPay } from './ticket-pay'
  * what the code resolves to.
  */
 export type TicketProps = {
-  /** Where the owner changes their guests or sessions: the account page. Absent for staff's view. */
+  /**
+   * Where the owner changes their guests or sessions: the account page.
+   * Absent in staff's view.
+   */
   changeHref?: string
   code: string
-  /** The site's country (`siteCountryOf`), which dates and amounts are written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which dates and amounts are
+   * written in with the page's language.
+   */
   country?: string
-  /** The plugin's currency (`reservationOptions(payload).currency`), for money that names none. */
+  /**
+   * The plugin's currency (`getReservationOptions(payload).currency`), for
+   * money that names none.
+   */
   currency: string
-  /** A locale-agnostic path or absolute URL of the donate page, when the site has one. */
+  /**
+   * A path without locale, or an absolute URL, of the donate page, when the
+   * site has one.
+   */
   donateHref?: string
   locale: string
-  /** Where the event is held: its name, and the zone its times are written in. */
-  location?: null | { name: string; timeZone?: null | string }
+  /** Where the event is held: its name, and the zone its times are in. */
+  location?: null | { name: string; timezone?: null | string }
   /**
    * The cancel key a visitor's own mail carries, where the registration has
    * no account: what cancels it. A shared pass carries none.
@@ -52,7 +67,10 @@ export type TicketProps = {
    * registration has one.
    */
   waiver: null | { acceptedAt?: null | string; body: unknown; title: string }
-  /** Where the ticket is added to each wallet the site offers (`walletLinks`). */
+  /**
+   * Where the ticket is added to each wallet the site offers
+   * (`buildWalletLinks`).
+   */
   wallet?: Partial<Record<Wallet, string>>
 }
 
@@ -90,7 +108,8 @@ export async function Ticket({
     typeof registration.event === 'object' ? registration.event : null
   // On the venue's clock, wherever the ticket is opened; the site's where
   // the venue could not be read.
-  const timeZone = timeZoneOf(location) ?? (await getTimeZone({ locale }))
+  const timeZone =
+    getLocationTimezone(location) ?? (await getTimeZone({ locale }))
   const member =
     typeof registration.customer === 'object' ? registration.customer : null
   const holder = member
@@ -107,7 +126,7 @@ export async function Ticket({
       ? formatAmount(
           payment.amountAgreed,
           payment.currency ?? currency,
-          formattingLocale(locale, country),
+          getFormattingLocale(locale, country),
         )
       : null
   const statusKey = `status_${registration.status}` as const
@@ -141,7 +160,7 @@ export async function Ticket({
                   {session.label ? `${session.label}: ` : ''}
                   {format.dateTime(
                     new Date(session.startTime),
-                    zoneOptions(
+                    buildDateTimeFormatOptions(
                       {
                         dateStyle: 'full',
                         timeStyle: 'short',
@@ -223,7 +242,7 @@ export async function Ticket({
                           alt={t(WALLET_LABEL[which])}
                           className="h-12 w-auto"
                           height={48}
-                          src={walletBadgePath(which, locale, 'svg')}
+                          src={buildWalletBadgePath(which, locale, 'svg')}
                         />
                       </a>
                     ) : null,
@@ -290,7 +309,7 @@ export async function Ticket({
           <p className="mt-1 text-sm text-muted-foreground">
             {waiver.title}
             {waiver.acceptedAt
-              ? ` · ${t('acceptedOn', { date: format.dateTime(new Date(waiver.acceptedAt), zoneOptions({ dateStyle: 'long' }, timeZone)) })}`
+              ? ` · ${t('acceptedOn', { date: format.dateTime(new Date(waiver.acceptedAt), buildDateTimeFormatOptions({ dateStyle: 'long' }, timeZone)) })}`
               : ''}
           </p>
           {waiver.body ? (

@@ -4,7 +4,7 @@
  * shipped color table and the gallery's declare entries are both read from
  * the CSS through here, so a look has one source.
  */
-import { srgbHex } from '../src/color/oklch.ts'
+import { oklchToHex } from '../src/color/oklch.ts'
 import { STATIC_TOKENS } from './static-tokens.mjs'
 
 /**
@@ -28,7 +28,7 @@ export const lightColors = (css, name) => {
           `scripts/static-tokens.mjs rather than deleting it.`,
       )
     }
-    colors[token] = srgbHex(
+    colors[token] = oklchToHex(
       Number(match[1]),
       Number(match[2]),
       Number(match[3]),
@@ -42,7 +42,7 @@ export const lightColors = (css, name) => {
  * entry: serif or sans headings from the display face's fallback, the
  * radius in pixels at a 16px root, and the rule width.
  */
-export const mailOf = (css, name) => {
+export const getMail = (css, name) => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const token = (property) => {
     const match = plain.match(new RegExp(`--${property}:\\s*([^;]+);`))

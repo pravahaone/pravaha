@@ -2,10 +2,10 @@ import type { Config } from 'payload'
 
 import {
   INCOMING_PAYMENTS_SLUG,
-  minutesBetweenRuns,
+  getMinutesBetweenRuns,
   PAYER_PAIRINGS_SLUG,
   PAYMENT_REPORTS_SLUG,
-  paymentOptions,
+  getPaymentOptions,
 } from '@pravahaone/payload-payment/options'
 import { PAYMENT_PERMISSIONS } from '@pravahaone/payload-payment/roles'
 
@@ -15,12 +15,15 @@ import {
   type RoleInput,
 } from '../../access/capabilities'
 import { describeStripe } from '../../env/payment'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry } from '../registry'
-import { asks, declareAccess } from './declare-access'
+import { requirePravahaRegistry } from '../registry'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the payment plugin: its
 // capabilities and the bookkeeper's role, deny-by-default access, what a privacy policy
@@ -39,13 +42,13 @@ const {
 const CAPABILITIES: readonly CapabilityDeclaration[] = [
   {
     key: RECONCILE_PAYMENTS,
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['payment.capabilities.reconcilePayments'],
     ),
   },
   {
     key: MANAGE_PAYMENT_INSTRUCTIONS,
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['payment.capabilities.managePaymentInstructions'],
     ),
   },
@@ -55,8 +58,10 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
 const ROLES: readonly RoleInput[] = [
   {
     key: 'bookkeeper',
-    label: everyLanguage((file) => file.core['payment.roles.bookkeeper.label']),
-    description: everyLanguage(
+    label: buildStaticLabel(
+      (file) => file.core['payment.roles.bookkeeper.label'],
+    ),
+    description: buildStaticLabel(
       (file) => file.core['payment.roles.bookkeeper.description'],
     ),
     enabled: false,
@@ -64,11 +69,11 @@ const ROLES: readonly RoleInput[] = [
   },
 ]
 
-const WORKS_THE_INBOX = {
-  create: asks(RECONCILE_PAYMENTS),
-  delete: asks(RECONCILE_PAYMENTS),
-  read: asks(RECONCILE_PAYMENTS),
-  update: asks(RECONCILE_PAYMENTS),
+const INBOX_STAFF_ACCESS = {
+  create: createCapabilityDeclaration(RECONCILE_PAYMENTS),
+  delete: createCapabilityDeclaration(RECONCILE_PAYMENTS),
+  read: createCapabilityDeclaration(RECONCILE_PAYMENTS),
+  update: createCapabilityDeclaration(RECONCILE_PAYMENTS),
 }
 const NOBODY = { kind: 'nobody' } as const
 
@@ -77,7 +82,7 @@ const NOBODY = { kind: 'nobody' } as const
  * the plugin is installed. The policy's entries read the plugin's options
  * when the policy is read.
  */
-export const withPayment = (config: Config): void => {
+export const registerPayment = (config: Config): void => {
   registerCapabilities(config, 'payment', CAPABILITIES)
   registerRoles(config, 'payment', ROLES)
   // The inbox is staff's, a member reads the payments they reported.
@@ -91,34 +96,34 @@ export const withPayment = (config: Config): void => {
   registerPolicy(config, {
     features: {
       bankFeed: {
-        label: tr('core:policy.bankFeed'),
-        on: (payload) => paymentOptions(payload).bank.feed !== undefined,
+        label: createTranslatedLabel('core:policy.bankFeed'),
+        on: (payload) => getPaymentOptions(payload).bank.feed !== undefined,
       },
       // Card payments on Stripe's own checkout page, which sets its cookies there.
       stripe: {
         coveredBy: ['privacy', 'cookies'],
-        label: tr('core:policy.stripe'),
+        label: createTranslatedLabel('core:policy.stripe'),
         on: (payload) =>
-          paymentOptions(payload).processors.some(
+          getPaymentOptions(payload).processors.some(
             ({ name }) => name === 'stripe',
           ),
       },
     },
     values: {
       bankFeedReadMinutes: {
-        label: tr('core:policy.bankFeedReadMinutes'),
+        label: createTranslatedLabel('core:policy.bankFeedReadMinutes'),
         read: (payload) => {
-          const { bank } = paymentOptions(payload)
+          const { bank } = getPaymentOptions(payload)
           if (bank.feed === undefined) return null
-          const minutes = minutesBetweenRuns(bank.schedule.read)
+          const minutes = getMinutesBetweenRuns(bank.schedule.read)
           return minutes === null ? null : String(minutes)
         },
       },
       // Without a feed, which a disabled plugin drops, nothing is flagged.
       unfoundZelleBusinessDays: {
-        label: tr('core:policy.unfoundZelleBusinessDays'),
+        label: createTranslatedLabel('core:policy.unfoundZelleBusinessDays'),
         read: (payload) => {
-          const { bank } = paymentOptions(payload)
+          const { bank } = getPaymentOptions(payload)
           return bank.feed === undefined
             ? null
             : String(bank.unfoundAfterBusinessDays)
@@ -134,14 +139,14 @@ export const withPayment = (config: Config): void => {
  * declared to the access audit. `pravaha()`'s closing plugin
  * calls it before the survey.
  */
-export const closePayment = (config: Config): void => {
-  pravahaRegistry(config).describers.push(
-    describeStripe(paymentOptions(config)),
+export const finalizePayment = (config: Config): void => {
+  requirePravahaRegistry(config).describers.push(
+    describeStripe(getPaymentOptions(config)),
   )
   declareAccess(config, {
     collections: {
-      [INCOMING_PAYMENTS_SLUG]: { ...WORKS_THE_INBOX, create: NOBODY },
-      [PAYER_PAIRINGS_SLUG]: WORKS_THE_INBOX,
+      [INCOMING_PAYMENTS_SLUG]: { ...INBOX_STAFF_ACCESS, create: NOBODY },
+      [PAYER_PAIRINGS_SLUG]: INBOX_STAFF_ACCESS,
       [PAYMENT_REPORTS_SLUG]: {
         create: NOBODY,
         delete: NOBODY,

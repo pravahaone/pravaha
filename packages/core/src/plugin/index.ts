@@ -1,9 +1,13 @@
 export { registerCapabilities, registerRoles } from './access'
 export { registerDefaultAccess } from './default-access'
 export { mailSite } from './mail-site'
-export { siteIdentityOf } from './site-identity'
+export { getSiteIdentity } from './site-identity'
 export { PLUGIN_ORDER } from '@pravahaone/shared/payload'
-export type { ResolveDocument, ResolveGlobal, UntypedDocument } from './resolve'
+export type {
+  ResolveDocument,
+  ResolveGlobal,
+  UntypedDocument,
+} from './document-types'
 export {
   PRAVAHA_INCIDENTAL_RECORDS,
   PRAVAHA_RECORD_LABELS,
@@ -17,18 +21,18 @@ export {
 } from './pravaha'
 export type { PravahaStorage } from '../storage/storage'
 export {
-  pravahaConfigOf,
-  pravahaRegistry,
+  getPravahaConfig,
+  requirePravahaRegistry,
   registerDescribers,
   registerUploads,
   type PravahaRegistry,
 } from './registry'
 export {
-  accountNavOf,
-  notReservedPath,
+  getAccountNav,
+  validateUnreservedPath,
   registerAccountNav,
-  reservedPathOwner,
-  reservedPathsOf,
+  findReservedPathOwner,
+  getReservedPaths,
   reservePaths,
   type AccountNavEntry,
   type AccountNavRegistration,
@@ -39,18 +43,22 @@ export {
   type AdminNudgeSource,
 } from './nudges'
 export {
-  livePolicyFeatures,
-  livePolicyValues,
-  policyOf,
+  getLivePolicyFeatures,
+  getLivePolicyValues,
+  getPolicy,
   registerPolicy,
 } from './policy'
 export { registerAfterPlugins } from './after-plugins'
 export { PRAVAHA_TRANSLATABLE } from './translatable'
-export { defaultLocaleOf, isSiteLocale, siteLocaleCodesOf } from './locales'
-export { readerZoneOf, siteZoneOf } from '@pravahaone/shared'
+export { getDefaultLocale, isSiteLocale, getSiteLocaleCodes } from './locales'
+export { getReaderTimezone, getSiteTimezone } from '@pravahaone/shared'
 export {
-  configOf,
+  getPayloadConfig,
   defineOptionsStore,
   type OptionsSource,
 } from '@pravahaone/shared/payload'
-export { GRANT_SUPERUSER_CONTEXT, holdersOf, roleHolders } from '../users/users'
+export {
+  GRANT_SUPERUSER_CONTEXT,
+  createHolderRecipients,
+  getRoleHolders,
+} from '../users/users'

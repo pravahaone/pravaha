@@ -4,10 +4,10 @@ import { join } from 'node:path'
 import { describe, it } from 'node:test'
 
 import {
-  inSrgb,
-  oklchOfHex,
-  relativeLuminanceOfRgb,
-  srgbHex,
+  isInSrgb,
+  hexToOklch,
+  getRgbRelativeLuminance,
+  oklchToHex,
 } from '../src/color/oklch.ts'
 
 /*
@@ -48,14 +48,14 @@ const FROM_HEX = [
 describe("the theme's OKLCH math, against culori", () => {
   it('gives the hex culori gives, clamping each channel outside sRGB', () => {
     for (const [L, C, h, hex, inside] of TO_HEX) {
-      assert.equal(srgbHex(L, C, h), hex, `oklch(${L} ${C} ${h})`)
-      assert.equal(inSrgb(L, C, h), inside, `oklch(${L} ${C} ${h}) inside`)
+      assert.equal(oklchToHex(L, C, h), hex, `oklch(${L} ${C} ${h})`)
+      assert.equal(isInSrgb(L, C, h), inside, `oklch(${L} ${C} ${h}) inside`)
     }
   })
 
   it('reads a hex back as culori does', () => {
     for (const [hex, L, C, h] of FROM_HEX) {
-      const [l, c, hue] = oklchOfHex(hex)
+      const [l, c, hue] = hexToOklch(hex)
       assert.ok(Math.abs(l - L) < 1e-4, `${hex} L`)
       assert.ok(Math.abs(c - C) < 1e-4, `${hex} C`)
       assert.ok(Math.abs(hue - h) < 0.05, `${hex} h`)
@@ -80,7 +80,8 @@ describe('the colors the theme ships', () => {
         /oklch\(([0-9.]+)(%?) ([0-9.]+) ([0-9.]+)\)/g,
       )) {
         const L = pct ? Number(l) / 100 : Number(l)
-        if (!inSrgb(L, Number(c), Number(h))) outside.push(`${file}: ${color}`)
+        if (!isInSrgb(L, Number(c), Number(h)))
+          outside.push(`${file}: ${color}`)
       }
     }
     assert.deepEqual(outside, [])
@@ -89,9 +90,9 @@ describe('the colors the theme ships', () => {
 
 describe('WCAG relative luminance of an 8-bit sRGB color', () => {
   it('is 0 for black, 1 for white, and linear in the middle', () => {
-    assert.equal(relativeLuminanceOfRgb(0, 0, 0), 0)
-    assert.equal(relativeLuminanceOfRgb(255, 255, 255), 1)
+    assert.equal(getRgbRelativeLuminance(0, 0, 0), 0)
+    assert.equal(getRgbRelativeLuminance(255, 255, 255), 1)
     // #777777: 0.184 by WCAG 2.x's formula.
-    assert.ok(Math.abs(relativeLuminanceOfRgb(119, 119, 119) - 0.1845) < 1e-3)
+    assert.ok(Math.abs(getRgbRelativeLuminance(119, 119, 119) - 0.1845) < 1e-3)
   })
 })

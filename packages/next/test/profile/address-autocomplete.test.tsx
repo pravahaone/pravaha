@@ -4,13 +4,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { useForm, type Control } from 'react-hook-form'
 import { describe, expect, it, vi } from 'vitest'
 
-import { contentMessages } from '@pravahaone/payload-content/messages'
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getContentMessages } from '@pravahaone/payload-content/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { Country } from '../../src/content/blocks/form/country-field'
 import { State } from '../../src/content/blocks/form/state-field'
 import {
-  emptyPostalAddress,
+  createEmptyPostalAddress,
   PostalAddressFields,
 } from '../../src/profile/account/postal-address-fields'
 
@@ -20,8 +20,8 @@ vi.mock('@pravahaone/payload-content/client/react', () => ({
 }))
 
 const messages = {
-  ...((await contentMessages('en')) as object),
-  ...((await profileMessages('en')) as object),
+  ...((await getContentMessages('en')) as object),
+  ...((await getProfileMessages('en')) as object),
 }
 
 const draw = (node: ReactNode) =>
@@ -36,7 +36,7 @@ const draw = (node: ReactNode) =>
   )
 
 /** The autocomplete tokens on the page's inputs, in order. */
-const tokensOf = (html: string) =>
+const getTokens = (html: string) =>
   [...html.matchAll(/<input[^>]*\sautoComplete="([^"]+)"/gi)].map(
     ([, token]) => token,
   )
@@ -74,11 +74,11 @@ describe('the address controls a browser can fill', () => {
       <PostalAddressFields
         idPrefix="address"
         locale="en"
-        value={emptyPostalAddress('US')}
+        value={createEmptyPostalAddress('US')}
         onChange={() => {}}
       />,
     )
-    expect(tokensOf(html)).toEqual(
+    expect(getTokens(html)).toEqual(
       expect.arrayContaining(['country', 'address-level1', 'postal-code']),
     )
   })
@@ -86,12 +86,12 @@ describe('the address controls a browser can fill', () => {
   it('give the line below the city its token, only where the country has one', () => {
     // A combobox's visible input is `off`; its hidden one has the token.
     const form = (country: string) =>
-      tokensOf(
+      getTokens(
         draw(
           <PostalAddressFields
             idPrefix="address"
             locale="en"
-            value={emptyPostalAddress(country)}
+            value={createEmptyPostalAddress(country)}
             onChange={() => {}}
           />,
         ),
@@ -110,11 +110,11 @@ describe('the address controls a browser can fill', () => {
 
   it('give the form block’s country and state theirs, listed or written', () => {
     site.defaultCountry = 'US'
-    expect(tokensOf(draw(<FormBlock country />))).toEqual(
+    expect(getTokens(draw(<FormBlock country />))).toEqual(
       expect.arrayContaining(['country', 'address-level1']),
     )
     site.defaultCountry = 'HN'
-    expect(tokensOf(draw(<FormBlock country={false} />))).toEqual([
+    expect(getTokens(draw(<FormBlock country={false} />))).toEqual([
       'address-level1',
     ])
   })

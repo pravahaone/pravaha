@@ -5,7 +5,7 @@ import { cn } from 'cn'
 import { Play } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { embedOf } from '@pravahaone/payload-content/lib'
+import { parseEmbedUrl } from '@pravahaone/payload-content/lib'
 import type { VideoEmbedBlock as VideoEmbedBlockProps } from '@pravahaone/payload-content/types'
 
 import { Media } from '../media/media'
@@ -25,7 +25,7 @@ export function VideoEmbedBlock({
 }: VideoEmbedBlockProps & { className?: string }) {
   const t = useTranslations('content.blocks')
   const [playing, setPlaying] = useState(false)
-  const embed = embedOf(url)
+  const embed = parseEmbedUrl(url)
   if (!embed) return null
   const image = poster && typeof poster === 'object' ? poster : null
 

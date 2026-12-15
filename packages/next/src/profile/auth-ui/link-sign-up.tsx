@@ -17,7 +17,7 @@ import { Label } from '@pravahaone/ui/components/ui/label'
  * not ticked: the link needs the same tick, the same evidence, as a sign-up
  * by password.
  */
-export const linkSignUpBody = (
+export const buildLinkSignUpBody = (
   email: string,
   ticked: boolean,
   landing: string,
@@ -46,7 +46,7 @@ export const LinkSignUp = ({ landing }: { landing: string }) => {
   const [resetCaptcha, setResetCaptcha] = useState<() => void>(() => () => {})
   const send = useMutation({
     mutationFn: async (
-      body: NonNullable<ReturnType<typeof linkSignUpBody>>,
+      body: NonNullable<ReturnType<typeof buildLinkSignUpBody>>,
     ) => {
       const { error } = await authClient.$fetch('/sign-in/magic-link', {
         body,
@@ -90,7 +90,7 @@ export const LinkSignUp = ({ landing }: { landing: string }) => {
         }
         onClick={() => {
           const tick = termsTick()
-          const body = linkSignUpBody(
+          const body = buildLinkSignUpBody(
             email,
             tick?.getAttribute('aria-checked') === 'true',
             landing,

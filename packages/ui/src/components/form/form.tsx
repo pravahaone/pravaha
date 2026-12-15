@@ -45,7 +45,7 @@ const Described = ({ description }: { description?: ReactNode }) =>
  * Returns `aria-invalid` for a field a validator named (`{ form, fields }`
  * from the form's `validators.onSubmit`): the form's message says why, once.
  */
-const invalidOf = (field: { state: { meta: { errors: unknown[] } } }) =>
+const hasFieldErrors = (field: { state: { meta: { errors: unknown[] } } }) =>
   field.state.meta.errors.length > 0 ? true : undefined
 
 /** A line of text: the kit's `Input`. */
@@ -61,7 +61,7 @@ const TextField = ({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Input
         {...props}
-        aria-invalid={invalidOf(field)}
+        aria-invalid={hasFieldErrors(field)}
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
@@ -86,7 +86,7 @@ const TextareaField = ({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <Textarea
         {...props}
-        aria-invalid={invalidOf(field)}
+        aria-invalid={hasFieldErrors(field)}
         id={id}
         name={field.name}
         onBlur={field.handleBlur}
@@ -128,7 +128,7 @@ const SelectField = ({
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
       <NativeSelect
         {...props}
-        aria-invalid={invalidOf(field)}
+        aria-invalid={hasFieldErrors(field)}
         className={cn('w-full', className)}
         id={id}
         name={field.name}
@@ -170,7 +170,7 @@ const CheckboxField = ({
     <Field orientation="horizontal">
       <Checkbox
         {...props}
-        aria-invalid={invalidOf(field)}
+        aria-invalid={hasFieldErrors(field)}
         checked={field.state.value}
         id={id}
         name={field.name}
@@ -184,17 +184,17 @@ const CheckboxField = ({
   )
 }
 
-/** The text a form-level error map entry holds, whatever shape it came in. */
-const messageOf = (error: unknown): null | string =>
+/** Returns the text a form-level error map entry holds, whatever its shape. */
+const getMessage = (error: unknown): null | string =>
   typeof error === 'string'
     ? error
     : error && typeof error === 'object' && 'form' in error
-      ? messageOf((error as { form?: unknown }).form)
+      ? getMessage((error as { form?: unknown }).form)
       : null
 
 /**
  * The form's one message, in the kit's `FormStatus`: what its submit
- * validator refused, else what the server refused (`refuseForm`), else the
+ * validator refused, else what the server refused (`showFormError`), else the
  * `notice` a caller passes once a submit went through. One live region per
  * form, not one per field.
  */
@@ -204,7 +204,7 @@ const FormMessage = ({ notice }: { notice?: null | string }) => {
     <form.Subscribe selector={(state) => state.errorMap}>
       {(errorMap) => (
         <FormStatus
-          error={messageOf(errorMap.onSubmit) ?? messageOf(errorMap.onServer)}
+          error={getMessage(errorMap.onSubmit) ?? getMessage(errorMap.onServer)}
           notice={notice}
         />
       )}
@@ -212,7 +212,7 @@ const FormMessage = ({ notice }: { notice?: null | string }) => {
   )
 }
 
-/** The submit button, disabled and showing `pendingLabel` while the submit runs. */
+/** The submit button, disabled and showing `pendingLabel` while it runs. */
 const SubmitButton = ({
   children,
   disabled,
@@ -275,7 +275,7 @@ const pravahaForm = createFormHook({
  * `form.AppField` each input with a field component (`TextField`,
  * `TextareaField`, `SelectField`, `CheckboxField`), or `form.Field` for a
  * composite of the module's own, and `form.FormMessage` and
- * `form.SubmitButton` end it. A refusal from the server is `refuseForm`; a
+ * `form.SubmitButton` end it. A refusal from the server is `showFormError`; a
  * check across fields is the form's `validators.onSubmit`, returning the
  * message.
  */
@@ -285,7 +285,7 @@ export const usePravahaForm = pravahaForm.useAppForm
 export const withFieldGroup = pravahaForm.withFieldGroup
 
 /** Shows the server's refusal as the form's message, until the next submit. */
-export const refuseForm = (form: AnyFormApi, message: string): void => {
+export const showFormError = (form: AnyFormApi, message: string): void => {
   form.setErrorMap({ onServer: message })
 }
 

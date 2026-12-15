@@ -3,7 +3,7 @@ import { draftMode, headers } from 'next/headers'
 import type { CollectionSlug, TypedLocale, Where } from 'payload'
 
 import type { ConfigArg } from '../shared/args'
-import { payloadOf } from '../shared/site'
+import { loadPayload } from '../shared/site'
 
 /**
  * Returns the document a page shows: the first `where` finds in
@@ -12,7 +12,7 @@ import { payloadOf } from '../shared/site'
  * signed-in editor, drafts included, under the collection's own access
  * rules; without a session, as the public reads it.
  */
-export const pageDocument = async <T>(
+export const getPageDocument = async <T>(
   config: ConfigArg,
   collection: string,
   where: Where,
@@ -20,7 +20,7 @@ export const pageDocument = async <T>(
 ): Promise<null | T> => {
   const [{ isEnabled: draft }, payload] = await Promise.all([
     draftMode(),
-    payloadOf(config),
+    loadPayload(config),
   ])
   // A session that fails to verify reads as the public, not as an error.
   const user = draft
@@ -43,12 +43,12 @@ export const pageDocument = async <T>(
  * Returns the `slug` of every published document in `collection`, for a
  * route's static params.
  */
-export const publishedSlugs = async (
+export const getPublishedSlugs = async (
   config: ConfigArg,
   collection: string,
   where?: Where,
 ): Promise<string[]> => {
-  const payload = await payloadOf(config)
+  const payload = await loadPayload(config)
   const result = await payload.find({
     collection: collection as CollectionSlug,
     draft: false,

@@ -143,8 +143,8 @@ test.describe('closure and erasure', () => {
 
     /*
       The non-identifying tombstone. A closure or reclaim keeps the original
-      address legible for staff (profile's `reclaimTombstone`); erasure must
-      not (`erasureTombstone`), since the address is the personal data the
+      address legible for staff (profile's `buildReclaimTombstone`); erasure must
+      not (`buildErasureTombstone`), since the address is the personal data the
       erasure removes. The exact shape keeps one from standing in for the
       other.
     */

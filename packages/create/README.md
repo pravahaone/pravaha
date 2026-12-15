@@ -20,7 +20,7 @@ is:
 
 ```sh
 pnpm --filter @pravahaone/create scaffold apps/my-site \
-  --modules store,donation --locales en,es --time-zone America/New_York
+  --modules store,donation --locales en,es --timezone America/New_York
 ```
 
 | Option                         | What it sets                                                                                                                                                                               |
@@ -28,7 +28,7 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
 | `--modules <a,b>`              | The modules beside the base (content, profile and messaging, which every site has). What they need is added                                                                                |
 | `--locales <en,es>`            | The languages the site publishes in, written as BCP 47 writes them (`pt-br` becomes `pt-BR`). Default: `en`                                                                                |
 | `--default-locale <en>`        | The default language, one of `--locales`. Default: the first                                                                                                                               |
-| `--time-zone <zone>`           | The site's IANA time zone. Required                                                                                                                                                        |
+| `--timezone <zone>`            | The site's IANA time zone. Required                                                                                                                                                        |
 | `--brand <#rrggbb>`            | The brand color its own palette is generated from, or OKLCH `L,C,H`. A color that fails the generator's contrast checks is refused. Default: the default theme's seeds                     |
 | `--currency <USD>`             | The currency it sells and takes donations in. Default: `USD`                                                                                                                               |
 | `--db-connection-string <url>` | Its PostgreSQL database, written as `DATABASE_URL`. Default: `postgres://postgres:<password>@127.0.0.1:5432/<name>`, as `create-payload-app` offers, with the app's name as the database's |
@@ -94,7 +94,7 @@ from then on: upstream's changes reach them only if you own them again.
 - whether every site has it
 - which groups of `@pravahaone/next/views` are its pages
 
-`closureOf(chosen)` is what a choice installs.
+`getClosure(chosen)` is what a choice installs.
 
 ## The starter's files
 

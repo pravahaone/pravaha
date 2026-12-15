@@ -306,7 +306,7 @@ export interface Config {
     formBlock: FormBlock;
     navPromo: NavPromoBlock;
     listing: ListingBlock;
-    address: AddressBlock_9417A957;
+    address: AddressBlock_8B47EA2B;
     locationHeader: LocationHeaderBlock;
   };
   collections: {
@@ -1612,7 +1612,7 @@ export interface User {
          */
         address: string;
         /**
-         * Mirrors this profile's sign-in email. Exactly one true row - mirrorPrimaryEmail keeps this and users.email in step in the same write.
+         * Mirrors this profile's sign-in email. Exactly one true row - syncPrimaryEmail keeps this and users.email in step in the same write.
          */
         isPrimary?: boolean | null;
         /**
@@ -1634,8 +1634,8 @@ export interface User {
         streetAddress?: string | null;
         extendedAddress?: string | null;
         dependentLocality?: string | null;
-        city?: string | null;
-        state?: string | null;
+        locality?: string | null;
+        region?: string | null;
         postalCode?: string | null;
         country?:
           | (
@@ -1986,7 +1986,7 @@ export interface Location {
   /**
    * The time zone this place keeps: its events, stays and opening hours are written in it wherever they are shown, whoever reads them. A new place starts in the site’s own zone. Once saved, only a superuser corrects it, and every session at the place keeps its clock time in the corrected zone.
    */
-  timeZone?:
+  timezone?:
     | (
         | 'Pacific/Midway'
         | 'Pacific/Niue'
@@ -2056,8 +2056,8 @@ export interface Location {
     streetAddress?: string | null;
     extendedAddress?: string | null;
     dependentLocality?: string | null;
-    city?: string | null;
-    state?: string | null;
+    locality?: string | null;
+    region?: string | null;
     postalCode?: string | null;
     country?:
       | (
@@ -2443,8 +2443,8 @@ export interface LegalEntity {
     streetAddress?: string | null;
     extendedAddress?: string | null;
     dependentLocality?: string | null;
-    city?: string | null;
-    state?: string | null;
+    locality?: string | null;
+    region?: string | null;
     postalCode?: string | null;
     country?:
       | (
@@ -2817,8 +2817,8 @@ export interface Reservation {
       streetAddress?: string | null;
       extendedAddress?: string | null;
       dependentLocality?: string | null;
-      city?: string | null;
-      state?: string | null;
+      locality?: string | null;
+      region?: string | null;
       postalCode?: string | null;
       country?:
         | (
@@ -3365,13 +3365,13 @@ export interface Reservation {
      */
     report?: (string | null) | PaymentReport;
     /**
-     * A gift the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded as a donation, with its own receipt.
+     * A donation the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded with its own receipt.
      */
-    gift?: number | null;
+    donation?: number | null;
     /**
-     * Set when the gift was paid and handed to the donation ledger; it is not charged again.
+     * Set when the donation was paid and handed to the donation ledger; it is not charged again.
      */
-    giftGiven?: boolean | null;
+    donationPaid?: boolean | null;
     /**
      * Why the agreed amount differs from the price: the audit trail of a staff discount.
      */
@@ -3486,7 +3486,7 @@ export interface StayType {
   allowGuestBooking?: ('inherit' | 'enabled' | 'disabled') | null;
   active?: boolean | null;
   /**
-   * The stay contribution toward costs a stay of this type asks: never a donation. What a guest gives beyond it is a gift, recorded as a donation with its own receipt. Amounts are whole numbers in the smallest unit of the currency. Per night multiplies by the nights booked; per person counts the requester and the party.
+   * The amount asked to help cover the costs of a stay of this type. It is not a donation; what a guest gives beyond it is a donation, with its own receipt. Amounts are whole numbers in the smallest unit of the currency. Per night multiplies by the nights booked; per person counts the requester and the party.
    */
   pricing: {
     mode: 'free' | 'fixed' | 'sliding';
@@ -3661,7 +3661,7 @@ export interface StayType {
       | null;
     unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
     /**
-     * The fixed amount, or the suggested one for a sliding scale or a donation.
+     * The fixed amount, or the suggested one where the guest chooses.
      */
     amount?: number | null;
     /**
@@ -3681,12 +3681,12 @@ export interface StayType {
      */
     paymentReminderDays?: number | null;
     /**
-     * Paid now: the guest may add a gift beside the price, charged on the same Stripe page and recorded as a donation to the location, with its own receipt. The price itself stays the booking’s.
+     * Paid now: the guest may add a donation beside the price, charged on the same Stripe page and recorded for the location, with its own receipt. The price itself stays the booking’s.
      */
-    invitesGift?: boolean | null;
+    invitesDonation?: boolean | null;
   };
   /**
-   * The good-faith estimate of what a night of this stay is worth, counted as the price is (per person or per party), in the smallest unit of the price’s currency: 5000 is 50.00. Staff only. A gift paid with a stay says on its receipt what the stay is estimated to be worth. Ask your tax adviser how to set it.
+   * The good-faith estimate of what a night of this stay is worth, counted as the price is (per person or per party), in the smallest unit of the price’s currency: 5000 is 50.00. Staff only. A donation paid with a stay says on its receipt what the stay is estimated to be worth. Ask your tax adviser how to set it.
    */
   nightValue?: number | null;
   /**
@@ -3757,7 +3757,7 @@ export interface PaymentReport {
    */
   target: string;
   /**
-   * The record it is for; none for a gift.
+   * The record it is for; none for a donation.
    */
   doc?: string | null;
   /**
@@ -3942,9 +3942,9 @@ export interface PaymentReport {
    */
   payerName?: string | null;
   /**
-   * The member asked that anything sent over what the record owes be taken as a gift. Splitting it to a gift is still yours to confirm in the inbox.
+   * The member asked that anything sent over what the record owes be taken as a donation. Splitting it to a donation is still yours to confirm in the inbox.
    */
-  restIsGift?: boolean | null;
+  restIsDonation?: boolean | null;
   referenceKey?: string | null;
   claimKey?: string | null;
   /**
@@ -3958,7 +3958,7 @@ export interface PaymentReport {
     bank?: string | null;
   };
   /**
-   * What the module kept for when the money is recorded: where a gift is for.
+   * What the module kept for when the money is recorded: where a donation is for.
    */
   details?:
     | {
@@ -4615,7 +4615,7 @@ export interface Event {
         | null;
       unit?: ('per-person' | 'per-party' | 'per-person-per-night' | 'per-party-per-night') | null;
       /**
-       * The fixed amount, or the suggested one for a sliding scale or a donation.
+       * The fixed amount, or the suggested one where the guest chooses.
        */
       amount?: number | null;
       /**
@@ -4640,7 +4640,7 @@ export interface Event {
    * What a registration costs. Amounts are whole numbers in the smallest unit of the currency: 2500 is 25.00. Per person counts the requester and the party.
    */
   pricing: {
-    mode: 'free' | 'fixed' | 'sliding' | 'donation';
+    mode: 'free' | 'fixed' | 'sliding' | 'suggested';
     /**
      * ISO 4217, lowercase, as Stripe spells it.
      */
@@ -4812,7 +4812,7 @@ export interface Event {
       | null;
     unit?: ('per-person' | 'per-party' | 'per-person-per-session' | 'per-party-per-session') | null;
     /**
-     * The fixed amount, or the suggested one for a sliding scale or a donation.
+     * The fixed amount, or the suggested one where the guest chooses.
      */
     amount?: number | null;
     /**
@@ -4832,9 +4832,9 @@ export interface Event {
      */
     paymentReminderDays?: number | null;
     /**
-     * Paid now: the guest may add a gift beside the price, charged on the same Stripe page and recorded as a donation to the location, with its own receipt. The price itself stays the booking’s.
+     * Paid now: the guest may add a donation beside the price, charged on the same Stripe page and recorded for the location, with its own receipt. The price itself stays the booking’s.
      */
-    invitesGift?: boolean | null;
+    invitesDonation?: boolean | null;
     /**
      * Settled on arrival: a registration that owes something waits, holding no place, until a member of staff confirms it or its payment arrives. For an event whose places are scarce. Off, a registration that fits is confirmed at once.
      */
@@ -4965,8 +4965,8 @@ export interface Registration {
       streetAddress?: string | null;
       extendedAddress?: string | null;
       dependentLocality?: string | null;
-      city?: string | null;
-      state?: string | null;
+      locality?: string | null;
+      region?: string | null;
       postalCode?: string | null;
       country?:
         | (
@@ -5305,7 +5305,7 @@ export interface Registration {
     checkIn?: string | null;
     checkOut?: string | null;
     /**
-     * The guest’s amount per unit for the bed on a sliding scale or a donation, in the smallest unit; empty for a fixed or free price.
+     * The guest’s amount per unit for the bed on a sliding scale, in the smallest unit; empty for a fixed or free price.
      */
     chosenAmount?: number | null;
   };
@@ -5512,13 +5512,13 @@ export interface Registration {
      */
     report?: (string | null) | PaymentReport;
     /**
-     * A gift the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded as a donation, with its own receipt.
+     * A donation the guest added beside the price, in the smallest currency unit: never part of the agreed amount. Charged with the first online payment and recorded with its own receipt.
      */
-    gift?: number | null;
+    donation?: number | null;
     /**
-     * Set when the gift was paid and handed to the donation ledger; it is not charged again.
+     * Set when the donation was paid and handed to the donation ledger; it is not charged again.
      */
-    giftGiven?: boolean | null;
+    donationPaid?: boolean | null;
     /**
      * Why the agreed amount differs from the price: the audit trail of a staff discount.
      */
@@ -7347,17 +7347,17 @@ export interface NavPromoBlock {
  * Multiple blocks resolve to the `AddressBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "AddressBlock_9417A957".
+ * via the `definition` "AddressBlock_8B47EA2B".
  */
-export interface AddressBlock_9417A957 {
+export interface AddressBlock_8B47EA2B {
   addresses?:
     | {
         label?: string | null;
         streetAddress?: string | null;
         extendedAddress?: string | null;
         dependentLocality?: string | null;
-        city?: string | null;
-        state?: string | null;
+        locality?: string | null;
+        region?: string | null;
         postalCode?: string | null;
         country?:
           | (
@@ -8438,7 +8438,7 @@ export interface Donation {
   /**
    * Where the donation was made, as a time zone (Europe/Madrid): the receipt and the annual letter date it by the day there. The donor’s own when they donated online; the location’s for one taken in person or entered here, when left empty.
    */
-  timeZone?: string | null;
+  timezone?: string | null;
   /**
    * Whatever is on hand: the processor’s payment id, a check number, a transfer’s confirmation.
    */
@@ -8452,7 +8452,7 @@ export interface Donation {
    */
   processorMethod?: string | null;
   /**
-   * What the gift was given beside, when it came in another payment: a registration or a stay, whose price is not part of it.
+   * What the donation came with, when it was part of another payment: a registration or a stay, whose price is not part of it.
    */
   givenWith?: string | null;
   /**
@@ -8697,7 +8697,7 @@ export interface RecurringDonation {
   /**
    * The time zone the donor donated from, which each charge’s receipt is dated in.
    */
-  timeZone?: string | null;
+  timezone?: string | null;
   canceledAt?: string | null;
   createdBy?: {
     relationTo: 'users';
@@ -8822,6 +8822,270 @@ export interface Order {
         id?: string | null;
       }[]
     | null;
+  shippingAddress?: {
+    recipient?: string | null;
+    organization?: string | null;
+    streetAddress?: string | null;
+    extendedAddress?: string | null;
+    dependentLocality?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    country?:
+      | (
+          | 'AF'
+          | 'AX'
+          | 'AL'
+          | 'DZ'
+          | 'AS'
+          | 'AD'
+          | 'AO'
+          | 'AI'
+          | 'AQ'
+          | 'AG'
+          | 'AR'
+          | 'AM'
+          | 'AW'
+          | 'AU'
+          | 'AT'
+          | 'AZ'
+          | 'BS'
+          | 'BH'
+          | 'BD'
+          | 'BB'
+          | 'BY'
+          | 'BE'
+          | 'BZ'
+          | 'BJ'
+          | 'BM'
+          | 'BT'
+          | 'BO'
+          | 'BA'
+          | 'BW'
+          | 'BV'
+          | 'BR'
+          | 'IO'
+          | 'VG'
+          | 'BN'
+          | 'BG'
+          | 'BF'
+          | 'BI'
+          | 'KH'
+          | 'CM'
+          | 'CA'
+          | 'CV'
+          | 'BQ'
+          | 'KY'
+          | 'CF'
+          | 'TD'
+          | 'CL'
+          | 'CN'
+          | 'CX'
+          | 'CC'
+          | 'CO'
+          | 'KM'
+          | 'CG'
+          | 'CD'
+          | 'CK'
+          | 'CR'
+          | 'CI'
+          | 'HR'
+          | 'CU'
+          | 'CW'
+          | 'CY'
+          | 'CZ'
+          | 'DK'
+          | 'DJ'
+          | 'DM'
+          | 'DO'
+          | 'EC'
+          | 'EG'
+          | 'SV'
+          | 'GQ'
+          | 'ER'
+          | 'EE'
+          | 'SZ'
+          | 'ET'
+          | 'FK'
+          | 'FO'
+          | 'FJ'
+          | 'FI'
+          | 'FR'
+          | 'GF'
+          | 'PF'
+          | 'TF'
+          | 'GA'
+          | 'GM'
+          | 'GE'
+          | 'DE'
+          | 'GH'
+          | 'GI'
+          | 'GR'
+          | 'GL'
+          | 'GD'
+          | 'GP'
+          | 'GU'
+          | 'GT'
+          | 'GG'
+          | 'GN'
+          | 'GW'
+          | 'GY'
+          | 'HT'
+          | 'HM'
+          | 'HN'
+          | 'HK'
+          | 'HU'
+          | 'IS'
+          | 'IN'
+          | 'ID'
+          | 'IR'
+          | 'IQ'
+          | 'IE'
+          | 'IM'
+          | 'IL'
+          | 'IT'
+          | 'JM'
+          | 'JP'
+          | 'JE'
+          | 'JO'
+          | 'KZ'
+          | 'KE'
+          | 'KI'
+          | 'XK'
+          | 'KW'
+          | 'KG'
+          | 'LA'
+          | 'LV'
+          | 'LB'
+          | 'LS'
+          | 'LR'
+          | 'LY'
+          | 'LI'
+          | 'LT'
+          | 'LU'
+          | 'MO'
+          | 'MG'
+          | 'MW'
+          | 'MY'
+          | 'MV'
+          | 'ML'
+          | 'MT'
+          | 'MH'
+          | 'MQ'
+          | 'MR'
+          | 'MU'
+          | 'YT'
+          | 'MX'
+          | 'FM'
+          | 'MD'
+          | 'MC'
+          | 'MN'
+          | 'ME'
+          | 'MS'
+          | 'MA'
+          | 'MZ'
+          | 'MM'
+          | 'NA'
+          | 'NR'
+          | 'NP'
+          | 'NL'
+          | 'NC'
+          | 'NZ'
+          | 'NI'
+          | 'NE'
+          | 'NG'
+          | 'NU'
+          | 'NF'
+          | 'KP'
+          | 'MK'
+          | 'MP'
+          | 'NO'
+          | 'OM'
+          | 'PK'
+          | 'PW'
+          | 'PS'
+          | 'PA'
+          | 'PG'
+          | 'PY'
+          | 'PE'
+          | 'PH'
+          | 'PN'
+          | 'PL'
+          | 'PT'
+          | 'PR'
+          | 'QA'
+          | 'RE'
+          | 'RO'
+          | 'RU'
+          | 'RW'
+          | 'WS'
+          | 'SM'
+          | 'ST'
+          | 'SA'
+          | 'SN'
+          | 'RS'
+          | 'SC'
+          | 'SL'
+          | 'SG'
+          | 'SX'
+          | 'SK'
+          | 'SI'
+          | 'SB'
+          | 'SO'
+          | 'ZA'
+          | 'GS'
+          | 'KR'
+          | 'SS'
+          | 'ES'
+          | 'LK'
+          | 'BL'
+          | 'SH'
+          | 'KN'
+          | 'LC'
+          | 'MF'
+          | 'PM'
+          | 'VC'
+          | 'SD'
+          | 'SR'
+          | 'SJ'
+          | 'SE'
+          | 'CH'
+          | 'SY'
+          | 'TW'
+          | 'TJ'
+          | 'TZ'
+          | 'TH'
+          | 'TL'
+          | 'TG'
+          | 'TK'
+          | 'TO'
+          | 'TT'
+          | 'TN'
+          | 'TR'
+          | 'TM'
+          | 'TC'
+          | 'TV'
+          | 'UM'
+          | 'VI'
+          | 'UG'
+          | 'UA'
+          | 'AE'
+          | 'GB'
+          | 'US'
+          | 'UY'
+          | 'UZ'
+          | 'VU'
+          | 'VA'
+          | 'VE'
+          | 'VN'
+          | 'WF'
+          | 'EH'
+          | 'YE'
+          | 'ZM'
+          | 'ZW'
+        )
+      | null;
+  };
   customer?: (string | null) | User;
   /**
    * Where the order’s mail goes, unless it is linked to an account, whose own address is used.
@@ -8843,19 +9107,6 @@ export interface Order {
   status?: OrderStatus;
   amount?: number | null;
   currency?: 'USD' | null;
-  shippingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
-  };
   /**
    * The version of the terms of use the buyer accepted with this order. Empty where no terms were published. Set automatically.
    */
@@ -9045,6 +9296,270 @@ export interface Transaction {
   pickup?: {
     agreedAt?: string | null;
   };
+  billingAddress?: {
+    recipient?: string | null;
+    organization?: string | null;
+    streetAddress?: string | null;
+    extendedAddress?: string | null;
+    dependentLocality?: string | null;
+    locality?: string | null;
+    region?: string | null;
+    postalCode?: string | null;
+    country?:
+      | (
+          | 'AF'
+          | 'AX'
+          | 'AL'
+          | 'DZ'
+          | 'AS'
+          | 'AD'
+          | 'AO'
+          | 'AI'
+          | 'AQ'
+          | 'AG'
+          | 'AR'
+          | 'AM'
+          | 'AW'
+          | 'AU'
+          | 'AT'
+          | 'AZ'
+          | 'BS'
+          | 'BH'
+          | 'BD'
+          | 'BB'
+          | 'BY'
+          | 'BE'
+          | 'BZ'
+          | 'BJ'
+          | 'BM'
+          | 'BT'
+          | 'BO'
+          | 'BA'
+          | 'BW'
+          | 'BV'
+          | 'BR'
+          | 'IO'
+          | 'VG'
+          | 'BN'
+          | 'BG'
+          | 'BF'
+          | 'BI'
+          | 'KH'
+          | 'CM'
+          | 'CA'
+          | 'CV'
+          | 'BQ'
+          | 'KY'
+          | 'CF'
+          | 'TD'
+          | 'CL'
+          | 'CN'
+          | 'CX'
+          | 'CC'
+          | 'CO'
+          | 'KM'
+          | 'CG'
+          | 'CD'
+          | 'CK'
+          | 'CR'
+          | 'CI'
+          | 'HR'
+          | 'CU'
+          | 'CW'
+          | 'CY'
+          | 'CZ'
+          | 'DK'
+          | 'DJ'
+          | 'DM'
+          | 'DO'
+          | 'EC'
+          | 'EG'
+          | 'SV'
+          | 'GQ'
+          | 'ER'
+          | 'EE'
+          | 'SZ'
+          | 'ET'
+          | 'FK'
+          | 'FO'
+          | 'FJ'
+          | 'FI'
+          | 'FR'
+          | 'GF'
+          | 'PF'
+          | 'TF'
+          | 'GA'
+          | 'GM'
+          | 'GE'
+          | 'DE'
+          | 'GH'
+          | 'GI'
+          | 'GR'
+          | 'GL'
+          | 'GD'
+          | 'GP'
+          | 'GU'
+          | 'GT'
+          | 'GG'
+          | 'GN'
+          | 'GW'
+          | 'GY'
+          | 'HT'
+          | 'HM'
+          | 'HN'
+          | 'HK'
+          | 'HU'
+          | 'IS'
+          | 'IN'
+          | 'ID'
+          | 'IR'
+          | 'IQ'
+          | 'IE'
+          | 'IM'
+          | 'IL'
+          | 'IT'
+          | 'JM'
+          | 'JP'
+          | 'JE'
+          | 'JO'
+          | 'KZ'
+          | 'KE'
+          | 'KI'
+          | 'XK'
+          | 'KW'
+          | 'KG'
+          | 'LA'
+          | 'LV'
+          | 'LB'
+          | 'LS'
+          | 'LR'
+          | 'LY'
+          | 'LI'
+          | 'LT'
+          | 'LU'
+          | 'MO'
+          | 'MG'
+          | 'MW'
+          | 'MY'
+          | 'MV'
+          | 'ML'
+          | 'MT'
+          | 'MH'
+          | 'MQ'
+          | 'MR'
+          | 'MU'
+          | 'YT'
+          | 'MX'
+          | 'FM'
+          | 'MD'
+          | 'MC'
+          | 'MN'
+          | 'ME'
+          | 'MS'
+          | 'MA'
+          | 'MZ'
+          | 'MM'
+          | 'NA'
+          | 'NR'
+          | 'NP'
+          | 'NL'
+          | 'NC'
+          | 'NZ'
+          | 'NI'
+          | 'NE'
+          | 'NG'
+          | 'NU'
+          | 'NF'
+          | 'KP'
+          | 'MK'
+          | 'MP'
+          | 'NO'
+          | 'OM'
+          | 'PK'
+          | 'PW'
+          | 'PS'
+          | 'PA'
+          | 'PG'
+          | 'PY'
+          | 'PE'
+          | 'PH'
+          | 'PN'
+          | 'PL'
+          | 'PT'
+          | 'PR'
+          | 'QA'
+          | 'RE'
+          | 'RO'
+          | 'RU'
+          | 'RW'
+          | 'WS'
+          | 'SM'
+          | 'ST'
+          | 'SA'
+          | 'SN'
+          | 'RS'
+          | 'SC'
+          | 'SL'
+          | 'SG'
+          | 'SX'
+          | 'SK'
+          | 'SI'
+          | 'SB'
+          | 'SO'
+          | 'ZA'
+          | 'GS'
+          | 'KR'
+          | 'SS'
+          | 'ES'
+          | 'LK'
+          | 'BL'
+          | 'SH'
+          | 'KN'
+          | 'LC'
+          | 'MF'
+          | 'PM'
+          | 'VC'
+          | 'SD'
+          | 'SR'
+          | 'SJ'
+          | 'SE'
+          | 'CH'
+          | 'SY'
+          | 'TW'
+          | 'TJ'
+          | 'TZ'
+          | 'TH'
+          | 'TL'
+          | 'TG'
+          | 'TK'
+          | 'TO'
+          | 'TT'
+          | 'TN'
+          | 'TR'
+          | 'TM'
+          | 'TC'
+          | 'TV'
+          | 'UM'
+          | 'VI'
+          | 'UG'
+          | 'UA'
+          | 'AE'
+          | 'GB'
+          | 'US'
+          | 'UY'
+          | 'UZ'
+          | 'VU'
+          | 'VA'
+          | 'VE'
+          | 'VN'
+          | 'WF'
+          | 'EH'
+          | 'YE'
+          | 'ZM'
+          | 'ZW'
+        )
+      | null;
+  };
   status: 'pending' | 'processing' | 'succeeded' | 'failed' | 'cancelled' | 'expired' | 'refunded';
   customer?: (string | null) | User;
   /**
@@ -9067,19 +9582,6 @@ export interface Transaction {
   cart?: (string | null) | Cart;
   amount?: number | null;
   currency?: 'USD' | null;
-  shippingAddress?: {
-    title?: string | null;
-    firstName?: string | null;
-    lastName?: string | null;
-    company?: string | null;
-    addressLine1?: string | null;
-    addressLine2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
-  };
   /**
    * The version of the terms of use the buyer accepted with this order. Empty where no terms were published. Set automatically.
    */
@@ -10197,8 +10699,8 @@ export interface UsersSelect<T extends boolean = true> {
         streetAddress?: T;
         extendedAddress?: T;
         dependentLocality?: T;
-        city?: T;
-        state?: T;
+        locality?: T;
+        region?: T;
         postalCode?: T;
         country?: T;
         isPrimary?: T;
@@ -10510,7 +11012,7 @@ export interface PaymentReportsSelect<T extends boolean = true> {
   currency?: T;
   reference?: T;
   payerName?: T;
-  restIsGift?: T;
+  restIsDonation?: T;
   referenceKey?: T;
   claimKey?: T;
   check?:
@@ -11366,7 +11868,7 @@ export interface LocationsSelect<T extends boolean = true> {
   active?: T;
   main?: T;
   mainKey?: T;
-  timeZone?: T;
+  timezone?: T;
   legalEntity?: T;
   heroImage?: T;
   description?: T;
@@ -11376,8 +11878,8 @@ export interface LocationsSelect<T extends boolean = true> {
         streetAddress?: T;
         extendedAddress?: T;
         dependentLocality?: T;
-        city?: T;
-        state?: T;
+        locality?: T;
+        region?: T;
         postalCode?: T;
         country?: T;
         appleMapsAuid?: T;
@@ -11444,8 +11946,8 @@ export interface LegalEntitiesSelect<T extends boolean = true> {
         streetAddress?: T;
         extendedAddress?: T;
         dependentLocality?: T;
-        city?: T;
-        state?: T;
+        locality?: T;
+        region?: T;
         postalCode?: T;
         country?: T;
       };
@@ -11518,7 +12020,7 @@ export interface DonationsSelect<T extends boolean = true> {
   status?: T;
   refundedAmount?: T;
   donatedAt?: T;
-  timeZone?: T;
+  timezone?: T;
   externalReference?: T;
   processorReference?: T;
   processorMethod?: T;
@@ -11549,7 +12051,7 @@ export interface RecurringDonationsSelect<T extends boolean = true> {
   interval?: T;
   status?: T;
   startedAt?: T;
-  timeZone?: T;
+  timezone?: T;
   canceledAt?: T;
   createdBy?: T;
   updatedBy?: T;
@@ -11635,7 +12137,7 @@ export interface EventsSelect<T extends boolean = true> {
         maximum?: T;
         settlement?: T;
         paymentReminderDays?: T;
-        invitesGift?: T;
+        invitesDonation?: T;
         requiresStaffConfirmation?: T;
       };
   meta?:
@@ -11682,8 +12184,8 @@ export interface RegistrationsSelect<T extends boolean = true> {
               streetAddress?: T;
               extendedAddress?: T;
               dependentLocality?: T;
-              city?: T;
-              state?: T;
+              locality?: T;
+              region?: T;
               postalCode?: T;
               country?: T;
             };
@@ -11738,8 +12240,8 @@ export interface RegistrationsSelect<T extends boolean = true> {
         declaredMethod?: T;
         reminderSentAt?: T;
         report?: T;
-        gift?: T;
-        giftGiven?: T;
+        donation?: T;
+        donationPaid?: T;
         discountReason?: T;
         entries?:
           | T
@@ -11851,7 +12353,7 @@ export interface StayTypesSelect<T extends boolean = true> {
         maximum?: T;
         settlement?: T;
         paymentReminderDays?: T;
-        invitesGift?: T;
+        invitesDonation?: T;
       };
   nightValue?: T;
   waiverRule?: T;
@@ -11942,8 +12444,8 @@ export interface ReservationsSelect<T extends boolean = true> {
               streetAddress?: T;
               extendedAddress?: T;
               dependentLocality?: T;
-              city?: T;
-              state?: T;
+              locality?: T;
+              region?: T;
               postalCode?: T;
               country?: T;
             };
@@ -11998,8 +12500,8 @@ export interface ReservationsSelect<T extends boolean = true> {
         declaredMethod?: T;
         reminderSentAt?: T;
         report?: T;
-        gift?: T;
-        giftGiven?: T;
+        donation?: T;
+        donationPaid?: T;
         discountReason?: T;
         entries?:
           | T
@@ -12253,6 +12755,19 @@ export interface OrdersSelect<T extends boolean = true> {
         quantity?: T;
         id?: T;
       };
+  shippingAddress?:
+    | T
+    | {
+        recipient?: T;
+        organization?: T;
+        streetAddress?: T;
+        extendedAddress?: T;
+        dependentLocality?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+      };
   customer?: T;
   customerEmail?: T;
   customerName?: T;
@@ -12262,21 +12777,6 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   amount?: T;
   currency?: T;
-  shippingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
   termsAcceptedVersion?: T;
   termsAcceptedVersionId?: T;
   termsAcceptedAt?: T;
@@ -12392,6 +12892,19 @@ export interface TransactionsSelect<T extends boolean = true> {
     | {
         agreedAt?: T;
       };
+  billingAddress?:
+    | T
+    | {
+        recipient?: T;
+        organization?: T;
+        streetAddress?: T;
+        extendedAddress?: T;
+        dependentLocality?: T;
+        locality?: T;
+        region?: T;
+        postalCode?: T;
+        country?: T;
+      };
   status?: T;
   customer?: T;
   customerEmail?: T;
@@ -12402,21 +12915,6 @@ export interface TransactionsSelect<T extends boolean = true> {
   cart?: T;
   amount?: T;
   currency?: T;
-  shippingAddress?:
-    | T
-    | {
-        title?: T;
-        firstName?: T;
-        lastName?: T;
-        company?: T;
-        addressLine1?: T;
-        addressLine2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
   termsAcceptedVersion?: T;
   termsAcceptedVersionId?: T;
   termsAcceptedAt?: T;
@@ -13976,8 +14474,8 @@ export interface AddressBlock {
         streetAddress?: string | null;
         extendedAddress?: string | null;
         dependentLocality?: string | null;
-        city?: string | null;
-        state?: string | null;
+        locality?: string | null;
+        region?: string | null;
         postalCode?: string | null;
         country?:
           | (

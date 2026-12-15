@@ -12,13 +12,13 @@ import { ChevronDown } from 'lucide-react'
 import { useTimeZone, useTranslations } from 'next-intl'
 
 import {
-  addressLines,
-  countryLabel,
-  zoneOptions,
+  formatPostalAddressLines,
+  getCountryLabel,
+  buildDateTimeFormatOptions,
   type CountryCode,
 } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useReaderZone,
   useRefusalMessage,
@@ -31,7 +31,7 @@ import {
 import {
   PaymentWays,
   ReportedPayment,
-  ReportPayment,
+  PaymentReportForm,
 } from '@pravahaone/next/payment'
 import { AccountGate, useAccountUser } from '@pravahaone/next/profile'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
@@ -42,8 +42,8 @@ import {
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
   cancelOrder,
-  markPaid,
-  payAgain as openPayAgain,
+  confirmOrderPaidAgain,
+  payOrderAgain as openPayAgain,
   type CancelledMoney,
   type OrderRow,
 } from '@pravahaone/payload-store/api'
@@ -51,7 +51,7 @@ import {
   useGuestOrder,
   useOrders,
 } from '@pravahaone/payload-store/client/react'
-import { orderNumberOf } from '@pravahaone/payload-store/lib'
+import { formatOrderNumber } from '@pravahaone/payload-store/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
@@ -66,7 +66,7 @@ type BadgeVariant = NonNullable<ComponentProps<typeof Badge>['variant']>
  * Returns the one word the row leads with: the order's state, or while it
  * is processing, the money's.
  */
-const badgeOf = (
+const getOrderBadge = (
   order: OrderRow,
   t: Translate,
 ): { label: string; variant: BadgeVariant } => {
@@ -123,7 +123,7 @@ const canPayAgain = (order: OrderRow): boolean =>
  * Returns an item's product or variant as the list names it; a variant's
  * title carries its product's and its options.
  */
-const titleOf = (doc: null | string | undefined | { title?: null | string }) =>
+const getTitle = (doc: null | string | undefined | { title?: null | string }) =>
   typeof doc === 'object' && doc?.title ? doc.title : null
 
 // ui-string: card brands are names, the same in every language
@@ -181,7 +181,7 @@ const dateLabel = (value: string, format: SiteFormatter, timeZone: string) =>
 const momentLabel = (value: string, format: SiteFormatter, timeZone: string) =>
   format.dateTime(
     new Date(value),
-    zoneOptions(
+    buildDateTimeFormatOptions(
       {
         dateStyle: 'medium',
         timeStyle: 'short',
@@ -250,30 +250,19 @@ const paymentSentence = (
 }
 
 /**
- * The address as a parcel's label reads it: the name, the company and the
- * address in its country's order, then the country.
+ * Returns the address as a parcel's label reads it: the recipient, the
+ * organization and the address in its country's order, then the country.
  */
-export const shippingAddressLines = (
+export const formatShippingAddressLines = (
   address: NonNullable<OrderRow['shippingAddress']>,
 ): string[] =>
   [
-    ...addressLines({
-      city: address.city,
-      country: address.country,
-      extendedAddress: address.addressLine2,
-      organization: address.company,
-      postalCode: address.postalCode,
-      recipient: [address.firstName, address.lastName]
-        .filter(Boolean)
-        .join(' '),
-      state: address.state,
-      streetAddress: address.addressLine1,
-    }),
-    address.country ? countryLabel(address.country as CountryCode) : null,
+    ...formatPostalAddressLines(address),
+    address.country ? getCountryLabel(address.country as CountryCode) : null,
   ].filter((line): line is string => Boolean(line))
 
 /** Returns how far the order has come, in words. */
-const progressOf = (order: OrderRow, t: Translate): string => {
+const getOrderProgress = (order: OrderRow, t: Translate): string => {
   if (order.status === 'refunded' || order.status === 'cancelled') return ''
   if (order.payment?.status === 'failed') {
     return t('progress.declined')
@@ -306,13 +295,16 @@ const progressOf = (order: OrderRow, t: Translate): string => {
 type OrdersArrival = {
   /** The order the checkout just placed (`?placed=`). */
   placed?: null | string
-  /** A payment made again, back from Stripe's page (`returnedPaymentOf`). */
+  /** A payment made again, back from Stripe's page (`getReturnedPayment`). */
   returnedPayment?: null | { order: string; session: string }
 }
 
 /** What every orders page takes from the server. */
 type OrdersPage = OrdersArrival & {
-  /** The store's currency (`storeOptions(payload).currency.code`), for an order that names none. */
+  /**
+   * The store's currency (`getStoreOptions(payload).currency.code`), for an
+   * order that names none.
+   */
   currency: string
   locale: string
   /**
@@ -417,8 +409,8 @@ const OrderDetails = ({
           {(order.items ?? []).map((item, index) => (
             <div className="contents" key={index}>
               <dt className="text-muted-foreground">
-                {titleOf(item.variant) ?? titleOf(item.product) ?? t('item')} ×{' '}
-                {item.quantity}
+                {getTitle(item.variant) ?? getTitle(item.product) ?? t('item')}{' '}
+                × {item.quantity}
               </dt>
               <dd />
             </div>
@@ -476,7 +468,7 @@ const OrderDetails = ({
             </p>
           ) : order.shippingAddress ? (
             <address className="not-italic">
-              {shippingAddressLines(order.shippingAddress).map((line) => (
+              {formatShippingAddressLines(order.shippingAddress).map((line) => (
                 <span className="block" key={line}>
                   {line}
                 </span>
@@ -520,7 +512,7 @@ const OrderDetails = ({
                 rows={ways}
               />
               {!guest && (order.status ?? 'processing') === 'processing' ? (
-                <ReportPayment
+                <PaymentReportForm
                   currency={currency}
                   doc={order.id}
                   instructions={ways}
@@ -632,14 +624,14 @@ const OrdersContent = ({
     act.isSuccess && act.data.money
       ? {
           key: CANCELLED_KEYS[act.data.money],
-          number: orderNumberOf(act.variables.order.id),
+          number: formatOrderNumber(act.variables.order.id),
         }
       : null
   const notice = cancelled
     ? t(cancelled.key, { number: cancelled.number })
     : (said?.notice ?? null)
   const error =
-    formError(
+    getFormErrorMessage(
       act.error,
       act.variables?.kind === 'cancel' ? t('cancelFailed') : t('startFailed'),
     ) ??
@@ -649,12 +641,12 @@ const OrdersContent = ({
   // The server checks the payment with Stripe and records it; the list
   // is then read again, so the row shows what the server holds.
   const recordPaid = (orderId: string, sessionID: string) =>
-    markPaid(orderId, sessionID, orderKey).then((recorded) => {
+    confirmOrderPaidAgain(orderId, sessionID, orderKey).then((recorded) => {
       if (!recorded.ok) {
         throw new FormRefusal(refusal(recorded.refused, t('paidNotRecorded')))
       }
       act.reset()
-      setSaid({ notice: t('paid', { number: orderNumberOf(orderId) }) })
+      setSaid({ notice: t('paid', { number: formatOrderNumber(orderId) }) })
       return refresh()
     })
 
@@ -667,7 +659,9 @@ const OrdersContent = ({
     recorded.current = true
     recordPaid(returnedPayment.order, returnedPayment.session).catch(
       (caught: unknown) =>
-        setSaid({ error: formError(caught, t('recordFailed')) ?? undefined }),
+        setSaid({
+          error: getFormErrorMessage(caught, t('recordFailed')) ?? undefined,
+        }),
     )
   })
   useEffect(() => {
@@ -683,14 +677,14 @@ const OrdersContent = ({
       description={orderKey ? undefined : t('description')}
       title={
         orderKey && orders?.[0]
-          ? t('order', { number: orderNumberOf(orders[0].id) })
+          ? t('order', { number: formatOrderNumber(orders[0].id) })
           : t('title')
       }
     >
       {placedOrder && !notice ? (
         <FormStatus
           error={null}
-          notice={t('placed', { number: orderNumberOf(placedOrder.id) })}
+          notice={t('placed', { number: formatOrderNumber(placedOrder.id) })}
         />
       ) : null}
       <FormStatus error={error ?? loadError} notice={notice} />
@@ -702,9 +696,9 @@ const OrdersContent = ({
         <ul className="flex flex-col gap-4">
           {orders.map((order) => {
             const id = String(order.id)
-            const badge = badgeOf(order, t)
+            const badge = getOrderBadge(order, t)
             const total = order.lines?.total ?? order.amount ?? 0
-            const progress = progressOf(order, t)
+            const progress = getOrderProgress(order, t)
             const expanded = open === id || (Boolean(orderKey) && open === null)
             const detailsId = `order-${order.id}-details`
             return (
@@ -715,7 +709,7 @@ const OrdersContent = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-col">
                     <span className="font-medium">
-                      {t('order', { number: orderNumberOf(order.id) })}
+                      {t('order', { number: formatOrderNumber(order.id) })}
                     </span>
                     <span className="text-sm text-muted-foreground">
                       {dateLabel(order.createdAt, format, timeZone)}
@@ -735,8 +729,8 @@ const OrdersContent = ({
                 <ul className="text-sm text-muted-foreground">
                   {(order.items ?? []).map((item, index) => (
                     <li key={index}>
-                      {titleOf(item.variant) ??
-                        titleOf(item.product) ??
+                      {getTitle(item.variant) ??
+                        getTitle(item.product) ??
                         t('item')}{' '}
                       × {item.quantity}
                     </li>
@@ -786,7 +780,7 @@ const OrdersContent = ({
                     className="flex flex-wrap items-center gap-3 rounded-md border p-3 text-sm"
                     role="group"
                     aria-label={t('cancelOrderNumber', {
-                      number: orderNumberOf(order.id),
+                      number: formatOrderNumber(order.id),
                     })}
                   >
                     <span>

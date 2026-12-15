@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   Turnstile,
   turnstileEnabled,
@@ -166,7 +166,7 @@ export const NewsletterSignupForm = ({
         }}
       />
 
-      <FormStatus error={formError(signup.error, t('network'))} />
+      <FormStatus error={getFormErrorMessage(signup.error, t('network'))} />
 
       <div>
         <Button type="submit" disabled={signup.isPending}>

@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('../src/access', () => ({
-  accessOf: () => ({ enforceTwoFactor: false }),
-  rolesHeld: () => [{ key: 'content:editor', requires: { twoFactor: true } }],
+  getAccessRegistry: () => ({ enforceTwoFactor: false }),
+  getRolesHeld: () => [
+    { key: 'content:editor', requires: { twoFactor: true } },
+  ],
 }))
 
 const { reportTwoFactor } = await import('../src/users/report-two-factor')

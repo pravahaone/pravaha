@@ -1,10 +1,13 @@
 import {
-  accessOf,
-  declaredAudiences,
-  userCan,
+  getAccessRegistry,
+  getDeclaredAudiences,
+  hasCapability,
   type AccessSource,
 } from './capabilities'
-import { answered, type CapabilityRequest } from './capability-helpers'
+import {
+  requirePermissionAnswer,
+  type CapabilityRequest,
+} from './capability-helpers'
 
 // Walls by audience: a walled record names its readers with one
 // value. Every walling module's values share one namespace (a search-index
@@ -30,26 +33,26 @@ export const audiencesByRoles: {
   audiences: AudienceSource
   inAudience: AudiencePermission
 } = {
-  audiences: (config) => declaredAudiences(accessOf(config)),
+  audiences: (config) => getDeclaredAudiences(getAccessRegistry(config)),
   inAudience: ({ audience, req }) =>
-    userCan(accessOf(req.payload.config), req.user, audience),
+    hasCapability(getAccessRegistry(req.payload.config), req.user, audience),
 }
 
 const AUDIENCE_ACCESS_PREFIX = 'audience:'
 
 /** The wall value that stands for the audience of capability `key`. */
-export const audienceAccessValue = (key: string): string =>
+export const getAudienceAccessValue = (key: string): string =>
   `${AUDIENCE_ACCESS_PREFIX}${key}`
 
 /** The wall values to choose between: `public` (anyone), `member` (signed in) and each audience's. */
-export const accessValues = (audiences: readonly Audience[]): string[] => [
+export const getAccessValues = (audiences: readonly Audience[]): string[] => [
   'public',
   'member',
-  ...audiences.map(({ key }) => audienceAccessValue(key)),
+  ...audiences.map(({ key }) => getAudienceAccessValue(key)),
 ]
 
 /** What the request's person passes besides everyone's `public`: `member` if signed in, and each audience `inAudience` puts them in. */
-export const accessValuesPassed = (
+export const getPassedAccessValues = (
   req: CapabilityRequest,
   audiences: readonly Audience[],
   inAudience: AudiencePermission,
@@ -59,11 +62,11 @@ export const accessValuesPassed = (
         'member',
         ...audiences
           .filter(({ key }) =>
-            answered(
+            requirePermissionAnswer(
               inAudience({ audience: key, req }),
               `\`inAudience\` (${key})`,
             ),
           )
-          .map(({ key }) => audienceAccessValue(key)),
+          .map(({ key }) => getAudienceAccessValue(key)),
       ]
     : []

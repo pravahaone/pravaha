@@ -10,7 +10,7 @@ const errorId = (name: string) => `${name}-error`
  * Returns what marks a field's control invalid and names its message, while
  * it has an error.
  */
-export const invalidProps = (
+export const getInvalidFieldProps = (
   name: string,
   errors: Partial<FieldErrorsImpl>,
 ): { 'aria-describedby'?: string; 'aria-invalid'?: boolean } =>
@@ -19,7 +19,7 @@ export const invalidProps = (
     : {}
 
 /** The message under a field that failed, which its control names. */
-export function Error({ name }: { name: string }) {
+export function FormFieldError({ name }: { name: string }) {
   const {
     formState: { errors },
   } = useFormContext()

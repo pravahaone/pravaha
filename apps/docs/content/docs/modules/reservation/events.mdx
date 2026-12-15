@@ -221,7 +221,7 @@ registration. A registration already `attended` stays as it is.
 ## Ask for a waiver
 
 A waiver is one of the site's legal documents, from the collection
-`slugs.legalDocuments` names. A site without that collection asks no
+`slugMap.legalDocuments` names. A site without that collection asks no
 waiver, and has no `waiver-snapshots` collection and no waiver fields.
 
 A location, an event and a stay type each have a `waiverRule` (ask, none, or
@@ -258,8 +258,8 @@ language the guest read the page in.
 The module reserves the pages under `/events/`, and leaves `/events` itself
 to your editors as an ordinary page, as the location module does.
 
-- `eventServer` in `@pravahaone/payload-reservation/server` lists upcoming
-  published events and finds one by slug. `heldSeats` gives the seats left
+- `createEventServer` in `@pravahaone/payload-reservation/server` lists upcoming
+  published events and finds one by slug. `getHeldSeats` gives the seats left
   per session.
 - `EventDetail` in `@pravahaone/next/reservation` is the event's page, with
   the registration form. `EventList` is a list of upcoming events.
@@ -294,5 +294,5 @@ Each session is written on its location's time zone with `TZID`, so a
 subscribed calendar keeps the venue's hour across a clock change. A session
 with no zone is written in UTC.
 
-`calendarPath` and `eventCalendarPath` build these paths, and `readCalendar`
+`buildCalendarPath` and `buildEventCalendarPath` build these paths, and `getCalendar`
 in `@pravahaone/payload-reservation/server` builds the file.

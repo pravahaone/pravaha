@@ -2,7 +2,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { donationMessages } from '@pravahaone/payload-donation/messages'
+import { getDonationMessages } from '@pravahaone/payload-donation/messages'
 
 import { DonateClient } from '../../src/donation/donate-client'
 
@@ -19,7 +19,7 @@ vi.mock('@tanstack/react-query', async (actual) => ({
   useQueryClient: () => ({ invalidateQueries: () => undefined }),
 }))
 vi.mock('@pravahaone/payload-donation/client/react', () => ({
-  useDonationPlaces: () => ({ data: [] }),
+  useDonationLocations: () => ({ data: [] }),
   useRecurringDonations: () => ({ data: [] }),
   useWaysToDonate: () => said,
 }))
@@ -27,11 +27,11 @@ vi.mock('@pravahaone/payload-profile/client/react', () => ({
   useCurrentUser: () => ({ user: null }),
 }))
 vi.mock('@pravahaone/next/payment', () => ({
-  ReportedGifts: () => null,
-  ReportPayment: () => null,
+  ReportedDonations: () => null,
+  PaymentReportForm: () => null,
 }))
 
-const en = (await donationMessages('en')) as AbstractIntlMessages
+const en = (await getDonationMessages('en')) as AbstractIntlMessages
 
 /**
  * The donate page's card form, on a site that takes donations in `currency`.

@@ -200,7 +200,7 @@ test.describe('what an account holder cannot do to a plugin’s collections', ()
         submissionData: [{ field: 'message', value: 'hello' }],
       },
       failOnStatusCode: false,
-      // A visitor's submission is challenged (`guardSubmission`); the
+      // A visitor's submission is challenged (`assertCanSubmitForm`); the
       // Playwright-started server verifies with Cloudflare's always-pass
       // secret, which takes this token. A server with a real secret answers
       // 403, and that is the one outcome reported rather than passed.

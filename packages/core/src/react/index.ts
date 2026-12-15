@@ -7,14 +7,14 @@
 // plain form's mutation throws. `react` and `@tanstack/react-query` are
 // peers.
 export {
-  subdivisionKey,
-  subdivisionLabel,
-  subdivisionPostalName,
+  getSubdivisionKey,
+  getSubdivisionLabel,
+  getSubdivisionPostalName,
   useAddressFormat,
   useAddressFormatsLoaded,
 } from '@pravahaone/payload-fields/address/react'
 export { DirectionsLink } from './directions-link'
-export { FormRefusal, formError } from '@pravahaone/shared'
+export { FormRefusal, getFormErrorMessage } from '@pravahaone/shared'
 export { validateAddress, type AddressInput } from './google-address-validation'
 export {
   loadGoogleMapsScript,
@@ -23,12 +23,12 @@ export {
 export { PhoneLinks } from './phone-links'
 export { PostalAddress } from './postal-address'
 export { QueryProvider } from './query-provider'
-export { sameZone, useReaderZone } from './reader-zone'
+export { isSameTimezone, useReaderZone } from './use-reader-zone'
 export { turnstileEnabled, Turnstile } from './turnstile'
 export { useHydrated } from './use-hydrated'
 export { useRefusalMessage } from './use-refusal-message'
 export {
-  currentUserCan,
+  hasListedCapability,
   CURRENT_USER_KEY,
   useCurrentUser,
 } from './use-current-user'

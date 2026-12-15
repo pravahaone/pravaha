@@ -1,7 +1,7 @@
 import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
 import type { Access, Config, Payload, SanitizedConfig } from 'payload'
 
-import { configOf } from '@pravahaone/shared/payload'
+import { getPayloadConfig } from '@pravahaone/shared/payload'
 
 import {
   createAccessRegistry,
@@ -72,7 +72,7 @@ export type UploadRegistrations = {
 }
 
 /** The registry `pravaha()` put on the config; throws where `pravaha()` has not run. */
-export const pravahaRegistry = (
+export const requirePravahaRegistry = (
   config: Config | SanitizedConfig,
 ): PravahaRegistry => {
   const registry = config.custom?.pravaha as PravahaRegistry | undefined
@@ -119,16 +119,16 @@ export const createRegistry = (
 }
 
 /** The site's `pravaha.config.ts`, from anywhere that holds the Payload instance or config. */
-export const pravahaConfigOf = (
+export const getPravahaConfig = (
   source: Config | Payload | SanitizedConfig,
-): PravahaConfig => pravahaRegistry(configOf(source)).config
+): PravahaConfig => requirePravahaRegistry(getPayloadConfig(source)).config
 
 /** Add a module's environment describers to the boot report. */
 export const registerDescribers = (
   config: Config,
   ...describers: ConfigDescriber[]
 ): Config => {
-  pravahaRegistry(config).describers.push(...describers)
+  requirePravahaRegistry(config).describers.push(...describers)
   return config
 }
 
@@ -154,7 +154,7 @@ export const registerUploads = (
     private?: readonly string[]
   },
 ): Config => {
-  const { uploads } = pravahaRegistry(config)
+  const { uploads } = requirePravahaRegistry(config)
   for (const slug of altTextSlugs) uploads.altText.add(slug)
   for (const capability of altTextBy) uploads.altTextBy.add(capability)
   for (const [slug, settings] of Object.entries(images)) {

@@ -3,20 +3,20 @@ import type {
   ProfileBadgeContext,
 } from '@pravahaone/payload-profile/lib'
 
-/** The grant rows the platform keeps on an account, where it keeps them. */
-const grantsOf = (user: object): readonly unknown[] =>
+/** Returns the grant rows the platform keeps on an account, if any. */
+const getGrants = (user: object): readonly unknown[] =>
   'grants' in user && Array.isArray(user.grants) ? user.grants : []
 
 /**
- * Whether the member holds an unended grant of one of `roles`, read off the
- * rows since the browser has no role declarations; it decides only what is
- * shown.
+ * Returns whether the member holds an unended grant of one of `roles`, read
+ * off the grants since the browser has no role declarations; it decides
+ * only what is shown.
  */
-const holdsGrant = (
+const hasActiveGrant = (
   ctx: ProfileBadgeContext,
   roles: readonly string[],
 ): boolean =>
-  grantsOf(ctx.user).some((grant) => {
+  getGrants(ctx.user).some((grant) => {
     const { role, until } = (grant ?? {}) as { role?: unknown; until?: unknown }
     return (
       typeof role === 'string' &&
@@ -35,7 +35,7 @@ const roleBadge = (
   icon,
   label: `profile.badges.${badge}.label`,
   description: `profile.badges.${badge}.description`,
-  isEarned: (ctx) => holdsGrant(ctx, roles),
+  isEarned: (ctx) => hasActiveGrant(ctx, roles),
 })
 
 /** The badges for the platform's staff roles, before profile's own. */

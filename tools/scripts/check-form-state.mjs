@@ -75,7 +75,7 @@ const roots = guardedWorkspaces(ROOT, 'form-state')
   })
 
 /** The setters of `const [value, setValue] = useState(...)` in a file. */
-const settersOf = (tree) => {
+const getSetters = (tree) => {
   const setters = new Set()
   const visit = (node) => {
     if (
@@ -114,7 +114,7 @@ const calledIn = (node, setters, found = new Set()) => {
 }
 
 /** The functions a file declares, by name. */
-const functionsOf = (tree) => {
+const getFunctions = (tree) => {
   const functions = []
   const visit = (node) => {
     if (
@@ -135,9 +135,9 @@ const functionsOf = (tree) => {
 }
 
 /** The setters, and the functions of the file that call one, however deep. */
-const reachingOf = (tree, setters) => {
+const getReaching = (tree, setters) => {
   const reaching = new Set(setters)
-  const functions = functionsOf(tree)
+  const functions = getFunctions(tree)
   for (let grew = true; grew;) {
     grew = false
     for (const [name, body] of functions) {
@@ -165,7 +165,7 @@ const reaches = (node, reaching) => {
 }
 
 /** A component: a function named in PascalCase, declared or assigned. */
-const componentNameOf = (node) => {
+const getComponentName = (node) => {
   const name =
     ts.isFunctionDeclaration(node) && node.name
       ? node.name.text
@@ -184,7 +184,7 @@ const isFunctionLike = (node) =>
   ts.isMethodDeclaration(node)
 
 /** The JSX attribute of an element by name. */
-const attributeOf = (element, name) =>
+const findAttribute = (element, name) =>
   element.attributes.properties.find(
     (attribute) =>
       ts.isJsxAttribute(attribute) && attribute.name.getText() === name,
@@ -199,14 +199,14 @@ const isElement = (node) =>
  */
 const isControl = (element, reaching) => {
   const reached = (name) => {
-    const attribute = attributeOf(element, name)
+    const attribute = findAttribute(element, name)
     return Boolean(
       attribute?.initializer && reaches(attribute.initializer, reaching),
     )
   }
   return (
     [...HANDLERS].some(reached) ||
-    Boolean(attributeOf(element, 'aria-pressed') && reached('onClick'))
+    Boolean(findAttribute(element, 'aria-pressed') && reached('onClick'))
   )
 }
 
@@ -222,7 +222,7 @@ const isEmptying = (node) =>
  * it: a pending flag kept by hand, which `useMutation`'s `isPending` (or a
  * form's `isSubmitting`) is.
  */
-const pendingFlagsOf = (fn, setters) => {
+const getPendingFlags = (fn, setters) => {
   let firstAwait
   const findAwait = (node) => {
     if (firstAwait !== undefined) return
@@ -288,9 +288,9 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
     true,
     ts.ScriptKind.TSX,
   )
-  const setters = settersOf(tree)
+  const setters = getSetters(tree)
   if (setters.size === 0) continue
-  const reaching = reachingOf(tree, setters)
+  const reaching = getReaching(tree, setters)
 
   const visit = (node) => {
     if (
@@ -320,7 +320,7 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
   const controlsOf = new Map()
   const submits = new Set()
   const countIn = (node, component, inForm) => {
-    const named = isFunctionLike(node) ? componentNameOf(node) : undefined
+    const named = isFunctionLike(node) ? getComponentName(node) : undefined
     const owner = named ? node : component
     const insideForm =
       inForm ||
@@ -330,7 +330,7 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
       if (isControl(node, reaching)) {
         if (!controlsOf.has(owner)) controlsOf.set(owner, new Set())
         controlsOf.get(owner).add(node)
-      } else if (attributeOf(node, 'onClick')?.initializer) {
+      } else if (findAttribute(node, 'onClick')?.initializer) {
         submits.add(owner)
       }
     }
@@ -342,7 +342,7 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
       const line =
         tree.getLineAndCharacterOfPosition(component.getStart()).line + 1
       findings.push(
-        `${path}:${line}: ${componentNameOf(component)} is a form of ${controls.size} inputs on useState with no <form>; make it a usePravahaForm`,
+        `${path}:${line}: ${getComponentName(component)} is a form of ${controls.size} inputs on useState with no <form>; make it a usePravahaForm`,
       )
     }
   }
@@ -350,7 +350,7 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
   // A pending flag raised before an await and lowered after it.
   const pending = (node) => {
     if (isFunctionLike(node)) {
-      for (const name of pendingFlagsOf(node, setters)) {
+      for (const name of getPendingFlags(node, setters)) {
         const line =
           tree.getLineAndCharacterOfPosition(node.getStart()).line + 1
         findings.push(

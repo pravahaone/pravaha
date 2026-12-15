@@ -31,7 +31,7 @@ const siteSchema = z
     /** The locale content falls back to; must be one of `locales`. */
     defaultLocale: z.string(),
     /** The site's own time zone, an IANA name (`Asia/Singapore`): the zone a new location starts in, and a mail's for a reader whose own is unknown. */
-    timeZone: z
+    timezone: z
       .string()
       .check(
         z.refine(isZoneName, 'expected an IANA time zone, e.g. Europe/Dublin'),
@@ -242,7 +242,7 @@ export const pravahaConfigSchema = z.strictObject({
   /**
    * The site's currency, a three-letter ISO 4217 code (`USD`): the
    * site passes it to every module that takes money, so the store, the
-   * bookings and the gifts are all in one.
+   * bookings and the donations are all in one.
    */
   currency: z._default(
     z.string().check(z.regex(/^[A-Z]{3}$/, 'expected a code such as USD')),
@@ -279,7 +279,7 @@ export type PravahaConfig<T extends PravahaConfigInput = PravahaConfigInput> =
   }
 
 /** The union of a configuration's locale codes. */
-export type LocaleOf<T extends PravahaConfigInput> =
+export type ConfigLocale<T extends PravahaConfigInput> =
   T['site']['locales'][number]['code']
 
 /** Validate a site's configuration and apply defaults, throwing on an unknown key or an invalid value. */

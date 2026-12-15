@@ -6,11 +6,11 @@ import { useFormattingLocale } from '@pravahaone/next/content'
 import {
   PaymentWays,
   ReportedPayment,
-  ReportPayment,
+  PaymentReportForm,
 } from '@pravahaone/next/payment'
 import {
   formatAmount,
-  instructionsToShow,
+  filterPaymentInstructions,
   PAYMENT_METHODS,
   type PaymentInstruction,
   type PaymentMethod,
@@ -54,7 +54,10 @@ export const HowToPay = ({
 }) => {
   const t = useTranslations('reservation.money')
   const formatAs = useFormattingLocale()
-  const rows = instructionsToShow(instructions, declared as PaymentMethod)
+  const rows = filterPaymentInstructions(
+    instructions,
+    declared as PaymentMethod,
+  )
   if (owing <= 0 || rows.length === 0) return null
   return (
     <div className="w-full rounded-md border bg-muted/40 px-3 py-2 text-sm">
@@ -177,7 +180,7 @@ export const OfflinePayment = ({
         locale={locale}
         owing={owing}
       />
-      <ReportPayment
+      <PaymentReportForm
         currency={payment.currency ?? currency}
         doc={id}
         instructions={instructions}

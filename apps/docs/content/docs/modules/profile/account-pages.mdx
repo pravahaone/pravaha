@@ -43,14 +43,14 @@ account UI"):
 
 | Entry            | What it holds                                                                                                                                                                                                                                                                                                                    |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `./api`          | Every request the sections make, as plain functions with no React: `saveAccount` for the account's own fields, the address and phone actions, `documentsOf`, closing the account, confirming a merge, `acceptTerms`                                                                                                              |
+| `./api`          | Every request the sections make, as plain functions with no React: `saveAccount` for the account's own fields, the address and phone actions, `fetchUserDocuments`, closing the account, confirming a merge, `acceptTerms`                                                                                                              |
 | `./client/react` | Hooks over those requests, as queries in the site's TanStack Query client: `useCurrentUser`, `useEnrollmentEligibility`, `useDocuments`, `useEmails`, `useDeletionImpact`, `useSignInMethods`, `useEmailChange`, `useEmailLink`, `useAddEmailPreview`, `useSignInAgain`, `setNames`, and Better Auth's `useSession` and `signOut` |
 | `./types`        | The types                                                                                                                                                                                                                                                                                                                        |
 
 `./auth/client` is the Better Auth React client with every plugin
-registered. `./lib` has `avatarImageSrc` and `gravatarUrl`. With
+registered. `./lib` has `getAvatarImageSrc` and `buildGravatarUrl`. With
 `avatars.gravatar` on, `/api/users/me` carries the member's Gravatar as
-`gravatar`, which `avatarImageSrc` reads. `./client` holds the admin panel's
+`gravatar`, which `getAvatarImageSrc` reads. `./client` holds the admin panel's
 components.
 
 ## The signed-in user
@@ -169,12 +169,12 @@ description, and `isEarned` over live data, worked out on every visit and
 never stored.
 
 Another module adds its own through the provider's `badges`, reading its
-facts from `modules`. The donation module ships `donorBadge({ years })`.
+facts from `modules`. The donation module ships `createDonorBadge({ years })`.
 Badges are shown to the member only, never on a byline or the header.
 
 ## Messages
 
-`profileMessages(locale)` from `@pravahaone/payload-profile/messages`
+`getProfileMessages(locale)` from `@pravahaone/payload-profile/messages`
 returns the page strings under the `profile` namespace, for the app to merge
 into next-intl. Email text is separate and rendered through
 `@pravahaone/payload-messaging/email`. Both fall back to English for a

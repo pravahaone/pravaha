@@ -3,11 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import type { Pricing } from '@pravahaone/payload-reservation/lib'
-import { reservationMessages } from '@pravahaone/payload-reservation/messages'
+import { getReservationMessages } from '@pravahaone/payload-reservation/messages'
 
 import { PriceChooser } from '../../src/reservation/price-chooser'
 
-const en = (await reservationMessages('en')) as AbstractIntlMessages
+const en = (await getReservationMessages('en')) as AbstractIntlMessages
 
 const draw = (props: Partial<Parameters<typeof PriceChooser>[0]>) =>
   renderToStaticMarkup(
@@ -33,30 +33,30 @@ const fixed: Pricing = {
 }
 
 describe('the price chooser', () => {
-  it('offers a gift beside a price that invites one, and adds it to what is charged', () => {
-    const invited = { ...fixed, invitesGift: true }
+  it('offers a donation beside a price that invites one, and adds it to what is charged', () => {
+    const invited = { ...fixed, invitesDonation: true }
     const html = draw({
-      gift: 1500,
+      donation: 1500,
       guestCount: 3,
-      onGift: () => {},
+      onDonation: () => {},
       pricing: invited,
     })
-    expect(html).toContain('Add a gift (optional)')
+    expect(html).toContain('Add a donation (optional)')
     expect(html).toContain('Total: $30.00.')
-    expect(html).toContain('With your gift: $45.00.')
-    // A form that takes no gift, or a price that does not invite one, or
-    // one not paid now: no gift.
-    expect(draw({ guestCount: 3, pricing: invited })).not.toContain('gift')
+    expect(html).toContain('With your donation: $45.00.')
+    // A form that takes no donation, or a price that does not invite one, or
+    // one not paid now: no donation.
+    expect(draw({ guestCount: 3, pricing: invited })).not.toContain('donation')
     expect(
-      draw({ guestCount: 3, onGift: () => {}, pricing: fixed }),
-    ).not.toContain('Add a gift')
+      draw({ guestCount: 3, onDonation: () => {}, pricing: fixed }),
+    ).not.toContain('Add a donation')
     expect(
       draw({
         guestCount: 3,
-        onGift: () => {},
+        onDonation: () => {},
         pricing: { ...invited, settlement: 'on-arrival' },
       }),
-    ).not.toContain('Add a gift')
+    ).not.toContain('Add a donation')
   })
 
   it('prices per session attended, and words a sliding scale with no top as a floor', () => {
@@ -78,6 +78,30 @@ describe('the price chooser', () => {
         },
       }),
     ).toContain('at least $10.00')
+  })
+
+  it('asks for the guest’s amount under a suggested one, without the word donation', () => {
+    const html = draw({
+      pricing: {
+        amount: 1500,
+        currency: 'usd',
+        minimum: 500,
+        mode: 'suggested',
+        settlement: 'now',
+        unit: 'per-person',
+      },
+    })
+    expect(html).toContain(
+      'Your amount per person, at least $5.00 (suggested $15.00)',
+    )
+    expect(html).not.toMatch(/donation|contribution/i)
+  })
+
+  it('heads a stay’s price "To help cover costs", and any other "Price"', () => {
+    const stay = draw({ pricing: fixed, subject: 'stay' })
+    expect(stay).toContain('To help cover costs')
+    expect(stay).not.toMatch(/contribution/i)
+    expect(draw({ pricing: fixed })).toContain('>Price<')
   })
 
   it("shows a price that names no currency in the plugin's", () => {

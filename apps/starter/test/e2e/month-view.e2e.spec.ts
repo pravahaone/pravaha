@@ -23,7 +23,7 @@ test.describe('the month view', () => {
     const slug = uniqueSlug('center')
     const center = await payload.create({
       collection: 'locations',
-      data: { name: `Center ${slug}`, slug, timeZone: 'Asia/Tokyo' } as never,
+      data: { name: `Center ${slug}`, slug, timezone: 'Asia/Tokyo' } as never,
       overrideAccess: true,
     })
     fixtures.track('locations', center.id)

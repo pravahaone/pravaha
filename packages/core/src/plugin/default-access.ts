@@ -1,22 +1,25 @@
 import type { Access, Config, Payload } from 'payload'
 
-import { bothAllow, type AccessRule } from '../access/both-allow'
-import { rolesInForce } from '../access/capabilities'
+import { getRolesInForce } from '../access/capabilities'
 import {
-  agentReaches,
+  combineAccessRules,
+  type AccessRule,
+} from '../access/combine-access-rules'
+import {
+  canAgentReach,
   DEFAULT_ACCESS_OPERATIONS,
-  defaultAccessVerdict,
+  getDefaultAccessVerdict,
   isAgentRequest,
   type DefaultAccessEntry,
   type DefaultAccessOperation,
 } from '../access/default-access'
-import { pravahaRegistry, type PravahaRegistry } from './registry'
+import { requirePravahaRegistry, type PravahaRegistry } from './registry'
 
 type Registration =
   | DefaultAccessEntry['kind']
   | Omit<DefaultAccessEntry, 'module'>
 
-const entryOf = (
+const buildDefaultAccessEntry = (
   module: string,
   registration: Registration,
 ): DefaultAccessEntry =>
@@ -40,19 +43,25 @@ export const registerDefaultAccess = (
     globals?: Record<string, Registration>
   },
 ): Config => {
-  const { defaultAccess } = pravahaRegistry(config)
+  const { defaultAccess } = requirePravahaRegistry(config)
   for (const [slug, registration] of Object.entries(collections)) {
-    defaultAccess.collections.set(slug, entryOf(module, registration))
+    defaultAccess.collections.set(
+      slug,
+      buildDefaultAccessEntry(module, registration),
+    )
   }
   for (const [slug, registration] of Object.entries(globals)) {
-    defaultAccess.globals.set(slug, entryOf(module, registration))
+    defaultAccess.globals.set(
+      slug,
+      buildDefaultAccessEntry(module, registration),
+    )
   }
   return config
 }
 
-const whoIs = (registry: PravahaRegistry, user: unknown): string => {
+const describeUser = (registry: PravahaRegistry, user: unknown): string => {
   if (!user) return 'a visitor'
-  const roles = rolesInForce(registry.access, user).map((role) => role.key)
+  const roles = getRolesInForce(registry.access, user).map((role) => role.key)
   return roles.length > 0 ? roles.sort().join(' + ') : 'an account holder'
 }
 
@@ -66,7 +75,7 @@ const whoIs = (registry: PravahaRegistry, user: unknown): string => {
  * checks named capabilities; `report` stays for a site's own additions.
  * An agent's request is refused in both modes outside `access.agents`.
  */
-export const defaultAccessFor = (
+export const createDefaultAccess = (
   registry: PravahaRegistry,
   kind: 'collections' | 'globals',
   operation: DefaultAccessOperation,
@@ -77,11 +86,11 @@ export const defaultAccessFor = (
     // An agent's request, in either mode: only what the site listed.
     if (
       isAgentRequest(req) &&
-      !agentReaches(registry.config.access.agents, kind, slug, operation)
+      !canAgentReach(registry.config.access.agents, kind, slug, operation)
     ) {
       return false
     }
-    const verdict = defaultAccessVerdict({
+    const verdict = getDefaultAccessVerdict({
       access: registry.access,
       entry: slug ? registry.defaultAccess[kind].get(slug) : undefined,
       operation,
@@ -101,7 +110,7 @@ export const defaultAccessFor = (
       passes = false
     }
     if (passes) {
-      const line = `${operation} ${kind === 'globals' ? 'global ' : ''}${slug ?? '(unknown)'} by ${whoIs(registry, req.user)}: ${verdict.reason}`
+      const line = `${operation} ${kind === 'globals' ? 'global ' : ''}${slug ?? '(unknown)'} by ${describeUser(registry, req.user)}: ${verdict.reason}`
       const seen = registry.defaultAccess.reported.get(line) ?? 0
       registry.defaultAccess.reported.set(line, seen + 1)
       if (seen === 0) {
@@ -120,7 +129,7 @@ const GLOBAL_OPERATIONS = ['read', 'readVersions', 'update'] as const
 const MUST_NAME = ['create', 'delete', 'read', 'update'] as const
 
 /** Each of core's rules joined with the site's of the same name; the site's others kept. */
-const withSiteRules = (
+const combineSiteRules = (
   site: Record<string, AccessRule | undefined> | undefined,
   core: Record<string, AccessRule>,
 ): Record<string, AccessRule> => ({
@@ -128,7 +137,7 @@ const withSiteRules = (
   ...Object.fromEntries(
     Object.entries(core).map(([operation, rule]) => [
       operation,
-      bothAllow(
+      combineAccessRules(
         // Payload falls back from `validate` to `update`; so does the site's.
         site?.[operation] ??
           (operation === 'validate' ? site?.update : undefined),
@@ -151,7 +160,7 @@ export const installDefaultAccess = (
       ...Object.fromEntries(
         DEFAULT_ACCESS_OPERATIONS.map((operation) => [
           operation,
-          defaultAccessFor(registry, 'collections', operation),
+          createDefaultAccess(registry, 'collections', operation),
         ]),
       ),
       // Payload's on-demand validation (the Publish button checks every
@@ -160,21 +169,21 @@ export const installDefaultAccess = (
       // would pass. It runs every `beforeValidate` and `beforeChange` hook
       // without saving, so a hook with a side effect skips
       // `operation: 'validate'`.
-      validate: defaultAccessFor(registry, 'collections', 'update'),
+      validate: createDefaultAccess(registry, 'collections', 'update'),
     },
     globals: {
       ...Object.fromEntries(
         GLOBAL_OPERATIONS.map((operation) => [
           operation,
-          defaultAccessFor(registry, 'globals', operation),
+          createDefaultAccess(registry, 'globals', operation),
         ]),
       ),
-      validate: defaultAccessFor(registry, 'globals', 'update'),
+      validate: createDefaultAccess(registry, 'globals', 'update'),
     },
   }
   config.baseAccess = {
-    collections: withSiteRules(site?.collections, core.collections),
-    globals: withSiteRules(site?.globals, core.globals),
+    collections: combineSiteRules(site?.collections, core.collections),
+    globals: combineSiteRules(site?.globals, core.globals),
   } as Config['baseAccess']
 }
 

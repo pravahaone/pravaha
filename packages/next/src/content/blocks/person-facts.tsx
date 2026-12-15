@@ -2,8 +2,11 @@ import { getTranslations } from 'next-intl/server'
 
 import type { Payload } from 'payload'
 
-import { idOf } from '@pravahaone/core/lib'
-import { keptSlugsOf, type ListingItem } from '@pravahaone/payload-content/lib'
+import { getId } from '@pravahaone/core/lib'
+import {
+  getContentSlugMapFromConfig,
+  type ListingItem,
+} from '@pravahaone/payload-content/lib'
 import type {
   Media as MediaDocument,
   PersonFactsBlock as PersonFactsBlockFields,
@@ -35,12 +38,18 @@ export type PersonFacts = {
   nameInScript?: { lang: string; text: string }
   portrait?: MediaDocument
   role?: string
-  /** The biography's slug, so a site's look may word a person's facts by who they are. */
+  /**
+   * The biography's slug, so a site's renderer may word a person's facts by
+   * who they are.
+   */
   slug?: string
   tenure?: string
 }
 
-/** What a renderer of the facts is handed: the facts, read already, and the page's language. */
+/**
+ * What a renderer of the facts is handed: the facts, read already, and the
+ * page's language.
+ */
 export type PersonFactsViewProps = { locale: string; person: PersonFacts }
 
 type Document = Record<string, unknown>
@@ -48,8 +57,11 @@ type Document = Record<string, unknown>
 const text = (value: unknown): string | undefined =>
   typeof value === 'string' && value.trim() ? value : undefined
 
-/** A date group as `dateWithPrecisionField` keeps it, or nothing where it holds no date. */
-export const knownDate = (group: unknown): KnownDate | undefined => {
+/**
+ * Returns a date group as `dateWithPrecisionField` keeps it, or `undefined`
+ * where it holds no date.
+ */
+export const parseKnownDate = (group: unknown): KnownDate | undefined => {
   const { circa, date, end, precision } = (group ?? {}) as Document
   const at = text(date)
   if (!at) return undefined
@@ -65,19 +77,20 @@ export const knownDate = (group: unknown): KnownDate | undefined => {
 }
 
 /**
- * The facts of the biography a block names, read again rather than trusted
- * as the page populated it: one level deeper, for the portrait, and with
- * the page's access and language, so a draft biography shows nothing.
+ * Returns the facts of the biography a block names, read again rather than
+ * trusted as the page populated it: one level deeper, for the portrait, and
+ * with the page's access and language, so a draft biography shows nothing.
  */
-const readPersonFacts = async (
+const getPersonFacts = async (
   payload: Payload,
   biography: unknown,
   locale: string,
 ): Promise<null | PersonFacts> => {
-  const id = idOf(biography)
+  const id = getId(biography)
   if (id === undefined) return null
   const document = (await payload.findByID({
-    collection: keptSlugsOf(payload.config).biographies as never,
+    collection: getContentSlugMapFromConfig(payload.config)
+      .biographies as never,
     depth: 1,
     disableErrors: true,
     id,
@@ -90,8 +103,8 @@ const readPersonFacts = async (
   const lang = text(document.nameLanguage)
   const portrait = document.portrait
   return {
-    born: knownDate(document.born),
-    died: knownDate(document.died),
+    born: parseKnownDate(document.born),
+    died: parseKnownDate(document.died),
     earlierName: text(document.earlierName),
     name,
     nameInScript: script && lang ? { lang, text: script } : undefined,
@@ -178,6 +191,6 @@ export async function PersonFactsBlock({
   payload: Payload
   View?: React.ComponentType<PersonFactsViewProps>
 }) {
-  const person = await readPersonFacts(payload, biography, locale)
+  const person = await getPersonFacts(payload, biography, locale)
   return person ? <View locale={locale} person={person} /> : null
 }

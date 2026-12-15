@@ -27,7 +27,7 @@ export default defineConfig({
       { code: 'es', label: 'Español', badge: 'ES' },
     ],
     defaultLocale: 'en',
-    timeZone: 'America/New_York',
+    timezone: 'America/New_York',
   },
   currency: 'USD',
   theme: { identity: 'civic', palette: 'graphite-cobalt' },
@@ -59,12 +59,12 @@ The platform's own strings ship in English and Spanish. A site locale
 outside these shows the platform's interface in English until your site
 adds its own strings.
 
-The list is typed: `LocaleOf<typeof config>` is the union of your site's
+The list is typed: `ConfigLocale<typeof config>` is the union of your site's
 codes, so a route or component that takes a locale accepts only these.
 
 ## Time zone
 
-`site.timeZone` is required: the site's own zone, as an IANA name such as
+`site.timezone` is required: the site's own zone, as an IANA name such as
 `Australia/Sydney`. Without it, a time is written in the zone of whatever
 renders it, UTC on most hosting.
 
@@ -101,17 +101,17 @@ numbers and amounts are written:
 
 The country is also where a new address starts and the country a phone
 number without its `+` code is read in. Unset, that is `US`.
-`defaultCountry(site.country)` from `@pravahaone/core/lib` gives it.
+`getDefaultCountry(site.country)` from `@pravahaone/core/lib` gives it.
 
 The page's locale, its messages and its links stay the language.
 `pravaha()` puts the country in Payload's `admin.custom.country`, where each
-module reads it (`siteCountryOf` from `@pravahaone/shared`).
+module reads it (`getSiteCountry` from `@pravahaone/shared`).
 
 ```ts title="src/pravaha.config.ts"
 site: {
   locales: [{ code: 'en', label: 'English' }],
   defaultLocale: 'en',
-  timeZone: 'Europe/London',
+  timezone: 'Europe/London',
   country: 'GB',
 }
 ```
@@ -130,7 +130,7 @@ it; a change is a deploy.
 site: {
   locales: [{ code: 'en', label: 'English' }],
   defaultLocale: 'en',
-  timeZone: 'Europe/London',
+  timezone: 'Europe/London',
   contactEmail: 'hello@example.org',
 }
 ```

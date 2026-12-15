@@ -1,11 +1,11 @@
-import { envBoolean } from './parsers'
+import { parseEnvBoolean } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
   type ConfigEntry,
   type ConfigWarning,
 } from './report'
-import { storageProviderOf, type StorageProvider } from './storage-provider'
+import { parseStorageProvider, type StorageProvider } from './storage-provider'
 
 /**
  * Where uploads live, read once here for `pravaha()` to declare the adapters
@@ -101,20 +101,20 @@ const ephemeralFilesystem = (): boolean => Boolean(process.env.VERCEL)
  * without its private bucket). A preview, whose uploads go with it anyway,
  * is warned.
  */
-export const diskUploadsRefused = (): boolean =>
+export const isDiskUploadRefused = (): boolean =>
   (ephemeralFilesystem() && process.env.VERCEL_ENV === 'production') ||
   (process.env.NODE_ENV === 'production' &&
     process.env.VERCEL_ENV !== 'preview' &&
-    (storageProviderOf(process.env[PROVIDER_VAR]) ?? 'local') !== 'local')
+    (parseStorageProvider(process.env[PROVIDER_VAR]) ?? 'local') !== 'local')
 
 /**
  * The storage settings in effect. A provider whose required variables are
  * missing falls back to `local`, so a misconfigured deploy boots and says so
  * in the report rather than failing on the first upload, except where
- * `diskUploadsRefused` stops it.
+ * `isDiskUploadRefused` stops it.
  */
-export const storageSettings = (): StorageSettings => {
-  const provider = storageProviderOf(process.env[PROVIDER_VAR]) ?? 'local'
+export const getStorageSettings = (): StorageSettings => {
+  const provider = parseStorageProvider(process.env[PROVIDER_VAR]) ?? 'local'
 
   if (provider === 'vercel-blob') {
     const token = text(BLOB_TOKEN_VAR)
@@ -134,7 +134,7 @@ export const storageSettings = (): StorageSettings => {
       accessKeyId,
       assetsUrl: parseUrl(process.env[ASSETS_URL_VAR]),
       endpoint,
-      forcePathStyle: envBoolean(process.env[S3_PATH_STYLE_VAR]) ?? false,
+      forcePathStyle: parseEnvBoolean(process.env[S3_PATH_STYLE_VAR]) ?? false,
       privateBucket: text(S3_PRIVATE_BUCKET_VAR),
       publicBucket,
       region: text(S3_REGION_VAR) ?? 'auto',
@@ -160,13 +160,13 @@ export const describeStorage: ConfigDescriber = () => {
     envVar: PROVIDER_VAR,
     fallback: 'local',
     name: 'provider',
-    parsed: storageProviderOf(process.env[PROVIDER_VAR]),
+    parsed: parseStorageProvider(process.env[PROVIDER_VAR]),
     raw: process.env[PROVIDER_VAR],
   })
   entries.push(provider.entry)
   if (provider.warning) warnings.push(provider.warning)
 
-  const settings = storageSettings()
+  const settings = getStorageSettings()
 
   if (provider.value === 's3') {
     const endpoint = resolveEntry<string | undefined>({
@@ -219,7 +219,7 @@ export const describeStorage: ConfigDescriber = () => {
       envVar: S3_PATH_STYLE_VAR,
       fallback: false,
       name: 'path-style addressing',
-      parsed: envBoolean(process.env[S3_PATH_STYLE_VAR]),
+      parsed: parseEnvBoolean(process.env[S3_PATH_STYLE_VAR]),
       raw: process.env[S3_PATH_STYLE_VAR],
     })
     entries.push(pathStyle.entry)

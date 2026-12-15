@@ -4,7 +4,7 @@ import { useSession } from '@better-auth-ui/react'
 import { Clock } from 'lucide-react'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { useReaderZone } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
 import { authClient } from '@pravahaone/payload-profile/auth/client'
@@ -31,7 +31,10 @@ export const CurrentSessionLine = () => {
   // The member's own act, on the member's clock, its zone named.
   const when = format.dateTime(
     new Date(session.createdAt),
-    zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, zone),
+    buildDateTimeFormatOptions(
+      { dateStyle: 'medium', timeStyle: 'short' },
+      zone,
+    ),
   )
 
   return (

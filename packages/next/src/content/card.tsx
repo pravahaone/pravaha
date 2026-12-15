@@ -1,7 +1,7 @@
 import { Fragment } from 'react'
 import { cn } from 'cn'
 
-import { postPath } from '@pravahaone/payload-content/lib'
+import { buildPostPath } from '@pravahaone/payload-content/lib'
 import type { Post } from '@pravahaone/payload-content/types'
 import {
   Card as CardComponent,
@@ -42,7 +42,7 @@ export function Card({
   const titleToUse = titleFromProps || title
   const sanitizedDescription = description?.replace(/\s/g, ' ') // every whitespace character as a space
   // A post answers at its stored address.
-  const href = postPath({ path, slug })
+  const href = buildPostPath({ path, slug })
 
   return (
     <CardComponent

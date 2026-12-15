@@ -3,8 +3,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { closureOf, MODULES } from '../src/catalog'
-import { classify, SITE_WRITES, PACKED, SCAFFOLD_WRITES } from '../src/files'
+import { getClosure, MODULES } from '../src/catalog'
+import {
+  classifyAppFile,
+  SITE_WRITES,
+  PACKED,
+  SCAFFOLD_WRITES,
+} from '../src/files'
 import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
 
 const APP = join(ROOT, 'apps/starter')
@@ -20,7 +25,7 @@ const tracked = execFileSync('git', ['ls-files'], {
 // Classifying throws on a file nothing names, so a file the reference app
 // gains fails here, at load, until it is classified.
 const classified = tracked.map((path) => ({
-  file: classify(path, readFileSync(join(APP, path), 'utf8')),
+  file: classifyAppFile(path, readFileSync(join(APP, path), 'utf8')),
   path,
 }))
 
@@ -28,14 +33,16 @@ const classified = tracked.map((path) => ({
 const allowed = (module: keyof typeof MODULES) =>
   new Set<string>([
     ...PLATFORM,
-    ...closureOf([module]).map((name) =>
+    ...getClosure([module]).map((name) =>
       MODULES[name].package.slice(SCOPE.length),
     ),
   ])
 
 describe("the reference app's files", () => {
   it('refuse a file nothing names', () => {
-    expect(() => classify('src/unnamed.ts', '')).toThrow(/not classified/)
+    expect(() => classifyAppFile('src/unnamed.ts', '')).toThrow(
+      /not classified/,
+    )
   })
 
   it('are of every kind', () => {
@@ -86,17 +93,17 @@ describe("the reference app's files", () => {
 
 describe("the site's origin in next.config.ts", () => {
   it("is read by core's reader, in the scaffold and the starter alike", async () => {
-    const { nextConfigFile } = await import('../src/configs')
+    const { buildNextConfigFile } = await import('../src/configs')
     const starter = readFileSync(
       join(ROOT, 'apps/starter/next.config.ts'),
       'utf8',
     )
     for (const config of [
-      nextConfigFile(new Set(), { workspace: false }),
+      buildNextConfigFile(new Set(), { workspace: false }),
       starter,
     ]) {
       expect(config).toContain(
-        "import { serverUrlFrom } from '@pravahaone/core/server-url'",
+        "import { getServerUrlFrom } from '@pravahaone/core/server-url'",
       )
       expect(config).not.toContain('process.env.VERCEL_URL')
       // HTTPS only, on every host, not just where Vercel adds it.

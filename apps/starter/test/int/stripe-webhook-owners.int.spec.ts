@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createPayloadRequest, getPayload, type Payload } from 'payload'
 
 import {
-  stripeWebhooksOf,
+  getStripeWebhooks,
   type StripeWebhookHandler,
 } from '@pravahaone/payload-payment/stripe'
 
@@ -18,7 +18,7 @@ type HandlerArgs = Parameters<StripeWebhookHandler>[0]
  * module's session or payment, as its own checkout makes it, is run
  * through every other module's handler for that event, which must write
  * nothing, queue nothing, call Stripe for nothing, and not fail (a failure
- * answers 500, and Stripe retries the event for days). A booking's gift is
+ * answers 500, and Stripe retries the event for days). A booking's donation is
  * the one payment two modules share, and its tests are the modules' own.
  */
 
@@ -61,7 +61,7 @@ const fixtures = (): Fixture[] => {
         mode: 'payment',
       }),
       owner: 'donation',
-      what: 'a one-time gift',
+      what: 'a one-time donation',
     },
     {
       events: SESSION_EVENTS,
@@ -72,7 +72,7 @@ const fixtures = (): Fixture[] => {
         subscription: 'sub_test_owner',
       }),
       owner: 'donation',
-      what: 'a monthly gift',
+      what: 'a monthly donation',
     },
     {
       events: SESSION_EVENTS,
@@ -236,7 +236,7 @@ afterAll(async () => {
 describe('the Stripe route’s handlers', () => {
   it('are registered by the modules that take payments, and by the payment module for refunds', () => {
     expect(
-      stripeWebhooksOf(payload)
+      getStripeWebhooks(payload)
         .map(({ owner }) => owner)
         .sort(),
     ).toEqual(['donation', 'payment', 'reservation', 'store'])
@@ -247,7 +247,7 @@ describe('the Stripe route’s handlers', () => {
     const wrong: string[] = []
     for (const fixture of fixtures()) {
       for (const type of fixture.events) {
-        for (const { handlers, owner } of stripeWebhooksOf(payload)) {
+        for (const { handlers, owner } of getStripeWebhooks(payload)) {
           const handler = handlers[type]
           if (!handler || owner === fixture.owner) continue
           const writes: string[] = []
@@ -279,7 +279,7 @@ describe('the Stripe route’s handlers', () => {
     // Not vacuous: donation and reservation both handle a completed
     // session, so each sees the other's.
     expect(ran).toContain(
-      'reservation ← a one-time gift (checkout.session.completed)',
+      'reservation ← a one-time donation (checkout.session.completed)',
     )
     expect(ran).toContain(
       'donation ← a paid registration (checkout.session.completed)',

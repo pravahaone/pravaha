@@ -65,7 +65,7 @@ A season names a palette for a window of dates, as `MM-DD`. A window may
 run over the year's end. While a window matches, its palette replaces the
 configured one.
 
-`pairingNote(identity, palette)` returns a warning for one pairing:
+`getPairingNote(identity, palette)` returns a warning for one pairing:
 `editorial` draws 2px rules and expects them in ink, which `ivory-crimson`
 gives. With another palette the rules show as thick gray bars or hard black
 lines. The note warns and does not refuse.
@@ -241,10 +241,10 @@ A palette's contrast checks stop at the edge of a photo. Two fixed text
 colors cover that case, `--on-media-light` and `--on-media-dark`, and the
 scrim between text and image is computed per image:
 
-1. On upload, `measureMediaLuminance` in core's `media` collection shrinks
+1. On upload, `setLuminance` in core's `media` collection shrinks
    the image to a 3×3 grid and stores the nine luminances in the read-only
    `luminance` field.
-2. `backdropScrim(media, region)` from `@pravahaone/theme/color` takes the
+2. `getBackdropScrim(media, region)` from `@pravahaone/theme/color` takes the
    brightest cell under the text. `region` is `all`, `top`, `middle` or
    `bottom`. It picks light or dark text and returns the `alpha` a black or
    white scrim needs for 4.5:1, with `scrimRgb` and `measured`.

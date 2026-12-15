@@ -2,15 +2,15 @@ import { unstable_cache } from 'next/cache'
 
 import type { Payload } from 'payload'
 
-import { siteCountryOf } from '@pravahaone/core/lib'
+import { getSiteCountry } from '@pravahaone/core/lib'
 import { LISTING_TAG } from '@pravahaone/payload-content/lib'
 import {
-  listingContext,
-  listingItems,
+  getListingContext,
+  getListingItems,
 } from '@pravahaone/payload-content/server/listing'
 import type { ListingBlock as ListingBlockProps } from '@pravahaone/payload-content/types'
 
-import { listingView } from '../listing/view'
+import { resolveListingView } from '../listing/view'
 import { DEFAULT_LISTING_VIEWS } from '../listing/views/registry'
 import { NO_RENDERERS, type RendererRegistry } from '../renderers'
 import { RichText } from '../rich-text'
@@ -40,7 +40,7 @@ export async function ListingBlock({
   /** The site's renderers; `RenderBlocks` hands its own down. */
   registry?: RendererRegistry
 }) {
-  const View = listingView(
+  const View = resolveListingView(
     registry,
     DEFAULT_LISTING_VIEWS,
     query.view,
@@ -59,7 +59,7 @@ export async function ListingBlock({
   // Read under the listing tag, which Next puts on the page's cache entry:
   // a listed document published, changed or withdrawn purges the page.
   const items = await unstable_cache(
-    () => listingItems(payload, query, { document, locale }),
+    () => getListingItems(payload, query, { document, locale }),
     [
       'listing',
       JSON.stringify(query),
@@ -69,7 +69,7 @@ export async function ListingBlock({
     ],
     { revalidate: 3600, tags: [LISTING_TAG] },
   )()
-  const context = listingContext(payload, query, locale)
+  const context = getListingContext(payload, query, locale)
   if (items.length === 0 && !introContent) return null
 
   return (
@@ -85,7 +85,7 @@ export async function ListingBlock({
         // eslint-disable-next-line react-hooks/static-components
         <View
           {...context}
-          country={siteCountryOf(payload)}
+          country={getSiteCountry(payload)}
           items={items}
           locale={locale}
         />

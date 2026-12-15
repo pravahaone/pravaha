@@ -4,13 +4,13 @@ import { translations, type CoreTranslationKeys } from './index'
 import type { PluginDefaultTranslationsObject } from './types'
 
 /** A label or a description, read at render time. */
-export const tr =
+export const createTranslatedLabel =
   (key: CoreTranslationKeys) =>
   ({ t }: Pick<Parameters<LabelFunction>[0], 't'>): string =>
     t(key as never)
 
 /** One string in every language, for a slot Payload takes as a record. */
-export const everyLanguage = (
+export const buildStaticLabel = (
   pick: (file: PluginDefaultTranslationsObject) => string,
 ): Record<string, string> =>
   Object.fromEntries(
@@ -27,7 +27,7 @@ export const everyLanguage = (
  * typed to Payload's own keys; ours are merged into the same table at boot,
  * so the key is passed through as one of them.
  */
-export const trServer = (
+export const translateOnServer = (
   i18n: { t: (key: never, vars?: object) => string },
   key: CoreTranslationKeys,
   vars?: Record<string, number | string>,

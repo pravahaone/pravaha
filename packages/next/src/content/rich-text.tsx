@@ -16,9 +16,9 @@ import {
 import type { Payload } from 'payload'
 
 import {
-  headingAnchors,
-  headingText,
-  sayingOf,
+  createHeadingAnchors,
+  getHeadingText,
+  getSaying,
 } from '@pravahaone/payload-content/lib'
 import type {
   BannerBlock as BannerBlockProps,
@@ -34,7 +34,7 @@ import type {
 
 import { BannerBlock } from './blocks/banner'
 import { CallToActionBlock } from './blocks/call-to-action'
-import type { CodeBlockProps } from './blocks/code/component'
+import type { CodeBlockProps } from './blocks/code/code-block'
 import { DocumentsBlock } from './blocks/documents'
 import { GalleryBlock } from './blocks/gallery'
 import { MediaBlock } from './blocks/media'
@@ -56,32 +56,28 @@ type NodeTypes =
   | SerializedInlineBlockNode<LegalValueBlockProps>
 
 /**
- * Dynamic, not a static import. `RichText` is the one shared converter for
- * every rich-text field on the site (posts, pages, legal documents), rendered
- * from a Server Component, so whatever it imports statically ships to every
- * visitor of every page with rich text, not just the rare document that
- * contains a `code` block. A static import would bundle prism-react-renderer
- * (syntax-highlighting themes and grammars) into that shared path.
- * `next/dynamic` still server-renders normally (`ssr: false` is not valid in
- * a Server Component) and gives this converter its own chunk, loaded only on
- * pages whose content reaches the `code` case below.
+ * The code block's renderer, loaded with `next/dynamic` so that
+ * prism-react-renderer ships only to pages whose rich text holds a `code`
+ * block: `RichText` renders every rich-text field from a Server Component,
+ * and a static import would bundle it for all of them. `next/dynamic` still
+ * renders on the server (`ssr: false` is not valid in a Server Component).
  */
 const CodeBlock = dynamic(() =>
-  import('./blocks/code/component').then((mod) => mod.CodeBlock),
+  import('./blocks/code/code-block').then((mod) => mod.CodeBlock),
 )
 
 /**
- * A heading renders with an anchor derived from its text (`headingAnchors`),
- * so an in-page table of contents and any other rendering of the same body
- * link to it by the same id; the library's default renders none. One
+ * Returns the heading converter, which gives each heading an anchor derived
+ * from its text (`createHeadingAnchors`), so an in-page table of contents
+ * links to it by the same id; the library's default gives none. One
  * allocator per rendering, so a repeated heading is numbered.
  */
 const headingConverter = (): Pick<JSXConverters<NodeTypes>, 'heading'> => {
-  const anchorOf = headingAnchors()
+  const anchorOf = createHeadingAnchors()
   return {
     heading: ({ node, nodesToJSX }) => {
       const Tag = node.tag
-      const text = headingText(node as SerializedHeadingNode)
+      const text = getHeadingText(node as SerializedHeadingNode)
       return (
         <Tag id={text ? anchorOf(text) : undefined}>
           {nodesToJSX({ nodes: node.children })}
@@ -103,9 +99,9 @@ export type RichTextBlockComponents = Record<string, React.ComponentType<never>>
 type BlockFields = Record<string, unknown> & { className?: string }
 
 /**
- * A quote in rich text, drawn by the site's look for `quote` or the
- * module's, from the saying it holds: read again where Payload is at hand,
- * else as the field was read.
+ * Returns the converter for a quote in rich text, drawn by the site's
+ * renderer for `quote` or the module's, from the saying it holds: read again
+ * where Payload is at hand, else as the field was read.
  */
 const quoteConverter = (registry: RendererRegistry, reading?: Reading) =>
   function QuoteInRichText({
@@ -128,7 +124,7 @@ const quoteConverter = (registry: RendererRegistry, reading?: Reading) =>
         />
       )
     }
-    const saying = sayingOf(node.fields)
+    const saying = getSaying(node.fields)
     return saying ? <View className="col-start-2" saying={saying} /> : null
   }
 

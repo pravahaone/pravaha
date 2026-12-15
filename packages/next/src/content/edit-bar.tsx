@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl'
 
 import { formatAdminURL } from 'payload/shared'
 
-import { currentUserCan, useCurrentUser } from '@pravahaone/core/react'
+import { hasListedCapability, useCurrentUser } from '@pravahaone/core/react'
 import { exitPreview } from '@pravahaone/payload-content/api'
 import {
   useAnnounceEditTarget,
@@ -14,17 +14,17 @@ import {
 } from '@pravahaone/payload-content/client/react'
 
 /**
- * Whether the viewer may enter the staff panel, once the session is known;
- * `false` until then. The session is the platform's, which the header
- * already holds, so this costs no request of its own.
+ * Returns whether the viewer may enter the admin panel, once the session is
+ * known; `false` until then. It reads the session the header already holds,
+ * so it makes no request of its own.
  */
-const useMayEnterPanel = (): boolean =>
-  currentUserCan(useCurrentUser().user, 'core.panel')
+const useCanEnterPanel = (): boolean =>
+  hasListedCapability(useCurrentUser().user, 'core.panel')
 
 /**
- * Rendered by a route that shows one document, so the bar in the layout can
- * link to it. Renders nothing; the announcement is the headless tier's
- * `useAnnounceEditTarget`.
+ * A marker a route that shows one document renders, so the bar in the layout
+ * can link to that document. Renders nothing; it announces the document
+ * with the content plugin's `useAnnounceEditTarget`.
  */
 export const EditTarget = (target: EditTargetValue) => {
   useAnnounceEditTarget(target)
@@ -32,28 +32,31 @@ export const EditTarget = (target: EditTargetValue) => {
 }
 
 /**
- * The strip staff see above every site page: the way to the dashboard, to
- * the document on screen, and out of preview. Nothing renders for anyone
- * else, and nothing renders before the session is known
- * (`useMayEnterPanel`), so a visitor never sees it flash.
- *
- * The bar's links are built the way Payload builds the panel's own, from
- * the site's `routes.admin`, which the application passes; the
- * default is Payload's, not a path this module assumes.
+ * The bar staff see above every page of the site: links to the dashboard,
+ * to the document on screen, and out of preview. It renders nothing for
+ * anyone else, and nothing before the session is known, so a visitor never
+ * sees it flash. Its links are built from `adminPath`, as Payload builds the
+ * panel's own.
  */
 export const EditBar = ({
   adminPath = '/admin',
   exitPreviewPath = '/next/exit-preview',
   preview = false,
 }: {
-  /** Where the staff panel is: the site's `routes.admin`. */
+  /**
+   * The admin panel's path: the app's `routes.admin`.
+   * @default '/admin'
+   */
   adminPath?: string
-  /** The route that ends draft mode; the content module's preview convention. */
+  /**
+   * The route that ends draft mode, where the content module serves it.
+   * @default '/next/exit-preview'
+   */
   exitPreviewPath?: string
   /** Whether draft mode is on for this request. */
   preview?: boolean
 }) => {
-  const mayEnterPanel = useMayEnterPanel()
+  const mayEnterPanel = useCanEnterPanel()
   const target = useEditTarget()
   const router = useRouter()
   const t = useTranslations('content.staff')

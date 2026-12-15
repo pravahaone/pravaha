@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { sourcesOf } from '../../src/content/media/sources'
+import { getImageSources } from '../../src/content/media/sources'
 
 describe('an upload’s url, as the site draws it', () => {
   it('is a path in every size a picture is drawn from', () => {
-    const sources = sourcesOf({
+    const sources = getImageSources({
       height: 600,
       variants: {
         small: {

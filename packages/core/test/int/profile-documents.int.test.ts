@@ -3,11 +3,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createPayloadRequest, getPayload, type Payload } from 'payload'
 import { getUploadInstructions } from 'payload/internal'
 
-import { GRANTING } from '../../src/access/testing'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import {
-  fakeS3Env,
-  imageFactsOf,
-  photoWithGps,
+  buildFakeS3Env,
+  readImageFacts,
+  createGpsPhoto,
   sendFromBrowser,
   startFakeS3,
 } from '../../src/storage/testing'
@@ -23,7 +23,7 @@ const PUBLIC = 'documents-public'
 const PRIVATE = 'documents-private'
 const s3 = await startFakeS3()
 for (const [name, value] of Object.entries(
-  fakeS3Env(s3.endpoint, { privateBucket: PRIVATE, publicBucket: PUBLIC }),
+  buildFakeS3Env(s3.endpoint, { privateBucket: PRIVATE, publicBucket: PUBLIC }),
 ))
   vi.stubEnv(name, value)
 
@@ -40,7 +40,7 @@ const account = (name: string, grants: { role: string }[]) =>
       grants: grants.map((grant) => ({ note: 'test', ...grant })),
       password: 'int-test-password-1',
     } as never,
-    context: GRANTING,
+    context: GRANT_SUPERUSER_TEST_CONTEXT,
     overrideAccess: true,
   }) as Promise<{ id: string }>
 
@@ -66,7 +66,7 @@ describe("a member's document, sent straight to the private bucket", () => {
   it('keeps a photo once, as sent but upright and without its GPS, at its own size, and nothing beside it', async () => {
     const before = new Set(s3.objects.keys())
     const { doc, keys } = await sendFromBrowser({
-      bytes: await photoWithGps(),
+      bytes: await createGpsPhoto(),
       collection: 'user-documents',
       data: { owner: member.id, title: 'A receipt, photographed' },
       mimeType: 'image/jpeg',
@@ -82,7 +82,7 @@ describe("a member's document, sent straight to the private bucket", () => {
     expect(keys).toHaveLength(1)
 
     const stored = s3.objects.get(added[0]!)!
-    expect(await imageFactsOf(stored.body)).toEqual({
+    expect(await readImageFacts(stored.body)).toEqual({
       hasExif: false,
       height: 800,
       width: 1200,

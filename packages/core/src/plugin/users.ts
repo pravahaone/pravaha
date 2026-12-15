@@ -1,16 +1,16 @@
 import type { Config, Field, FieldAccess, UnnamedGroupField } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { staffOnlyAuthorship } from '@pravahaone/shared/payload'
+import { restrictAuthorshipToStaff } from '@pravahaone/shared/payload'
 
 import {
-  createPersonField,
-  readPersonField,
-  userCanReadUsers,
-  writePersonField,
+  canCreatePersonField,
+  canReadPersonField,
+  canReadOtherUsers,
+  canWritePersonField,
 } from '../access/users'
 import { USERS_SLUG } from '../slugs'
-import { pravahaRegistry } from './registry'
+import { requirePravahaRegistry } from './registry'
 
 /**
  * Say which capabilities find and read people, and what a finder is shown. The profile module does; a site may add a
@@ -36,7 +36,7 @@ export const registerUsersAccess = (
     read?: readonly string[]
   },
 ): Config => {
-  const { people } = pravahaRegistry(config).access
+  const { people } = requirePravahaRegistry(config).access
   for (const capability of find) people.find.add(capability)
   for (const capability of read) people.read.add(capability)
   for (const field of findFields) people.findFields.add(field)
@@ -68,10 +68,10 @@ type Lists = {
   findFields: Set<string>
 }
 
-const guard = (fields: Field[], lists: Lists): Field[] =>
+const applyFieldAccess = (fields: Field[], lists: Lists): Field[] =>
   fields.map((field) => {
     if (arranges(field)) {
-      return { ...field, fields: guard(field.fields, lists) }
+      return { ...field, fields: applyFieldAccess(field.fields, lists) }
     }
     if (field.type === 'tabs') {
       return {
@@ -79,7 +79,7 @@ const guard = (fields: Field[], lists: Lists): Field[] =>
         tabs: field.tabs.map((tab) =>
           // A named tab holds its fields under its name and takes no access
           // of its own, so the rule goes on what is inside it either way.
-          ({ ...tab, fields: guard(tab.fields, lists) }),
+          ({ ...tab, fields: applyFieldAccess(tab.fields, lists) }),
         ),
       }
     }
@@ -94,18 +94,18 @@ const guard = (fields: Field[], lists: Lists): Field[] =>
     const read = lists.findFields.has(field.name)
       ? access.read
       : access.read
-        ? both(access.read, readPersonField)
-        : readPersonField
+        ? both(access.read, canReadPersonField)
+        : canReadPersonField
     const update = lists.editFields.has(field.name)
       ? access.update
       : access.update
-        ? both(access.update, writePersonField)
-        : writePersonField
+        ? both(access.update, canWritePersonField)
+        : canWritePersonField
     const create = lists.createFields.has(field.name)
       ? access.create
       : access.create
-        ? both(access.create, createPersonField)
-        : createPersonField
+        ? both(access.create, canCreatePersonField)
+        : canCreatePersonField
     return {
       ...field,
       access: {
@@ -126,17 +126,21 @@ const guard = (fields: Field[], lists: Lists): Field[] =>
  * is hidden from a finder, and out of an editor's reach, unless somebody
  * lists it.
  */
-export const guardUsersFields = (config: Config): void => {
+export const applyUsersFieldAccess = (config: Config): void => {
   const users = config.collections?.find(
     (collection) => collection.slug === USERS_SLUG,
   )
   if (!users) return
   const { createFields, editFields, findFields } =
-    pravahaRegistry(config).access.people
+    requirePravahaRegistry(config).access.people
   // Payload adds `createdBy` and `updatedBy` after every plugin, with no read
   // rule: given here, who made or changed an account is for whoever reads people.
-  const { fields } = staffOnlyAuthorship(users, ({ req }) =>
-    userCanReadUsers(req),
+  const { fields } = restrictAuthorshipToStaff(users, ({ req }) =>
+    canReadOtherUsers(req),
   )
-  users.fields = guard(fields, { createFields, editFields, findFields })
+  users.fields = applyFieldAccess(fields, {
+    createFields,
+    editFields,
+    findFields,
+  })
 }

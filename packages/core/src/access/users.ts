@@ -1,60 +1,67 @@
 import type { Access, FieldAccess, PayloadRequest } from 'payload'
 
 import {
-  accessOf,
+  getAccessRegistry,
   ASSIGN_ROLES_CAPABILITY,
-  userCan,
-  userCanAny,
-  userIsSuperuser,
+  hasCapability,
+  hasAnyCapability,
+  isSuperuser,
   type AccessRegistry,
 } from './capabilities'
-import { capabilityAccess, ownerAccess } from './declare'
+import { attachCapabilityDeclaration, attachOwnerDeclaration } from './declare'
 
 type Asker = Pick<PayloadRequest, 'payload' | 'user'>
 
 /** True if the asker may read other people's records: the superuser, or a registered capability. */
-export const userCanReadUsers = (req: Asker): boolean => {
-  const access = accessOf(req)
+export const canReadOtherUsers = (req: Asker): boolean => {
+  const access = getAccessRegistry(req)
   return (
-    userIsSuperuser(access, req.user) ||
-    userCanAny(access, req.user, ...access.people.read)
+    isSuperuser(access, req.user) ||
+    hasAnyCapability(access, req.user, ...access.people.read)
   )
 }
 
 /** True if the asker may find other people: whoever reads them, or a registered capability. */
-export const userCanFindUsers = (req: Asker): boolean =>
-  userCanReadUsers(req) ||
-  userCanAny(accessOf(req), req.user, ...accessOf(req).people.find)
+export const canFindOtherUsers = (req: Asker): boolean =>
+  canReadOtherUsers(req) ||
+  hasAnyCapability(
+    getAccessRegistry(req),
+    req.user,
+    ...getAccessRegistry(req).people.find,
+  )
 
-const userCanEditUsers = (access: AccessRegistry, user: unknown): boolean =>
-  userIsSuperuser(access, user) ||
-  userCanAny(access, user, ...access.people.edit)
-
-const userCanCreateUsers = (access: AccessRegistry, user: unknown): boolean =>
-  userIsSuperuser(access, user) ||
-  userCanAny(access, user, ...access.people.create)
+const canUpdateOtherUsers = (access: AccessRegistry, user: unknown): boolean =>
+  isSuperuser(access, user) ||
+  hasAnyCapability(access, user, ...access.people.edit)
 
 /** `users.create`: whoever creates accounts for people. */
-export const createUsers: Access = capabilityAccess(
-  ({ req }) => Boolean(req.user) && userCanCreateUsers(accessOf(req), req.user),
+export const canCreateUsers: Access = attachCapabilityDeclaration(
+  ({ req }) => {
+    if (!req.user) return false
+    const access = getAccessRegistry(req)
+    return (
+      isSuperuser(access, req.user) ||
+      hasAnyCapability(access, req.user, ...access.people.create)
+    )
+  },
   (access) => [...access.people.create],
 )
 
 /** `users.read`: whoever finds people reads the collection; anyone else, their own document. */
-export const readUsers: Access = ownerAccess(
+export const canReadUsers: Access = attachOwnerDeclaration(
   ({ req }) => {
     if (!req.user) return false
-    if (userCanFindUsers(req)) return true
+    if (canFindOtherUsers(req)) return true
     return { id: { equals: req.user.id } }
   },
   (access) => [...access.people.find],
 )
 
 /** `users.update`: whoever edits people changes any record; anyone else, their own document. */
-export const updateUsers: Access = ownerAccess(
+export const canUpdateUsers: Access = attachOwnerDeclaration(
   ({ req }) => {
     if (!req.user) return false
-    if (userCanEditUsers(accessOf(req), req.user)) return true
+    if (canUpdateOtherUsers(getAccessRegistry(req), req.user)) return true
     return { id: { equals: req.user.id } }
   },
   (access) => [...access.people.edit],
@@ -78,21 +85,21 @@ const isOwn = (
  * person themselves, or whoever reads people. Asked with no document (a
  * `where`, a column list) it answers for other people's records.
  */
-export const readPersonField: FieldAccess = ({ doc, id, req }) =>
-  isOwn(req.user, id, doc) || userCanReadUsers(req)
+export const canReadPersonField: FieldAccess = ({ doc, id, req }) =>
+  isOwn(req.user, id, doc) || canReadOtherUsers(req)
 
 /** The write rule on every field of `users` that is not an edit field: the person themselves, or the superuser. */
-export const writePersonField: FieldAccess = ({ doc, id, req }) =>
-  isOwn(req.user, id, doc) || userIsSuperuser(accessOf(req), req.user)
+export const canWritePersonField: FieldAccess = ({ doc, id, req }) =>
+  isOwn(req.user, id, doc) || isSuperuser(getAccessRegistry(req), req.user)
 
 /**
  * The create rule on every field of `users` that is not a create field: the
  * superuser, so what proves who a person is cannot be typed in with the account.
  */
-export const createPersonField: FieldAccess = ({ req }) =>
-  userIsSuperuser(accessOf(req), req.user)
+export const canCreatePersonField: FieldAccess = ({ req }) =>
+  isSuperuser(getAccessRegistry(req), req.user)
 
 /** `grants` is the account's, not the person's: its holder and whoever assigns roles. */
-export const readGrantsField: FieldAccess = ({ doc, id, req }) =>
+export const canReadGrantsField: FieldAccess = ({ doc, id, req }) =>
   isOwn(req.user, id, doc) ||
-  userCan(accessOf(req), req.user, ASSIGN_ROLES_CAPABILITY)
+  hasCapability(getAccessRegistry(req), req.user, ASSIGN_ROLES_CAPABILITY)

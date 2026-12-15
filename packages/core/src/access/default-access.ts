@@ -1,6 +1,6 @@
 import {
-  userIsSuperuser,
-  userHasPermissionIn,
+  isSuperuser,
+  hasCapabilityInModule,
   type AccessRegistry,
 } from './capabilities'
 
@@ -50,7 +50,7 @@ export type DefaultAccessVerdict =
  * beyond it and listed by `check-access`; fields, jobs and a Local API call
  * that overrides access are beyond it and held by their own suites.
  */
-export const defaultAccessVerdict = ({
+export const getDefaultAccessVerdict = ({
   access,
   entry,
   operation,
@@ -61,7 +61,7 @@ export const defaultAccessVerdict = ({
   operation: DefaultAccessOperation
   user: unknown
 }): DefaultAccessVerdict => {
-  if (userIsSuperuser(access, user)) return { allowed: true }
+  if (isSuperuser(access, user)) return { allowed: true }
   if (!entry) {
     return {
       allowed: false,
@@ -69,7 +69,8 @@ export const defaultAccessVerdict = ({
         'no module registered it with deny-by-default access, so it is the superuser’s alone',
     }
   }
-  if (userHasPermissionIn(access, user, entry.module)) return { allowed: true }
+  if (hasCapabilityInModule(access, user, entry.module))
+    return { allowed: true }
   if (operation === 'read' && entry.kind === 'public-read')
     return { allowed: true }
   if (operation === 'create' && entry.create === 'anyone')
@@ -106,7 +107,7 @@ export const isAgentRequest = (req: { payloadAPI?: string }): boolean =>
  * It only takes away, as the rest of deny-by-default access does, the superuser's agent
  * included.
  */
-export const agentReaches = (
+export const canAgentReach = (
   agents: AgentReach,
   kind: 'collections' | 'globals',
   slug: string | undefined,

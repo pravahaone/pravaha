@@ -27,7 +27,7 @@ test.describe('the payments inbox', () => {
   // reference no earlier run used. An odd amount: a payer nobody knows is
   // offered whatever open due the amount fits, and another spec's
   // registration may owe a round one.
-  const exportOf = () =>
+  const getExport = () =>
     [
       'Direction,Posted,Description,Amount,Type,Balance,Slip',
       `CREDIT,10/01/2026,"Zelle payment from ${payer} ${(reference += 1)}",25.37,P2P_CREDIT,100.00,,`,
@@ -84,7 +84,7 @@ test.describe('the payments inbox', () => {
       await page
         .getByLabel('The export, as the bank gives it (CSV)')
         .setInputFiles({
-          buffer: Buffer.from(exportOf()),
+          buffer: Buffer.from(getExport()),
           mimeType: 'text/csv',
           name: 'export.csv',
         })
@@ -146,13 +146,13 @@ test.describe('the payments inbox', () => {
     expect(allocated.allocations).toMatchObject([
       { amount: 2537, collection: 'donations', kind: 'create' },
     ])
-    const gift = await payload.findByID({
+    const donation = await payload.findByID({
       collection: 'donations',
       depth: 0,
       id: allocated.allocations![0]!.doc,
       overrideAccess: true,
     })
-    expect(gift).toMatchObject({ amount: 2537, donor: member.id })
+    expect(donation).toMatchObject({ amount: 2537, donor: member.id })
 
     // The next payment from the same payer is theirs by itself; this one
     // is set aside, and taken up again.

@@ -23,7 +23,7 @@ language it is published in, written in the same transaction as the save.
 
 | Search              | Runs through                 | What it matches                                 | Results                               |
 | ------------------- | ---------------------------- | ----------------------------------------------- | ------------------------------------- |
-| The `/search` page  | `indexSearch`, on the server | Title, body text, descriptions and author names | Ordered by `priority`, then title     |
+| The `/search` page  | `getSearchResults`, on the server | Title, body text, descriptions and author names | Ordered by `priority`, then title     |
 | The command palette | `GET /api/quick-search`      | Title or address                                | Five per collection, ordered by title |
 
 A search answers in the language it is asked in. A document written only
@@ -63,7 +63,7 @@ The sitemap and the command palette read the same registrations.
 
 ## Serve the sitemap
 
-The app's `sitemap.ts` serves `contentSitemap(config)` from
+The app's `sitemap.ts` serves `createSitemapRoute(config)` from
 `@pravahaone/next/views/content`. It lists every published document of
 every searchable collection, in each language it is written in, read as a
 visitor. Each entry names all of its languages, itself included, with
@@ -79,7 +79,7 @@ its own.
 ## Serve RSS feeds
 
 The app mounts one route, `[locale]/feeds/[...feed]`, which renders RSS 2.0
-with `resolveFeed` and `feedResponse` from `contentServer`. Each feed's
+with `resolveFeed` and `feedResponse` from `createContentServer`. Each feed's
 address starts with its language, such as `/en/feeds/posts`:
 
 | Feed                     | What it lists                                                      |
@@ -97,7 +97,7 @@ footer lists the main feeds.
 
 ## Allow or refuse crawlers
 
-The app's `robots.ts` serves `siteRobots(config)` from
+The app's `robots.ts` serves `createRobotsRoute(config)` from
 `@pravahaone/next/views/site`. It allows every crawler, those of search
 engines and of AI answers alike. To refuse the crawlers that collect
 training data (`TRAINING_CRAWLERS`: GPTBot, ClaudeBot, Google-Extended and
@@ -113,12 +113,12 @@ answers that cite it, whose crawlers are separate.
 ## Structured data
 
 Pages carry schema.org data as `application/ld+json`, built by functions
-in `@pravahaone/payload-content/lib` and written by `jsonLdScript` from
+in `@pravahaone/payload-content/lib` and written by `serializeJsonLd` from
 `@pravahaone/core/lib`, which escapes `<` so a value cannot end the script.
 
 | Where                       | What it gives                                                                                                                                                             |
 | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every page, from the footer | Your organization, with the footer's social links, once `meta` has a site name. An `Organization`, or the type your footer passes to `organizationJsonLd` (`type: 'NGO'`) |
+| Every page, from the footer | Your organization, with the footer's social links, once `meta` has a site name. An `Organization`, or the type your footer passes to `buildOrganizationJsonLd` (`type: 'NGO'`) |
 | A page below another        | A `BreadcrumbList` of the published pages above it                                                                                                                        |
 | A post                      | An `Article` with its byline, dates and image                                                                                                                             |
 | An event page               | An `Event` at its location or venue, from the reservation module. None for an event without a place or a date                                                             |

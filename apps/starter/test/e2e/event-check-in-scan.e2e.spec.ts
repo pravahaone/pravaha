@@ -200,7 +200,7 @@ test.describe('scanning tickets at the desk', () => {
     request,
   }, testInfo) => {
     const baseURL = testInfo.project.use.baseURL
-    const qrOf = async (code: string) => {
+    const fetchQr = async (code: string) => {
       const answer = await request.get(`/api/registrations/ticket/${code}/qr`)
       expect(answer.ok()).toBe(true)
       return Buffer.from(await answer.body())
@@ -234,7 +234,10 @@ test.describe('scanning tickets at the desk', () => {
 
     // A ticket for this event: its party, ticked for the session under way.
     const here = await browserFilming(
-      await cameraOn(await qrOf(ticketCode), testInfo.outputPath('here.y4m')),
+      await cameraOn(
+        await fetchQr(ticketCode),
+        testInfo.outputPath('here.y4m'),
+      ),
     )
     const state = testInfo.outputPath('staff.json')
     try {
@@ -276,7 +279,7 @@ test.describe('scanning tickets at the desk', () => {
     // from this event's desk.
     const elsewhere = await browserFilming(
       await cameraOn(
-        await qrOf(otherCode),
+        await fetchQr(otherCode),
         testInfo.outputPath('elsewhere.y4m'),
       ),
     )

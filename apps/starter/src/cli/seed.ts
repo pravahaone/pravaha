@@ -1,8 +1,8 @@
 import { createPayloadRequest, strictObject } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
-import { seed } from '@/endpoints/seed/seed'
-import { occupiedRefusal, seedRefusal } from './seed-guard'
+import { seed } from '@/seed/seed'
+import { getOccupiedDatabaseRefusal, getSeedRefusal } from './seed-guard'
 
 /**
  * The `payload seed` command, which clears the collections the seed owns and
@@ -17,11 +17,11 @@ export const seedCommand = defineCLICommand({
   examples: ['payload seed'],
   input: strictObject({}),
   handler: async ({ getPayload }) => {
-    const refusal = seedRefusal(process.env)
+    const refusal = getSeedRefusal(process.env)
     if (refusal) throw new Error(refusal)
 
     const payload = await getPayload()
-    const occupied = await occupiedRefusal(payload, process.env)
+    const occupied = await getOccupiedDatabaseRefusal(payload, process.env)
     if (occupied) throw new Error(occupied)
     const req = await createPayloadRequest({ payload })
     await seed({ payload, req })

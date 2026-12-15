@@ -17,12 +17,12 @@ import {
 } from '@pravahaone/payload-reservation/api'
 import { useStayPricing } from '@pravahaone/payload-reservation/client/react'
 import {
-  eventNights,
-  nightsBetween,
+  getEventNights,
+  countNights,
   type Pricing,
 } from '@pravahaone/payload-reservation/lib'
 import {
-  refuseForm,
+  showFormError,
   useFormValues,
   usePravahaForm,
 } from '@pravahaone/ui/components/form/form'
@@ -80,7 +80,10 @@ type RegistrationProps = {
   lodging: OfferedLodging
   /** The age an adult starts at; 0 where the site draws no line. */
   ageOfMajority: number
-  /** Whether each person in the party is named (`asksNames`); otherwise adults and minors are counted. */
+  /**
+   * Whether each person in the party is named (`shouldAskPartyNames`);
+   * otherwise adults and minors are counted.
+   */
   names: boolean
   pricing: null | Pricing | undefined
   /** The sessions still open, on the event's clock. */
@@ -89,7 +92,7 @@ type RegistrationProps = {
    * The zone the event's nights are counted in: its location's, else the
    * site's.
    */
-  timeZone: string
+  timezone: string
   /** The event's waiver, by its page where it has one; none asks for none. */
   waiver: null | { slug?: null | string; title?: null | string }
   wholeEvent: boolean
@@ -147,7 +150,7 @@ const VisitorRegistration = ({
   names,
   pricing,
   sessions,
-  timeZone,
+  timezone,
   waiver,
   wholeEvent,
 }: RegistrationProps & { bedPricing: null | Pricing }) => {
@@ -220,9 +223,9 @@ const VisitorRegistration = ({
       // A token is spent by the attempt, whatever it came to.
       setCaptchaToken(null)
       resetCaptcha.current?.()
-      if (!outcome) return refuseForm(formApi, tCommon('unreachable'))
+      if (!outcome) return showFormError(formApi, tCommon('unreachable'))
       if (!outcome.ok) {
-        return refuseForm(
+        return showFormError(
           formApi,
           refusal(outcome.refused, t('visitor.failed')),
         )
@@ -256,9 +259,9 @@ const VisitorRegistration = ({
   })
   const values = useFormValues(form)
   const bed = staysOver(values)
-  const nights = eventNights(
+  const nights = getEventNights(
     sessions.filter((session) => attended(values).includes(session.id)),
-    timeZone,
+    timezone,
   )
   // A night is a calendar day, shown as the day it names wherever it is read.
   const nightLabel = (day: string) =>
@@ -471,7 +474,7 @@ const VisitorRegistration = ({
             idPrefix="visitor-lodging"
             nights={
               nights.checkIn
-                ? nightsBetween(
+                ? countNights(
                     values.checkIn || nights.checkIn,
                     values.checkOut || nights.checkOut,
                   )

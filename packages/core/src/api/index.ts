@@ -1,12 +1,12 @@
 export {
-  answered,
-  api,
-  browserZone,
+  requireFetchResult,
+  getApiRoute,
+  getBrowserZone,
   configureRequests,
-  docsOf,
-  read,
+  fetchDocuments,
+  fetchJson,
   readStored,
-  send,
+  postJson,
   writeStored,
   type Outcome,
 } from '@pravahaone/shared'

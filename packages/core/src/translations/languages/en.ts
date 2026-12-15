@@ -110,7 +110,7 @@ export const enTranslations = {
       'Create and change legal entities: the legal name, tax identification number, mailing address, signature and signatory that receipts and letters print for the locations that name them.',
     'location.capabilities.manageLocations':
       'Create and change the places the organization operates from: name, address, phones, what other modules keep on a location (its booking settings, whether orders are collected there), which legal entity it belongs to, and which one is the main location.',
-    'location.capabilities.updateTimeZones':
+    'location.capabilities.updateTimezones':
       'Correct a place’s time zone once it is saved: every session at the place, past ones included, keeps its clock time in the corrected zone. No role bundles it: it is the superuser’s.',
     'location.roles.administrator.description':
       'Manages the places the organization operates from and the legal entities they belong to: adds and changes locations and what recurs at each, marks the main location, and records each legal entity’s name, tax identification number, address and signatory. Names nobody to a job: roles, and where they hold, are the superuser’s to grant.',

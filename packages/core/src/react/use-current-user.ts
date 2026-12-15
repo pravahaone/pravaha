@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { read } from '@pravahaone/shared'
+import { fetchJson } from '@pravahaone/shared'
 
 import { useHydrated } from './use-hydrated'
 
@@ -17,7 +17,7 @@ export type BaseUser = {
   grants?: { role?: null | string; until?: null | string }[] | null
   theme?: string | null
   timezone?: string | null
-  /** The zone the member's device last reported (`DeviceZone` in the profile module keeps it). */
+  /** The zone the member's device last reported (`DeviceTimezonePrompt` in the profile module keeps it). */
   deviceTimezone?: string | null
 }
 
@@ -26,8 +26,8 @@ export const CURRENT_USER_KEY = ['/users/me'] as const
 
 // A refusal reads as signed out, so the header still paints; a network failure
 // throws, and the query retries it.
-const currentUser = async (): Promise<BaseUser | null> =>
-  (await read<{ user?: BaseUser | null }>('/users/me'))?.user ?? null
+const fetchCurrentUser = async (): Promise<BaseUser | null> =>
+  (await fetchJson<{ user?: BaseUser | null }>('/users/me'))?.user ?? null
 
 /**
  * The signed-in user's Payload document (`/api/users/me`, under the collection's
@@ -40,7 +40,7 @@ export const useCurrentUser = <TUser extends BaseUser = BaseUser>() => {
   const queryClient = useQueryClient()
   const hydrated = useHydrated()
   const { data, isPending } = useQuery({
-    queryFn: currentUser,
+    queryFn: fetchCurrentUser,
     queryKey: CURRENT_USER_KEY,
   })
   const refresh = () =>
@@ -51,9 +51,9 @@ export const useCurrentUser = <TUser extends BaseUser = BaseUser>() => {
     : { isLoading: true, refresh, user: null }
 }
 
-/** Whether the signed-in person has `capability`, for what to show; the server asks `userCan` again on the act. */
-export const currentUserCan = (
-  // `unknown`, as `userCan` takes it: a generated `User` has no `capabilities`,
+/** Whether the signed-in person has `capability`, for what to show; the server asks `hasCapability` again on the act. */
+export const hasListedCapability = (
+  // `unknown`, as `hasCapability` takes it: a generated `User` has no `capabilities`,
   // which are added to the response and stored nowhere.
   user: unknown,
   capability: string,

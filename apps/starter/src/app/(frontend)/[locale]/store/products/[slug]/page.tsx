@@ -4,14 +4,14 @@ import type { RouteArgs } from '@pravahaone/next/views'
 import {
   generateProductMetadata,
   ProductPage,
-  productParams,
+  generateProductParams,
 } from '@pravahaone/next/views/store'
 
 type Args = RouteArgs<{ locale: string; slug?: string }>
 
 export const dynamic = 'force-static'
 
-export const generateStaticParams = () => productParams(config)
+export const generateStaticParams = () => generateProductParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generateProductMetadata({ config, params })

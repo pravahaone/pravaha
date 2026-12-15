@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl'
 import type { AccountNavRegistration } from '@pravahaone/core/plugin'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 
-import { NavIcon } from '../nav-icon'
+import { NamedIcon } from '../named-icon'
 
 /**
  * The account section's navigation, rendered from the entries modules
@@ -33,7 +33,7 @@ export const AccountSettingsNav = ({
   const pathname = usePathname() || ''
   const base = `/${locale}/account`
   const t = useTranslations()
-  const labelOf = (entry: AccountNavRegistration) =>
+  const getNavLabel = (entry: AccountNavRegistration) =>
     t(entry.label as Parameters<typeof t>[0])
 
   const [open, setOpen] = useState(false)
@@ -102,8 +102,8 @@ export const AccountSettingsNav = ({
               className={linkClassName(active)}
               href={`/${locale}${entry.href}`}
             >
-              <NavIcon name={entry.icon} />
-              {labelOf(entry)}
+              <NamedIcon name={entry.icon} />
+              {getNavLabel(entry)}
             </Link>
           )
         })}
@@ -135,8 +135,8 @@ export const AccountSettingsNav = ({
           type="button"
         >
           <span className="flex items-center gap-2">
-            <NavIcon name={currentTab?.icon} />
-            {currentTab ? labelOf(currentTab) : null}
+            <NamedIcon name={currentTab?.icon} />
+            {currentTab ? getNavLabel(currentTab) : null}
           </span>
           {open ? (
             <X aria-hidden className="size-4" />
@@ -166,8 +166,8 @@ export const AccountSettingsNav = ({
                 href={`/${locale}${entry.href}`}
                 onClick={() => setOpen(false)}
               >
-                <NavIcon name={entry.icon} />
-                {labelOf(entry)}
+                <NamedIcon name={entry.icon} />
+                {getNavLabel(entry)}
               </Link>
             )
           })}

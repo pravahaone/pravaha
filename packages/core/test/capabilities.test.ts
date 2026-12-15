@@ -1,21 +1,21 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import {
-  capabilitiesOf,
+  getCapabilities,
   declareCapabilities,
   declareRoles,
-  rolesHeld,
-  undeclaredGrants,
-  userCan,
-  userCanAll,
-  userIsSuperuser,
-  userHasPermissionIn,
+  getRolesHeld,
+  getUndeclaredGrants,
+  hasCapability,
+  hasEveryCapability,
+  isSuperuser,
+  hasCapabilityInModule,
 } from '../src/access'
-import { accessForTests, userWith } from '../src/access/testing'
+import { createTestAccessRegistry, createTestUser } from '../src/access/testing'
 
 const DAY = 24 * 60 * 60 * 1000
 
-const access = accessForTests()
+const access = createTestAccessRegistry()
 
 beforeAll(() => {
   declareCapabilities(access, 'hall', [
@@ -51,32 +51,40 @@ afterEach(() => {
   access.enforceTwoFactor = false
 })
 
-describe('userCan', () => {
+describe('hasCapability', () => {
   it('is what a held role grants, and nothing else', () => {
-    const desk = userWith('hall:desk')
-    expect(userCan(access, desk, 'hall.desk')).toBe(true)
-    expect(userCan(access, desk, 'hall.bookings')).toBe(false)
-    expect(userCan(access, desk, 'core.panel')).toBe(false)
+    const desk = createTestUser('hall:desk')
+    expect(hasCapability(access, desk, 'hall.desk')).toBe(true)
+    expect(hasCapability(access, desk, 'hall.bookings')).toBe(false)
+    expect(hasCapability(access, desk, 'core.panel')).toBe(false)
     expect(
-      userCanAll(
+      hasEveryCapability(
         access,
-        userWith('hall:bookings'),
+        createTestUser('hall:bookings'),
         'hall.desk',
         'hall.bookings',
       ),
     ).toBe(true)
-    expect(userCanAll(access, desk, 'hall.desk', 'hall.bookings')).toBe(false)
-    expect(userCanAll(access, desk)).toBe(false)
+    expect(hasEveryCapability(access, desk, 'hall.desk', 'hall.bookings')).toBe(
+      false,
+    )
+    expect(hasEveryCapability(access, desk)).toBe(false)
   })
 
   it('fails closed: nobody, no grants, an unknown role, an unknown capability', () => {
-    expect(userCan(access, null, 'hall.desk')).toBe(false)
-    expect(userCan(access, { id: 1 }, 'hall.desk')).toBe(false)
-    expect(userCan(access, { grants: 'hall:desk' }, 'hall.desk')).toBe(false)
-    expect(userCan(access, userWith('hall:nobody'), 'hall.desk')).toBe(false)
-    expect(userCan(access, userWith('hall:desk'), 'hall.nothing')).toBe(false)
+    expect(hasCapability(access, null, 'hall.desk')).toBe(false)
+    expect(hasCapability(access, { id: 1 }, 'hall.desk')).toBe(false)
+    expect(hasCapability(access, { grants: 'hall:desk' }, 'hall.desk')).toBe(
+      false,
+    )
+    expect(
+      hasCapability(access, createTestUser('hall:nobody'), 'hall.desk'),
+    ).toBe(false)
+    expect(
+      hasCapability(access, createTestUser('hall:desk'), 'hall.nothing'),
+    ).toBe(false)
     // The field the platform had before is read by nothing.
-    expect(userCan(access, { roles: ['admin'] }, 'hall.desk')).toBe(false)
+    expect(hasCapability(access, { roles: ['admin'] }, 'hall.desk')).toBe(false)
   })
 
   it('ends when the grant says, read at the check', () => {
@@ -85,51 +93,65 @@ describe('userCan', () => {
       grants: [{ role: 'hall:desk', until: new Date(at).toISOString() }],
     })
     expect(
-      rolesHeld(access, until(now + DAY), now).map((role) => role.key),
+      getRolesHeld(access, until(now + DAY), now).map((role) => role.key),
     ).toEqual(['hall:desk'])
-    expect(rolesHeld(access, until(now - 1), now)).toEqual([])
-    expect(rolesHeld(access, until(now), now)).toEqual([])
+    expect(getRolesHeld(access, until(now - 1), now)).toEqual([])
+    expect(getRolesHeld(access, until(now), now)).toEqual([])
     // A date nobody can read ends the grant.
     expect(
-      rolesHeld(
+      getRolesHeld(
         access,
         { grants: [{ role: 'hall:desk', until: 'soon' }] },
         now,
       ),
     ).toEqual([])
-    expect(userCan(access, until(Date.now() - DAY), 'hall.desk')).toBe(false)
-    expect(userCan(access, until(Date.now() + DAY), 'hall.desk')).toBe(true)
+    expect(hasCapability(access, until(Date.now() - DAY), 'hall.desk')).toBe(
+      false,
+    )
+    expect(hasCapability(access, until(Date.now() + DAY), 'hall.desk')).toBe(
+      true,
+    )
   })
 
   it('counts nothing from a role the site has off', () => {
-    expect(userCan(access, userWith('hall:auditor'), 'hall.prices')).toBe(false)
+    expect(
+      hasCapability(access, createTestUser('hall:auditor'), 'hall.prices'),
+    ).toBe(false)
   })
 
   it('gives the superuser every capability, declared or not yet', () => {
-    const superuser = userWith('core:superuser')
-    expect(userIsSuperuser(access, superuser)).toBe(true)
-    expect(userCan(access, superuser, 'hall.prices')).toBe(true)
-    expect(userCan(access, superuser, 'core.assignRoles')).toBe(true)
-    expect(capabilitiesOf(access, superuser)).toEqual(
+    const superuser = createTestUser('core:superuser')
+    expect(isSuperuser(access, superuser)).toBe(true)
+    expect(hasCapability(access, superuser, 'hall.prices')).toBe(true)
+    expect(hasCapability(access, superuser, 'core.assignRoles')).toBe(true)
+    expect(getCapabilities(access, superuser)).toEqual(
       expect.arrayContaining(['core.panel', 'hall.bookings', 'hall.prices']),
     )
-    expect(userIsSuperuser(access, userWith('hall:bookings'))).toBe(false)
-    expect(userCan(access, userWith('hall:bookings'), 'core.assignRoles')).toBe(
-      false,
-    )
+    expect(isSuperuser(access, createTestUser('hall:bookings'))).toBe(false)
+    expect(
+      hasCapability(
+        access,
+        createTestUser('hall:bookings'),
+        'core.assignRoles',
+      ),
+    ).toBe(false)
   })
 
   it('says which module someone works in, for deny-by-default access', () => {
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'hall')).toBe(
-      true,
-    )
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'core')).toBe(
-      false,
-    )
     expect(
-      userHasPermissionIn(access, userWith('core:superuser'), 'anything'),
+      hasCapabilityInModule(access, createTestUser('hall:desk'), 'hall'),
     ).toBe(true)
-    expect(userHasPermissionIn(access, { grants: [] }, 'hall')).toBe(false)
+    expect(
+      hasCapabilityInModule(access, createTestUser('hall:desk'), 'core'),
+    ).toBe(false)
+    expect(
+      hasCapabilityInModule(
+        access,
+        createTestUser('core:superuser'),
+        'anything',
+      ),
+    ).toBe(true)
+    expect(hasCapabilityInModule(access, { grants: [] }, 'hall')).toBe(false)
     // By who declared the capability, not by how its key begins.
     declareCapabilities(access, 'hall', [
       { key: 'keys.lend', description: 'Lend the hall’s keys.' },
@@ -144,10 +166,10 @@ describe('userCan', () => {
       },
     ])
     expect(
-      userHasPermissionIn(access, userWith('hall:keyholder'), 'hall'),
+      hasCapabilityInModule(access, createTestUser('hall:keyholder'), 'hall'),
     ).toBe(true)
     expect(
-      userHasPermissionIn(access, userWith('hall:keyholder'), 'keys'),
+      hasCapabilityInModule(access, createTestUser('hall:keyholder'), 'keys'),
     ).toBe(false)
     // A capability declared under another module's name is work in that
     // module: entering the panel is work in `core` and is not work in
@@ -171,37 +193,47 @@ describe('userCan', () => {
         requires: { twoFactor: false },
       },
     ])
-    expect(userHasPermissionIn(access, userWith('hall:books'), 'ledger')).toBe(
-      true,
-    )
-    expect(userHasPermissionIn(access, userWith('hall:desk'), 'ledger')).toBe(
-      false,
-    )
     expect(
-      userHasPermissionIn(access, userWith('hall:panel-only'), 'ledger'),
+      hasCapabilityInModule(access, createTestUser('hall:books'), 'ledger'),
+    ).toBe(true)
+    expect(
+      hasCapabilityInModule(access, createTestUser('hall:desk'), 'ledger'),
+    ).toBe(false)
+    expect(
+      hasCapabilityInModule(
+        access,
+        createTestUser('hall:panel-only'),
+        'ledger',
+      ),
     ).toBe(false)
   })
 })
 
 describe('two-step verification', () => {
   it('leaves a role that asks for it inert until its holder enrolls, once enforced', () => {
-    const bookings = userWith('hall:bookings')
-    expect(userCan(access, bookings, 'hall.bookings')).toBe(true)
+    const bookings = createTestUser('hall:bookings')
+    expect(hasCapability(access, bookings, 'hall.bookings')).toBe(true)
 
     access.enforceTwoFactor = true
-    expect(userCan(access, bookings, 'hall.bookings')).toBe(false)
+    expect(hasCapability(access, bookings, 'hall.bookings')).toBe(false)
     expect(
-      userCan(access, { ...bookings, twoFactorEnabled: true }, 'hall.bookings'),
+      hasCapability(
+        access,
+        { ...bookings, twoFactorEnabled: true },
+        'hall.bookings',
+      ),
     ).toBe(true)
     // Still held: a grant is not made twice because it is not in force yet.
-    expect(rolesHeld(access, bookings).map((role) => role.key)).toEqual([
+    expect(getRolesHeld(access, bookings).map((role) => role.key)).toEqual([
       'hall:bookings',
     ])
     // A role that does not ask is not affected.
-    expect(userCan(access, userWith('hall:desk'), 'hall.desk')).toBe(true)
-    expect(userCan(access, userWith('core:superuser'), 'hall.prices')).toBe(
-      false,
-    )
+    expect(
+      hasCapability(access, createTestUser('hall:desk'), 'hall.desk'),
+    ).toBe(true)
+    expect(
+      hasCapability(access, createTestUser('core:superuser'), 'hall.prices'),
+    ).toBe(false)
   })
 })
 
@@ -256,7 +288,7 @@ describe('declarations', () => {
   })
 
   it('reports a role that grants what no module declares', () => {
-    expect(undeclaredGrants(access)).toEqual([])
+    expect(getUndeclaredGrants(access)).toEqual([])
     declareRoles(access, 'annex', [
       {
         key: 'keys',
@@ -265,12 +297,12 @@ describe('declarations', () => {
         grants: ['annex.unlock'],
       },
     ])
-    expect(undeclaredGrants(access)).toEqual([
+    expect(getUndeclaredGrants(access)).toEqual([
       'annex:keys grants "annex.unlock", which no module declares',
     ])
     declareCapabilities(access, 'annex', [
       { key: 'annex.unlock', description: 'Unlock the annex.' },
     ])
-    expect(undeclaredGrants(access)).toEqual([])
+    expect(getUndeclaredGrants(access)).toEqual([])
   })
 })

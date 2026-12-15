@@ -6,7 +6,7 @@ import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -121,7 +121,7 @@ export const AppearanceSection = ({
       </RadioGroup>
 
       <FormStatus
-        error={formError(save.error, t('errors.network'))}
+        error={getFormErrorMessage(save.error, t('errors.network'))}
         notice={save.isSuccess ? t('saved') : null}
       />
     </SettingsCard>

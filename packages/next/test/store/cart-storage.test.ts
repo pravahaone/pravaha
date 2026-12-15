@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { guestCartSecret } from '../../src/store/store-provider'
+import { getGuestCartSecret } from '../../src/store/store-provider'
 
 /** A browser whose `localStorage` holds `entries`. */
 const browserHolding = (entries: Record<string, string>) => {
@@ -21,11 +21,11 @@ afterEach(() => {
 describe("the guest cart's secret in the browser", () => {
   it("is read under the store's own name", () => {
     browserHolding({ 'store:cart': '12', 'store:cart_secret': 'ours' })
-    expect(guestCartSecret()).toBe('ours')
+    expect(getGuestCartSecret()).toBe('ours')
   })
 
   it("is not what a site's own script keeps under a plain `cart`", () => {
     browserHolding({ cart: '99', cart_secret: 'theirs' })
-    expect(guestCartSecret()).toBeUndefined()
+    expect(getGuestCartSecret()).toBeUndefined()
   })
 })

@@ -2,20 +2,23 @@ import { afterEach, describe, expect, it } from 'vitest'
 
 import type { Config } from 'payload'
 
-import { accessForTests, requestWith } from '../src/access/testing'
 import {
-  bootstrapAdminEmails,
-  cronSecret,
+  createTestAccessRegistry,
+  createTestRequest,
+} from '../src/access/testing'
+import {
+  getBootstrapAdminEmails,
+  getCronSecret,
   describePlatform,
-  panelUrl,
-  payloadServerUrlFrom,
-  siteOriginsFrom,
+  formatPanelUrl,
+  getPayloadServerUrl,
+  getSiteOrigins,
 } from '../src/env'
-import { runJobsAccess } from '../src/jobs/jobs'
-import { pravahaRegistry, registerDescribers } from '../src/plugin'
+import { canRunJobs } from '../src/jobs/jobs'
+import { requirePravahaRegistry, registerDescribers } from '../src/plugin'
 import { createRegistry } from '../src/plugin/registry'
 
-const access = accessForTests()
+const access = createTestAccessRegistry()
 
 const original = { ...process.env }
 afterEach(() => {
@@ -26,12 +29,12 @@ describe('platform environment', () => {
   it('parses bootstrap admin emails as a trimmed, lower-cased list', () => {
     process.env.BOOTSTRAP_ADMIN_EMAILS =
       ' Owner@Example.org, ,second@example.org'
-    expect(bootstrapAdminEmails()).toEqual([
+    expect(getBootstrapAdminEmails()).toEqual([
       'owner@example.org',
       'second@example.org',
     ])
     delete process.env.BOOTSTRAP_ADMIN_EMAILS
-    expect(bootstrapAdminEmails()).toEqual([])
+    expect(getBootstrapAdminEmails()).toEqual([])
   })
 
   it('reports the cron secret as present or absent, never its value', () => {
@@ -42,7 +45,7 @@ describe('platform environment', () => {
     )!
     expect(entry.value).toBe('(set)')
     expect(JSON.stringify(domain)).not.toContain('hunter2')
-    expect(cronSecret()).toBe('hunter2')
+    expect(getCronSecret()).toBe('hunter2')
   })
 
   it('warns of a server URL that is not a web address', () => {
@@ -105,14 +108,14 @@ describe('the site’s origin', () => {
       VERCEL_PROJECT_PRODUCTION_URL: 'example.org',
       VERCEL_URL: 'example-abc123.vercel.app',
     }
-    expect(siteOriginsFrom(preview)).toEqual([
+    expect(getSiteOrigins(preview)).toEqual([
       'https://example-abc123.vercel.app',
       'https://example-git-branch.vercel.app',
     ])
-    expect(payloadServerUrlFrom(preview)).toBeUndefined()
+    expect(getPayloadServerUrl(preview)).toBeUndefined()
     const production = { ...preview, VERCEL_ENV: 'production' }
-    expect(siteOriginsFrom(production)).toEqual(['https://example.org'])
-    expect(payloadServerUrlFrom(production)).toBe('https://example.org')
+    expect(getSiteOrigins(production)).toEqual(['https://example.org'])
+    expect(getPayloadServerUrl(production)).toBe('https://example.org')
   })
 
   it('warns when a production build would link to the local dev server', () => {
@@ -149,44 +152,46 @@ describe('the site’s origin', () => {
         serverURL: 'https://example.org/',
       },
     }
-    expect(panelUrl(payload, '/collections/orders/1')).toBe(
+    expect(formatPanelUrl(payload, '/collections/orders/1')).toBe(
       'https://example.org/admin/collections/orders/1',
     )
   })
 })
 
-describe('runJobsAccess', () => {
+describe('canRunJobs', () => {
   const request = (user: unknown, authorization?: string) =>
     ({
       req: {
-        ...(requestWith(access, user) as object),
+        ...(createTestRequest(access, user) as object),
         headers: new Headers(authorization ? { authorization } : {}),
       },
     }) as never
 
   it('admits admins and the bearer of the cron secret only', () => {
     process.env.CRON_SECRET = 'token'
-    expect(
-      runJobsAccess(request({ grants: [{ role: 'core:superuser' }] })),
-    ).toBe(true)
-    expect(runJobsAccess(request({ grants: [] }))).toBe(false)
-    expect(runJobsAccess(request(null, 'Bearer token'))).toBe(true)
-    expect(runJobsAccess(request(null, 'Bearer other'))).toBe(false)
+    expect(canRunJobs(request({ grants: [{ role: 'core:superuser' }] }))).toBe(
+      true,
+    )
+    expect(canRunJobs(request({ grants: [] }))).toBe(false)
+    expect(canRunJobs(request(null, 'Bearer token'))).toBe(true)
+    expect(canRunJobs(request(null, 'Bearer other'))).toBe(false)
   })
 
   it('refuses every anonymous request when no secret is configured', () => {
     delete process.env.CRON_SECRET
-    expect(runJobsAccess(request(null, 'Bearer '))).toBe(false)
-    expect(runJobsAccess(request(null, 'Bearer undefined'))).toBe(false)
+    expect(canRunJobs(request(null, 'Bearer '))).toBe(false)
+    expect(canRunJobs(request(null, 'Bearer undefined'))).toBe(false)
   })
 })
 
 describe('registry', () => {
   it('collects describers once pravaha() has created it', () => {
     const config = {} as Config
-    expect(() => pravahaRegistry(config)).toThrow(/pravaha\(\) has not run/)
+    expect(() => requirePravahaRegistry(config)).toThrow(
+      /pravaha\(\) has not run/,
+    )
     createRegistry(config, {
-      site: { locales: [], defaultLocale: 'en', timeZone: 'UTC' },
+      site: { locales: [], defaultLocale: 'en', timezone: 'UTC' },
     } as never)
     const describe = () => ({
       domain: 'x',
@@ -195,6 +200,6 @@ describe('registry', () => {
       warnings: [],
     })
     registerDescribers(config, describe)
-    expect(pravahaRegistry(config).describers).toEqual([describe])
+    expect(requirePravahaRegistry(config).describers).toEqual([describe])
   })
 })

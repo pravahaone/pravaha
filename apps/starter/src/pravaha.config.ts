@@ -14,7 +14,7 @@ export default defineConfig({
       { code: 'es', label: 'Español', badge: 'ES' },
     ],
     defaultLocale: 'en',
-    timeZone: 'America/New_York',
+    timezone: 'America/New_York',
     contactEmail: 'hello@example.com',
   },
   currency: 'USD',

@@ -33,7 +33,7 @@ plugins, which read what it registers. Under Pravaha,
 private files.
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
+import { createRolePermissions } from '@pravahaone/core/access'
 import {
   PUBLICATION_PERMISSIONS,
   publicationPlugin,
@@ -41,11 +41,11 @@ import {
 
 plugins: [
   ...content({
-    access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
-    notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+    access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles },
+    notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) },
   }),
   publicationPlugin({
-    access: fromRoles(PUBLICATION_PERMISSIONS),
+    access: createRolePermissions(PUBLICATION_PERMISSIONS),
     files: { staticDir: path.resolve(dirname, '../publication-files') },
   }),
   searchIndex,
@@ -55,17 +55,17 @@ plugins: [
 
 ### Options
 
-| Option                                            | Type                                   | Description                                                                                                                                                                                                                                                                                |
-| ------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `access`                                          | `object`                               | Required. Staff permissions, each `({ req }) => boolean`: `managePublications`, `managePublicationFiles`, `deletePublicationFiles`, `readRestrictedPublications`. See [Decide who may read a publication](#decide-who-may-read-a-publication)                                              |
-| `kinds`                                           | `PublicationKind[]`                    | The kinds a publication may be, each `{ label, value }`, in place of the built-in `periodical`. The first is a new publication's. Stored as text, so a site changes its list without a migration. A label is a string or a key of the `publication` namespace. `numbered: true` numbers a kind's entries. Default `PUBLICATION_KINDS` |
-| `epub`                                            | `Record<kind, boolean \| { locales }>` | Which kinds get an ePub, by `value`: `true`, `false`, or `{ locales: ['en'] }`. A key that names no kind stops the start. Default: every kind, every language                                                                                                                              |
-| `files.staticDir`                                 | `string`                               | Where local storage keeps the generated and uploaded files. Never under `public/`: the files are served only through Payload's file route, which checks read access. Default `publication-files/`                                                                                          |
-| `basePath`                                        | `string`                               | The path the reader's pages are mounted under, which search and listings link to and the module reserves. Default `/publications`                                                                                                                                                          |
-| `byline.publications`, `byline.entries`           | `'linked' \| 'printed' \| 'mixed'`     | How each credits its authors: `linked` (biographies), `printed` (names as written) or `mixed` (both). Changing a mode adds or drops a field, so it needs a migration. Default `linked`                                                                                                     |
-| `slugs.media`, `slugs.users`, `slugs.biographies` | `string`                               | The collections a cover, `authors` and a byline point at. Biographies are not needed when both bylines are `printed`. Defaults `media`, `users`, `biographies`                                                                                                                             |
-| `overrides.*`                                     | `CollectionOverride`                   | Change a collection: `publications`, `entries`, `series`, `files`. Each is `({ defaultCollection }) => CollectionConfig`. Changing the slug is refused                                                                                                                                     |
-| `disabled`                                        | `boolean`                              | Adds the collections, fields and ePub task alone, so the database schema stays the same, and no ePub is queued or generated. Who may read what, the hooks of its own collections, and the links to the reader from search, listings, pages and posts still apply. Default `false` |
+| Option                                                  | Type                                   | Description                                                                                                                                                                                                                                                                                |
+| ------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `access`                                                | `object`                               | Required. Staff permissions, each `({ req }) => boolean`: `managePublications`, `managePublicationFiles`, `deletePublicationFiles`, `readRestrictedPublications`. See [Decide who may read a publication](#decide-who-may-read-a-publication)                                              |
+| `kinds`                                                 | `PublicationKind[]`                    | The kinds a publication may be, each `{ label, value }`, in place of the built-in `periodical`. The first is a new publication's. Stored as text, so a site changes its list without a migration. A label is a string or a key of the `publication` namespace. `numbered: true` numbers a kind's entries. Default `PUBLICATION_KINDS` |
+| `epub`                                                  | `Record<kind, boolean \| { locales }>` | Which kinds get an ePub, by `value`: `true`, `false`, or `{ locales: ['en'] }`. A key that names no kind stops the start. Default: every kind, every language                                                                                                                              |
+| `files.staticDir`                                       | `string`                               | Where local storage keeps the generated and uploaded files. Never under `public/`: the files are served only through Payload's file route, which checks read access. Default `publication-files/`                                                                                          |
+| `basePath`                                              | `string`                               | The path the reader's pages are mounted under, which search and listings link to and the module reserves. Default `/publications`                                                                                                                                                          |
+| `byline.publications`, `byline.entries`                 | `'linked' \| 'printed' \| 'mixed'`     | How each credits its authors: `linked` (biographies), `printed` (names as written) or `mixed` (both). Changing a mode adds or drops a field, so it needs a migration. Default `linked`                                                                                                     |
+| `slugMap.media`, `slugMap.users`, `slugMap.biographies` | `string`                               | The collections a cover, `authors` and a byline point at. Biographies are not needed when both bylines are `printed`. Defaults `media`, `users`, `biographies`                                                                                                                             |
+| `overrides.*`                                           | `CollectionOverride`                   | Change a collection: `publications`, `entries`, `series`, `files`. Each is `({ defaultCollection }) => CollectionConfig`. Changing the slug is refused                                                                                                                                     |
+| `disabled`                                              | `boolean`                              | Adds the collections, fields and ePub task alone, so the database schema stays the same, and no ePub is queued or generated. Who may read what, the hooks of its own collections, and the links to the reader from search, listings, pages and posts still apply. Default `false` |
 
 The reader shows a kind's label from the site's message
 `publication.kind.<value>` when there is one, else the plain label.
@@ -167,16 +167,16 @@ The reader's pages run as the request's user, so they are dynamic.
 in `@pravahaone/payload-publication/server` pass it to Payload with access
 enforced:
 
-| Reader                    | What it returns                                                                                           |
-| ------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `readPublications`        | One page of the publications the reader may see, with `page` and `totalPages`                             |
-| `readPublication`         | One publication                                                                                           |
-| `readEntries`             | The tree of entries                                                                                       |
-| `readEntry`               | One entry, by its path                                                                                    |
-| `neighbors`, `ancestors` | Previous and next in reading order, and the breadcrumb                                                    |
-| `readDownload`            | The original file, or the ePub in the reader's language, else the default language's. Nothing while stale |
-| `readSeries`              | One series, by slug                                                                                       |
-| `readSeriesParts`         | The other parts of an entry's series                                                                      |
+| Reader                                     | What it returns                                                                                           |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `getPublications`                          | One page of the publications the reader may see, with `page` and `totalPages`                             |
+| `getPublication`                           | One publication                                                                                           |
+| `getEntries`                               | The tree of entries                                                                                       |
+| `getEntry`                                 | One entry, by its path                                                                                    |
+| `getNeighborEntries`, `getAncestorEntries` | Previous and next in reading order, and the breadcrumb                                                    |
+| `getDownload`                              | The original file, or the ePub in the reader's language, else the default language's. Nothing while stale |
+| `getSeries`                                | One series, by slug                                                                                       |
+| `getSeriesParts`                           | The other parts of an entry's series                                                                      |
 
 An entry's page shows the publication's contents beside the text, with the
 entry being read marked; on a small screen they fold under the title. An
@@ -193,13 +193,13 @@ of publications shows 12 to a page, the further pages at
 `PublicationCard` and `DownloadLink`.
 
 `InPageToc` lists an entry's own headings. Each heading's anchor comes from
-its text (the content module's `headingText` and `headingAnchors`, with a
+its text (the content module's `getHeadingText` and `createHeadingAnchors`, with a
 repeat numbered), and is never stored. The page, the table of contents and the ePub derive the
 same anchors, and a renamed heading gets a new one.
 
 `@pravahaone/payload-publication/lib` is the pure part: `buildEpub`,
-`richTextToXhtml`, `extractHeadings`, `entryTree`, `flattenTree`,
-`childrenOf` and `entryNumbers`.
+`richTextToXhtml`, `extractHeadings`, `buildEntryTree`, `flattenTree`,
+`getChildEntries` and `getEntryNumbers`.
 `./messages` ships the `publication` namespace for next-intl.
 
 ## What it installs

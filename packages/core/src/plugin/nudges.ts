@@ -1,7 +1,7 @@
 import type { I18nClient } from '@payloadcms/translations'
 import type { Config, Payload, User } from 'payload'
 
-import { pravahaRegistry } from './registry'
+import { requirePravahaRegistry } from './registry'
 
 /**
  * One thing the dashboard asks of whoever may act on it, as a member's
@@ -43,15 +43,15 @@ export const registerAdminNudges = (
   name: string,
   source: AdminNudgeSource,
 ): Config => {
-  pravahaRegistry(config).nudges.set(name, source)
+  requirePravahaRegistry(config).nudges.set(name, source)
   return config
 }
 
 /** Every nudge for this person; a source that fails is logged and left out, never hiding another's. */
-export const adminNudgesFor = async (
+export const getAdminNudges = async (
   context: AdminNudgeContext,
 ): Promise<AdminNudge[]> => {
-  const sources = [...pravahaRegistry(context.payload.config).nudges]
+  const sources = [...requirePravahaRegistry(context.payload.config).nudges]
   const answered = await Promise.all(
     sources.map(async ([name, source]) => {
       if (!source.for(context)) return []

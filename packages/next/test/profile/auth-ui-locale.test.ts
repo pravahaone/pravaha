@@ -15,22 +15,22 @@ import { ptBR } from '@better-auth-ui/locales/pt-BR'
 import { describe, expect, it } from 'vitest'
 
 import {
-  profileMessages,
+  getProfileMessages,
   type ProfileMessages,
 } from '@pravahaone/payload-profile/messages'
 
 import {
-  authLocaleFrom,
-  libraryLocaleFor,
-} from '../../src/profile/auth-ui/library'
+  mergeAuthLocale,
+  resolveLibraryAuthLocale,
+} from '../../src/profile/auth-ui/auth-locale'
 
-const en = (await profileMessages('en')) as ProfileMessages
-const es = (await profileMessages('es')) as ProfileMessages
+const en = (await getProfileMessages('en')) as ProfileMessages
+const es = (await getProfileMessages('es')) as ProfileMessages
 
-const keysOf = (value: unknown, prefix = ''): string[] =>
+const getKeys = (value: unknown, prefix = ''): string[] =>
   value && typeof value === 'object'
     ? Object.entries(value).flatMap(([key, entry]) =>
-        keysOf(entry, `${prefix}${key}.`),
+        getKeys(entry, `${prefix}${key}.`),
       )
     : [prefix.slice(0, -1)]
 
@@ -45,9 +45,9 @@ const PLUGINS = [
 /** Every string the screens read: the core's and each plugin's profile runs, under its id. */
 const screenKeys = (locale: Pick<AuthLocale, 'localization' | 'plugins'>) =>
   [
-    ...keysOf(locale.localization),
+    ...getKeys(locale.localization),
     ...PLUGINS.flatMap((plugin) =>
-      keysOf(locale.plugins?.[plugin.id], `plugins.${plugin.id}.`),
+      getKeys(locale.plugins?.[plugin.id], `plugins.${plugin.id}.`),
     ),
   ].sort()
 
@@ -61,12 +61,12 @@ const LIBRARY = screenKeys({
 describe('the sign-in screens’ strings', () => {
   it('that profile words itself are strings the library has', () => {
     const own = [
-      ...keysOf(en.profile.authUI.core),
-      ...keysOf(en.profile.authUI.plugins, 'plugins.'),
+      ...getKeys(en.profile.authUI.core),
+      ...getKeys(en.profile.authUI.plugins, 'plugins.'),
     ]
     expect(own.filter((key) => !LIBRARY.includes(key))).toEqual([])
-    expect(keysOf(es.profile.authUI).sort()).toEqual(
-      keysOf(en.profile.authUI).sort(),
+    expect(getKeys(es.profile.authUI).sort()).toEqual(
+      getKeys(en.profile.authUI).sort(),
     )
   })
 
@@ -77,15 +77,17 @@ describe('the sign-in screens’ strings', () => {
   })
 
   it('come from the pack the library’s matcher picks for the page', async () => {
-    expect(await libraryLocaleFor('en')).toBe(defaultAuthLocale)
-    expect(await libraryLocaleFor('bn')).toBe(defaultAuthLocale)
-    expect((await libraryLocaleFor('es')).languageTag).toBe('es-ES')
-    expect(await libraryLocaleFor('es-MX')).toBe(await libraryLocaleFor('es'))
-    expect((await libraryLocaleFor('de-AT')).languageTag).toBe('de-DE')
+    expect(await resolveLibraryAuthLocale('en')).toBe(defaultAuthLocale)
+    expect(await resolveLibraryAuthLocale('bn')).toBe(defaultAuthLocale)
+    expect((await resolveLibraryAuthLocale('es')).languageTag).toBe('es-ES')
+    expect(await resolveLibraryAuthLocale('es-MX')).toBe(
+      await resolveLibraryAuthLocale('es'),
+    )
+    expect((await resolveLibraryAuthLocale('de-AT')).languageTag).toBe('de-DE')
   })
 
   it('take profile’s and the site’s wording over the pack’s, with the library’s placeholders', async () => {
-    const locale = authLocaleFrom('es', await libraryLocaleFor('es'), {
+    const locale = mergeAuthLocale('es', await resolveLibraryAuthLocale('es'), {
       ...es.profile.authUI,
       core: {
         ...es.profile.authUI.core,
@@ -103,16 +105,16 @@ describe('the sign-in screens’ strings', () => {
   })
 
   it('are plain data the server can hand to a client component', async () => {
-    const locale = authLocaleFrom(
+    const locale = mergeAuthLocale(
       'es',
-      await libraryLocaleFor('es'),
+      await resolveLibraryAuthLocale('es'),
       es.profile.authUI,
     )
     expect(JSON.parse(JSON.stringify(locale))).toEqual(locale)
   })
 
   it('are the library’s English where nothing else is given', () => {
-    const locale = authLocaleFrom('bn', defaultAuthLocale, undefined)
+    const locale = mergeAuthLocale('bn', defaultAuthLocale, undefined)
     expect(locale.localization).toEqual(localization)
   })
 })

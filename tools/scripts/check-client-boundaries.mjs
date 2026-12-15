@@ -153,7 +153,7 @@ const resolveImport = (spec, from, appSrc) => {
   ].find((candidate) => existsSync(candidate) && statSync(candidate).isFile())
 }
 
-const appSrcOf = (file) => {
+const getAppSrc = (file) => {
   const root = SOURCE_ROOTS.find((pkg) => file.startsWith(`${pkg}/`))
   return root ? join(root, 'src') : null
 }
@@ -164,7 +164,7 @@ const visited = new Set()
 const walk = (file, origin) => {
   if (visited.has(file)) return
   visited.add(file)
-  const appSrc = appSrcOf(file)
+  const appSrc = getAppSrc(file)
   for (const spec of runtimeImports(readFileSync(file, 'utf8'))) {
     if (SERVER_ONLY.some((rule) => rule.test(spec))) {
       findings.set(`${file}\0${spec}`, { file, spec, origin })
@@ -229,7 +229,7 @@ const walkFree = (forbids, reaches, seen) => {
   const visit = (file, origin) => {
     if (seen.has(file)) return
     seen.add(file)
-    const appSrc = appSrcOf(file)
+    const appSrc = getAppSrc(file)
     for (const spec of runtimeImports(readFileSync(file, 'utf8'))) {
       if (forbids.some((rule) => rule.test(spec))) {
         reaches.set(`${file}\0${spec}`, { file, spec, origin })
@@ -334,7 +334,7 @@ const parse = (file) =>
     file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   )
 const asts = new Map()
-const astOf = (file) => {
+const getAst = (file) => {
   if (!asts.has(file)) asts.set(file, parse(file))
   return asts.get(file)
 }
@@ -345,7 +345,7 @@ const FUNCTION_TYPE_NAMES =
 // Type aliases and interfaces declared at the top level of a file, by name.
 const localTypes = (file) => {
   const map = new Map()
-  for (const node of astOf(file).statements) {
+  for (const node of getAst(file).statements) {
     if (ts.isTypeAliasDeclaration(node)) map.set(node.name.text, node.type)
     else if (ts.isInterfaceDeclaration(node)) map.set(node.name.text, node)
   }
@@ -356,7 +356,7 @@ const localTypes = (file) => {
 // `export { x } from` and `export * from` through barrels.
 const declaringFile = (file, name, depth = 0) => {
   if (depth > 6 || !sources.has(file)) return null
-  const ast = astOf(file)
+  const ast = getAst(file)
   for (const node of ast.statements) {
     if (
       (ts.isFunctionDeclaration(node) ||
@@ -369,7 +369,7 @@ const declaringFile = (file, name, depth = 0) => {
       for (const d of node.declarationList.declarations)
         if (ts.isIdentifier(d.name) && d.name.text === name) return file
   }
-  const appSrc = appSrcOf(file)
+  const appSrc = getAppSrc(file)
   for (const node of ast.statements) {
     if (!ts.isExportDeclaration(node) || !node.moduleSpecifier) continue
     const target = resolveImport(node.moduleSpecifier.text, file, appSrc)
@@ -394,8 +394,8 @@ const declaringFile = (file, name, depth = 0) => {
 // Where an imported name in `file` comes from: the declaring file, and the
 // name it has there.
 const importOrigin = (file, localName) => {
-  const appSrc = appSrcOf(file)
-  for (const node of astOf(file).statements) {
+  const appSrc = getAppSrc(file)
+  for (const node of getAst(file).statements) {
     if (!ts.isImportDeclaration(node) || !node.importClause) continue
     const { importClause } = node
     let exported = null
@@ -465,8 +465,8 @@ const isFunctionTyped = (type, file, seen = new Set()) => {
 }
 
 // The props of a component declared in `file`, as `{ name: typeNode }`.
-const propsOf = (file, name) => {
-  const ast = astOf(file)
+const getProps = (file, name) => {
+  const ast = getAst(file)
   let param = null
   for (const node of ast.statements) {
     if (ts.isFunctionDeclaration(node) && node.name?.text === name)
@@ -511,7 +511,7 @@ const propsOf = (file, name) => {
 const crossings = []
 for (const [file, source] of sources) {
   if (!file.endsWith('.tsx') || isClientModule(source)) continue
-  const ast = astOf(file)
+  const ast = getAst(file)
   const cache = new Map()
   const visit = (node) => {
     if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
@@ -522,7 +522,7 @@ for (const [file, source] of sources) {
           cache.set(
             tag.text,
             origin && isClientModule(sources.get(origin.file))
-              ? { ...origin, props: propsOf(origin.file, origin.name) ?? [] }
+              ? { ...origin, props: getProps(origin.file, origin.name) ?? [] }
               : null,
           )
         }
@@ -568,8 +568,8 @@ const PEER_TIERS = {
   '@tanstack/react-query': ['src/client/', 'src/react/'],
   'lib-address': [
     'src/address-maps.ts',
-    'src/address-rules.ts',
-    'src/react/address/format.ts',
+    'src/get-address-rules.ts',
+    'src/react/address/address-format.ts',
   ],
   'libphonenumber-js': ['src/phone.ts'],
   next: ['src/cache/', 'src/client/', 'src/react/', 'src/server/'],

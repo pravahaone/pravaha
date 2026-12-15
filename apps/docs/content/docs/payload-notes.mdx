@@ -207,7 +207,7 @@ removes it with the relationship's row.
 <Callout type="warn">
   A read at depth 1 or more populates the stamp, and a read that bypasses
   access fills it with the editor's whole account. Read what a visitor sees
-  as a visitor would: content's `readGlobal` reads a global with access
+  as a visitor would: content's `getGlobalAsVisitor` reads a global with access
   enforced and no user. Payload's website template reads its header with
   access bypassed; do not copy that.
 </Callout>

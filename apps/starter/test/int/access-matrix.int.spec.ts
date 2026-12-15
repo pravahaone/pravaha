@@ -5,11 +5,11 @@ import { isDeepStrictEqual } from 'node:util'
 import { describe, expect, it } from 'vitest'
 
 import {
-  accessOf,
-  declarationOf,
-  publishedWhere,
+  getAccessRegistry,
+  getAccessDeclaration,
+  buildPublishedWhere,
 } from '@pravahaone/core/access'
-import { pravahaRegistry } from '@pravahaone/core/plugin'
+import { requirePravahaRegistry } from '@pravahaone/core/plugin'
 
 import configPromise from '@/payload.config'
 
@@ -67,7 +67,7 @@ const ask = async (
 describe('the access matrix', () => {
   it('is what access-matrix.md says', async () => {
     const config = await configPromise
-    const declared = [...accessOf(config).roles.values()]
+    const declared = [...getAccessRegistry(config).roles.values()]
     const roles = declared
       .filter((role) => role.enabled)
       .map((role) => role.key)
@@ -77,7 +77,7 @@ describe('the access matrix', () => {
         .filter((role) => role.scope === 'location')
         .map((role) => role.key),
     )
-    const off = [...accessOf(config).roles.values()]
+    const off = [...getAccessRegistry(config).roles.values()]
       .filter((role) => !role.enabled)
       .map((role) => role.key)
       .sort()
@@ -210,13 +210,14 @@ describe('the access matrix', () => {
     const isQuery = (result: unknown) =>
       Boolean(result) && typeof result === 'object'
     const wrong: string[] = []
-    for (const [key, rule] of pravahaRegistry(config).defaultAccess.own) {
-      const declaration = rule && declarationOf(rule)
+    for (const [key, rule] of requirePravahaRegistry(config).defaultAccess
+      .own) {
+      const declaration = rule && getAccessDeclaration(rule)
       if (!declaration) continue
       const slug = key.split('.')[1]!
       const visitor = await answer(rule as Access, slug, null)
       const account = await answer(rule as Access, slug, holder)
-      const published = publishedWhere(payload as never, slug)
+      const published = buildPublishedWhere(payload as never, slug)
       const fits = (
         {
           capability: [visitor === false, account === false],

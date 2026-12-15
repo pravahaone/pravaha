@@ -7,7 +7,7 @@ import {
   STORE_PATHS,
   STORE_SEGMENT,
 } from '@pravahaone/payload-store/lib'
-import { storeOptions } from '@pravahaone/payload-store/options'
+import { getStoreOptions } from '@pravahaone/payload-store/options'
 import { STORE_PERMISSIONS } from '@pravahaone/payload-store/roles'
 
 import {
@@ -16,14 +16,17 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../../access/capabilities'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
 import { registerUploads } from '../registry'
 import { registerAccountNav, reservePaths } from '../routes'
-import { asks, declareAccess } from './declare-access'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the store plugin: its
 // capabilities and roles, deny-by-default access, its paths and navigation, and its and
@@ -39,7 +42,7 @@ const {
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 const CAPABILITIES: readonly CapabilityDeclaration[] = (
   [
@@ -109,8 +112,8 @@ const ROLES: readonly RoleInput[] = [
 ]
 
 const PUBLIC = { kind: 'public' } as const
-const BY_CATALOG = asks(MANAGE_PRODUCTS)
-const BY_MANAGER = asks(MANAGE_STORE_SETTINGS)
+const BY_CATALOG = createCapabilityDeclaration(MANAGE_PRODUCTS)
+const BY_MANAGER = createCapabilityDeclaration(MANAGE_STORE_SETTINGS)
 const CATALOG_LIST = {
   create: BY_CATALOG,
   delete: BY_CATALOG,
@@ -124,12 +127,12 @@ const PRODUCT = {
     capabilities: [MANAGE_PRODUCTS, MANAGE_INVENTORY],
     kind: 'published',
   } as const,
-  update: asks(MANAGE_PRODUCTS, MANAGE_INVENTORY),
+  update: createCapabilityDeclaration(MANAGE_PRODUCTS, MANAGE_INVENTORY),
 }
 const OWN = { capabilities: [MANAGE_STORE_SETTINGS], kind: 'owner' } as const
 // A spreadsheet is reached by staff, each the files of the collections
 // their capabilities cover.
-const BY_STAFF = asks(
+const BY_STAFF = createCapabilityDeclaration(
   MANAGE_PRODUCTS,
   MANAGE_INVENTORY,
   MANAGE_ORDERS,
@@ -150,7 +153,7 @@ const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
  * by slug, indexing the description; `pravaha()` calls it where the plugin
  * is installed.
  */
-export const withStore = (
+export const registerStore = (
   config: Config,
   plugins: Record<string, unknown>,
   disabled: boolean,
@@ -179,13 +182,16 @@ export const withStore = (
   registerPolicy(config, {
     // A disabled store sells nothing, and still deletes abandoned checkouts.
     features: {
-      store: { label: tr('core:policy.store'), on: () => !disabled },
+      store: {
+        label: createTranslatedLabel('core:policy.store'),
+        on: () => !disabled,
+      },
     },
     values: {
       abandonedCheckoutDays: {
-        label: tr('core:policy.abandonedCheckoutDays'),
+        label: createTranslatedLabel('core:policy.abandonedCheckoutDays'),
         read: (payload) => {
-          const days = storeOptions(payload).retention.abandonedCheckoutDays
+          const days = getStoreOptions(payload).retention.abandonedCheckoutDays
           return days === false ? null : String(days)
         },
       },
@@ -213,7 +219,7 @@ export const withStore = (
  * declared to the access audit. `pravaha()`'s closing plugin calls it
  * before the survey.
  */
-export const closeStore = (config: Config, disabled: boolean): void => {
+export const finalizeStore = (config: Config, disabled: boolean): void => {
   reservePaths(config, 'store', STORE_PATHS)
   // A spreadsheet of orders holds people's details: the private bucket,
   // where the site has the spreadsheets.
@@ -250,7 +256,7 @@ export const closeStore = (config: Config, disabled: boolean): void => {
           capabilities: [MANAGE_ORDERS, MANAGE_STORE_SETTINGS],
           kind: 'owner',
         },
-        update: asks(MANAGE_ORDERS),
+        update: createCapabilityDeclaration(MANAGE_ORDERS),
       },
       exports: SPREADSHEETS,
       imports: SPREADSHEETS,
@@ -259,7 +265,7 @@ export const closeStore = (config: Config, disabled: boolean): void => {
       transactions: {
         create: BY_MANAGER,
         delete: BY_MANAGER,
-        read: asks(MANAGE_ORDERS, MANAGE_STORE_SETTINGS),
+        read: createCapabilityDeclaration(MANAGE_ORDERS, MANAGE_STORE_SETTINGS),
         update: BY_MANAGER,
       },
       variantOptions: CATALOG_LIST,

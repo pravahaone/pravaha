@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { seatsLeftOf } from '../../src/reservation/seats-left'
+import { getSeatsLeft } from '../../src/reservation/seats-left'
 
 const session = (id: string, capacity: null | number) => ({
   capacity,
@@ -11,7 +11,7 @@ const session = (id: string, capacity: null | number) => ({
 
 describe("an event page's places left", () => {
   it('are counted for a session with a capacity at an event taking registrations', () => {
-    const left = seatsLeftOf(
+    const left = getSeatsLeft(
       {
         registrationOpen: true,
         sessions: [session('a', 10), session('b', null)],
@@ -23,7 +23,7 @@ describe("an event page's places left", () => {
 
   it('are not counted at an event that takes no registrations', () => {
     expect(
-      seatsLeftOf(
+      getSeatsLeft(
         { registrationOpen: false, sessions: [session('a', null)] } as never,
         new Map(),
       ).size,

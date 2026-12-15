@@ -3,23 +3,25 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { getPayload } from 'payload'
 
 import { seedCommand } from '@/cli/seed'
-import { seedRefusal } from '@/cli/seed-guard'
+import { getSeedRefusal } from '@/cli/seed-guard'
 import configPromise from '@/payload.config'
 
 const REMOTE = 'postgres://u:p@db.example.com:5432/example'
 
 describe('the seed, which clears every collection first', () => {
   it('runs against a database on this machine', () => {
-    expect(seedRefusal({})).toBeNull()
+    expect(getSeedRefusal({})).toBeNull()
     expect(
-      seedRefusal({ DATABASE_URL: 'postgresql://localhost:5432/pravaha' }),
+      getSeedRefusal({ DATABASE_URL: 'postgresql://localhost:5432/pravaha' }),
     ).toBeNull()
     expect(
-      seedRefusal({ DATABASE_URL: 'postgres://u:p@127.0.0.1/x' }),
+      getSeedRefusal({ DATABASE_URL: 'postgres://u:p@127.0.0.1/x' }),
     ).toBeNull()
-    expect(seedRefusal({ DATABASE_URL: 'postgres://u:p@[::1]/x' })).toBeNull()
     expect(
-      seedRefusal({
+      getSeedRefusal({ DATABASE_URL: 'postgres://u:p@[::1]/x' }),
+    ).toBeNull()
+    expect(
+      getSeedRefusal({
         DATABASE_URL: 'postgres://localhost/x',
         NODE_ENV: 'development',
       }),
@@ -27,30 +29,32 @@ describe('the seed, which clears every collection first', () => {
   })
 
   it('refuses a database on another machine, whatever NODE_ENV says', () => {
-    expect(seedRefusal({ DATABASE_URL: REMOTE })).toMatch(/PRAVAHA_ALLOW_SEED/)
+    expect(getSeedRefusal({ DATABASE_URL: REMOTE })).toMatch(
+      /PRAVAHA_ALLOW_SEED/,
+    )
     expect(
-      seedRefusal({ DATABASE_URL: REMOTE, NODE_ENV: 'development' }),
+      getSeedRefusal({ DATABASE_URL: REMOTE, NODE_ENV: 'development' }),
     ).toMatch(/PRAVAHA_ALLOW_SEED/)
   })
 
   it('refuses in production, and a habitual "true" does not open it', () => {
-    expect(seedRefusal({ NODE_ENV: 'production' })).toMatch(
+    expect(getSeedRefusal({ NODE_ENV: 'production' })).toMatch(
       /PRAVAHA_ALLOW_SEED/,
     )
     expect(
-      seedRefusal({ PRAVAHA_ALLOW_SEED: 'true', DATABASE_URL: REMOTE }),
+      getSeedRefusal({ PRAVAHA_ALLOW_SEED: 'true', DATABASE_URL: REMOTE }),
     ).toMatch(/PRAVAHA_ALLOW_SEED/)
   })
 
   it('runs when the site says it means it', () => {
     expect(
-      seedRefusal({
+      getSeedRefusal({
         PRAVAHA_ALLOW_SEED: 'wipe-and-seed',
         NODE_ENV: 'production',
       }),
     ).toBeNull()
     expect(
-      seedRefusal({
+      getSeedRefusal({
         PRAVAHA_ALLOW_SEED: 'wipe-and-seed',
         DATABASE_URL: REMOTE,
       }),
@@ -65,7 +69,7 @@ describe('where the database driver connects', () => {
 
   it('reads the host as the driver does, from a host parameter', () => {
     expect(
-      seedRefusal({
+      getSeedRefusal({
         DATABASE_URL: 'postgresql://localhost/pravaha?host=db.live.example.com',
       }),
     ).toMatch(/PRAVAHA_ALLOW_SEED/)
@@ -73,19 +77,19 @@ describe('where the database driver connects', () => {
 
   it('refuses a socket that is not this machine’s', () => {
     expect(
-      seedRefusal({
+      getSeedRefusal({
         DATABASE_URL:
           'postgresql:///pravaha?host=/cloudsql/project:region:instance',
       }),
     ).toMatch(/PRAVAHA_ALLOW_SEED/)
     expect(
-      seedRefusal({ DATABASE_URL: 'postgresql:///pravaha?host=/tmp' }),
+      getSeedRefusal({ DATABASE_URL: 'postgresql:///pravaha?host=/tmp' }),
     ).toBeNull()
   })
 
   it('reads PGHOST where the address names no host', () => {
     vi.stubEnv('PGHOST', 'db.live.example.com')
-    expect(seedRefusal({ DATABASE_URL: 'postgresql:///pravaha' })).toMatch(
+    expect(getSeedRefusal({ DATABASE_URL: 'postgresql:///pravaha' })).toMatch(
       /PRAVAHA_ALLOW_SEED/,
     )
   })

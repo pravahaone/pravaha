@@ -6,24 +6,27 @@ import {
   AuthUIView,
   AuthLocaleProvider,
 } from '@pravahaone/next/profile'
-import { memberPolicy } from '@pravahaone/payload-profile/account'
+import { getMemberPolicy } from '@pravahaone/payload-profile/account'
 import {
-  defaultPostLoginPath,
+  getDefaultPostLoginPath,
   getConfiguredSocialProviders,
   getSocialProviderDisableSignUp,
-  requireFirstNameOnSignup,
+  isFirstNameRequiredOnSignup,
 } from '@pravahaone/payload-profile/auth'
-import { authViewPaths, signInPath } from '@pravahaone/payload-profile/lib'
+import {
+  getAuthViewPaths,
+  buildSignInPath,
+} from '@pravahaone/payload-profile/lib'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 
-import { authLocaleFor } from '../../profile/auth-ui/library'
+import { resolveAuthLocale } from '../../profile/auth-ui/auth-locale'
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import {
-  contentOf,
-  localeIn,
-  localeParams,
-  pageMetadata,
-  searchParam,
+  getContentServer,
+  requireLocale,
+  generateLocaleParams,
+  createMetadataGenerator,
+  getSearchParam,
 } from '../shared/site'
 
 /**
@@ -39,12 +42,12 @@ export async function AuthErrorPage({
   params,
   searchParams,
 }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const [t, authLocale] = await Promise.all([
     getTranslations({ locale, namespace: 'profile.pages' }),
-    authLocaleFor(locale),
+    resolveAuthLocale(locale),
   ])
-  const code = searchParam((await searchParams)?.error)
+  const code = getSearchParam((await searchParams)?.error)
 
   return (
     <PageHeader title={t('signInProblem')}>
@@ -59,7 +62,7 @@ export async function AuthErrorPage({
  * Returns the sign-in error page's title, never indexed, as no sign-in page
  * is.
  */
-export const generateAuthErrorMetadata = pageMetadata(
+export const generateAuthErrorMetadata = createMetadataGenerator(
   'profile.pages',
   'signInProblem',
   { robots: { follow: false, index: false } },
@@ -67,16 +70,16 @@ export const generateAuthErrorMetadata = pageMetadata(
 
 /** The bare `/login`, which is the sign-in view. */
 export async function LoginPage({ config, params }: ViewArgs) {
-  redirect(signInPath(await localeIn(config, (await params).locale)))
+  redirect(buildSignInPath(await requireLocale(config, (await params).locale)))
 }
 
 /**
  * Returns every sign-in view in every language, for the views' static
  * params.
  */
-export const loginViewParams = async (config: ConfigArg) =>
-  (await localeParams(config)).flatMap(({ locale }) =>
-    authViewPaths().map((path) => ({ locale, path })),
+export const generateLoginViewParams = async (config: ConfigArg) =>
+  (await generateLocaleParams(config)).flatMap(({ locale }) =>
+    getAuthViewPaths().map((path) => ({ locale, path })),
   )
 
 /**
@@ -92,15 +95,15 @@ export async function LoginViewPage({
   params,
 }: ViewArgs<{ locale: string; path: string }>) {
   const { locale: raw, path } = await params
-  const locale = await localeIn(config, raw)
-  if (!authViewPaths().includes(path)) notFound()
+  const locale = await requireLocale(config, raw)
+  if (!getAuthViewPaths().includes(path)) notFound()
 
-  const content = contentOf(config)
+  const content = getContentServer(config)
   const [termsSlug, privacySlug, resolved, authLocale] = await Promise.all([
     content.getCachedLegalDocumentSlug('terms')(),
     content.getCachedLegalDocumentSlug('privacy')(),
     config,
-    authLocaleFor(locale),
+    resolveAuthLocale(locale),
   ])
 
   return (
@@ -108,11 +111,11 @@ export async function LoginViewPage({
       <AuthLocaleProvider locale={authLocale}>
         <AuthUIView
           locale={locale}
-          minimumAge={memberPolicy(resolved).minimumAge}
+          minimumAge={getMemberPolicy(resolved).minimumAge}
           path={path}
           privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
-          redirectTo={defaultPostLoginPath(resolved)}
-          requireFirstName={requireFirstNameOnSignup(resolved)}
+          redirectTo={getDefaultPostLoginPath(resolved)}
+          requireFirstName={isFirstNameRequiredOnSignup(resolved)}
           socialProviders={getConfiguredSocialProviders(resolved)}
           socialSignUpDisabled={getSocialProviderDisableSignUp()}
           termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
@@ -123,7 +126,7 @@ export async function LoginViewPage({
 }
 
 /** Returns a sign-in screen's heading as its title, never indexed. */
-export const generateLoginViewMetadata = pageMetadata(
+export const generateLoginViewMetadata = createMetadataGenerator(
   'profile.auth',
   'page.heading',
   {

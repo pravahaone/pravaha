@@ -16,10 +16,13 @@ export async function ListingDate({
   date,
   dated,
   locale,
-  timeZone,
+  timezone,
 }: {
   className?: string
-  /** The site's country (`siteCountryOf`), which the date is written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which the date is written in with
+   * the page's language.
+   */
   country?: string
   /** An ISO date. */
   date: string
@@ -29,13 +32,13 @@ export async function ListingDate({
    * The zone of a moment on a clock, a session's start; a calendar date has
    * none.
    */
-  timeZone?: string
+  timezone?: string
 }) {
   const formatted = formatListingDate(
     date,
     await getSiteFormatter(locale, country),
     dated,
-    timeZone,
+    timezone,
   )
   const t = dated?.circa
     ? await getTranslations({ locale, namespace: 'content.listing' })

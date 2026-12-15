@@ -20,13 +20,13 @@ export { StayCheckInHome } from './stay-check-in-home'
 export { HouseDayView } from './house-day'
 export { HouseStaySheet } from './house-stay-sheet'
 export { TicketScanner } from './ticket-scanner'
-export { CodeJump } from './code-jump'
+export { TicketCodeLookup } from './ticket-code-lookup'
 export { PayNowButton } from './pay-now-button'
 export { PartyFields } from './party-fields'
 export {
-  moneyAction,
-  paymentLabel,
+  getMoneyAction,
+  formatPaymentLabel,
   PriceChooser,
-  quoteLabel,
+  getQuoteResult,
   type MoneyAction,
 } from './price-chooser'

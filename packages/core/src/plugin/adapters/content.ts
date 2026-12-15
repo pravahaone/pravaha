@@ -2,10 +2,10 @@ import type { Config } from 'payload'
 
 import {
   CONTENT_PATHS,
-  contentOptions,
-  contentSlugsOf,
-  fillLegalFeatures,
-  formRetention,
+  getContentOptions,
+  getContentSlugMap,
+  completeLegalFeatureOptions,
+  getFormRetentionDays,
   legalNudges,
   REDIRECTS_SLUG,
 } from '@pravahaone/payload-content/registration'
@@ -21,15 +21,22 @@ import {
 } from '../../access/capabilities'
 import type { AccessDeclaration } from '../../access/declare'
 import { describePreview } from '../../env/content'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerAdminNudges } from '../nudges'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry, registerUploads } from '../registry'
+import { requirePravahaRegistry, registerUploads } from '../registry'
 import { reservePaths } from '../routes'
-import { asks, declareAccess, type AccessDeclarations } from './declare-access'
+import {
+  createCapabilityDeclaration,
+  declareAccess,
+  type AccessDeclarations,
+} from './declare-access'
 
 // What the platform knows of the content plugin: its
 // capabilities and roles, its paths, what a privacy policy says of the
@@ -56,7 +63,7 @@ const {
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 // `content.manageLegalDocuments` and `content.reindexSearch` are declared and bundled by
 // no role: like `core.assignRoles`, they are the superuser's alone.
@@ -152,25 +159,25 @@ const ROLES: readonly RoleInput[] = [
  * forms when it is read. A disabled plugin nudges nobody; its task still
  * deletes the submissions their forms keep no longer.
  */
-export const withContent = (config: Config, disabled: boolean): void => {
+export const registerContent = (config: Config, disabled: boolean): void => {
   registerCapabilities(config, 'content', CAPABILITIES)
   registerRoles(config, 'content', ROLES)
   reservePaths(config, 'content', CONTENT_PATHS)
   registerPolicy(config, {
     features: {
       formsKeptForever: {
-        label: tr('core:policy.formsKeptForever'),
+        label: createTranslatedLabel('core:policy.formsKeptForever'),
         on: async (payload) =>
-          (await formRetention(payload)).includes('forever'),
+          (await getFormRetentionDays(payload)).includes('forever'),
       },
     },
     values: {
       // The longest a form that deletes its submissions keeps them; none
       // where every form keeps them for ever, a feature a policy covers.
       formSubmissionsKeptDays: {
-        label: tr('core:policy.formSubmissionsKeptDays'),
+        label: createTranslatedLabel('core:policy.formSubmissionsKeptDays'),
         read: async (payload) => {
-          const days = (await formRetention(payload)).filter(
+          const days = (await getFormRetentionDays(payload)).filter(
             (kept) => kept !== 'forever',
           )
           return days.length > 0 ? String(Math.max(...days.map(Number))) : null
@@ -198,10 +205,10 @@ const owner = (capabilities: string[]): AccessDeclaration => ({
 })
 /** Every operation by any of the capabilities, reading what is published. */
 const keptBy = (...capabilities: string[]) => ({
-  create: asks(...capabilities),
-  delete: asks(...capabilities),
+  create: createCapabilityDeclaration(...capabilities),
+  delete: createCapabilityDeclaration(...capabilities),
   read: published(READS_DRAFTS),
-  update: asks(...capabilities),
+  update: createCapabilityDeclaration(...capabilities),
 })
 
 /**
@@ -212,9 +219,9 @@ const keptBy = (...capabilities: string[]) => ({
  * access audit. `pravaha()`'s closing plugin calls it before it builds the
  * storage over the uploads.
  */
-export const closeContent = (config: Config): void => {
-  const slugs = contentSlugsOf(config)
-  const { preview } = contentOptions(config)
+export const finalizeContent = (config: Config): void => {
+  const slugs = getContentSlugMap(config)
+  const { preview } = getContentOptions(config)
   // Deny-by-default access only takes away; each collection's own access still decides.
   registerDefaultAccess(config, 'content', {
     collections: {
@@ -246,8 +253,10 @@ export const closeContent = (config: Config): void => {
     altTextBy: WORKS_ON_ALBUMS,
     private: [slugs.albumPhotos],
   })
-  pravahaRegistry(config).describers.push(describePreview(preview.secret))
-  fillLegalFeatures(config)
+  requirePravahaRegistry(config).describers.push(
+    describePreview(preview.secret),
+  )
+  completeLegalFeatureOptions(config)
   const records: AccessDeclarations = Object.fromEntries(
     [
       slugs.biographies,
@@ -261,29 +270,29 @@ export const closeContent = (config: Config): void => {
     collections: {
       [slugs.pages]: keptBy(MANAGE_PAGES),
       [slugs.posts]: {
-        create: asks(MANAGE_POSTS, AUTHOR_POSTS),
+        create: createCapabilityDeclaration(MANAGE_POSTS, AUTHOR_POSTS),
         delete: owner([MANAGE_POSTS, AUTHOR_POSTS]),
         read: narrowed(READS_DRAFTS),
         update: owner([MANAGE_POSTS, AUTHOR_POSTS]),
       },
       [slugs.tags]: {
-        create: asks(MANAGE_TAGS, AUTHOR_POSTS),
-        delete: asks(MANAGE_TAGS),
+        create: createCapabilityDeclaration(MANAGE_TAGS, AUTHOR_POSTS),
+        delete: createCapabilityDeclaration(MANAGE_TAGS),
         read: PUBLIC,
-        update: asks(MANAGE_TAGS),
+        update: createCapabilityDeclaration(MANAGE_TAGS),
       },
       [slugs.legalDocuments]: {
-        create: asks(MANAGE_LEGAL_DOCUMENTS),
-        delete: asks(MANAGE_LEGAL_DOCUMENTS),
+        create: createCapabilityDeclaration(MANAGE_LEGAL_DOCUMENTS),
+        delete: createCapabilityDeclaration(MANAGE_LEGAL_DOCUMENTS),
         read: published([UPDATE_LEGAL_DOCUMENTS, MANAGE_LEGAL_DOCUMENTS]),
-        update: asks(UPDATE_LEGAL_DOCUMENTS),
+        update: createCapabilityDeclaration(UPDATE_LEGAL_DOCUMENTS),
       },
       [slugs.albums]: {
         ...keptBy(MANAGE_ALBUMS),
         read: narrowed(WORKS_ON_ALBUMS),
       },
       [slugs.albumPhotos]: {
-        create: asks(...WORKS_ON_ALBUMS),
+        create: createCapabilityDeclaration(...WORKS_ON_ALBUMS),
         delete: owner(WORKS_ON_ALBUMS),
         read: narrowed(WORKS_ON_ALBUMS),
         update: owner(WORKS_ON_ALBUMS),
@@ -293,8 +302,8 @@ export const closeContent = (config: Config): void => {
       [slugs.forms]: { ...keptBy(MANAGE_FORMS), read: PUBLIC },
       [slugs.formSubmissions]: {
         create: PUBLIC,
-        delete: asks(MANAGE_FORMS),
-        read: asks(MANAGE_FORMS),
+        delete: createCapabilityDeclaration(MANAGE_FORMS),
+        read: createCapabilityDeclaration(MANAGE_FORMS),
         update: { kind: 'nobody' },
       },
       search: {
@@ -303,8 +312,14 @@ export const closeContent = (config: Config): void => {
       },
     },
     globals: {
-      [slugs.footer]: { read: PUBLIC, update: asks(MANAGE_HEADER_AND_FOOTER) },
-      [slugs.header]: { read: PUBLIC, update: asks(MANAGE_HEADER_AND_FOOTER) },
+      [slugs.footer]: {
+        read: PUBLIC,
+        update: createCapabilityDeclaration(MANAGE_HEADER_AND_FOOTER),
+      },
+      [slugs.header]: {
+        read: PUBLIC,
+        update: createCapabilityDeclaration(MANAGE_HEADER_AND_FOOTER),
+      },
     },
   })
 }

@@ -7,18 +7,31 @@ import { prefillCheckoutAddress } from '../../src/store/prefill-checkout-address
 const customer = (country: string) =>
   ({
     addresses: [
-      { city: 'Pune', country, isPrimary: true, streetAddress: '1 Lane' },
+      {
+        country,
+        dependentLocality: 'Kothrud',
+        extendedAddress: 'Flat 2',
+        isPrimary: true,
+        locality: 'Pune',
+        postalCode: '411038',
+        region: 'MH',
+        streetAddress: '1 Lane',
+      },
     ],
     givenName: 'Asha',
   }) as unknown as User
 
 describe('the checkout address, from the profile', () => {
-  it('carries the country only where the checkout ships', () => {
-    expect(prefillCheckoutAddress(customer('IN'), ['IN', 'US'])).toMatchObject({
-      addressLine1: '1 Lane',
-      city: 'Pune',
+  it('carries every part of the address, and the country only where the checkout ships', () => {
+    expect(prefillCheckoutAddress(customer('IN'), ['IN', 'US'])).toEqual({
       country: 'IN',
-      firstName: 'Asha',
+      dependentLocality: 'Kothrud',
+      extendedAddress: 'Flat 2',
+      locality: 'Pune',
+      postalCode: '411038',
+      recipient: 'Asha',
+      region: 'MH',
+      streetAddress: '1 Lane',
     })
     expect(
       prefillCheckoutAddress(customer('NP'), ['IN', 'US']).country,
@@ -26,15 +39,15 @@ describe('the checkout address, from the profile', () => {
     expect(prefillCheckoutAddress(customer('IN')).country).toBeUndefined()
   })
 
-  it('labels the title from the site’s titles, and leaves out one not on them', () => {
+  it('names the recipient with the title from the site’s titles, and leaves out one not on them', () => {
     const titled = (honorificPrefix: string) =>
-      ({ ...customer('IN'), honorificPrefix }) as User
+      ({ ...customer('IN'), familyName: 'Rao', honorificPrefix }) as User
     const titles = [{ label: 'Capt', value: 'capt' }]
-    expect(prefillCheckoutAddress(titled('capt'), [], titles).title).toBe(
-      'Capt',
+    expect(prefillCheckoutAddress(titled('capt'), [], titles).recipient).toBe(
+      'Capt Asha Rao',
     )
-    expect(
-      prefillCheckoutAddress(titled('rev'), [], titles).title,
-    ).toBeUndefined()
+    expect(prefillCheckoutAddress(titled('rev'), [], titles).recipient).toBe(
+      'Asha Rao',
+    )
   })
 })

@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 
 import {
   IDENTITIES,
-  pairingNote,
-  paletteColors,
+  getPairingNote,
+  getPaletteColors,
   PALETTES,
   resolveTheme,
   type DeclaredIdentity,
@@ -19,7 +19,7 @@ const site = {
     { code: 'bn', label: 'বাংলা', badge: 'অ' },
   ],
   defaultLocale: 'en',
-  timeZone: 'UTC',
+  timezone: 'UTC',
 } as const
 
 describe('defineConfig', () => {
@@ -69,9 +69,9 @@ describe('defineConfig', () => {
   })
 
   it('asks for the site’s own time zone, by its IANA name', () => {
-    expect(defineConfig({ site }).site.timeZone).toBe('UTC')
+    expect(defineConfig({ site }).site.timezone).toBe('UTC')
     expect(() =>
-      defineConfig({ site: { ...site, timeZone: 'Mars/Olympus_Mons' } }),
+      defineConfig({ site: { ...site, timezone: 'Mars/Olympus_Mons' } }),
     ).toThrow(/expected an IANA time zone/)
   })
 
@@ -154,7 +154,7 @@ describe('defineConfig', () => {
       identity: 'ledger',
       palette: 'brand-harbor',
     })
-    expect(paletteColors('brand-harbor', config.theme.palettes).brand).toBe(
+    expect(getPaletteColors('brand-harbor', config.theme.palettes).brand).toBe(
       '#006289',
     )
     // A season may name a declared palette, and wins while it is open.
@@ -281,9 +281,9 @@ describe('the shipped looks', () => {
       'graphite-cobalt',
       'ivory-crimson',
     ])
-    expect(pairingNote('civic', 'graphite-cobalt')).toBeNull()
-    expect(pairingNote('editorial', 'ivory-crimson')).toBeNull()
-    expect(pairingNote('editorial', 'graphite-cobalt')).toMatch(/gray bars/)
-    expect(pairingNote('civic', 'ivory-crimson')).toMatch(/hard black line/)
+    expect(getPairingNote('civic', 'graphite-cobalt')).toBeNull()
+    expect(getPairingNote('editorial', 'ivory-crimson')).toBeNull()
+    expect(getPairingNote('editorial', 'graphite-cobalt')).toMatch(/gray bars/)
+    expect(getPairingNote('civic', 'ivory-crimson')).toMatch(/hard black line/)
   })
 })

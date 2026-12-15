@@ -4,9 +4,9 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 
-import { closureOf, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
+import { getClosure, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
 import { isBrandColor } from './palette'
-import { databaseUrlOf, scaffold } from './scaffold'
+import { getDatabaseUrl, scaffold } from './scaffold'
 import type { Site } from './site'
 
 const USAGE = `Usage: create-pravahaone <directory> [options]
@@ -14,9 +14,9 @@ const USAGE = `Usage: create-pravahaone <directory> [options]
   --modules <a,b>        modules to install beside the base (${MODULE_NAMES.filter((name) => !MODULES[name].base).join(', ')})
   --locales <en,es>      the languages the site publishes in
   --default-locale <en>  its default language, one of --locales
-  --time-zone <zone>     its IANA time zone (required)
+  --timezone <zone>      its IANA time zone (required)
   --brand <#rrggbb>      its brand color, which its own palette is generated from
-  --currency <USD>       the currency it sells and takes gifts in
+  --currency <USD>       the currency it sells and takes donations in
   --db-connection-string <url>
                          its PostgreSQL database
   --name <name>          the app's package name (the directory's by default)
@@ -50,7 +50,7 @@ const workspaceAbove = (from: string): string | undefined => {
 const PACKAGE_NAME = /^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/
 
 /** Returns a folder's name as a package name: `My Site` is `my-site`. */
-const packageNameOf = (folder: string) =>
+const formatPackageName = (folder: string) =>
   folder
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, '-')
@@ -112,7 +112,7 @@ const main = async () => {
       name: { type: 'string' },
       own: { type: 'string' },
       stays: { type: 'boolean' },
-      'time-zone': { type: 'string' },
+      timezone: { type: 'string' },
       yes: { short: 'y', type: 'boolean' },
     },
   })
@@ -144,7 +144,7 @@ const main = async () => {
   if (group !== 'apps' || !folder || deeper.length > 0) {
     fail(`write the app as apps/<name> under ${root}.`)
   }
-  const name = values.name ?? packageNameOf(folder!)
+  const name = values.name ?? formatPackageName(folder!)
   if (!PACKAGE_NAME.test(name) || name.length > 214) {
     fail(
       `${name || folder} is not a package name: lowercase letters, digits, dots, hyphens and underscores (--name).`,
@@ -181,7 +181,7 @@ const main = async () => {
 
   // Stays are off unless asked for, and asked about only with reservation.
   const stays =
-    closureOf(modules as ModuleName[]).includes('reservation') &&
+    getClosure(modules as ModuleName[]).includes('reservation') &&
     (values.stays ??
       /^y(es)?$/i.test(
         await ask('Take stay requests (overnight bookings)? yes or no', 'no'),
@@ -211,12 +211,12 @@ const main = async () => {
       `the default language ${defaultLocale} is not among ${locales.join(', ')}.`,
     )
   }
-  const timeZone =
-    values['time-zone'] ??
+  const timezone =
+    values.timezone ??
     (await ask('Time zone, as an IANA name like America/New_York', ''))
   // No default: the machine the site is made on may be in another zone.
-  if (!timeZone) fail('the site needs its time zone (--time-zone).')
-  if (!isTimeZone(timeZone)) fail(`${timeZone} is not a time zone.`)
+  if (!timezone) fail('the site needs its time zone (--timezone).')
+  if (!isTimeZone(timezone)) fail(`${timezone} is not a time zone.`)
   const currency = (
     values.currency ?? (await ask('Currency', 'USD'))
   ).toUpperCase()
@@ -231,7 +231,7 @@ const main = async () => {
   }
   const databaseUrl =
     values['db-connection-string'] ??
-    (await ask('PostgreSQL connection string', databaseUrlOf(name)))
+    (await ask('PostgreSQL connection string', getDatabaseUrl(name)))
   const yes = async (question: string, flag: boolean | undefined) =>
     flag ?? /^y(es)?$/i.test(await ask(`${question} y/n`, 'n'))
   const agents = await yes(
@@ -253,7 +253,7 @@ const main = async () => {
     defaultLocale,
     locales,
     name,
-    timeZone,
+    timezone,
   }
   let written: string[] = []
   try {
@@ -273,7 +273,7 @@ const main = async () => {
     fail((error as Error).message)
   }
   console.log(
-    `\nWrote ${written.length} files for ${closureOf(modules as ModuleName[]).join(', ')} into ${relative(root!, target)}.
+    `\nWrote ${written.length} files for ${getClosure(modules as ModuleName[]).join(', ')} into ${relative(root!, target)}.
 
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first

@@ -36,7 +36,7 @@ const pem = (name: string): string => {
  * `APPLE_WALLET_*` variable, or none. A wallet partly set, or a PEM that
  * cannot be read, is refused, naming the variable.
  */
-export const appleWalletSettings = (): AppleWalletOptions | undefined => {
+export const getAppleWalletSettings = (): AppleWalletOptions | undefined => {
   if (
     !allOrNone('Apple Wallet', [
       'APPLE_WALLET_PASS_TYPE_ID',
@@ -61,7 +61,7 @@ export const appleWalletSettings = (): AppleWalletOptions | undefined => {
  * Returns reservation's `wallet.google` as the environment sets it: the
  * issuer and the service account's JSON key as one line, or neither.
  */
-export const googleWalletSettings = (): GoogleWalletOptions | undefined => {
+export const getGoogleWalletSettings = (): GoogleWalletOptions | undefined => {
   if (
     !allOrNone('Google Wallet', [
       'GOOGLE_WALLET_ISSUER_ID',

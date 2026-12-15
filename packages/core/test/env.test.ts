@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  assertNoSecrets,
-  configWarnings,
+  redactSecrets,
+  getConfigWarnings,
   formatConfigReport,
   logEffectiveConfig,
   resolveEntry,
   scanForUnknownVars,
   type ConfigDomain,
 } from '../src/env'
-import { serverUrlFrom, serverUrlSource } from '../src/env/server-url'
+import { getServerUrlFrom, getServerUrlSource } from '../src/env/get-server-url'
 
 describe('the site’s origin in an environment', () => {
   it('is a preview deployment’s own address, then production’s, then the configured one', () => {
@@ -17,27 +17,29 @@ describe('the site’s origin in an environment', () => {
       VERCEL_PROJECT_PRODUCTION_URL: 'example.org',
       VERCEL_URL: 'example-git-branch.vercel.app',
     }
-    expect(serverUrlFrom({ ...vercel, VERCEL_ENV: 'preview' })).toBe(
+    expect(getServerUrlFrom({ ...vercel, VERCEL_ENV: 'preview' })).toBe(
       'https://example-git-branch.vercel.app',
     )
-    expect(serverUrlFrom({ ...vercel, VERCEL_ENV: 'production' })).toBe(
+    expect(getServerUrlFrom({ ...vercel, VERCEL_ENV: 'production' })).toBe(
       'https://example.org',
     )
     expect(
-      serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: 'https://staging.example.org' }),
+      getServerUrlFrom({
+        NEXT_PUBLIC_SERVER_URL: 'https://staging.example.org',
+      }),
     ).toBe('https://staging.example.org')
-    expect(serverUrlFrom({})).toBe('http://localhost:3000')
+    expect(getServerUrlFrom({})).toBe('http://localhost:3000')
   })
 
   it('is the origin of the configured address, and refuses one that is not a web address', () => {
     expect(
-      serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: 'https://example.com/' }),
+      getServerUrlFrom({ NEXT_PUBLIC_SERVER_URL: 'https://example.com/' }),
     ).toBe('https://example.com')
     expect(
-      serverUrlFrom({ NEXT_PUBLIC_SERVER_URL: ' https://example.com/en ' }),
+      getServerUrlFrom({ NEXT_PUBLIC_SERVER_URL: ' https://example.com/en ' }),
     ).toBe('https://example.com')
     for (const refused of ['example.com', 'ftp://example.com']) {
-      expect(serverUrlSource({ NEXT_PUBLIC_SERVER_URL: refused })).toEqual({
+      expect(getServerUrlSource({ NEXT_PUBLIC_SERVER_URL: refused })).toEqual({
         refused,
         url: 'http://localhost:3000',
       })
@@ -178,10 +180,10 @@ describe('scanForUnknownVars: the near-miss detector', () => {
   })
 })
 
-describe('assertNoSecrets: the backstop', () => {
+describe('redactSecrets: the backstop', () => {
   it('redacts a value containing real secret material', () => {
     const secret = 'k1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
-    const [entry] = assertNoSecrets(
+    const [entry] = redactSecrets(
       [{ name: 'keys', source: 'env', value: secret }],
       {
         FIELD_ENCRYPTION_KEYS: secret,
@@ -192,7 +194,7 @@ describe('assertNoSecrets: the backstop', () => {
   })
 
   it('leaves ordinary values alone', () => {
-    const [entry] = assertNoSecrets(
+    const [entry] = redactSecrets(
       [{ name: 'threshold', source: 'env', value: '16' }],
       {
         FIELD_ENCRYPTION_KEYS: 'k1:AAAAAAAAAAAAAAAAAAAA',
@@ -203,12 +205,12 @@ describe('assertNoSecrets: the backstop', () => {
 
   it('redacts a connection url that carries credentials, not a plain hostname', () => {
     const withCredentials = 'postgres://app:hunter2@db.example.org/pravaha'
-    const [entry] = assertNoSecrets(
+    const [entry] = redactSecrets(
       [{ name: 'database', source: 'env', value: withCredentials }],
       { DATABASE_URL: withCredentials },
     )
     expect(entry!.value).toBe('«redacted»')
-    const [assets] = assertNoSecrets(
+    const [assets] = redactSecrets(
       [
         {
           name: 'assets url',
@@ -222,7 +224,7 @@ describe('assertNoSecrets: the backstop', () => {
   })
 
   it('does not redact on a short coincidental match', () => {
-    const [entry] = assertNoSecrets(
+    const [entry] = redactSecrets(
       [{ name: 'flag', source: 'env', value: 'true' }],
       {
         SOME_SECRET: 'true',
@@ -293,11 +295,11 @@ describe('formatConfigReport', () => {
   })
 })
 
-describe('configWarnings', () => {
+describe('getConfigWarnings', () => {
   it('gathers a domain’s own warnings and the unknown-variable scan', () => {
     process.env.MEMBER_POLICY_RESTRICT_MINOR = 'false'
     try {
-      const warnings = configWarnings([
+      const warnings = getConfigWarnings([
         domain({
           envPrefix: 'MEMBER_POLICY_',
           knownEnvVars: ['MEMBER_POLICY_RESTRICT_MINORS'],

@@ -35,6 +35,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -45,11 +50,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -57,7 +57,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 455
+        "lines": 453
       }
     },
     {
@@ -140,6 +140,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -150,11 +155,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -162,7 +162,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 682
+        "lines": 696
       }
     },
     {
@@ -180,7 +180,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -220,7 +220,7 @@
         "card",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -249,6 +249,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -257,11 +262,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -284,9 +284,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -359,14 +359,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 28,
-        "lines": 1766
+        "lines": 1769
       }
     },
     {
@@ -402,7 +402,7 @@
         "textarea",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -421,9 +421,9 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/blocks/call-to-action.tsx",
@@ -446,9 +446,9 @@
           "target": "components/pravaha/content/blocks/banner.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -496,6 +496,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -504,11 +509,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -546,9 +546,9 @@
           "target": "components/pravaha/content/blocks/content.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/form/component.tsx",
+          "path": "packages/next/src/content/blocks/form/form-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/form/component.tsx"
+          "target": "components/pravaha/content/blocks/form/form-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/form/fields.tsx",
@@ -688,7 +688,7 @@
       ],
       "meta": {
         "files": 56,
-        "lines": 3925
+        "lines": 3950
       }
     },
     {
@@ -707,7 +707,7 @@
       "registryDependencies": [
         "button",
         "card",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -731,6 +731,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -741,11 +746,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -753,7 +753,7 @@
       ],
       "meta": {
         "files": 8,
-        "lines": 710
+        "lines": 708
       }
     },
     {
@@ -773,7 +773,7 @@
         "button",
         "card",
         "ui-layout-card-grid",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -802,6 +802,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -812,11 +817,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -824,7 +824,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 739
+        "lines": 737
       }
     },
     {
@@ -859,7 +859,7 @@
       "name": "content-edit-bar",
       "type": "registry:block",
       "title": "EditBar, EditTarget",
-      "description": "The strip staff see above every site page: the way to the dashboard, to the document on screen, and out of preview.",
+      "description": "The bar staff see above every page of the site: links to the dashboard, to the document on screen, and out of preview.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-content",
@@ -877,7 +877,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 94
+        "lines": 97
       }
     },
     {
@@ -907,9 +907,30 @@
       }
     },
     {
-      "name": "content-heros-background",
+      "name": "content-heros-header-overlay-sentinel",
       "type": "registry:block",
-      "title": "HeroBackground, headerOverlayAttrs, heroTextTreatment",
+      "title": "HeaderOverlaySentinel",
+      "description": "A marker that tells the header when the hero it overlays has scrolled away.",
+      "dependencies": [
+        "@pravahaone/payload-content"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/content/heros/header-overlay-sentinel.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/header-overlay-sentinel.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 38
+      }
+    },
+    {
+      "name": "content-heros-hero-background",
+      "type": "registry:block",
+      "title": "HeroBackground, getHeaderOverlayAttrs, getHeroTextTreatment",
       "description": "Everything behind a hero's text: the image or video, and the scrim, an overlay measured from the region the text covers so the text keeps its contrast.",
       "dependencies": [
         "@pravahaone/payload-content",
@@ -922,9 +943,9 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "packages/next/src/content/heros/background.tsx",
+          "path": "packages/next/src/content/heros/hero-background.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/background.tsx"
+          "target": "components/pravaha/content/heros/hero-background.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -937,6 +958,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -947,11 +973,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -959,28 +980,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 538
-      }
-    },
-    {
-      "name": "content-heros-overlay-sentinel",
-      "type": "registry:block",
-      "title": "HeaderOverlaySentinel",
-      "description": "Tells the header when the hero it overlays has scrolled away.",
-      "dependencies": [
-        "@pravahaone/payload-content"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/content/heros/overlay-sentinel.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/heros/overlay-sentinel.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 40
+        "lines": 536
       }
     },
     {
@@ -1015,9 +1015,14 @@
           "target": "components/pravaha/content/site-formatter.ts"
         },
         {
-          "path": "packages/next/src/content/heros/background.tsx",
+          "path": "packages/next/src/content/heros/header-overlay-sentinel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/background.tsx"
+          "target": "components/pravaha/content/heros/header-overlay-sentinel.tsx"
+        },
+        {
+          "path": "packages/next/src/content/heros/hero-background.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/hero-background.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -1030,6 +1035,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1040,24 +1050,14 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/heros/overlay-sentinel.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/heros/overlay-sentinel.tsx"
         }
       ],
       "meta": {
         "files": 11,
-        "lines": 748
+        "lines": 747
       }
     },
     {
@@ -1081,7 +1081,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1100,9 +1100,9 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/heros/high-impact.tsx",
@@ -1130,9 +1130,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -1180,6 +1180,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1188,11 +1193,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -1225,14 +1225,14 @@
           "target": "components/pravaha/content/inline-rich-text.tsx"
         },
         {
-          "path": "packages/next/src/content/heros/background.tsx",
+          "path": "packages/next/src/content/heros/header-overlay-sentinel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/background.tsx"
+          "target": "components/pravaha/content/heros/header-overlay-sentinel.tsx"
         },
         {
-          "path": "packages/next/src/content/heros/overlay-sentinel.tsx",
+          "path": "packages/next/src/content/heros/hero-background.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/overlay-sentinel.tsx"
+          "target": "components/pravaha/content/heros/hero-background.tsx"
         },
         {
           "path": "packages/next/src/content/heros/low-impact.tsx",
@@ -1247,7 +1247,7 @@
       ],
       "meta": {
         "files": 32,
-        "lines": 2000
+        "lines": 2001
       }
     },
     {
@@ -1264,7 +1264,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1308,7 +1308,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 103
+        "lines": 106
       }
     },
     {
@@ -1329,7 +1329,7 @@
         "button",
         "card",
         "ui-layout-card-grid",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1353,6 +1353,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1363,19 +1368,9 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -1391,11 +1386,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 12,
-        "lines": 808
+        "lines": 812
       }
     },
     {
@@ -1413,7 +1413,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1437,6 +1437,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1447,24 +1452,19 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 9,
-        "lines": 674
+        "lines": 675
       }
     },
     {
@@ -1483,7 +1483,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1495,11 +1495,6 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -1515,11 +1510,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 6,
-        "lines": 363
+        "lines": 369
       }
     },
     {
@@ -1540,7 +1540,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1554,9 +1554,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/views/map-canvas.tsx",
@@ -1566,7 +1566,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 478
+        "lines": 481
       }
     },
     {
@@ -1585,7 +1585,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1604,9 +1604,9 @@
           "target": "components/pravaha/content/site-formatter.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/schedule.ts",
@@ -1616,7 +1616,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 402
+        "lines": 405
       }
     },
     {
@@ -1635,7 +1635,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1647,11 +1647,6 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -1667,11 +1662,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 6,
-        "lines": 376
+        "lines": 382
       }
     },
     {
@@ -1722,6 +1722,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1732,11 +1737,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -1744,7 +1744,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 408
+        "lines": 406
       }
     },
     {
@@ -1818,7 +1818,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -1847,9 +1847,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -1897,6 +1897,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -1905,11 +1910,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -1952,14 +1952,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 27,
-        "lines": 1674,
+        "lines": 1677,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -1991,7 +1991,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -2015,9 +2015,9 @@
           "target": "components/pravaha/content/blocks/banner.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -2065,6 +2065,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2073,11 +2078,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -2120,14 +2120,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 26,
-        "lines": 1637,
+        "lines": 1640,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2175,7 +2175,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 158,
+        "lines": 164,
         "renderer": {
           "kind": "blocks",
           "key": "documents",
@@ -2191,7 +2191,7 @@
       "name": "content-renderer-block-form-block",
       "type": "registry:block",
       "title": "FormBlock",
-      "description": "blocks/form/component",
+      "description": "blocks/form/form-block",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@payloadcms/richtext-lexical",
@@ -2214,13 +2214,13 @@
         "textarea",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
-          "path": "packages/next/src/content/blocks/form/component.tsx",
+          "path": "packages/next/src/content/blocks/form/form-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/form/component.tsx"
+          "target": "components/pravaha/content/blocks/form/form-block.tsx"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -2243,9 +2243,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -2293,6 +2293,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2301,11 +2306,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -2348,9 +2348,9 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/blocks/form/fields.tsx",
@@ -2420,7 +2420,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 2559,
+        "lines": 2568,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2464,6 +2464,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2474,11 +2479,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -2486,7 +2486,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 443,
+        "lines": 441,
         "renderer": {
           "kind": "blocks",
           "key": "gallery",
@@ -2518,7 +2518,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -2537,6 +2537,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2545,11 +2550,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -2577,9 +2577,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -2647,14 +2647,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 26,
-        "lines": 1637,
+        "lines": 1640,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2696,6 +2696,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2706,11 +2711,6 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
@@ -2718,7 +2718,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 477,
+        "lines": 475,
         "renderer": {
           "kind": "blocks",
           "key": "videoEmbed",
@@ -2751,7 +2751,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -2780,9 +2780,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -2830,6 +2830,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -2838,11 +2843,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -2885,24 +2885,24 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
-          "path": "packages/next/src/content/heros/background.tsx",
+          "path": "packages/next/src/content/heros/header-overlay-sentinel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/background.tsx"
+          "target": "components/pravaha/content/heros/header-overlay-sentinel.tsx"
         },
         {
-          "path": "packages/next/src/content/heros/overlay-sentinel.tsx",
+          "path": "packages/next/src/content/heros/hero-background.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/heros/overlay-sentinel.tsx"
+          "target": "components/pravaha/content/heros/hero-background.tsx"
         }
       ],
       "meta": {
         "files": 29,
-        "lines": 1877,
+        "lines": 1878,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -2934,7 +2934,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -2963,9 +2963,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -3013,6 +3013,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -3021,11 +3026,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -3068,14 +3068,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 27,
-        "lines": 1659,
+        "lines": 1662,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3107,7 +3107,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3131,6 +3131,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -3139,11 +3144,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -3166,9 +3166,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -3241,14 +3241,14 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 27,
-        "lines": 1705,
+        "lines": 1708,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3276,7 +3276,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3295,9 +3295,9 @@
           "target": "components/pravaha/content/site-formatter.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/schedule.ts",
@@ -3307,7 +3307,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 378,
+        "lines": 381,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3338,7 +3338,7 @@
       "registryDependencies": [
         "button",
         "calendar",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3357,9 +3357,9 @@
           "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/schedule.ts",
@@ -3374,7 +3374,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 454,
+        "lines": 460,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3405,7 +3405,7 @@
         "button",
         "card",
         "ui-layout-card-grid",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3429,6 +3429,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -3439,19 +3444,9 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -3467,11 +3462,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 12,
-        "lines": 808,
+        "lines": 812,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3499,7 +3499,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3523,6 +3523,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -3533,24 +3538,19 @@
           "target": "components/pravaha/content/media/sources.ts"
         },
         {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
-        },
-        {
           "path": "packages/next/src/content/media/video-media.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/video-media.tsx"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 9,
-        "lines": 674,
+        "lines": 675,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -3579,7 +3579,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3591,11 +3591,6 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -3611,11 +3606,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 6,
-        "lines": 363,
+        "lines": 369,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -3646,7 +3646,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3660,9 +3660,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/views/map-canvas.tsx",
@@ -3672,7 +3672,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 478,
+        "lines": 481,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3701,7 +3701,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3720,9 +3720,9 @@
           "target": "components/pravaha/content/site-formatter.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/listing/schedule.ts",
@@ -3732,7 +3732,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 402,
+        "lines": 405,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -3761,7 +3761,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3773,11 +3773,6 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/item.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -3793,11 +3788,16 @@
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 6,
-        "lines": 376,
+        "lines": 382,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -3852,7 +3852,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -3876,9 +3876,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -3926,6 +3926,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -3934,11 +3939,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -3981,43 +3981,20 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         }
       ],
       "meta": {
         "files": 26,
-        "lines": 1637
-      }
-    },
-    {
-      "name": "content-search-results",
-      "type": "registry:block",
-      "title": "SearchResults",
-      "description": "The /[locale]/search results list: the hits grouped by kind, as titles or title-and-description cards, never as post cards.",
-      "dependencies": [
-        "@pravahaone/payload-content",
-        "next",
-        "next-intl"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/content/search/results.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/search/results.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 119
+        "lines": 1640
       }
     },
     {
       "name": "content-search-search-form",
       "type": "registry:block",
-      "title": "Search",
+      "title": "SearchForm",
       "description": "The search box on /[locale]/search: a controlled field seeded from ?q=, whose settled value is pushed to the locale-prefixed URL.",
       "dependencies": [
         "@pravahaone/payload-content",
@@ -4043,6 +4020,29 @@
       }
     },
     {
+      "name": "content-search-search-results",
+      "type": "registry:block",
+      "title": "SearchResults",
+      "description": "The /[locale]/search results list: the hits grouped by kind, as titles or title-and-description cards, never as post cards.",
+      "dependencies": [
+        "@pravahaone/payload-content",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/content/search/search-results.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/search/search-results.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 119
+      }
+    },
+    {
       "name": "content-site-footer",
       "type": "registry:block",
       "title": "FooterLinkList, SiteFooter",
@@ -4062,7 +4062,7 @@
         "button",
         "ui-layout-card-grid",
         "ui-layout-section",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -4086,9 +4086,9 @@
           "target": "components/pravaha/content/listing/view.ts"
         },
         {
-          "path": "packages/next/src/content/listing/item.ts",
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
-          "target": "components/pravaha/content/listing/item.ts"
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -4106,9 +4106,9 @@
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
         },
         {
-          "path": "packages/next/src/content/blocks/code/component.tsx",
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/component.tsx"
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code.tsx",
@@ -4156,6 +4156,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -4164,11 +4169,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -4208,7 +4208,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1924
+        "lines": 1927
       }
     },
     {
@@ -4231,7 +4231,7 @@
         "button",
         "kbd",
         "navigation-menu",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -4300,6 +4300,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -4308,11 +4313,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -4347,7 +4347,7 @@
       ],
       "meta": {
         "files": 22,
-        "lines": 2478
+        "lines": 2479
       }
     },
     {
@@ -4365,7 +4365,7 @@
       ],
       "registryDependencies": [
         "button",
-        "ui-on-media"
+        "ui-on-media-button"
       ],
       "files": [
         {
@@ -4389,6 +4389,11 @@
           "target": "components/pravaha/content/media/image-media.tsx"
         },
         {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
           "path": "packages/next/src/content/media/sized-image.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sized-image.tsx"
@@ -4397,11 +4402,6 @@
           "path": "packages/next/src/content/media/sources.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/types.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/types.ts"
         },
         {
           "path": "packages/next/src/content/media/video-media.tsx",
@@ -4416,14 +4416,14 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1047
+        "lines": 1045
       }
     },
     {
       "name": "donation-donate-client",
       "type": "registry:block",
       "title": "DonateClient",
-      "description": "The donate page, generated, and for a visitor: a few words of the organization's own, the card form (which alone asks for an account), the other ways to donate, each worded by the platform from what the organization filled in, and what the ",
+      "description": "The donate page: a few words of the organization's own, the card form, the other ways to donate, each worded from what the organization filled in, and what the legal entity behind the chosen location says of its tax status, so the page cann",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -4450,14 +4450,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 579
+        "lines": 590
       }
     },
     {
       "name": "donation-donations-section",
       "type": "registry:block",
       "title": "DonationsSection",
-      "description": "The donor's own donations on the account page: the ledger's rows for the signed-in member, by year, with the receipt and the annual letter as downloads.",
+      "description": "The signed-in member's own donations on the account page, by year, with the receipt and the annual letter as PDFs built in the browser from the donations already read.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -4509,13 +4509,13 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 1105
+        "lines": 1126
       }
     },
     {
-      "name": "donation-recurring-donation-hold",
+      "name": "donation-recurring-donation-gate",
       "type": "registry:block",
-      "title": "RecurringDonationHold",
+      "title": "RecurringDonationGate",
       "description": "A wrapper for the page that closes the account.",
       "dependencies": [
         "@pravahaone/payload-donation",
@@ -4529,9 +4529,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/donation/recurring-donation-hold.tsx",
+          "path": "packages/next/src/donation/recurring-donation-gate.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/donation/recurring-donation-hold.tsx"
+          "target": "components/pravaha/donation/recurring-donation-gate.tsx"
         }
       ],
       "meta": {
@@ -4567,7 +4567,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 79
+        "lines": 81
       }
     },
     {
@@ -4748,7 +4748,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 253
+        "lines": 254
       }
     },
     {
@@ -4771,7 +4771,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 153
+        "lines": 154
       }
     },
     {
@@ -4911,6 +4911,32 @@
       }
     },
     {
+      "name": "payment-payment-report-form",
+      "type": "registry:block",
+      "title": "PaymentReportForm",
+      "description": "The \"Paid by Zelle or check?",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/next",
+        "@pravahaone/payload-payment",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "ui-form-form"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/payment/payment-report-form.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/payment/payment-report-form.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 279
+      }
+    },
+    {
       "name": "payment-payment-ways",
       "type": "registry:block",
       "title": "PaymentWays",
@@ -4932,36 +4958,10 @@
       }
     },
     {
-      "name": "payment-report-payment",
+      "name": "payment-reported-donations",
       "type": "registry:block",
-      "title": "ReportPayment",
-      "description": "\"Paid by Zelle or check?",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/next",
-        "@pravahaone/payload-payment",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "ui-form-form"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/payment/report-payment.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/payment/report-payment.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 272
-      }
-    },
-    {
-      "name": "payment-reported-gifts",
-      "type": "registry:block",
-      "title": "ReportedGifts",
-      "description": "The gifts a member reported sending by Zelle or check that the bank has not shown yet: a gift has no record until its money arrives, so this is where the member sees it, learns when its number was not found, and takes one back.",
+      "title": "ReportedDonations",
+      "description": "The donations a member reported sending by Zelle or check that the bank has not shown yet: a donation has no record until its money arrives, so this is where the member sees it, learns when its number was not found, and takes one back.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -4975,9 +4975,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/payment/reported-gifts.tsx",
+          "path": "packages/next/src/payment/reported-donations.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/payment/reported-gifts.tsx"
+          "target": "components/pravaha/payment/reported-donations.tsx"
         }
       ],
       "meta": {
@@ -5047,14 +5047,14 @@
           "target": "components/pravaha/profile/account/sign-in-again-dialog.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
         }
       ],
       "meta": {
         "files": 4,
-        "lines": 205
+        "lines": 208
       }
     },
     {
@@ -5091,7 +5091,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 383
+        "lines": 390
       }
     },
     {
@@ -5135,7 +5135,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 676
+        "lines": 680
       }
     },
     {
@@ -5162,7 +5162,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 238
+        "lines": 242
       }
     },
     {
@@ -5185,9 +5185,9 @@
           "target": "components/pravaha/profile/account/account-settings-nav.tsx"
         },
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         }
       ],
       "meta": {
@@ -5220,9 +5220,9 @@
           "target": "components/pravaha/profile/account/account-settings-nav.tsx"
         },
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         }
       ],
       "meta": {
@@ -5284,7 +5284,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 126
+        "lines": 128
       }
     },
     {
@@ -5313,7 +5313,7 @@
       "name": "profile-account-address-dialog",
       "type": "registry:block",
       "title": "AddressDialog",
-      "description": "Adds an address to AddressSection's rows, or edits one, through the whole-array PATCH /api/users/:id the row actions use.",
+      "description": "The dialog that adds an address to AddressSection's list or edits one, through the whole-array PATCH /api/users/:id the row actions use.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -5349,7 +5349,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 792
+        "lines": 794
       }
     },
     {
@@ -5401,7 +5401,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 1035
+        "lines": 1037
       }
     },
     {
@@ -5439,7 +5439,7 @@
       "name": "profile-account-birthdate-section",
       "type": "registry:block",
       "title": "BirthdateSection",
-      "description": "Dynamic, not a static import.",
+      "description": "The member's birthday, as a control that cannot express an invalid date.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -5473,7 +5473,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 346
+        "lines": 312
       }
     },
     {
@@ -5517,7 +5517,7 @@
       "name": "profile-account-confirm-account-deletion-client",
       "type": "registry:block",
       "title": "ConfirmAccountDeletionClient",
-      "description": "The page the confirmation link requestAccountDeletionEndpoint mails opens, the second gate of account closure: a prompt and one button (RedeemLink) that closes the account, then signs this browser out.",
+      "description": "The page the confirmation link requestAccountDeletionEndpoint mails opens, the second gate of account closure: a prompt and one button (RedeemLinkPanel) that closes the account, then signs this browser out.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5535,9 +5535,9 @@
           "target": "components/pravaha/profile/account/confirm-account-deletion-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "path": "packages/next/src/profile/account/redeem-link-panel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/redeem-link.tsx"
+          "target": "components/pravaha/profile/account/redeem-link-panel.tsx"
         }
       ],
       "meta": {
@@ -5549,7 +5549,7 @@
       "name": "profile-account-confirm-merge-client",
       "type": "registry:block",
       "title": "ConfirmMergeClient",
-      "description": "The page one side of the dual-confirmation link the merge request mails to both accounts opens (the user-merge-requests collection holds the full design): a prompt and one button (RedeemLink) that confirms this side.",
+      "description": "The page that one side of a merge request's confirmation link opens (the request mails a link to both accounts): a prompt and one button (RedeemLinkPanel) that confirms this side.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5567,14 +5567,14 @@
           "target": "components/pravaha/profile/account/confirm-merge-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "path": "packages/next/src/profile/account/redeem-link-panel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/redeem-link.tsx"
+          "target": "components/pravaha/profile/account/redeem-link-panel.tsx"
         }
       ],
       "meta": {
         "files": 2,
-        "lines": 160
+        "lines": 157
       }
     },
     {
@@ -5654,9 +5654,9 @@
           "target": "components/pravaha/profile/account/sign-in-again-dialog.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/account/data-export-section.tsx",
@@ -5681,7 +5681,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 624
+        "lines": 631
       }
     },
     {
@@ -5716,9 +5716,9 @@
       }
     },
     {
-      "name": "profile-account-device-zone",
+      "name": "profile-account-device-timezone-prompt",
       "type": "registry:block",
-      "title": "DeviceZone",
+      "title": "DeviceTimezonePrompt",
       "description": "The device's zone, for a signed-in member.",
       "dependencies": [
         "@pravahaone/core",
@@ -5732,14 +5732,14 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/profile/account/device-zone.tsx",
+          "path": "packages/next/src/profile/account/device-timezone-prompt.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/device-zone.tsx"
+          "target": "components/pravaha/profile/account/device-timezone-prompt.tsx"
         }
       ],
       "meta": {
         "files": 1,
-        "lines": 94
+        "lines": 99
       }
     },
     {
@@ -5780,7 +5780,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 552
+        "lines": 557
       }
     },
     {
@@ -5855,14 +5855,14 @@
           "target": "components/pravaha/profile/lib/identicon.tsx"
         },
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         }
       ],
       "meta": {
         "files": 5,
-        "lines": 612
+        "lines": 619
       }
     },
     {
@@ -5893,7 +5893,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 182
+        "lines": 184
       }
     },
     {
@@ -5940,14 +5940,14 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 671
+        "lines": 673
       }
     },
     {
       "name": "profile-account-postal-address-fields",
       "type": "registry:block",
-      "title": "emptyPostalAddress, PostalAddressFields, postalAddressForEdit, postalAddressForSave, postalAddressLine, postalAddressProblems, problemsAfterEdit",
-      "description": "The fields of a postal address that follow its country, for every form a member writes an address in (the account's, the checkout's).",
+      "title": "createEmptyPostalAddress, PostalAddressFields, resolvePostalAddressSubdivision, normalizePostalAddress, formatOneLinePostalAddress, getPostalAddressProblems, omitEditedProblems",
+      "description": "The fields of a postal address that follow its country, for every form a member writes an address in (the account's, the checkout's): the country first, then the parts that country's address has, in its order and named as it names them (\"Pr",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5967,7 +5967,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 392
+        "lines": 393
       }
     },
     {
@@ -5992,9 +5992,9 @@
           "target": "components/pravaha/profile/account/profile-badges.tsx"
         },
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         },
         {
           "path": "packages/next/src/profile/account/account-nudges-context.tsx",
@@ -6009,7 +6009,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 307
+        "lines": 311
       }
     },
     {
@@ -6115,14 +6115,14 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6130,9 +6130,9 @@
           "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/name-fields.tsx",
+          "path": "packages/next/src/profile/auth-ui/use-name-fields.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/name-fields.tsx"
+          "target": "components/pravaha/profile/auth-ui/use-name-fields.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/additional-field.tsx",
@@ -6245,9 +6245,9 @@
           "target": "components/pravaha/profile/account/profile-badges.tsx"
         },
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         },
         {
           "path": "packages/next/src/profile/account/account-nudges-context.tsx",
@@ -6267,7 +6267,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 5664,
+        "lines": 5648,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6278,7 +6278,7 @@
       "name": "profile-account-regional-section",
       "type": "registry:block",
       "title": "RegionalSection",
-      "description": "Self-service editing for preferredLocale and timezone on Users.",
+      "description": "The account card for preferredLocale and timezone.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6302,7 +6302,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 308
+        "lines": 293
       }
     },
     {
@@ -6364,14 +6364,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 218
+        "lines": 221
       }
     },
     {
       "name": "profile-account-revert-email-client",
       "type": "registry:block",
       "title": "RevertEmailClient",
-      "description": "The page the revert link sent to the old address opens: a prompt and one button (RedeemLink) that undoes an email-address change the account holder did not make.",
+      "description": "The page the revert link sent to the old address opens: a prompt and one button (RedeemLinkPanel) that undoes an email-address change the account holder did not make.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -6388,9 +6388,9 @@
           "target": "components/pravaha/profile/account/revert-email-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/redeem-link.tsx",
+          "path": "packages/next/src/profile/account/redeem-link-panel.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/redeem-link.tsx"
+          "target": "components/pravaha/profile/account/redeem-link-panel.tsx"
         }
       ],
       "meta": {
@@ -6504,14 +6504,14 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6679,9 +6679,9 @@
           "target": "components/pravaha/profile/account/new-app-setup.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/turn-off-two-factor.tsx",
+          "path": "packages/next/src/profile/account/turn-off-two-factor-form.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/account/turn-off-two-factor.tsx"
+          "target": "components/pravaha/profile/account/turn-off-two-factor-form.tsx"
         },
         {
           "path": "packages/next/src/profile/hooks/use-auth-error-message.ts",
@@ -6701,7 +6701,7 @@
       ],
       "meta": {
         "files": 49,
-        "lines": 5072,
+        "lines": 5087,
         "betterAuthUi": {
           "files": 32,
           "lines": 4046
@@ -6849,9 +6849,9 @@
           "target": "components/pravaha/profile/auth/auth-error-client.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
         },
         {
           "path": "packages/next/src/profile/hooks/use-auth-error-message.ts",
@@ -6861,7 +6861,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 136
+        "lines": 139
       }
     },
     {
@@ -6909,6 +6909,28 @@
       "meta": {
         "files": 1,
         "lines": 56
+      }
+    },
+    {
+      "name": "profile-auth-ui-auth-locale-provider",
+      "type": "registry:block",
+      "title": "AuthLocaleProvider",
+      "description": "The provider that gives the screens below it the locale resolveAuthLocale resolved on the server.",
+      "dependencies": [
+        "@better-auth-ui/core",
+        "@pravahaone/payload-profile"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 25
       }
     },
     {
@@ -6975,14 +6997,14 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -6992,7 +7014,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 475,
+        "lines": 478,
         "betterAuthUi": {
           "files": 8,
           "lines": 265
@@ -7187,14 +7209,14 @@
           "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-plugin.ts"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/auth-locale-provider.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/auth-locale-provider.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/current-user-sync.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
         },
         {
           "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
@@ -7207,21 +7229,6 @@
           "target": "components/pravaha/profile/auth-ui/link-sign-up.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/lost-second-step.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/lost-second-step.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/auth-ui/name-fields.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/name-fields.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/honorifics.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/honorifics.tsx"
-        },
-        {
           "path": "packages/next/src/profile/auth-ui/passkey-step.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/passkey-step.tsx"
@@ -7232,14 +7239,29 @@
           "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/terms-tick.tsx",
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/terms-tick.tsx"
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/two-factor-reset-request.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/two-factor-reset-request.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/use-name-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/use-name-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/honorifics.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/honorifics.tsx"
         }
       ],
       "meta": {
         "files": 39,
-        "lines": 4470,
+        "lines": 4475,
         "betterAuthUi": {
           "files": 28,
           "lines": 3642
@@ -7247,31 +7269,9 @@
       }
     },
     {
-      "name": "profile-auth-ui-locale",
+      "name": "profile-auth-ui-terms-checkbox",
       "type": "registry:block",
-      "title": "AuthLocaleProvider",
-      "description": "Gives the screens below it the locale authLocaleFor resolved on the server.",
-      "dependencies": [
-        "@better-auth-ui/core",
-        "@pravahaone/payload-profile"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/profile/auth-ui/locale.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/locale.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 22
-      }
-    },
-    {
-      "name": "profile-auth-ui-terms-tick",
-      "type": "registry:block",
-      "title": "TermsTick",
+      "title": "TermsCheckbox",
       "description": "The terms tick outside the sign-up form, with the statement the caller chooses: a checkbox and its label, and error, when given and the box is not ticked, shown under it and tied to it.",
       "dependencies": [
         "@pravahaone/payload-profile",
@@ -7284,9 +7284,9 @@
       ],
       "files": [
         {
-          "path": "packages/next/src/profile/auth-ui/terms-tick.tsx",
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/terms-tick.tsx"
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
         }
       ],
       "meta": {
@@ -7360,9 +7360,9 @@
       }
     },
     {
-      "name": "profile-nav-icon",
+      "name": "profile-named-icon",
       "type": "registry:block",
-      "title": "NavIcon",
+      "title": "NamedIcon",
       "description": "A lucide icon by its kebab-case name, as navigation entries carry it.",
       "dependencies": [
         "@pravahaone/payload-profile",
@@ -7371,9 +7371,9 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "packages/next/src/profile/nav-icon.tsx",
+          "path": "packages/next/src/profile/named-icon.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/nav-icon.tsx"
+          "target": "components/pravaha/profile/named-icon.tsx"
         }
       ],
       "meta": {
@@ -7501,7 +7501,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 94
+        "lines": 96
       }
     },
     {
@@ -7644,14 +7644,14 @@
           "target": "components/pravaha/reservation/check-in-home.tsx"
         },
         {
-          "path": "packages/next/src/reservation/code-jump.tsx",
+          "path": "packages/next/src/reservation/ticket-code-lookup.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/code-jump.tsx"
+          "target": "components/pravaha/reservation/ticket-code-lookup.tsx"
         }
       ],
       "meta": {
         "files": 2,
-        "lines": 123
+        "lines": 129
       }
     },
     {
@@ -7702,14 +7702,14 @@
           "target": "components/pravaha/reservation/ticket-sheet.tsx"
         },
         {
-          "path": "packages/next/src/reservation/session-name.ts",
+          "path": "packages/next/src/reservation/format-session-name.ts",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/session-name.ts"
+          "target": "components/pravaha/reservation/format-session-name.ts"
         }
       ],
       "meta": {
         "files": 5,
-        "lines": 1207
+        "lines": 1222
       }
     },
     {
@@ -7749,38 +7749,14 @@
           "target": "components/pravaha/reservation/check-in-payment-form.tsx"
         },
         {
-          "path": "packages/next/src/reservation/session-name.ts",
+          "path": "packages/next/src/reservation/format-session-name.ts",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/session-name.ts"
+          "target": "components/pravaha/reservation/format-session-name.ts"
         }
       ],
       "meta": {
         "files": 3,
-        "lines": 842
-      }
-    },
-    {
-      "name": "reservation-code-jump",
-      "type": "registry:block",
-      "title": "CodeJump",
-      "description": "The box at the desk where a ticket code, typed or pasted, opens what its QR code would have: the registration's desk screen.",
-      "dependencies": [
-        "@pravahaone/payload-reservation",
-        "next"
-      ],
-      "registryDependencies": [
-        "button"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/reservation/code-jump.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/reservation/code-jump.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 49
+        "lines": 855
       }
     },
     {
@@ -7834,7 +7810,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 1359
+        "lines": 1396
       }
     },
     {
@@ -7860,14 +7836,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 67
+        "lines": 73
       }
     },
     {
       "name": "reservation-house-day",
       "type": "registry:block",
       "title": "HouseDayView",
-      "description": "One house's day at its desk, phone-first: who is arriving, who is in and leaving, who is in and staying on, each opening the stay's sheet, with a name search over the three and the days either side a tap away.",
+      "description": "One house's day at its desk, laid out for a phone: who is arriving, who is in and leaving, and who is in and staying on, each opening the stay's sheet, with a name search over the three and links to the days either side.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -7891,7 +7867,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 173
+        "lines": 180
       }
     },
     {
@@ -7933,7 +7909,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 514
+        "lines": 511
       }
     },
     {
@@ -7955,14 +7931,14 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 210
+        "lines": 208
       }
     },
     {
       "name": "reservation-pay-now-button",
       "type": "registry:block",
       "title": "PayNowButton",
-      "description": "Opens the Stripe page for a booking's money: to pay what is due, to save the card it will be charged from, or to replace a declined one: startCheckout on the headless tier, then the browser goes to the page Stripe returns.",
+      "description": "The button that opens the Stripe page for a booking's money: to pay what is due, to save the card it will be charged from, or to replace a declined one.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",
@@ -7989,14 +7965,14 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 345
+        "lines": 367
       }
     },
     {
       "name": "reservation-price-chooser",
       "type": "registry:block",
-      "title": "moneyAction, paymentLabel, PriceChooser, quoteLabel",
-      "description": "What a booking costs, and the guest's choice where the price asks for one: a fixed price shows its total; a sliding scale takes an amount between its bounds; a donation takes any amount above its floor, suggesting one.",
+      "title": "getMoneyAction, formatPaymentLabel, PriceChooser, getQuoteResult",
+      "description": "What a booking costs, with the guest's choice where the price asks for one: a fixed price shows its total; a sliding scale takes an amount between its bounds; a suggested amount takes any amount above its minimum.",
       "dependencies": [
         "@pravahaone/next",
         "@pravahaone/payload-payment",
@@ -8013,7 +7989,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 274
+        "lines": 295
       }
     },
     {
@@ -8091,7 +8067,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 2022
+        "lines": 2064
       }
     },
     {
@@ -8162,9 +8138,9 @@
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
         },
         {
-          "path": "packages/next/src/reservation/house-clock.ts",
+          "path": "packages/next/src/reservation/datetime-local.ts",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/house-clock.ts"
+          "target": "components/pravaha/reservation/datetime-local.ts"
         },
         {
           "path": "packages/next/src/reservation/price-chooser.tsx",
@@ -8179,7 +8155,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 2008
+        "lines": 2076
       }
     },
     {
@@ -8270,7 +8246,31 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 811
+        "lines": 854
+      }
+    },
+    {
+      "name": "reservation-ticket-code-lookup",
+      "type": "registry:block",
+      "title": "TicketCodeLookup",
+      "description": "The box at the desk where a ticket code, typed or pasted, opens what its QR code would have: the registration's desk screen.",
+      "dependencies": [
+        "@pravahaone/payload-reservation",
+        "next"
+      ],
+      "registryDependencies": [
+        "button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/reservation/ticket-code-lookup.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/ticket-code-lookup.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 49
       }
     },
     {
@@ -8307,14 +8307,14 @@
           "target": "components/pravaha/reservation/ticket-sheet.tsx"
         },
         {
-          "path": "packages/next/src/reservation/session-name.ts",
+          "path": "packages/next/src/reservation/format-session-name.ts",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/session-name.ts"
+          "target": "components/pravaha/reservation/format-session-name.ts"
         }
       ],
       "meta": {
         "files": 3,
-        "lines": 552
+        "lines": 561
       }
     },
     {
@@ -8395,9 +8395,9 @@
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
         },
         {
-          "path": "packages/next/src/reservation/house-clock.ts",
+          "path": "packages/next/src/reservation/datetime-local.ts",
           "type": "registry:component",
-          "target": "components/pravaha/reservation/house-clock.ts"
+          "target": "components/pravaha/reservation/datetime-local.ts"
         },
         {
           "path": "packages/next/src/reservation/pay-now-button.tsx",
@@ -8407,7 +8407,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 2146
+        "lines": 2219
       }
     },
     {
@@ -8438,9 +8438,9 @@
           "target": "components/pravaha/store/add-to-cart-section.tsx"
         },
         {
-          "path": "packages/next/src/store/populated.ts",
+          "path": "packages/next/src/store/is-populated.ts",
           "type": "registry:component",
-          "target": "components/pravaha/store/populated.ts"
+          "target": "components/pravaha/store/is-populated.ts"
         }
       ],
       "meta": {
@@ -8514,9 +8514,9 @@
           "target": "components/pravaha/store/checkout-summary.tsx"
         },
         {
-          "path": "packages/next/src/store/populated.ts",
+          "path": "packages/next/src/store/is-populated.ts",
           "type": "registry:component",
-          "target": "components/pravaha/store/populated.ts"
+          "target": "components/pravaha/store/is-populated.ts"
         },
         {
           "path": "packages/next/src/store/store-provider.tsx",
@@ -8526,7 +8526,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 1668
+        "lines": 1644
       }
     },
     {
@@ -8565,7 +8565,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 435
+        "lines": 408
       }
     },
     {
@@ -8614,7 +8614,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 591
+        "lines": 564
       }
     },
     {
@@ -8674,7 +8674,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 808
+        "lines": 802
       }
     },
     {
@@ -8701,9 +8701,9 @@
           "target": "components/pravaha/store/product-card.tsx"
         },
         {
-          "path": "packages/next/src/store/populated.ts",
+          "path": "packages/next/src/store/is-populated.ts",
           "type": "registry:component",
-          "target": "components/pravaha/store/populated.ts"
+          "target": "components/pravaha/store/is-populated.ts"
         }
       ],
       "meta": {
@@ -8747,9 +8747,9 @@
           "target": "components/pravaha/store/add-to-cart-section.tsx"
         },
         {
-          "path": "packages/next/src/store/populated.ts",
+          "path": "packages/next/src/store/is-populated.ts",
           "type": "registry:component",
-          "target": "components/pravaha/store/populated.ts"
+          "target": "components/pravaha/store/is-populated.ts"
         },
         {
           "path": "packages/next/src/store/product-gallery.tsx",
@@ -8759,7 +8759,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 393
+        "lines": 396
       }
     },
     {
@@ -8821,9 +8821,9 @@
           "target": "components/pravaha/store/product-card.tsx"
         },
         {
-          "path": "packages/next/src/store/populated.ts",
+          "path": "packages/next/src/store/is-populated.ts",
           "type": "registry:component",
-          "target": "components/pravaha/store/populated.ts"
+          "target": "components/pravaha/store/is-populated.ts"
         }
       ],
       "meta": {
@@ -8863,7 +8863,7 @@
       "name": "store-store-provider",
       "type": "registry:block",
       "title": "StoreProvider",
-      "description": "Mounts the plugin's EcommerceProvider only while the route is inside the store; everywhere else the children pass through and no cart state or fetch exists.",
+      "description": "The ecommerce plugin's EcommerceProvider, mounted only while the route is inside the store; elsewhere the children pass through and no cart state or request exists.",
       "dependencies": [
         "@payloadcms/plugin-ecommerce",
         "@pravahaone/core",
@@ -8880,7 +8880,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 121
+        "lines": 113
       }
     },
     {
@@ -8917,7 +8917,7 @@
       "name": "subscription-newsletter-preferences-section",
       "type": "registry:block",
       "title": "NewsletterPreferencesSection",
-      "description": "The newsletter preference center for a signed-in member: see, add and remove, in one place.",
+      "description": "The newsletter preference center for a signed-in member: see, add and remove tags in one place.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-subscription",
@@ -8940,7 +8940,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 170
+        "lines": 173
       }
     },
     {
@@ -8976,7 +8976,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 187
+        "lines": 190
       }
     },
     {
@@ -9165,7 +9165,7 @@
     {
       "name": "ui-form-form",
       "type": "registry:component",
-      "title": "usePravahaForm, withFieldGroup, refuseForm, useFormValues",
+      "title": "usePravahaForm, withFieldGroup, showFormError, useFormValues",
       "description": "Returns a form of several inputs and one submit: TanStack Form, which better-auth-ui's screens already load, with the kit's Field.",
       "dependencies": [
         "@tanstack/react-form",
@@ -9308,7 +9308,7 @@
       }
     },
     {
-      "name": "ui-on-media",
+      "name": "ui-on-media-button",
       "type": "registry:component",
       "title": "onMediaButton",
       "description": "Color overrides for a button placed over a photograph or video.",
@@ -9316,9 +9316,9 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "packages/ui/src/components/on-media.ts",
+          "path": "packages/ui/src/components/on-media-button.ts",
           "type": "registry:component",
-          "target": "components/pravaha/ui/on-media.ts"
+          "target": "components/pravaha/ui/on-media-button.ts"
         }
       ],
       "meta": {

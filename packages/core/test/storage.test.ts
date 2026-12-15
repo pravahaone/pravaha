@@ -4,7 +4,7 @@ import { s3Storage } from '@payloadcms/storage-s3'
 import type { Config } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { absoluteUrl, describeStorage, storageSettings } from '../src/env'
+import { getAbsoluteUrl, describeStorage, getStorageSettings } from '../src/env'
 import { registerUploads, type PravahaStorage } from '../src/plugin'
 import { createRegistry } from '../src/plugin/registry'
 import { withPravahaStorage } from '../src/storage/storage'
@@ -61,11 +61,11 @@ const clearStorageEnv = () => {
 describe('storage settings', () => {
   it('defaults to local, and falls back to local when a provider is incomplete', () => {
     clearStorageEnv()
-    expect(storageSettings()).toEqual({ provider: 'local' })
+    expect(getStorageSettings()).toEqual({ provider: 'local' })
     process.env.STORAGE_PROVIDER = 's3'
-    expect(storageSettings()).toEqual({ provider: 'local' })
+    expect(getStorageSettings()).toEqual({ provider: 'local' })
     process.env.STORAGE_PROVIDER = 'vercel-blob'
-    expect(storageSettings()).toEqual({ provider: 'local' })
+    expect(getStorageSettings()).toEqual({ provider: 'local' })
   })
 
   it('reads a complete S3 configuration, trimming the endpoint and the assets url', () => {
@@ -74,7 +74,7 @@ describe('storage settings', () => {
     process.env.ASSETS_URL = 'https://assets.example.org/'
     process.env.S3_PRIVATE_BUCKET = 'private'
     process.env.S3_FORCE_PATH_STYLE = 'true'
-    expect(storageSettings()).toEqual({
+    expect(getStorageSettings()).toEqual({
       provider: 's3',
       accessKeyId: 'key',
       assetsUrl: 'https://assets.example.org',
@@ -91,9 +91,9 @@ describe('storage settings', () => {
     clearStorageEnv()
     s3Env()
     process.env.S3_FORCE_PATH_STYLE = 'on'
-    expect(storageSettings()).toMatchObject({ forcePathStyle: true })
+    expect(getStorageSettings()).toMatchObject({ forcePathStyle: true })
     process.env.S3_FORCE_PATH_STYLE = 'yes'
-    expect(storageSettings()).toMatchObject({ forcePathStyle: true })
+    expect(getStorageSettings()).toMatchObject({ forcePathStyle: true })
   })
 
   it('never prints a key, and names what an incomplete configuration is missing', () => {
@@ -331,13 +331,13 @@ describe('uploads on a disk the next deploy discards', () => {
   })
 })
 
-describe('absoluteUrl', () => {
+describe('getAbsoluteUrl', () => {
   it('resolves a bare path against the site and leaves an absolute url alone', () => {
     const payload = { config: { serverURL: 'https://example.org/' } }
-    expect(absoluteUrl(payload, '/api/media/file/a%20b.png')).toBe(
+    expect(getAbsoluteUrl(payload, '/api/media/file/a%20b.png')).toBe(
       'https://example.org/api/media/file/a%20b.png',
     )
-    expect(absoluteUrl(payload, 'https://assets.example.org/a.png')).toBe(
+    expect(getAbsoluteUrl(payload, 'https://assets.example.org/a.png')).toBe(
       'https://assets.example.org/a.png',
     )
   })

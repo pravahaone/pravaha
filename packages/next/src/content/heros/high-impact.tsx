@@ -4,12 +4,12 @@ import type { Page } from '@pravahaone/payload-content/types'
 
 import { CMSLink } from '../link'
 import { RichText } from '../rich-text'
+import { HeaderOverlaySentinel } from './header-overlay-sentinel'
 import {
-  headerOverlayAttrs,
+  getHeaderOverlayAttrs,
   HeroBackground,
-  heroTextTreatment,
-} from './background'
-import { HeaderOverlaySentinel } from './overlay-sentinel'
+  getHeroTextTreatment,
+} from './hero-background'
 
 /**
  * The full-bleed hero: copy centered over an image or a video, with a scrim
@@ -32,11 +32,11 @@ export function HighImpactHero({
     onMedia,
     proseClassName,
     style,
-  } = heroTextTreatment({ media, posterImage, region })
+  } = getHeroTextTreatment({ media, posterImage, region })
 
   return (
     <div
-      {...headerOverlayAttrs({ media, posterImage })}
+      {...getHeaderOverlayAttrs({ media, posterImage })}
       className={cn('relative flex items-center justify-center', textClassName)}
       // No `data-theme` stamp: the palette's dark rules need `data-palette` at
       // or below the dark element, and it is on `<html>`. What sits on the

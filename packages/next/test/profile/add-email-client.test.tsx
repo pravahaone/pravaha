@@ -2,7 +2,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { AddEmailClient } from '../../src/profile/account/add-email-client'
 
@@ -27,7 +27,7 @@ vi.mock('@pravahaone/payload-profile/client/react', () => ({
   }),
 }))
 
-const en = (await profileMessages('en')) as AbstractIntlMessages
+const en = (await getProfileMessages('en')) as AbstractIntlMessages
 
 describe('the page a link to add an address opens', () => {
   it('says who asked and what confirming does, and waits for the button', () => {
@@ -42,7 +42,7 @@ describe('the page a link to add an address opens', () => {
     )
     expect(html).toContain('becomes a way to sign in to that account')
     expect(html).toContain(
-      'Earlier gifts, registrations and orders made with this address will appear in that account.',
+      'Earlier donations, registrations and orders made with this address will appear in that account.',
     )
     expect(html).toContain('do nothing')
     expect(html).toMatch(/<button[^>]*>Yes, add this address<\/button>/)

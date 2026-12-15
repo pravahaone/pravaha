@@ -1,13 +1,13 @@
-import { contentMessages } from '@pravahaone/payload-content/messages'
-import { donationMessages } from '@pravahaone/payload-donation/messages'
-import { paymentMessages } from '@pravahaone/payload-payment/messages'
-import { profileOptions } from '@pravahaone/payload-profile'
-import { heldRecordFields } from '@pravahaone/payload-profile/account'
-import { profileMessages } from '@pravahaone/payload-profile/messages'
-import { publicationMessages } from '@pravahaone/payload-publication/messages'
-import { reservationMessages } from '@pravahaone/payload-reservation/messages'
-import { storeMessages } from '@pravahaone/payload-store/messages'
-import { subscriptionMessages } from '@pravahaone/payload-subscription/messages'
+import { getContentMessages } from '@pravahaone/payload-content/messages'
+import { getDonationMessages } from '@pravahaone/payload-donation/messages'
+import { getPaymentMessages } from '@pravahaone/payload-payment/messages'
+import { getProfileOptions } from '@pravahaone/payload-profile'
+import { getHeldRecordFields } from '@pravahaone/payload-profile/account'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
+import { getPublicationMessages } from '@pravahaone/payload-publication/messages'
+import { getReservationMessages } from '@pravahaone/payload-reservation/messages'
+import { getStoreMessages } from '@pravahaone/payload-store/messages'
+import { getSubscriptionMessages } from '@pravahaone/payload-subscription/messages'
 
 import { AuthFixtures } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
@@ -16,7 +16,7 @@ import { expect, test } from './fixtures/test'
 /**
  * `GET /api/users/account-deletion-impact`: what is at stake, shown on the
  * closure page before anyone types a password. The endpoint wraps
- * profile's `profileRecordCounts`, the records registry's scan, whose
+ * profile's `countProfileRecords`, the records registry's scan, whose
  * choice of collections and fields is the registry's to test. Held here: a
  * fresh account reports nothing, a seeded one reports the real count under
  * the real collection and field, every kind of record has words, and a
@@ -117,7 +117,7 @@ test.describe('account deletion impact counts', () => {
 
     await page.goto('/es/account/delete-account')
     await expect(
-      page.getByRole('listitem').filter({ hasText: /^1 donativo$/ }),
+      page.getByRole('listitem').filter({ hasText: /^1 donación$/ }),
     ).toBeVisible()
   })
 
@@ -128,21 +128,21 @@ test.describe('account deletion impact counts', () => {
     // row as kept about a person and not theirs to lose
     // (`incidentalRecords`), which keeps it off the page altogether.
     const payload = await getPayloadClient()
-    const labels = profileOptions(payload).recordLabels
+    const labels = getProfileOptions(payload).recordLabels
     const english = await Promise.all(
       [
-        contentMessages,
-        donationMessages,
-        paymentMessages,
-        subscriptionMessages,
-        profileMessages,
-        publicationMessages,
-        reservationMessages,
-        storeMessages,
+        getContentMessages,
+        getDonationMessages,
+        getPaymentMessages,
+        getSubscriptionMessages,
+        getProfileMessages,
+        getPublicationMessages,
+        getReservationMessages,
+        getStoreMessages,
       ].map((load) => load('en')),
     )
 
-    const unworded = heldRecordFields(payload)
+    const unworded = getHeldRecordFields(payload)
       .map(({ collection, field }) => `${collection}.${field}`)
       .filter((record) => {
         const key = labels[record]

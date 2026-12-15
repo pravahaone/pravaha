@@ -1,7 +1,7 @@
 import { defineRenderers } from '@pravahaone/next/content'
 import { LocationHeaderBlock } from '@pravahaone/next/location'
 
-import { AddressBlockComponent } from '@/blocks/address-block/component'
+import { AddressBlockComponent } from '@/blocks/address-block/address-block-component'
 
 /**
  * This site's block renderers, by block slug: its own address block (added

@@ -116,7 +116,7 @@ to a store order that holds a card.
 
 Your site sends every receipt and confirmation itself. A donation recorded
 from Stripe's webhook is emailed its receipt at once. A donation that staff
-enter, such as a check or a past gift, waits until someone presses Send
+enter, such as a check or a past donation, waits until someone presses Send
 receipt, so an import does not email every donor. Store orders and bookings
 send their own confirmations the same way.
 
@@ -152,7 +152,7 @@ profile and describes how the feed records payments.
 
 ```ts
 paymentPlugin({
-  access: fromRoles(PAYMENT_PERMISSIONS),
+  access: createRolePermissions(PAYMENT_PERMISSIONS),
   bank: {
     profiles: [exampleBank],
     feed: stripeBankFeed({ profile: exampleBank }),

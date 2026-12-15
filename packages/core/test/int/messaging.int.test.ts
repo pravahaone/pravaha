@@ -3,12 +3,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 
 import {
-  emailSender,
-  siteEmailContext,
+  resolveEmailSender,
+  buildSiteEmailContext,
 } from '@pravahaone/payload-messaging/server'
 
 import config, { sentMail } from '../../dev/messaging.config'
-import { livePolicyValues, pravahaRegistry } from '../../src/plugin'
+import { getLivePolicyValues, requirePravahaRegistry } from '../../src/plugin'
 import { META_SLUG } from '../../src/slugs'
 
 /**
@@ -42,7 +42,7 @@ afterAll(async () => {
 
 describe('messagingPlugin() under pravaha()', () => {
   it('registers its report domains and the texts a policy may cover', () => {
-    const registry = pravahaRegistry(payload.config)
+    const registry = requirePravahaRegistry(payload.config)
     expect(
       registry.describers.map((describe) => describe(process.env).domain),
     ).toEqual(expect.arrayContaining(['email', 'sms']))
@@ -50,7 +50,7 @@ describe('messagingPlugin() under pravaha()', () => {
   })
 
   it('reads the sender’s name from the meta global in the default locale and its address from the configuration, and fills them in on every send', async () => {
-    expect(await emailSender(payload)).toEqual({
+    expect(await resolveEmailSender(payload)).toEqual({
       address: 'hello@example.com',
       name: 'Example Organization',
     })
@@ -64,16 +64,16 @@ describe('messagingPlugin() under pravaha()', () => {
   })
 
   it('gives the legal documents the configured contact address', async () => {
-    expect((await livePolicyValues(payload)).get('contactEmail')).toBe(
+    expect((await getLivePolicyValues(payload)).get('contactEmail')).toBe(
       'hello@example.com',
     )
   })
 
   it('describes the site in the message’s locale, with the site’s theme', async () => {
-    const es = await siteEmailContext(payload, 'es')
+    const es = await buildSiteEmailContext(payload, 'es')
     expect(es.site.name).toBe('Fundación de Ejemplo')
     expect(es.site.locale).toBe('es')
-    const en = await siteEmailContext(payload, 'en')
+    const en = await buildSiteEmailContext(payload, 'en')
     expect(en.site.name).toBe('Example Organization')
     expect(en.theme.colors).toBeDefined()
   })

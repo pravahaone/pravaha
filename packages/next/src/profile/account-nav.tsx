@@ -15,10 +15,13 @@ import { useTranslations } from 'next-intl'
 import { formatAdminURL } from 'payload/shared'
 
 import type { AccountNavRegistration } from '@pravahaone/core/plugin'
-import { currentUserCan } from '@pravahaone/core/react'
+import { hasListedCapability } from '@pravahaone/core/react'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
-import { avatarImageSrc, signInPath } from '@pravahaone/payload-profile/lib'
+import {
+  getAvatarImageSrc,
+  buildSignInPath,
+} from '@pravahaone/payload-profile/lib'
 import {
   Avatar,
   AvatarBadge,
@@ -42,7 +45,7 @@ import {
 
 import { useAccountNudges } from './account/account-nudges-context'
 import { IdenticonAvatarFallback } from './lib/identicon'
-import { NavIcon } from './nav-icon'
+import { NamedIcon } from './named-icon'
 
 /**
  * The header's account control: a sign-in icon when signed out, an avatar
@@ -97,7 +100,7 @@ export const AccountNav = ({
               'flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
               className,
             )}
-            render={<Link href={signInPath(locale)} />}
+            render={<Link href={buildSignInPath(locale)} />}
           >
             <CircleUserRound aria-hidden className="size-5" />
           </TooltipTrigger>
@@ -111,7 +114,7 @@ export const AccountNav = ({
 
   // The admin link shows to whoever may enter the panel, the capability
   // the panel itself checks.
-  const hasPanel = currentUserCan(user, 'core.panel')
+  const hasPanel = hasListedCapability(user, 'core.panel')
 
   return (
     <DropdownMenu>
@@ -133,7 +136,7 @@ export const AccountNav = ({
           <AvatarImage
             alt=""
             referrerPolicy="no-referrer"
-            src={avatarImageSrc(user)}
+            src={getAvatarImageSrc(user)}
           />
           <AvatarFallback>
             <IdenticonAvatarFallback subject={user} />
@@ -165,7 +168,7 @@ export const AccountNav = ({
             <AvatarImage
               alt=""
               referrerPolicy="no-referrer"
-              src={avatarImageSrc(user)}
+              src={getAvatarImageSrc(user)}
             />
             <AvatarFallback>
               <IdenticonAvatarFallback subject={user} />
@@ -231,13 +234,13 @@ export const AccountNav = ({
               !entry.capability ||
               [entry.capability]
                 .flat()
-                .some((capability) => currentUserCan(user, capability)),
+                .some((capability) => hasListedCapability(user, capability)),
           )
           .map((entry) => (
             <Item
               key={entry.href}
               href={`/${locale}${entry.href}`}
-              icon={<NavIcon name={entry.icon} />}
+              icon={<NamedIcon name={entry.icon} />}
             >
               {t(entry.label as Parameters<typeof t>[0])}
             </Item>

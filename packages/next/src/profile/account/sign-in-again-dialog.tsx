@@ -9,7 +9,7 @@ import {
   signOut,
   useSignInAgain,
 } from '@pravahaone/payload-profile/client/react'
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
 import { Button } from '@pravahaone/ui/components/ui/button'
 import {
@@ -20,7 +20,7 @@ import {
   DialogTitle,
 } from '@pravahaone/ui/components/ui/dialog'
 
-import { useAuthLocale } from '../auth-ui/locale'
+import { useAuthLocale } from '../auth-ui/auth-locale-provider'
 
 /**
  * The one answer, on every account tab, to a change refused for want of a
@@ -40,7 +40,7 @@ export const SignInAgainDialog = ({ locale }: { locale: string }) => {
       await signOut()
       // Full navigation: the session cookie just changed.
       window.location.assign(
-        `${signInPath(locale, pathname)}&${REAUTHENTICATION_QUERY_PARAM}=true`,
+        `${buildSignInPath(locale, pathname)}&${REAUTHENTICATION_QUERY_PARAM}=true`,
       )
     },
   })

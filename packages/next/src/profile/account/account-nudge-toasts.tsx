@@ -4,9 +4,12 @@ import { useEffect, useEffectEvent, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 
-import { localeLabelOf, type SiteLocale } from '@pravahaone/core'
+import { getLocaleLabel, type SiteLocale } from '@pravahaone/core'
 import { readStored, writeStored } from '@pravahaone/core/api'
-import { mayRemind, NUDGE_SNOOZE_MS } from '@pravahaone/payload-profile/lib'
+import {
+  shouldShowReminder,
+  NUDGE_SNOOZE_MS,
+} from '@pravahaone/payload-profile/lib'
 import { toast } from '@pravahaone/ui/components/feedback/toast-region'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
@@ -87,13 +90,13 @@ export const AccountNudgeToasts = ({
           onClick: goTo(`${accountArea}/preferences#account-regional`),
         },
         description: t('language.description', {
-          from: localeLabelOf(locales, localeResetFrom),
-          to: localeLabelOf(locales, defaultLocale),
+          from: getLocaleLabel(locales, localeResetFrom),
+          to: getLocaleLabel(locales, defaultLocale),
         }),
       })
     }
 
-    if (openOptional > 0 && mayRemind(reminders, Date.now())) {
+    if (openOptional > 0 && shouldShowReminder(reminders, Date.now())) {
       toast(t('steps.title'), {
         action: {
           label: t('steps.action'),

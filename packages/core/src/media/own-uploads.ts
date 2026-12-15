@@ -8,12 +8,12 @@ import {
 } from 'payload'
 
 import {
-  accessOf,
+  getAccessRegistry,
   canFieldLevel,
   MEDIA_MANAGE_CAPABILITY,
   MEDIA_UPLOAD_CAPABILITY,
-  ownerAccess,
-  userCanAny,
+  attachOwnerDeclaration,
+  hasAnyCapability,
 } from '../access'
 
 /**
@@ -21,16 +21,16 @@ import {
  * (Payload's `createdBy`). A `Where`, so an uploader's list narrows rather
  * than refusing. A file the system added (a seed, a migration) carries no
  * stamp and is `media.manage`'s alone. What an uploader may change on their
- * own file is what describes it; the rest is `managersWrite`, and the file
- * itself is `keepFileToManagers`'.
+ * own file is what describes it; the rest is `canManageMediaField`, and the file
+ * itself is `assertCanChangeFile`'.
  */
-export const ownUploadsOrAll: Access = ownerAccess(
+export const canUpdateMedia: Access = attachOwnerDeclaration(
   ({ req }) => {
     const { user } = req
     if (!user) return false
-    const access = accessOf(req)
-    if (userCanAny(access, user, MEDIA_MANAGE_CAPABILITY)) return true
-    if (userCanAny(access, user, MEDIA_UPLOAD_CAPABILITY)) {
+    const access = getAccessRegistry(req)
+    if (hasAnyCapability(access, user, MEDIA_MANAGE_CAPABILITY)) return true
+    if (hasAnyCapability(access, user, MEDIA_UPLOAD_CAPABILITY)) {
       const own: Where = { 'createdBy.value': { equals: user.id } }
       return own
     }
@@ -44,35 +44,37 @@ export const ownUploadsOrAll: Access = ownerAccess(
  * not a description of it. A file is shared by every page that shows it,
  * so its facts, its derived data and where it is filed are the library's.
  */
-export const managersWrite: FieldAccess = canFieldLevel(MEDIA_MANAGE_CAPABILITY)
+export const canManageMediaField: FieldAccess = canFieldLevel(
+  MEDIA_MANAGE_CAPABILITY,
+)
 
 /**
  * Payload's own upload fields, each named again only to give it
- * `managersWrite`: Payload merges a field of the same name into its own, as
+ * `canManageMediaField`: Payload merges a field of the same name into its own, as
  * an auth collection's `email` is restricted, so everything else about it
  * stays Payload's. `variants` is restricted whole; its fields are Payload's.
  * Without these, an uploader's update could point `url` or a variant's
  * `filename` at another file.
  */
-export const uploadFactsKeptByManagers = (): Field[] => [
+export const managerOnlyUploadFields = (): Field[] => [
   ...(['filename', 'mimeType', 'thumbnailURL', 'url'] as const).map(
     (name): Field => ({
       name,
       type: 'text',
-      access: { update: managersWrite },
+      access: { update: canManageMediaField },
     }),
   ),
   ...(['filesize', 'focalX', 'focalY', 'height', 'width'] as const).map(
     (name): Field => ({
       name,
       type: 'number',
-      access: { update: managersWrite },
+      access: { update: canManageMediaField },
     }),
   ),
   {
     name: 'variants',
     type: 'group',
-    access: { update: managersWrite },
+    access: { update: canManageMediaField },
     fields: [],
   },
 ]
@@ -84,7 +86,7 @@ type UploadEdits = {
   widthInPx?: unknown
 }
 
-const editsTheImage = (edits: unknown): boolean => {
+const isImageEdit = (edits: unknown): boolean => {
   if (!edits || typeof edits !== 'object') return false
   const { crop, focalPoint, heightInPx, widthInPx } = edits as UploadEdits
   return Boolean(crop || focalPoint || heightInPx || widthInPx)
@@ -101,7 +103,7 @@ const editsTheImage = (edits: unknown): boolean => {
  * and which the panel never sends. A write that overrides access (the
  * system's) is let through.
  */
-export const keepFileToManagers: CollectionBeforeOperationHook = ({
+export const assertCanChangeFile: CollectionBeforeOperationHook = ({
   args,
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- Payload marks the union's 'read' member; this reads 'update'
   operation,
@@ -112,8 +114,11 @@ export const keepFileToManagers: CollectionBeforeOperationHook = ({
   // an update whose arguments carry the new `filename`.
   const renaming = typeof (args as { filename?: unknown }).filename === 'string'
   if ((args as { overrideAccess?: boolean }).overrideAccess) return args
-  if (userCanAny(accessOf(req), req.user, MEDIA_MANAGE_CAPABILITY)) return args
-  if (renaming || req.file || editsTheImage(req.query?.uploadEdits)) {
+  if (
+    hasAnyCapability(getAccessRegistry(req), req.user, MEDIA_MANAGE_CAPABILITY)
+  )
+    return args
+  if (renaming || req.file || isImageEdit(req.query?.uploadEdits)) {
     throw new Forbidden(req.t)
   }
   const { data } = args as { data?: Record<string, unknown> }

@@ -13,8 +13,8 @@ import {
 import { fieldAffectsData } from 'payload/shared'
 
 import config from '../../dev/payload.config'
-import { accessOf, declareRoles } from '../../src/access'
-import { GRANTING } from '../../src/access/testing'
+import { getAccessRegistry, declareRoles } from '../../src/access'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 
 /**
  * The media library against a real database: the folders it is filed in,
@@ -71,7 +71,7 @@ const account = (name: string, role?: string) =>
       grants: role ? [{ note: 'test', role }] : [],
       password: 'int-test-password-1',
     } as never,
-    context: GRANTING,
+    context: GRANT_SUPERUSER_TEST_CONTEXT,
     overrideAccess: true,
   })
 
@@ -92,7 +92,7 @@ const callEndpoint = async (
 
 beforeAll(async () => {
   payload = await getPayload({ config })
-  declareRoles(accessOf(payload), 'mediafiles', [
+  declareRoles(getAccessRegistry(payload), 'mediafiles', [
     {
       key: 'uploader',
       label: 'Uploader',

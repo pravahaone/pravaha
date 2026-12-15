@@ -8,7 +8,7 @@ const isMissingStoreError = (error: unknown): boolean =>
   error instanceof Error &&
   /static generation store missing/i.test(error.message)
 
-const outsideARequestNothing = (act: () => void): void => {
+const ignoreMissingStoreError = (act: () => void): void => {
   try {
     act()
   } catch (error) {
@@ -26,7 +26,7 @@ const outsideARequestNothing = (act: () => void): void => {
  */
 export const nextRevalidate = {
   path: (path: string): void =>
-    outsideARequestNothing(() => revalidatePath(path)),
+    ignoreMissingStoreError(() => revalidatePath(path)),
   tag: (tag: string): void =>
-    outsideARequestNothing(() => revalidateTag(tag, { expire: 0 })),
+    ignoreMissingStoreError(() => revalidateTag(tag, { expire: 0 })),
 }

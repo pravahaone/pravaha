@@ -8,6 +8,6 @@ export default defineConfig({
       { code: 'es', label: 'Español' },
     ],
     defaultLocale: 'en',
-    timeZone: 'UTC',
+    timezone: 'UTC',
   },
 })

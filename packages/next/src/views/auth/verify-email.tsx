@@ -6,7 +6,12 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
 import type { ViewArgs } from '../shared/args'
-import { localeIn, pageMetadata, payloadOf, searchParam } from '../shared/site'
+import {
+  requireLocale,
+  createMetadataGenerator,
+  loadPayload,
+  getSearchParam,
+} from '../shared/site'
 
 /**
  * The page a verification mail opens, for a new account's address or a
@@ -22,15 +27,15 @@ export async function VerifyEmailPage({
   params,
   searchParams,
 }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const query = (await searchParams) ?? {}
-  const token = searchParam(query.token)
-  const callbackURL = searchParam(query.callbackURL)
+  const token = getSearchParam(query.token)
+  const callbackURL = getSearchParam(query.callbackURL)
   const [tPages, t, asked] = await Promise.all([
     getTranslations({ locale, namespace: 'profile.pages' }),
     getTranslations({ locale, namespace: 'profile.verifyEmail' }),
     token
-      ? describeEmailVerification(await payloadOf(config), token)
+      ? describeEmailVerification(await loadPayload(config), token)
       : undefined,
   ])
 
@@ -70,7 +75,7 @@ export async function VerifyEmailPage({
 }
 
 /** Returns the email verification page's title, never indexed. */
-export const generateVerifyEmailMetadata = pageMetadata(
+export const generateVerifyEmailMetadata = createMetadataGenerator(
   'profile.pages',
   'verifyEmail',
   { robots: { follow: false, index: false } },

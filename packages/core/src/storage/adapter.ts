@@ -1,7 +1,7 @@
 import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionConfig, Config, StorageAdapter } from 'payload'
 
-import { diskUploadsRefused } from '../env/storage'
+import { isDiskUploadRefused } from '../env/storage'
 import type { UploadRegistrations } from '../plugin/registry'
 import {
   withCleanUploads,
@@ -70,7 +70,7 @@ const withCleanImages = (
 }
 
 /** The registered upload collections no adapter stores: their files stay on disk. */
-const onDiskOf = (
+const getOnDiskCollections = (
   uploads: UploadRegistrations,
   adapters: readonly StorageAdapter[],
 ): string[] => {
@@ -83,14 +83,14 @@ const onDiskOf = (
 /**
  * Stops a build or a boot that would keep uploads on a disk the next
  * deploy discards, or that the site meant to keep in a bucket
- * (`diskUploadsRefused`), naming the collections and the adapters given:
+ * (`isDiskUploadRefused`), naming the collections and the adapters given:
  * every file sent there would be lost without a word.
  */
-const refuseLostUploads = (
+const assertNoUploadsOnDisk = (
   onDisk: readonly string[],
   adapters: readonly StorageAdapter[],
 ): void => {
-  if (onDisk.length === 0 || !diskUploadsRefused()) return
+  if (onDisk.length === 0 || !isDiskUploadRefused()) return
   const given = adapters.map((adapter) => adapter.name).join(', ') || 'none'
   throw new Error(
     `Storage: ${onDisk.join(', ')} would keep their files on the disk of ` +
@@ -200,8 +200,8 @@ export const withPravahaStorage = (
       private: [...uploads.private],
       public: [...uploads.public],
     }) ?? []
-  const onDisk = onDiskOf(uploads, adapters)
-  refuseLostUploads(onDisk, adapters)
+  const onDisk = getOnDiskCollections(uploads, adapters)
+  assertNoUploadsOnDisk(onDisk, adapters)
   const servesPrivate = (adapter: StorageAdapter) =>
     adapter.collections.some((slug) => uploads.private.has(slug))
   const cleaned = withCleanImages(config, uploads, storage)

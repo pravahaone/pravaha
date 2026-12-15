@@ -1,6 +1,6 @@
 import type { BasePayload, TypedLocale } from 'payload'
 
-import { mailTheme, type MailTheme } from '@pravahaone/theme'
+import { resolveMailTheme, type MailTheme } from '@pravahaone/theme'
 
 import type { PravahaConfig } from '../config'
 import { META_SLUG } from '../slugs'
@@ -30,5 +30,5 @@ export const mailSite = (
     })) as { siteName?: null | string }
     return { address: config.site.contactEmail, name: meta.siteName }
   },
-  theme: (now) => mailTheme(config.theme, now),
+  theme: (now) => resolveMailTheme(config.theme, now),
 })

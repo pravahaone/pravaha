@@ -16,9 +16,9 @@ import { AccountGate, useAccountUser } from './account-gate'
 import { CurrentSessionLine } from './current-session-line'
 import { DataExportSection } from './data-export-section'
 import { DeleteAccountSection } from './delete-account-section'
-import { NewAppSetup, offersNewAppSetup } from './new-app-setup'
+import { NewAppSetup, shouldOfferNewAppSetup } from './new-app-setup'
 import { SecurityCard } from './security-card'
-import { TurnOffTwoFactor } from './turn-off-two-factor'
+import { TurnOffTwoFactorForm } from './turn-off-two-factor-form'
 import { TwoFactorChannelSection } from './two-factor-channel-section'
 
 type SocialProvider = 'apple' | 'google'
@@ -123,7 +123,7 @@ const SecondFactors = ({
       {(user as { twoFactorMandatory?: boolean }).twoFactorMandatory ? (
         <>
           <p className="text-sm">{t('mandatory')}</p>
-          {offersNewAppSetup(
+          {shouldOfferNewAppSetup(
             user as {
               authenticatorApp?: boolean
               twoFactorMandatory?: boolean
@@ -133,7 +133,7 @@ const SecondFactors = ({
           ) : null}
         </>
       ) : user.twoFactorEnabled ? (
-        <TurnOffTwoFactor hasPassword={eligibility.hasPassword} />
+        <TurnOffTwoFactorForm hasPassword={eligibility.hasPassword} />
       ) : null}
       <div
         className="**:data-[slot=empty-content]:hidden"

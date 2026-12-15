@@ -105,7 +105,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
       'Crear y cambiar entidades legales: el nombre legal, el número de identificación fiscal, la dirección postal, la firma y el firmante que imprimen los recibos y las cartas de las sedes que las indican.',
     'location.capabilities.manageLocations':
       'Crear y cambiar los lugares desde los que opera la organización: nombre, dirección, teléfonos, lo que otros módulos guardan en una sede (sus ajustes de reservas, si allí se recogen los pedidos), a qué entidad legal pertenece y cuál es la sede principal.',
-    'location.capabilities.updateTimeZones':
+    'location.capabilities.updateTimezones':
       'Corregir la zona horaria de una sede ya guardada: cada sesión de la sede, incluidas las pasadas, conserva su hora de reloj en la zona corregida. Ningún rol la incluye: es del superusuario.',
     'location.roles.administrator.description':
       'Gestiona los lugares desde los que opera la organización y las entidades legales a las que pertenecen: añade y cambia sedes y lo que se repite en cada una, marca la sede principal y registra el nombre, el número de identificación fiscal, la dirección y el firmante de cada entidad legal. No nombra a nadie para ningún puesto: los roles, y dónde rigen, los asigna el superusuario.',
@@ -143,7 +143,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
       'Minutos entre dos lecturas de la conexión bancaria',
     'policy.contactEmail':
       'La dirección de correo de contacto de la organización',
-    'policy.donations': 'Donativos',
+    'policy.donations': 'Donaciones',
     'policy.failedMailDays':
       'Días que se conserva un correo que no se pudo enviar',
     'policy.formSubmissionsKeptDays':

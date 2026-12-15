@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
-import { accessOf, rolesHeld, SUPERUSER_ROLE } from '../access'
-import { bootstrapAdminEmails } from '../env'
+import { getAccessRegistry, getRolesHeld, SUPERUSER_ROLE } from '../access'
+import { getBootstrapAdminEmails } from '../env'
 import { GRANT_SUPERUSER_CONTEXT } from './grants'
 
 /**
@@ -21,7 +21,7 @@ import { GRANT_SUPERUSER_CONTEXT } from './grants'
  * `grants`, and say on their `context` that they may grant the role.
  */
 export const bootstrapAdmins = async (payload: Payload): Promise<void> => {
-  for (const email of bootstrapAdminEmails()) {
+  for (const email of getBootstrapAdminEmails()) {
     try {
       const user = await payload.findOne({
         collection: 'users',
@@ -52,7 +52,7 @@ export const bootstrapAdmins = async (payload: Payload): Promise<void> => {
       // Held, whether or not it is in force yet: a superuser who has not
       // enrolled in two-step verification is not granted it again.
       if (
-        rolesHeld(accessOf(payload), user).some(
+        getRolesHeld(getAccessRegistry(payload), user).some(
           (role) => role.key === SUPERUSER_ROLE,
         )
       ) {

@@ -6,10 +6,10 @@
  * @packageDocumentation
  */
 export { DonationsSection } from './donations-section'
-export { DONATION_PROFILE_BADGES, donorBadge } from './badges'
+export { DONATION_PROFILE_BADGES, createDonorBadge } from './badges'
 export { DONATION_ENRICHMENT_ITEMS } from './enrichment'
 export { DonateClient } from './donate-client'
-export { RecurringDonationHold } from './recurring-donation-hold'
+export { RecurringDonationGate } from './recurring-donation-gate'
 export { RecurringDonationSection } from './recurring-donation-section'
 export { useHasDonations } from './use-has-donations'
 export { VerifyClient } from './verify-client'

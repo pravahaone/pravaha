@@ -5,7 +5,10 @@
  *
  * @packageDocumentation
  */
-export { AccountReservationsPage, AccountRegistrationsPage } from './account'
+export {
+  AccountReservationsPage,
+  AccountRegistrationsPage,
+} from './account-reservations-page'
 export {
   checkInMetadata,
   CheckInPage,

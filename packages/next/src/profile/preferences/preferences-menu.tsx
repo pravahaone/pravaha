@@ -16,7 +16,7 @@ import { useTranslations } from 'next-intl'
 
 import {
   isLocaleCode,
-  localeLabelOf,
+  getLocaleLabel,
   swapLocaleInPath,
   type SiteLocale,
 } from '@pravahaone/core'
@@ -146,7 +146,7 @@ export const PreferencesMenu = ({
         }
         toast(
           t('languageSaved', {
-            language: localeLabelOf(locales, pending.to),
+            language: getLocaleLabel(locales, pending.to),
           }),
           {
             description: t('languageSavedDescription'),

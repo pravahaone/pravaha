@@ -56,11 +56,11 @@ export const resolveTheme = (
 }
 
 /**
- * A palette's light-mode colors as sRGB hex, for mail, which reads no CSS:
- * a declared palette's own, a shipped one's generated table, the default's
- * for any other.
+ * Returns a palette's light-mode colors as sRGB hex, for mail, which reads
+ * no CSS: a declared palette's own, a shipped one's generated table, or the
+ * default's for any other.
  */
-export const paletteColors = (
+export const getPaletteColors = (
   palette: string,
   declared?: null | readonly DeclaredPalette[],
 ): Record<PaletteColorToken, string> =>
@@ -78,23 +78,23 @@ const IDENTITY_MAIL: Record<Identity, DeclaredIdentity['mail']> = {
   editorial: { display: 'serif', radius: 0, ruleWidth: 2 },
 }
 
-/** A site's look as mail can wear it: the palette's colors as sRGB hex, and what mail keeps of the identity. */
+/** The look mail uses: the palette's hex colors and the identity's `mail`. */
 export type MailTheme = DeclaredIdentity['mail'] & {
   colors: Record<PaletteColorToken, string>
 }
 
 /**
- * The look for a site's choice, seasons and its own looks included:
- * mail sent while a seasonal palette is open wears it.
+ * Returns the look mail uses for a site's choice, its seasons and declared
+ * looks included: mail sent while a seasonal palette is open uses it.
  */
-export const mailTheme = (
+export const resolveMailTheme = (
   choice: ThemeChoice = {},
   now: Date = new Date(),
 ): MailTheme => {
   const { identity, palette } = resolveTheme(choice, now)
   const declared = choice.identities?.find((entry) => entry.value === identity)
   return {
-    colors: paletteColors(palette, choice.palettes),
+    colors: getPaletteColors(palette, choice.palettes),
     ...(isIdentity(identity)
       ? IDENTITY_MAIL[identity]
       : (declared?.mail ?? IDENTITY_MAIL.civic)),

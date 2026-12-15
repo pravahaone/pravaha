@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { formatPhoneDisplay } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -134,7 +134,7 @@ export const PhoneSection = ({
       description={t('description')}
     >
       <FormStatus
-        error={formError(act.error, t('unreachable'))}
+        error={getFormErrorMessage(act.error, t('unreachable'))}
         notice={act.isSuccess ? act.variables.notice : verified}
       />
 

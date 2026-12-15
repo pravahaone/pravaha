@@ -124,7 +124,7 @@ const cssComments = (text) =>
     match.index + match[0].length,
   ])
 
-const lineOf = (text, offset) => text.slice(0, offset).split('\n').length
+const getLine = (text, offset) => text.slice(0, offset).split('\n').length
 
 const findings = []
 /** The repository's own configs, beside the workspaces. */
@@ -146,7 +146,7 @@ for (const path of [...TOP, ...ROOTS.flatMap(walk)]) {
       const match = comment.match(pattern)
       if (!match) continue
       findings.push(
-        `${file}:${lineOf(text, start + match.index)}: history: ${what} in a comment ("${match[0]}"); state the rule and leave its history to the record`,
+        `${file}:${getLine(text, start + match.index)}: history: ${what} in a comment ("${match[0]}"); state the rule and leave its history to the record`,
       )
     }
   }

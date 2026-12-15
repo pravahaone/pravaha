@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { describeAccess, enforceTwoFactor } from '../src/env'
+import { describeAccess, shouldEnforceTwoFactor } from '../src/env'
 
 const original = { ...process.env }
 afterEach(() => {
@@ -19,40 +19,40 @@ const AGENTS_OFF = {
   mounted: () => false,
 }
 
-describe('enforceTwoFactor', () => {
+describe('shouldEnforceTwoFactor', () => {
   it('is on in production and off elsewhere when nothing says otherwise', () => {
     env({ ENFORCE_TWO_FACTOR: undefined, NODE_ENV: 'production' })
-    expect(enforceTwoFactor(undefined)).toBe(true)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(true)
     env({ NODE_ENV: 'development' })
-    expect(enforceTwoFactor(undefined)).toBe(false)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(false)
     env({ NODE_ENV: 'test' })
-    expect(enforceTwoFactor(undefined)).toBe(false)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(false)
     env({ NODE_ENV: undefined })
-    expect(enforceTwoFactor(undefined)).toBe(false)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(false)
   })
 
   it('takes the config over the default, and the environment over the config', () => {
     env({ ENFORCE_TWO_FACTOR: undefined, NODE_ENV: 'production' })
-    expect(enforceTwoFactor(false)).toBe(false)
+    expect(shouldEnforceTwoFactor(false)).toBe(false)
     env({ NODE_ENV: 'development' })
-    expect(enforceTwoFactor(true)).toBe(true)
+    expect(shouldEnforceTwoFactor(true)).toBe(true)
 
     env({ ENFORCE_TWO_FACTOR: 'false', NODE_ENV: 'production' })
-    expect(enforceTwoFactor(true)).toBe(false)
+    expect(shouldEnforceTwoFactor(true)).toBe(false)
     env({ ENFORCE_TWO_FACTOR: 'true', NODE_ENV: 'development' })
-    expect(enforceTwoFactor(false)).toBe(true)
+    expect(shouldEnforceTwoFactor(false)).toBe(true)
   })
 
   it('reads yes and no as every other switch does', () => {
     env({ ENFORCE_TWO_FACTOR: 'yes', NODE_ENV: 'development' })
-    expect(enforceTwoFactor(undefined)).toBe(true)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(true)
     env({ ENFORCE_TWO_FACTOR: 'No', NODE_ENV: 'production' })
-    expect(enforceTwoFactor(undefined)).toBe(false)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(false)
   })
 
   it('ignores a value it cannot read: a typo must not switch it off', () => {
     env({ ENFORCE_TWO_FACTOR: 'nope', NODE_ENV: 'production' })
-    expect(enforceTwoFactor(undefined)).toBe(true)
+    expect(shouldEnforceTwoFactor(undefined)).toBe(true)
     const report = describeAccess({
       ...AGENTS_OFF,
       configured: undefined,

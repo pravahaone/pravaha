@@ -2,11 +2,11 @@ import type { StaticImageData } from 'next/image'
 import NextImage from 'next/image'
 import { cn } from 'cn'
 
-import { sitePathOf } from '@pravahaone/payload-content/lib'
+import { getSitePath } from '@pravahaone/payload-content/lib'
 
+import type { MediaProps as MediaProps } from './media-props'
 import { SizedImage } from './sized-image'
-import { sourcesOf } from './sources'
-import type { Props as MediaProps } from './types'
+import { getImageSources } from './sources'
 
 // Shown while an image loads when its document carries no preview of its
 // own (`blurDataURL`, made on upload): an SVG, or a file uploaded before
@@ -50,22 +50,18 @@ export function ImageMedia(props: MediaProps) {
     const cacheTag = resource.updatedAt
 
     /*
-      Relative, never prefixed with the site's own origin. An absolute
-      same-origin url makes Next's image optimizer treat the media as a remote
-      image and fetch the site over HTTP from itself; Next 16's SSRF protection
-      refuses any remote URL that resolves to a private IP, so every image on
-      localhost fails with "upstream image … hostname resolved to private IP".
-      A relative path is a local image: no self-fetch, no SSRF check, matched
-      by `images.localPatterns` (`/api/media/file/**`) in the Next config.
-      `dangerouslyAllowLocalIP` is the wrong fix, because it disables a real
-      protection for every remote image, in production too. Payload writes
-      its own file route absolute once the config has a `serverURL`, so the
-      path is taken back out of it (`sitePathOf`).
-
-      An already-absolute url from an S3 or CDN storage adapter passes
-      through as-is, and `remotePatterns` governs it.
+      A relative path, never prefixed with the site's own origin: Next's
+      image optimizer treats an absolute same-origin URL as a remote image
+      and fetches the site from itself, and Next 16 refuses a remote URL
+      that resolves to a private IP, so every image on localhost fails. A
+      relative path is a local image, matched by `images.localPatterns`
+      (`/api/media/file/**`); `dangerouslyAllowLocalIP` would disable that
+      protection for every remote image. Payload writes its file route
+      absolute once the config has a `serverURL`, so the path is taken back
+      out of it (`getSitePath`). An absolute URL from a storage adapter
+      passes through, under `remotePatterns`.
     */
-    src = `${sitePathOf(url ?? '')}?${cacheTag}`
+    src = `${getSitePath(url ?? '')}?${cacheTag}`
   }
 
   const loading = loadingFromProps || (!priority ? 'lazy' : undefined)
@@ -85,7 +81,7 @@ export function ImageMedia(props: MediaProps) {
         loading={loading}
         priority={priority}
         sizes={sizes}
-        sources={sourcesOf(resource)}
+        sources={getImageSources(resource)}
         width={width}
       />
     ) : (

@@ -3,25 +3,25 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 
 import {
-  listableEntry,
-  searchableOf,
+  getListableEntry,
+  getSearchableRegistrations,
 } from '@pravahaone/payload-content/registries'
-import { listingItemsOf } from '@pravahaone/payload-content/server/listing'
+import { getCollectionListingItems } from '@pravahaone/payload-content/server/listing'
 import { RESERVATION_PATHS } from '@pravahaone/payload-reservation'
 
 import config from '../../dev/reservation.config'
 import {
-  accessOf,
-  capabilityScope,
-  declarationOf,
-  userHasPermissionIn,
+  getAccessRegistry,
+  getCapabilityScope,
+  getAccessDeclaration,
+  hasCapabilityInModule,
 } from '../../src/access'
 import { grantRole, revokeRole } from '../../src/cli/users'
 import {
-  accountNavOf,
-  livePolicyFeatures,
-  pravahaRegistry,
-  reservedPathsOf,
+  getAccountNav,
+  getLivePolicyFeatures,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -41,7 +41,7 @@ afterAll(async () => {
 
 describe('reservationPlugin() under pravaha()', () => {
   it('declares the capabilities and roles', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'reservation.manageBookings',
       'reservation.confirmStays',
@@ -62,8 +62,8 @@ describe('reservationPlugin() under pravaha()', () => {
       twoFactor: false,
     })
     expect(
-      userHasPermissionIn(
-        accessOf(payload),
+      hasCapabilityInModule(
+        getAccessRegistry(payload),
         { grants: [{ role: 'reservation:free-stay' }] },
         'reservation',
       ),
@@ -178,8 +178,8 @@ describe('reservationPlugin() under pravaha()', () => {
     })) as unknown as { grants: { locations?: unknown[] }[] }
     expect(saved.grants[0]!.locations ?? []).toEqual([])
     expect(
-      capabilityScope(
-        accessOf(payload),
+      getCapabilityScope(
+        getAccessRegistry(payload),
         saved,
         'reservation.coordinateStaysAt',
       ),
@@ -267,13 +267,13 @@ describe('reservationPlugin() under pravaha()', () => {
 
   it('reserves its paths and registers its account entries', () => {
     for (const path of RESERVATION_PATHS) {
-      expect(reservedPathsOf(payload.config)).toContainEqual([
+      expect(getReservedPaths(payload.config)).toContainEqual([
         path,
         'reservation',
       ])
     }
     expect(
-      accountNavOf(payload.config, 'account').map((entry) => entry.href),
+      getAccountNav(payload.config, 'account').map((entry) => entry.href),
     ).toEqual(
       expect.arrayContaining([
         '/account/reservations',
@@ -281,30 +281,30 @@ describe('reservationPlugin() under pravaha()', () => {
       ]),
     )
     expect(
-      accountNavOf(payload.config, 'avatar').map((entry) => entry.href),
+      getAccountNav(payload.config, 'avatar').map((entry) => entry.href),
     ).toEqual(expect.arrayContaining(['/events/check-in', '/stays/check-in']))
   })
 
   it('declares each collection to the access audit for what it is', () => {
-    const { own } = pravahaRegistry(payload.config).defaultAccess
-    const kindOf = (key: string) => declarationOf(own.get(key))?.kind
-    expect(kindOf('collections.events.read')).toBe('published')
-    expect(kindOf('collections.registrations.read')).toBe('owner')
-    expect(kindOf('collections.registrations.create')).toBe('capability')
-    expect(kindOf('collections.reservations.read')).toBe('owner')
-    expect(kindOf('collections.reservations.create')).toBe('capability')
-    expect(kindOf('collections.stay-rooms.read')).toBe('capability')
-    expect(kindOf('collections.waiver-snapshots.create')).toBe('nobody')
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
+    const getKind = (key: string) => getAccessDeclaration(own.get(key))?.kind
+    expect(getKind('collections.events.read')).toBe('published')
+    expect(getKind('collections.registrations.read')).toBe('owner')
+    expect(getKind('collections.registrations.create')).toBe('capability')
+    expect(getKind('collections.reservations.read')).toBe('owner')
+    expect(getKind('collections.reservations.create')).toBe('capability')
+    expect(getKind('collections.stay-rooms.read')).toBe('capability')
+    expect(getKind('collections.waiver-snapshots.create')).toBe('nobody')
   })
 
   it('lists its events in the site’s search and listings, and the posts that name one', async () => {
-    const events = searchableOf(payload.config).find(
+    const events = getSearchableRegistrations(payload.config).find(
       (entry) => entry.collection === 'events',
     )
     expect(events?.href(['en', 'es'], 'open-day', 'es')).toBe(
       '/es/events/open-day',
     )
-    const listed = listableEntry(payload.config, 'events')
+    const listed = getListableEntry(payload.config, 'events')
     expect(listed?.fields.schedule).toEqual({
       end: 'endTime',
       start: 'startTime',
@@ -380,9 +380,9 @@ describe('reservationPlugin() under pravaha()', () => {
     })
     await post('Draft', { _status: 'draft', kind: 'report' })
     // As the event's page reads them: newest first, published only.
-    const posts = listableEntry(payload.config, 'posts')!
+    const posts = getListableEntry(payload.config, 'posts')!
     expect(posts.filters?.map(({ name }) => name)).toContain('event')
-    const named = await listingItemsOf(payload, posts, {
+    const named = await getCollectionListingItems(payload, posts, {
       limit: 50,
       locale: 'en',
       sort: 'newest',
@@ -395,13 +395,13 @@ describe('reservationPlugin() under pravaha()', () => {
   })
 
   it('reports its hours and wallets, and offers no wallet it was not given', async () => {
-    const domains = pravahaRegistry(payload.config).describers.map(
+    const domains = requirePravahaRegistry(payload.config).describers.map(
       (describer) => describer({}).domain,
     )
     expect(domains).toEqual(
       expect.arrayContaining(['reservation', 'apple wallet', 'google wallet']),
     )
-    const features = await livePolicyFeatures(payload)
+    const features = await getLivePolicyFeatures(payload)
     expect(features).not.toContain('appleWallet')
     expect(features).not.toContain('googleWallet')
   })

@@ -63,7 +63,7 @@ offer it. Its database tables are named as before, after the collection
 that uses it. Two different blocks under one slug stop the server at
 start, and so does a set no field reads, which is usually a misspelled set
 name. A blocks field of a module's own reads a set with
-`blockSet(payloadConfig, 'page')`.
+`getBlockSet(payloadConfig, 'page')`.
 
 Then name the renderer for the block's slug in your section registry, as
 below.
@@ -186,6 +186,6 @@ from `@pravahaone/payload-content/registries`. A registration gives:
 `location.name` for an event. The agenda and the cards show it.
 
 The module registers pages, posts, the editorial records and albums. The
-reservation module registers events. `listingItems` from
+reservation module registers events. `getListingItems` from
 `@pravahaone/payload-content/server` runs the query and maps each document
 to a `ListingItem`.

@@ -1,39 +1,40 @@
 import {
   HONORIFIC_PREFIX_OPTIONS,
-  honorificLabel,
+  getHonorificLabel,
   type HonorificOption,
 } from '@pravahaone/payload-profile/labels'
 import type { User } from '@pravahaone/payload-profile/types'
+import type { ShippingAddressInput } from '@pravahaone/payload-store/lib'
 
 /**
- * Initial values for the checkout's "add a new address" form, in the
- * ecommerce plugin's own address field names, which differ from the
- * profile's address rows and are not a shared type. The binding's, which
- * holds both: the store reads no profile.
+ * Initial values for the checkout's "add a new address" form: the order's
+ * address parts (`ShippingAddressInput`), and the phone the order is
+ * reached at.
  */
-export type CheckoutAddressPrefill = {
-  addressLine1?: string
-  addressLine2?: string
-  city?: string
-  country?: string
-  firstName?: string
-  lastName?: string
+export type CheckoutAddressPrefill = Partial<ShippingAddressInput> & {
   phone?: string
-  postalCode?: string
-  state?: string
-  title?: string
 }
 
+/** The parts of a profile address the checkout form copies, by name. */
+const COPIED_PARTS = [
+  'streetAddress',
+  'extendedAddress',
+  'dependentLocality',
+  'locality',
+  'region',
+  'postalCode',
+] as const
+
 /**
- * The checkout address form prefilled from the signed-in customer's
- * profile: their name and honorific, the primary phone and the primary
- * address (the first row when none is marked). Empty for a customer with
- * nothing saved; never throws. The country is prefilled only when it is
- * among `countries`, the ones the checkout ships to (the ecommerce
- * plugin's `defaultCountries`, which the address step reads), since a
- * silently wrong country is worse than a blank picker; none are given, no
- * country is. The title is labeled from `titles`, the site's (the
- * built-in ones unless given). `company` has no profile analog.
+ * Returns the checkout address form prefilled from the signed-in customer's
+ * profile: the recipient from their honorific and name, the primary phone
+ * and every part of the primary address (the first when none is marked).
+ * Empty for a customer with nothing saved; never throws.
+ *
+ * The country is prefilled only when it is among `countries`, the ones the
+ * checkout ships to, since a wrong country is worse than an empty picker;
+ * with no `countries`, no country is. The honorific is labeled from
+ * `titles`, the site's (the built-in ones unless given).
  */
 export const prefillCheckoutAddress = (
   user: User,
@@ -51,23 +52,21 @@ export const prefillCheckoutAddress = (
 
   const prefill: CheckoutAddressPrefill = {}
 
-  if (user.givenName?.trim()) prefill.firstName = user.givenName.trim()
-  if (user.familyName?.trim()) prefill.lastName = user.familyName.trim()
-  const honorificPrefixLabel = honorificLabel(user.honorificPrefix, titles)
-  if (honorificPrefixLabel) prefill.title = honorificPrefixLabel
+  const recipient = [
+    getHonorificLabel(user.honorificPrefix, titles),
+    user.givenName?.trim(),
+    user.familyName?.trim(),
+  ]
+    .filter(Boolean)
+    .join(' ')
+  if (recipient) prefill.recipient = recipient
   if (primaryPhone?.number) prefill.phone = primaryPhone.number
 
   if (primaryAddress) {
-    if (primaryAddress.streetAddress) {
-      prefill.addressLine1 = primaryAddress.streetAddress
+    for (const part of COPIED_PARTS) {
+      const value = primaryAddress[part]
+      if (value) prefill[part] = value
     }
-    if (primaryAddress.extendedAddress) {
-      prefill.addressLine2 = primaryAddress.extendedAddress
-    }
-    if (primaryAddress.city) prefill.city = primaryAddress.city
-    if (primaryAddress.state) prefill.state = primaryAddress.state
-    if (primaryAddress.postalCode)
-      prefill.postalCode = primaryAddress.postalCode
     if (primaryAddress.country && countries.includes(primaryAddress.country)) {
       prefill.country = primaryAddress.country
     }

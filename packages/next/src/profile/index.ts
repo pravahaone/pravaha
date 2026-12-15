@@ -7,11 +7,11 @@
 export { AccountNav } from './account-nav'
 export { AuthUIProvider } from './auth-ui/auth-ui-provider'
 export { AuthUIView } from './auth-ui/auth-ui-view'
-export { AuthLocaleProvider } from './auth-ui/locale'
-export { TermsTick, type LegalLinks } from './auth-ui/terms-tick'
+export { AuthLocaleProvider } from './auth-ui/auth-locale-provider'
+export { TermsCheckbox, type LegalLinks } from './auth-ui/terms-checkbox'
 export { useAccountUser, AccountGate } from './account/account-gate'
 export { AccountNudgeToasts } from './account/account-nudge-toasts'
-export { DeviceZone } from './account/device-zone'
+export { DeviceTimezonePrompt } from './account/device-timezone-prompt'
 export {
   HonorificsProvider,
   useHonorificPrefixOptions,
@@ -27,13 +27,13 @@ export { AccountShell } from './account/account-shell'
 export { AddEmailClient } from './account/add-email-client'
 export { AddEmailDialog } from './account/add-email-dialog'
 export {
-  emptyPostalAddress,
+  createEmptyPostalAddress,
   PostalAddressFields,
-  postalAddressForEdit,
-  postalAddressForSave,
-  postalAddressLine,
-  postalAddressProblems,
-  problemsAfterEdit,
+  resolvePostalAddressSubdivision,
+  normalizePostalAddress,
+  formatOneLinePostalAddress,
+  getPostalAddressProblems,
+  omitEditedProblems,
   type PostalAddressProblems,
   type PostalAddressValue,
 } from './account/postal-address-fields'
@@ -78,4 +78,4 @@ export { LinkErrorToast } from './auth/link-error-toast'
 export { RouteAuthGate } from './auth/route-auth-gate'
 export { useAuthErrorMessage } from './hooks/use-auth-error-message'
 export { IdenticonAvatarFallback } from './lib/identicon'
-export { NavIcon } from './nav-icon'
+export { NamedIcon } from './named-icon'

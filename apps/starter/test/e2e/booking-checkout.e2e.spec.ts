@@ -128,7 +128,7 @@ test.describe('a registration paid through Stripe', () => {
   }
 
   /** The registration's money, as stored. */
-  const paymentOf = async (id: number | string) => {
+  const getPayment = async (id: number | string) => {
     const payload = await getPayloadClient()
     const registration = await payload.findByID({
       collection: 'registrations',
@@ -163,7 +163,7 @@ test.describe('a registration paid through Stripe', () => {
       )
       expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
-    expect(await paymentOf(id)).toMatchObject({
+    expect(await getPayment(id)).toMatchObject({
       amountPaid: 2500,
       entries: [
         {
@@ -209,7 +209,7 @@ test.describe('a registration paid through Stripe', () => {
       },
     )
     expect(completed.status()).toBe(200)
-    expect(await paymentOf(id)).toMatchObject({
+    expect(await getPayment(id)).toMatchObject({
       amountPaid: 0,
       status: 'processing',
       processingPaymentId: intent.id,
@@ -248,7 +248,7 @@ test.describe('a registration paid through Stripe', () => {
       )
       expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
-    expect(await paymentOf(id)).toMatchObject({
+    expect(await getPayment(id)).toMatchObject({
       amountPaid: 2500,
       entries: [
         {

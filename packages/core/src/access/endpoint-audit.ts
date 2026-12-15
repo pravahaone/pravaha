@@ -25,27 +25,27 @@ const ENDPOINT_CALLERS = [
 const CAPABILITY = /^[a-z][a-z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/
 
 /** `root GET /quick-search`, `collections.donations POST /:id/send-receipt`. */
-const keyOf = (scope: string, endpoint: Endpoint): string =>
+const getEndpointKey = (scope: string, endpoint: Endpoint): string =>
   `${scope} ${endpoint.method.toUpperCase()} ${endpoint.path}`
 
-const endpointsOf = (endpoints: unknown): Endpoint[] =>
+const getEndpoints = (endpoints: unknown): Endpoint[] =>
   Array.isArray(endpoints) ? (endpoints as Endpoint[]) : []
 
 /**
  * Every endpoint the config mounts as the last plugin left it, before Payload
  * adds its REST, auth and upload routes, which access and deny-by-default access govern.
  */
-export const mountedEndpoints = (config: Config): string[] =>
+export const getMountedEndpoints = (config: Config): string[] =>
   [
-    ...endpointsOf(config.endpoints).map((e) => keyOf('root', e)),
+    ...getEndpoints(config.endpoints).map((e) => getEndpointKey('root', e)),
     ...(config.collections ?? []).flatMap((collection) =>
-      endpointsOf(collection.endpoints).map((e) =>
-        keyOf(`collections.${collection.slug}`, e),
+      getEndpoints(collection.endpoints).map((e) =>
+        getEndpointKey(`collections.${collection.slug}`, e),
       ),
     ),
     ...(config.globals ?? []).flatMap((global) =>
-      endpointsOf(global.endpoints).map((e) =>
-        keyOf(`globals.${global.slug}`, e),
+      getEndpoints(global.endpoints).map((e) =>
+        getEndpointKey(`globals.${global.slug}`, e),
       ),
     ),
   ].sort()
@@ -55,7 +55,7 @@ export type EndpointEntry = string | { when: string; who: string }
 
 /** An endpoint the inventory and the config disagree on. */
 export type EndpointFinding = {
-  /** The endpoint, keyed as `mountedEndpoints` keys it. */
+  /** The endpoint, keyed as `getMountedEndpoints` keys it. */
   endpoint: string
   /** What is wrong with it, in a sentence. */
   detail: string

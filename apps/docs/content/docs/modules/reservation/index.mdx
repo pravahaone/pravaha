@@ -12,7 +12,8 @@ for a stay in a room at one of your locations. It is the plugin
 - Stays in rooms at a location, confirmed by a coordinator (`stays: true`)
 - A ticket with a QR code, in email and in Apple Wallet or Google Wallet
 - A check-in desk on the site for events, and one for each house that takes stays
-- Prices paid online through Stripe or settled on arrival, with an optional gift
+- Prices paid online through Stripe or settled on arrival, with an optional
+  donation
 - Calendar files for every event and for each location
 - Suggested guest names, and a guest linked to a related person's account
 
@@ -23,7 +24,7 @@ The module's pages, by task:
 - [Stays](/docs/modules/reservation/stays): take and confirm stay requests,
   offer a bed with a registration, book for a hosted guest
 - [Prices and payments](/docs/modules/reservation/payments): set a price,
-  take the money online or on arrival, ask staff to vouch, invite a gift
+  take the money online or on arrival, ask staff to vouch, invite a donation
 - [Tickets and messages](/docs/modules/reservation/tickets): the ticket,
   what each guest is emailed, and phone wallets
 - [Related people on a booking](/docs/modules/reservation/related-people):
@@ -47,9 +48,9 @@ stays.
 The starter's config:
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
+import { createRolePermissions } from '@pravahaone/core/access'
 import { LOCATION_PERMISSIONS, locationPlugin } from '@pravahaone/payload-location'
-import { holdersOf } from '@pravahaone/core/plugin'
+import { createHolderRecipients } from '@pravahaone/core/plugin'
 import {
   RESERVATION_PERMISSIONS,
   RESERVATION_LOCATION_PERMISSIONS,
@@ -58,19 +59,19 @@ import {
 
 plugins: [
   locationPlugin({
-    access: fromRoles(LOCATION_PERMISSIONS),
+    access: createRolePermissions(LOCATION_PERMISSIONS),
     collections: ['pages', 'posts'],
   }),
   reservationPlugin({
-    access: fromRoles(RESERVATION_PERMISSIONS, {
+    access: createRolePermissions(RESERVATION_PERMISSIONS, {
       byLocation: RESERVATION_LOCATION_PERMISSIONS,
     }),
     notify: {
-      bookings: holdersOf(
+      bookings: createHolderRecipients(
         RESERVATION_PERMISSIONS.manageBookings,
         RESERVATION_PERMISSIONS.coordinateEventsAt,
       ),
-      stays: holdersOf(
+      stays: createHolderRecipients(
         RESERVATION_PERMISSIONS.confirmStays,
         RESERVATION_PERMISSIONS.coordinateStaysAt,
       ),
@@ -80,8 +81,8 @@ plugins: [
 ]
 ```
 
-`fromRoles` answers each permission from the roles a person holds, and
-`holdersOf` lists the email addresses of whoever may act at the booking's
+`createRolePermissions` answers each permission from the roles a person holds, and
+`createHolderRecipients` lists the email addresses of whoever may act at the booking's
 location. Under Pravaha, [core](/docs/modules/core) registers the module's
 roles, paths, account entries and boot report. It also adds events to the
 site's search and listings when the [content](/docs/modules/content) plugin
@@ -101,7 +102,7 @@ is installed.
 | `deadlines.selfServiceHours`       | `number`                                      | Hours before a booking starts after which a guest can no longer change or cancel it. A location or an event may set its own. See [The self-service deadline](#the-self-service-deadline). Default `48`                                      |
 | `deadlines.reminderHoursBefore`    | `number`                                      | Hours before a registration's first session that its reminder is emailed. An event may set its own. Default `48`                                                                                                                            |
 | `deadlines.pendingStayHours`       | `number \| null`                              | Hours after which a stay request nobody has confirmed is cancelled. A stay booked with a registration never lapses                                                                                                                          |
-| `gifts`                            | `boolean`                                     | Whether a price paid now may invite a gift beside it. On by default when `@pravahaone/payload-donation` is among the plugins, since that plugin records the gift                                                                            |
+| `donationsWithBookings`            | `boolean`                                     | Whether a price paid now may invite a donation beside it. On by default when `@pravahaone/payload-donation` is among the plugins, since that plugin records the donation                                                                    |
 | `links.donate`                     | `string`                                      | A path or URL of your donation page. Every ticket and registration email links to it                                                                                                                                                        |
 | `largestParty`                     | `number \| null`                              | The most people one registration may bring, the registrant counted, unless the event sets its own. Default 10. Staff may go past it with a reason                                                                                                       |
 | `ageOfMajority`                    | `number`                                      | The age below which a person in a party counts as a minor. Pass the same value as the profile plugin's `memberPolicy`. Default `18`                                                                                                         |
@@ -109,11 +110,11 @@ is installed.
 | `overrides.*`                      | `CollectionOverride`                          | Change a collection: `events`, `registrations`, `waiverSnapshots`, and with stays `reservations`, `schedules`, `stayRooms`, `stayTypes`. Each is `({ defaultCollection }) => CollectionConfig`. Changing the slug is refused                        |
 | `relatedPeople` | `(req) => Promise<{ id, name }[]>` | The people a signed-in member may add to a booking by their account. Core passes the profile's related people when the profile plugin is installed and you pass none. A row picked from them links to that account |
 | `retention.hostedGuestContactDays` | `number \| false`                             | Days after a booking ends that a hosted guest's email, phone and address are cleared. The name stays. `false` keeps them. Default `365`                                                                                                     |
-| `slugs.*`                          | `string`                                      | The site's collections the module reads: `users`, `media`, `legalDocuments` (`legal-documents`), `posts` and `albums`, each by its usual slug                                                                                               |
+| `slugMap.*`                        | `string`                                      | The site's collections the module reads: `users`, `media`, `legalDocuments` (`legal-documents`), `posts` and `albums`, each by its usual slug                                                                                               |
 | `wallet.*`                         | `object`                                      | The phone wallets a ticket may be added to: `apple`, `google`, and the pass art `logo` and `icon`. See [Add a ticket to a phone's wallet](/docs/modules/reservation/tickets#add-a-ticket-to-a-phones-wallet)                                |
 
 A Pravaha site reads four of these from the environment. The starter
-passes each through core's `envCount`, which accepts only a whole number
+passes each through core's `parseEnvCount`, which accepts only a whole number
 above zero:
 
 | Variable                                    | Option                          |
@@ -200,5 +201,5 @@ The hours come from the first of these that is set:
 | Registration | The event's, then its location's, then `deadlines.selfServiceHours`          |
 
 A stay booked with a registration follows the event's deadline.
-`withinSelfServiceWindow` in `@pravahaone/payload-reservation/lib` is the
+`isWithinSelfServiceWindow` in `@pravahaone/payload-reservation/lib` is the
 check, for a page that wants to show it before the guest asks.

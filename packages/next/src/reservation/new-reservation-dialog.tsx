@@ -12,10 +12,10 @@ import {
   requestStay,
   type StayLocation,
 } from '@pravahaone/payload-reservation/api'
-import { nightsBetween } from '@pravahaone/payload-reservation/lib'
+import { countNights } from '@pravahaone/payload-reservation/lib'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
 import {
-  refuseForm,
+  showFormError,
   useFormValues,
   usePravahaForm,
 } from '@pravahaone/ui/components/form/form'
@@ -29,14 +29,17 @@ import {
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
 
-import { nowOnClock, onClock } from './house-clock'
+import {
+  formatNowInTimezone,
+  parseDateTimeLocalInTimezone,
+} from './datetime-local'
 import { DeclaredMethodField } from './how-to-pay'
 import { PriceChooser, PriceSummary } from './price-chooser'
 import {
   NO_STAY_DETAILS,
-  stayDetailsBody,
+  buildStayDetailsBody,
   StayDetailsFields,
-  stayDetailsProblem,
+  getStayDetailsProblem,
   type StayDetails,
 } from './stay-details-fields'
 
@@ -47,7 +50,7 @@ type StayRequest = {
   chosenAmount: null | number
   declaredMethod: string
   details: StayDetails
-  gift: number
+  donation: number
   locationId: string
   waiverAccepted: boolean
 }
@@ -58,7 +61,7 @@ const NO_REQUEST: StayRequest = {
   chosenAmount: null,
   declaredMethod: '',
   details: NO_STAY_DETAILS,
-  gift: 0,
+  donation: 0,
   locationId: '',
   waiverAccepted: false,
 }
@@ -109,7 +112,7 @@ export const NewReservationDialog = ({
   const browserZone = useTimeZone() ?? 'UTC'
   const zoneAt = (locationId: string) =>
     (locations ?? []).find((location) => String(location.id) === locationId)
-      ?.timeZone ?? browserZone
+      ?.timezone ?? browserZone
 
   const { user } = useAccountUser()
   const form = usePravahaForm({
@@ -122,17 +125,23 @@ export const NewReservationDialog = ({
       const several = stayTypesAt(value.locationId).length > 1
       try {
         const outcome = await requestStay({
-          ...stayDetailsBody(value.details),
+          ...buildStayDetailsBody(value.details),
           chosenAmount: several ? null : value.chosenAmount,
           declaredMethod: (!several && value.declaredMethod) || undefined,
-          endTime: onClock(value.checkOut, zoneAt(value.locationId)),
-          gift: value.gift > 0 ? value.gift : undefined,
+          endTime: parseDateTimeLocalInTimezone(
+            value.checkOut,
+            zoneAt(value.locationId),
+          ),
+          donation: value.donation > 0 ? value.donation : undefined,
           locationId: value.locationId,
-          startTime: onClock(value.checkIn, zoneAt(value.locationId)),
+          startTime: parseDateTimeLocalInTimezone(
+            value.checkIn,
+            zoneAt(value.locationId),
+          ),
           waiverAccepted: value.waiverAccepted,
         })
         if (!outcome.ok) {
-          refuseForm(
+          showFormError(
             formApi,
             refusal(outcome.refused, t('errors.submitFailed')),
           )
@@ -142,7 +151,7 @@ export const NewReservationDialog = ({
         setOpen(false)
         formApi.reset()
       } catch {
-        refuseForm(formApi, t('errors.submitFailed'))
+        showFormError(formApi, t('errors.submitFailed'))
       }
     },
     validators: {
@@ -151,14 +160,17 @@ export const NewReservationDialog = ({
           return t('errors.locationAndDates')
         }
         const zone = zoneAt(value.locationId)
-        if (Date.parse(onClock(value.checkIn, zone)) < Date.now()) {
+        if (
+          Date.parse(parseDateTimeLocalInTimezone(value.checkIn, zone)) <
+          Date.now()
+        ) {
           return t('errors.checkInPast')
         }
         if (value.checkOut <= value.checkIn) {
           return t('errors.checkOutBeforeCheckIn')
         }
         return (
-          stayDetailsProblem(value.details, {
+          getStayDetailsProblem(value.details, {
             incomplete: tParty('incomplete'),
             purpose: tForm('errors.purpose'),
             purposeOther: tForm('errors.purposeOther'),
@@ -186,7 +198,7 @@ export const NewReservationDialog = ({
   const house = (locations ?? []).find(
     (location) => String(location.id) === values.locationId,
   )
-  const minCheckIn = nowOnClock(zone)
+  const minCheckIn = formatNowInTimezone(zone)
   const noLocationsOpen = locations?.length === 0
 
   return (
@@ -291,21 +303,23 @@ export const NewReservationDialog = ({
                 <PriceChooser
                   chosen={values.chosenAmount}
                   currency={currency}
-                  gift={values.gift}
+                  donation={values.donation}
                   guestCount={values.details.party.length + 1}
                   idPrefix="stay"
                   nights={
                     values.checkIn && values.checkOut
-                      ? nightsBetween(
-                          onClock(values.checkIn, zone),
-                          onClock(values.checkOut, zone),
+                      ? countNights(
+                          parseDateTimeLocalInTimezone(values.checkIn, zone),
+                          parseDateTimeLocalInTimezone(values.checkOut, zone),
                         )
                       : 1
                   }
                   onChosen={(amount) =>
                     form.setFieldValue('chosenAmount', amount)
                   }
-                  onGift={(amount) => form.setFieldValue('gift', amount)}
+                  onDonation={(amount) =>
+                    form.setFieldValue('donation', amount)
+                  }
                   pricing={pricing}
                   subject="stay"
                 />

@@ -4,9 +4,9 @@ import { join, resolve } from 'node:path'
 import { strictObject, z } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
-import { messagingOptions } from '@pravahaone/payload-messaging'
+import { getMessagingOptions } from '@pravahaone/payload-messaging'
 
-import { messageFindings, readMessages } from './message-check'
+import { checkMessages, readMessages } from './message-check'
 
 /** A file's messages, or nothing where it is not there. */
 const readIfThere = (file: string): object | undefined =>
@@ -35,7 +35,7 @@ type SiteMailMessages = Partial<
  * to its plugin's English. The donation receipt is a set of its own
  * (`messages/receipt/`), used whole or not at all, so it is held to its own.
  */
-export const mailFindings = (
+export const checkMailMessages = (
   messages: SiteMailMessages,
   plugins: Map<string, string>,
 ): string[] => {
@@ -62,7 +62,7 @@ export const mailFindings = (
           : [[where, own, folder]]
         for (const [at, words, from] of sets) {
           findings.push(
-            ...messageFindings(
+            ...checkMessages(
               readIfThere(join(root, from, 'en.json')) ?? {},
               words,
               {
@@ -84,7 +84,7 @@ export const mailFindings = (
 const OPEN = ['profile.authUI.']
 
 /** Every plugin's file of one folder and language, merged: each keeps its own namespace. */
-const pagesOf = (plugins: Map<string, string>, file: string): object =>
+const getPages = (plugins: Map<string, string>, file: string): object =>
   Object.assign(
     {},
     ...[...plugins.values()].map(
@@ -125,18 +125,18 @@ export const localesCheck = defineCLICommand({
     const pages = existsSync(dir)
       ? readdirSync(dir).filter((file) => file.endsWith('.json'))
       : []
-    const english = pagesOf(plugins, 'en.json')
+    const english = getPages(plugins, 'en.json')
     for (const file of pages) {
       findings.push(
-        ...messageFindings(english, readMessages(join(dir, file)), {
+        ...checkMessages(english, readMessages(join(dir, file)), {
           open: OPEN,
-          shipped: pagesOf(plugins, file),
+          shipped: getPages(plugins, file),
         }).map((finding) => `${args.dir}/${file}: ${finding}`),
       )
     }
 
-    const { messages } = messagingOptions(await getConfig())
-    findings.push(...mailFindings(messages, plugins))
+    const { messages } = getMessagingOptions(await getConfig())
+    findings.push(...checkMailMessages(messages, plugins))
 
     if (!isJSON) {
       for (const finding of findings) process.stderr.write(`${finding}\n`)

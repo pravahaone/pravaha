@@ -3,12 +3,12 @@
 import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { idOf } from '@pravahaone/core/lib'
+import { getId } from '@pravahaone/core/lib'
 import type { PartyMember } from '@pravahaone/payload-reservation/api'
 import { STAY_PURPOSES } from '@pravahaone/payload-reservation/lib'
 import { withFieldGroup } from '@pravahaone/ui/components/form/form'
 
-import { PartyFields, rowOf } from './party-fields'
+import { PartyFields, buildPartyMember } from './party-fields'
 
 /**
  * A stay's details as a guest gives them, the same on a new stay and a
@@ -39,7 +39,7 @@ export const NO_STAY_DETAILS: StayDetails = {
  * its own words where it is "other", and a name and an age group for every
  * guest.
  */
-export const stayDetailsProblem = (
+export const getStayDetailsProblem = (
   details: StayDetails,
   messages: { incomplete: string; purpose: string; purposeOther: string },
 ): string | undefined =>
@@ -103,7 +103,7 @@ export const StayDetailsFields = withFieldGroup({
               onAdd={() =>
                 field.pushValue({ ageGroup: '', gender: '', name: '' })
               }
-              onPick={(person) => field.pushValue(rowOf(person))}
+              onPick={(person) => field.pushValue(buildPartyMember(person))}
               onRemove={(index) => field.removeValue(index)}
               onUpdate={(index, changes) =>
                 field.replaceValue(index, {
@@ -178,10 +178,10 @@ export const StayDetailsFields = withFieldGroup({
 })
 
 /** Returns the details as the stay's endpoints take them. */
-export const stayDetailsBody = (details: StayDetails) => ({
+export const buildStayDetailsBody = (details: StayDetails) => ({
   gender: details.gender || undefined,
   party: details.party.map((member) => ({
-    account: idOf(member.account) ?? null,
+    account: getId(member.account) ?? null,
     ageGroup: member.ageGroup,
     gender: member.gender || undefined,
     ...(member.id ? { id: member.id } : {}),

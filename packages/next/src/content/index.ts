@@ -11,7 +11,7 @@ export { CMSLink } from './link'
 export { Media } from './media/media'
 export { AlbumCard } from './albums/album-card'
 export { AlbumGallery, type GalleryPhoto } from './albums/album-gallery'
-export { sourcesOf } from './media/sources'
+export { getImageSources } from './media/sources'
 export { Card } from './card'
 export { CollectionArchive } from './collection-archive'
 export { PageRange } from './page-range'
@@ -35,7 +35,10 @@ export {
   type RendererDefinitions,
   type RendererRegistry,
 } from './renderers'
-export type { ListingItem, ListingViewProps } from './listing/item'
+export type {
+  ListingItem,
+  ListingViewProps,
+} from './listing/listing-view-props'
 export { DEFAULT_LISTING_VIEWS } from './listing/views/registry'
 export { CardsView } from './listing/views/cards'
 export { GalleryView } from './listing/views/gallery'
@@ -49,19 +52,19 @@ export { DEFAULT_HEROS, RenderHero } from './heros/render-hero'
 // marker that ends the header's overlay, and the listing's dates.
 export {
   HeroBackground,
-  headerOverlayAttrs,
-  heroTextTreatment,
-} from './heros/background'
-export { HeaderOverlaySentinel } from './heros/overlay-sentinel'
+  getHeaderOverlayAttrs,
+  getHeroTextTreatment,
+} from './heros/hero-background'
+export { HeaderOverlaySentinel } from './heros/header-overlay-sentinel'
 export { formatListingDate } from './listing/format-date'
 export { ListingDate } from './listing/listing-date'
-export { byDay, formatDay, formatTime } from './listing/schedule'
+export { groupByDay, formatDay, formatTime } from './listing/schedule'
 export { getSiteFormatter, type SiteFormatter } from './site-formatter'
 export { useFormattingLocale, useSiteFormatter } from './use-site-formatter'
 export { PostHero } from './heros/post-hero'
 export { RelatedPosts } from './blocks/related-posts'
-export { Search } from './search/search-form'
-export { SearchResults } from './search/results'
+export { SearchForm } from './search/search-form'
+export { SearchResults } from './search/search-results'
 export { SiteHeader } from './site/header'
 export {
   DEFAULT_PANEL_LAYOUTS,

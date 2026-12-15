@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { Config } from 'payload'
 
-import { accessForTests, userWith } from '../src/access/testing'
+import { createTestAccessRegistry, createTestUser } from '../src/access/testing'
 import { defineConfig } from '../src/config'
 import { createRegistry } from '../src/plugin/registry'
-import { withPlatformUsers } from '../src/users/base'
+import { extendUsersCollection } from '../src/users/platform-users'
 
-const access = accessForTests()
-const superuser = { ...userWith('core:superuser'), id: 1 }
+const access = createTestAccessRegistry()
+const superuser = { ...createTestUser('core:superuser'), id: 1 }
 
 /** A site's own users collection, with Payload's usual panel gate. */
 const siteUsers = () => {
@@ -32,12 +32,12 @@ const siteUsers = () => {
       site: {
         defaultLocale: 'en',
         locales: [{ code: 'en', label: 'English' }],
-        timeZone: 'UTC',
+        timezone: 'UTC',
       },
     }),
   )
   registry.access = access
-  withPlatformUsers(config)
+  extendUsersCollection(config)
   return config.collections![0]!.access!
 }
 
@@ -62,8 +62,9 @@ describe('a site’s own users access beside the platform’s', () => {
 
 describe('a users collection with no access rules of its own', () => {
   it('keeps the platform’s own rules, which the access check traces', async () => {
-    const { bothAllow } = await import('../src/access/both-allow')
+    const { combineAccessRules } =
+      await import('../src/access/combine-access-rules')
     const ours = () => true
-    expect(bothAllow(undefined, ours)).toBe(ours)
+    expect(combineAccessRules(undefined, ours)).toBe(ours)
   })
 })

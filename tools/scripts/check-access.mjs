@@ -85,7 +85,7 @@ const files = [
 const findings = []
 const endpoints = new Map()
 
-const textOf = (node) =>
+const getText = (node) =>
   ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)
     ? node.text
     : null
@@ -106,7 +106,7 @@ for (const file of files) {
     if (
       ts.isImportDeclaration(node) &&
       /^@pravahaone\/core\/access$|\/access(\/|$)/.test(
-        textOf(node.moduleSpecifier) ?? '',
+        getText(node.moduleSpecifier) ?? '',
       )
     ) {
       asksAccessLayer = true
@@ -174,15 +174,15 @@ const listed = Object.assign({}, ...lists.values())
 
 if (process.argv.includes('--endpoints')) {
   const HINTS = [
-    'userCan',
-    'userCanAll',
-    'userIsSuperuser',
+    'hasCapability',
+    'hasEveryCapability',
+    'isSuperuser',
     'checkInGuestsAt',
     'canChangeBookings',
     'canWorkPaymentsInbox',
     'req.user',
-    'cronSecret',
-    'runJobsAccess',
+    'getCronSecret',
+    'canRunJobs',
     'constructEvent',
     'verifyTurnstile',
     'token',

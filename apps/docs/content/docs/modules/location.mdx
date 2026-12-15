@@ -24,13 +24,13 @@ module. Its exports are in the [API reference](/docs/reference/api/location).
 The starter installs the module:
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
+import { createRolePermissions } from '@pravahaone/core/access'
 import {
-  envList,
-  googleAddressUspsCass,
-  googleMapsApiKey,
+  parseEnvList,
+  isUspsCassEnabled,
+  getGoogleMapsApiKey,
 } from '@pravahaone/core/env'
-import { defaultCountry } from '@pravahaone/core/lib'
+import { getDefaultCountry } from '@pravahaone/core/lib'
 import { nextRevalidate } from '@pravahaone/next/revalidate'
 import {
   LOCATION_PERMISSIONS,
@@ -40,19 +40,19 @@ import {
 plugins: [
   // ...pravaha(), content
   locationPlugin({
-    access: fromRoles(LOCATION_PERMISSIONS),
+    access: createRolePermissions(LOCATION_PERMISSIONS),
     revalidate: nextRevalidate,
     address: {
-      defaultCountry: defaultCountry(config.site.country),
-      google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() },
+      defaultCountry: getDefaultCountry(config.site.country),
+      google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() },
     },
     collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'],
-    crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) },
+    crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) },
   }),
 ]
 ```
 
-Pass `organizationIdentity` from `@pravahaone/payload-location` as the
+Pass `getOrganizationIdentity` from `@pravahaone/payload-location` as the
 payment module's `payee`, so a check is made out to the main location's
 legal entity.
 
@@ -60,15 +60,15 @@ legal entity.
 
 | Option                  | Type                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`                | `object`                                            | Required. `manageLocations`, `manageLegalEntities`, `manageActivities` and `updateTimeZones`, each `({ req }) => boolean`. Anyone reads. A Pravaha site passes `fromRoles(LOCATION_PERMISSIONS)`                                                                                                                                                                                                                                  |
+| `access`                | `object`                                            | Required. `manageLocations`, `manageLegalEntities`, `manageActivities` and `updateTimezones`, each `({ req }) => boolean`. Anyone reads. A Pravaha site passes `createRolePermissions(LOCATION_PERMISSIONS)`                                                                                                                                                                                                                                  |
 | `collections`           | `string[]`                                          | Collections given the optional `location` field. Each must already be in the config                                                                                                                                                                                                                                                                                                                                               |
-| `address`               | `{ defaultCountry?; google?; search?; check? }`     | `defaultCountry`: the country a new address starts in, and whose postal code pattern applies when an address names none. Default `US`. `google`: `{ apiKey, uspsCass }` for Google's place search and Address Validation, shown only with a key. `search`, `check`: your own admin component in place of Google's, each on its own. [More](https://pravahaone.github.io/payload-plugins/docs/fields#use-another-address-provider) |
+| `address`               | `{ defaultCountry?; google?; search?; check? }`     | `defaultCountry`: the country a new address starts in, and whose postal code pattern applies when an address names none; a location's phone number is read in it too. Default: the site's country (`site.country`), else `US`. `google`: `{ apiKey, uspsCass }` for Google's place search and Address Validation, shown only with a key. `search`, `check`: your own admin component in place of Google's, each on its own. [More](https://pravahaone.github.io/payload-plugins/docs/fields#use-another-address-provider) |
 | `pages`                 | `'module' \| 'tree'`                                | Who renders `/locations/<slug>`. Default `module`. [More](#choose-who-renders-the-landing-page)                                                                                                                                                                                                                                                                                                                                   |
 | `crypto.encryptionKeys` | `string[]`                                          | The keys a legal entity's signature is encrypted with, each at least 32 characters. The first encrypts, every one decrypts. A Pravaha site passes `FIELD_ENCRYPTION_KEYS`. Without one, saving a signature fails, and the server warns at start                                                                                                                                                                                   |
 | `disabled`              | `boolean`                                           | Default `false`. Adds the collections and fields alone, so the schema stays the same, and none of the plugin's behavior: no warnings at start, no live preview, no rule between a location's slug and its landing page. The plugin's own collections keep their hooks                                                                                                                                                             |
 | `signatures.normalize`  | `(bytes, mimeType) => Promise<{ bytes, mimeType }>` | How a new signature image is cleaned. Core passes the cleaner every upload goes through, which removes what a camera wrote                                                                                                                                                                                                                                                                                                        |
 | `revalidate`            | `{ path, tag }`                                     | How your site clears its cache of a changed location. A Next.js site passes `nextRevalidate`. None clears nothing                                                                                                                                                                                                                                                                                                                 |
-| `slugs`                 | `object`                                            | `biographies` (an activity's leaders), `media` (a location's hero image), `pages` and `forms`, where yours differ from the content module's                                                                                                                                                                                                                                                                                       |
+| `slugMap`               | `object`                                            | `biographies` (an activity's leaders), `media` (a location's hero image), `pages` and `forms`, where yours differ from the content module's                                                                                                                                                                                                                                                                                       |
 | `overrides`             | `object`                                            | `locations`, `legalEntities`, `activities`: each `({ defaultCollection }) => CollectionConfig`. The slug stays                                                                                                                                                                                                                                                                                                                    |
 
 ## Who may do what
@@ -78,7 +78,7 @@ legal entity.
 | `location.manageLocations`     | Create and change locations, including what other modules keep on one, which legal entity it belongs to, and which is main |
 | `location.manageLegalEntities` | Create and change legal entities                                                                                           |
 | `location.manageActivities`    | Create and change activities                                                                                               |
-| `location.updateTimeZones`     | Change a saved location's time zone. No role carries it, since it moves the time of everything held there                  |
+| `location.updateTimezones`     | Change a saved location's time zone. No role carries it, since it moves the time of everything held there                  |
 
 The preset role is `location:administrator`, with the first three and
 `media.upload`. The donation module's administrator also holds
@@ -89,7 +89,7 @@ The preset role is `location:administrator`, with the first three and
 Exactly one location is the **main** one: the first created, until another
 is marked. The mark moves to another location and is never just removed.
 A location with no legal entity belongs to the main location's.
-`mainLocationOf`, `legalEntityOf` and `legalEntitiesByLocation` answer by
+`getMainLocation`, `getLegalEntity` and `getLegalEntitiesByLocation` answer by
 these rules.
 
 A location cannot be deleted while:
@@ -109,19 +109,19 @@ can be collected there. A site without that module has no such field.
 
 ### Time zone
 
-Each location keeps a `timeZone`, from Payload's `admin.timezones` list. A
+Each location keeps a `timezone`, from Payload's `admin.timezones` list. A
 new location starts in its `defaultTimezone`, which on a Pravaha site is
-`site.timeZone`. A save that would clear it is refused.
+`site.timezone`. A save that would clear it is refused.
 
 <Callout type="warn">
-  Once a location is saved, only `location.updateTimeZones` can change its time
+  Once a location is saved, only `location.updateTimezones` can change its time
   zone, and no role carries it. Every event and stay there is written on the
   location's clock, so changing the zone moves them all.
 </Callout>
 
-`timeZoneOf(location)` from `@pravahaone/payload-location/lib` reads it.
+`getLocationTimezone(location)` from `@pravahaone/payload-location/lib` reads it.
 For a location given only by id it returns undefined, and the caller uses
-your site's zone: `siteZoneOf(payload)` on the server, or next-intl's
+your site's zone: `getSiteTimezone(payload)` on the server, or next-intl's
 `useTimeZone()` in a view.
 
 ## Keep the legal entities
@@ -140,7 +140,7 @@ print it. Anyone can read one, except its signature.
 | `taxStatement`   | The entity's own sentence about its tax status, per language                                                                                                                                    |
 | `acknowledgment` | What a receipt says of goods or services given in return. For `us-501c3` it defaults to the usual sentence, with "except for intangible religious benefits" when `religiousBenefitsOnly` is set |
 
-`taxStatementOf(entity, locale)` and `acknowledgmentOf(entity)` answer by
+`getTaxStatement(entity, locale)` and `getAcknowledgment(entity)` answer by
 these rules. The wording is a legal claim: have your counsel approve it. A
 legal entity a location names cannot be deleted.
 
@@ -154,7 +154,7 @@ or `pickup`. So Stripe's balance and payout reports can be split by both.
 
 A donation names its location, a stay or an event has its room's or its
 own, and a store order counts for the location that hands it over, or the
-main location when it is shipped. `revenueLocationSlug` answers this for a
+main location when it is shipped. `getRevenueLocationSlug` answers this for a
 module that takes money.
 
 ## List what recurs
@@ -188,12 +188,12 @@ Both modes draw the record's part of the page with one component,
 `LocationHeader`, which the built-in page and the `locationHeader` block
 both render. Events, rooms and stays hang on the record in either mode.
 In `tree` mode, a location with no published page yet is listed in the
-footer without a link (`LocationLink.hasPage`). `locationPagesMode(payload)`
+footer without a link (`LocationLink.hasPage`). `getLocationPagesMode(payload)`
 says which mode a site is in.
 
 ## Show the landing page and the footer
 
-`locationServer(getPayload)` from `@pravahaone/payload-location/server`
+`createLocationServer(getPayload)` from `@pravahaone/payload-location/server`
 binds the readers to your site's Payload:
 
 | Reader                       | What it returns                                                                                                                                                    |
@@ -224,7 +224,7 @@ language's page as canonical.
 
 ## Serve the contact card
 
-`vCardResponse`, from `locationServer`, serves an active location as a vCard 3.0 contact card, the
+`vCardResponse`, from `createLocationServer`, serves an active location as a vCard 3.0 contact card, the
 version every phone imports. It has one `TEL` per number, with `PREF` on
 the primary, one work `ADR`, and the page's URL. The app mounts it at
 `/locations/<slug>/vcard`. Lines are folded at 75 bytes without splitting
@@ -235,7 +235,7 @@ a character, so a long or non-Latin name does not break the card.
 
 | What                   | Detail                                                                                                                                                                                                    |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `locations`            | Name, `active`, hero image, description, address, up to five `phones`, `email`, `hours`, `timeZone`, `alternateName`, `containedInPlace`, and its legal entity. Editors drag them into the footer's order |
+| `locations`            | Name, `active`, hero image, description, address, up to five `phones`, `email`, `hours`, `timezone`, `alternateName`, `containedInPlace`, and its legal entity. Editors drag them into the footer's order |
 | `legal-entities`       | Who receives the money in law. See [Keep the legal entities](#keep-the-legal-entities)                                                                                                                    |
 | `activities`           | What recurs at a location. See [List what recurs](#list-what-recurs)                                                                                                                                      |
 | `location` field       | On each collection in `collections`, optional, in the sidebar. `locationField({ required: true })` makes it required on your own collection. A listing of the collection can be narrowed by location      |
@@ -247,8 +247,8 @@ a character, so a long or non-Latin name does not break the card.
 
 | Entry                                   | What it holds                                                                                                                       |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `@pravahaone/payload-location`          | The plugin, `LOCATION_PERMISSIONS`, `organizationIdentity`, `locationField` and the legal-entity readers                            |
-| `@pravahaone/payload-location/server`   | `locationServer`, with its readers and `vCardResponse`                                                                              |
-| `@pravahaone/payload-location/lib`      | `buildVCard`, `vCardFilename`, `placeJsonLd`, `timeZoneOf`, `LOCATION_SEGMENT`, `locationPath`, `locationSitePath`, `VCARD_SEGMENT` |
+| `@pravahaone/payload-location`          | The plugin, `LOCATION_PERMISSIONS`, `getOrganizationIdentity`, `locationField` and the legal-entity readers                            |
+| `@pravahaone/payload-location/server`   | `createLocationServer`, with its readers and `vCardResponse`                                                                              |
+| `@pravahaone/payload-location/lib`      | `buildVCard`, `buildVCardFilename`, `buildPlaceJsonLd`, `getLocationTimezone`, `LOCATION_SEGMENT`, `buildLocationPath`, `buildLocationSitePath`, `VCARD_SEGMENT` |
 | `@pravahaone/payload-location/messages` | The `location` messages, for your app to merge                                                                                      |
 | `@pravahaone/next/location`             | `LocationDetail`, `LocationHeader`, `LocationHeaderBlock`                                                                           |

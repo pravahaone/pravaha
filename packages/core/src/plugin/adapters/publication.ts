@@ -1,6 +1,6 @@
 import type { Config } from 'payload'
 
-import { publicationOptions } from '@pravahaone/payload-publication/options'
+import { getPublicationOptions } from '@pravahaone/payload-publication/options'
 import { PUBLICATION_PERMISSIONS } from '@pravahaone/payload-publication/roles'
 
 import {
@@ -9,13 +9,13 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../../access/capabilities'
-import { everyLanguage } from '../../translations/labels'
+import { buildStaticLabel } from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerUploads } from '../registry'
 import { reservePaths } from '../routes'
-import { asks, declareAccess } from './declare-access'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the publication plugin:
 // its capabilities and roles, deny-by-default access, the reader's path, the files among
@@ -31,7 +31,7 @@ const {
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 // `publication.deletePublicationFiles` is declared and bundled by no role: like
 // `core.assignRoles`, it is the superuser's alone.
@@ -76,13 +76,13 @@ const ROLES: readonly RoleInput[] = [
   },
 ]
 
-const BY_PUBLICATIONS = asks(MANAGE_PUBLICATIONS)
+const BY_PUBLICATIONS = createCapabilityDeclaration(MANAGE_PUBLICATIONS)
 
 /**
  * Registers what the platform knows of publication that no option decides;
  * `pravaha()` calls it where the plugin is installed.
  */
-export const withPublication = (config: Config): void => {
+export const registerPublication = (config: Config): void => {
   registerCapabilities(config, 'publication', CAPABILITIES)
   registerRoles(config, 'publication', ROLES)
   registerDefaultAccess(config, 'publication', {
@@ -102,8 +102,8 @@ export const withPublication = (config: Config): void => {
  * narrowed. `pravaha()`'s closing plugin calls it before it builds
  * the storage over the uploads.
  */
-export const closePublication = (config: Config): void => {
-  reservePaths(config, 'publication', [publicationOptions(config).basePath])
+export const finalizePublication = (config: Config): void => {
+  reservePaths(config, 'publication', [getPublicationOptions(config).basePath])
   registerUploads(config, { private: ['publication-files'] })
   const kept = {
     create: BY_PUBLICATIONS,
@@ -115,13 +115,19 @@ export const closePublication = (config: Config): void => {
     collections: {
       'publication-entries': kept,
       'publication-files': {
-        create: asks(MANAGE_PUBLICATION_FILES, MANAGE_PUBLICATIONS),
-        delete: asks(DELETE_PUBLICATION_FILES),
+        create: createCapabilityDeclaration(
+          MANAGE_PUBLICATION_FILES,
+          MANAGE_PUBLICATIONS,
+        ),
+        delete: createCapabilityDeclaration(DELETE_PUBLICATION_FILES),
         read: {
           capabilities: [MANAGE_PUBLICATION_FILES, MANAGE_PUBLICATIONS],
           kind: 'narrowed',
         },
-        update: asks(MANAGE_PUBLICATION_FILES, MANAGE_PUBLICATIONS),
+        update: createCapabilityDeclaration(
+          MANAGE_PUBLICATION_FILES,
+          MANAGE_PUBLICATIONS,
+        ),
       },
       publications: kept,
       series: { ...kept, read: { kind: 'public' } },

@@ -1,6 +1,6 @@
 import config from '@payload-config'
 
-import { contentFeed } from '@pravahaone/next/views/content'
+import { createFeedRoute } from '@pravahaone/next/views/content'
 
 /**
  * Ten minutes, in seconds: a feed lists what the site published, and ten
@@ -8,4 +8,4 @@ import { contentFeed } from '@pravahaone/next/views/content'
  */
 export const revalidate = 600
 
-export const GET = contentFeed(config)
+export const GET = createFeedRoute(config)

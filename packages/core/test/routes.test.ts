@@ -4,12 +4,12 @@ import type { Config } from 'payload'
 
 import { createRegistry } from '../src/plugin/registry'
 import {
-  accountNavOf,
+  getAccountNav,
   normalizePath,
-  notReservedPath,
+  validateUnreservedPath,
   registerAccountNav,
-  reservedPathOwner,
-  reservedPathsOf,
+  findReservedPathOwner,
+  getReservedPaths,
   reservePaths,
 } from '../src/plugin/routes'
 
@@ -17,7 +17,7 @@ const pravahaConfig = {
   site: {
     locales: [{ code: 'en', label: 'English' }],
     defaultLocale: 'en',
-    timeZone: 'UTC',
+    timezone: 'UTC',
     reservedPaths: [],
   },
 } as never
@@ -52,7 +52,7 @@ describe('normalizePath', () => {
 describe('reservePaths', () => {
   it('records the owner of each path', () => {
     const c = reservePaths(config(), 'store', ['/store', '/store/checkout'])
-    expect(reservedPathsOf(c)).toEqual([
+    expect(getReservedPaths(c)).toEqual([
       ['/store', 'store'],
       ['/store/checkout', 'store'],
     ])
@@ -74,51 +74,53 @@ describe('reservePaths', () => {
   })
 })
 
-describe('reservedPathOwner', () => {
+describe('findReservedPathOwner', () => {
   const c = reservePaths(config(), 'store', ['/store'])
   reservePaths(c, 'web', ['/donation/donate', '/locations/*'])
 
   it('matches the reserved path and everything beneath it', () => {
-    expect(reservedPathOwner(c, 'store')).toBe('store')
-    expect(reservedPathOwner(c, '/store/about')).toBe('store')
-    expect(reservedPathOwner(c, 'STORE')).toBe('store')
-    expect(reservedPathOwner(c, '/en/store')).toBe('store')
-    expect(reservedPathOwner(c, '/en')).toBeUndefined()
-    expect(reservedPathOwner(c, 'storefront')).toBeUndefined()
-    expect(reservedPathOwner(c, '')).toBeUndefined()
+    expect(findReservedPathOwner(c, 'store')).toBe('store')
+    expect(findReservedPathOwner(c, '/store/about')).toBe('store')
+    expect(findReservedPathOwner(c, 'STORE')).toBe('store')
+    expect(findReservedPathOwner(c, '/en/store')).toBe('store')
+    expect(findReservedPathOwner(c, '/en')).toBeUndefined()
+    expect(findReservedPathOwner(c, 'storefront')).toBeUndefined()
+    expect(findReservedPathOwner(c, '')).toBeUndefined()
   })
 
   it('leaves the landing page above a module’s routes to editors', () => {
-    expect(reservedPathOwner(c, 'donation')).toBeUndefined()
-    expect(reservedPathOwner(c, '/donation/donate')).toBe('web')
-    expect(reservedPathOwner(c, '/en/donation/donate/thanks')).toBe('web')
-    expect(reservedPathOwner(c, 'locations')).toBeUndefined()
-    expect(reservedPathOwner(c, '/locations/springfield')).toBe('web')
-    expect(reservedPathOwner(c, 'locations-map')).toBeUndefined()
+    expect(findReservedPathOwner(c, 'donation')).toBeUndefined()
+    expect(findReservedPathOwner(c, '/donation/donate')).toBe('web')
+    expect(findReservedPathOwner(c, '/en/donation/donate/thanks')).toBe('web')
+    expect(findReservedPathOwner(c, 'locations')).toBeUndefined()
+    expect(findReservedPathOwner(c, '/locations/springfield')).toBe('web')
+    expect(findReservedPathOwner(c, 'locations-map')).toBeUndefined()
   })
 
   it('takes a wildcard in the middle: one route beneath every document', () => {
     const tree = reservePaths(config(), 'location', ['/locations/*/vcard'])
-    expect(reservedPathOwner(tree, '/locations')).toBeUndefined()
-    expect(reservedPathOwner(tree, '/locations/springfield')).toBeUndefined()
+    expect(findReservedPathOwner(tree, '/locations')).toBeUndefined()
     expect(
-      reservedPathOwner(tree, '/locations/springfield/history'),
+      findReservedPathOwner(tree, '/locations/springfield'),
     ).toBeUndefined()
-    expect(reservedPathOwner(tree, '/locations/springfield/vcard')).toBe(
+    expect(
+      findReservedPathOwner(tree, '/locations/springfield/history'),
+    ).toBeUndefined()
+    expect(findReservedPathOwner(tree, '/locations/springfield/vcard')).toBe(
       'location',
     )
-    expect(reservedPathOwner(tree, '/en/locations/springfield/vcard/x')).toBe(
-      'location',
-    )
+    expect(
+      findReservedPathOwner(tree, '/en/locations/springfield/vcard/x'),
+    ).toBe('location')
     expect(normalizePath('/locations/*/vcard')).toBe('/locations/*/vcard')
     expect(() => normalizePath('/*/vcard')).toThrow(/not a reservable path/)
   })
 
   it('backs the field validator', () => {
     const req = { payload: { config: c } } as never
-    expect(notReservedPath('about', { req } as never)).toBe(true)
-    expect(notReservedPath(null, { req } as never)).toBe(true)
-    expect(notReservedPath('store', { req } as never)).toMatch(
+    expect(validateUnreservedPath('about', { req } as never)).toBe(true)
+    expect(validateUnreservedPath(null, { req } as never)).toBe(true)
+    expect(validateUnreservedPath('store', { req } as never)).toMatch(
       /reserved by the store module/,
     )
   })
@@ -163,13 +165,13 @@ describe('registerAccountNav', () => {
       },
     ])
 
-    expect(accountNavOf(c, 'account').map((entry) => entry.href)).toEqual([
+    expect(getAccountNav(c, 'account').map((entry) => entry.href)).toEqual([
       '/account',
       '/account/registrations',
       '/account/reservations',
     ])
     expect(
-      accountNavOf(c, 'avatar').map((entry) => `${entry.owner}:${entry.href}`),
+      getAccountNav(c, 'avatar').map((entry) => `${entry.owner}:${entry.href}`),
     ).toEqual([
       'profile:/account',
       'store:/store',

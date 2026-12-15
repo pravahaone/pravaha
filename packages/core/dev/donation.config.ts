@@ -11,16 +11,16 @@ import {
 import {
   LOCATION_PERMISSIONS,
   locationPlugin,
-  organizationIdentity,
+  getOrganizationIdentity,
 } from '@pravahaone/payload-location'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
 import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
-import { holdersOf, mailSite, pravaha } from '../src/plugin'
+import { createHolderRecipients, mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -49,10 +49,10 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     messagingPlugin({ site: mailSite(config) }),
-    profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+    profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS) }),
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
-      payee: organizationIdentity,
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
+      payee: getOrganizationIdentity,
       processors: [
         stripeAdapter({
           secretKey: 'sk_test_fake',
@@ -60,11 +60,13 @@ export default buildConfig({
         }),
       ],
     }),
-    locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS) }),
+    locationPlugin({ access: createRolePermissions(LOCATION_PERMISSIONS) }),
     donationPlugin({
-      access: fromRoles(DONATION_PERMISSIONS),
+      access: createRolePermissions(DONATION_PERMISSIONS),
       notify: {
-        failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments),
+        failedPayments: createHolderRecipients(
+          PAYMENT_PERMISSIONS.reconcilePayments,
+        ),
       },
     }),
   ],

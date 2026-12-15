@@ -39,7 +39,7 @@ const GENERATED = [
 ]
 
 /** The files a package's `exports` (and `publishConfig.exports`) name. */
-const entriesOf = (dir) => {
+const getEntries = (dir) => {
   const file = join(dir, 'package.json')
   if (!existsSync(file)) return new Set()
   const pkg = JSON.parse(readFileSync(file, 'utf8'))
@@ -76,7 +76,7 @@ const walk = (dir, entries, out = []) => {
 
 const findings = [
   ...packageDirs(ROOT).flatMap((dir) => {
-    const entries = entriesOf(dir)
+    const entries = getEntries(dir)
     return SUBTREES.map((sub) => join(dir, sub))
       .filter((sub) => existsSync(sub))
       .flatMap((sub) => walk(sub, entries))

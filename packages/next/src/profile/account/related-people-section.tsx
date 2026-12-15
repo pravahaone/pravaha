@@ -6,7 +6,7 @@ import { MoreHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -14,7 +14,7 @@ import {
   cancelInvitation,
   endRelationship,
   inviteRelative,
-  relatedPeopleOf,
+  fetchRelatedPeople,
 } from '@pravahaone/payload-profile/api'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import {
@@ -63,7 +63,7 @@ export const RelatedPeopleSection = () => {
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const queryClient = useQueryClient()
   const { data: people } = useQuery({
-    queryFn: relatedPeopleOf,
+    queryFn: fetchRelatedPeople,
     queryKey: RELATED_PEOPLE,
   })
 
@@ -85,7 +85,7 @@ export const RelatedPeopleSection = () => {
       description={t('description')}
     >
       <FormStatus
-        error={formError(end.error, t('unreachable'))}
+        error={getFormErrorMessage(end.error, t('unreachable'))}
         notice={end.isSuccess ? t('ended', { name: end.variables.name }) : null}
       />
       {people && people.length > 0 ? (
@@ -244,7 +244,7 @@ const Invitations = () => {
           <p className="text-xs opacity-70">{t('inviteEmailHint')}</p>
         </div>
         <FormStatus
-          error={formError(invite.error, t('unreachable'))}
+          error={getFormErrorMessage(invite.error, t('unreachable'))}
           notice={
             invite.data
               ? invite.data.asked

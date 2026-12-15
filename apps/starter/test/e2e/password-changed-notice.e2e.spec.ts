@@ -42,13 +42,16 @@ test.describe('the password-changed notice', () => {
     // A device signed in with the old password, as whoever took it would be.
     const elsewhere = await browser.newContext()
     await auth.signIn(elsewhere, user)
-    const sessionOf = async () =>
+    const fetchSessionCookie = async () =>
       (await (
         await elsewhere.request.get('/api/auth/get-session', {
           headers: { origin: AUTH_ORIGIN },
         })
       ).json()) as { session?: unknown } | null
-    expect(await sessionOf(), 'signed in before the reset').toBeTruthy()
+    expect(
+      await fetchSessionCookie(),
+      'signed in before the reset',
+    ).toBeTruthy()
 
     const before = mailSink.latestFor(user.email)?.file
 
@@ -76,7 +79,7 @@ test.describe('the password-changed notice', () => {
     expect(notice.subject).toBe('Your password was changed')
 
     // `revokeSessionsOnPasswordReset`: the old session does not outlive it.
-    expect(await sessionOf(), 'no session after the reset').toBeNull()
+    expect(await fetchSessionCookie(), 'no session after the reset').toBeNull()
     await elsewhere.close()
   })
 })

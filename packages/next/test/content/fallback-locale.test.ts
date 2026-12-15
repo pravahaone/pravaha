@@ -27,13 +27,13 @@ vi.mock('next-intl/server', () => ({
   getTranslations: async () => (key: string) => key,
 }))
 vi.mock('../../src/views/shared/site', () => ({
-  contentOf: () => ({
+  getContentServer: () => ({
     Redirects: () => null,
     siteNameOf: async () => 'Example Organization',
   }),
-  localeIn: async (_config: unknown, raw: string) => raw,
-  localeParams: async () => [],
-  payloadOf: async () => ({
+  requireLocale: async (_config: unknown, raw: string) => raw,
+  generateLocaleParams: async () => [],
+  loadPayload: async () => ({
     config: { custom: {}, serverURL: 'https://example.com' },
     find: async (args: Record<string, unknown>) => {
       state.find.push(args)
@@ -46,15 +46,15 @@ vi.mock('../../src/views/shared/site', () => ({
   }),
   // A read that named the site's default language as its fallback would
   // resolve to `en` below, whatever the app's localization says.
-  pravahaOf: async () => ({
+  loadPravahaConfig: async () => ({
     site: { defaultLocale: 'en', locales: [{ code: 'en' }] },
   }),
 }))
 vi.mock('@pravahaone/payload-content/registries', () => ({
-  addressReaderLinks: async (_reader: unknown, value: unknown) => value,
+  resolveReaderLinks: async (_reader: unknown, value: unknown) => value,
 }))
 
-const { pageDocument } = await import('../../src/views/content/read')
+const { getPageDocument } = await import('../../src/views/content/read')
 const { SitePage } = await import('../../src/views/content/pages')
 const { PostIndexPage, PostLinkPage } =
   await import('../../src/views/content/posts')
@@ -98,7 +98,7 @@ beforeEach(() => {
 
 describe('a public page read', () => {
   it('reads a page’s document in the language the app falls back to', async () => {
-    await pageDocument(config, 'pages', {}, 'es-MX')
+    await getPageDocument(config, 'pages', {}, 'es-MX')
     expect(state.findOne).toHaveLength(1)
     expectAppFallback(state.findOne[0])
   })

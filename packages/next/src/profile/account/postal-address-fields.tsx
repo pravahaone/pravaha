@@ -4,15 +4,15 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 
 import {
-  addressRules,
-  countryLabel,
-  countryOptions,
+  getAddressRules,
+  getCountryLabel,
+  getCountryOptions,
   isPostalCodeValid,
   type AddressPart,
 } from '@pravahaone/core/lib'
 import {
-  subdivisionKey,
-  subdivisionLabel,
+  getSubdivisionKey,
+  getSubdivisionLabel,
   useAddressFormat,
 } from '@pravahaone/core/react'
 import {
@@ -28,12 +28,12 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 
 /** A postal address as the forms hold it, in `addressFields()`'s names. */
 export type PostalAddressValue = {
-  city: string
   country: string
   dependentLocality: string
   extendedAddress: string
+  locality: string
   postalCode: string
-  state: string
+  region: string
   streetAddress: string
 }
 
@@ -43,30 +43,32 @@ export type PostalAddressProblems = Partial<
 >
 
 /** Returns an empty address in a country. */
-export const emptyPostalAddress = (country: string): PostalAddressValue => ({
-  city: '',
+export const createEmptyPostalAddress = (
+  country: string,
+): PostalAddressValue => ({
   country,
   dependentLocality: '',
   extendedAddress: '',
+  locality: '',
   postalCode: '',
-  state: '',
+  region: '',
   streetAddress: '',
 })
 
 /**
- * What in an address its country's rules refuse: a required part left
- * empty, a postal code not written the way the country writes them. A state
- * where the country lists its subdivisions counts only when it is one of
- * them. Empty when the address can be saved.
+ * Returns what in an address its country's rules refuse: a required part
+ * left empty, a postal code not written the way the country writes them. A
+ * region where the country lists its subdivisions counts only when it is
+ * one of them. Empty when the address can be saved.
  */
-export const postalAddressProblems = (
+export const getPostalAddressProblems = (
   value: PostalAddressValue,
 ): PostalAddressProblems => {
-  const rules = addressRules(value.country)
+  const rules = getAddressRules(value.country)
   const problems: PostalAddressProblems = {}
   const filled = (part: AddressPart) => {
     const text = value[part].trim()
-    if (part !== 'state' || rules.subdivisions.length === 0) return !!text
+    if (part !== 'region' || rules.subdivisions.length === 0) return !!text
     return rules.subdivisions.some(({ key }) => key === text)
   }
   for (const part of rules.required) {
@@ -83,64 +85,65 @@ export const postalAddressProblems = (
 }
 
 /**
- * The address as it is saved: trimmed, and with the parts its country's
- * address does not have cleared, so a city typed before the country was
- * changed to one without a city line does not travel with it.
+ * Returns the address as it is saved: trimmed, and with the parts its
+ * country's address does not have cleared, so a locality typed before the
+ * country was changed to one without a locality line does not travel with
+ * it.
  */
-export const postalAddressForSave = (
+export const normalizePostalAddress = (
   value: PostalAddressValue,
 ): PostalAddressValue => {
-  const { parts } = addressRules(value.country)
+  const { parts } = getAddressRules(value.country)
   const keep = (part: AddressPart) =>
     parts.includes(part) ? value[part].trim() : ''
   return {
-    city: keep('city'),
     country: value.country,
     dependentLocality: keep('dependentLocality'),
     extendedAddress: value.extendedAddress.trim(),
+    locality: keep('locality'),
     postalCode: keep('postalCode').toUpperCase(),
-    state: keep('state'),
+    region: keep('region'),
     streetAddress: value.streetAddress.trim(),
   }
 }
 
 /**
- * A stored address, its state matched to one of its country's subdivisions
- * where the stored text names one: for a row saved before its country
- * listed them, or one Google's search filled with a name.
+ * Returns a stored address with its region matched to one of its country's
+ * subdivisions where the stored text names one: for an address saved before
+ * its country listed them, or one Google's search filled with a name.
  */
-export const postalAddressForEdit = (
+export const resolvePostalAddressSubdivision = (
   value: PostalAddressValue,
 ): PostalAddressValue => ({
   ...value,
-  state: subdivisionKey(value.country, value.state) ?? value.state,
+  region: getSubdivisionKey(value.country, value.region) ?? value.region,
 })
 
 /**
- * An address on one line, as a list shows it: the country is named only
- * when it is not the site's default, and a listed state by its name.
+ * Returns an address on one line, as a list shows it: the country is named
+ * only when it is not the site's default, and a listed region by its name.
  */
-export const postalAddressLine = (
+export const formatOneLinePostalAddress = (
   value: Partial<PostalAddressValue>,
   { defaultCountry, locale }: { defaultCountry: string; locale: string },
 ): string => {
   const country = value.country || defaultCountry
-  const state = value.state
-    ? subdivisionLabel(country, value.state, locale)
+  const state = value.region
+    ? getSubdivisionLabel(country, value.region, locale)
     : ''
   const parts = [
     value.streetAddress,
     value.extendedAddress,
     value.dependentLocality,
-    [value.city, state].filter(Boolean).join(', '),
+    [value.locality, state].filter(Boolean).join(', '),
     value.postalCode,
-    country !== defaultCountry ? countryLabel(country, locale) : '',
+    country !== defaultCountry ? getCountryLabel(country, locale) : '',
   ]
   return parts.filter(Boolean).join(', ')
 }
 
-// Four parts (a line below the city, the city, a state and a postal code)
-// go two by two.
+// Four parts (a line below the locality, the locality, a region and a
+// postal code) go two by two.
 const GRID_COLUMNS = [
   '',
   'sm:grid-cols-1',
@@ -151,18 +154,16 @@ const GRID_COLUMNS = [
 
 /**
  * The fields of a postal address that follow its country, for every form a
- * member writes an address in (the account's, the checkout's). The country
- * comes first; after it, the parts that country's address has, in the order
- * it reads them, named as it names them ("State", "Prefecture", "PIN
- * code", "Eircode", "Neighborhood"), a state chosen from a list where the
- * country lists them, an example postal code, and each optional part
- * marked. The rules are Google's address metadata, through
- * `@pravahaone/core`'s `addressRules` and `useAddressFormat`.
+ * member writes an address in (the account's, the checkout's): the country
+ * first, then the parts that country's address has, in its order and named
+ * as it names them ("Prefecture", "PIN code", "Eircode"), with a list of
+ * states where the country lists them and an example postal code. The
+ * rules are Google's address metadata, through `@pravahaone/core`.
  *
  * Presentation only: the caller holds the value, runs
- * `postalAddressProblems` on submit and hands the result back as
- * `problems`, and saves `postalAddressForSave(value)`. `countries`
- * narrows the choice (a store's shipping list); every country otherwise.
+ * `getPostalAddressProblems` on submit and passes the result as `problems`,
+ * and saves `normalizePostalAddress(value)`. `countries` narrows the
+ * choice (a store's shipping list); every country otherwise.
  */
 export const PostalAddressFields = ({
   countries,
@@ -187,7 +188,7 @@ export const PostalAddressFields = ({
   // Plain codes, not `{ label, value }` pairs: the combobox compares items
   // by value, and the pairs are rebuilt on every call.
   const countryCodes = useMemo(() => {
-    const all = countryOptions(locale).map((option) => option.value)
+    const all = getCountryOptions(locale).map((option) => option.value)
     if (!countries) return all
     const allowed = new Set(countries)
     return all.filter((code) => allowed.has(code))
@@ -200,17 +201,17 @@ export const PostalAddressFields = ({
   const set = (patch: Partial<PostalAddressValue>) =>
     onChange({ ...value, ...patch })
 
-  // A state carries over to the new country only where it names one of the
+  // A region carries over to the new country only where it names one of the
   // new country's subdivisions, or both write theirs freely.
   const changeCountry = (country: string) => {
-    const listsNow = addressRules(country).subdivisions.length > 0
-    const listedBefore = addressRules(value.country).subdivisions.length > 0
+    const listsNow = getAddressRules(country).subdivisions.length > 0
+    const listedBefore = getAddressRules(value.country).subdivisions.length > 0
     const state = listsNow
-      ? (subdivisionKey(country, value.state) ?? '')
+      ? (getSubdivisionKey(country, value.region) ?? '')
       : listedBefore
         ? ''
-        : value.state
-    set({ country, state })
+        : value.region
+    set({ country, region: state })
   }
 
   const id = (part: string) => `${idPrefix}-${part}`
@@ -222,7 +223,7 @@ export const PostalAddressFields = ({
     if (!problem) return null
     return problem === 'invalid'
       ? tRefusal('invalidPostalCode')
-      : t('required', { country: countryLabel(value.country, locale) })
+      : t('required', { country: getCountryLabel(value.country, locale) })
   }
   const fieldProps = (part: AddressPart) => ({
     'aria-describedby': problems[part] ? id(`${part}-problem`) : undefined,
@@ -258,24 +259,24 @@ export const PostalAddressFields = ({
         </div>
       )
     }
-    if (part === 'city') {
+    if (part === 'locality') {
       return (
         <div key={part} className="flex flex-col gap-1.5">
           <Label htmlFor={id(part)}>
-            {label(part, t(`cityLabel.${format.labels.city}`))}
+            {label(part, t(`cityLabel.${format.labels.locality}`))}
           </Label>
           <Input
             {...fieldProps(part)}
             autoComplete="address-level2"
-            value={value.city}
-            onChange={(event) => set({ city: event.target.value })}
+            value={value.locality}
+            onChange={(event) => set({ locality: event.target.value })}
           />
           {problemLine(part)}
         </div>
       )
     }
-    if (part === 'state') {
-      const stateLabel = label(part, t(`stateLabel.${format.labels.state}`))
+    if (part === 'region') {
+      const stateLabel = label(part, t(`stateLabel.${format.labels.region}`))
       return (
         <div key={part} className="flex flex-col gap-1.5">
           <Label htmlFor={id(part)}>{stateLabel}</Label>
@@ -286,8 +287,8 @@ export const PostalAddressFields = ({
               itemToStringLabel={(key: string) =>
                 subdivisionNames.get(key) ?? key
               }
-              value={subdivisionNames.has(value.state) ? value.state : null}
-              onValueChange={(key: null | string) => set({ state: key ?? '' })}
+              value={subdivisionNames.has(value.region) ? value.region : null}
+              onValueChange={(key: null | string) => set({ region: key ?? '' })}
             >
               <ComboboxInput {...fieldProps(part)} />
               <ComboboxContent>
@@ -305,8 +306,8 @@ export const PostalAddressFields = ({
             <Input
               {...fieldProps(part)}
               autoComplete="address-level1"
-              value={value.state}
-              onChange={(event) => set({ state: event.target.value })}
+              value={value.region}
+              onChange={(event) => set({ region: event.target.value })}
             />
           )}
           {problemLine(part)}
@@ -342,7 +343,7 @@ export const PostalAddressFields = ({
         <Combobox
           autoComplete="country"
           items={countryCodes}
-          itemToStringLabel={(code: string) => countryLabel(code, locale)}
+          itemToStringLabel={(code: string) => getCountryLabel(code, locale)}
           value={value.country}
           onValueChange={(code: null | string) => {
             if (code) changeCountry(code)
@@ -354,7 +355,7 @@ export const PostalAddressFields = ({
             <ComboboxList>
               {(code: string) => (
                 <ComboboxItem key={code} value={code}>
-                  {countryLabel(code, locale)}
+                  {getCountryLabel(code, locale)}
                 </ComboboxItem>
               )}
             </ComboboxList>
@@ -402,7 +403,7 @@ export const PostalAddressFields = ({
  * Returns the problems still standing after an edit: a part the person has
  * changed since the last submit is no longer flagged.
  */
-export const problemsAfterEdit = (
+export const omitEditedProblems = (
   problems: PostalAddressProblems,
   before: PostalAddressValue,
   after: PostalAddressValue,

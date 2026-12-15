@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache'
 import { SITEMAP_TAG } from '@pravahaone/payload-content/lib'
 
 import type { ConfigArg } from '../shared/args'
-import { contentOf } from '../shared/site'
+import { getContentServer } from '../shared/site'
 
 /**
  * Returns the site's `sitemap.ts`: every published document of every
@@ -12,10 +12,10 @@ import { contentOf } from '../shared/site'
  * naming the set. Rebuilt at most once an hour, and when the content module
  * revalidates its tag.
  */
-export const contentSitemap = (
+export const createSitemapRoute = (
   config: ConfigArg,
 ): (() => Promise<MetadataRoute.Sitemap>) =>
-  unstable_cache(async () => contentOf(config).sitemap(), ['sitemap'], {
+  unstable_cache(async () => getContentServer(config).sitemap(), ['sitemap'], {
     revalidate: 3600,
     tags: [SITEMAP_TAG],
   })

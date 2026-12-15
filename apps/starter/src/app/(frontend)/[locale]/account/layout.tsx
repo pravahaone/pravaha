@@ -1,6 +1,6 @@
 import config from '@payload-config'
 
-import { localeParams } from '@pravahaone/next/views'
+import { generateLocaleParams } from '@pravahaone/next/views'
 import {
   AccountLayout,
   generateAccountMetadata,
@@ -15,7 +15,7 @@ type Args = {
 
 // `[locale]` is the one dynamic segment of the whole subtree, enumerated
 // once here.
-export const generateStaticParams = () => localeParams(config)
+export const generateStaticParams = () => generateLocaleParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generateAccountMetadata({ config, params })

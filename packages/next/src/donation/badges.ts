@@ -7,7 +7,7 @@ import type { ProfileBadge } from '@pravahaone/payload-profile/lib'
  * `useHasDonations`. Only the member sees it, since whether someone donated
  * is theirs to tell.
  */
-export const donorBadge = ({
+export const createDonorBadge = ({
   years = 3,
 }: { years?: number } = {}): ProfileBadge => ({
   id: 'donor',
@@ -25,4 +25,6 @@ export const donorBadge = ({
 })
 
 /** The donation module's profile badges, with the default window. */
-export const DONATION_PROFILE_BADGES: readonly ProfileBadge[] = [donorBadge()]
+export const DONATION_PROFILE_BADGES: readonly ProfileBadge[] = [
+  createDonorBadge(),
+]

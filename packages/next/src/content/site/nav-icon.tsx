@@ -166,7 +166,7 @@ const ICONS: Record<string, LucideIcon> = {
 }
 
 /** Exported for the test that binds this map to NAV_ICONS. */
-export const navIconNames = (): string[] => Object.keys(ICONS)
+export const getNavIconNames = (): string[] => Object.keys(ICONS)
 
 /**
  * A navigation row's icon: an uploaded image if one is set, otherwise the

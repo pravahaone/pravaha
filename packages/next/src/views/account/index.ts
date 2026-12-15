@@ -4,12 +4,12 @@
  *
  * @packageDocumentation
  */
-export { AccountLayout, generateAccountMetadata } from './layout'
+export { AccountLayout, generateAccountMetadata } from './account-layout'
 export {
   AccountAddEmailPage,
   generateAccountAddEmailMetadata,
-  AccountCloseConfirmPage,
-  generateAccountCloseConfirmMetadata,
+  AccountDeleteAccountConfirmPage,
+  generateAccountDeleteAccountConfirmMetadata,
   AccountInvitationPage,
   generateAccountInvitationMetadata,
   AccountMergeConfirmPage,
@@ -19,7 +19,7 @@ export {
   AccountWhichAddressPage,
   generateAccountWhichAddressMetadata,
 } from './links'
-export { AccountPage } from './profile'
+export { AccountPage } from './account-page'
 export {
   AccountDeleteAccountPage,
   AccountDocumentsPage,

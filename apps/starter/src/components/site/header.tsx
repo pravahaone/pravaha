@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server'
 
 import payloadConfig from '@payload-config'
 
-import { accountNavOf } from '@pravahaone/core/plugin'
+import { getAccountNav } from '@pravahaone/core/plugin'
 import { SiteHeader } from '@pravahaone/next/content'
 import { AccountNav, PreferencesMenu } from '@pravahaone/next/profile'
 import { StoreLink } from '@pravahaone/next/store'
@@ -31,7 +31,7 @@ export async function Header({ locale }: { locale: Locale }) {
       account={
         <AccountNav
           adminPath={config.routes?.admin}
-          entries={accountNavOf(config, 'avatar')}
+          entries={getAccountNav(config, 'avatar')}
           locale={locale}
         />
       }

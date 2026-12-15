@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
 
 import { Media, useFormattingLocale } from '@pravahaone/next/content'
-import { priceOf, productPath } from '@pravahaone/payload-store/lib'
+import { getPrice, buildProductPath } from '@pravahaone/payload-store/lib'
 import type {
   Media as MediaType,
   Product,
@@ -22,7 +22,7 @@ import {
   CardTitle,
 } from '@pravahaone/ui/components/ui/card'
 
-import { isPopulated } from './populated'
+import { isPopulated } from './is-populated'
 
 /**
  * One tile of the catalog grid: a link to the product's page, no "add
@@ -49,14 +49,14 @@ export function ProductCard({
 
   const variantPrices = (product.variants?.docs ?? [])
     .filter(isPopulated<Variant>)
-    .map((variant) => priceOf(variant, currency.code))
+    .map((variant) => getPrice(variant, currency.code))
     .filter((price): price is number => typeof price === 'number')
 
   const price = product.enableVariants
     ? variantPrices.length > 0
       ? Math.min(...variantPrices)
       : undefined
-    : priceOf(product, currency.code)
+    : getPrice(product, currency.code)
 
   const priceLabel =
     price === undefined
@@ -89,7 +89,7 @@ export function ProductCard({
           <h3>
             <Link
               className="before:absolute before:inset-0"
-              href={productPath(locale, product.slug ?? '')}
+              href={buildProductPath(locale, product.slug ?? '')}
             >
               {product.title}
             </Link>

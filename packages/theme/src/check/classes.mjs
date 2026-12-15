@@ -115,7 +115,7 @@ const selectorFor = (candidate) => {
 }
 
 /** Returns the `@theme` keys and `@utility` names a stylesheet declares. */
-const declarationsOf = (css) => {
+const getDeclarations = (css) => {
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '')
   const names = [...source.matchAll(/@utility\s+([\w*-]+)/g)].map((m) => m[1])
   for (const block of source.matchAll(/@theme(?:\s+inline)?\s*\{([^}]*)\}/g)) {
@@ -138,7 +138,7 @@ const checkDialect = (sheets, dialect, baseline) => {
       .filter(
         ({ path: file }) => !file.split(path.sep).includes('node_modules'),
       )
-      .flatMap(({ content }) => declarationsOf(content)),
+      .flatMap(({ content }) => getDeclarations(content)),
   )
   const listed = new Set(dialect.flatMap((entry) => entry.declares))
   return {

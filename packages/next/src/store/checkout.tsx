@@ -23,21 +23,21 @@ import {
 } from '@payloadcms/plugin-ecommerce/client/react'
 import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintext'
 
-import { browserZone } from '@pravahaone/core/api'
+import { getBrowserZone } from '@pravahaone/core/api'
 import type { CountryCode } from '@pravahaone/core/lib'
 import { turnstileEnabled, useRefusalMessage } from '@pravahaone/core/react'
 import { Media, useFormattingLocale } from '@pravahaone/next/content'
-import { TermsTick, type LegalLinks } from '@pravahaone/next/profile'
+import { TermsCheckbox, type LegalLinks } from '@pravahaone/next/profile'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import { confirmMemberOrder } from '@pravahaone/payload-store/api'
 import { useCartQuote } from '@pravahaone/payload-store/client/react'
 import {
-  guestOrderPath,
-  ordersPath,
+  buildGuestOrderPath,
+  buildOrdersPath,
   PICKUP_PAYMENT_METHOD,
-  priceOf,
-  productPath,
+  getPrice,
+  buildProductPath,
   type FulfillmentRequest,
 } from '@pravahaone/payload-store/lib'
 import type {
@@ -58,9 +58,9 @@ import {
   type GuestDetails,
 } from './checkout-guest-details'
 import { CheckoutSummary } from './checkout-summary'
-import { isPopulated } from './populated'
+import { isPopulated } from './is-populated'
 import { prefillCheckoutAddress } from './prefill-checkout-address'
-import { guestCartSecret } from './store-provider'
+import { getGuestCartSecret } from './store-provider'
 
 type NonNullableImage = {
   media: MediaType | string
@@ -68,8 +68,13 @@ type NonNullableImage = {
   id?: string | null
 }
 
-/** The choice as the server prices and records it, once it says enough to. */
-const fulfillmentOf = (choice: FulfillmentChoice): FulfillmentRequest | null =>
+/**
+ * Returns the choice as the server prices and records it, once it says
+ * enough to.
+ */
+const buildFulfillmentRequest = (
+  choice: FulfillmentChoice,
+): FulfillmentRequest | null =>
   choice.method === 'pickup'
     ? choice.pickupLocationId
       ? { method: 'pickup', pickupLocationId: choice.pickupLocationId }
@@ -80,26 +85,29 @@ const fulfillmentOf = (choice: FulfillmentChoice): FulfillmentRequest | null =>
         ? { method: 'ship', addressId: choice.address.id }
         : null
 
-/** Whether a guest's address reads as one: the server checks it again. */
+/** Returns whether a guest's email address looks like one; checked again. */
 const looksLikeEmail = (value: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
-/** Where an order placed sends the customer: a guest to the order's page, by its key; a member to their orders. */
-const placedPath = (
+/**
+ * Returns where a placed order sends the customer: a guest to the order's
+ * page, by its key; a member to their orders.
+ */
+const buildPlacedOrderPath = (
   locale: string,
   placed: { orderID?: number | string; orderKey?: string },
 ) =>
   placed.orderKey && placed.orderID !== undefined
-    ? `${guestOrderPath(locale, placed.orderID, placed.orderKey)}&placed=${encodeURIComponent(String(placed.orderID))}`
-    : ordersPath(locale, placed.orderID)
+    ? `${buildGuestOrderPath(locale, placed.orderID, placed.orderKey)}&placed=${encodeURIComponent(String(placed.orderID))}`
+    : buildOrdersPath(locale, placed.orderID)
 
 /**
- * The reason a payment step failed, in words. The plugin's client throws the
- * response body as the error's message, a JSON envelope; `refusal` words
- * what the server named in it, and anything else is the fallback, which is
- * what the customer most often needs to read.
+ * Returns the reason a payment step failed, in words. The plugin's client
+ * throws the response body, a JSON envelope, as the error's message;
+ * `refusal` words what the server named in it, and anything else is the
+ * fallback, which is what the customer most often needs to read.
  */
-const reasonOf = (
+const getErrorReason = (
   error: unknown,
   fallback: string,
   refusal: (body: unknown, fallback: string) => string,
@@ -114,7 +122,10 @@ const reasonOf = (
 
 /** What the server prices and records an order with; a guest says who buys. */
 type PaymentRequest = {
-  /** The tick on the site's terms of use, sent where they are published. */
+  /**
+   * Whether the site's terms of use were ticked, sent where they are
+   * published.
+   */
   acceptedTerms?: boolean
   /** A guest's answer to the page's challenge. */
   captchaToken?: null | string
@@ -127,7 +138,7 @@ type PaymentRequest = {
   /** What the customer wants the store to know. */
   note: null | string
   /** The browser's zone, which a guest's mail reads its times on. */
-  timeZone: null | string
+  timezone: null | string
 }
 
 /**
@@ -146,7 +157,7 @@ type CheckoutProps = {
   pickupLocations: PickupLocation[]
   /**
    * The Stripe Checkout session the page arrived with, read from its query
-   * on the server (`returnedSessionOf`): the customer is back from Stripe's
+   * on the server (`getReturnedSession`): the customer is back from Stripe's
    * page.
    */
   returnedSession?: null | string
@@ -278,7 +289,7 @@ const CheckoutForm = ({
   const [leaving, setLeaving] = useState(false)
   // The browser on its way to Stripe's page.
   const [toStripe, setToStripe] = useState(false)
-  const fulfillment = useMemo(() => fulfillmentOf(choice), [choice])
+  const fulfillment = useMemo(() => buildFulfillmentRequest(choice), [choice])
   const itemCount = (cart?.items ?? []).length
   // The terms tick, where the site publishes terms: a step tried without
   // it goes nowhere, says what is missing and moves focus to the tick.
@@ -318,7 +329,7 @@ const CheckoutForm = ({
       setLeaving(true)
       // The cart is spent; the next visit opens a new one.
       clearSession()
-      router.push(placedPath(locale, result))
+      router.push(buildPlacedOrderPath(locale, result))
     },
     onSettled: () => {
       if (user) return
@@ -344,10 +355,10 @@ const CheckoutForm = ({
     )
       .then((placed) => {
         clearSession()
-        router.push(placedPath(locale, placed as Placed))
+        router.push(buildPlacedOrderPath(locale, placed as Placed))
       })
       .catch((error: unknown) =>
-        setReturnError(reasonOf(error, t('recordFailed'), refusal)),
+        setReturnError(getErrorReason(error, t('recordFailed'), refusal)),
       ),
   )
   const cartId = cart?.id
@@ -367,7 +378,7 @@ const CheckoutForm = ({
     (returnedSession !== null && returnError === null)
   const starting = step === 'start' || toStripe
   const paymentError = pay.error
-    ? reasonOf(pay.error, t('startFailed'), refusal)
+    ? getErrorReason(pay.error, t('startFailed'), refusal)
     : returnError
 
   // What the price is made from. A quote belongs to the inputs it was made
@@ -391,7 +402,7 @@ const CheckoutForm = ({
       coupon: quoteInputs.couponCode,
       fulfillment: quoteInputs.fulfillment,
       locale: quoteInputs.locale,
-      ...(quoteInputs.user ? {} : { secret: guestCartSecret() }),
+      ...(quoteInputs.user ? {} : { secret: getGuestCartSecret() }),
     },
   )
 
@@ -403,7 +414,7 @@ const CheckoutForm = ({
     quoteInputs && !quote.isError ? (quote.data ?? null) : null
   const quoteRefused =
     quoteInputs && quote.isError
-      ? reasonOf(quote.error, tSummary('quoteFailed'), refusal)
+      ? getErrorReason(quote.error, tSummary('quoteFailed'), refusal)
       : null
 
   const onChoice = useCallback((next: FulfillmentChoice) => setChoice(next), [])
@@ -439,7 +450,7 @@ const CheckoutForm = ({
     fulfillment,
     locale,
     note: choice.note.trim() || null,
-    timeZone: browserZone(),
+    timezone: getBrowserZone(),
   }
 
   const items = cart?.items ?? []
@@ -489,8 +500,8 @@ const CheckoutForm = ({
                 .join(', ')
 
               const unitPrice = variant
-                ? priceOf(variant, currency.code)
-                : priceOf(product, currency.code)
+                ? getPrice(variant, currency.code)
+                : getPrice(product, currency.code)
               const lineTotal =
                 typeof unitPrice === 'number'
                   ? unitPrice * item.quantity
@@ -523,7 +534,7 @@ const CheckoutForm = ({
               const title = product ? product.title : 'Item'
               // `?variant=` lands the customer back on the exact variant.
               const href = product?.slug
-                ? `${productPath(locale, product.slug)}${
+                ? `${buildProductPath(locale, product.slug)}${
                     variant ? `?variant=${variant.id}` : ''
                   }`
                 : null
@@ -718,7 +729,7 @@ const CheckoutForm = ({
           </fieldset>
         ) : null}
         {terms && !placing && (atPickup || stripeConfigured) ? (
-          <TermsTick
+          <TermsCheckbox
             error={untick ? tRefusals('termsNeeded') : null}
             id={termsId}
             links={terms}

@@ -6,6 +6,6 @@
 export {
   generateLocationMetadata,
   LocationPage,
-  locationParams,
-  locationVCard,
+  generateLocationParams,
+  createLocationVCardRoute,
 } from './location'

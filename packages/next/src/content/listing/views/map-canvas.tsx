@@ -20,7 +20,7 @@ type Pinned = ListingItem & {
 }
 
 /** Returns where the map opens: on the one pin, or with every pin in view. */
-const viewOf = (items: readonly Pinned[]) => {
+const getMapView = (items: readonly Pinned[]) => {
   if (items.length === 1) {
     const [{ coordinates }] = items as [Pinned]
     return {
@@ -71,7 +71,7 @@ export default function MapCanvas({
     <div className="aspect-4/3 w-full overflow-hidden rounded-lg sm:aspect-video">
       <Map
         attributionControl={{ compact: true }}
-        initialViewState={viewOf(pinned)}
+        initialViewState={getMapView(pinned)}
         locale={{
           'AttributionControl.ToggleAttribution': t('attribution'),
           'Map.Title': t('title'),

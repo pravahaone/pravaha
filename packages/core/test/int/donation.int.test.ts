@@ -5,12 +5,12 @@ import { getPayload, type Payload } from 'payload'
 import { DONATION_PATHS } from '@pravahaone/payload-donation'
 
 import config from '../../dev/donation.config'
-import { accessOf, declarationOf } from '../../src/access'
-import { GRANTING } from '../../src/access/testing'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import {
-  accountNavOf,
-  pravahaRegistry,
-  reservedPathsOf,
+  getAccountNav,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -38,13 +38,13 @@ const account = async (name: string, roles: string[] = []) =>
       grants: roles.map((role) => ({ note: 'test', role })),
       password: 'int-test-password-1',
     } as never,
-    context: GRANTING,
+    context: GRANT_SUPERUSER_TEST_CONTEXT,
     overrideAccess: true,
   })
 
 describe('donationPlugin() under pravaha()', () => {
   it('declares the capabilities and roles', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of ['donation.readDonations', 'donation.manageDonations']) {
       expect(capabilities.get(key)?.module, key).toBe('donation')
     }
@@ -67,19 +67,25 @@ describe('donationPlugin() under pravaha()', () => {
 
   it('reserves its paths, registers its account navigation, and declares each ledger to the audit', () => {
     for (const path of DONATION_PATHS) {
-      expect(reservedPathsOf(payload.config)).toContainEqual([path, 'donation'])
+      expect(getReservedPaths(payload.config)).toContainEqual([
+        path,
+        'donation',
+      ])
     }
     expect(
-      accountNavOf(payload.config, 'account').map((entry) => entry.href),
+      getAccountNav(payload.config, 'account').map((entry) => entry.href),
     ).toContain('/account/donations')
-    const { own } = pravahaRegistry(payload.config).defaultAccess
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
     for (const slug of ['donations', 'recurring-donations'] as const) {
-      expect(declarationOf(own.get(`collections.${slug}.read`)), slug).toEqual({
+      expect(
+        getAccessDeclaration(own.get(`collections.${slug}.read`)),
+        slug,
+      ).toEqual({
         capabilities: ['donation.readDonations', 'donation.manageDonations'],
         kind: 'owner',
       })
       expect(
-        declarationOf(own.get(`collections.${slug}.update`)),
+        getAccessDeclaration(own.get(`collections.${slug}.update`)),
         slug,
       ).toEqual({
         capabilities: ['donation.manageDonations'],

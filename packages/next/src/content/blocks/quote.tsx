@@ -14,7 +14,7 @@ export type QuoteViewProps = { className?: string; saying: Saying }
  * Returns whether the reader reads the original's language, in which case
  * the original is the quote.
  */
-const readsOriginal = (locale: string, lang: string): boolean =>
+const isSameLanguage = (locale: string, lang: string): boolean =>
   locale.split('-')[0]!.toLowerCase() === lang.split('-')[0]!.toLowerCase()
 
 /**
@@ -31,7 +31,7 @@ export function QuoteView({ className, saying }: QuoteViewProps) {
   const locale = useLocale()
   const t = useTranslations('content.quote')
   const { original } = saying
-  const asOriginal = original && readsOriginal(locale, original.lang)
+  const asOriginal = original && isSameLanguage(locale, original.lang)
   const source = [saying.work, saying.reference].filter(Boolean).join(', ')
   const hasCaption = Boolean(
     saying.speaker || saying.attribution || source || saying.translator,

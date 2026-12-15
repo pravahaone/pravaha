@@ -1,1 +1,1 @@
-export { runJobsAccess } from './access'
+export { canRunJobs } from './access'

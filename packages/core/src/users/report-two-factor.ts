@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { accessOf, rolesHeld } from '../access'
+import { getAccessRegistry, getRolesHeld } from '../access'
 import { USERS_SLUG } from '../slugs'
 
 /**
@@ -24,14 +24,14 @@ export const reportTwoFactor = async (payload: Payload): Promise<void> => {
         (user) => !(user as { twoFactorEnabled?: unknown }).twoFactorEnabled,
       )
       .map((user) =>
-        rolesHeld(accessOf(payload), user)
+        getRolesHeld(getAccessRegistry(payload), user)
           .filter((role) => role.requires.twoFactor)
           .map((role) => role.key),
       )
       .filter((roles) => roles.length > 0)
     if (waiting.length === 0) return
 
-    const enforced = accessOf(payload).enforceTwoFactor
+    const enforced = getAccessRegistry(payload).enforceTwoFactor
     payload.logger.warn(
       { count: waiting.length, roles: [...new Set(waiting.flat())].sort() },
       enforced

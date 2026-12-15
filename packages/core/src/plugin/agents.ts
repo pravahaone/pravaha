@@ -5,7 +5,7 @@ import {
 } from 'payload'
 
 import { isAgentRequest, type AgentReach } from '../access/default-access'
-import { tr } from '../translations/labels'
+import { createTranslatedLabel } from '../translations/labels'
 
 /**
  * Holds an agent (MCP) to drafts and keeps it from deleting, on every
@@ -17,7 +17,10 @@ import { tr } from '../translations/labels'
  * Collections it does not reach are left to deny-by-default access alone, so the hooks of an
  * allowed save may keep their own records in step (the search index).
  */
-export const guardAgentWrites = (config: Config, agents: AgentReach): void => {
+export const restrictAgentWrites = (
+  config: Config,
+  agents: AgentReach,
+): void => {
   const reached = new Set([...agents.write, ...agents.read])
   config.collections = config.collections?.map((collection) => {
     const { slug } = collection
@@ -25,8 +28,12 @@ export const guardAgentWrites = (config: Config, agents: AgentReach): void => {
     const drafts =
       typeof collection.versions === 'object' &&
       Boolean(collection.versions.drafts)
-    // oxlint-disable-next-line typescript/no-deprecated -- Payload marks the union's 'read' member; this reads 'create', 'update', 'restoreVersion' and 'delete'
-    const guard: CollectionBeforeOperationHook = ({ args, operation, req }) => {
+    const assertAgentCanWrite: CollectionBeforeOperationHook = ({
+      args,
+      // oxlint-disable-next-line typescript/no-deprecated -- Payload marks the union's 'read' member; this reads 'create', 'update', 'restoreVersion' and 'delete'
+      operation,
+      req,
+    }) => {
       if (!isAgentRequest(req)) return args
       if (operation === 'delete' && !agents.delete.includes(slug)) {
         // server-string: an agent reads it as its tool's error; no page shows it
@@ -66,7 +73,10 @@ export const guardAgentWrites = (config: Config, agents: AgentReach): void => {
       hooks: {
         ...collection.hooks,
         // First, so no other hook acts on a save that is refused.
-        beforeOperation: [guard, ...(collection.hooks?.beforeOperation ?? [])],
+        beforeOperation: [
+          assertAgentCanWrite,
+          ...(collection.hooks?.beforeOperation ?? []),
+        ],
       },
     }
   })
@@ -79,7 +89,10 @@ export const guardAgentWrites = (config: Config, agents: AgentReach): void => {
  * save can be told from its person's afterwards. Text, not a select, since
  * Payload may add APIs; no input is kept, as Payload's `updatedBy` keeps none.
  */
-export const recordUpdatedVia = (config: Config, agents: AgentReach): void => {
+export const addUpdatedViaField = (
+  config: Config,
+  agents: AgentReach,
+): void => {
   config.collections = config.collections?.map((collection) =>
     agents.write.includes(collection.slug)
       ? {
@@ -91,13 +104,15 @@ export const recordUpdatedVia = (config: Config, agents: AgentReach): void => {
               type: 'text',
               access: { create: () => false, update: () => false },
               admin: {
-                description: tr('core:agents.updatedVia.description'),
+                description: createTranslatedLabel(
+                  'core:agents.updatedVia.description',
+                ),
                 disabled: { bulkEdit: true },
                 position: 'sidebar',
                 readOnly: true,
               },
               hooks: { beforeChange: [({ req }) => req.payloadAPI] },
-              label: tr('core:agents.updatedVia.label'),
+              label: createTranslatedLabel('core:agents.updatedVia.label'),
             },
           ],
         }

@@ -10,19 +10,19 @@ import {
 
 import {
   CONTENT_PATHS,
-  contentOptions,
+  getContentOptions,
   legalNudges,
 } from '@pravahaone/payload-content/registration'
 
 import config from '../../dev/content.config'
-import { accessOf, declarationOf } from '../../src/access'
-import { GRANTING } from '../../src/access/testing'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
+import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import { describeConfig } from '../../src/env'
 import {
-  livePolicyFeatures,
-  livePolicyValues,
-  pravahaRegistry,
-  reservedPathsOf,
+  getLivePolicyFeatures,
+  getLivePolicyValues,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -43,7 +43,7 @@ afterAll(async () => {
 
 describe('content() under pravaha()', () => {
   it('declares the capabilities, and two that no role bundles', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       'content.managePages',
       'content.managePosts',
@@ -92,7 +92,7 @@ describe('content() under pravaha()', () => {
     const account = (role: string) =>
       payload.create({
         collection: 'users',
-        context: GRANTING,
+        context: GRANT_SUPERUSER_TEST_CONTEXT,
         data: {
           email: `publish-${role.replace(':', '-')}-${stamp}@example.test`,
           grants: [{ note: 'test', role }],
@@ -134,7 +134,7 @@ describe('content() under pravaha()', () => {
   })
 
   it('reserves its routes, and a page cannot take one', async () => {
-    const reserved = reservedPathsOf(payload.config)
+    const reserved = getReservedPaths(payload.config)
     for (const path of CONTENT_PATHS) {
       expect(reserved).toContainEqual([path, 'content'])
     }
@@ -156,8 +156,8 @@ describe('content() under pravaha()', () => {
   })
 
   it('declares its collections and globals to the access audit', () => {
-    const { own } = pravahaRegistry(payload.config).defaultAccess
-    const declared = (key: string) => declarationOf(own.get(key))
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
+    const declared = (key: string) => getAccessDeclaration(own.get(key))
     expect(declared('collections.pages.read')).toEqual({
       capabilities: [
         'content.managePages',
@@ -195,7 +195,7 @@ describe('content() under pravaha()', () => {
   })
 
   it('puts its collections on deny-by-default access and its photos among the private uploads', () => {
-    const { defaultAccess, uploads } = pravahaRegistry(payload.config)
+    const { defaultAccess, uploads } = requirePravahaRegistry(payload.config)
     expect(defaultAccess.collections.get('form-submissions')).toMatchObject({
       create: 'anyone',
       kind: 'staff',
@@ -211,9 +211,11 @@ describe('content() under pravaha()', () => {
   })
 
   it('tells a policy what the forms keep, and offers every declared feature to the legal text', async () => {
-    expect(await livePolicyFeatures(payload)).not.toContain('formsKeptForever')
+    expect(await getLivePolicyFeatures(payload)).not.toContain(
+      'formsKeptForever',
+    )
     expect(
-      (await livePolicyValues(payload)).get('formSubmissionsKeptDays'),
+      (await getLivePolicyValues(payload)).get('formSubmissionsKeptDays'),
     ).toBe('180')
     const legal = payload.collections['legal-documents' as never]!.config
     expect(
@@ -232,7 +234,7 @@ describe('content() under pravaha()', () => {
       },
       overrideAccess: true,
     })
-    const { identity } = contentOptions(payload).site
+    const { identity } = getContentOptions(payload).site
     expect(await identity?.(payload, 'es')).toMatchObject({
       description: 'A small community trust',
       name: 'Example Organization',
@@ -240,7 +242,7 @@ describe('content() under pravaha()', () => {
   })
 
   it('nudges whoever keeps the legal text, and reports the preview secret', () => {
-    const { describers, nudges } = pravahaRegistry(payload.config)
+    const { describers, nudges } = requirePravahaRegistry(payload.config)
     expect(nudges.get('legal')).toBe(legalNudges)
     const report = describeConfig(describers)
     expect(report.map((domain) => domain.domain)).toContain('content')
@@ -257,7 +259,7 @@ describe('the album photos under the platform’s alt text', () => {
   const account = (name: string, ...roles: string[]) =>
     payload.create({
       collection: 'users',
-      context: GRANTING,
+      context: GRANT_SUPERUSER_TEST_CONTEXT,
       data: {
         email: `album-${name}-${stamp}@example.test`,
         grants: roles.map((role) => ({ note: 'test', role })),
@@ -304,18 +306,18 @@ describe('the album photos under the platform’s alt text', () => {
         }
       }
     ).altTextPluginConfig
-    const reqOf = async (user?: unknown) =>
+    const getReq = async (user?: unknown) =>
       createPayloadRequest({ user: user as never, payload })
 
     const forPhotographer = await getImageThumbnail(inside, {
       collection: 'album-photos',
-      req: await reqOf(photographer),
+      req: await getReq(photographer),
     })
     expect(forPhotographer).toMatch(/^data:image\/jpeg;base64,/)
     await expect(
       getImageThumbnail(inside, {
         collection: 'album-photos',
-        req: await reqOf(member),
+        req: await getReq(member),
       }),
     ).rejects.toThrow()
   })

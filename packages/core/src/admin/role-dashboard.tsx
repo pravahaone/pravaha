@@ -3,24 +3,24 @@ import { formatDate } from '@payloadcms/ui/shared'
 import type { Payload, PayloadRequest, WidgetServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 
-import { siteZoneOf } from '@pravahaone/shared'
+import { getSiteTimezone } from '@pravahaone/shared'
 
 import {
-  accessOf,
-  rolesHeld,
-  rolesInForce,
-  userIsSuperuser,
+  getAccessRegistry,
+  getRolesHeld,
+  getRolesInForce,
+  isSuperuser,
   type GrantRow,
   type RoleDeclaration,
 } from '../access'
-import { wordsIn } from '../access/capabilities'
-import { configWarnings, describeConfig } from '../env'
-import { pravahaRegistry } from '../plugin/registry'
+import { getWords } from '../access/capabilities'
+import { getConfigWarnings, describeConfig } from '../env'
+import { requirePravahaRegistry } from '../plugin/registry'
 import { USERS_SLUG } from '../slugs'
 import type { CoreTranslationKeys } from '../translations'
-import { trServer } from '../translations/labels'
-import { describeRole, modulesOf } from './describe'
-import { card, heading, muted, RoleCard, stack } from './role-card'
+import { translateOnServer } from '../translations/labels'
+import { describeRole, getModules } from './describe'
+import { card, getHeadingStyle, muted, RoleCard, stack } from './role-card'
 
 const SOON_DAYS = 14
 const DAY = 24 * 60 * 60 * 1000
@@ -30,7 +30,7 @@ const DAY = 24 * 60 * 60 * 1000
  * Payload's own `getTranslation` (a string, a record by language, or a
  * plugin's `tr()` function), and the slug where it gives none.
  */
-const labelOf = (
+const getFieldLabel = (
   label: unknown,
   fallback: string,
   i18n: PayloadRequest['i18n'],
@@ -95,19 +95,19 @@ export const RoleDashboard = async ({
       date: iso,
       i18n,
       pattern: payload.config.admin.dateFormat,
-      timezone: siteZoneOf(payload),
+      timezone: getSiteTimezone(payload),
     })
   const t = (
     key: CoreTranslationKeys,
     vars?: Record<string, number | string>,
-  ) => trServer(i18n, key, vars)
+  ) => translateOnServer(i18n, key, vars)
   const adminRoute = payload.config.routes.admin
-  const registry = pravahaRegistry(payload.config)
-  const access = accessOf(req)
+  const registry = requirePravahaRegistry(payload.config)
+  const access = getAccessRegistry(req)
   const { enforceTwoFactor } = access
 
-  const inForce = rolesInForce(access, user)
-  const waiting = rolesHeld(access, user).filter(
+  const inForce = getRolesInForce(access, user)
+  const waiting = getRolesHeld(access, user).filter(
     (role) => !inForce.some((held) => held.key === role.key),
   )
   const untilOf = new Map(
@@ -118,7 +118,7 @@ export const RoleDashboard = async ({
 
   /** What a role works on, of what this person may read. */
   const entryPoints = (role: RoleDeclaration) => {
-    const modules = new Set(modulesOf(role))
+    const modules = new Set(getModules(role))
     const collections = [...registry.defaultAccess.collections.entries()]
       .filter(
         ([slug, entry]) =>
@@ -136,7 +136,7 @@ export const RoleDashboard = async ({
         return {
           href: formatAdminURL({ adminRoute, path: `/collections/${slug}` }),
           hidden: Boolean(config?.admin?.hidden),
-          label: labelOf(config?.labels?.plural, slug, i18n),
+          label: getFieldLabel(config?.labels?.plural, slug, i18n),
         }
       })
     const globals = [...registry.defaultAccess.globals.entries()]
@@ -151,7 +151,7 @@ export const RoleDashboard = async ({
         return {
           href: formatAdminURL({ adminRoute, path: `/globals/${slug}` }),
           hidden: Boolean(config?.admin?.hidden),
-          label: labelOf(config?.label, slug, i18n),
+          label: getFieldLabel(config?.label, slug, i18n),
         }
       })
     return [...collections, ...globals]
@@ -159,16 +159,16 @@ export const RoleDashboard = async ({
       .sort((a, b) => a.label.localeCompare(b.label))
   }
 
-  const superuser = userIsSuperuser(access, user)
+  const superuser = isSuperuser(access, user)
   const warnings = superuser
-    ? configWarnings(describeConfig(registry.describers))
+    ? getConfigWarnings(describeConfig(registry.describers))
     : []
   const ending = superuser ? await grantsEndingSoon(payload) : []
 
   return (
     <div data-role-dashboard style={{ ...stack, marginBlockEnd: '2rem' }}>
       <header>
-        <h2 style={{ ...heading('medium'), marginBlockEnd: '0.3rem' }}>
+        <h2 style={{ ...getHeadingStyle('medium'), marginBlockEnd: '0.3rem' }}>
           {t('core:roles.dashboardHeading')}
         </h2>
         <p style={{ ...muted, margin: 0 }}>
@@ -185,7 +185,7 @@ export const RoleDashboard = async ({
           <strong>
             {t('core:roles.notInForce', {
               roles: waiting
-                .map((role) => wordsIn(role.label, i18n.language))
+                .map((role) => getWords(role.label, i18n.language))
                 .join(', '),
             })}
           </strong>{' '}
@@ -231,7 +231,7 @@ export const RoleDashboard = async ({
 
       {superuser ? (
         <section data-site-state style={card}>
-          <h3 style={{ ...heading('small'), marginBlockEnd: '0.6rem' }}>
+          <h3 style={{ ...getHeadingStyle('small'), marginBlockEnd: '0.6rem' }}>
             {t('core:roles.siteState')}
           </h3>
           {warnings.length === 0 ? (

@@ -1,1 +1,1 @@
-export { meta } from './meta'
+export { createMetaGlobal } from './create-meta-global'

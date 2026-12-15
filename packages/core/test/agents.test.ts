@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { CollectionConfig, Config } from 'payload'
 
-import { guardAgentWrites, recordUpdatedVia } from '../src/plugin/agents'
+import { restrictAgentWrites, addUpdatedViaField } from '../src/plugin/agents'
 
 const collections = (): CollectionConfig[] => [
   { slug: 'posts', fields: [], versions: { drafts: true } },
@@ -16,7 +16,7 @@ const guarded = (agents: {
   write?: string[]
 }) => {
   const config = { collections: collections() } as Config
-  guardAgentWrites(config, {
+  restrictAgentWrites(config, {
     delete: agents.delete ?? [],
     publish: agents.publish ?? [],
     read: [],
@@ -77,7 +77,7 @@ describe('the guard on what an agent saves and deletes', () => {
 
   it('leaves a collection the agent does not reach to deny-by-default access', () => {
     const config = { collections: collections() } as Config
-    guardAgentWrites(config, {
+    restrictAgentWrites(config, {
       delete: [],
       publish: [],
       read: ['tags'],
@@ -103,7 +103,7 @@ describe('the guard on what an agent saves and deletes', () => {
 describe('updatedVia', () => {
   it('records the API of each save on the collections an agent writes', () => {
     const config = { collections: collections() } as Config
-    recordUpdatedVia(config, {
+    addUpdatedViaField(config, {
       delete: [],
       publish: [],
       read: ['tags'],

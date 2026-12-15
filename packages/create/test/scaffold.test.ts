@@ -6,22 +6,29 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import oxfmtConfig from '../../../oxfmt.config'
 import {
-  closureOf,
+  getClosure,
   MODULE_NAMES,
   MODULES,
   type ModuleName,
 } from '../src/catalog'
-import { ENV_SECTIONS, envExampleFile, envFile } from '../src/env'
+import { ENV_SECTIONS, buildEnvExampleFile, buildEnvFile } from '../src/env'
 import { SCAFFOLD_WRITES } from '../src/files'
-import { ownedLooks, renderersOf } from '../src/own'
-import { isBrandColor, ownPalette, paletteNameOf } from '../src/palette'
 import {
-  databaseOf,
-  databaseUrlOf,
+  isBrandColor,
+  generateSitePalette,
+  getPaletteName,
+} from '../src/palette'
+import {
+  resolveOwnedRenderers,
+  readRenderers,
+} from '../src/resolve-owned-renderers'
+import {
+  getDatabase,
+  getDatabaseUrl,
   scaffold,
-  scaffoldWrites,
+  buildScaffoldFiles,
 } from '../src/scaffold'
-import { dependenciesOf, pravahaConfigFile } from '../src/site'
+import { getSiteDependencies, buildPravahaConfigFile } from '../src/site'
 import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
 
 const APP = join(ROOT, 'apps/starter')
@@ -38,7 +45,7 @@ const SITE = {
   defaultLocale: 'en',
   locales: ['en', 'es'],
   name: 'scaffolded',
-  timeZone: 'America/New_York',
+  timezone: 'America/New_York',
 }
 
 /** `text` as oxfmt writes it at `path` in the reference app. */
@@ -74,7 +81,7 @@ const scaffolded = (
 
 describe('the scaffold', () => {
   it("writes, for the reference app's modules with agents on, the reference app's files", async () => {
-    const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
+    const files = buildScaffoldFiles(new Set(getClosure(MODULE_NAMES)), {
       agents: true,
       stays: true,
       workspace: true,
@@ -92,9 +99,9 @@ describe('the scaffold', () => {
     const manifest = JSON.parse(
       readFileSync(join(APP, 'package.json'), 'utf8'),
     ) as { dependencies: Record<string, string> }
-    expect(dependenciesOf(new Set(closureOf(MODULE_NAMES)), true)).toEqual(
-      Object.keys(manifest.dependencies).sort(),
-    )
+    expect(
+      getSiteDependencies(new Set(getClosure(MODULE_NAMES)), true),
+    ).toEqual(Object.keys(manifest.dependencies).sort())
   })
 
   for (const modules of [
@@ -107,7 +114,7 @@ describe('the scaffold', () => {
       const { target, written } = scaffolded(modules)
       const allowed = new Set([
         ...PLATFORM,
-        ...closureOf(modules).map((name) =>
+        ...getClosure(modules).map((name) =>
           MODULES[name].package.slice(SCOPE.length),
         ),
       ])
@@ -166,12 +173,12 @@ describe('the scaffold', () => {
 
   it('gives a regional language a badge core accepts', () => {
     expect(
-      pravahaConfigFile({ ...SITE, locales: ['en', 'pt-BR'] }, DECLARED),
+      buildPravahaConfigFile({ ...SITE, locales: ['en', 'pt-BR'] }, DECLARED),
     ).toContain("{ code: 'pt-BR', label: 'português (Brasil)', badge: 'PT' }")
   })
 
   it('gives no badge where two languages would share one', () => {
-    const config = pravahaConfigFile(
+    const config = buildPravahaConfigFile(
       { ...SITE, locales: ['en', 'zh-Hans', 'zh-Hant'] },
       DECLARED,
     )
@@ -181,8 +188,8 @@ describe('the scaffold', () => {
 
   it('writes .env.local with generated secrets and every other setting off', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
-    const env = envFile(example, {
-      databaseUrl: databaseUrlOf('scaffolded'),
+    const env = buildEnvFile(example, {
+      databaseUrl: getDatabaseUrl('scaffolded'),
     })
     const set = Object.fromEntries(
       env
@@ -220,10 +227,10 @@ describe('the scaffold', () => {
 
   it('writes the example with the installed modules’ sections only', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
-    expect(envExampleFile(example, new Set(closureOf(MODULE_NAMES)))).toBe(
-      example,
-    )
-    const base = envExampleFile(example, new Set(closureOf([])))
+    expect(
+      buildEnvExampleFile(example, new Set(getClosure(MODULE_NAMES))),
+    ).toBe(example)
+    const base = buildEnvExampleFile(example, new Set(getClosure([])))
     expect(base).toContain('# --- Outbound email')
     expect(base).not.toContain('STRIPE_SECRET_KEY')
     expect(base).not.toContain('# --- Booking')
@@ -231,17 +238,17 @@ describe('the scaffold', () => {
     expect(base).not.toContain('RESEND_WEBHOOK_SECRET')
     expect(base).not.toContain('EMAIL_REPLY_TO')
     expect(
-      envExampleFile(example, new Set(closureOf(['subscription']))),
+      buildEnvExampleFile(example, new Set(getClosure(['subscription']))),
     ).toContain('RESEND_WEBHOOK_SECRET=')
-    expect(envExampleFile(example, new Set(closureOf(['store'])))).toContain(
-      'STRIPE_SECRET_KEY',
-    )
+    expect(
+      buildEnvExampleFile(example, new Set(getClosure(['store']))),
+    ).toContain('STRIPE_SECRET_KEY')
   })
 
   it('stops on a section the table does not name', () => {
     expect(Object.keys(ENV_SECTIONS)).not.toContain('Fax')
     expect(() =>
-      envExampleFile('A=1\n# --- Fax ----\nFAX=1', new Set()),
+      buildEnvExampleFile('A=1\n# --- Fax ----\nFAX=1', new Set()),
     ).toThrow(/Fax/)
   })
 
@@ -259,7 +266,7 @@ describe('the scaffold', () => {
   })
 
   it('generates the palette from a brand color, and refuses one that fails contrast', () => {
-    const palette = ownPalette({
+    const palette = generateSitePalette({
       brand: '#8b1a1a',
       label: 'Site',
       name: 'site',
@@ -267,16 +274,21 @@ describe('the scaffold', () => {
     })
     expect(palette.declared.colors.brand).toBe('#8b1a1a')
     expect(() =>
-      ownPalette({ brand: '#f5e050', label: 'Site', name: 'site', root: ROOT }),
+      generateSitePalette({
+        brand: '#f5e050',
+        label: 'Site',
+        name: 'site',
+        root: ROOT,
+      }),
     ).toThrow(/brand on surface/)
     expect(isBrandColor('#8B1A1A')).toBe(true)
     expect(isBrandColor('0.54,0.19,257')).toBe(true)
     expect(isBrandColor('crimson')).toBe(false)
-    expect(paletteNameOf('@org/My.Site')).toBe('my-site')
+    expect(getPaletteName('@org/My.Site')).toBe('my-site')
   })
 
   it('offers every renderer the binding draws by default, each naming its key', () => {
-    const renderers = renderersOf(ROOT).map((item) => item.meta!.renderer!)
+    const renderers = readRenderers(ROOT).map((item) => item.meta!.renderer!)
     expect(
       renderers
         .filter((renderer) => renderer.kind === 'heros')
@@ -333,13 +345,15 @@ describe('the scaffold', () => {
     const { dependencies } = JSON.parse(
       readFileSync(join(target, 'package.json'), 'utf8'),
     ) as { dependencies: Record<string, string> }
-    for (const name of ownedLooks(['content-renderer-block-cta'], ROOT)
-      .dependencies) {
+    for (const name of resolveOwnedRenderers(
+      ['content-renderer-block-cta'],
+      ROOT,
+    ).dependencies) {
       expect(dependencies, name).toHaveProperty([name])
     }
-    expect(() => ownedLooks(['content-renderer-nothing'], ROOT)).toThrow(
-      /not a renderer to own/,
-    )
+    expect(() =>
+      resolveOwnedRenderers(['content-renderer-nothing'], ROOT),
+    ).toThrow(/not a renderer to own/)
   })
 
   it('writes no agent endpoint unless asked, and only drafts unless asked for more', () => {
@@ -408,7 +422,7 @@ describe('the scaffold', () => {
       ),
       'utf8',
     )
-    expect(located).toContain('postalAddress: organizationIdentity')
+    expect(located).toContain('postalAddress: getOrganizationIdentity')
   })
 
   it("keeps uploads, the infra's local state and build info out of git", () => {
@@ -433,10 +447,10 @@ describe('the scaffold', () => {
   })
 
   it('names the database for the package', () => {
-    expect(databaseOf('@org/site-a')).toBe('site_a')
-    expect(databaseOf('my.site')).toBe('my_site')
+    expect(getDatabase('@org/site-a')).toBe('site_a')
+    expect(getDatabase('my.site')).toBe('my_site')
     // Named as the palette is, in lower case: capitals are not dropped.
-    expect(databaseOf('@org/My.Site')).toBe('my_site')
+    expect(getDatabase('@org/My.Site')).toBe('my_site')
   })
 
   it('writes deny-by-default access’s files and its own environment', () => {

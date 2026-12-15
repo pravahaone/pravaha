@@ -5,4 +5,4 @@
  * @packageDocumentation
  */
 export type { RouteArgs } from './shared/args'
-export { localeParams } from './shared/site'
+export { generateLocaleParams } from './shared/site'

@@ -5,8 +5,8 @@ import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
-  avatarImageSrc,
-  mostSpecificTiers,
+  getAvatarImageSrc,
+  getMostSpecificTiers,
   type TierLabel,
 } from '@pravahaone/payload-profile/lib'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
@@ -17,7 +17,7 @@ import {
 } from '@pravahaone/ui/components/ui/avatar'
 
 import { AuthUIProvider } from '../auth-ui/auth-ui-provider'
-import { useNameFields } from '../auth-ui/name-fields'
+import { useNameFields } from '../auth-ui/use-name-fields'
 import { UserProfile } from '../better-auth-ui/components/auth/settings/account/user-profile'
 import { IdenticonAvatarFallback } from '../lib/identicon'
 import { AccountGate, useAccountUser } from './account-gate'
@@ -99,7 +99,7 @@ const ProfileContent = ({
     user.pronouns && t.has(pronounsKey) ? t(pronounsKey) : null
   // Each tier the person holds that no other they hold implies: a
   // coordinator reads "Coordinator", not "Coordinator, Volunteer".
-  const held = mostSpecificTiers(
+  const held = getMostSpecificTiers(
     (user as { tiers?: null | string[] }).tiers ?? [],
     tiers,
   )
@@ -118,7 +118,7 @@ const ProfileContent = ({
               <AvatarImage
                 alt=""
                 referrerPolicy="no-referrer"
-                src={avatarImageSrc(user)}
+                src={getAvatarImageSrc(user)}
               />
               <AvatarFallback>
                 <IdenticonAvatarFallback subject={user} />

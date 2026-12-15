@@ -1,3 +1,3 @@
 export { lockRow } from '@pravahaone/shared/payload'
-export { readAsCaller } from './read-as-caller'
+export { getDocumentAsCaller } from './get-document-as-caller'
 export { withTransaction } from '@pravahaone/shared/payload'

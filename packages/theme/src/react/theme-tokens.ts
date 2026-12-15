@@ -94,20 +94,20 @@ export const useThemeTokens = (): null | ThemeTokens => {
   useEffect(() => {
     // The same values are the same object: what takes them re-draws on a
     // new one, and most attribute changes on the root change no token.
-    const read = () => {
+    const syncThemeTokens = () => {
       const next = readThemeTokens()
       setTokens((current) =>
         JSON.stringify(current) === JSON.stringify(next) ? current : next,
       )
     }
-    read()
-    const observer = new MutationObserver(read)
+    syncThemeTokens()
+    const observer = new MutationObserver(syncThemeTokens)
     observer.observe(document.documentElement, { attributes: true })
     const system = window.matchMedia('(prefers-color-scheme: dark)')
-    system.addEventListener('change', read)
+    system.addEventListener('change', syncThemeTokens)
     return () => {
       observer.disconnect()
-      system.removeEventListener('change', read)
+      system.removeEventListener('change', syncThemeTokens)
     }
   }, [])
   return tokens

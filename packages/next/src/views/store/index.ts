@@ -8,14 +8,14 @@ export {
   AccountOrdersPage,
   generateGuestOrderMetadata,
   GuestOrderPage,
-} from './account'
+} from './account-orders-page'
 export {
   CheckoutLayout,
   generateCheckoutMetadata,
   CheckoutPage,
   generateProductMetadata,
   ProductPage,
-  productParams,
+  generateProductParams,
   generateStoreMetadata,
   StorePage,
 } from './store'

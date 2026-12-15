@@ -3,7 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { servedRoutePaths, staticRoutePaths } from '../src/cli/routes-check'
+import {
+  getServedRoutePaths,
+  getStaticRoutePaths,
+} from '../src/cli/routes-check'
 
 const dirs: string[] = []
 const routeTree = (paths: string[]) => {
@@ -18,7 +21,7 @@ afterEach(() => {
     rmSync(dir, { recursive: true, force: true })
 })
 
-describe('staticRoutePaths', () => {
+describe('getStaticRoutePaths', () => {
   it('lists static segments, sees through route groups and names dynamic ones as /*', () => {
     const dir = routeTree([
       '[...slug]',
@@ -28,7 +31,7 @@ describe('staticRoutePaths', () => {
       '(marketing)/donation/donate',
       '_private/notes',
     ])
-    expect(staticRoutePaths(dir)).toEqual([
+    expect(getStaticRoutePaths(dir)).toEqual([
       '/*',
       '/account',
       '/account/security',
@@ -44,7 +47,7 @@ describe('staticRoutePaths', () => {
   })
 })
 
-describe('servedRoutePaths', () => {
+describe('getServedRoutePaths', () => {
   it('names the paths a page or route handler answers at, walking beneath dynamic segments', () => {
     const dir = routeTree([
       '[...slug]',
@@ -65,7 +68,7 @@ describe('servedRoutePaths', () => {
     ]) {
       writeFileSync(join(dir, file), '')
     }
-    expect(servedRoutePaths(dir)).toEqual([
+    expect(getServedRoutePaths(dir)).toEqual([
       '/donation/donate',
       '/events',
       '/events/*',

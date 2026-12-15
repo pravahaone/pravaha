@@ -5,7 +5,7 @@ import type { Event } from '@pravahaone/payload-reservation/types'
  * only where the event takes registrations and the session has a capacity,
  * so an event nobody registers for shows no count, and never a negative one.
  */
-export const seatsLeftOf = (
+export const getSeatsLeft = (
   event: Pick<Event, 'registrationOpen' | 'sessions'>,
   held: ReadonlyMap<string, number>,
 ): Map<string, number> =>

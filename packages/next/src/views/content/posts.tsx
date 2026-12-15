@@ -6,7 +6,7 @@ import { getTranslations } from 'next-intl/server'
 
 import type { TypedLocale, Where } from 'payload'
 
-import { jsonLdScript, siteCountryOf } from '@pravahaone/core/lib'
+import { serializeJsonLd, getSiteCountry } from '@pravahaone/core/lib'
 import {
   CollectionArchive,
   EditTarget,
@@ -18,34 +18,36 @@ import {
   RichText,
   type RendererRegistry,
 } from '@pravahaone/next/content'
-import { contentSlugsOf } from '@pravahaone/payload-content'
+import { getContentSlugMap } from '@pravahaone/payload-content'
 import {
-  articleJsonLd,
-  bylineNames,
-  postPath,
+  buildArticleJsonLd,
+  getBylineNames,
+  buildPostPath,
 } from '@pravahaone/payload-content/lib'
-import { addressReaderLinks } from '@pravahaone/payload-content/registries'
+import { resolveReaderLinks } from '@pravahaone/payload-content/registries'
 import {
-  feedPath,
+  buildFeedPath,
   getImageURL,
-  postKindsOf,
+  getPostKinds,
 } from '@pravahaone/payload-content/server'
 import type { Post } from '@pravahaone/payload-content/types'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, localeParams, payloadOf } from '../shared/site'
-import { pageDocument, publishedSlugs } from './read'
+import {
+  getContentServer,
+  requireLocale,
+  generateLocaleParams,
+  loadPayload,
+} from '../shared/site'
+import { getPageDocument, getPublishedSlugs } from './read'
 
-/*
- * A section of posts: a kind's index at `/<segment>`, its
- * further pages at `/<segment>/page/<n>`, and a post at
- * `/<segment>/<slug>`, the segment the kind's own. The route files name
- * the kind; without one, the index is `/posts`, over every kind.
+/**
+ * A section's index: one kind by its stored value, or none for every post
+ * (`/posts`). A kind's index is at `/<segment>`, its further pages at
+ * `/<segment>/page/<n>`, and a post at `/<segment>/<slug>`.
  */
-
-/** A section's index: one kind by its stored value, or none for every post. */
 type IndexArgs = ViewArgs<{ locale: string; pageNumber?: string }> & {
   kind?: string
 }
@@ -60,30 +62,33 @@ const PER_PAGE = 12
 
 const EVERY_POST = '/posts'
 
-const postsSlugOf = async (config: ConfigArg) =>
-  contentSlugsOf(await payloadOf(config)).posts
+const getPostsSlug = async (config: ConfigArg) =>
+  getContentSlugMap(await loadPayload(config)).posts
 
 const ofKind = (kind: string | undefined): Where | undefined =>
   kind ? { kind: { equals: kind } } : undefined
 
-/** The site segment of a kind, with its leading slash; `/posts` for every post. */
-const segmentOf = async (config: ConfigArg, kind: string | undefined) => {
+/**
+ * Returns the site segment of a kind, with its leading slash; `/posts` for
+ * every post.
+ */
+const getSegment = async (config: ConfigArg, kind: string | undefined) => {
   if (!kind) return EVERY_POST
-  const found = postKindsOf(await payloadOf(config)).find(
+  const found = getPostKinds(await loadPayload(config)).find(
     (candidate) => candidate.value === kind,
   )
   return found ? `/${found.segment}` : null
 }
 
-/** The section's heading and the site's name, for its `<title>`. */
-const titlesOf = async (
+/** Returns the section's heading and the site's name, for its `<title>`. */
+const getSectionTitles = async (
   config: ConfigArg,
   kind: string | undefined,
   locale: string,
 ) => {
   const [t, site] = await Promise.all([
     getTranslations({ locale, namespace: 'content' }),
-    contentOf(config).siteNameOf(locale),
+    getContentServer(config).siteNameOf(locale),
   ])
   return {
     section: kind ? t(`postKinds.${kind}.title` as never) : t('posts.title'),
@@ -97,15 +102,15 @@ const titlesOf = async (
  */
 export async function PostIndexPage({ config, kind, params }: IndexArgs) {
   const { locale: raw, pageNumber } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const page = pageNumber === undefined ? 1 : Number(pageNumber)
-  const segment = await segmentOf(config, kind)
+  const segment = await getSegment(config, kind)
   if (!segment || !Number.isInteger(page) || page < 1) notFound()
 
   const [payload, { section: title }, collection] = await Promise.all([
-    payloadOf(config),
-    titlesOf(config, kind, locale),
-    postsSlugOf(config),
+    loadPayload(config),
+    getSectionTitles(config, kind, locale),
+    getPostsSlug(config),
   ])
   const posts = await payload.find({
     collection: collection as never,
@@ -166,11 +171,11 @@ export async function generatePostIndexMetadata({
   params,
 }: IndexArgs): Promise<Metadata> {
   const { locale: raw, pageNumber } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const [t, titles, segment] = await Promise.all([
     getTranslations({ locale, namespace: 'content' }),
-    titlesOf(config, kind, locale),
-    segmentOf(config, kind),
+    getSectionTitles(config, kind, locale),
+    getSegment(config, kind),
   ])
   if (!segment) return {}
   return {
@@ -181,7 +186,7 @@ export async function generatePostIndexMetadata({
             ? [
                 {
                   title: t('feeds.posts', { site: titles.site }),
-                  url: feedPath(locale, 'posts'),
+                  url: buildFeedPath(locale, 'posts'),
                 },
               ]
             : []),
@@ -189,7 +194,7 @@ export async function generatePostIndexMetadata({
             title: kind
               ? t('feeds.kind', { site: titles.site, subject: titles.section })
               : t('feeds.posts', { site: titles.site }),
-            url: feedPath(locale, segment.slice(1)),
+            url: buildFeedPath(locale, segment.slice(1)),
           },
         ],
       },
@@ -204,15 +209,18 @@ export async function generatePostIndexMetadata({
  * Returns every further page of a section, per locale; page 1 is the index
  * route's own.
  */
-export async function postPagesParams(config: ConfigArg, kind?: string) {
-  const payload = await payloadOf(config)
+export async function generatePostIndexParams(
+  config: ConfigArg,
+  kind?: string,
+) {
+  const payload = await loadPayload(config)
   const { totalDocs } = await payload.count({
-    collection: (await postsSlugOf(config)) as never,
+    collection: (await getPostsSlug(config)) as never,
     overrideAccess: false,
     where: ofKind(kind),
   })
   const further = Math.max(Math.ceil(totalDocs / PER_PAGE) - 1, 0)
-  return (await localeParams(config)).flatMap(({ locale }) =>
+  return (await generateLocaleParams(config)).flatMap(({ locale }) =>
     Array.from({ length: further }, (_, at) => ({
       locale,
       pageNumber: String(at + 2),
@@ -221,11 +229,11 @@ export async function postPagesParams(config: ConfigArg, kind?: string) {
 }
 
 /** Reads a post once per request, for its page and its metadata. */
-const postOf = cache(
+const getCachedPost = cache(
   async (config: ConfigArg, kind: string, slug: string, locale: string) =>
-    pageDocument<Post>(
+    getPageDocument<Post>(
       config,
-      await postsSlugOf(config),
+      await getPostsSlug(config),
       { and: [{ slug: { equals: slug } }, { kind: { equals: kind } }] },
       locale,
     ),
@@ -237,23 +245,23 @@ const postOf = cache(
  */
 export async function PostPage({ config, kind, params, sections }: PostArgs) {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const segment = await segmentOf(config, kind)
+  const locale = await requireLocale(config, raw)
+  const segment = await getSegment(config, kind)
   if (!segment) notFound()
   const url = `/${locale}${segment}/${slug}`
-  const content = contentOf(config)
-  const post = await postOf(config, kind, slug, locale)
+  const content = getContentServer(config)
+  const post = await getCachedPost(config, kind, slug, locale)
   if (!post) return <content.Redirects locale={locale} url={url} />
 
   const [{ isEnabled: draft }, t, meta, payload] = await Promise.all([
     draftMode(),
     getTranslations({ locale, namespace: 'content.posts' }),
     content.getCachedGlobal('meta', locale, 0)(),
-    payloadOf(config),
+    loadPayload(config),
   ])
   const article = meta?.siteName
-    ? articleJsonLd({
-        authors: bylineNames(post),
+    ? buildArticleJsonLd({
+        authors: getBylineNames(post),
         dateModified: post.updatedAt,
         datePublished: post.publishedAt,
         headline: post.title,
@@ -273,23 +281,23 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
       <content.Redirects disableNotFound locale={locale} url={url} />
       {article ? (
         <script
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(article) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(article) }}
           type="application/ld+json"
         />
       ) : null}
 
       {draft && <LivePreviewListener />}
       <EditTarget
-        collection={contentSlugsOf(payload).posts}
+        collection={getContentSlugMap(payload).posts}
         id={String(post.id)}
         label={t('edit')}
       />
 
-      <PostHero country={siteCountryOf(payload)} locale={locale} post={post} />
+      <PostHero country={getSiteCountry(payload)} locale={locale} post={post} />
 
       <Section as="div" flush="top">
         <RichText
-          data={await addressReaderLinks(
+          data={await resolveReaderLinks(
             { locale, payload, user: null },
             post.content,
           )}
@@ -316,10 +324,10 @@ export async function generatePostMetadata({
   params,
 }: PostArgs): Promise<Metadata> {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
-  const post = await postOf(config, kind, slug, locale)
-  return contentOf(config).generateMeta({
-    collection: await postsSlugOf(config),
+  const locale = await requireLocale(config, raw)
+  const post = await getCachedPost(config, kind, slug, locale)
+  return getContentServer(config).generateMeta({
+    collection: await getPostsSlug(config),
     doc: post,
     locale,
   })
@@ -329,13 +337,13 @@ export async function generatePostMetadata({
  * Returns every published post of a kind in every language, for its pages'
  * static params.
  */
-export async function postParams(config: ConfigArg, kind: string) {
-  const slugs = await publishedSlugs(
+export async function generatePostParams(config: ConfigArg, kind: string) {
+  const slugs = await getPublishedSlugs(
     config,
-    await postsSlugOf(config),
+    await getPostsSlug(config),
     ofKind(kind),
   )
-  return (await localeParams(config)).flatMap(({ locale }) =>
+  return (await generateLocaleParams(config)).flatMap(({ locale }) =>
     slugs.map((slug) => ({ locale, slug })),
   )
 }
@@ -351,10 +359,10 @@ export async function PostLinkPage({
   params,
 }: ViewArgs<{ locale: string; slug?: string }>) {
   const { locale: raw, slug = '' } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const [payload, collection] = await Promise.all([
-    payloadOf(config),
-    postsSlugOf(config),
+    loadPayload(config),
+    getPostsSlug(config),
   ])
   const post = (await payload.findOne({
     collection: collection as never,
@@ -363,7 +371,7 @@ export async function PostLinkPage({
     select: { path: true, slug: true } as never,
     where: { slug: { equals: slug } },
   })) as Pick<Post, 'path' | 'slug'> | null
-  if (post?.path) permanentRedirect(`/${locale}${postPath(post)}`)
-  const { Redirects } = contentOf(config)
+  if (post?.path) permanentRedirect(`/${locale}${buildPostPath(post)}`)
+  const { Redirects } = getContentServer(config)
   return <Redirects locale={locale} url={`/${locale}${EVERY_POST}/${slug}`} />
 }

@@ -8,10 +8,10 @@ import {
 } from '@better-auth-ui/core'
 import { useTranslations } from 'next-intl'
 
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
-import { useAuthLocale } from '../auth-ui/locale'
+import { useAuthLocale } from '../auth-ui/auth-locale-provider'
 import { useAuthErrorMessage } from '../hooks/use-auth-error-message'
 
 /**
@@ -77,7 +77,7 @@ export const AuthErrorClient = ({
             which gives the link a button's role. */}
         <Link
           className={buttonVariants({ variant: 'default' })}
-          href={signInPath(locale)}
+          href={buildSignInPath(locale)}
         >
           {t('links.backToSignIn')}
         </Link>

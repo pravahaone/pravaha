@@ -1,7 +1,10 @@
-import { appleWalletSettings, googleWalletSettings } from '@pravahaone/core/env'
+import {
+  getAppleWalletSettings,
+  getGoogleWalletSettings,
+} from '@pravahaone/core/env'
 
 /** The reservation module's `wallet.apple`, as this site's `.env` sets it. */
-export const appleWallet = appleWalletSettings()
+export const appleWallet = getAppleWalletSettings()
 
 /** The reservation module's `wallet.google`, as this site's `.env` sets it. */
-export const googleWallet = googleWalletSettings()
+export const googleWallet = getGoogleWalletSettings()

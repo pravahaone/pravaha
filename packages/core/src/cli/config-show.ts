@@ -2,7 +2,7 @@ import { strictObject } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
 import { describeConfig, formatConfigReport } from '../env'
-import { pravahaRegistry } from '../plugin/registry'
+import { requirePravahaRegistry } from '../plugin/registry'
 
 /**
  * `payload config:show`: the effective environment-backed configuration of
@@ -19,7 +19,7 @@ export const configShow = defineCLICommand({
   input: strictObject({}),
   handler: async ({ getConfig, isJSON }) => {
     const domains = describeConfig(
-      pravahaRegistry(await getConfig()).describers,
+      requirePravahaRegistry(await getConfig()).describers,
     )
 
     if (!isJSON) {

@@ -34,9 +34,9 @@ import { PasskeysField as PasskeysField_b43647e48ab3e028b782c335a88830d2 } from 
 import { ExecuteMergePanel as ExecuteMergePanel_ee744979e6a275ed069af5386ee39c1a } from '@pravahaone/payload-profile/client'
 import { AllocatePanel as AllocatePanel_891c7db20c141e1837e8a4ff2ad260af } from '@pravahaone/payload-payment/client'
 import { AmountCell as AmountCell_891c7db20c141e1837e8a4ff2ad260af } from '@pravahaone/payload-payment/client'
-import { ReadBankExport as ReadBankExport_891c7db20c141e1837e8a4ff2ad260af } from '@pravahaone/payload-payment/client'
+import { BankExportMenu as BankExportMenu_891c7db20c141e1837e8a4ff2ad260af } from '@pravahaone/payload-payment/client'
 import { ReportPanel as ReportPanel_891c7db20c141e1837e8a4ff2ad260af } from '@pravahaone/payload-payment/client'
-import { GeneratePoster as GeneratePoster_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
+import { GeneratePosterButton as GeneratePosterButton_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
 import { OverviewComponent as OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -59,7 +59,7 @@ import { LegalPolicyCheck as LegalPolicyCheck_d7ab6669f3ebdc3493f71e9d795dd245 }
 import { LegalValueLabel as LegalValueLabel_ae63579ad477d9d98a90df6541c73eac } from '@pravahaone/payload-content/rsc'
 import { LegalFeatureLabel as LegalFeatureLabel_ae63579ad477d9d98a90df6541c73eac } from '@pravahaone/payload-content/rsc'
 import { DataURLInput as DataURLInput_aca749a32a06bfae32c575482b96728e } from '@pravahaone/payload-fields/data-url/client'
-import { WriteReport as WriteReport_2b9634f7f94c45deeaec4eb0b77fb0cf } from '@pravahaone/payload-reservation/client'
+import { WriteReportButton as WriteReportButton_2b9634f7f94c45deeaec4eb0b77fb0cf } from '@pravahaone/payload-reservation/client'
 import { RegistrationActionsPanel as RegistrationActionsPanel_2b9634f7f94c45deeaec4eb0b77fb0cf } from '@pravahaone/payload-reservation/client'
 import { CustomerField as CustomerField_2383f7e0ea34913d1c55a06a593deb84 } from 'payload-reserve/client'
 import { AvailabilityTimeField as AvailabilityTimeField_2383f7e0ea34913d1c55a06a593deb84 } from 'payload-reserve/client'
@@ -139,9 +139,9 @@ export const importMap = {
   "@pravahaone/payload-profile/client#ExecuteMergePanel": ExecuteMergePanel_ee744979e6a275ed069af5386ee39c1a,
   "@pravahaone/payload-payment/client#AllocatePanel": AllocatePanel_891c7db20c141e1837e8a4ff2ad260af,
   "@pravahaone/payload-payment/client#AmountCell": AmountCell_891c7db20c141e1837e8a4ff2ad260af,
-  "@pravahaone/payload-payment/client#ReadBankExport": ReadBankExport_891c7db20c141e1837e8a4ff2ad260af,
+  "@pravahaone/payload-payment/client#BankExportMenu": BankExportMenu_891c7db20c141e1837e8a4ff2ad260af,
   "@pravahaone/payload-payment/client#ReportPanel": ReportPanel_891c7db20c141e1837e8a4ff2ad260af,
-  "@pravahaone/payload-content/client#GeneratePoster": GeneratePoster_d7ab6669f3ebdc3493f71e9d795dd245,
+  "@pravahaone/payload-content/client#GeneratePosterButton": GeneratePosterButton_d7ab6669f3ebdc3493f71e9d795dd245,
   "@payloadcms/plugin-seo/client#OverviewComponent": OverviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaImageComponent": MetaImageComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -164,7 +164,7 @@ export const importMap = {
   "@pravahaone/payload-content/rsc#LegalValueLabel": LegalValueLabel_ae63579ad477d9d98a90df6541c73eac,
   "@pravahaone/payload-content/rsc#LegalFeatureLabel": LegalFeatureLabel_ae63579ad477d9d98a90df6541c73eac,
   "@pravahaone/payload-fields/data-url/client#DataURLInput": DataURLInput_aca749a32a06bfae32c575482b96728e,
-  "@pravahaone/payload-reservation/client#WriteReport": WriteReport_2b9634f7f94c45deeaec4eb0b77fb0cf,
+  "@pravahaone/payload-reservation/client#WriteReportButton": WriteReportButton_2b9634f7f94c45deeaec4eb0b77fb0cf,
   "@pravahaone/payload-reservation/client#RegistrationActionsPanel": RegistrationActionsPanel_2b9634f7f94c45deeaec4eb0b77fb0cf,
   "payload-reserve/client#CustomerField": CustomerField_2383f7e0ea34913d1c55a06a593deb84,
   "payload-reserve/client#AvailabilityTimeField": AvailabilityTimeField_2383f7e0ea34913d1c55a06a593deb84,

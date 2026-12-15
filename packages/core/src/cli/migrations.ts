@@ -44,12 +44,12 @@ const migrationsIn = (dir: string): string[] => {
 }
 
 /** The snapshot `migrate:create` diffs the next migration against. */
-const snapshotOf = (name: string): string => name.replace(/\.ts$/, '.json')
+const getSnapshotName = (name: string): string => name.replace(/\.ts$/, '.json')
 
 /** One hash over a migration and its snapshot, read from `dir`. */
 const hashMigration = (dir: string, name: string): string => {
   const hash = createHash('sha256')
-  for (const file of [name, snapshotOf(name)]) {
+  for (const file of [name, getSnapshotName(name)]) {
     try {
       hash.update(readFileSync(join(dir, file)))
     } catch (error) {
@@ -62,7 +62,7 @@ const hashMigration = (dir: string, name: string): string => {
 }
 
 /** A migration file that would be the whole schema, not a change to it. */
-const createsTheSchema = (dir: string, name: string): boolean => {
+const isWholeSchemaMigration = (dir: string, name: string): boolean => {
   try {
     return readFileSync(join(dir, name), 'utf8').includes(
       'CREATE TABLE "payload_migrations"',
@@ -115,7 +115,7 @@ type DrizzleKitAdapter = {
 }
 
 /** A snapshot without the ids that differ on every generation. */
-const getSchemaOfSnapshot = ({
+const getSnapshotSchema = ({
   id: _id,
   prevId: _prevId,
   ...schema
@@ -147,7 +147,7 @@ const hasDrizzleDrift = async (
   >
   if (upSnapshot && Number(then.version) < Number(now.version))
     then = upSnapshot(then)
-  return !isDeepStrictEqual(getSchemaOfSnapshot(then), getSchemaOfSnapshot(now))
+  return !isDeepStrictEqual(getSnapshotSchema(then), getSnapshotSchema(now))
 }
 
 /**
@@ -355,7 +355,7 @@ export const migrateCheck = defineCLICommand({
       }
       const whole = migrations
         .slice(1)
-        .find((name) => createsTheSchema(dir, name))
+        .find((name) => isWholeSchemaMigration(dir, name))
       if (whole) {
         throw new Error(
           `migrate:check: ${whole} creates the whole schema, which production already has, and would fail on its first table. After the baseline a change is a migration made by payload migrate:create.`,

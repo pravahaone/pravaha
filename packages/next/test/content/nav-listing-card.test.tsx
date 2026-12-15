@@ -15,7 +15,7 @@ describe('a listing in the header', () => {
               // 8 PM on 12 December in Chicago.
               date: '2026-12-13T02:00:00.000Z',
               id: 1,
-              timeZone: 'America/Chicago',
+              timezone: 'America/Chicago',
               title: 'News',
             } as never,
           ]}

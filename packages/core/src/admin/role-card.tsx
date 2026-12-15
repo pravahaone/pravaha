@@ -25,7 +25,9 @@ export const card: CSSProperties = {
 export const muted: CSSProperties = { color: 'var(--color-text-secondary)' }
 
 /** Payload's own heading tokens: the panel resets `h1`–`h3` to body text. */
-export const heading = (size: 'large' | 'medium' | 'small'): CSSProperties => ({
+export const getHeadingStyle = (
+  size: 'large' | 'medium' | 'small',
+): CSSProperties => ({
   fontFamily: `var(--text-heading-${size}-font-family)`,
   fontSize: `var(--text-heading-${size}-font-size)`,
   fontWeight: `var(--text-heading-${size}-font-weight)` as never,
@@ -88,7 +90,7 @@ export const RoleCard = ({
           gap: '0.5em',
         }}
       >
-        <Heading style={heading('small')}>{role.label}</Heading>
+        <Heading style={getHeadingStyle('small')}>{role.label}</Heading>
         <code>{role.key}</code>
         <Tag tone={role.enabled ? 'on' : 'off'}>
           {role.enabled ? t('core:roles.tagOn') : t('core:roles.tagOff')}

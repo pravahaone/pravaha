@@ -1,6 +1,6 @@
 import config from '@payload-config'
 
-import { localeParams, type RouteArgs } from '@pravahaone/next/views'
+import { generateLocaleParams, type RouteArgs } from '@pravahaone/next/views'
 import {
   generatePostIndexMetadata,
   PostIndexPage,
@@ -11,7 +11,7 @@ export const revalidate = 600
 
 const kind = 'article'
 
-export const generateStaticParams = () => localeParams(config)
+export const generateStaticParams = () => generateLocaleParams(config)
 
 export const generateMetadata = ({ params }: RouteArgs) =>
   generatePostIndexMetadata({ config, kind, params })

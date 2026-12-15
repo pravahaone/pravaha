@@ -1,5 +1,5 @@
 import config from '@payload-config'
 
-import { contentSitemap } from '@pravahaone/next/views/content'
+import { createSitemapRoute } from '@pravahaone/next/views/content'
 
-export default contentSitemap(config)
+export default createSitemapRoute(config)

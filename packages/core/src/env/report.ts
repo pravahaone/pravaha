@@ -194,7 +194,7 @@ const carriesCredentials = (value: string): boolean => {
  * secret-looking environment variable. Describers should never render a
  * secret; this is the backstop for the one that does by accident.
  */
-export const assertNoSecrets = (
+export const redactSecrets = (
   entries: ConfigEntry[],
   env: Record<string, string | undefined> = process.env,
 ): ConfigEntry[] => {
@@ -218,7 +218,7 @@ export const assertNoSecrets = (
 }
 
 /** A domain's own warnings plus the unknown-variable scan. */
-export const domainWarnings = (domain: ConfigDomain): ConfigWarning[] => [
+export const getDomainWarnings = (domain: ConfigDomain): ConfigWarning[] => [
   ...domain.warnings,
   ...scanForUnknownVars({
     envPrefix: domain.envPrefix,
@@ -226,8 +226,8 @@ export const domainWarnings = (domain: ConfigDomain): ConfigWarning[] => [
   }),
 ]
 
-export const configWarnings = (domains: ConfigDomain[]): ConfigWarning[] =>
-  domains.flatMap(domainWarnings)
+export const getConfigWarnings = (domains: ConfigDomain[]): ConfigWarning[] =>
+  domains.flatMap(getDomainWarnings)
 
 const SOURCE_LABEL: Record<ConfigSource, string> = {
   default: 'default',
@@ -249,7 +249,7 @@ export const formatConfigReport = (domains: ConfigDomain[]): string[] => {
   const lines: string[] = []
 
   for (const domain of domains) {
-    const entries = assertNoSecrets(domain.entries)
+    const entries = redactSecrets(domain.entries)
     if (lines.length > 0) lines.push('')
     lines.push(`[config] ${domain.domain}`)
 
@@ -271,7 +271,7 @@ export const formatConfigReport = (domains: ConfigDomain[]): string[] => {
       lines.push(parts.join('  ').trimEnd())
     }
 
-    for (const warning of domainWarnings(domain)) {
+    for (const warning of getDomainWarnings(domain)) {
       lines.push(`  ! ${warning.message}`)
     }
   }

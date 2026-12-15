@@ -1,4 +1,4 @@
-import { sitePathOf } from '@pravahaone/payload-content/lib'
+import { getSitePath } from '@pravahaone/payload-content/lib'
 
 /** One file Payload wrote for an upload: the original or a generated size. */
 export type SizedSource = { height?: number; url: string; width: number }
@@ -22,7 +22,7 @@ const sameShape = (size: Dimensions, original: Dimensions): boolean =>
  * so a browser choosing by width never lands on a crop. A size that was not
  * generated (an original smaller than it) is left out.
  */
-export const sourcesOf = (resource: {
+export const getImageSources = (resource: {
   height?: null | number
   variants?: null | Record<
     string,
@@ -37,7 +37,7 @@ export const sourcesOf = (resource: {
       ? [
           {
             height: variant.height ?? undefined,
-            url: sitePathOf(variant.url),
+            url: getSitePath(variant.url),
             width: variant.width,
           },
         ]
@@ -48,7 +48,7 @@ export const sourcesOf = (resource: {
         ...variants,
         {
           height: resource.height ?? undefined,
-          url: sitePathOf(resource.url),
+          url: getSitePath(resource.url),
           width: resource.width,
         },
       ]

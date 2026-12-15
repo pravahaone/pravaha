@@ -12,9 +12,9 @@ import { useTranslations } from 'next-intl'
 
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
-import { checkInRegistrationByCode } from '@pravahaone/payload-reservation/api'
+import { fetchCheckInAnswerByCode } from '@pravahaone/payload-reservation/api'
 import {
-  ticketCodeFromScan,
+  parseScannedTicketCode,
   type CheckInRegistration,
 } from '@pravahaone/payload-reservation/lib'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
@@ -131,7 +131,7 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
   // How a read is handled, with this render's translators and locale.
   const onRead = useEffectEvent(async (text: string) => {
     const now = Date.now()
-    const code = ticketCodeFromScan(text)
+    const code = parseScannedTicketCode(text)
     const key = code ?? text
     if (lastRead.current?.text === key) {
       // A ticket just put away is timed from the first read after it.
@@ -148,7 +148,7 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
     }
     holding.current = true
     try {
-      const outcome = await checkInRegistrationByCode(code, locale)
+      const outcome = await fetchCheckInAnswerByCode(code, locale)
       if (!outcome.ok) {
         setMessage(refusal(outcome.refused, t('failed')))
         holding.current = false
@@ -167,7 +167,7 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
     let stopped = false
     let stream: MediaStream | null = null
     let timer: ReturnType<typeof setTimeout> | undefined
-    const start = async () => {
+    const startScanner = async () => {
       try {
         // The dialog mounts its content as it opens.
         let video = videoRef.current
@@ -192,20 +192,20 @@ export function TicketScanner({ event, locale }: TicketScannerProps) {
         const read = await qrReader()
         if (stopped) return
         setCamera('on')
-        const frame = async () => {
+        const scanFrame = async () => {
           if (stopped) return
           if (!holding.current && video.readyState >= 2) {
             const text = await read(video).catch(() => null)
             if (text && !stopped) await onRead(text)
           }
-          if (!stopped) timer = setTimeout(() => void frame(), FRAME_MS)
+          if (!stopped) timer = setTimeout(() => void scanFrame(), FRAME_MS)
         }
-        void frame()
+        void scanFrame()
       } catch {
         if (!stopped) setCamera('unavailable')
       }
     }
-    void start()
+    void startScanner()
     return () => {
       stopped = true
       if (timer) clearTimeout(timer)

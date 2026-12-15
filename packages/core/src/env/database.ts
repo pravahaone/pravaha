@@ -1,6 +1,6 @@
 import ConnectionParameters from 'pg/lib/connection-parameters'
 
-import { envCount } from './parsers'
+import { parseEnvCount } from './parsers'
 
 /** What `onConnect` uses of a pooled client. */
 type PooledClient = {
@@ -24,7 +24,7 @@ export const postgresArgs = <Migrations>({
   migrations: Migrations
 }) => {
   // Off unless set: a transaction sits idle across Stripe calls and upload writes.
-  const idleTransactionMs = envCount(
+  const idleTransactionMs = parseEnvCount(
     process.env.DATABASE_IDLE_TRANSACTION_TIMEOUT_MS,
   )
   return {
@@ -33,7 +33,7 @@ export const postgresArgs = <Migrations>({
         process.env.DATABASE_URL || 'postgresql://localhost:5432/pravaha',
       // A wait for a connection or a lock ends in an error, so a stall is logged.
       connectionTimeoutMillis:
-        envCount(process.env.DATABASE_POOL_TIMEOUT_MS) ?? 30_000,
+        parseEnvCount(process.env.DATABASE_POOL_TIMEOUT_MS) ?? 30_000,
       // UTC: `new Date()` refuses the offsets in seconds Postgres prints for old dates.
       onConnect: (client: PooledClient) => {
         // Unheard, an `error` on a handed-out client ends the process.
@@ -53,7 +53,7 @@ const LOCAL_HOSTS = new Set(['127.0.0.1', '::1', '[::1]', 'localhost'])
 const LOCAL_SOCKET_DIRS = ['/tmp', '/private/tmp', '/var/run/postgresql']
 
 /** Whether the pool would connect to this machine: its parser reads a `host` parameter, the address, then `PGHOST`. */
-export const databaseOnThisMachine = (url: string | undefined): boolean => {
+export const isDatabaseOnThisMachine = (url: string | undefined): boolean => {
   const host = new ConnectionParameters(url || {}).host ?? 'localhost'
   if (host.startsWith('/')) {
     return LOCAL_SOCKET_DIRS.some(

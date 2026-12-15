@@ -21,7 +21,7 @@ import { Link2 as SocialFallbackIcon } from 'lucide-react'
 import { useSite } from '@pravahaone/payload-content/client/react'
 import {
   localizeHref,
-  pagePath,
+  buildPagePath,
   socialTypeLabels,
   type SocialTypes,
 } from '@pravahaone/payload-content/lib'
@@ -29,7 +29,7 @@ import type { Page } from '@pravahaone/payload-content/types'
 import {
   onMediaButton,
   type OnMediaButtonVariant,
-} from '@pravahaone/ui/components/on-media'
+} from '@pravahaone/ui/components/on-media-button'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 /**
@@ -111,7 +111,7 @@ export function CMSLink({
   // Every route is under `[locale]`, read here from the route, so no call
   // site threads a locale through.
   const params = useParams<{ locale?: string }>()
-  const { defaultLocale, isLocale, localeCodes, slugs } = useSite()
+  const { defaultLocale, isLocale, localeCodes, slugMap: slugs } = useSite()
   const locale = isLocale(params?.locale) ? params.locale : defaultLocale
 
   // A page answers at its stored path, the home page at
@@ -121,7 +121,7 @@ export function CMSLink({
   const rawHref =
     type === 'reference' && typeof reference?.value === 'object'
       ? reference.relationTo === slugs.pages
-        ? pagePath(reference.value as Page) || '/'
+        ? buildPagePath(reference.value as Page) || '/'
         : reference.value.path
           ? `/${reference.value.path}`
           : reference.value.slug

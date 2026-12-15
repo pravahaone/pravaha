@@ -1,15 +1,5 @@
 'use client'
 
-/**
- * One stay at its house's desk: the guest and how
- * to reach them, the party, the room and the dates on the house's clock,
- * what the stay is for, the waiver as accepted, and the money with a way
- * to take it. Check in, check out and "didn't come" post to the module's
- * endpoints and re-read the page, so the sheet is always the stay as
- * stored. What is handed over beyond what is owing is a gift, recorded as a
- * donation from the guest's account where the site keeps donations and the
- * guest has an account; otherwise the sheet takes no more than is owing.
- */
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -17,16 +7,20 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import type { Outcome } from '@pravahaone/core/api'
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
 import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
-import { formatAmount, minorOf, typedOf } from '@pravahaone/payload-payment/lib'
+import {
+  formatAmount,
+  parseAmount,
+  formatAmountInput,
+} from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
-  houseCheckIn,
-  houseCheckOut,
-  houseMissed,
-  houseUndoCheckIn,
+  checkInStay,
+  checkOutStay,
+  recordStayNoShow,
+  undoStayCheckIn,
   recordHousePayment,
 } from '@pravahaone/payload-reservation/api'
 import type { HouseStay } from '@pravahaone/payload-reservation/lib'
@@ -44,8 +38,8 @@ import {
 export type HouseStaySheetProps = {
   /** Where the house's day is. */
   dayHref: string
-  /** Whether a gift beyond what is owing can be recorded here at all. */
-  giftsRecorded: boolean
+  /** Whether a donation beyond what is owing can be recorded here at all. */
+  donationsRecorded: boolean
   locale: string
   stay: HouseStay
 }
@@ -63,7 +57,7 @@ export type HouseStaySheetProps = {
  */
 export function HouseStaySheet({
   dayHref,
-  giftsRecorded,
+  donationsRecorded,
   stay,
 }: HouseStaySheetProps) {
   const t = useTranslations('reservation.stayCheckIn')
@@ -80,11 +74,11 @@ export function HouseStaySheet({
   const [notice, setNotice] = useState<null | string>(null)
   const [confirmMissed, setConfirmMissed] = useState(false)
 
-  const zone = stay.house.timeZone
+  const zone = stay.house.timezone
   const when = (iso: string) =>
     format.dateTime(
       new Date(iso),
-      zoneOptions(
+      buildDateTimeFormatOptions(
         {
           dateStyle: 'medium',
           timeStyle: 'short',
@@ -93,12 +87,15 @@ export function HouseStaySheet({
       ),
     )
   const day = (iso: string) =>
-    format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, zone))
+    format.dateTime(
+      new Date(iso),
+      buildDateTimeFormatOptions({ dateStyle: 'medium' }, zone),
+    )
   const money = (amount: number) =>
     formatAmount(amount, stay.payment.currency, formatAs)
   const owing = Math.max(stay.payment.agreed - stay.payment.paid, 0)
   const open = stay.status === 'confirmed' || stay.status === 'pending'
-  const takesGifts = giftsRecorded && !stay.hosted
+  const takesDonations = donationsRecorded && !stay.hosted
 
   // One action at a time: its buttons wait for the request, then for the
   // refresh (`pending`), so a second click cannot post it twice.
@@ -130,10 +127,10 @@ export function HouseStaySheet({
     })
 
   const pay = async ({ amount, method, reference }: CheckInPayment) => {
-    const minor = minorOf(amount, stay.payment.currency) ?? 0
+    const minor = parseAmount(amount, stay.payment.currency) ?? 0
     // The server refuses these too, but a refusal carries no amount, so the
     // page that lets the desk type one says the bound.
-    if (!takesGifts && minor > owing) {
+    if (!takesDonations && minor > owing) {
       setNotice(null)
       setError(t('noMoreThanOwing', { amount: money(owing) }))
       return false
@@ -147,10 +144,10 @@ export function HouseStaySheet({
           reference: reference.trim() || undefined,
         }),
       (result) =>
-        result.gift > 0
-          ? t('recordedWithGift', {
-              amount: money(minor - result.gift),
-              gift: money(result.gift),
+        result.donation > 0
+          ? t('recordedWithDonation', {
+              amount: money(minor - result.donation),
+              donation: money(result.donation),
             })
           : t('recorded', { amount: money(minor) }),
     )
@@ -282,7 +279,7 @@ export function HouseStaySheet({
               <Button
                 disabled={busy}
                 onClick={() =>
-                  void act(() => houseCheckOut(stay.id), t('checkedOut'))
+                  void act(() => checkOutStay(stay.id), t('checkedOut'))
                 }
                 size="sm"
               >
@@ -291,7 +288,7 @@ export function HouseStaySheet({
               <Button
                 disabled={busy}
                 onClick={() =>
-                  void act(() => houseUndoCheckIn(stay.id), t('undone'))
+                  void act(() => undoStayCheckIn(stay.id), t('undone'))
                 }
                 size="sm"
                 variant="outline"
@@ -304,7 +301,7 @@ export function HouseStaySheet({
               <Button
                 disabled={busy}
                 onClick={() =>
-                  void act(() => houseCheckIn(stay.id), t('checkedIn'))
+                  void act(() => checkInStay(stay.id), t('checkedIn'))
                 }
                 size="sm"
               >
@@ -320,7 +317,7 @@ export function HouseStaySheet({
                     return
                   }
                   setConfirmMissed(false)
-                  void act(() => houseMissed(stay.id), t('markedMissed'))
+                  void act(() => recordStayNoShow(stay.id), t('markedMissed'))
                 }}
                 size="sm"
                 variant="outline"
@@ -336,7 +333,7 @@ export function HouseStaySheet({
         <h2 className="mb-3 text-base font-semibold">{tt('payment')}</h2>
         {stay.payment.agreed > 0 ? (
           <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-sm">
-            <dt className="font-medium">{t('contribution')}</dt>
+            <dt className="font-medium">{t('price')}</dt>
             <dd>{money(stay.payment.agreed)}</dd>
             <dt className="font-medium">{td('paid')}</dt>
             <dd>
@@ -370,12 +367,12 @@ export function HouseStaySheet({
         {stay.status !== 'cancelled' &&
         stay.status !== 'no-show' &&
         stay.payment.status !== 'processing' &&
-        (owing > 0 || takesGifts) ? (
+        (owing > 0 || takesDonations) ? (
           <CheckInPaymentForm
             initialAmount={
-              owing > 0 ? typedOf(owing, stay.payment.currency) : ''
+              owing > 0 ? formatAmountInput(owing, stay.payment.currency) : ''
             }
-            note={takesGifts ? t('giftNote') : t('noGiftNote')}
+            note={takesDonations ? t('donationNote') : t('noDonationNote')}
             onTake={pay}
             pending={busy}
           />

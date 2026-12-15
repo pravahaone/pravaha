@@ -1,12 +1,12 @@
 import type { ResolvedMessagingOptions } from '@pravahaone/payload-messaging'
 
+import { isThisMachine } from './get-server-url'
 import type {
   ConfigDescriber,
   ConfigDomain,
   ConfigEntry,
   ConfigWarning,
 } from './report'
-import { isThisMachine } from './server-url'
 
 // The report on the variables a Pravaha site builds its delivery
 // adapters from in its `src/adapters/delivery.ts`, read beside the options
@@ -283,7 +283,7 @@ const sinkRefused = (serverURL: string | undefined): boolean => {
  * Stops a production build or start whose messaging writes a mail sink:
  * the files are every sign-in link and code.
  */
-export const refuseMailSinkInProduction = (
+export const assertNoMailSinkInProduction = (
   sink: string | undefined,
   serverURL: string | undefined,
 ): void => {
@@ -297,7 +297,7 @@ export const refuseMailSinkInProduction = (
  * Stops a production build or start whose `SMS_PROVIDER` is the sink: it
  * writes every text-message code to disk and sends none.
  */
-export const refuseSmsSinkInProduction = (
+export const assertNoSmsSinkInProduction = (
   serverURL: string | undefined,
   env: Record<string, string | undefined> = process.env,
 ): void => {

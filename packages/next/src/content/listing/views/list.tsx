@@ -1,6 +1,6 @@
 import { CMSLink } from '../../link'
-import type { ListingViewProps } from '../item'
 import { ListingDate } from '../listing-date'
+import type { ListingViewProps } from '../listing-view-props'
 
 /** Titles down the page, with a date where the item has one; any count. */
 export function ListView({ country, items, locale }: ListingViewProps) {
@@ -25,7 +25,7 @@ export function ListView({ country, items, locale }: ListingViewProps) {
               date={item.date}
               dated={item.dated}
               locale={locale}
-              timeZone={item.schedule ? item.timeZone : undefined}
+              timezone={item.schedule ? item.timezone : undefined}
             />
           )}
         </li>

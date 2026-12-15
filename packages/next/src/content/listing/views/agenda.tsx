@@ -2,8 +2,8 @@ import { getTranslations } from 'next-intl/server'
 
 import { CMSLink } from '../../link'
 import { getSiteFormatter } from '../../site-formatter'
-import type { ListingViewProps } from '../item'
-import { byDay, formatDay, formatTime } from '../schedule'
+import type { ListingViewProps } from '../listing-view-props'
+import { groupByDay, formatDay, formatTime } from '../schedule'
 
 /**
  * The calendar as an agenda: what is coming, day by day, each item with its
@@ -22,7 +22,7 @@ export async function AgendaView({
   return (
     <div>
       <ol className="flex flex-col gap-6">
-        {byDay(items).map(({ day, items }) => (
+        {groupByDay(items).map(({ day, items }) => (
           <li key={day}>
             <h3 className="text-sm font-medium text-muted-foreground">
               <time dateTime={day}>{formatDay(day, format)}</time>
@@ -36,7 +36,7 @@ export async function AgendaView({
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
                       <time dateTime={item.schedule.start}>
-                        {formatTime(item.schedule.start, format, item.timeZone)}
+                        {formatTime(item.schedule.start, format, item.timezone)}
                       </time>
                       {item.schedule.end && (
                         <>
@@ -45,7 +45,7 @@ export async function AgendaView({
                             {formatTime(
                               item.schedule.end,
                               format,
-                              item.timeZone,
+                              item.timezone,
                             )}
                           </time>
                         </>

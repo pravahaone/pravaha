@@ -69,7 +69,7 @@ export function NavListingCard({
                   item.date,
                   format,
                   item.dated,
-                  item.timeZone,
+                  item.timezone,
                 )}
               </time>
             ) : null}

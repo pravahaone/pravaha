@@ -1,2 +1,2 @@
-export { backdropScrim, type BackdropRegion } from './backdrop'
-export { luminance, relativeLuminanceOfRgb } from './oklch'
+export { getBackdropScrim, type BackdropRegion } from './backdrop'
+export { getLuminance, getRgbRelativeLuminance } from './oklch'

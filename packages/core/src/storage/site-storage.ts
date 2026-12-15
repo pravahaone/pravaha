@@ -9,7 +9,7 @@ import type { StorageAdapter } from 'payload'
 
 import {
   SIGNED_URL_TTL_SECONDS,
-  storageSettings,
+  getStorageSettings,
   type S3Settings,
   type StorageSettings,
 } from '../env/storage'
@@ -131,7 +131,7 @@ const s3 = (
 }
 
 /**
- * Returns the storage `STORAGE_PROVIDER` calls for (`storageSettings()`):
+ * Returns the storage `STORAGE_PROVIDER` calls for (`getStorageSettings()`):
  * S3, Vercel Blob for the public files (Blob keeps no private ones), or
  * undefined, which keeps every upload on disk. The site passes the storage
  * libraries it installs, so the plugin needs none of them; Blob named
@@ -142,7 +142,7 @@ const s3 = (
  */
 export const siteStorage = (
   libraries: StorageLibraries,
-  settings: StorageSettings = storageSettings(),
+  settings: StorageSettings = getStorageSettings(),
 ): PravahaStorage | undefined => {
   if (settings.provider === 's3') return s3(libraries, settings)
   if (settings.provider !== 'vercel-blob') return undefined

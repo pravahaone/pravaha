@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Config } from 'payload'
 
 import {
-  messagingOptions,
+  getMessagingOptions,
   messagingPlugin,
   resendBulk,
   type MessagingOptions,
@@ -12,14 +12,14 @@ import {
 import {
   describeEmail,
   describeSms,
-  refuseMailSinkInProduction,
-  refuseSmsSinkInProduction,
+  assertNoMailSinkInProduction,
+  assertNoSmsSinkInProduction,
 } from '../src/env/messaging'
 import { describeSubscription } from '../src/env/subscription'
 
 // The options as messaging resolved them on a site's config.
 const resolvedFrom = async (options?: MessagingOptions) =>
-  messagingOptions(
+  getMessagingOptions(
     await messagingPlugin(options)({
       collections: [],
       plugins: [],
@@ -146,22 +146,22 @@ describe('the mail sink', () => {
     vi.stubEnv('NODE_ENV', 'production')
     try {
       expect(() =>
-        refuseMailSinkInProduction('.mail-sink', 'https://example.com'),
+        assertNoMailSinkInProduction('.mail-sink', 'https://example.com'),
       ).toThrow(/MAIL_SINK_DIR/)
-      expect(() => refuseMailSinkInProduction('.mail-sink', '')).toThrow(
+      expect(() => assertNoMailSinkInProduction('.mail-sink', '')).toThrow(
         /MAIL_SINK_DIR/,
       )
       expect(() =>
-        refuseMailSinkInProduction('.mail-sink', 'http://localhost:3000'),
+        assertNoMailSinkInProduction('.mail-sink', 'http://localhost:3000'),
       ).not.toThrow()
       expect(() =>
-        refuseMailSinkInProduction(undefined, 'https://example.com'),
+        assertNoMailSinkInProduction(undefined, 'https://example.com'),
       ).not.toThrow()
     } finally {
       vi.unstubAllEnvs()
     }
     expect(() =>
-      refuseMailSinkInProduction('.mail-sink', 'https://example.com'),
+      assertNoMailSinkInProduction('.mail-sink', 'https://example.com'),
     ).not.toThrow()
   })
 })
@@ -171,20 +171,20 @@ describe('the text-message sink', () => {
     vi.stubEnv('NODE_ENV', 'production')
     try {
       expect(() =>
-        refuseSmsSinkInProduction('https://example.com', {
+        assertNoSmsSinkInProduction('https://example.com', {
           SMS_PROVIDER: 'sink',
         }),
       ).toThrow(/SMS_PROVIDER/)
       expect(() =>
-        refuseSmsSinkInProduction('', { SMS_PROVIDER: ' Sink ' }),
+        assertNoSmsSinkInProduction('', { SMS_PROVIDER: ' Sink ' }),
       ).toThrow(/SMS_PROVIDER/)
       expect(() =>
-        refuseSmsSinkInProduction('http://localhost:3000', {
+        assertNoSmsSinkInProduction('http://localhost:3000', {
           SMS_PROVIDER: 'sink',
         }),
       ).not.toThrow()
       expect(() =>
-        refuseSmsSinkInProduction('https://example.com', {
+        assertNoSmsSinkInProduction('https://example.com', {
           SMS_PROVIDER: 'twilio',
         }),
       ).not.toThrow()
@@ -192,7 +192,7 @@ describe('the text-message sink', () => {
       vi.unstubAllEnvs()
     }
     expect(() =>
-      refuseSmsSinkInProduction('https://example.com', {
+      assertNoSmsSinkInProduction('https://example.com', {
         SMS_PROVIDER: 'sink',
       }),
     ).not.toThrow()

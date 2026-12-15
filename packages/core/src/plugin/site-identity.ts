@@ -11,7 +11,7 @@ import { META_SLUG } from '../slugs'
  * sizes. Read as a visitor reads it, the default language standing in for
  * a field not yet written in `locale`.
  */
-export const siteIdentityOf = async (
+export const getSiteIdentity = async (
   payload: Payload,
   locale: string,
 ): Promise<SiteIdentity> => {

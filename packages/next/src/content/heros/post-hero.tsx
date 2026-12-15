@@ -7,12 +7,12 @@ import type { Post } from '@pravahaone/payload-content/types'
 
 import { formatListingDate } from '../listing/format-date'
 import { getSiteFormatter } from '../site-formatter'
+import { HeaderOverlaySentinel } from './header-overlay-sentinel'
 import {
-  headerOverlayAttrs,
+  getHeaderOverlayAttrs,
   HeroBackground,
-  heroTextTreatment,
-} from './background'
-import { HeaderOverlaySentinel } from './overlay-sentinel'
+  getHeroTextTreatment,
+} from './hero-background'
 
 /**
  * The post hero: tags, title, authors and date bottom-aligned over
@@ -26,7 +26,10 @@ export async function PostHero({
   locale,
   post,
 }: {
-  /** The site's country (`siteCountryOf`), which the date is written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which the date is written in with
+   * the page's language.
+   */
   country?: string
   /**
    * The page's locale; the labels beside the byline and the date are messages.
@@ -50,14 +53,14 @@ export async function PostHero({
   // The copy is `items-end`.
   const region = 'bottom'
 
-  const { className: textClassName, style } = heroTextTreatment({
+  const { className: textClassName, style } = getHeroTextTreatment({
     media: heroImage,
     region,
   })
 
   return (
     <div
-      {...headerOverlayAttrs({ media: heroImage })}
+      {...getHeaderOverlayAttrs({ media: heroImage })}
       className="relative flex items-end"
       // No `data-theme` stamp, as in `HighImpactHero`; `style` publishes
       // `--on-media-veil`.

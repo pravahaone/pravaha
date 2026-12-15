@@ -4,7 +4,7 @@ import { expect, test } from './fixtures/test'
 
 /**
  * The donate page is generated, and is for a visitor:
- * the card form takes a visitor's gift with no account, and the other ways
+ * the card form takes a visitor's donation with no account, and the other ways
  * to donate, worded by the platform from the site's options, are there for
  * whoever comes.
  */
@@ -55,8 +55,8 @@ test.describe('the donate page, for a visitor', () => {
 /**
  * The card form's flow: how often, how much, then donate. A visitor chooses
  * as a member does, and a link may set the choice; a donor who already
- * gives monthly is told so beside monthly alone, and a second monthly gift
- * is named as one.
+ * donates monthly is told so beside monthly alone, and a second monthly
+ * donation is named as one.
  */
 test.describe('the card form', () => {
   const auth = new AuthFixtures()
@@ -95,7 +95,7 @@ test.describe('the card form', () => {
     page,
   }) => {
     // The starter leaves the plugin's `processingFee` option at Stripe's
-    // standard rate: 2.9% and 30 cents, and 0.7% more on a monthly gift.
+    // standard rate: 2.9% and 30 cents, and 0.7% more on a monthly donation.
     await page.goto('/en/donation/donate')
     await expect(
       page.getByRole('button', { name: 'Donate $50', exact: true }),
@@ -114,7 +114,7 @@ test.describe('the card form', () => {
     await expect(
       page.getByRole('button', { name: 'Donate $51.81', exact: true }),
     ).toBeVisible()
-    // A monthly gift pays the billing percentage too.
+    // A monthly donation pays the billing percentage too.
     await page.getByRole('button', { name: 'Monthly', exact: true }).click()
     await expect(
       page.getByRole('button', { name: 'Donate $52.19 / month', exact: true }),
@@ -127,7 +127,7 @@ test.describe('the card form', () => {
     ).toBeChecked({ timeout: 20_000 })
   })
 
-  test('tells a monthly donor of their gift beside monthly alone', async ({
+  test('tells a monthly donor of their donation beside monthly alone', async ({
     context,
     page,
   }) => {
@@ -162,7 +162,7 @@ test.describe('the card form', () => {
     )
     await expect(
       page.getByRole('button', {
-        name: 'Start a second monthly gift of $50',
+        name: 'Start a second monthly donation of $50',
         exact: true,
       }),
     ).toBeVisible()

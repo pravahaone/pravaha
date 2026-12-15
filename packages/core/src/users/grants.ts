@@ -1,18 +1,18 @@
 import { APIError } from 'payload'
 import type { CollectionSlug, Config, Field, FieldHook } from 'payload'
 
-import { idOf } from '@pravahaone/shared'
+import { getId } from '@pravahaone/shared'
 
 import {
-  accessOf,
+  getAccessRegistry,
   ASSIGN_ROLES_CAPABILITY,
-  readGrantsField,
+  canReadGrantsField,
   SUPERUSER_ROLE,
-  userCan,
-  idsOf,
+  hasCapability,
+  getIds,
 } from '../access'
 import { USERS_SLUG } from '../slugs'
-import { tr } from '../translations/labels'
+import { createTranslatedLabel } from '../translations/labels'
 
 // server-strings: staff — only a superuser changes grants, in `/admin` or from a shell
 
@@ -35,7 +35,7 @@ type Row = {
 }
 
 const sameIds = (a: unknown, b: unknown): boolean =>
-  idsOf(a).join() === idsOf(b).join()
+  getIds(a).join() === getIds(b).join()
 
 /**
  * What a change to `grants` may be. A row that was already there is left as
@@ -46,14 +46,14 @@ const sameIds = (a: unknown, b: unknown): boolean =>
  * per-location role's row names a location or more, and a site-wide role's
  * none.
  */
-const guardGrants: FieldHook = ({ context, previousValue, req, value }) => {
+const normalizeGrants: FieldHook = ({ context, previousValue, req, value }) => {
   if (!Array.isArray(value)) return value
   const before = new Map(
     (Array.isArray(previousValue) ? (previousValue as Row[]) : [])
       .filter((row) => row?.id)
       .map((row) => [row.id as string, row]),
   )
-  const { roles } = accessOf(req)
+  const { roles } = getAccessRegistry(req)
   const now = new Date().toISOString()
 
   // A saved row whose locations the write leaves as they were stands, even
@@ -79,7 +79,7 @@ const guardGrants: FieldHook = ({ context, previousValue, req, value }) => {
         {
           ...row,
           grantedAt: was.grantedAt ?? null,
-          grantedBy: idOf(was.grantedBy) ?? null,
+          grantedBy: getId(was.grantedBy) ?? null,
           role: was.role,
         },
         was,
@@ -144,22 +144,22 @@ export const grantsField = ({
   type: 'array',
   access: {
     create: ({ req }) =>
-      userCan(accessOf(req), req.user, ASSIGN_ROLES_CAPABILITY),
+      hasCapability(getAccessRegistry(req), req.user, ASSIGN_ROLES_CAPABILITY),
     // The account's, not the person's: whoever reads people does not
     // thereby read who holds which role.
-    read: readGrantsField,
+    read: canReadGrantsField,
     update: ({ req }) =>
-      userCan(accessOf(req), req.user, ASSIGN_ROLES_CAPABILITY),
+      hasCapability(getAccessRegistry(req), req.user, ASSIGN_ROLES_CAPABILITY),
   },
   admin: {
-    description: tr('core:grants.description'),
+    description: createTranslatedLabel('core:grants.description'),
     components: { RowLabel: '@pravahaone/core/client#GrantRowLabel' },
     initCollapsed: false,
   },
-  hooks: { beforeChange: [guardGrants] },
+  hooks: { beforeChange: [normalizeGrants] },
   labels: {
-    plural: tr('core:grants.plural'),
-    singular: tr('core:grants.singular'),
+    plural: createTranslatedLabel('core:grants.plural'),
+    singular: createTranslatedLabel('core:grants.singular'),
   },
   fields: [
     {
@@ -172,7 +172,7 @@ export const grantsField = ({
           index: true,
           admin: {
             components: { Field: '@pravahaone/core/admin#GrantRoleField' },
-            description: tr('core:grants.roleDescription'),
+            description: createTranslatedLabel('core:grants.roleDescription'),
           },
         },
         {
@@ -180,7 +180,7 @@ export const grantsField = ({
           type: 'date',
           admin: {
             date: { pickerAppearance: 'dayAndTime' },
-            description: tr('core:grants.untilDescription'),
+            description: createTranslatedLabel('core:grants.untilDescription'),
           },
         },
       ],
@@ -196,9 +196,11 @@ export const grantsField = ({
               // Shown for a per-location role; the registry is read when
               // the form is built, once every module has declared its roles.
               condition: (_data, sibling) =>
-                accessOf(config).roles.get(String(sibling?.role))?.scope ===
-                'location',
-              description: tr('core:grants.locationsDescription'),
+                getAccessRegistry(config).roles.get(String(sibling?.role))
+                  ?.scope === 'location',
+              description: createTranslatedLabel(
+                'core:grants.locationsDescription',
+              ),
             },
             // Where a grant holds, not a record about the location.
             custom: { excludeFromRecordsRegistry: true },
@@ -208,7 +210,9 @@ export const grantsField = ({
     {
       name: 'note',
       type: 'text',
-      admin: { description: tr('core:grants.noteDescription') },
+      admin: {
+        description: createTranslatedLabel('core:grants.noteDescription'),
+      },
     },
     {
       type: 'row',

@@ -1,7 +1,7 @@
 import type { Config } from 'payload'
 
 import { DONATION_SEGMENT } from '@pravahaone/payload-donation/lib'
-import { donationOptions } from '@pravahaone/payload-donation/options'
+import { getDonationOptions } from '@pravahaone/payload-donation/options'
 import { DONATION_PERMISSIONS } from '@pravahaone/payload-donation/roles'
 import { LOCATION_PERMISSIONS } from '@pravahaone/payload-location/roles'
 
@@ -11,13 +11,16 @@ import {
   type CapabilityDeclaration,
   type RoleInput,
 } from '../../access/capabilities'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import type { PluginDefaultTranslationsObject } from '../../translations/types'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
 import { registerAccountNav, reservePaths } from '../routes'
-import { asks, declareAccess } from './declare-access'
+import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
 // What the platform knows of the donation plugin: its
 // capabilities and roles, deny-by-default access, its pages and the account's entry, and
@@ -29,7 +32,7 @@ const { manageDonations: MANAGE_DONATIONS, readDonations: READ_DONATIONS } =
 
 type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
-  everyLanguage((file) => file.core[key])
+  buildStaticLabel((file) => file.core[key])
 
 const CAPABILITIES: readonly CapabilityDeclaration[] = [
   {
@@ -42,7 +45,7 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
   },
 ]
 
-// Profile's, named rather than imported: the account a gift links to is
+// Profile's, named rather than imported: the account a donation links to is
 // optional.
 const FIND_USERS = 'profile.find'
 
@@ -77,9 +80,9 @@ const ROLES: readonly RoleInput[] = [
 /**
  * Registers what the platform knows of donation that no option decides;
  * `pravaha()` calls it where the plugin is installed. A disabled plugin
- * takes no gift, so the policy's feature reads off.
+ * takes no donation, so the policy's feature reads off.
  */
-export const withDonation = (config: Config, disabled: boolean): void => {
+export const registerDonation = (config: Config, disabled: boolean): void => {
   registerCapabilities(config, 'donation', CAPABILITIES)
   registerRoles(config, 'donation', ROLES)
   registerDefaultAccess(config, 'donation', {
@@ -90,7 +93,10 @@ export const withDonation = (config: Config, disabled: boolean): void => {
   })
   registerPolicy(config, {
     features: {
-      donations: { label: tr('core:policy.donations'), on: () => !disabled },
+      donations: {
+        label: createTranslatedLabel('core:policy.donations'),
+        on: () => !disabled,
+      },
     },
   })
 }
@@ -101,8 +107,8 @@ export const withDonation = (config: Config, disabled: boolean): void => {
  * its options name, and its collections declared to the access audit.
  * `pravaha()`'s closing plugin calls it before the survey.
  */
-export const closeDonation = (config: Config, disabled: boolean): void => {
-  const { accountPath } = donationOptions(config)
+export const finalizeDonation = (config: Config, disabled: boolean): void => {
+  const { accountPath } = getDonationOptions(config)
   reservePaths(config, 'donation', [
     `/${DONATION_SEGMENT}/donate`,
     `/${DONATION_SEGMENT}/verify/*`,
@@ -120,13 +126,13 @@ export const closeDonation = (config: Config, disabled: boolean): void => {
     ])
   }
   const ledger = {
-    create: asks(MANAGE_DONATIONS),
-    delete: asks(MANAGE_DONATIONS),
+    create: createCapabilityDeclaration(MANAGE_DONATIONS),
+    delete: createCapabilityDeclaration(MANAGE_DONATIONS),
     read: {
       capabilities: [READ_DONATIONS, MANAGE_DONATIONS],
       kind: 'owner',
     } as const,
-    update: asks(MANAGE_DONATIONS),
+    update: createCapabilityDeclaration(MANAGE_DONATIONS),
   }
   declareAccess(config, {
     collections: { 'recurring-donations': ledger, donations: ledger },

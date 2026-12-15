@@ -4,8 +4,8 @@ import type { Plugin } from 'payload'
 import { agentSessionTokens } from '@pravahaone/payload-profile/agents'
 import { PLUGIN_ORDER } from '@pravahaone/shared/payload'
 
-import { accessOf, PANEL_CAPABILITY, userCan } from '../access'
-import { pravahaConfigOf } from '../plugin/registry'
+import { getAccessRegistry, PANEL_CAPABILITY, hasCapability } from '../access'
+import { getPravahaConfig } from '../plugin/registry'
 
 /** The account plugin's slug, found among the plugins rather than imported. */
 const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
@@ -32,10 +32,10 @@ export const agents = (options: AgentsOptions = {}): Plugin => {
   const mcp = mcpPlugin({
     ...options,
     access: ({ req }) => {
-      const { read, write } = pravahaConfigOf(req.payload).access.agents
+      const { read, write } = getPravahaConfig(req.payload).access.agents
       return (
         read.length + write.length > 0 &&
-        userCan(accessOf(req), req.user, PANEL_CAPABILITY)
+        hasCapability(getAccessRegistry(req), req.user, PANEL_CAPABILITY)
       )
     },
     oauth: { type: 'builtin' },

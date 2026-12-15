@@ -1,6 +1,10 @@
 import type { Payload, PayloadRequest } from 'payload'
 
-import { accessOf, rolesHeld, userHoldsCapability } from '../access'
+import {
+  getAccessRegistry,
+  getRolesHeld,
+  hasGrantedCapability,
+} from '../access'
 import { USERS_SLUG } from '../slugs'
 
 /**
@@ -9,7 +13,7 @@ import { USERS_SLUG } from '../slugs'
  * Choosing recipients is not an authorization check and grants nothing. A grant past its end date, or of a role the
  * site has off, is left out, as it is at every check.
  */
-export const roleHolders = async (
+export const getRoleHolders = async (
   payload: Payload,
   roles: readonly string[],
   req?: PayloadRequest,
@@ -24,7 +28,7 @@ export const roleHolders = async (
   })
   return docs
     .filter((user) =>
-      rolesHeld(accessOf(payload), user).some((role) =>
+      getRolesHeld(getAccessRegistry(payload), user).some((role) =>
         roles.includes(role.key),
       ),
     )
@@ -39,7 +43,7 @@ export const roleHolders = async (
  * what each is, so a site whose only staff is its superuser still hears of a
  * request. Choosing recipients grants nothing.
  */
-export const capabilityHolders = async (
+export const getCapabilityHolders = async (
   payload: Payload,
   capabilities: string | readonly string[],
   req?: PayloadRequest,
@@ -57,7 +61,12 @@ export const capabilityHolders = async (
   return docs
     .filter((user) =>
       asked.some((capability) =>
-        userHoldsCapability(accessOf(payload), user, capability, location),
+        hasGrantedCapability(
+          getAccessRegistry(payload),
+          user,
+          capability,
+          location,
+        ),
       ),
     )
     .map((user) => ({ email: user.email, id: user.id }))
@@ -69,7 +78,7 @@ export const capabilityHolders = async (
  * plugin names where it names one, once each, for a plugin's `notify`
  * option.
  */
-export const holdersOf =
+export const createHolderRecipients =
   (...capabilities: readonly string[]) =>
   async ({
     location,
@@ -81,7 +90,7 @@ export const holdersOf =
     req?: PayloadRequest
   }): Promise<string[]> => [
     ...new Set(
-      (await capabilityHolders(payload, capabilities, req, location))
+      (await getCapabilityHolders(payload, capabilities, req, location))
         .map(({ email }) => email)
         .filter(Boolean),
     ),

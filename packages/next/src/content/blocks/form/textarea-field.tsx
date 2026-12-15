@@ -14,7 +14,7 @@ import { usePageSuggestions } from '@pravahaone/payload-content/client/react'
 import { Label } from '@pravahaone/ui/components/ui/label'
 import { Textarea as TextAreaComponent } from '@pravahaone/ui/components/ui/textarea'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
@@ -23,7 +23,13 @@ import { RequiredMark } from './required-mark'
  * the form offers them: help while the visitor writes, never in the way
  * of sending.
  */
-const MayAnswer = ({ control, name }: { control: Control; name: string }) => {
+const PageSuggestions = ({
+  control,
+  name,
+}: {
+  control: Control
+  name: string
+}) => {
   const locale = useLocale()
   const t = useTranslations('content.form')
   const text = (useWatch({ control, name }) as string | undefined) ?? ''
@@ -80,14 +86,14 @@ export function Textarea({
         defaultValue={defaultValue}
         id={name}
         rows={rows}
-        {...invalidProps(name, errors)}
+        {...getInvalidFieldProps(name, errors)}
         {...register(name, { required })}
       />
 
       {form?.suggestPages && control ? (
-        <MayAnswer control={control} name={name} />
+        <PageSuggestions control={control} name={name} />
       ) : null}
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

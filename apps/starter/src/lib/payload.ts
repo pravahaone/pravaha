@@ -2,4 +2,4 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
 /** Returns this site's Payload, for the modules' server reads to bind to. */
-export const payloadOf = () => getPayload({ config: configPromise })
+export const loadPayload = () => getPayload({ config: configPromise })

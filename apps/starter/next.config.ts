@@ -6,7 +6,7 @@ import createNextIntlPlugin from 'next-intl/plugin'
 import { withPayload } from '@payloadcms/next/withPayload'
 
 import { contentSecurityPolicy } from '@pravahaone/core/csp'
-import { serverUrlFrom } from '@pravahaone/core/server-url'
+import { getServerUrlFrom } from '@pravahaone/core/server-url'
 
 import { ADMIN_ROUTE } from './src/routes'
 
@@ -14,7 +14,7 @@ const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 // The site's origin, a preview deployment's own address first.
-const NEXT_PUBLIC_SERVER_URL = serverUrlFrom(process.env)
+const NEXT_PUBLIC_SERVER_URL = getServerUrlFrom(process.env)
 
 // The hosts `next/image` may fetch from: the site itself, the public
 // bucket's hostname when one serves the media, and this site's own

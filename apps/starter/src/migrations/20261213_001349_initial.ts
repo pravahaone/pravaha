@@ -137,7 +137,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_publication_files_kind" AS ENUM('epub', 'original');
   CREATE TYPE "public"."enum_publication_files_access" AS ENUM('public', 'member', 'restricted');
   CREATE TYPE "public"."enum_locations_hours_days" AS ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday');
-  CREATE TYPE "public"."enum_locations_time_zone" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
+  CREATE TYPE "public"."enum_locations_timezone" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
   CREATE TYPE "public"."enum_locations_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_locations_waiver_rule" AS ENUM('ask', 'none');
   CREATE TYPE "public"."enum_legal_entities_mailing_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
@@ -171,7 +171,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_events_lodging_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_events_lodging_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
   CREATE TYPE "public"."enum_events_lodging_pricing_settlement" AS ENUM('now', 'on-arrival');
-  CREATE TYPE "public"."enum_events_pricing_mode" AS ENUM('free', 'fixed', 'sliding', 'donation');
+  CREATE TYPE "public"."enum_events_pricing_mode" AS ENUM('free', 'fixed', 'sliding', 'suggested');
   CREATE TYPE "public"."enum_events_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_events_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-session', 'per-party-per-session');
   CREATE TYPE "public"."enum_events_pricing_settlement" AS ENUM('now', 'on-arrival');
@@ -187,7 +187,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_settlement" AS ENUM('now', 'on-arrival');
-  CREATE TYPE "public"."enum__events_v_version_pricing_mode" AS ENUM('free', 'fixed', 'sliding', 'donation');
+  CREATE TYPE "public"."enum__events_v_version_pricing_mode" AS ENUM('free', 'fixed', 'sliding', 'suggested');
   CREATE TYPE "public"."enum__events_v_version_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum__events_v_version_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-session', 'per-party-per-session');
   CREATE TYPE "public"."enum__events_v_version_pricing_settlement" AS ENUM('now', 'on-arrival');
@@ -250,6 +250,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_orders_lines_discounts_kind" AS ENUM('volume', 'coupon');
   CREATE TYPE "public"."enum_orders_payment_entries_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_orders_payment_entries_source" AS ENUM('staff', 'processor', 'inbox');
+  CREATE TYPE "public"."enum_orders_shipping_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_orders_status" AS ENUM('processing', 'completed', 'cancelled', 'refunded');
   CREATE TYPE "public"."enum_orders_currency" AS ENUM('USD');
   CREATE TYPE "public"."enum_orders_payment_status" AS ENUM('due', 'authorized', 'paid', 'partiallyRefunded', 'failed', 'released', 'refunded');
@@ -257,6 +258,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_orders_fulfillment_status" AS ENUM('pending', 'ready', 'shipped', 'collected');
   CREATE TYPE "public"."enum_transactions_lines_discounts_kind" AS ENUM('volume', 'coupon');
   CREATE TYPE "public"."enum_transactions_payment_method" AS ENUM('stripe', 'pickup');
+  CREATE TYPE "public"."enum_transactions_billing_address_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TYPE "public"."enum_transactions_status" AS ENUM('pending', 'processing', 'succeeded', 'failed', 'cancelled', 'expired', 'refunded');
   CREATE TYPE "public"."enum_transactions_currency" AS ENUM('USD');
   CREATE TYPE "public"."enum_transactions_fulfillment_method" AS ENUM('ship', 'pickup');
@@ -475,8 +477,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"street_address" varchar,
   	"extended_address" varchar,
   	"dependent_locality" varchar,
-  	"city" varchar,
-  	"state" varchar,
+  	"locality" varchar,
+  	"region" varchar,
   	"postal_code" varchar,
   	"country" "enum_users_addresses_country",
   	"is_primary" boolean DEFAULT false,
@@ -840,7 +842,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"currency" "enum_payment_reports_currency" DEFAULT 'usd' NOT NULL,
   	"reference" varchar,
   	"payer_name" varchar,
-  	"rest_is_gift" boolean DEFAULT false,
+  	"rest_is_donation" boolean DEFAULT false,
   	"reference_key" varchar,
   	"claim_key" varchar,
   	"check_number" varchar,
@@ -2965,14 +2967,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"active" boolean DEFAULT true,
   	"main" boolean DEFAULT false,
   	"main_key" varchar,
-  	"time_zone" "enum_locations_time_zone",
+  	"timezone" "enum_locations_timezone",
   	"legal_entity_id" uuid,
   	"hero_image_id" uuid,
   	"address_street_address" varchar,
   	"address_extended_address" varchar,
   	"address_dependent_locality" varchar,
-  	"address_city" varchar,
-  	"address_state" varchar,
+  	"address_locality" varchar,
+  	"address_region" varchar,
   	"address_postal_code" varchar,
   	"address_country" "enum_locations_address_country",
   	"address_apple_maps_auid" varchar,
@@ -3021,8 +3023,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"mailing_address_street_address" varchar,
   	"mailing_address_extended_address" varchar,
   	"mailing_address_dependent_locality" varchar,
-  	"mailing_address_city" varchar,
-  	"mailing_address_state" varchar,
+  	"mailing_address_locality" varchar,
+  	"mailing_address_region" varchar,
   	"mailing_address_postal_code" varchar,
   	"mailing_address_country" "enum_legal_entities_mailing_address_country",
   	"tax_status" "enum_legal_entities_tax_status",
@@ -3118,7 +3120,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"status" "enum_donations_status" DEFAULT 'completed' NOT NULL,
   	"refunded_amount" numeric,
   	"donated_at" timestamp(3) with time zone NOT NULL,
-  	"time_zone" varchar,
+  	"timezone" varchar,
   	"external_reference" varchar,
   	"processor_reference" varchar,
   	"processor_method" varchar,
@@ -3157,7 +3159,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_status" "enum__donations_v_version_status" DEFAULT 'completed' NOT NULL,
   	"version_refunded_amount" numeric,
   	"version_donated_at" timestamp(3) with time zone NOT NULL,
-  	"version_time_zone" varchar,
+  	"version_timezone" varchar,
   	"version_external_reference" varchar,
   	"version_processor_reference" varchar,
   	"version_processor_method" varchar,
@@ -3194,7 +3196,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"interval" "enum_recurring_donations_interval" DEFAULT 'month' NOT NULL,
   	"status" "enum_recurring_donations_status" DEFAULT 'active' NOT NULL,
   	"started_at" timestamp(3) with time zone NOT NULL,
-  	"time_zone" varchar,
+  	"timezone" varchar,
   	"canceled_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -3279,7 +3281,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"pricing_maximum" numeric,
   	"pricing_settlement" "enum_events_pricing_settlement" DEFAULT 'on-arrival',
   	"pricing_payment_reminder_days" numeric,
-  	"pricing_invites_gift" boolean DEFAULT false,
+  	"pricing_invites_donation" boolean DEFAULT false,
   	"pricing_requires_staff_confirmation" boolean DEFAULT false,
   	"newsletter_send_on_publish" boolean DEFAULT true,
   	"newsletter_visibility" "enum_events_newsletter_visibility" DEFAULT 'both',
@@ -3386,7 +3388,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_pricing_maximum" numeric,
   	"version_pricing_settlement" "enum__events_v_version_pricing_settlement" DEFAULT 'on-arrival',
   	"version_pricing_payment_reminder_days" numeric,
-  	"version_pricing_invites_gift" boolean DEFAULT false,
+  	"version_pricing_invites_donation" boolean DEFAULT false,
   	"version_pricing_requires_staff_confirmation" boolean DEFAULT false,
   	"version_newsletter_send_on_publish" boolean DEFAULT true,
   	"version_newsletter_visibility" "enum__events_v_version_newsletter_visibility" DEFAULT 'both',
@@ -3497,8 +3499,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"guest_address_street_address" varchar,
   	"guest_address_extended_address" varchar,
   	"guest_address_dependent_locality" varchar,
-  	"guest_address_city" varchar,
-  	"guest_address_state" varchar,
+  	"guest_address_locality" varchar,
+  	"guest_address_region" varchar,
   	"guest_address_postal_code" varchar,
   	"guest_address_country" "enum_registrations_guest_address_country",
   	"guest_locale" varchar,
@@ -3524,8 +3526,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_declared_method" "enum_registrations_payment_declared_method",
   	"payment_reminder_sent_at" timestamp(3) with time zone,
   	"payment_report_id" uuid,
-  	"payment_gift" numeric DEFAULT 0,
-  	"payment_gift_given" boolean DEFAULT false,
+  	"payment_donation" numeric DEFAULT 0,
+  	"payment_donation_paid" boolean DEFAULT false,
   	"payment_discount_reason" varchar,
   	"payment_processor" "enum_registrations_payment_processor",
   	"payment_checkout_id" varchar,
@@ -3587,7 +3589,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"pricing_maximum" numeric,
   	"pricing_settlement" "enum_stay_types_pricing_settlement" DEFAULT 'on-arrival',
   	"pricing_payment_reminder_days" numeric,
-  	"pricing_invites_gift" boolean DEFAULT false,
+  	"pricing_invites_donation" boolean DEFAULT false,
   	"night_value" numeric,
   	"waiver_rule" "enum_stay_types_waiver_rule",
   	"waiver_id" uuid,
@@ -3742,8 +3744,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"guest_address_street_address" varchar,
   	"guest_address_extended_address" varchar,
   	"guest_address_dependent_locality" varchar,
-  	"guest_address_city" varchar,
-  	"guest_address_state" varchar,
+  	"guest_address_locality" varchar,
+  	"guest_address_region" varchar,
   	"guest_address_postal_code" varchar,
   	"guest_address_country" "enum_reservations_guest_address_country",
   	"guest_locale" varchar,
@@ -3774,8 +3776,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"payment_declared_method" "enum_reservations_payment_declared_method",
   	"payment_reminder_sent_at" timestamp(3) with time zone,
   	"payment_report_id" uuid,
-  	"payment_gift" numeric DEFAULT 0,
-  	"payment_gift_given" boolean DEFAULT false,
+  	"payment_donation" numeric DEFAULT 0,
+  	"payment_donation_paid" boolean DEFAULT false,
   	"payment_discount_reason" varchar,
   	"payment_processor" "enum_reservations_payment_processor",
   	"payment_checkout_id" varchar,
@@ -4259,6 +4261,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "orders" (
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"shipping_address_recipient" varchar,
+  	"shipping_address_organization" varchar,
+  	"shipping_address_street_address" varchar,
+  	"shipping_address_extended_address" varchar,
+  	"shipping_address_dependent_locality" varchar,
+  	"shipping_address_locality" varchar,
+  	"shipping_address_region" varchar,
+  	"shipping_address_postal_code" varchar,
+  	"shipping_address_country" "enum_orders_shipping_address_country",
   	"customer_id" uuid,
   	"customer_email" varchar NOT NULL,
   	"customer_name" varchar,
@@ -4267,17 +4278,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"status" "enum_orders_status" DEFAULT 'processing',
   	"amount" numeric,
   	"currency" "enum_orders_currency" DEFAULT 'USD',
-  	"shipping_address_title" varchar,
-  	"shipping_address_first_name" varchar,
-  	"shipping_address_last_name" varchar,
-  	"shipping_address_company" varchar,
-  	"shipping_address_address_line1" varchar,
-  	"shipping_address_address_line2" varchar,
-  	"shipping_address_city" varchar,
-  	"shipping_address_state" varchar,
-  	"shipping_address_postal_code" varchar,
-  	"shipping_address_country" varchar,
-  	"shipping_address_phone" varchar,
   	"terms_accepted_version" varchar,
   	"terms_accepted_version_id" varchar,
   	"terms_accepted_at" timestamp(3) with time zone,
@@ -4349,6 +4349,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"stripe_payment_intent_i_d" varchar,
   	"stripe_checkout_session_i_d" varchar,
   	"pickup_agreed_at" timestamp(3) with time zone,
+  	"billing_address_recipient" varchar,
+  	"billing_address_organization" varchar,
+  	"billing_address_street_address" varchar,
+  	"billing_address_extended_address" varchar,
+  	"billing_address_dependent_locality" varchar,
+  	"billing_address_locality" varchar,
+  	"billing_address_region" varchar,
+  	"billing_address_postal_code" varchar,
+  	"billing_address_country" "enum_transactions_billing_address_country",
   	"status" "enum_transactions_status" DEFAULT 'pending' NOT NULL,
   	"customer_id" uuid,
   	"customer_email" varchar,
@@ -4359,17 +4368,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"cart_id" uuid,
   	"amount" numeric,
   	"currency" "enum_transactions_currency" DEFAULT 'USD',
-  	"shipping_address_title" varchar,
-  	"shipping_address_first_name" varchar,
-  	"shipping_address_last_name" varchar,
-  	"shipping_address_company" varchar,
-  	"shipping_address_address_line1" varchar,
-  	"shipping_address_address_line2" varchar,
-  	"shipping_address_city" varchar,
-  	"shipping_address_state" varchar,
-  	"shipping_address_postal_code" varchar,
-  	"shipping_address_country" varchar,
-  	"shipping_address_phone" varchar,
   	"terms_accepted_version" varchar,
   	"terms_accepted_version_id" varchar,
   	"terms_accepted_at" timestamp(3) with time zone,
@@ -7900,7 +7898,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_publication_files_kind";
   DROP TYPE "public"."enum_publication_files_access";
   DROP TYPE "public"."enum_locations_hours_days";
-  DROP TYPE "public"."enum_locations_time_zone";
+  DROP TYPE "public"."enum_locations_timezone";
   DROP TYPE "public"."enum_locations_address_country";
   DROP TYPE "public"."enum_locations_waiver_rule";
   DROP TYPE "public"."enum_legal_entities_mailing_address_country";
@@ -8013,6 +8011,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_orders_lines_discounts_kind";
   DROP TYPE "public"."enum_orders_payment_entries_method";
   DROP TYPE "public"."enum_orders_payment_entries_source";
+  DROP TYPE "public"."enum_orders_shipping_address_country";
   DROP TYPE "public"."enum_orders_status";
   DROP TYPE "public"."enum_orders_currency";
   DROP TYPE "public"."enum_orders_payment_status";
@@ -8020,6 +8019,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_orders_fulfillment_status";
   DROP TYPE "public"."enum_transactions_lines_discounts_kind";
   DROP TYPE "public"."enum_transactions_payment_method";
+  DROP TYPE "public"."enum_transactions_billing_address_country";
   DROP TYPE "public"."enum_transactions_status";
   DROP TYPE "public"."enum_transactions_currency";
   DROP TYPE "public"."enum_transactions_fulfillment_method";

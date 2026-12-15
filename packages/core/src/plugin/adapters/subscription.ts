@@ -5,7 +5,7 @@ import {
   SUBSCRIBERS_SLUG,
   SUBSCRIPTION_PATHS,
   SUPPRESSIONS_SLUG,
-  subscriptionOptions,
+  getSubscriptionOptions,
 } from '@pravahaone/payload-subscription/options'
 import { SUBSCRIPTION_PERMISSIONS } from '@pravahaone/payload-subscription/roles'
 
@@ -15,13 +15,20 @@ import {
   type RoleInput,
 } from '../../access/capabilities'
 import { describeSubscription } from '../../env/subscription'
-import { everyLanguage, tr } from '../../translations/labels'
+import {
+  buildStaticLabel,
+  createTranslatedLabel,
+} from '../../translations/labels'
 import { registerCapabilities, registerRoles } from '../access'
 import { registerDefaultAccess } from '../default-access'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry } from '../registry'
+import { requirePravahaRegistry } from '../registry'
 import { registerAccountNav, reservePaths } from '../routes'
-import { asks, declareAccess, type AccessDeclarations } from './declare-access'
+import {
+  createCapabilityDeclaration,
+  declareAccess,
+  type AccessDeclarations,
+} from './declare-access'
 
 // What the platform knows of the subscription plugin:
 // its capabilities and roles, deny-by-default access, its paths and navigation, and its
@@ -41,7 +48,7 @@ const described = (
   name: keyof typeof SUBSCRIPTION_PERMISSIONS,
 ): CapabilityDeclaration => ({
   key,
-  description: everyLanguage(
+  description: buildStaticLabel(
     (file) => file.core[`subscription.capabilities.${name}`],
   ),
 })
@@ -59,20 +66,20 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
 const ROLES: readonly RoleInput[] = [
   {
     key: 'administrator',
-    label: everyLanguage(
+    label: buildStaticLabel(
       (file) => file.core['subscription.roles.administrator.label'],
     ),
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['subscription.roles.administrator.description'],
     ),
     grants: [PANEL_CAPABILITY, READ_ISSUES, MANAGE_SUBSCRIBERS, RESEND_ISSUES],
   },
   {
     key: 'list-manager',
-    label: everyLanguage(
+    label: buildStaticLabel(
       (file) => file.core['subscription.roles.list-manager.label'],
     ),
-    description: everyLanguage(
+    description: buildStaticLabel(
       (file) => file.core['subscription.roles.list-manager.description'],
     ),
     enabled: false,
@@ -80,26 +87,26 @@ const ROLES: readonly RoleInput[] = [
   },
 ]
 
-const WORKS_THE_LISTS = {
-  create: asks(MANAGE_SUBSCRIBERS),
-  delete: asks(MANAGE_SUBSCRIBERS),
-  read: asks(MANAGE_SUBSCRIBERS),
-  update: asks(MANAGE_SUBSCRIBERS),
+const LISTS_STAFF_ACCESS = {
+  create: createCapabilityDeclaration(MANAGE_SUBSCRIBERS),
+  delete: createCapabilityDeclaration(MANAGE_SUBSCRIBERS),
+  read: createCapabilityDeclaration(MANAGE_SUBSCRIBERS),
+  update: createCapabilityDeclaration(MANAGE_SUBSCRIBERS),
 }
 
 /** What each of its collections asks, by operation, as the audit reads it. */
 const SUBSCRIPTION_ACCESS: AccessDeclarations = {
   [ISSUES_SLUG]: {
-    create: asks(MANAGE_ISSUE_RECORDS),
-    delete: asks(MANAGE_ISSUE_RECORDS),
-    read: asks(READ_ISSUES),
-    update: asks(MANAGE_ISSUE_RECORDS),
+    create: createCapabilityDeclaration(MANAGE_ISSUE_RECORDS),
+    delete: createCapabilityDeclaration(MANAGE_ISSUE_RECORDS),
+    read: createCapabilityDeclaration(READ_ISSUES),
+    update: createCapabilityDeclaration(MANAGE_ISSUE_RECORDS),
   },
-  [SUBSCRIBERS_SLUG]: WORKS_THE_LISTS,
+  [SUBSCRIBERS_SLUG]: LISTS_STAFF_ACCESS,
   [SUPPRESSIONS_SLUG]: {
-    ...WORKS_THE_LISTS,
-    delete: asks(REMOVE_SUPPRESSIONS),
-    update: asks(REMOVE_SUPPRESSIONS),
+    ...LISTS_STAFF_ACCESS,
+    delete: createCapabilityDeclaration(REMOVE_SUPPRESSIONS),
+    update: createCapabilityDeclaration(REMOVE_SUPPRESSIONS),
   },
 }
 
@@ -108,8 +115,11 @@ const SUBSCRIPTION_ACCESS: AccessDeclarations = {
  * where the plugin is installed. A disabled plugin sends no newsletter, so
  * the policy's feature reads off; its webhook stays, and so does its report.
  */
-export const withSubscription = (config: Config, disabled: boolean): void => {
-  pravahaRegistry(config).describers.push(describeSubscription)
+export const registerSubscription = (
+  config: Config,
+  disabled: boolean,
+): void => {
+  requirePravahaRegistry(config).describers.push(describeSubscription)
   registerCapabilities(config, 'subscription', CAPABILITIES)
   registerRoles(config, 'subscription', ROLES)
   registerDefaultAccess(config, 'subscription', {
@@ -122,7 +132,7 @@ export const withSubscription = (config: Config, disabled: boolean): void => {
   registerPolicy(config, {
     features: {
       newsletters: {
-        label: tr('core:policy.newsletters'),
+        label: createTranslatedLabel('core:policy.newsletters'),
         on: () => !disabled,
       },
     },
@@ -136,8 +146,11 @@ export const withSubscription = (config: Config, disabled: boolean): void => {
  * operation wrapped so the declaration rides on a function of the
  * platform's. `pravaha()`'s closing plugin calls it before the survey.
  */
-export const closeSubscription = (config: Config, disabled: boolean): void => {
-  const { accountPath } = subscriptionOptions(config)
+export const finalizeSubscription = (
+  config: Config,
+  disabled: boolean,
+): void => {
+  const { accountPath } = getSubscriptionOptions(config)
   reservePaths(config, 'subscription', [...SUBSCRIPTION_PATHS, accountPath])
   if (!disabled)
     registerAccountNav(config, 'subscription', [

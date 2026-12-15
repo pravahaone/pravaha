@@ -5,7 +5,7 @@ import { NewsletterPreferencesSection } from './newsletter-preferences-section'
 /**
  * The account's Notifications page: the newsletter preference center.
  * `tags` names the collection subscriptions point at, where the site
- * renamed it (`subscriptionOptions(payload).tags`).
+ * renamed it (`getSubscriptionOptions(payload).slugMap.tags`).
  */
 export const NotificationsClient = (props: {
   locale: string

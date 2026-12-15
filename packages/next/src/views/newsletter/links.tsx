@@ -1,10 +1,10 @@
 import { ConfirmClient, UnsubscribeClient } from '@pravahaone/next/subscription'
 
-import { tokenView } from '../shared/token-view'
+import { createTokenView } from '../shared/create-token-view'
 
 // The confirmation page, given the site's languages for the one the
 // subscription is kept in.
-const confirm = tokenView(
+const confirm = createTokenView(
   'subscription',
   'confirm.title',
   (locale, param, site) => (
@@ -16,7 +16,7 @@ const confirm = tokenView(
   ),
 )
 
-const unsubscribe = tokenView(
+const unsubscribe = createTokenView(
   'subscription',
   'unsubscribe.title',
   (locale, param) => (

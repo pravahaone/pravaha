@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Config, Payload } from 'payload'
 
 import { defineConfig } from '../src/config'
-import { adminNudgesFor, registerAdminNudges } from '../src/plugin/nudges'
+import { getAdminNudges, registerAdminNudges } from '../src/plugin/nudges'
 import { createRegistry } from '../src/plugin/registry'
 
 const build = () => {
@@ -13,7 +13,7 @@ const build = () => {
     defineConfig({
       site: {
         defaultLocale: 'en',
-        timeZone: 'UTC',
+        timezone: 'UTC',
         locales: [{ code: 'en', label: 'English' }],
       },
     }),
@@ -57,14 +57,14 @@ describe('admin nudges', () => {
     })
 
     const keeper = asked(config, { id: 'keeper' })
-    expect(await adminNudgesFor(keeper.context)).toEqual([
+    expect(await getAdminNudges(keeper.context)).toEqual([
       { id: 'legal.publish-terms', kind: 'step', title: 'Publish the terms' },
       { done: true, id: 'roles.grant', kind: 'step', title: 'Grant a role' },
     ])
     expect(keeper.error).toHaveBeenCalledOnce()
 
     const other = asked(config, { id: 'other' })
-    expect((await adminNudgesFor(other.context)).map(({ id }) => id)).toEqual([
+    expect((await getAdminNudges(other.context)).map(({ id }) => id)).toEqual([
       'roles.grant',
     ])
   })

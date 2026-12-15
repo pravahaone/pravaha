@@ -1,7 +1,7 @@
 import sharp from 'sharp'
 import { describe, expect, it } from 'vitest'
 
-import { cleaned } from '../src/storage/clean-uploads'
+import { stripImageMetadata } from '../src/storage/clean-uploads'
 
 describe('an upload cleaned of what its camera wrote', () => {
   it('writes a GIF again as a GIF', async () => {
@@ -10,7 +10,7 @@ describe('an upload cleaned of what its camera wrote', () => {
     })
       .gif()
       .toBuffer()
-    const out = await cleaned(gif)
+    const out = await stripImageMetadata(gif)
     expect(out).toBeDefined()
     expect((await sharp(out!).metadata()).format).toBe('gif')
   })
@@ -19,13 +19,15 @@ describe('an upload cleaned of what its camera wrote', () => {
     const svg = Buffer.from(
       '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><metadata>Made by Example Organization</metadata><rect width="4" height="4"/></svg>',
     )
-    const out = await cleaned(svg)
+    const out = await stripImageMetadata(svg)
     expect(out?.toString()).not.toContain('metadata')
     expect(out?.toString()).toContain('<rect')
   })
 
   it('gives nothing for bytes that are no image it can write again', async () => {
-    expect(await cleaned(Buffer.from('not an image'))).toBeUndefined()
+    expect(
+      await stripImageMetadata(Buffer.from('not an image')),
+    ).toBeUndefined()
   })
 })
 

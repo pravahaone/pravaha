@@ -12,7 +12,7 @@ import {
 import {
   LOCATION_PERMISSIONS,
   locationPlugin,
-  organizationIdentity,
+  getOrganizationIdentity,
 } from '@pravahaone/payload-location'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 import { PAYMENT_PERMISSIONS, paymentPlugin } from '@pravahaone/payload-payment'
@@ -20,9 +20,9 @@ import { stripeAdapter } from '@pravahaone/payload-payment/stripe'
 import { PROFILE_PERMISSIONS, profilePlugin } from '@pravahaone/payload-profile'
 import { STORE_PERMISSIONS, storePlugin } from '@pravahaone/payload-store'
 
-import { audiencesByRoles, fromRoles } from '../src/access'
+import { audiencesByRoles, createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
-import { holdersOf, mailSite, pravaha } from '../src/plugin'
+import { createHolderRecipients, mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -52,10 +52,10 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     messagingPlugin({ site: mailSite(config) }),
-    profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS) }),
+    profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS) }),
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
-      payee: organizationIdentity,
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
+      payee: getOrganizationIdentity,
       processors: [
         stripeAdapter({
           secretKey: 'sk_test_fake',
@@ -64,13 +64,20 @@ export default buildConfig({
       ],
     }),
     ...content({
-      access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+      access: {
+        ...createRolePermissions(CONTENT_PERMISSIONS),
+        ...audiencesByRoles,
+      },
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
     }),
-    locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS) }),
+    locationPlugin({ access: createRolePermissions(LOCATION_PERMISSIONS) }),
     storePlugin({
-      access: fromRoles(STORE_PERMISSIONS),
-      notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) },
+      access: createRolePermissions(STORE_PERMISSIONS),
+      notify: {
+        orders: createHolderRecipients(STORE_PERMISSIONS.manageOrders),
+      },
       payAtPickup: true,
     }),
     searchIndex,

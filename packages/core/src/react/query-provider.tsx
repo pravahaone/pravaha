@@ -21,7 +21,7 @@ let browserQueryClient: QueryClient | undefined
  * another's, and one for the life of the browser tab, so a client made
  * again on a suspended render does not drop what is cached.
  */
-const queryClient = () =>
+const getQueryClient = () =>
   environmentManager.isServer()
     ? makeQueryClient()
     : (browserQueryClient ??= makeQueryClient())
@@ -35,6 +35,8 @@ const queryClient = () =>
  */
 export function QueryProvider({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient()}>{children}</QueryClientProvider>
+    <QueryClientProvider client={getQueryClient()}>
+      {children}
+    </QueryClientProvider>
   )
 }

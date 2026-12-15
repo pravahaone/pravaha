@@ -3,16 +3,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import {
-  profileMessages,
+  getProfileMessages,
   type ProfileMessages,
 } from '@pravahaone/payload-profile/messages'
 
-import { AuthUIProvider } from '../../src/profile/auth-ui/auth-ui-provider'
 import {
-  authLocaleFrom,
-  libraryLocaleFor,
-} from '../../src/profile/auth-ui/library'
-import { AuthLocaleProvider } from '../../src/profile/auth-ui/locale'
+  mergeAuthLocale,
+  resolveLibraryAuthLocale,
+} from '../../src/profile/auth-ui/auth-locale'
+import { AuthLocaleProvider } from '../../src/profile/auth-ui/auth-locale-provider'
+import { AuthUIProvider } from '../../src/profile/auth-ui/auth-ui-provider'
 import { UserProfile } from '../../src/profile/better-auth-ui/components/auth/settings/account/user-profile'
 
 vi.mock('next/navigation', () => ({
@@ -21,10 +21,10 @@ vi.mock('next/navigation', () => ({
 
 /** The profile card as the account page draws it, before the session loads. */
 const card = async (locale: 'en' | 'es') => {
-  const messages = (await profileMessages(locale)) as ProfileMessages
-  const authLocale = authLocaleFrom(
+  const messages = (await getProfileMessages(locale)) as ProfileMessages
+  const authLocale = mergeAuthLocale(
     locale,
-    await libraryLocaleFor(locale),
+    await resolveLibraryAuthLocale(locale),
     messages.profile.authUI,
   )
   return renderToStaticMarkup(

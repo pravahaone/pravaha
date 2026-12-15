@@ -3,7 +3,7 @@
 import { useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
-import { armNewAppSetup } from '@pravahaone/payload-profile/auth/client'
+import { assignNewAppCode } from '@pravahaone/payload-profile/auth/client'
 import { Button } from '@pravahaone/ui/components/ui/button'
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
@@ -15,15 +15,16 @@ import { EnableTwoFactorDialog } from '../better-auth-ui/components/auth/two-fac
  * the site keeps two-step on, so it cannot be turned off and on, and the
  * account has a confirmed app.
  */
-export const offersNewAppSetup = (user: {
+export const shouldOfferNewAppSetup = (user: {
   authenticatorApp?: boolean
   twoFactorMandatory?: boolean
 }): boolean => Boolean(user.twoFactorMandatory && user.authenticatorApp)
 
 /**
- * Sets up the authenticator app on a new phone: a current code from the app
- * in use, then the library's own set-up screens (password, QR code, first
- * code), whose request carries that code (`armNewAppSetup`).
+ * The flow that sets up the authenticator app on a new phone: a current
+ * code from the app in use, then the library's own set-up screens
+ * (password, QR code, first code), whose request carries that code
+ * (`assignNewAppCode`).
  */
 export const NewAppSetup = () => {
   const t = useTranslations('profile.security.twoFactor.newApp')
@@ -46,7 +47,7 @@ export const NewAppSetup = () => {
         className="flex flex-col gap-3 rounded-lg border p-4"
         onSubmit={(event) => {
           event.preventDefault()
-          armNewAppSetup(code.trim())
+          assignNewAppCode(code.trim())
           setOpen(true)
         }}
       >
@@ -65,7 +66,7 @@ export const NewAppSetup = () => {
         onOpenChange={(next) => {
           setOpen(next)
           if (next) return
-          armNewAppSetup(null)
+          assignNewAppCode(null)
           setAsking(false)
           setCode('')
         }}

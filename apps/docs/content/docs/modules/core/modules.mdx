@@ -101,11 +101,11 @@ finds that module's plugin in `plugins`.
 can publish a page there and no other module can take them. A path ending
 in `/*`, such as `/locations/*`, claims what lies beneath and leaves the
 landing page to editors. Two modules claiming one path stop the server at
-start. `notReservedPath` checks a slug or a redirect's `from` against the
+start. `validateUnreservedPath` checks a slug or a redirect's `from` against the
 claims.
 
 `registerAccountNav` adds links to the signed-in menu. Read them back with
-`accountNavOf(payload, placement)`. `label` is a message key in the
+`getAccountNav(payload, placement)`. `label` is a message key in the
 module's namespace.
 
 ## Name what a member holds
@@ -148,11 +148,11 @@ client.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@pravahaone/core/fields`    | `deepMerge`. A slug is Payload's own `slug` field                                                                                                                                        |
 | `@pravahaone/payload-fields` | The postal address (`./address`) and phone (`./phone`) fields                                                                                                                            |
-| `@pravahaone/core/lib`       | The country list, `countryLabel`, `countryOptions`, `formatPhoneDisplay`, `appleMapsUrl`, `googleMapsUrl`, `openStreetMapUrl`, and the locale helpers `isLocaleCode`, `localeLabelOf` and `swapLocaleInPath` |
+| `@pravahaone/core/lib`       | The country list, `getCountryLabel`, `getCountryOptions`, `formatPhoneDisplay`, `buildAppleMapsUrl`, `buildGoogleMapsUrl`, `buildOpenStreetMapUrl`, and the locale helpers `isLocaleCode`, `getLocaleLabel` and `swapLocaleInPath` |
 | `@pravahaone/core/react`     | `PostalAddress`, `PhoneLinks`, `DirectionsLink` (its text is a `label` prop), `loadGoogleMapsScript`, `validateAddress`                                                                  |
-| `@pravahaone/core/tokens`    | `createToken()` and `confirmationExpiry()` for links sent by email, and `safeEqual()` to compare a secret in constant time                                                               |
-| `@pravahaone/shared/payload` | `createStampPublicIdHook({ collection })`, which sets `publicId` from a `uuidv7` id after insert. It is not unique alone: verify an HMAC tag when looking one up                         |
-| `@pravahaone/core/plugin`    | `siteLocaleCodesOf`, `defaultLocaleOf` and `isSiteLocale` on a Payload instance                                                                                                          |
+| `@pravahaone/core/tokens`    | `createToken()` and `getConfirmationExpiry()` for links sent by email, and `isSecretEqual()` to compare a secret in constant time                                                               |
+| `@pravahaone/shared/payload` | `createSetPublicIdHook({ collection })`, which sets `publicId` from a `uuidv7` id after insert. It is not unique alone: verify an HMAC tag when looking one up                         |
+| `@pravahaone/core/plugin`    | `getSiteLocaleCodes`, `getDefaultLocale` and `isSiteLocale` on a Payload instance                                                                                                          |
 
 A module clears a changed page from the cache through the `revalidate`
 option its site passes: `nextRevalidate` from `@pravahaone/next/revalidate`
@@ -167,22 +167,22 @@ to `/api/*` does not carry the page's language, so no page shows the
 sentence.
 
 ```ts
-import { refusalResponse, refuse } from '@pravahaone/core/refusals'
+import { createRefusalError, createRefusalResponse } from '@pravahaone/core/refusals'
 
-throw refuse(409, 'reservation.refusals.full', 'Only 2 places are left.', {
+throw createRefusalError(409, 'reservation.refusals.full', 'Only 2 places are left.', {
   left: 2,
 })
 
-return refusalResponse(
+return createRefusalResponse(
   404,
   'profile.refusals.notYourNumber',
   'That number is not on your account.',
 )
 ```
 
-`refuse` is an `APIError` whose `data` carries `{ refusal: { key, values } }`.
-`refusalResponse` puts the same in an endpoint's JSON. On the page,
-`refusalMessage({ body, fallback, sentences, t })` from
+`createRefusalError` is an `APIError` whose `data` carries `{ refusal: { key, values } }`.
+`createRefusalResponse` puts the same in an endpoint's JSON. On the page,
+`formatRefusalMessage({ body, fallback, sentences, t })` from
 `@pravahaone/core/lib` returns the refusal's message, or your own failure
 sentence. `t` is `useTranslations()` with no namespace.
 `useRefusalMessage(sentences)` in `@pravahaone/core/react` wraps it.
@@ -207,7 +207,7 @@ the document as the caller may read it, at depth 0, as Payload's REST API
 answers a write:
 
 ```ts
-import { readAsCaller } from '@pravahaone/core/db'
+import { getDocumentAsCaller } from '@pravahaone/core/db'
 
 await req.payload.update({
   collection: 'registrations',
@@ -216,10 +216,10 @@ await req.payload.update({
   overrideAccess: true,
   req,
 })
-return Response.json(await readAsCaller(req, 'registrations', id))
+return Response.json(await getDocumentAsCaller(req, 'registrations', id))
 ```
 
-`readAsCaller` returns `null` when the caller may not read the document.
+`getDocumentAsCaller` returns `null` when the caller may not read the document.
 Answer such a caller with a projection made for them. A link token on an
 account, such as an account closure's, is stored as a hash in a `hidden`
 field, as Payload hides its own reset tokens, so no read returns it. The
@@ -227,6 +227,6 @@ code that checks one reads it with `showHiddenFields`.
 
 `tools/scripts/check-endpoint-answers.mjs`, in `pnpm check`, holds the
 rule. Every `Response.json` and `NextResponse.json` answers with
-`readAsCaller`, a literal, or an object built from such answers. Anything
+`getDocumentAsCaller`, a literal, or an object built from such answers. Anything
 else, such as a count, carries `// answer: <why it names no account>` on
 its line or the line above.

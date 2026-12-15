@@ -1,6 +1,6 @@
 ---
 title: Prices and payments
-description: "Price an event or a stay, take the money online through Stripe or on arrival, ask staff to vouch and invite a gift"
+description: "Price an event or a stay, take the money online through Stripe or on arrival, ask staff to vouch and invite a donation"
 ---
 
 Events, an event's lodging and stay types share one price shape. This page
@@ -12,7 +12,7 @@ records of it. Stripe and the payments inbox belong to the
 - [Take the money online](#take-the-money-online)
 - [Take the money on arrival](#take-the-money-on-arrival)
 - [Ask staff to vouch for a registration](#ask-staff-to-vouch-for-a-registration)
-- [Invite a gift with the price](#invite-a-gift-with-the-price)
+- [Invite a donation with the price](#invite-a-donation-with-the-price)
 - [Refunds](#refunds)
 - [What a booking records](#what-a-booking-records)
 
@@ -20,15 +20,15 @@ records of it. Stripe and the payments inbox belong to the
 
 Each event, event lodging and stay type has a `pricing` group:
 
-| Field                       | What it sets                                                                                                                                            |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mode`                      | `free`, `fixed`, `sliding` (the guest chooses between a minimum and a maximum) or `donation` (a suggested amount, zero allowed unless a minimum is set) |
-| `unit`                      | What the amount is multiplied by. See the table below                                                                                                   |
-| `currency`                  | The price's currency. Defaults to the module's `currency`                                                                                               |
-| `settlement`                | `now`, paid on Stripe's page when booking, or `on-arrival`, settled by staff. `now` is refused when Stripe is not set up                                |
-| `paymentReminderDays`       | Days before the start to remind a booking that still owes                                                                                               |
-| `invitesGift`               | Offer an optional gift beside a price paid now                                                                                                          |
-| `requiresStaffConfirmation` | A registration waits for staff before it holds a place. Events only                                                                                     |
+| Field                       | What it sets                                                                                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mode`                      | `free`, `fixed`, `sliding` (the guest chooses between a minimum and a maximum) or `suggested` (a suggested amount: the guest chooses, zero allowed unless a minimum is set) |
+| `unit`                      | What the amount is multiplied by. See the table below                                                                                                                       |
+| `currency`                  | The price's currency. Defaults to the module's `currency`                                                                                                                   |
+| `settlement`                | `now`, paid on Stripe's page when booking, or `on-arrival`, settled by staff. `now` is refused when Stripe is not set up                                                    |
+| `paymentReminderDays`       | Days before the start to remind a booking that still owes                                                                                                                   |
+| `invitesDonation`           | Offer an optional donation beside a price paid now                                                                                                                          |
+| `requiresStaffConfirmation` | A registration waits for staff before it holds a place. Events only                                                                                                         |
 
 | Unit                     | Counts                                           | Used by       |
 | ------------------------ | ------------------------------------------------ | ------------- |
@@ -43,10 +43,11 @@ Amounts are whole numbers in the currency's smallest unit, as Stripe takes
 them. A guest at one day of three pays for one under a per-session unit,
 and a change of sessions prices it again.
 
-A stay's price is a contribution toward its costs, and the booking page and
-emails word it so. A stay type and an event's lodging offer no `donation`
-mode. A stay type's `nightValue`, read by staff only, is an estimate of what
-a night is worth. A gift paid with a stay carries that value to its donation
+A stay's price is the amount asked to help cover its costs, and is not a
+donation: the booking page, the house desk and the emails label it "To help
+cover costs". A stay type and an event's lodging offer no `suggested` mode.
+A stay type's `nightValue`, read by staff only, is an estimate of what a
+night is worth. A donation paid with a stay carries that value to its
 receipt.
 
 A bed booked with an event is priced by the event's lodging price when it
@@ -153,21 +154,21 @@ registration the payment form, and names who can vouch.
   price asks for a vouch.
 - Only a registration that holds a place links to its ticket.
 
-## Invite a gift with the price
+## Invite a donation with the price
 
-When the module's `gifts` option is on, a price paid now may set
-`invitesGift`. The booking form then takes an optional gift, kept as
-`payment.gift`. It is never part of `amountAgreed`, so the amount owed, the
+When the module's `donationsWithBookings` option is on, a price paid now may set
+`invitesDonation`. The booking form then takes an optional donation, kept as
+`payment.donation`. It is never part of `amountAgreed`, so the amount owed, the
 desk, the payments inbox and the status leave it out.
 
-The booking's first online payment charges the gift as its own line on the
-Stripe page. The webhook records only the booking's part, and marks the gift
-given (`payment.giftGiven`) so a later payment does not charge it again.
-The [donation](/docs/modules/donation) module records the gift as a
-donation for the booking's location, with its own receipt.
+The booking's first online payment charges the donation as its own line on the
+Stripe page. The webhook records only the booking's part, and marks the donation
+paid (`payment.donationPaid`) so a later payment does not charge it again.
+The [donation](/docs/modules/donation) module records it for the booking's
+location, with its own receipt.
 
-A gift is not offered on a price paid on arrival. A guest can also give
-more than is owed at the house desk: see
+A donation is not offered on a price paid on arrival. A guest can also donate
+beyond what is owed at the house desk: see
 [Take money at a house](/docs/modules/reservation/check-in#take-money-at-a-house).
 
 ## Refunds
@@ -203,16 +204,16 @@ can still check in, and the guest is not written to.
 
 A registration and a stay keep their money in a `payment` group.
 
-| Field               | What it holds                                                                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `amountAgreed`      | The amount agreed at booking                                                                                                                                   |
-| `entries`           | One row per payment: amount, method, when, who recorded it, reference and `source` (`processor` for Stripe, `staff` for the desk and the admin panel, `inbox`) |
-| `amountPaid`        | The sum of the entries, worked out on every save                                                                                                               |
-| `status`            | `none`, `due`, `processing`, `reported` or `paid`, worked out on every save                                                                                    |
-| `settlement`        | Copied from the price, so a later price change leaves the booking as agreed                                                                                    |
-| `discountReason`    | Why staff changed the agreed amount                                                                                                                            |
-| `declaredMethod`    | How the guest said they would pay                                                                                                                              |
-| `gift`, `giftGiven` | The gift offered with the price, and whether it was charged                                                                                                    |
+| Field                      | What it holds                                                                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `amountAgreed`             | The amount agreed at booking                                                                                                                                   |
+| `entries`                  | One row per payment: amount, method, when, who recorded it, reference and `source` (`processor` for Stripe, `staff` for the desk and the admin panel, `inbox`) |
+| `amountPaid`               | The sum of the entries, worked out on every save                                                                                                               |
+| `status`                   | `none`, `due`, `processing`, `reported` or `paid`, worked out on every save                                                                                    |
+| `settlement`               | Copied from the price, so a later price change leaves the booking as agreed                                                                                    |
+| `discountReason`           | Why staff changed the agreed amount                                                                                                                            |
+| `declaredMethod`           | How the guest said they would pay                                                                                                                              |
+| `donation`, `donationPaid` | The donation offered with the price, and whether it was charged                                                                                                |
 
 Only staff change the amounts or add an entry. A guest sees their own
 payments, without an entry's note, who recorded it, or the discount reason.

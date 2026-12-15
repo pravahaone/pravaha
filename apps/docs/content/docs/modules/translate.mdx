@@ -109,7 +109,7 @@ noun: mark it `custom: { translate: false }`, as the `meta` global's
 `siteName` and `siteNameShort` are. Such a field shows the default locale's
 value until a person types one.
 
-`deriveSchema(fields, config)` shows what the job would walk.
+`buildTranslationSchema(fields, config)` shows what the job would walk.
 
 ## What it adds to a document
 
@@ -245,7 +245,7 @@ shows in English until the site supplies it, as
 
 Each package with page strings ships them in its own `messages/` folder and
 exports a loader from its `./messages` entry, such as
-`contentMessages(locale)` or `profileMessages(locale)`. Messaging keeps its
+`getContentMessages(locale)` or `getProfileMessages(locale)`. Messaging keeps its
 own set for email. `@pravahaone/core` ships none: a core component that shows
 text takes it as a prop.
 
@@ -258,7 +258,7 @@ In a server component, pass the locale:
 request headers, which makes the route dynamic and finds no locale behind
 the site's locale proxy. A client component uses `useTranslations`; it
 cannot read a namespace only server components read, which `SERVER_ONLY`
-in `@pravahaone/next`'s `src/views/site/client-messages.ts` lists, since
+in `@pravahaone/next`'s `src/views/site/omit-server-only-messages.ts` lists, since
 the root layout leaves those out of what it sends the browser. A
 registry label, such as an account menu entry's, is a message key
 (`'<namespace>.<key>'`) that the page translates.

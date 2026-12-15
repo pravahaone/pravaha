@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { mailFindings } from '../src/cli/locales-check'
+import { checkMailMessages } from '../src/cli/locales-check'
 
 const DONATION = join(__dirname, '../../../plugins/packages/donation')
 const plugins = new Map([['donation', DONATION]])
@@ -16,7 +16,7 @@ const mail = JSON.parse(
 
 describe("a site's mail words for the donation receipt", () => {
   it('are held to the receipt set, not to the other mail', () => {
-    const findings = mailFindings(
+    const findings = checkMailMessages(
       { email: { ja: { donation: { ...mail, receipt } } } },
       plugins,
     )
@@ -26,7 +26,7 @@ describe("a site's mail words for the donation receipt", () => {
   it('name a receipt message the site left out', () => {
     const { heading: _left, ...rest } = receipt
     expect(
-      mailFindings(
+      checkMailMessages(
         { email: { ja: { donation: { ...mail, receipt: rest } } } },
         plugins,
       ),

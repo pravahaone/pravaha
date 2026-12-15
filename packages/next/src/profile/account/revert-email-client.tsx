@@ -4,13 +4,13 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 import { useEmailLink } from '@pravahaone/payload-profile/client/react'
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 
-import { RedeemLink } from './redeem-link'
+import { RedeemLinkPanel } from './redeem-link-panel'
 
 /**
  * The page the revert link sent to the old address opens: a prompt and one
- * button (`RedeemLink`) that undoes an email-address change the account
+ * button (`RedeemLinkPanel`) that undoes an email-address change the account
  * holder did not make. Reverting takes back sign-in for an account someone
  * else may be using, so it must wait for the click.
  */
@@ -34,7 +34,7 @@ export const RevertEmailClient = ({
   )
 
   return (
-    <RedeemLink
+    <RedeemLinkPanel
       action={t('action')}
       done={
         revert.data?.ok && revert.data.result?.alreadyReverted ? (
@@ -46,7 +46,7 @@ export const RevertEmailClient = ({
           <>
             <p>{t('done')}</p>
             <p className="text-sm opacity-70">{t('doneDetail')}</p>
-            <Link className="underline" href={signInPath(locale)}>
+            <Link className="underline" href={buildSignInPath(locale)}>
               {tAuth('submit.signin')}
             </Link>
           </>

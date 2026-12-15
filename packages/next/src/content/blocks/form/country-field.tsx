@@ -7,7 +7,7 @@ import { Controller } from 'react-hook-form'
 
 import type { CountryField } from '@payloadcms/plugin-form-builder/types'
 
-import { countryLabel, countryOptions } from '@pravahaone/core/lib'
+import { getCountryLabel, getCountryOptions } from '@pravahaone/core/lib'
 import {
   Combobox,
   ComboboxContent,
@@ -18,14 +18,14 @@ import {
 } from '@pravahaone/ui/components/ui/combobox'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
 /**
  * A country, chosen from every country named in the visitor's language
- * (`countryOptions` from `@pravahaone/core/lib`, the address forms' list), and
- * stored as its ISO 3166-1 code. A state field in the same form follows it.
+ * (`getCountryOptions` from `@pravahaone/core/lib`), and stored as its ISO
+ * 3166-1 code. A state field in the same form follows it.
  */
 export function Country({
   name,
@@ -41,7 +41,7 @@ export function Country({
   const locale = useLocale()
   const t = useTranslations('content.form')
   const codes = useMemo(
-    () => countryOptions(locale).map((option) => option.value as string),
+    () => getCountryOptions(locale).map((option) => option.value as string),
     [locale],
   )
 
@@ -60,17 +60,17 @@ export function Country({
           <Combobox
             autoComplete="country"
             items={codes}
-            itemToStringLabel={(code: string) => countryLabel(code, locale)}
+            itemToStringLabel={(code: string) => getCountryLabel(code, locale)}
             value={codes.find((code) => code === value) ?? null}
             onValueChange={(code: null | string) => onChange(code ?? '')}
           >
-            <ComboboxInput id={name} {...invalidProps(name, errors)} />
+            <ComboboxInput id={name} {...getInvalidFieldProps(name, errors)} />
             <ComboboxContent>
               <ComboboxEmpty>{t('noMatch')}</ComboboxEmpty>
               <ComboboxList>
                 {(code: string) => (
                   <ComboboxItem key={code} value={code}>
-                    {countryLabel(code, locale)}
+                    {getCountryLabel(code, locale)}
                   </ComboboxItem>
                 )}
               </ComboboxList>
@@ -79,7 +79,7 @@ export function Country({
         )}
         rules={{ required }}
       />
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

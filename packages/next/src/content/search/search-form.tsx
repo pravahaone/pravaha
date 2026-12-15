@@ -16,7 +16,7 @@ import { Label } from '@pravahaone/ui/components/ui/label'
  * only when it differs from the last one this component put there, so
  * arriving at `?q=…` never resets the query.
  */
-export function Search() {
+export function SearchForm() {
   const router = useRouter()
   const t = useTranslations('content.search')
   const searchParams = useSearchParams()

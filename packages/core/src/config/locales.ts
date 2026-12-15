@@ -11,7 +11,7 @@ export const isLocaleCode = (
   typeof value === 'string' && locales.some((locale) => locale.code === value)
 
 /** The locale's own name, or the code itself when it is not a site locale. */
-export const localeLabelOf = (
+export const getLocaleLabel = (
   locales: readonly SiteLocale[],
   code: string,
 ): string => locales.find((locale) => locale.code === code)?.label ?? code

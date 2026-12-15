@@ -12,7 +12,7 @@
 
   --radius: 0rem;
   /* 2px rules expect a palette that draws them in ink (`ivory-crimson`);
-     `pairingNote` warns on any other pairing. */
+     `getPairingNote` warns on any other pairing. */
   --rule-width: 2px;
   --rhythm: 1.15;
   --measure: 58ch;

@@ -1,6 +1,9 @@
 import type { Config } from 'payload'
 
-import { declared, type AccessDeclaration } from '../../access/declare'
+import {
+  attachAccessDeclaration,
+  type AccessDeclaration,
+} from '../../access/declare'
 
 /** What each operation of a plugin's collections or globals asks, by slug, as the audit reads it. */
 export type AccessDeclarations = Readonly<
@@ -8,7 +11,9 @@ export type AccessDeclarations = Readonly<
 >
 
 /** An operation that asks for any of the capabilities. */
-export const asks = (...capabilities: string[]): AccessDeclaration => ({
+export const createCapabilityDeclaration = (
+  ...capabilities: string[]
+): AccessDeclaration => ({
   capabilities,
   kind: 'capability',
 })
@@ -41,7 +46,10 @@ export const declareAccess = (
       for (const [operation, declaration] of Object.entries(byOperation)) {
         const own = access[operation]
         if (own)
-          access[operation] = declared((args: never) => own(args), declaration)
+          access[operation] = attachAccessDeclaration(
+            (args: never) => own(args),
+            declaration,
+          )
       }
     }
   }

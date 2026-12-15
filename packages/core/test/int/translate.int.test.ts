@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { getPayload, type Payload } from 'payload'
 
 import config from '../../dev/translate.config'
-import { pravahaRegistry } from '../../src/plugin'
+import { requirePravahaRegistry } from '../../src/plugin'
 
 /**
  * The translation plugin under `pravaha()`: its report domain and the
@@ -22,7 +22,7 @@ afterAll(async () => {
 
 describe('translatePlugin() under pravaha()', () => {
   it('registers its report domain and the machine translation a policy may cover', async () => {
-    const registry = pravahaRegistry(payload.config)
+    const registry = requirePravahaRegistry(payload.config)
     const domain = registry.describers
       .map((describe) => describe(process.env))
       .find((each) => each.domain === 'translation')

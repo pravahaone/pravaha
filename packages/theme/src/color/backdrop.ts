@@ -1,8 +1,8 @@
 import {
-  luminance,
-  onMediaDirection,
-  scrimAlpha,
-  scrimAlphaLight,
+  getLuminance,
+  getOnMediaDirection,
+  getScrimAlpha,
+  getLightScrimAlpha,
 } from './oklch'
 
 /**
@@ -10,8 +10,8 @@ import {
  * scrim is sized for the text rendered rather than for pure white.
  */
 const ON_MEDIA = {
-  light: luminance(0.99, 0, 0),
-  dark: luminance(0.16, 0, 0),
+  light: getLuminance(0.99, 0, 0),
+  dark: getLuminance(0.16, 0, 0),
 } as const
 
 /** Each region's cells of the 3×3 luminance grid, in reading order. */
@@ -76,17 +76,17 @@ const backdropLuminance = (
  * Returns the scrim a hero needs for text over this image; an unmeasured
  * image gets light text over the fallback black scrim.
  */
-export const backdropScrim = (
+export const getBackdropScrim = (
   media: MaybeMedia,
   region: BackdropRegion = 'all',
 ): BackdropScrim => {
   const backdrop = backdropLuminance(media, region)
-  const direction = backdrop === null ? 'light' : onMediaDirection(backdrop)
+  const direction = backdrop === null ? 'light' : getOnMediaDirection(backdrop)
 
   const alpha =
     direction === 'light'
-      ? scrimAlpha(backdrop, { textLuminance: ON_MEDIA.light })
-      : scrimAlphaLight(backdrop, { textLuminance: ON_MEDIA.dark })
+      ? getScrimAlpha(backdrop, { textLuminance: ON_MEDIA.light })
+      : getLightScrimAlpha(backdrop, { textLuminance: ON_MEDIA.dark })
 
   return {
     alpha,

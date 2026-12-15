@@ -1,7 +1,7 @@
 import { APP_DEPENDENCIES, MODULE_NAMES, MODULES } from './catalog'
-import type { Installed } from './chrome'
-import type { OwnedRenderer } from './own'
+import type { Installed } from './layout-files'
 import type { OwnPalette } from './palette'
+import type { OwnedRenderer } from './resolve-owned-renderers'
 
 /** The settings a site is scaffolded with. */
 export type Site = {
@@ -16,7 +16,7 @@ export type Site = {
    * generated from; the default theme's when absent.
    */
   brand?: string
-  /** The currency it sells and takes gifts in, an ISO 4217 code. */
+  /** The currency it sells and takes donations in, an ISO 4217 code. */
   currency: string
   /** Its default language, one of `locales`. */
   defaultLocale: string
@@ -25,7 +25,7 @@ export type Site = {
   /** Its package's name. */
   name: string
   /** Its IANA time zone. */
-  timeZone: string
+  timezone: string
 }
 
 /** Returns `text` as a single-quoted TypeScript string. */
@@ -37,7 +37,7 @@ const quoted = (text: string) =>
  * that is two or three letters (core allows three) and no other locale
  * chosen shares it; otherwise none, and the switcher shows the code.
  */
-const badgeOf = (
+const getModuleBadge = (
   code: string,
   codes: readonly string[],
 ): string | undefined => {
@@ -96,7 +96,7 @@ const agentsEntry = ({ publish }: { publish: boolean }) =>
  * Returns `pravaha.config.ts`: the site's languages, time zone, currency and
  * theme, its own palette declared, and what an agent reaches.
  */
-export const pravahaConfigFile = (
+export const buildPravahaConfigFile = (
   site: Site,
   palette: OwnPalette['declared'],
 ): string => `import { defineConfig } from '@pravahaone/core'
@@ -112,13 +112,13 @@ export default defineConfig({
     locales: [
 ${site.locales
   .map((code) => {
-    const badge = badgeOf(code, site.locales)
+    const badge = getModuleBadge(code, site.locales)
     return `      { code: ${quoted(code)}, label: ${quoted(label(code))}${badge ? `, badge: ${quoted(badge)}` : ''} },`
   })
   .join('\n')}
     ],
     defaultLocale: '${site.defaultLocale}',
-    timeZone: '${site.timeZone}',
+    timezone: '${site.timezone}',
   },
   currency: '${site.currency}',
   theme: {
@@ -139,7 +139,7 @@ const staticDir = (folder: string) =>
  * Returns `payload.config.ts`: the platform, every installed module's
  * plugin, and the agent endpoint when agents are on.
  */
-export const payloadConfigFile = (
+export const buildPayloadConfigFile = (
   installed: Installed,
   { agents = false, stays = false }: { agents?: boolean; stays?: boolean } = {},
 ): string => {
@@ -155,21 +155,21 @@ export const payloadConfigFile = (
     // no log, which would hold every code sent.
     '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',
     has('payment') &&
-      `paymentPlugin({ access: fromRoles(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: organizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
-    `profilePlugin({ access: fromRoles(PROFILE_PERMISSIONS), address: { google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: envList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: envList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: envRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: defaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: publishedTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
-    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: policyOf }, reservedPathOwner, site: { identity: siteIdentityOf }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
+      `paymentPlugin({ access: createRolePermissions(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: getOrganizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
+    `profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS), address: { google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: parseEnvList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: parseEnvList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: parseEnvNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: parseEnvRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: parseEnvTimezone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: parseEnvBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: getDefaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: getTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
+    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: getPolicy }, reservedPathOwner: findReservedPathOwner, site: { identity: getSiteIdentity }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
     has('publication') &&
-      `publicationPlugin({ access: fromRoles(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
+      `publicationPlugin({ access: createRolePermissions(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
     has('subscription') &&
-      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: fromRoles(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ${has('reservation') ? "['posts', 'events']" : "['posts']"}, currentNoticeVersion: publishedPrivacyVersion${has('location') ? ', postalAddress: organizationIdentity' : ' /* postalAddress: the lines of the postal address every mailing must print; the location module supplies them when installed */'} }),`,
+      `subscriptionPlugin({ replyTo: process.env.EMAIL_REPLY_TO, webhook: { secret: process.env.RESEND_WEBHOOK_SECRET }, access: createRolePermissions(SUBSCRIPTION_PERMISSIONS), blocks: contentEmailBlocks, captcha: { verify }, collections: ${has('reservation') ? "['posts', 'events']" : "['posts']"}, currentNoticeVersion: getPrivacyVersion${has('location') ? ', postalAddress: getOrganizationIdentity' : ' /* postalAddress: the lines of the postal address every mailing must print; the location module supplies them when installed */'} }),`,
     has('location') &&
-      `locationPlugin({ access: fromRoles(LOCATION_PERMISSIONS), revalidate: nextRevalidate, address: { defaultCountry: defaultCountry(config.site.country), google: { apiKey: googleMapsApiKey(), uspsCass: googleAddressUspsCass() } }, collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'], crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) } }),`,
+      `locationPlugin({ access: createRolePermissions(LOCATION_PERMISSIONS), revalidate: nextRevalidate, address: { defaultCountry: getDefaultCountry(config.site.country), google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() } }, collections: ['pages', 'posts', 'facilities', 'albums', 'timeline-entries'], crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) } }),`,
     has('donation') &&
-      `donationPlugin({ access: fromRoles(DONATION_PERMISSIONS), captcha: { verify }, currency: config.currency, notify: { failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments) }, letter: { logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+      `donationPlugin({ access: createRolePermissions(DONATION_PERMISSIONS), captcha: { verify }, currency: config.currency, notify: { failedPayments: createHolderRecipients(PAYMENT_PERMISSIONS.reconcilePayments) }, letter: { logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('reservation') &&
-      `reservationPlugin({ access: fromRoles(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), ageOfMajority: memberPolicy.ageOfMajority, captcha: { verify }, checkInOpensMinutesBefore: envCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: envCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: envCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: holdersOf(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt)${stays ? ', stays: holdersOf(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true' : ' }'}, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
+      `reservationPlugin({ access: createRolePermissions(RESERVATION_PERMISSIONS, { byLocation: RESERVATION_LOCATION_PERMISSIONS }), ageOfMajority: memberPolicy.ageOfMajority, captcha: { verify }, checkInOpensMinutesBefore: parseEnvCount(process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE), deadlines: { reminderHoursBefore: parseEnvCount(process.env.RESERVATION_REMINDER_HOURS_BEFORE), selfServiceHours: parseEnvCount(process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS) }, largestParty: parseEnvCount(process.env.RESERVATION_LARGEST_PARTY), notify: { bookings: createHolderRecipients(RESERVATION_PERMISSIONS.manageBookings, RESERVATION_PERMISSIONS.coordinateEventsAt)${stays ? ', stays: createHolderRecipients(RESERVATION_PERMISSIONS.confirmStays, RESERVATION_PERMISSIONS.coordinateStaysAt) }, stays: true' : ' }'}, currency: config.currency, ${has('donation') ? 'links: { donate: `/${DONATION_SEGMENT}` }, ' : ''}wallet: { apple: appleWallet, google: googleWallet, logo: path.resolve(dirname, '../public/logo-light.svg') } }),`,
     has('store') &&
-      `storePlugin({ access: fromRoles(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, currentTermsVersion: publishedTermsVersion, notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) } /* the shipping rates (shippingRates), tax rates (taxRates) and volume discount (volumeTiers) are options; with no shipping rate an order is picked up; a change is a deploy */ }),`,
+      `storePlugin({ access: createRolePermissions(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, currentTermsVersion: getTermsVersion, notify: { orders: createHolderRecipients(STORE_PERMISSIONS.manageOrders) } /* the shipping rates (shippingRates), tax rates (taxRates) and volume discount (volumeTiers) are options; with no shipping rate an order is picked up; a change is a deploy */ }),`,
     'searchIndex,',
     has('translate') &&
       `translatePlugin({ collections: { ${translated.map((name) => `...PRAVAHA_TRANSLATABLE.${name}.collections`).join(', ')} }, globals: { ...PRAVAHA_TRANSLATABLE.core.globals, ...PRAVAHA_TRANSLATABLE.content.globals }, provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim() ? googleCloudTranslate({ credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON, projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim() }) : undefined }),`,
@@ -188,20 +188,20 @@ export const payloadConfigFile = (
     "import { es } from '@payloadcms/translations/languages/es'",
     "import { buildConfig } from 'payload'",
     '',
-    `import { CONTENT_PERMISSIONS, content, ${has('subscription') ? 'publishedPrivacyVersion, ' : ''}publishedTermsVersion, searchIndex } from '@pravahaone/payload-content'`,
+    `import { CONTENT_PERMISSIONS, content, ${has('subscription') ? 'getPrivacyVersion, ' : ''}getTermsVersion, searchIndex } from '@pravahaone/payload-content'`,
     has('subscription') &&
       "import { contentEmailBlocks } from '@pravahaone/payload-content/email'",
-    "import { audiencesByRoles, fromRoles } from '@pravahaone/core/access'",
+    "import { audiencesByRoles, createRolePermissions } from '@pravahaone/core/access'",
     agents && "import { agents } from '@pravahaone/core/agents'",
     "import { turnstileCaptcha } from '@pravahaone/core/captcha'",
     "import { defaultEditor } from '@pravahaone/core/editor'",
-    `import { envBoolean, ${has('reservation') ? 'envCount, ' : ''}envList, envNumber, envRedirectPath, envZone, googleAddressUspsCass, googleMapsApiKey, payloadServerUrlFrom, siteOriginsFrom } from '@pravahaone/core/env'`,
-    "import { defaultCountry } from '@pravahaone/core/lib'",
-    `import { holdersOf, mailSite, policyOf, pravaha, PRAVAHA_INCIDENTAL_RECORDS, PRAVAHA_RECORD_LABELS, PRAVAHA_RECORDS${has('translate') ? ', PRAVAHA_TRANSLATABLE' : ''}, reservedPathOwner, siteIdentityOf } from '@pravahaone/core/plugin'`,
+    `import { parseEnvBoolean, ${has('reservation') ? 'parseEnvCount, ' : ''}parseEnvList, parseEnvNumber, parseEnvRedirectPath, parseEnvTimezone, isUspsCassEnabled, getGoogleMapsApiKey, getPayloadServerUrl, getSiteOrigins } from '@pravahaone/core/env'`,
+    "import { getDefaultCountry } from '@pravahaone/core/lib'",
+    `import { createHolderRecipients, mailSite, getPolicy, pravaha, PRAVAHA_INCIDENTAL_RECORDS, PRAVAHA_RECORD_LABELS, PRAVAHA_RECORDS${has('translate') ? ', PRAVAHA_TRANSLATABLE' : ''}, findReservedPathOwner, getSiteIdentity } from '@pravahaone/core/plugin'`,
     has('donation') &&
       `import { DONATION_PERMISSIONS, ${has('reservation') ? 'DONATION_SEGMENT, ' : ''}donationPlugin } from '@pravahaone/payload-donation'`,
     has('location') &&
-      `import { LOCATION_PERMISSIONS, locationPlugin${has('payment') || has('subscription') ? ', organizationIdentity' : ''} } from '@pravahaone/payload-location'`,
+      `import { LOCATION_PERMISSIONS, locationPlugin${has('payment') || has('subscription') ? ', getOrganizationIdentity' : ''} } from '@pravahaone/payload-location'`,
     "import { nextRevalidate } from '@pravahaone/next/revalidate'",
     "import { messagingPlugin } from '@pravahaone/payload-messaging'",
     has('payment') &&
@@ -234,11 +234,11 @@ const dirname = path.dirname(filename)
 // Turnstile on \`TURNSTILE_SECRET_KEY\`, the captcha the plugins take as the
 // site's: Better Auth's options for sign-up, and the check a visitor's forms
 // answer.
-const { auth: signUpCaptcha, verify } = turnstileCaptcha({ origins: siteOriginsFrom(process.env), secretKey: process.env.TURNSTILE_SECRET_KEY })
+const { auth: signUpCaptcha, verify } = turnstileCaptcha({ origins: getSiteOrigins(process.env), secretKey: process.env.TURNSTILE_SECRET_KEY })
 
 // The site's address, and a preview's second one, which accounts are served
 // at too.
-const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
+const [siteUrl, ...previewOrigins] = getSiteOrigins(process.env)
 
 // The languages a run of rich text, a name in its own script and a
 // quote's original may be marked in, each labeled in its own language.
@@ -287,11 +287,11 @@ export default buildConfig({
   },
   editor: defaultEditor({ languages: markedLanguages.map(({ label, value }) => ({ name: label, value })), linkCollections: ['pages', 'posts'] }),
   db: databaseAdapter,
-  serverURL: payloadServerUrlFrom(process.env),
-  cors: siteOriginsFrom(process.env),
+  serverURL: getPayloadServerUrl(process.env),
+  cors: getSiteOrigins(process.env),
   // The origins a signed-in request may come from; the session cookie from
   // any other reads as signed out.
-  csrf: siteOriginsFrom(process.env),
+  csrf: getSiteOrigins(process.env),
   email: emailAdapter,
   // Each plugin declares where it runs, so the list is in no load-bearing
   // order.
@@ -307,7 +307,7 @@ ${plugins.map((plugin) => `    ${plugin}`).join('\n')}
 }
 
 /** Returns `renderers.ts`: how the site's blocks are drawn, by block slug. */
-export const renderersFile = (
+export const buildRenderersFile = (
   installed: Installed,
   renderers: readonly OwnedRenderer[] = [],
 ): string => {
@@ -364,7 +364,7 @@ ${map('blocks', blocks) || '  blocks: {},\n'}${map('heros', heros)}${map('listin
  * the app imports of it. `folderOf` gives a package's folder from the app,
  * wherever the workspace keeps it.
  */
-export const tsconfigFile = (
+export const buildTsconfigFile = (
   installed: Installed,
   folderOf: (name: string) => string,
 ): string => {
@@ -405,12 +405,13 @@ export const tsconfigFile = (
 }
 
 /** Returns the empty import map, which `payload generate:importmap` fills. */
-export const importMapFile = (): string => 'export const importMap = {}\n'
+export const buildImportMapFile = (): string => 'export const importMap = {}\n'
 
 /**
  * Returns the empty migrations index, which `payload migrate:create` adds to.
  */
-export const migrationsFile = (): string => 'export const migrations = []\n'
+export const buildMigrationsFile = (): string =>
+  'export const migrations = []\n'
 
 /** The scripts every app has, as the reference app runs them. */
 const SCRIPTS: Readonly<Record<string, string>> = {
@@ -456,7 +457,7 @@ const DEV_DEPENDENCIES: readonly string[] = [
  * with agents, Payload's MCP plugin, which the agent endpoint's import map
  * resolves from the app.
  */
-export const dependenciesOf = (
+export const getSiteDependencies = (
   installed: Installed,
   agents = false,
 ): string[] =>
@@ -474,7 +475,7 @@ export const dependenciesOf = (
  * app's inside the workspace), opted in to every workspace check
  * (`pravaha.guards: 'all'`). Throws for a package with no range.
  */
-export const packageJsonFile = (
+export const buildPackageJsonFile = (
   installed: Installed,
   site: Site,
   specifiers: Readonly<Record<string, string>>,
@@ -495,7 +496,7 @@ export const packageJsonFile = (
     dependencies: Object.fromEntries(
       [
         ...new Set([
-          ...dependenciesOf(installed, Boolean(site.agents)),
+          ...getSiteDependencies(installed, Boolean(site.agents)),
           ...owned,
         ]),
       ]

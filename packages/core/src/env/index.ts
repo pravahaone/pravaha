@@ -1,15 +1,15 @@
-export { describeAccess, enforceTwoFactor } from './access'
+export { describeAccess, shouldEnforceTwoFactor } from './access'
 export {
-  addressLookupOn,
+  isAddressLookupEnabled,
   describeAddressLookup,
-  googleAddressUspsCass,
-  googleMapsApiKey,
+  isUspsCassEnabled,
+  getGoogleMapsApiKey,
 } from './address-lookup'
-export { altTextSettings, describeAltText } from './alt-text'
+export { getAltTextSettings, describeAltText } from './alt-text'
 export { describeConfig, logEffectiveConfig } from './log'
 export {
-  assertNoSecrets,
-  configWarnings,
+  redactSecrets,
+  getConfigWarnings,
   formatConfigReport,
   resolveEntry,
   scanForUnknownVars,
@@ -19,36 +19,36 @@ export {
   type ConfigWarning,
 } from './report'
 export {
-  absoluteUrl,
-  bootstrapAdminEmails,
-  cronSecret,
+  getAbsoluteUrl,
+  getBootstrapAdminEmails,
+  getCronSecret,
   describePlatform,
-  panelUrl,
-  payloadServerUrlFrom,
-  siteOriginsFrom,
+  formatPanelUrl,
+  getPayloadServerUrl,
+  getSiteOrigins,
 } from './platform'
 export {
-  envBoolean,
-  envCount,
-  envList,
-  envNumber,
-  envRedirectPath,
-  envZone,
+  parseEnvBoolean,
+  parseEnvCount,
+  parseEnvList,
+  parseEnvNumber,
+  parseEnvRedirectPath,
+  parseEnvTimezone,
 } from './parsers'
 export { PROFILE_DESCRIBERS } from './profile'
-export { serverUrl } from './server-url'
+export { getServerUrl } from './get-server-url'
 export {
   describeStorage,
   SIGNED_URL_TTL_SECONDS,
-  storageSettings,
+  getStorageSettings,
   type S3Settings,
   type StorageSettings,
 } from './storage'
-export { databaseOnThisMachine, postgresArgs } from './database'
+export { isDatabaseOnThisMachine, postgresArgs } from './database'
 export {
-  emailSettings,
-  smsSettings,
+  getEmailSettings,
+  getSmsSettings,
   type EmailSettings,
   type SmsSettings,
 } from './delivery'
-export { appleWalletSettings, googleWalletSettings } from './wallets'
+export { getAppleWalletSettings, getGoogleWalletSettings } from './wallets'

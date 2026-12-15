@@ -9,15 +9,18 @@ import type {
 } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
-import { eventMail, registeredFor } from '@pravahaone/payload-reservation/mail'
+import {
+  buildEventMail,
+  getEventRegistrants,
+} from '@pravahaone/payload-reservation/mail'
 import { RESERVATION_PERMISSIONS } from '@pravahaone/payload-reservation/roles'
 import {
   SCHEDULE_ISSUE_TASK,
-  subscriptionOptions,
+  getSubscriptionOptions,
 } from '@pravahaone/payload-subscription/options'
-import { sideEffectsDisabled } from '@pravahaone/shared/payload'
+import { hasSideEffectsDisabled } from '@pravahaone/shared/payload'
 
-import { tr } from '../../translations/labels'
+import { createTranslatedLabel } from '../../translations/labels'
 import { declareAccess } from './declare-access'
 
 // Events as a newsletter source, where a site has the reservation and the
@@ -46,7 +49,7 @@ const isEvents = (entry: Listed) =>
  * event mail and mailed only to subscribers who may read the event. A
  * site's own `toIssue` or `readersOnly` stays.
  */
-export const withEventMail = (plugins: PluginsMap): void => {
+export const registerEventMail = (plugins: PluginsMap): void => {
   const plugin = plugins[SUBSCRIPTION_PLUGIN_SLUG]
   const options = plugin?.options as { collections?: Listed[] } | undefined
   if (!plugin || !options?.collections?.some(isEvents)) return
@@ -61,7 +64,7 @@ export const withEventMail = (plugins: PluginsMap): void => {
               locale: string,
               { kind, payload }: { kind: string; payload: Payload },
             ) =>
-              eventMail({
+              buildEventMail({
                 event: doc as never,
                 locale,
                 payload,
@@ -98,7 +101,7 @@ const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
 }) => {
   const days = doc.newsletter?.remindDaysBefore
   if (doc._status !== 'published' || !days || !doc.startTime) return doc
-  if (sideEffectsDisabled(req.context, 'newsletterSkip')) return doc
+  if (hasSideEffectsDisabled(req.context, 'newsletterSkip')) return doc
   await req.payload.jobs.queue({
     input: { id: String(doc.id) },
     overrideAccess: true,
@@ -148,7 +151,7 @@ const remindSubscribers = async (
   await payload.jobs.queue({
     input: {
       collection: EVENTS,
-      except: await registeredFor({ event: id, payload, req }),
+      except: await getEventRegistrants({ event: id, payload, req }),
       id,
       kind: 'reminder',
     },
@@ -180,9 +183,11 @@ const remindDaysBeforeField: Field = {
   name: 'remindDaysBefore',
   type: 'number',
   min: 1,
-  label: tr('core:subscription.events.remindDaysBefore'),
+  label: createTranslatedLabel('core:subscription.events.remindDaysBefore'),
   admin: {
-    description: tr('core:subscription.events.remindDaysBeforeDescription'),
+    description: createTranslatedLabel(
+      'core:subscription.events.remindDaysBeforeDescription',
+    ),
     step: 1,
   },
 }
@@ -204,8 +209,8 @@ const idleRemindSubscribersTask: typeof remindSubscribersTask = {
  * either plugin is disabled, the fields and the job stay, so the schema is
  * the same, and no reminder is queued or sent.
  */
-export const closeEventMail = (config: Config, disabled: boolean): void => {
-  const options = subscriptionOptions(config)
+export const finalizeEventMail = (config: Config, disabled: boolean): void => {
+  const options = getSubscriptionOptions(config)
   const listed = options.collections.find(
     ({ slug }) => (slug as string) === EVENTS,
   )
@@ -218,7 +223,7 @@ export const closeEventMail = (config: Config, disabled: boolean): void => {
     const tags: Field = {
       name: listed.tagsField,
       type: 'relationship',
-      relationTo: options.tags,
+      relationTo: options.slugMap.tags,
       hasMany: true,
       admin: { position: 'sidebar' },
     }

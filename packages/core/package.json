@@ -16,7 +16,7 @@
     "./client": "./src/client/index.ts",
     "./config": "./src/config/index.ts",
     "./csp": "./src/csp.ts",
-    "./server-url": "./src/env/server-url.ts",
+    "./server-url": "./src/env/get-server-url.ts",
     "./db": "./src/db/index.ts",
     "./editor": "./src/editor/index.ts",
     "./env": "./src/env/index.ts",

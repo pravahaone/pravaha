@@ -1,20 +1,20 @@
 import { createFormatter } from 'next-intl'
 import { getTimeZone } from 'next-intl/server'
 
-import { formattingLocale } from '@pravahaone/core/lib'
+import { getFormattingLocale } from '@pravahaone/core/lib'
 
 /**
- * next-intl's formatter for a server render, writing dates and numbers in
- * the page's language in the site's country (`formattingLocale`).
- * `getFormatter({ locale })` cannot: it reads the request config for that
- * locale, which names languages only.
+ * Returns next-intl's formatter for a server render, writing dates and
+ * numbers in the page's language in the site's country
+ * (`getFormattingLocale`). `getFormatter({ locale })` cannot: it reads the
+ * request config for that locale, which names languages only.
  */
 export const getSiteFormatter = async (
   locale: string,
   country?: null | string,
 ) =>
   createFormatter({
-    locale: formattingLocale(locale, country),
+    locale: getFormattingLocale(locale, country),
     timeZone: await getTimeZone({ locale }),
   })
 

@@ -4,29 +4,29 @@ import { getTranslations } from 'next-intl/server'
 
 import { RichText } from '@pravahaone/next/content'
 import { SeriesParts } from '@pravahaone/next/publication'
-import { publicationOptions } from '@pravahaone/payload-publication'
+import { getPublicationOptions } from '@pravahaone/payload-publication'
 import {
-  publicationPath,
+  buildPublicationPath,
   SERIES_SEGMENT,
 } from '@pravahaone/payload-publication/lib'
 import {
-  addressBookLinks,
-  readSeries,
-  readSeriesParts,
+  resolvePublicationLinks,
+  getSeries,
+  getSeriesParts,
 } from '@pravahaone/payload-publication/server'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
-import { contentOf, localeIn, readerOf } from '../shared/site'
+import { getContentServer, requireLocale, getReader } from '../shared/site'
 
 type SeriesArgs = ViewArgs<{ locale: string; slug: string }>
 
 /** Reads a series once per request, for its page and its metadata. */
-const seriesOf = cache(
+const getCachedSeries = cache(
   async (config: ConfigArg, locale: string, slug: string) => {
-    const reader = await readerOf(config, locale)
-    const series = await readSeries(reader, slug)
+    const reader = await getReader(config, locale)
+    const series = await getSeries(reader, slug)
     return series ? { reader, series } : null
   },
 )
@@ -38,14 +38,14 @@ const seriesOf = cache(
  */
 export async function SeriesPage({ config, params }: SeriesArgs) {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
-  const loaded = await seriesOf(config, locale, slug)
+  const locale = await requireLocale(config, raw)
+  const loaded = await getCachedSeries(config, locale, slug)
   if (!loaded) {
     // An address no series has goes to the redirect rules.
-    const { Redirects } = contentOf(config)
-    const payload = (await readerOf(config, locale)).payload
-    const url = publicationPath(
-      publicationOptions(payload).basePath,
+    const { Redirects } = getContentServer(config)
+    const payload = (await getReader(config, locale)).payload
+    const url = buildPublicationPath(
+      getPublicationOptions(payload).basePath,
       locale,
       SERIES_SEGMENT,
       slug,
@@ -55,10 +55,12 @@ export async function SeriesPage({ config, params }: SeriesArgs) {
   const { reader, series } = loaded
   const [t, parts, description] = await Promise.all([
     getTranslations({ locale, namespace: 'publication' }),
-    readSeriesParts(reader, series.id),
-    series.description ? addressBookLinks(reader, series.description) : null,
+    getSeriesParts(reader, series.id),
+    series.description
+      ? resolvePublicationLinks(reader, series.description)
+      : null,
   ])
-  const { basePath } = publicationOptions(reader.payload)
+  const { basePath } = getPublicationOptions(reader.payload)
 
   return (
     <article>
@@ -70,7 +72,12 @@ export async function SeriesPage({ config, params }: SeriesArgs) {
         ) : (
           <SeriesParts
             hrefOf={(publication, part) =>
-              publicationPath(basePath, locale, publication.slug, part.path)
+              buildPublicationPath(
+                basePath,
+                locale,
+                publication.slug,
+                part.path,
+              )
             }
             label={t('series')}
             partLabel={(number) => t('part', { number })}
@@ -88,7 +95,7 @@ export async function generateSeriesMetadata({
   params,
 }: SeriesArgs): Promise<Metadata> {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
-  const loaded = await seriesOf(config, locale, slug)
+  const locale = await requireLocale(config, raw)
+  const loaded = await getCachedSeries(config, locale, slug)
   return loaded ? { title: loaded.series.title } : {}
 }

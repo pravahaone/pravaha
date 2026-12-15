@@ -8,8 +8,8 @@ import {
   type PayloadRequest,
 } from 'payload'
 
-import { pravahaConfigOf } from '@pravahaone/core/plugin'
-import { authOf } from '@pravahaone/payload-profile/auth'
+import { getPravahaConfig } from '@pravahaone/core/plugin'
+import { getAuth } from '@pravahaone/payload-profile/auth'
 
 import configPromise from '@/payload.config'
 
@@ -392,7 +392,7 @@ describe('an agent signed in as its person', () => {
   })
 
   it('may publish and delete where the site lists it, still only as its person may', async () => {
-    const { agents } = pravahaConfigOf(payload).access
+    const { agents } = getPravahaConfig(payload).access
     agents.publish.push('posts')
     agents.delete.push('posts')
     try {
@@ -447,7 +447,7 @@ describe('an agent signed in as its person', () => {
       } as never)
       expect(user).toBeNull()
     }
-    const context = await authOf(payload).$context
+    const context = await getAuth(payload).$context
     const sessions = await context.internalAdapter.listSessions(
       String(people.author!.id),
     )

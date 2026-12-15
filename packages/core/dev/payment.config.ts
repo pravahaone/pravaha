@@ -15,7 +15,7 @@ import {
   stripeBankFeed,
 } from '@pravahaone/payload-payment/stripe'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
 import { mailSite, pravaha } from '../src/plugin'
 import config from './pravaha.config'
@@ -76,7 +76,7 @@ export default buildConfig({
     }),
     messagingPlugin({ site: mailSite(config) }),
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
       bank: {
         feed: stripeBankFeed({ profile: bank }),
         profiles: [bank],

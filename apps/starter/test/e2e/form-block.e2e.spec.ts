@@ -9,11 +9,11 @@ import { stubTurnstile } from './fixtures/turnstile'
 
 /**
  * A form an editor builds is the one thing on the site a stranger writes
- * to. The page sends it; the collection guards it (`guardSubmission`), so a
+ * to. The page sends it; the collection guards it (`assertCanSubmitForm`), so a
  * program posting to the API meets the same guard as the page. The challenge
  * is answered with Cloudflare's dummy token, which the always-pass secret the
  * Playwright-started server verifies with accepts; the verification itself
- * is `plugins/packages/content/test/guard-submission.test.ts`.
+ * is `plugins/packages/content/test/assert-can-submit-form.test.ts`.
  */
 test.describe('a form on a page', () => {
   const fixtures = new Fixtures()

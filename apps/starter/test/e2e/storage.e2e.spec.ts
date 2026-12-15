@@ -33,7 +33,7 @@ test.describe('uploads on a bucket', () => {
     test.skip(!ASSETS_URL, 'needs ASSETS_URL to name the public hostname')
     const payload = await getPayloadClient()
     const image = readFileSync(
-      path.resolve(here, '../../src/endpoints/seed/image-post1.webp'),
+      path.resolve(here, '../../src/seed/image-post1.webp'),
     )
     const media = await payload.create({
       collection: 'media',
@@ -72,7 +72,7 @@ test.describe('uploads on a bucket', () => {
     const owner = await auth.createUser()
     const stranger = await auth.createUser()
     const image = readFileSync(
-      path.resolve(here, '../../src/endpoints/seed/image-post2.webp'),
+      path.resolve(here, '../../src/seed/image-post2.webp'),
     )
     const document = await payload.create({
       collection: 'user-documents',

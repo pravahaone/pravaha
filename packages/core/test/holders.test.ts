@@ -1,10 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { declareCapabilities, declareRoles } from '../src/access'
-import { accessForTests } from '../src/access/testing'
-import { capabilityHolders } from '../src/users/users'
+import { createTestAccessRegistry } from '../src/access/testing'
+import { getCapabilityHolders } from '../src/users/users'
 
-const access = accessForTests()
+const access = createTestAccessRegistry()
 
 beforeAll(() => {
   declareCapabilities(access, 'inn', [
@@ -27,7 +27,7 @@ beforeAll(() => {
   ])
 })
 
-describe('capabilityHolders', () => {
+describe('getCapabilityHolders', () => {
   it('is whoever may do it, the superuser among them, and nobody whose grant has ended', async () => {
     const find = vi.fn().mockResolvedValue({
       docs: [
@@ -42,7 +42,7 @@ describe('capabilityHolders', () => {
       ],
     })
     const payload = { config: { custom: { pravaha: { access } } }, find }
-    const holders = await capabilityHolders(payload as never, 'inn.confirm')
+    const holders = await getCapabilityHolders(payload as never, 'inn.confirm')
     expect(holders.map((holder) => holder.email)).toEqual([
       'keeper@x',
       'super@x',
@@ -50,9 +50,9 @@ describe('capabilityHolders', () => {
   })
 })
 
-describe('capabilityHolders at a location', () => {
+describe('getCapabilityHolders at a location', () => {
   it('is whoever holds one of the capabilities there, or everywhere', async () => {
-    const scoped = accessForTests()
+    const scoped = createTestAccessRegistry()
     declareCapabilities(scoped, 'inn', [
       {
         key: 'inn.coordinate',
@@ -95,7 +95,7 @@ describe('capabilityHolders at a location', () => {
       config: { custom: { pravaha: { access: scoped } } },
       find,
     }
-    const holders = await capabilityHolders(
+    const holders = await getCapabilityHolders(
       payload as never,
       ['inn.confirm', 'inn.coordinate'],
       undefined,

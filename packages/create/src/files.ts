@@ -1,4 +1,4 @@
-import { moduleOfView, type ModuleName } from './catalog'
+import { getModuleForView, type ModuleName } from './catalog'
 
 /**
  * The scaffold's treatment of one of the reference app's files:
@@ -95,7 +95,7 @@ const REFERENCE: readonly RegExp[] = [
   /^scripts\/(check-e2e-skips|check-font-literals|check-logical-properties|e2e|generate-apple-client-secret|stripe-sandbox)\.mjs$/,
   /^src\/blocks\//,
   /^src\/cli\//,
-  /^src\/endpoints\/seed\//,
+  /^src\/seed\//,
   /^src\/migrations\//,
   /^src\/payload-types\.ts$/,
   /^test\//,
@@ -125,7 +125,7 @@ const SEGMENT = /^src\/app\/\(frontend\)\/\[locale\]\/([^/]+)\//
  */
 const moduleOfRoute = (path: string, source: string): ModuleName => {
   const modules = [...source.matchAll(VIEW_IMPORT)].map(([, group]) => {
-    const owner = moduleOfView(group!)
+    const owner = getModuleForView(group!)
     if (!owner) throw new Error(`No module owns the view group "${group}".`)
     return owner
   })
@@ -148,7 +148,7 @@ const moduleOfRoute = (path: string, source: string): ModuleName => {
  * Returns what the scaffold does with the reference app's file at `path`,
  * given its text. Throws for a file no list classifies.
  */
-export const classify = (path: string, source: string): AppFile => {
+export const classifyAppFile = (path: string, source: string): AppFile => {
   if (SCAFFOLD_WRITES.includes(path)) {
     return { kind: 'written', owner: 'scaffold' }
   }

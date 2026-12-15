@@ -1,7 +1,7 @@
 import { createFormatter } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 
-import { formattingLocale } from '@pravahaone/core/lib'
+import { getFormattingLocale } from '@pravahaone/core/lib'
 
 import { formatListingDate } from '../../src/content/listing/format-date'
 
@@ -41,7 +41,7 @@ describe('a date as far as it is known, printed', () => {
 
   it('writes the day in the site’s country, with the page’s language', () => {
     const inBritain = createFormatter({
-      locale: formattingLocale('en', 'GB'),
+      locale: getFormattingLocale('en', 'GB'),
       timeZone: 'UTC',
     })
     expect(formatListingDate('1957-03-04T12:00:00.000Z', inBritain)).toBe(

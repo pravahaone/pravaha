@@ -6,7 +6,7 @@ import { renderToBuffer } from '@react-pdf/renderer'
 import { describe, expect, it } from 'vitest'
 
 import { DonationReceiptPdfDocument } from '../../src/donation/pdf/letter-document'
-import { letterFamily } from '../../src/donation/pdf/letter-fonts'
+import { registerLetterFonts } from '../../src/donation/pdf/letter-fonts'
 
 // A typeface with Latin Extended-A, from the starter's own dependencies.
 const starter = join(
@@ -42,7 +42,7 @@ const receipt = (donorName: string, family?: string | string[]) =>
   )
 
 /** The fonts a PDF names, and whether one is embedded as a TrueType file. */
-const fontsOf = (pdf: Buffer) => {
+const getFonts = (pdf: Buffer) => {
   const text = pdf.toString('latin1')
   return {
     embedded: /\/FontFile2/.test(text),
@@ -66,16 +66,16 @@ describe('a receipt for a donor whose name is outside Latin-1', () => {
   it("is drawn in the site's own font, embedded, where the site gives one", async () => {
     const pdf = await receipt(
       'Łukasz Śliwa',
-      letterFamily([{ family: 'Site Sans', src: GEIST }]),
+      registerLetterFonts([{ family: 'Site Sans', src: GEIST }]),
     )
-    const { embedded, names } = fontsOf(pdf)
+    const { embedded, names } = getFonts(pdf)
     expect(embedded).toBe(true)
     expect(names.some((name) => name.includes('Geist'))).toBe(true)
   })
 
   it('is drawn in Helvetica alone where the site gives none, as before', async () => {
-    const pdf = await receipt('Łukasz Śliwa', letterFamily([]))
-    expect(fontsOf(pdf)).toEqual({
+    const pdf = await receipt('Łukasz Śliwa', registerLetterFonts([]))
+    expect(getFonts(pdf)).toEqual({
       embedded: false,
       names: expect.arrayContaining(['Helvetica']),
     })

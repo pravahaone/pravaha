@@ -2,15 +2,15 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { getPayload, type Payload } from 'payload'
 
-import { searchableOf } from '@pravahaone/payload-content/registries'
+import { getSearchableRegistrations } from '@pravahaone/payload-content/registries'
 import { STORE_PATHS } from '@pravahaone/payload-store'
 
 import config from '../../dev/store.config'
-import { accessOf, declarationOf } from '../../src/access'
+import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
 import {
-  accountNavOf,
-  pravahaRegistry,
-  reservedPathsOf,
+  getAccountNav,
+  requirePravahaRegistry,
+  getReservedPaths,
 } from '../../src/plugin'
 
 /**
@@ -86,7 +86,7 @@ const DECLARED: Record<string, Record<string, unknown>> = {
 
 describe('storePlugin() under pravaha()', () => {
   it('declares the capabilities and four roles, none with a location and one not offered', () => {
-    const { capabilities, roles } = accessOf(payload)
+    const { capabilities, roles } = getAccessRegistry(payload)
     for (const key of [
       MANAGE_PRODUCTS,
       MANAGE_INVENTORY,
@@ -95,35 +95,35 @@ describe('storePlugin() under pravaha()', () => {
     ]) {
       expect(capabilities.get(key)?.module, key).toBe('store')
     }
-    const grantsOf = (role: string) => roles.get(role)!.grants as string[]
-    expect(grantsOf('store:administrator')).toEqual(
+    const getGrants = (role: string) => roles.get(role)!.grants as string[]
+    expect(getGrants('store:administrator')).toEqual(
       expect.arrayContaining([
-        ...grantsOf('store:merchandiser'),
-        ...grantsOf('store:fulfillment'),
+        ...getGrants('store:merchandiser'),
+        ...getGrants('store:fulfillment'),
         MANAGE_STORE_SETTINGS,
       ]),
     )
-    expect(grantsOf('store:merchandiser')).not.toContain(MANAGE_ORDERS)
-    expect(grantsOf('store:inventory-manager')).toEqual([
+    expect(getGrants('store:merchandiser')).not.toContain(MANAGE_ORDERS)
+    expect(getGrants('store:inventory-manager')).toEqual([
       'core.panel',
       MANAGE_INVENTORY,
     ])
     expect(roles.get('store:inventory-manager')!.enabled).toBe(false)
     // Fulfillment hands an order to a person.
-    expect(grantsOf('store:fulfillment')).toContain('profile.find')
+    expect(getGrants('store:fulfillment')).toContain('profile.find')
   })
 
   it('reserves its paths and registers the orders in the account', () => {
     for (const path of STORE_PATHS) {
-      expect(reservedPathsOf(payload.config)).toContainEqual([path, 'store'])
+      expect(getReservedPaths(payload.config)).toContainEqual([path, 'store'])
     }
     expect(
-      accountNavOf(payload.config, 'account').map((entry) => entry.href),
+      getAccountNav(payload.config, 'account').map((entry) => entry.href),
     ).toContain('/account/orders')
   })
 
   it('puts its products in the site’s search, by slug', () => {
-    const entry = searchableOf(payload.config).find(
+    const entry = getSearchableRegistrations(payload.config).find(
       (candidate) => candidate.collection === 'products',
     )
     expect(entry?.href(['en', 'es'], 'daybook', 'es')).toBe(
@@ -132,11 +132,11 @@ describe('storePlugin() under pravaha()', () => {
   })
 
   it('declares every operation of its and the ecommerce plugin’s collections to the audit', () => {
-    const { own } = pravahaRegistry(payload.config).defaultAccess
+    const { own } = requirePravahaRegistry(payload.config).defaultAccess
     for (const [entity, operations] of Object.entries(DECLARED)) {
       for (const [operation, declaration] of Object.entries(operations)) {
         const key = `${entity}.${operation}`
-        expect(declarationOf(own.get(key)), key).toEqual(declaration)
+        expect(getAccessDeclaration(own.get(key)), key).toEqual(declaration)
       }
     }
   })

@@ -1,5 +1,5 @@
 import type { Access } from 'payload'
 
-import { publicAccess } from './declare'
+import { attachPublicDeclaration } from './declare'
 
-export const anyone: Access = publicAccess(() => true)
+export const anyone: Access = attachPublicDeclaration(() => true)

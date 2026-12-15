@@ -5,20 +5,20 @@ import type { Config } from 'payload'
 import {
   declareCapabilities,
   declareRoles,
-  defaultAccessVerdict,
+  getDefaultAccessVerdict,
 } from '../src/access'
-import { agentReaches } from '../src/access/default-access'
-import { accessForTests, userWith } from '../src/access/testing'
+import { canAgentReach } from '../src/access/default-access'
+import { createTestAccessRegistry, createTestUser } from '../src/access/testing'
 import { defineConfig } from '../src/config'
 import {
-  defaultAccessFor,
+  createDefaultAccess,
   installDefaultAccess,
   registerDefaultAccess,
   surveyAccess,
 } from '../src/plugin/default-access'
 import { createRegistry } from '../src/plugin/registry'
 
-const access = accessForTests()
+const access = createTestAccessRegistry()
 
 beforeAll(() => {
   declareCapabilities(access, 'shop', [
@@ -35,14 +35,14 @@ beforeAll(() => {
 })
 
 const account = { grants: [], id: 7 }
-const packer = { ...userWith('shop:fulfillment'), id: 8 }
-const author = { ...userWith('content:author'), id: 9 }
-const superuser = { ...userWith('core:superuser'), id: 1 }
+const packer = { ...createTestUser('shop:fulfillment'), id: 8 }
+const author = { ...createTestUser('content:author'), id: 9 }
+const superuser = { ...createTestUser('core:superuser'), id: 1 }
 
-describe('defaultAccessVerdict', () => {
+describe('getDefaultAccessVerdict', () => {
   it('lets the superuser through everything, registered or not', () => {
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry: undefined,
         operation: 'delete',
@@ -56,7 +56,7 @@ describe('defaultAccessVerdict', () => {
   it('keeps a collection nobody registered to the superuser', () => {
     for (const user of [null, account, packer]) {
       expect(
-        defaultAccessVerdict({
+        getDefaultAccessVerdict({
           access,
           entry: undefined,
           operation: 'read',
@@ -69,11 +69,11 @@ describe('defaultAccessVerdict', () => {
   it('lets anyone read what is public-read, and only the module’s people write it', () => {
     const entry = { kind: 'public-read', module: 'shop' } as const
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'read', user: null })
+      getDefaultAccessVerdict({ access, entry, operation: 'read', user: null })
         .allowed,
     ).toBe(true)
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry,
         operation: 'update',
@@ -81,15 +81,23 @@ describe('defaultAccessVerdict', () => {
       }).allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'update', user: author })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'update',
+        user: author,
+      }).allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'update', user: packer })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'update',
+        user: packer,
+      }).allowed,
     ).toBe(true)
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry,
         operation: 'readVersions',
@@ -101,11 +109,11 @@ describe('defaultAccessVerdict', () => {
   it('lets a signed-in account reach what is account-owned, and nobody else', () => {
     const entry = { kind: 'account-owned', module: 'shop' } as const
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'read', user: null })
+      getDefaultAccessVerdict({ access, entry, operation: 'read', user: null })
         .allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry,
         operation: 'update',
@@ -113,7 +121,7 @@ describe('defaultAccessVerdict', () => {
       }).allowed,
     ).toBe(true)
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry,
         operation: 'create',
@@ -130,12 +138,13 @@ describe('defaultAccessVerdict', () => {
     } as const
     for (const operation of ['create', 'read', 'update', 'delete'] as const) {
       expect(
-        defaultAccessVerdict({ access, entry, operation, user: null }).allowed,
+        getDefaultAccessVerdict({ access, entry, operation, user: null })
+          .allowed,
         operation,
       ).toBe(true)
     }
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry,
         operation: 'readVersions',
@@ -147,23 +156,39 @@ describe('defaultAccessVerdict', () => {
   it('keeps what is staff to the module’s people, another module’s included out', () => {
     const entry = { kind: 'staff', module: 'shop' } as const
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'read', user: account })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'read',
+        user: account,
+      }).allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'read', user: author })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'read',
+        user: author,
+      }).allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'read', user: packer })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'read',
+        user: packer,
+      }).allowed,
     ).toBe(true)
     expect(
-      defaultAccessVerdict({ access, entry, operation: 'create', user: null })
-        .allowed,
+      getDefaultAccessVerdict({
+        access,
+        entry,
+        operation: 'create',
+        user: null,
+      }).allowed,
     ).toBe(false)
     expect(
-      defaultAccessVerdict({
+      getDefaultAccessVerdict({
         access,
         entry: { ...entry, create: 'anyone' },
         operation: 'create',
@@ -187,7 +212,7 @@ describe('deny-by-default access as baseAccess', () => {
         access: { denyByDefault: mode },
         site: {
           defaultLocale: 'en',
-          timeZone: 'UTC',
+          timezone: 'UTC',
           locales: [{ code: 'en', label: 'English' }],
         },
       }),
@@ -203,7 +228,7 @@ describe('deny-by-default access as baseAccess', () => {
 
   it('refuses in enforce mode and says nothing', async () => {
     const { args, registry, warn } = build('enforce')
-    const read = defaultAccessFor(registry, 'collections', 'read')
+    const read = createDefaultAccess(registry, 'collections', 'read')
     expect(await read(args(account, 'orders'))).toBe(false)
     expect(await read(args(packer, 'orders'))).toBe(true)
     expect(await read(args(account, 'forgotten'))).toBe(false)
@@ -212,8 +237,8 @@ describe('deny-by-default access as baseAccess', () => {
 
   it('in report mode refuses nothing, and reports once what it alone would change', async () => {
     const { args, registry, warn } = build('report')
-    const read = defaultAccessFor(registry, 'collections', 'read')
-    const update = defaultAccessFor(registry, 'collections', 'update')
+    const read = createDefaultAccess(registry, 'collections', 'read')
+    const update = createDefaultAccess(registry, 'collections', 'update')
 
     // The collection's own read lets everyone in; deny-by-default access would not.
     expect(await read(args(account, 'orders'))).toBe(true)
@@ -241,7 +266,7 @@ describe('deny-by-default access as baseAccess', () => {
         collections: { 'payload-kv': { always: true, kind: 'staff' } },
       },
     )
-    const read = defaultAccessFor(registry, 'collections', 'read')
+    const read = createDefaultAccess(registry, 'collections', 'read')
     expect(await read(args(account, 'payload-kv'))).toBe(false)
     expect(await read(args(packer, 'payload-kv'))).toBe(false)
     expect(await read(args(superuser, 'payload-kv'))).toBe(true)
@@ -296,8 +321,8 @@ describe('an agent on deny-by-default access', () => {
   it('reaches only the collections listed, as each list says', () => {
     const reaches = (
       slug: string,
-      operation: Parameters<typeof agentReaches>[3],
-    ) => agentReaches(agents, 'collections', slug, operation)
+      operation: Parameters<typeof canAgentReach>[3],
+    ) => canAgentReach(agents, 'collections', slug, operation)
     expect(reaches('posts', 'create')).toBe(true)
     expect(reaches('posts', 'update')).toBe(true)
     expect(reaches('posts', 'readVersions')).toBe(true)
@@ -307,7 +332,7 @@ describe('an agent on deny-by-default access', () => {
     expect(reaches('posts', 'delete')).toBe(false)
     expect(reaches('notes', 'delete')).toBe(true)
     expect(reaches('posts', 'unlock')).toBe(false)
-    expect(agentReaches(agents, 'globals', 'header', 'read')).toBe(false)
+    expect(canAgentReach(agents, 'globals', 'header', 'read')).toBe(false)
   })
 
   it('refuses the superuser’s agent outside the lists, in report mode too, and leaves everyone else to deny-by-default access', async () => {
@@ -320,7 +345,7 @@ describe('an agent on deny-by-default access', () => {
         access: { agents: { write: ['posts'] }, denyByDefault: 'report' },
         site: {
           defaultLocale: 'en',
-          timeZone: 'UTC',
+          timezone: 'UTC',
           locales: [{ code: 'en', label: 'English' }],
         },
       }),
@@ -336,9 +361,9 @@ describe('an agent on deny-by-default access', () => {
         },
         slug,
       }) as never
-    const del = defaultAccessFor(registry, 'collections', 'delete')
-    const update = defaultAccessFor(registry, 'collections', 'update')
-    const global = defaultAccessFor(registry, 'globals', 'read')
+    const del = createDefaultAccess(registry, 'collections', 'delete')
+    const update = createDefaultAccess(registry, 'collections', 'update')
+    const global = createDefaultAccess(registry, 'globals', 'read')
     expect(await del(args('MCP', 'posts'))).toBe(false)
     expect(await update(args('MCP', 'posts'))).toBe(true)
     expect(await update(args('MCP', 'pages'))).toBe(false)

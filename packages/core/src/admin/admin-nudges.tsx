@@ -1,10 +1,10 @@
 import type { ServerProps } from 'payload'
 import { formatAdminURL } from 'payload/shared'
 
-import { adminNudgesFor, type AdminNudge } from '../plugin/nudges'
+import { getAdminNudges, type AdminNudge } from '../plugin/nudges'
 import type { CoreTranslationKeys } from '../translations'
-import { trServer } from '../translations/labels'
-import { card, heading, muted, stack } from './role-card'
+import { translateOnServer } from '../translations/labels'
+import { card, getHeadingStyle, muted, stack } from './role-card'
 
 const list = {
   display: 'grid',
@@ -69,8 +69,8 @@ export const AdminNudges = async ({ i18n, payload, user }: ServerProps) => {
   const t = (
     key: CoreTranslationKeys,
     vars?: Record<string, number | string>,
-  ) => trServer(i18n, key, vars)
-  const nudges = await adminNudgesFor({ i18n, payload, user })
+  ) => translateOnServer(i18n, key, vars)
+  const nudges = await getAdminNudges({ i18n, payload, user })
   const required = nudges.filter(
     (nudge) => nudge.kind === 'required' && !nudge.done,
   )
@@ -87,7 +87,9 @@ export const AdminNudges = async ({ i18n, payload, user }: ServerProps) => {
           data-nudges-required
           style={{ ...card, borderColor: 'var(--color-border-warning)' }}
         >
-          <h2 style={{ ...heading('small'), marginBlockEnd: '0.75rem' }}>
+          <h2
+            style={{ ...getHeadingStyle('small'), marginBlockEnd: '0.75rem' }}
+          >
             {t('core:nudges.requiredHeading')}
           </h2>
           <ul style={list}>
@@ -105,7 +107,7 @@ export const AdminNudges = async ({ i18n, payload, user }: ServerProps) => {
       {done < steps.length ? (
         <details data-nudges-steps open style={card}>
           <summary style={{ cursor: 'pointer' }}>
-            <h2 style={{ ...heading('small'), display: 'inline' }}>
+            <h2 style={{ ...getHeadingStyle('small'), display: 'inline' }}>
               {t('core:nudges.stepsHeading')}
             </h2>
             <span style={{ ...muted, marginInlineStart: '0.75rem' }}>

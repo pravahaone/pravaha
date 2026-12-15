@@ -5,7 +5,7 @@ export {
   isIdentity,
   isPalette,
   PALETTES,
-  pairingNote,
+  getPairingNote,
   resolveSeasonalPalette,
   type DeclaredIdentity,
   type DeclaredPalette,
@@ -13,8 +13,8 @@ export {
   type Palette,
 } from './presets'
 export {
-  mailTheme,
-  paletteColors,
+  resolveMailTheme,
+  getPaletteColors,
   resolveTheme,
   type MailTheme,
   type ResolvedTheme,

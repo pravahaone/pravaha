@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 
-import { siteProxy } from '../src/proxy'
+import { createSiteProxy } from '../src/proxy'
 
-const proxy = siteProxy({
+const proxy = createSiteProxy({
   adminRoute: '/admin',
   defaultLocale: 'en',
   locales: ['en', 'es'],

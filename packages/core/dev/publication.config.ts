@@ -10,9 +10,9 @@ import {
   publicationPlugin,
 } from '@pravahaone/payload-publication'
 
-import { fromRoles } from '../src/access'
+import { createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
-import { holdersOf, pravaha } from '../src/plugin'
+import { createHolderRecipients, pravaha } from '../src/plugin'
 import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -40,11 +40,13 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     ...content({
-      access: fromRoles(CONTENT_PERMISSIONS),
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+      access: createRolePermissions(CONTENT_PERMISSIONS),
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
     }),
     publicationPlugin({
-      access: fromRoles(PUBLICATION_PERMISSIONS),
+      access: createRolePermissions(PUBLICATION_PERMISSIONS),
       files: { staticDir: path.resolve(dirname, 'publication-files') },
     }),
   ],

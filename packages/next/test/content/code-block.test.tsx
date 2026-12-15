@@ -2,15 +2,15 @@ import { NextIntlClientProvider } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { contentMessages } from '@pravahaone/payload-content/messages'
+import { getContentMessages } from '@pravahaone/payload-content/messages'
 
-import { CodeBlock } from '../../src/content/blocks/code/component'
+import { CodeBlock } from '../../src/content/blocks/code/code-block'
 
 const draw = async (code: string) =>
   renderToStaticMarkup(
     <NextIntlClientProvider
       locale="en"
-      messages={(await contentMessages('en')) as never}
+      messages={(await getContentMessages('en')) as never}
       timeZone="UTC"
     >
       <CodeBlock blockType="code" code={code} language="js" />

@@ -1,13 +1,13 @@
 import { isTestCaptchaSecret, turnstileCaptcha } from '../captcha/verify'
 import { NO_CAPTCHA_VAR } from './captcha'
 import {
-  envBoolean,
-  envList,
-  envNumber,
-  envRedirectPath,
-  envZone,
+  parseEnvBoolean,
+  parseEnvList,
+  parseEnvNumber,
+  parseEnvRedirectPath,
+  parseEnvTimezone,
 } from './parsers'
-import { siteOriginsFrom } from './platform'
+import { getSiteOrigins } from './platform'
 import {
   resolveEntry,
   type ConfigDescriber,
@@ -106,7 +106,7 @@ const describeSignIn: ConfigDescriber = (env) => {
   const entries: ConfigEntry[] = []
   const warnings: ConfigWarning[] = []
   const captcha = turnstileCaptcha({
-    origins: siteOriginsFrom(env),
+    origins: getSiteOrigins(env),
     secretKey: env.TURNSTILE_SECRET_KEY,
   }).auth
   const secret = env.TURNSTILE_SECRET_KEY?.trim()
@@ -125,7 +125,7 @@ const describeSignIn: ConfigDescriber = (env) => {
   })
   // Sign-up and every form a visitor sends take the same check.
   const forms =
-    'sign-up and the forms a visitor sends (gifts, registrations, stays, orders, subscriptions, form blocks)'
+    'sign-up and the forms a visitor sends (donations, registrations, stays, orders, subscriptions, form blocks)'
   if (!captcha) {
     warnings.push({
       envVar: 'TURNSTILE_SECRET_KEY',
@@ -186,8 +186,8 @@ const describeSignIn: ConfigDescriber = (env) => {
 
 /** Where the visitor's address is read, which the sign-in limits count by; profile refuses a value it cannot use. */
 const describeVisitorAddress: ConfigDescriber = (env) => {
-  const headers = envList(env[IP_HEADERS_VAR])
-  const proxies = envList(env[TRUSTED_PROXIES_VAR])
+  const headers = parseEnvList(env[IP_HEADERS_VAR])
+  const proxies = parseEnvList(env[TRUSTED_PROXIES_VAR])
   return {
     domain: 'visitor address',
     entries: [
@@ -214,7 +214,7 @@ const describeVisitorAddress: ConfigDescriber = (env) => {
 
 /** How many field-encryption keys are set, never a key; they serve profile's birthdate and location's signatures. */
 export const describeFieldEncryption: ConfigDescriber = (env): ConfigDomain => {
-  const keys = envList(env[KEYS_VAR])
+  const keys = parseEnvList(env[KEYS_VAR])
   return {
     domain: 'field encryption',
     entries: [
@@ -242,14 +242,14 @@ export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
     envVar: REQUIRE_FIRST_NAME_VAR,
     fallback: false,
     name: 'require first name on signup',
-    parse: envBoolean,
+    parse: parseEnvBoolean,
   }),
   oneVariable({
     domain: 'default timezone',
     envVar: DEFAULT_TIMEZONE_VAR,
     fallback: '',
     name: 'default timezone',
-    parse: envZone,
+    parse: parseEnvTimezone,
     render: (value) => value || '(none)',
   }),
   oneVariable({
@@ -257,7 +257,7 @@ export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
     envVar: POST_LOGIN_PATH_VAR,
     fallback: '',
     name: 'default post-login path',
-    parse: envRedirectPath,
+    parse: parseEnvRedirectPath,
     render: (value) => value || '(locale home page)',
   }),
   oneVariable({
@@ -267,7 +267,7 @@ export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
     fallback: 30,
     name: 'recovery window (days)',
     parse: (raw) => {
-      const days = envNumber(raw)
+      const days = parseEnvNumber(raw)
       return days !== undefined && days >= 0 ? days : undefined
     },
   }),

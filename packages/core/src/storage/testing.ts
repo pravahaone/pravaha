@@ -19,7 +19,7 @@ export type StoredObject = { body: Buffer; contentType: string }
 const xmlError = (code: string, message: string) =>
   `<?xml version="1.0" encoding="UTF-8"?><Error><Code>${code}</Code><Message>${message}</Message></Error>`
 
-const bodyOf = async (req: IncomingMessage): Promise<Buffer> => {
+const readRequestBody = async (req: IncomingMessage): Promise<Buffer> => {
   const chunks: Buffer[] = []
   for await (const chunk of req) chunks.push(chunk as Buffer)
   return Buffer.concat(chunks)
@@ -58,7 +58,7 @@ export const startFakeS3 = async () => {
     const url = new URL(req.url ?? '/', 'http://localhost')
     const path = decodeURIComponent(url.pathname.slice(1))
     const stored = objects.get(path)
-    const raw = await bodyOf(req)
+    const raw = await readRequestBody(req)
     if (req.method === 'PUT') {
       if (!path.includes('/')) return res.writeHead(200).end()
       if (req.headers['if-none-match'] === '*' && stored) {
@@ -140,7 +140,7 @@ export const startFakeS3 = async () => {
  * with a public bucket, a private one where `privateBucket` is given, and
  * no assets hostname. A variable left `undefined` is one the test unsets.
  */
-export const fakeS3Env = (
+export const buildFakeS3Env = (
   endpoint: string,
   buckets: { privateBucket?: string; publicBucket: string },
 ): Record<string, string | undefined> => ({
@@ -216,7 +216,7 @@ export const sendFromBrowser = async ({
     showHiddenFields: true,
   })) as StoredFile
   const folder = [stored.prefix, stored._objectKey].filter(Boolean).join('/')
-  return { doc, folder: `${folder}/`, keys: storedKeysOf(stored) }
+  return { doc, folder: `${folder}/`, keys: getStoredKeys(stored) }
 }
 
 /** Where one stored file is: its folder's prefix and key, and its name. */
@@ -232,13 +232,13 @@ type StoredFile = {
  * variant, each in the folder its own `prefix` and `_objectKey` name (a
  * variant without them is in the file's).
  */
-const storedKeysOf = (
+const getStoredKeys = (
   stored: StoredFile & {
     original?: null | StoredFile
     variants?: null | Record<string, null | StoredFile>
   },
 ): string[] => {
-  const keyOf = (file: StoredFile, folder: StoredFile = file) =>
+  const getStoredFileKey = (file: StoredFile, folder: StoredFile = file) =>
     [
       file.prefix ?? folder.prefix,
       file._objectKey ?? folder._objectKey,
@@ -250,13 +250,13 @@ const storedKeysOf = (
     ...new Set(
       [stored, stored.original, ...Object.values(stored.variants ?? {})]
         .filter((file): file is StoredFile => Boolean(file?.filename))
-        .map((file) => keyOf(file, stored)),
+        .map((file) => getStoredFileKey(file, stored)),
     ),
   ].sort()
 }
 
 /** A phone's photo, its GPS in the EXIF. */
-export const photoWithGps = (): Promise<Buffer> =>
+export const createGpsPhoto = (): Promise<Buffer> =>
   sharp({
     // color: a test photo's flat fill, never drawn on a page
     create: { background: '#336699', channels: 3, height: 800, width: 1200 },
@@ -273,7 +273,7 @@ export const photoWithGps = (): Promise<Buffer> =>
     .toBuffer()
 
 /** What an image's bytes say of it: its size, and whether it carries EXIF. */
-export const imageFactsOf = async (bytes: Buffer) => {
+export const readImageFacts = async (bytes: Buffer) => {
   const { exif, height, width } = await sharp(bytes).metadata()
   return { hasExif: exif !== undefined, height, width }
 }

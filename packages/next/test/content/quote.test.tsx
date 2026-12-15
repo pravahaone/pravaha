@@ -2,8 +2,8 @@ import { NextIntlClientProvider } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { sayingOf, type Saying } from '@pravahaone/payload-content/lib'
-import { contentMessages } from '@pravahaone/payload-content/messages'
+import { getSaying, type Saying } from '@pravahaone/payload-content/lib'
+import { getContentMessages } from '@pravahaone/payload-content/messages'
 
 import { QuoteView } from '../../src/content/blocks/quote'
 
@@ -11,7 +11,7 @@ const draw = async (saying: Saying, locale: string) =>
   renderToStaticMarkup(
     <NextIntlClientProvider
       locale={locale}
-      messages={(await contentMessages(locale as never)) as never}
+      messages={(await getContentMessages(locale as never)) as never}
       timeZone="UTC"
     >
       <QuoteView saying={saying} />
@@ -52,7 +52,7 @@ describe('a quote with its original', () => {
 
   it('takes the words typed in a block, or the record it picked as far as it was read', () => {
     expect(
-      sayingOf({
+      getSaying({
         attribution: 'The Daybook',
         text: 'Begin where you are.',
       } as never),
@@ -61,7 +61,7 @@ describe('a quote with its original', () => {
       text: 'Begin where you are.',
     })
     expect(
-      sayingOf({
+      getSaying({
         quote: {
           original: 'जहाँ हो, वहीं से शुरू करो',
           originalLanguage: 'hi',
@@ -75,7 +75,7 @@ describe('a quote with its original', () => {
     })
     // Read two levels deep: who said it, with their portrait.
     expect(
-      sayingOf({
+      getSaying({
         quote: {
           speaker: {
             name: 'Elin Hart',
@@ -89,6 +89,6 @@ describe('a quote with its original', () => {
       portrait: { alt: 'Elin Hart', id: 3 },
     })
     // Picked, and not read past its id: nothing to draw.
-    expect(sayingOf({ quote: 7, text: 'ignored' } as never)).toBeUndefined()
+    expect(getSaying({ quote: 7, text: 'ignored' } as never)).toBeUndefined()
   })
 })

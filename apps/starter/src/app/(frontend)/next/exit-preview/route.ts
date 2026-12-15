@@ -1,3 +1,3 @@
-import { previewExit } from '@pravahaone/next/views/content'
+import { handlePreviewExit } from '@pravahaone/next/views/content'
 
-export const GET = previewExit
+export const GET = handlePreviewExit

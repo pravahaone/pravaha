@@ -1,8 +1,8 @@
 import type { Config, Payload, SanitizedConfig, Validate } from 'payload'
 
-import { configOf } from '@pravahaone/shared/payload'
+import { getPayloadConfig } from '@pravahaone/shared/payload'
 
-import { pravahaRegistry } from './registry'
+import { requirePravahaRegistry } from './registry'
 
 /**
  * A locale-agnostic site path a module mounts as a route, e.g. `/store`,
@@ -65,8 +65,8 @@ const collides = (reserved: ReservedPath, path: string): boolean => {
   )
 }
 
-const registryOf = (source: Config | Payload | SanitizedConfig) =>
-  pravahaRegistry(configOf(source))
+const getModuleRegistry = (source: Config | Payload | SanitizedConfig) =>
+  requirePravahaRegistry(getPayloadConfig(source))
 
 /**
  * Claim site paths for a module so no other module and no editor can take
@@ -77,7 +77,7 @@ export const reservePaths = (
   owner: string,
   paths: readonly string[],
 ): Config => {
-  const { reservedPaths } = pravahaRegistry(config)
+  const { reservedPaths } = requirePravahaRegistry(config)
   for (const raw of paths) {
     const path = normalizePath(raw)
     const holder = reservedPaths.get(path)
@@ -92,10 +92,10 @@ export const reservePaths = (
 }
 
 /** Every reservation, as `[path, owner]` pairs sorted by path. */
-export const reservedPathsOf = (
+export const getReservedPaths = (
   source: Config | Payload | SanitizedConfig,
 ): [ReservedPath, string][] =>
-  [...registryOf(source).reservedPaths.entries()].sort(([a], [b]) =>
+  [...getModuleRegistry(source).reservedPaths.entries()].sort(([a], [b]) =>
     a.localeCompare(b),
   )
 
@@ -103,11 +103,11 @@ export const reservedPathsOf = (
  * The owner of the reservation a site path, with or without its locale,
  * equals or lies beneath; undefined where there is none.
  */
-export const reservedPathOwner = (
+export const findReservedPathOwner = (
   source: Config | Payload | SanitizedConfig,
   path: string,
 ): string | undefined => {
-  const registry = registryOf(source)
+  const registry = getModuleRegistry(source)
   const segments = path
     .trim()
     .toLowerCase()
@@ -128,9 +128,9 @@ export const reservedPathOwner = (
  * slug, a redirect source. Runs on the server for the admin UI, the REST and
  * Local APIs alike, so seeds cannot bypass it either.
  */
-export const notReservedPath: Validate<string> = (value, { req }) => {
+export const validateUnreservedPath: Validate<string> = (value, { req }) => {
   if (!value) return true
-  const owner = reservedPathOwner(req.payload.config, value)
+  const owner = findReservedPathOwner(req.payload.config, value)
   return owner
     ? `"${value}" is reserved by the ${owner} module and cannot be used as a site path.`
     : true
@@ -142,7 +142,7 @@ export const registerAccountNav = (
   owner: string,
   entries: readonly AccountNavEntry[],
 ): Config => {
-  const { accountNav } = pravahaRegistry(config)
+  const { accountNav } = requirePravahaRegistry(config)
   for (const entry of entries) {
     const [path, fragment] = entry.href.split('#')
     const href = normalizePath(path!) + (fragment ? `#${fragment}` : '')
@@ -152,10 +152,10 @@ export const registerAccountNav = (
 }
 
 /** The navigation entries for one placement, in display order. */
-export const accountNavOf = (
+export const getAccountNav = (
   source: Config | Payload | SanitizedConfig,
   placement: AccountNavPlacement,
 ): AccountNavRegistration[] =>
-  registryOf(source)
+  getModuleRegistry(source)
     .accountNav.filter((entry) => entry.placement.includes(placement))
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))

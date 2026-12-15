@@ -18,7 +18,7 @@ Every message goes through the same three calls, whichever module sends
 it:
 
 ```ts
-const context = await siteEmailContext(payload, locale)
+const context = await buildSiteEmailContext(payload, locale)
 const { html, text } = await renderEmail(<Message context={context} />)
 await deliverEmail(payload, { to, subject, html, text })
 ```
@@ -41,8 +41,8 @@ Setting up email and text messages for production is on
 The email adapter is Payload's own
 [`email`](https://payloadcms.com/docs/email/overview) key, not a plugin
 option. The starter builds it, the bulk mailer and the SMS gateway in
-`src/adapters/delivery.ts`, from what core's `emailSettings()` and
-`smsSettings()` read of its environment:
+`src/adapters/delivery.ts`, from what core's `getEmailSettings()` and
+`getSmsSettings()` read of its environment:
 
 ```ts
 import { after } from 'next/server'
@@ -111,7 +111,7 @@ once at start when it is not set.
 ## Set the environment
 
 Your site's email adapter, sender, mail sink and SMS gateway come from
-environment variables, read by core (`emailSettings()`, `smsSettings()`)
+environment variables, read by core (`getEmailSettings()`, `getSmsSettings()`)
 for `src/adapters/delivery.ts`. They are
 listed on [Email and text messages](/docs/deployment/email).
 `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` become `mail.sender`, and
@@ -153,7 +153,7 @@ A message another plugin sends straight to `payload.sendEmail`, such as
 the form builder's emails, is also written to the sink and loses its
 reserved recipients.
 
-A message that names no `from` gets `emailSender(payload)`:
+A message that names no `from` gets `resolveEmailSender(payload)`:
 `mail.sender`, else `site.identity` in your default language (on a
 Pravaha site, the `meta` global's `siteName`, so a rename needs no deploy,
 and `site.contactEmail` from `pravaha.config.ts`), else the adapter's own
@@ -225,7 +225,7 @@ In a test, read the sink after `await deliverQueuedMail(payload)`.
 
 `deliverBatch(payload, { from, replyTo, listId, idempotencyKey, messages })`
 sends one chunk of a mailing through `mail.bulk`, at most
-`batchMaxOf(payload)` messages. The same guards apply: every message goes
+`getBatchMax(payload)` messages. The same guards apply: every message goes
 to the sink, and a reserved recipient is counted as accepted and not sent.
 Without a mailer the sink is the delivery. With neither, the chunk is
 refused: `hasBulkTransport(payload)` lets a job check first. A message the
@@ -251,9 +251,9 @@ The gateway is your site's: `twilioAdapter(…)` from
 `sinkSmsAdapter(dir)`, or your own. Without the SMS plugin, `sendSms`
 refuses rather than pretending to send, since a member told a code was
 sent would wait for it. A screen that offers texts asks
-`smsConfigured(payload)` first.
+`isSmsConfigured(payload)` first.
 
-Every segment is billed. `smsSegments(text)` says how many a body takes:
+Every segment is billed. `countSmsSegments(text)` says how many a body takes:
 
 | Text                                                                                  | One segment    | Each segment once split |
 | ------------------------------------------------------------------------------------- | -------------- | ----------------------- |
@@ -272,8 +272,8 @@ messages:
 
 ```tsx
 import type { BasePayload } from 'payload'
-import { emailKit, formatMessage, renderEmail, type EmailContext } from '@pravahaone/payload-messaging/email'
-import { deliverEmail, siteEmailContext } from '@pravahaone/payload-messaging/server'
+import { createEmailKit, formatMessage, renderEmail, type EmailContext } from '@pravahaone/payload-messaging/email'
+import { deliverEmail, buildSiteEmailContext } from '@pravahaone/payload-messaging/server'
 import { stayMessages } from './messages' // locale JSON, falling back to English
 
 type Stay = { arrives: Date; nights: number; url: string }
@@ -284,7 +284,7 @@ const StayConfirmed = ({
   stay,
 }: { context: EmailContext; email: string; stay: Stay }) => {
   const { AccountFooter, ActionButton, Facts, Heading, Layout, Paragraph } =
-    emailKit(context)
+    createEmailKit(context)
   const { locale, name } = context.site
   const copy = stayMessages(locale).confirmed
   const text = (template: string) =>
@@ -303,7 +303,7 @@ export const sendStayConfirmed = async (
   payload: BasePayload,
   { locale, stay, to }: { locale: string; stay: Stay; to: string },
 ) => {
-  const context = await siteEmailContext(payload, locale)
+  const context = await buildSiteEmailContext(payload, locale)
   const { html, text } = await renderEmail(
     <StayConfirmed context={context} email={to} stay={stay} />,
   )
@@ -323,13 +323,13 @@ export const sendStayConfirmed = async (
 
 ### Context and the kit
 
-`siteEmailContext(payload, locale)` builds the `EmailContext`, `{ site,
+`buildSiteEmailContext(payload, locale)` builds the `EmailContext`, `{ site,
 theme }`: the site's `name`, absolute `url` and the message's `locale`,
 and the theme from `site.theme`. It is passed as a prop, not through React
 context, because messages render in Next.js's server layer, where React
 has no `createContext`.
 
-`emailKit(context)` binds the components to one message's context:
+`createEmailKit(context)` binds the components to one message's context:
 
 | Component          | What it is                                                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------- |
@@ -366,7 +366,7 @@ collections under their slug.
 
 Blocks render through `blocks`, a map from block slug to a renderer. A
 block with no renderer is left out, so a sender checks
-`unrenderedBlockTypes(content, blocks)` first and refuses to send when it
+`getUnrenderedBlockTypes(content, blocks)` first and refuses to send when it
 names any. The content module ships `contentEmailBlocks` from
 `@pravahaone/payload-content/email` for the blocks a post allows. A
 renderer draws an upload field with `EmailUpload({ upload, alt, site,
@@ -379,7 +379,7 @@ theme is a `MailTheme`: `colors` as light-mode hex (`surface`,
 `surface-raised`, `surface-sunken`, `ink`, `ink-muted`, `brand`,
 `brand-ink`, `rule`), serif or sans headings, and `radius` and
 `ruleWidth` in pixels. On a Pravaha site, `mailSite(config)` passes the
-theme package's `mailTheme` for your `theme`.
+theme package's `resolveMailTheme` for your `theme`.
 
 ## Preview and test messages
 

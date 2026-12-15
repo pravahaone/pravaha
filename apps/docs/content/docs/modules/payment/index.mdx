@@ -34,8 +34,8 @@ The starter installs the module. It runs before every module that charges
 (`PLUGIN_ORDER.payments`), wherever it is in the list.
 
 ```ts
-import { fromRoles } from '@pravahaone/core/access'
-import { organizationIdentity } from '@pravahaone/payload-location'
+import { createRolePermissions } from '@pravahaone/core/access'
+import { getOrganizationIdentity } from '@pravahaone/payload-location'
 import {
   PAYMENT_PERMISSIONS,
   paymentPlugin,
@@ -72,8 +72,8 @@ const bank: BankProfile = {
 plugins: [
   ...pravaha(config, { media: { staticDir } }),
   paymentPlugin({
-    access: fromRoles(PAYMENT_PERMISSIONS),
-    payee: organizationIdentity,
+    access: createRolePermissions(PAYMENT_PERMISSIONS),
+    payee: getOrganizationIdentity,
     processors: process.env.STRIPE_SECRET_KEY
       ? [stripeAdapter({
           publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
@@ -95,7 +95,7 @@ How a bank profile is read is on
 
 | Option                          | Type                                                           | Description                                                                                                                                                                             |
 | ------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`                        | `object`                                                       | Required. `managePaymentInstructions` and `reconcilePayments`, each `({ req }) => boolean`. A Pravaha site passes `fromRoles(PAYMENT_PERMISSIONS)`                                      |
+| `access`                        | `object`                                                       | Required. `managePaymentInstructions` and `reconcilePayments`, each `({ req }) => boolean`. A Pravaha site passes `createRolePermissions(PAYMENT_PERMISSIONS)`                                      |
 | `processors`                    | `StripeAdapter[]`                                              | `[stripeAdapter({ secretKey, webhookSecret, publishableKey, appInfo, siteMark })]`, each processor once. None: nothing is charged and the webhook route is not mounted. `siteMark` marks what this site makes at Stripe, for an account other sites share. [More](/docs/deployment/payments#add-the-webhook-endpoint) |
 | `currency`                      | `string`                                                       | The currency of a payment entered by hand, or reported by a member, when its source names none. A Pravaha site passes its `currency`. Default `usd`                                     |
 | `disabled`                      | `boolean`                                                      | Adds only what shapes the database, so its schema stays the same: the collections, the `stripeCustomerId` field and the jobs' tasks. No route, endpoint, command or start-up check, and a module that charges finds no processor. Default `false` |
@@ -103,8 +103,8 @@ How a bank profile is read is on
 | `bank.feed`                     | `BankFeed`                                                     | Your bank account read through Stripe Financial Connections: `stripeBankFeed({ profile, days, ownAccount })`. Needs the Stripe adapter. [More](/docs/modules/payment/bank-feed)                               |
 | `bank.unfoundAfterBusinessDays` | `number`                                                       | With a feed, how many business days a reported Zelle waits before it is marked not found. Default 3                                                                                     |
 | `bank.schedule`                 | `{ read?: string; flagUnfound?: string }`                      | With a feed, when its jobs run, as Payload job schedules (seconds first). Defaults: `read` hourly at seven past (`'0 7 * * * *'`), `flagUnfound` daily at 14:45, server time (`'0 45 14 * * *'`) |
-| `payee`                         | `(payload, req?) => Promise<{ name?, addressLines? } \| null>` | Who a check is made out to, and where it is mailed, when the row does not say. A site with the location module passes `organizationIdentity`                                     |
-| `slugs.users`                   | `string`                                                       | The auth collection whose accounts pay and hold the Stripe customer. Default `users`                                    |
+| `payee`                         | `(payload, req?) => Promise<{ name?, addressLines? } \| null>` | Who a check is made out to, and where it is mailed, when the row does not say. A site with the location module passes `getOrganizationIdentity`                                     |
+| `slugMap.users`                 | `string`                                                       | The auth collection whose accounts pay and hold the Stripe customer. Default `users`                                    |
 | `waysToPay`                     | `PaymentInstructionRow[]`                                      | How to pay the organization outside Stripe, one row per method, in the order pages show them. Checked at start-up. Default none. See [List the ways to pay](#list-the-ways-to-pay)                                    |
 | `overrides`                     | `object`                                                       | `incomingPayments`, `payerPairings`, `paymentReports`: each `({ defaultCollection }) => CollectionConfig`. The slug stays                                                               |
 
@@ -162,12 +162,12 @@ The module writes the sentences around each value in every language
 
 | Reader                                                  | Gives                                  |
 | ------------------------------------------------------- | -------------------------------------- |
-| `paymentInstructionsFor(payload, locale, req, purpose)` | The payment instructions, for an email |
+| `getPaymentInstructions(payload, locale, req, purpose)` | The payment instructions, for an email |
 | `GET /api/payment-instructions?for=&locale=`            | The same, for a page                   |
 | `PaymentWays` from `@pravahaone/next/payment`           | A section that shows them              |
 
 Each row has its method, `label`, `lines`, and where the row has them a
-`link`, a `qr` and a `note`, all as plain text. `instructionsToShow` from
+`link`, a `qr` and a `note`, all as plain text. `filterPaymentInstructions` from
 `@pravahaone/payload-payment/lib` picks the row for one method, or all.
 
 ### Upgrade a site that kept them in the panel
@@ -323,13 +323,13 @@ These come from `@pravahaone/payload-payment/stripe`.
 | Function                                          | What it does                                                                                                     |
 | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `getStripeClient(payload)`                        | The Stripe client. Throws when no adapter is set                                                                 |
-| `stripeConfigured(payload)`                       | Whether an adapter is set, so a flow can refuse before it reaches the client                                     |
-| `stripePublishableKeyOf(payload)`                 | The key a page loads Stripe.js with                                                                              |
-| `ensureStripeCustomer`, `adoptStripeCustomer`     | Keep the account's one Stripe customer                                                                           |
+| `isStripeConfigured(payload)`                       | Whether an adapter is set, so a flow can refuse before it reaches the client                                     |
+| `getStripePublishableKey(payload)`                 | The key a page loads Stripe.js with                                                                              |
+| `ensureStripeCustomer`, `linkStripeCustomer`     | Keep the account's one Stripe customer                                                                           |
 | `registerStripeWebhooks(config, owner, handlers)` | Declares the Stripe events a module handles. Two modules may handle one event, and both run                      |
-| `stripePaidWith(stripe, intent)`                  | Reads the charge behind a payment intent: the payment method, Stripe's name for it, a card's brand and last four |
+| `getStripePaidWith(stripe, intent)`                  | Reads the charge behind a payment intent: the payment method, Stripe's name for it, a card's brand and last four |
 
-Every module records a Stripe payment through `stripePaidWith`, so the
+Every module records a Stripe payment through `getStripePaidWith`, so the
 record says what actually paid. Which payment methods a payer is offered
 is set in your Stripe Dashboard, never in a module. The one exception is a
 payment held to be captured later, which is card only, since only a card
@@ -349,13 +349,13 @@ Every module writes money with the same helpers from
 `@pravahaone/payload-payment/lib`:
 
 - `formatAmount` formats an amount in its currency's smallest unit, in the
-  locale it is given. A Pravaha site passes `formattingLocale` from
+  locale it is given. A Pravaha site passes `getFormattingLocale` from
   `@pravahaone/core/lib`: the reader's language in your site's country.
 - `PAYMENT_METHODS` is the one list of methods: `cash`, `check`, `card`,
   `bank-transfer`, `zelle`, `paypal` and `other`. It names how someone paid,
-  never the processor. `paymentMethodOf`, from `/stripe`, maps Stripe's types onto it.
+  never the processor. `getPaymentMethod`, from `/stripe`, maps Stripe's types onto it.
 - `COUNTER_PAYMENT_METHODS` is what staff at a desk are offered.
-  `paymentReferenceRequired` is true for a check, whose number an entry
+  `isPaymentReferenceRequired` is true for a check, whose number an entry
   must carry.
 
 `paymentEntriesField` from `@pravahaone/payload-payment` adds the list of
@@ -387,9 +387,9 @@ good.
 | `@pravahaone/payload-payment`              | The plugin, the adapter, the customer, webhook registration, the inbox's functions and registries, the instructions' readers |
 | `@pravahaone/payload-payment/lib`          | `formatAmount`, `PAYMENT_METHODS` and the other helpers safe on the client                                                   |
 | `@pravahaone/payload-payment/types`        | `IncomingPayment`, `PayerPairing`, `PaymentReport` and `User`                                                                |
-| `@pravahaone/payload-payment/api`          | `paymentInstructions({ locale, purpose })` and the reports' requests, as plain functions                                     |
+| `@pravahaone/payload-payment/api`          | `fetchPaymentInstructions({ locale, purpose })` and the reports' requests, as plain functions                                     |
 | `@pravahaone/payload-payment/client/react` | `usePaymentInstructions` and the reports' reads, as TanStack Query hooks                                                     |
-| `@pravahaone/next/payment`                 | `PaymentWays`, `ReportPayment`, `ReportedPayment`, `ReportedGifts`                                                           |
+| `@pravahaone/next/payment`                 | `PaymentWays`, `PaymentReportForm`, `ReportedPayment`, `ReportedDonations`                                                       |
 
 The admin panel's strings are the `payment` translation namespace. Your
 site can override any of them in `config.i18n.translations`.

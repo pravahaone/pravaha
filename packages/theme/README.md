@@ -119,7 +119,7 @@ lists every flag.
 
 These are the class names Pravaha's stylesheets add beyond shadcn's and
 Tailwind's own. A component uses one only where shadcn has no word for it.
-The table is generated from `src/dialect.mjs` (`pnpm dialect:table`).
+The table is generated from `src/custom-css-names.mjs` (`pnpm dialect:table`).
 `check:css` in `@pravahaone/ui` refuses a declaration that is not on the
 list and a listed name nothing declares.
 
@@ -143,15 +143,15 @@ list and a listed name nothing declares.
 
 ## Subpaths
 
-| Import                                                                                   | Runs in | Holds                                                                                                                                                                                  |
-| ---------------------------------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@pravahaone/theme`                                                                      | either  | `IDENTITIES`, `PALETTES`, the defaults, `isIdentity`, `isPalette`, `pairingNote`, `resolveTheme`, `resolveSeasonalPalette`, `COLOR_SCHEMES` and the scheme's attribute and storage key |
-| `@pravahaone/theme/css/*`                                                                | CSS     | `tokens.css`, `tokens.tailwind.css`, `identities/*.css`, `palettes/*.css`                                                                                                              |
-| `@pravahaone/theme/dialect`                                                              | Node    | `DIALECT`, the names beyond shadcn's with what each is for, and `BASELINE`, the keys any stylesheet may declare                                                                        |
-| `@pravahaone/theme/colors`                                                               | either  | `PALETTE_COLORS`: every shipped palette's light-mode colors as hex                                                                                                                     |
-| `@pravahaone/theme/color`                                                                | either  | Contrast and luminance in OKLCH, and `backdropScrim`: the scrim a measured image needs for 4.5:1 text                                                                                  |
-| `@pravahaone/theme/react`                                                                | browser | `ColorSchemeProvider`, `useColorScheme`, and `useThemeTokens` and `readThemeTokens`: the theme as strings for another origin's iframe                                                  |
-| `@pravahaone/theme/check/classes`, `/check/fonts`, `/check/rtl`, `/check/literal-colors` | Node    | The guards above                                                                                                                                                                       |
+| Import                                                                                   | Runs in | Holds                                                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@pravahaone/theme`                                                                      | either  | `IDENTITIES`, `PALETTES`, the defaults, `isIdentity`, `isPalette`, `getPairingNote`, `resolveTheme`, `resolveSeasonalPalette`, `COLOR_SCHEMES` and the scheme's attribute and storage key |
+| `@pravahaone/theme/css/*`                                                                | CSS     | `tokens.css`, `tokens.tailwind.css`, `identities/*.css`, `palettes/*.css`                                                                                                                 |
+| `@pravahaone/theme/dialect`                                                              | Node    | `CUSTOM_CSS_NAMES`, the names beyond shadcn's with what each is for, and `STANDARD_CSS_NAMES`, the keys any stylesheet may declare                                                        |
+| `@pravahaone/theme/colors`                                                               | either  | `PALETTE_COLORS`: every shipped palette's light-mode colors as hex                                                                                                                        |
+| `@pravahaone/theme/color`                                                                | either  | Contrast and luminance in OKLCH, and `getBackdropScrim`: the scrim a measured image needs for 4.5:1 text                                                                                  |
+| `@pravahaone/theme/react`                                                                | browser | `ColorSchemeProvider`, `useColorScheme`, and `useThemeTokens` and `readThemeTokens`: the theme as strings for another origin's iframe                                                     |
+| `@pravahaone/theme/check/classes`, `/check/fonts`, `/check/rtl`, `/check/literal-colors` | Node    | The guards above                                                                                                                                                                          |
 
 ## Limits
 

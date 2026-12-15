@@ -10,11 +10,11 @@
     "./color": "./src/color/index.ts",
     "./colors": "./src/colors.generated.ts",
     "./check/classes": "./src/check/classes.mjs",
-    "./check/fonts": "./src/check/fonts.mjs",
+    "./check/fonts": "./src/check/font-literals.mjs",
     "./check/literal-colors": "./src/check/literal-colors.mjs",
-    "./check/rtl": "./src/check/rtl.mjs",
+    "./check/rtl": "./src/check/logical-properties.mjs",
     "./css/*": "./src/css/*",
-    "./dialect": "./src/dialect.mjs",
+    "./dialect": "./src/custom-css-names.mjs",
     "./react": "./src/react/index.ts"
   },
   "scripts": {

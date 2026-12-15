@@ -10,14 +10,14 @@ import {
   searchIndex,
 } from '@pravahaone/payload-content'
 
-import { audiencesByRoles, fromRoles } from '../src/access'
+import { audiencesByRoles, createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
 import {
-  holdersOf,
-  policyOf,
+  createHolderRecipients,
+  getPolicy,
   pravaha,
-  reservedPathOwner,
-  siteIdentityOf,
+  findReservedPathOwner,
+  getSiteIdentity,
 } from '../src/plugin'
 import config from './pravaha.config'
 
@@ -46,12 +46,17 @@ export default buildConfig({
       media: { staticDir: path.resolve(dirname, 'media') },
     }),
     ...content({
-      access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+      access: {
+        ...createRolePermissions(CONTENT_PERMISSIONS),
+        ...audiencesByRoles,
+      },
       albums: { staticDir: path.resolve(dirname, 'album-photos') },
-      legal: { policy: policyOf },
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
-      reservedPathOwner,
-      site: { identity: siteIdentityOf },
+      legal: { policy: getPolicy },
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
+      reservedPathOwner: findReservedPathOwner,
+      site: { identity: getSiteIdentity },
     }),
     searchIndex,
   ],

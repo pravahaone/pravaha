@@ -35,7 +35,7 @@ export default buildConfig({
         site: {
           defaultLocale: 'en',
           locales: [{ code: 'en', label: 'English' }],
-          timeZone: 'UTC',
+          timezone: 'UTC',
         },
       }),
       { media: { staticDir: path.resolve(dirname, 'media') }, storage },

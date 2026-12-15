@@ -24,7 +24,7 @@ import { expect, test } from './fixtures/test'
  */
 
 /** The id Stripe gives a Checkout Session, out of the hosted page's address. */
-const sessionIdOf = (url: string): string => {
+const getSessionId = (url: string): string => {
   const id = /cs_(?:test|live)_[A-Za-z0-9]+/.exec(url)?.[0]
   if (!id) throw new Error(`no Checkout Session id in ${url}`)
   return id
@@ -41,7 +41,7 @@ test.describe('a card donation through Stripe', () => {
   })
 
   /** The rows a donor's donations left, for cleanup and for counting. */
-  const donationsOf = async (donor: number | string) => {
+  const getDonations = async (donor: number | string) => {
     const payload = await getPayloadClient()
     const { docs } = await payload.find({
       collection: 'donations',
@@ -71,7 +71,7 @@ test.describe('a card donation through Stripe', () => {
     expect(opened.status()).toBe(200)
     const { url } = (await opened.json()) as { url: string }
     expect(url).toMatch(/^https:\/\/checkout\.stripe\.com\//)
-    return stripeClient().checkout.sessions.retrieve(sessionIdOf(url))
+    return stripeClient().checkout.sessions.retrieve(getSessionId(url))
   }
 
   test('once, by card: recorded once from the session as a card, with its receipt', async ({
@@ -104,7 +104,7 @@ test.describe('a card donation through Stripe', () => {
       expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
 
-    const rows = await donationsOf(donor.id)
+    const rows = await getDonations(donor.id)
     for (const row of rows) fixtures.track('donations', row.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
@@ -129,7 +129,7 @@ test.describe('a card donation through Stripe', () => {
     expect(opened.status()).toBe(200)
     const { url } = (await opened.json()) as { url: string }
     const session = await stripeClient().checkout.sessions.retrieve(
-      sessionIdOf(url),
+      getSessionId(url),
     )
     // A guest's session names no account.
     expect(session.client_reference_id).toBeNull()
@@ -177,7 +177,7 @@ test.describe('a card donation through Stripe', () => {
       donor.email,
     )
 
-    // The session completes unpaid: the debit is in flight, and no gift
+    // The session completes unpaid: the debit is in flight, and no donation
     // is recorded yet.
     const completed = await deliver(
       context.request,
@@ -190,7 +190,7 @@ test.describe('a card donation through Stripe', () => {
       },
     )
     expect(completed.status()).toBe(200)
-    expect(await donationsOf(donor.id)).toHaveLength(0)
+    expect(await getDonations(donor.id)).toHaveLength(0)
 
     // It clears: recorded once, as what the charge says paid it.
     const cleared = {
@@ -207,7 +207,7 @@ test.describe('a card donation through Stripe', () => {
       )
       expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
-    const rows = await donationsOf(donor.id)
+    const rows = await getDonations(donor.id)
     for (const row of rows) fixtures.track('donations', row.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({
@@ -286,7 +286,7 @@ test.describe('a card donation through Stripe', () => {
       const answered = await deliver(context.request, 'invoice.paid', invoice)
       expect(answered.status(), `delivery ${attempt}`).toBe(200)
     }
-    const rows = await donationsOf(donor.id)
+    const rows = await getDonations(donor.id)
     for (const row of rows) fixtures.track('donations', row.id)
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({

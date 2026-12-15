@@ -15,7 +15,7 @@ const rules = (
     site: { 'connect-src': ['https://tiles.openfreemap.org'] },
   })
 
-const policyOf = (rule: ReturnType<typeof rules>[number]) =>
+const getPolicy = (rule: ReturnType<typeof rules>[number]) =>
   rule.headers.find((header) => header.key === 'Content-Security-Policy')!.value
 
 const directive = (policy: string, name: string) =>
@@ -57,27 +57,27 @@ describe('the content-security policy', () => {
 
   it('allows eval in development only, and upgrades requests on an https site only', () => {
     const [pages] = rules()
-    expect(policyOf(pages!)).not.toContain('unsafe-eval')
-    expect(policyOf(pages!)).toMatch(/; upgrade-insecure-requests$/)
-    expect(policyOf(rules({ NODE_ENV: 'development' })[0]!)).toContain(
+    expect(getPolicy(pages!)).not.toContain('unsafe-eval')
+    expect(getPolicy(pages!)).toMatch(/; upgrade-insecure-requests$/)
+    expect(getPolicy(rules({ NODE_ENV: 'development' })[0]!)).toContain(
       "'unsafe-eval'",
     )
-    expect(policyOf(rules({}, 'http://localhost:3000')[0]!)).not.toContain(
+    expect(getPolicy(rules({}, 'http://localhost:3000')[0]!)).not.toContain(
       'upgrade-insecure-requests',
     )
   })
 
   it('adds a service where its variable is set, to the side that loads it', () => {
     const [pages, panel] = rules()
-    expect(directive(policyOf(pages!), 'script-src')).toBe(
+    expect(directive(getPolicy(pages!), 'script-src')).toBe(
       "script-src 'self' 'unsafe-inline'",
     )
-    expect(directive(policyOf(pages!), 'connect-src')).toBe(
+    expect(directive(getPolicy(pages!), 'connect-src')).toBe(
       "connect-src 'self' https://tiles.openfreemap.org",
     )
-    expect(policyOf(panel!)).toContain('https://cdn.jsdelivr.net')
-    expect(policyOf(pages!)).not.toContain('jsdelivr')
-    expect(policyOf(panel!)).not.toContain('stripe')
+    expect(getPolicy(panel!)).toContain('https://cdn.jsdelivr.net')
+    expect(getPolicy(pages!)).not.toContain('jsdelivr')
+    expect(getPolicy(panel!)).not.toContain('stripe')
 
     const [all, staff] = rules({
       NEXT_PUBLIC_GOOGLE_MAPS_API_KEY: 'key',
@@ -86,23 +86,23 @@ describe('the content-security policy', () => {
       STORAGE_PROVIDER: 's3',
       STRIPE_PUBLISHABLE_KEY: 'pk_test',
     })
-    expect(directive(policyOf(all!), 'frame-src')).toContain(
+    expect(directive(getPolicy(all!), 'frame-src')).toContain(
       'https://challenges.cloudflare.com',
     )
-    expect(directive(policyOf(all!), 'script-src')).toContain(
+    expect(directive(getPolicy(all!), 'script-src')).toContain(
       'https://maps.googleapis.com',
     )
-    expect(directive(policyOf(all!), 'worker-src')).toBe(
+    expect(directive(getPolicy(all!), 'worker-src')).toBe(
       "worker-src 'self' blob:",
     )
-    expect(policyOf(all!)).not.toContain('stripe')
-    expect(directive(policyOf(staff!), 'script-src')).toContain(
+    expect(getPolicy(all!)).not.toContain('stripe')
+    expect(directive(getPolicy(staff!), 'script-src')).toContain(
       'https://js.stripe.com',
     )
-    expect(directive(policyOf(staff!), 'connect-src')).toContain(
+    expect(directive(getPolicy(staff!), 'connect-src')).toContain(
       'https://*.account.r2.example',
     )
-    expect(policyOf(staff!)).not.toContain('challenges.cloudflare.com')
+    expect(getPolicy(staff!)).not.toContain('challenges.cloudflare.com')
   })
 
   it('reads the storage provider as the storage settings do', () => {
@@ -111,7 +111,7 @@ describe('the content-security policy', () => {
         S3_ENDPOINT: 'https://account.r2.example',
         STORAGE_PROVIDER: provider,
       })
-      expect(directive(policyOf(panel!), 'connect-src')).toContain(
+      expect(directive(getPolicy(panel!), 'connect-src')).toContain(
         'https://*.account.r2.example',
       )
     }

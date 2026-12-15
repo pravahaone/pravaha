@@ -4,6 +4,6 @@
  *
  * @packageDocumentation
  */
-export { SiteLayout, generateSiteMetadata } from './layout'
-export { siteManifest, siteRobots } from './metadata-routes'
-export { NotFoundPage } from './not-found'
+export { SiteLayout, generateSiteMetadata } from './site-layout'
+export { createManifestRoute, createRobotsRoute } from './metadata-routes'
+export { NotFoundPage } from './not-found-page'

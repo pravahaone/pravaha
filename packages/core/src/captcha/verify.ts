@@ -2,7 +2,7 @@
 // plugin: Better Auth's options for profile's
 // sign-up, and a `verify` for the endpoints the other plugins guard.
 
-import { refuseCaptchaOffInProduction } from '../env/captcha'
+import { assertCaptchaInProduction } from '../env/captcha'
 
 const SITEVERIFY_URL =
   'https://challenges.cloudflare.com/turnstile/v0/siteverify'
@@ -97,7 +97,7 @@ export const verifyCaptcha = async (
  * one of `origins`, the site's; a test secret's names neither an action
  * nor a host. Neither without a secret, so every form goes unchecked and
  * the boot report says so; a production build refuses that, and a test
- * secret, as `refuseCaptchaOffInProduction` says.
+ * secret, as `assertCaptchaInProduction` says.
  */
 export const turnstileCaptcha = ({
   origins,
@@ -115,11 +115,7 @@ export const turnstileCaptcha = ({
   verify?: (token: null | string, action: string) => Promise<CaptchaResult>
 } => {
   const secretKey = given?.trim()
-  refuseCaptchaOffInProduction(
-    origins,
-    secretKey,
-    isTestCaptchaSecret(secretKey),
-  )
+  assertCaptchaInProduction(origins, secretKey, isTestCaptchaSecret(secretKey))
   if (!secretKey) return {}
   const allowedHostnames = origins.map((origin) => new URL(origin).hostname)
   return {

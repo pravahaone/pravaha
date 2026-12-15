@@ -4,7 +4,7 @@ import type { RouteArgs } from '@pravahaone/next/views'
 import {
   generateLocationMetadata,
   LocationPage,
-  locationParams,
+  generateLocationParams,
 } from '@pravahaone/next/views/location'
 
 /**
@@ -16,7 +16,7 @@ export const revalidate = 3600
 
 type Args = RouteArgs<{ locale: string; slug?: string }>
 
-export const generateStaticParams = () => locationParams(config)
+export const generateStaticParams = () => generateLocationParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generateLocationMetadata({ config, params })

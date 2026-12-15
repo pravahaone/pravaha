@@ -4,16 +4,16 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import {
-  profileMessages,
+  getProfileMessages,
   type ProfileMessages,
 } from '@pravahaone/payload-profile/messages'
 
-import { authLocaleFrom } from '../../src/profile/auth-ui/library'
-import { AuthLocaleProvider } from '../../src/profile/auth-ui/locale'
+import { mergeAuthLocale } from '../../src/profile/auth-ui/auth-locale'
+import { AuthLocaleProvider } from '../../src/profile/auth-ui/auth-locale-provider'
 import { AuthErrorClient } from '../../src/profile/auth/auth-error-client'
 
-const en = (await profileMessages('en')) as AbstractIntlMessages
-const authLocale = authLocaleFrom(
+const en = (await getProfileMessages('en')) as AbstractIntlMessages
+const authLocale = mergeAuthLocale(
   'en',
   defaultAuthLocale,
   (en as unknown as ProfileMessages).profile.authUI,

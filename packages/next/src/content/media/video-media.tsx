@@ -5,7 +5,7 @@ import { cn } from 'cn'
 import { PauseIcon, PlayIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import type { Props as MediaProps } from './types'
+import type { MediaProps as MediaProps } from './media-props'
 
 /**
  * Video from the Media collection, rendered as a muted, looping background
@@ -142,7 +142,8 @@ export function VideoMedia(props: MediaProps) {
           // A fixed dark veil with a light glyph, since the footage ignores the
           // theme and a hero's `data-theme` cannot reach the palette's dark
           // rules. `black/55` keeps `--on-media-light` at 4.62:1 over white
-          // footage (WCAG 1.4.11), the worst case `scrimAlpha`'s 0.55 assumes.
+          // footage (WCAG 1.4.11), the worst case `getScrimAlpha`'s 0.55
+          // assumes.
           className={cn(
             'absolute inset-e-4 bottom-4 z-20 grid size-9 place-items-center rounded-full',
             'bg-black/55 text-on-media-light backdrop-blur-sm',

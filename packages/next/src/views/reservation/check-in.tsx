@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
-import { dayInZone } from '@pravahaone/core/lib'
+import { getDayInZone } from '@pravahaone/core/lib'
 import {
   CheckInHome,
   CheckInList,
@@ -12,30 +12,34 @@ import {
   Ticket,
 } from '@pravahaone/next/reservation'
 import { localizeHref } from '@pravahaone/payload-content/lib'
-import { giftRecorderOf } from '@pravahaone/payload-payment'
-import { reservationOptions } from '@pravahaone/payload-reservation'
+import { getDonationRecorder } from '@pravahaone/payload-payment'
+import { getReservationOptions } from '@pravahaone/payload-reservation'
 import {
-  checkInPath,
-  eventCheckInPath,
-  houseDayPath,
-  stayCheckInPath,
-  houseStayPath,
+  buildCheckInPath,
+  buildEventCheckInPath,
+  buildHouseDayPath,
+  buildStayCheckInPath,
+  buildHouseStayPath,
   REGISTRATIONS_PATH,
   TICKET_CANCEL_PARAM,
   TICKET_LINK_PARAM,
-  ticketPath,
+  buildTicketPath,
 } from '@pravahaone/payload-reservation/lib'
 import {
-  checkInOf,
-  checkInEventsOf,
-  houseDay,
-  housesOf,
-  houseStay,
+  getCheckIn,
+  getCheckInEvents,
+  getHouseDay,
+  getHouses,
+  getHouseStay,
 } from '@pravahaone/payload-reservation/server'
 
 import type { ViewArgs } from '../shared/args'
-import { asCheckInPage, checkInRequest } from '../shared/check-in'
-import { localeIn, pravahaOf, searchParam } from '../shared/site'
+import { handleCheckInRefusal, createCheckInRequest } from '../shared/check-in'
+import {
+  requireLocale,
+  loadPravahaConfig,
+  getSearchParam,
+} from '../shared/site'
 
 /** A desk page is for staff: never indexed. */
 export const staffMetadata: Metadata = {
@@ -57,13 +61,13 @@ export const checkInMetadata: Metadata = {
  * anyone else gets nothing, as the ticket route does.
  */
 export async function CheckInHomePage({ config, params }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
-  const req = await checkInRequest(config, locale)
-  const events = await asCheckInPage(checkInEventsOf(req), {
-    here: checkInPath(locale),
+  const locale = await requireLocale(config, (await params).locale)
+  const req = await createCheckInRequest(config, locale)
+  const events = await handleCheckInRefusal(getCheckInEvents(req), {
+    here: buildCheckInPath(locale),
     req,
   })
-  const { site } = await pravahaOf(config)
+  const { site } = await loadPravahaConfig(config)
   return <CheckInHome country={site.country} events={events} locale={locale} />
 }
 
@@ -78,40 +82,43 @@ export async function CheckInPage({
 }: ViewArgs<{ code: string; locale: string }>) {
   const { code, locale: raw } = await params
   const query = (await searchParams) ?? {}
-  const key = searchParam(query[TICKET_LINK_PARAM]) ?? undefined
+  const key = getSearchParam(query[TICKET_LINK_PARAM]) ?? undefined
   // Only the guest's own mail carries the key that cancels.
-  const cancelKey = searchParam(query[TICKET_CANCEL_PARAM]) ?? undefined
-  const view = searchParam(query.view) ?? undefined
-  const locale = await localeIn(config, raw)
-  const req = await checkInRequest(config, locale)
+  const cancelKey = getSearchParam(query[TICKET_CANCEL_PARAM]) ?? undefined
+  const view = getSearchParam(query.view) ?? undefined
+  const locale = await requireLocale(config, raw)
+  const req = await createCheckInRequest(config, locale)
   // A visitor sent to sign in comes back without the key that failed.
-  const here = `${ticketPath(locale, code)}${view ? `?${new URLSearchParams({ view })}` : ''}`
-  const opened = await asCheckInPage(checkInOf(req, { code, key, view }), {
-    here,
-    req,
-  })
-  const { currency, links } = reservationOptions(req.payload)
+  const here = `${buildTicketPath(locale, code)}${view ? `?${new URLSearchParams({ view })}` : ''}`
+  const opened = await handleCheckInRefusal(
+    getCheckIn(req, { code, key, view }),
+    {
+      here,
+      req,
+    },
+  )
+  const { currency, links } = getReservationOptions(req.payload)
   if (opened.kind === 'event') {
     const { event, largestParty, rows } = opened
     return (
       <CheckInList
         {...{ currency, event, largestParty, locale, rows }}
-        checkInHref={checkInPath(locale)}
+        checkInHref={buildCheckInPath(locale)}
       />
     )
   }
   if (opened.kind === 'checkIn') {
     return (
       <CheckInScreen
-        eventCheckInHref={eventCheckInPath(locale, opened.eventId)}
+        eventCheckInHref={buildEventCheckInPath(locale, opened.eventId)}
         locale={locale}
         registration={opened.registration}
-        ticketHref={`${ticketPath(locale, code)}?view=ticket`}
+        ticketHref={`${buildTicketPath(locale, code)}?view=ticket`}
       />
     )
   }
   const { location, owner, registration, waiver, wallet } = opened
-  const { site } = await pravahaOf(config)
+  const { site } = await loadPravahaConfig(config)
   return (
     <Ticket
       {...{ code, currency, locale, location, registration, waiver, wallet }}
@@ -137,13 +144,13 @@ export async function CheckInPage({
  * desk the reader works; one house opens straight onto its day.
  */
 export async function StayCheckInPage({ config, params }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
-  const req = await checkInRequest(config, locale)
-  const houses = await asCheckInPage(housesOf(req), {
-    here: stayCheckInPath(locale),
+  const locale = await requireLocale(config, (await params).locale)
+  const req = await createCheckInRequest(config, locale)
+  const houses = await handleCheckInRefusal(getHouses(req), {
+    here: buildStayCheckInPath(locale),
     req,
   })
-  if (houses.length === 1) redirect(houseDayPath(locale, houses[0]!.id))
+  if (houses.length === 1) redirect(buildHouseDayPath(locale, houses[0]!.id))
   return (
     <StayCheckInHome
       houses={houses.map(({ id, name }) => ({ id, name }))}
@@ -162,19 +169,22 @@ export async function HouseDayPage({
   searchParams,
 }: ViewArgs<{ house: string; locale: string }>) {
   const { house, locale: raw } = await params
-  const day = searchParam((await searchParams)?.day) ?? undefined
-  const locale = await localeIn(config, raw)
-  const req = await checkInRequest(config, locale)
-  const shown = await asCheckInPage(houseDay({ day, houseId: house, req }), {
-    here: houseDayPath(locale, house),
-    req,
-  })
+  const day = getSearchParam((await searchParams)?.day) ?? undefined
+  const locale = await requireLocale(config, raw)
+  const req = await createCheckInRequest(config, locale)
+  const shown = await handleCheckInRefusal(
+    getHouseDay({ day, houseId: house, req }),
+    {
+      here: buildHouseDayPath(locale, house),
+      req,
+    },
+  )
   return (
     <HouseDayView
       day={shown}
-      checkInHref={stayCheckInPath(locale)}
+      checkInHref={buildStayCheckInPath(locale)}
       locale={locale}
-      today={dayInZone(new Date(), shown.house.timeZone)}
+      today={getDayInZone(new Date(), shown.house.timezone)}
     />
   )
 }
@@ -189,17 +199,17 @@ export async function HouseStayPage({
   params,
 }: ViewArgs<{ house: string; locale: string; stay: string }>) {
   const { house, locale: raw, stay: stayId } = await params
-  const locale = await localeIn(config, raw)
-  const req = await checkInRequest(config, locale)
-  const stay = await asCheckInPage(houseStay(req, stayId), {
-    here: houseStayPath(locale, house, stayId),
+  const locale = await requireLocale(config, raw)
+  const req = await createCheckInRequest(config, locale)
+  const stay = await handleCheckInRefusal(getHouseStay(req, stayId), {
+    here: buildHouseStayPath(locale, house, stayId),
     req,
   })
   if (stay.house.id !== house) notFound()
   return (
     <HouseStaySheet
-      dayHref={houseDayPath(locale, house)}
-      giftsRecorded={Boolean(giftRecorderOf(req.payload))}
+      dayHref={buildHouseDayPath(locale, house)}
+      donationsRecorded={Boolean(getDonationRecorder(req.payload))}
       locale={locale}
       stay={stay}
     />

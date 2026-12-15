@@ -7,10 +7,10 @@
 //
 // So every `Response.json(…)` and `NextResponse.json(…)` in the packages'
 // and the app's source answers with one of:
-//   - `readAsCaller(…)` or a Local API read with `overrideAccess: false`,
+//   - `getDocumentAsCaller(…)` or a Local API read with `overrideAccess: false`,
 //     the document as the caller may read it, or
-//     `checkInAnswer(…)` and `checkInAnswerForCode(…)`, the reservation desk's
-//     view of a registration, or `houseDay(…)` and `houseStay(…)`, the
+//     `getCheckInAnswer(…)` and `getCheckInAnswerByCode(…)`, the reservation desk's
+//     view of a registration, or `getHouseDay(…)` and `getHouseStay(…)`, the
 //     house desk's view of a day and of a stay, or a
 //     `??` between such answers and a literal;
 //   - an object or array literal, whose spreads are themselves such
@@ -47,11 +47,11 @@ const GENERATED = [
 
 /** The answers made for a caller: Pravaha's, in `@pravahaone/core/db` and the reservation module. */
 const ANSWERS = new Set([
-  'readAsCaller',
-  'checkInAnswer',
-  'checkInAnswerForCode',
-  'houseDay',
-  'houseStay',
+  'getDocumentAsCaller',
+  'getCheckInAnswer',
+  'getCheckInAnswerByCode',
+  'getHouseDay',
+  'getHouseStay',
 ])
 
 /** Payload's Local API operations, each of which hands back documents. */
@@ -127,7 +127,7 @@ const binds = (binding, name) =>
  * declared before `at` in its function; a destructured name, with what it
  * was destructured from.
  */
-const declarationOf = (identifier, at) => {
+const getDeclaration = (identifier, at) => {
   let scope = at.parent
   while (scope && !ts.isFunctionLike(scope) && !ts.isSourceFile(scope)) {
     scope = scope.parent
@@ -181,7 +181,7 @@ const holdsDocument = (node, at, depth = 0) => {
     return awaited || isLocalApiCall(value)
   }
   if (ts.isIdentifier(value)) {
-    const initializer = declarationOf(value, at)
+    const initializer = getDeclaration(value, at)
     return initializer ? holdsDocument(initializer, at, depth + 1) : false
   }
   return false
@@ -235,7 +235,7 @@ const isSafeAnswer = (node, at, depth = 0) => {
     )
   }
   if (ts.isIdentifier(value)) {
-    const initializer = declarationOf(value, at)
+    const initializer = getDeclaration(value, at)
     return initializer ? isSafeAnswer(initializer, at, depth + 1) : false
   }
   return false
@@ -279,7 +279,7 @@ const findingsIn = (text, file) => {
       if (answer && !isSafeAnswer(answer, node) && !marked(node, sf, lines)) {
         const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf))
         findings.push(
-          `${file}:${line + 1}: answers with ${answer.getText(sf).replace(/\s+/g, ' ').slice(0, 60)}: answer with readAsCaller or a projection, or say why it names no account (// answer: …)`,
+          `${file}:${line + 1}: answers with ${answer.getText(sf).replace(/\s+/g, ' ').slice(0, 60)}: answer with getDocumentAsCaller or a projection, or say why it names no account (// answer: …)`,
         )
       }
     }
@@ -333,7 +333,7 @@ const CASES = [
   ],
   [
     'the document as the caller may read it',
-    `const h = async (req) => Response.json(await readAsCaller(req, 'registrations', 1))`,
+    `const h = async (req) => Response.json(await getDocumentAsCaller(req, 'registrations', 1))`,
     0,
   ],
   [
@@ -348,7 +348,7 @@ const CASES = [
   ],
   [
     'a spread of the caller’s read, with a fallback',
-    `const h = async (req, registration) => { const answer = (await readAsCaller(req, 'registrations', registration.id)) ?? (await checkInAnswer(req, registration.id)); return Response.json({ ...answer, checkoutUrl: null }) }`,
+    `const h = async (req, registration) => { const answer = (await getDocumentAsCaller(req, 'registrations', registration.id)) ?? (await getCheckInAnswer(req, registration.id)); return Response.json({ ...answer, checkoutUrl: null }) }`,
     0,
   ],
   [

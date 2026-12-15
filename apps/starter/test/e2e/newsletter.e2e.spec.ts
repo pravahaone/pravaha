@@ -68,7 +68,7 @@ test.describe('newsletter', () => {
   let postId: string
   let subscribed = false
 
-  const issuesOf = (id: string) =>
+  const getIssues = (id: string) =>
     payload.find({
       collection: 'issues',
       where: { 'source.value': { equals: id } },
@@ -251,7 +251,7 @@ test.describe('newsletter', () => {
       locale: 'en',
       overrideAccess: true,
     })
-    expect((await issuesOf(postId)).totalDocs).toBe(0)
+    expect((await getIssues(postId)).totalDocs).toBe(0)
 
     const before = Date.now()
     await payload.update({
@@ -261,7 +261,7 @@ test.describe('newsletter', () => {
       overrideAccess: true,
     })
 
-    const first = await issuesOf(postId)
+    const first = await getIssues(postId)
     expect(first.totalDocs).toBe(1)
     const issue = first.docs[0]!
     expect(issue.status).toBe('scheduled')
@@ -287,13 +287,13 @@ test.describe('newsletter', () => {
       locale: 'es',
       overrideAccess: true,
     })
-    expect((await issuesOf(postId)).totalDocs).toBe(1)
+    expect((await getIssues(postId)).totalDocs).toBe(1)
   })
 
   test('the issue reaches the subscriber as a rendered message in their language, with the content as of the send', async () => {
     test.skip(!subscribed, 'needs the subscriber the first test confirms')
 
-    const [issue] = (await issuesOf(postId)).docs
+    const [issue] = (await getIssues(postId)).docs
     const before = mailSink.latestFor(email)?.file
 
     // The job is queued behind the cancel window and the runner leaves it
@@ -407,7 +407,7 @@ test.describe('newsletter', () => {
     await page.getByRole('button', { name: 'Send again', exact: true }).click()
     await expect(page.getByText(/^Scheduled\. It mails at /)).toBeVisible()
 
-    const issues = await issuesOf(postId)
+    const issues = await getIssues(postId)
     expect(issues.totalDocs).toBe(2)
     expect(issues.docs.find((doc) => doc.kind === 'resend')).toMatchObject({
       reason: 'The link was wrong.',
@@ -422,7 +422,7 @@ test.describe('newsletter', () => {
     await expect(
       page.getByText('Cancelled. Nothing will be sent.'),
     ).toBeVisible()
-    expect((await issuesOf(postId)).totalDocs).toBe(1)
+    expect((await getIssues(postId)).totalDocs).toBe(1)
   })
 
   test('staff preview the mail and send a test of it to their own address', async ({
@@ -457,7 +457,7 @@ test.describe('newsletter', () => {
       )
       .toBe(1)
     // A test schedules nothing for subscribers.
-    expect((await issuesOf(postId)).totalDocs).toBe(1)
+    expect((await getIssues(postId)).totalDocs).toBe(1)
   })
 
   test('an author sees how the send works, not what was sent, and is not offered to send again', async ({

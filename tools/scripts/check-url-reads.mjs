@@ -10,7 +10,7 @@
 // (`location.search`, `location.href`, `document.URL`; assigning
 // `location.href` navigates and is no read) follows no navigation and
 // differs between the server's render and the browser's first, so it is
-// refused but for `PAST_THE_ROUTER`, where each names why. Both lists may
+// refused but for `AFTER_ROUTER`, where each names why. Both lists may
 // only fall: a new use is refused, and a use that has gone must be taken
 // off its list. The generated better-auth-ui items are not read: they read
 // `window.location.search` three times (the reset-password token twice,
@@ -61,7 +61,7 @@ const ALLOWED = {
   'packages/next/src/store/add-to-cart-section.tsx': 'the variant it selects',
 }
 
-const PAST_THE_ROUTER = {
+const AFTER_ROUTER = {
   // Mounted in the site shell, on every page, prerendered ones included: a
   // failed email link's `?error=` is read once the page has hydrated, so
   // no page waits on the query to render.
@@ -105,7 +105,7 @@ for (const file of roots.flatMap((dir) => sources(dir))) {
   )
   if (ADDRESS_READ.test(unquoted)) {
     readsPast.add(path)
-    if (!(path in PAST_THE_ROUTER)) {
+    if (!(path in AFTER_ROUTER)) {
       findings.push(
         `${path}: reads the address past the router; read the query in the page from searchParams, or with useSearchParams`,
       )
@@ -124,10 +124,10 @@ for (const path of Object.keys(ALLOWED)) {
     findings.push(`${path}: no longer reads the query; take it off ALLOWED`)
   }
 }
-for (const path of Object.keys(PAST_THE_ROUTER)) {
+for (const path of Object.keys(AFTER_ROUTER)) {
   if (!readsPast.has(path)) {
     findings.push(
-      `${path}: no longer reads the address; take it off PAST_THE_ROUTER`,
+      `${path}: no longer reads the address; take it off AFTER_ROUTER`,
     )
   }
 }
@@ -139,7 +139,7 @@ const APPS = readdirSync(join(ROOT, 'apps'))
   .filter((dir) => existsSync(dir))
 const withoutComments = (text) =>
   text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1')
-const dynamicOf = (file) =>
+const getDynamic = (file) =>
   existsSync(file)
     ? withoutComments(readFileSync(file, 'utf8')).match(
         /export const dynamic\s*=\s*'([a-z-]+)'/,
@@ -155,13 +155,13 @@ for (const [APP, file] of APPS.flatMap((app) =>
   const page = withoutComments(readFileSync(file, 'utf8'))
   if (!/\bsearchParams\b/.test(page) && !READING_FACTORIES.test(page)) continue
   pagesReading += 1
-  let forcedBy = dynamicOf(file) === 'force-static' ? file : undefined
+  let forcedBy = getDynamic(file) === 'force-static' ? file : undefined
   for (
     let dir = dirname(file);
     !forcedBy && dir.startsWith(APP);
     dir = dirname(dir)
   ) {
-    if (dynamicOf(join(dir, 'layout.tsx')) === 'force-static')
+    if (getDynamic(join(dir, 'layout.tsx')) === 'force-static')
       forcedBy = join(dir, 'layout.tsx')
   }
   if (forcedBy) {

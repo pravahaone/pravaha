@@ -4,7 +4,7 @@ import { useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 
 import {
-  authErrorMessage,
+  formatAuthErrorMessage,
   type AuthClientError,
 } from '@pravahaone/payload-profile/lib'
 
@@ -18,7 +18,7 @@ export const useAuthErrorMessage = () => {
 
   return useCallback(
     (error: AuthClientError, fallback: string) =>
-      authErrorMessage(
+      formatAuthErrorMessage(
         error,
         fallback,
         (key) => t(key as Parameters<typeof t>[0]),

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { testWalletOptions } from '@pravahaone/payload-reservation/testing'
+import { createTestWalletOptions } from '@pravahaone/payload-reservation/testing'
 
 /**
  * The site's phone wallets, built from its `.env` at import: each
@@ -28,7 +28,7 @@ afterEach(() => {
 })
 
 describe('the wallets', () => {
-  const wallet = testWalletOptions()
+  const wallet = createTestWalletOptions()
   const appleEnv = () => ({
     APPLE_WALLET_CERTIFICATE: Buffer.from(wallet.apple.certificate).toString(
       'base64',

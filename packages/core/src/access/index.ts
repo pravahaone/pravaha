@@ -1,37 +1,37 @@
 export { anyone } from './anyone'
 export {
   audiencesByRoles,
-  audienceAccessValue,
-  accessValues,
-  accessValuesPassed,
+  getAudienceAccessValue,
+  getAccessValues,
+  getPassedAccessValues,
   type Audience,
 } from './audiences'
 export { auditAccess } from './audit'
 export { nobody } from './nobody'
 export {
-  capabilityAccess,
-  declarationOf,
-  declared,
-  ownerAccess,
-  publicAccess,
-  publishedAccess,
+  attachCapabilityDeclaration,
+  getAccessDeclaration,
+  attachAccessDeclaration,
+  attachOwnerDeclaration,
+  attachPublicDeclaration,
+  attachPublishedDeclaration,
 } from './declare'
 export { can, canFieldLevel } from './can'
 export {
-  permissionHelpers,
-  fromRoles,
+  createPermissionHelpers,
+  createRolePermissions,
   type CapabilityRequest,
   type Permission,
   type ScopedPermission,
 } from './capability-helpers'
 export {
-  accessOf,
+  getAccessRegistry,
   ASSIGN_ROLES_CAPABILITY,
-  capabilitiesOf,
-  capabilityScope,
+  getCapabilities,
+  getCapabilityScope,
   createAccessRegistry,
   declareCapabilities,
-  declaredAudiences,
+  getDeclaredAudiences,
   declareRoles,
   MEDIA_MANAGE_CAPABILITY,
   MEDIA_UPLOAD_CAPABILITY,
@@ -39,31 +39,31 @@ export {
   REMOVE_ACCOUNTS_CAPABILITY,
   RUN_JOBS_CAPABILITY,
   SITE_IDENTITY_CAPABILITY,
-  grantsOf,
-  idsOf,
-  rolesHeld,
-  rolesInForce,
+  getGrants,
+  getIds,
+  getRolesHeld,
+  getRolesInForce,
   SUPERUSER_ROLE,
-  undeclaredGrants,
-  userCan,
-  userCanAll,
-  userCanAny,
-  userHoldsCapability,
-  userIsSuperuser,
-  userHasPermissionIn,
+  getUndeclaredGrants,
+  hasCapability,
+  hasEveryCapability,
+  hasAnyCapability,
+  hasGrantedCapability,
+  isSuperuser,
+  hasCapabilityInModule,
 } from './capabilities'
 export { CORE_CAPABILITIES, CORE_ROLES } from './core-roles'
 export {
-  createUsers,
-  createPersonField,
-  readGrantsField,
-  readUsers,
-  readPersonField,
-  updateUsers,
-  userCanFindUsers,
-  userCanReadUsers,
+  canCreateUsers,
+  canCreatePersonField,
+  canReadGrantsField,
+  canReadUsers,
+  canReadPersonField,
+  canUpdateUsers,
+  canFindOtherUsers,
+  canReadOtherUsers,
 } from './users'
-export { defaultAccessVerdict } from './default-access'
+export { getDefaultAccessVerdict } from './default-access'
 export type {} from './default-access'
 export type {
   AccessRegistry,
@@ -73,5 +73,5 @@ export type {
   RoleInput,
 } from './capabilities'
 export { published } from './published'
-export { publishedWhere } from '@pravahaone/shared/payload'
+export { buildPublishedWhere } from '@pravahaone/shared/payload'
 export type { BooleanAccess } from './types'

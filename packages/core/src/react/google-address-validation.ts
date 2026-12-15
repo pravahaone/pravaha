@@ -4,7 +4,7 @@ import {
   type AddressValidationResult,
 } from '@pravahaone/payload-fields/address/react'
 
-import { billedSwitch } from '../env/parsers'
+import { isExactlyTrue } from '../env/parsers'
 
 export type { AddressInput }
 
@@ -18,5 +18,5 @@ export const validateAddress = (
 ): Promise<AddressValidationResult> =>
   validateWith(input, {
     apiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY,
-    uspsCass: billedSwitch(process.env.NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS),
+    uspsCass: isExactlyTrue(process.env.NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS),
   })

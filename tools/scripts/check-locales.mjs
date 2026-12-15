@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url'
 import { packageDirs } from './lib/guarded.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-const { messageDirFindings } = await import(
+const { checkMessageDir } = await import(
   path.join(root, 'packages/core/src/cli/message-check.ts')
 )
 
@@ -39,7 +39,7 @@ const findings = []
 // carry no English; `payload locales:check` holds them.
 const dirs = packageDirs(root).flatMap((dir) => messageDirs(dir))
 for (const dir of dirs) {
-  for (const finding of messageDirFindings(dir)) {
+  for (const finding of checkMessageDir(dir)) {
     findings.push(`${path.relative(root, dir)}/${finding}`)
   }
 }

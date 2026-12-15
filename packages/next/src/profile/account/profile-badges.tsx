@@ -10,7 +10,7 @@ import {
   TooltipTrigger,
 } from '@pravahaone/ui/components/ui/tooltip'
 
-import { NavIcon } from '../nav-icon'
+import { NamedIcon } from '../named-icon'
 import { useAccountNudges } from './account-nudges-context'
 
 /**
@@ -42,7 +42,7 @@ export const ProfileBadges = ({ className }: { className?: string }) => {
                   />
                 }
               >
-                <NavIcon name={badge.icon} />
+                <NamedIcon name={badge.icon} />
                 {t(badge.label as Parameters<typeof t>[0], values)}
                 <span className="sr-only">
                   {t(badge.description as Parameters<typeof t>[0], values)}

@@ -31,7 +31,7 @@ const DECLARATION = Symbol.for('pravaha.access.declaration')
 type Declared = { [DECLARATION]?: AccessDeclaration }
 
 /** Attaches `declaration` to `fn` and returns it, for a helper that makes access functions. */
-export const declared = <F extends object>(
+export const attachAccessDeclaration = <F extends object>(
   fn: F,
   declaration: AccessDeclaration,
 ): F => {
@@ -45,33 +45,35 @@ export const declared = <F extends object>(
 }
 
 /** The declaration an access function carries, or none. */
-export const declarationOf = (fn: unknown): AccessDeclaration | undefined =>
+export const getAccessDeclaration = (
+  fn: unknown,
+): AccessDeclaration | undefined =>
   fn && typeof fn === 'function' ? (fn as Declared)[DECLARATION] : undefined
 
 /** A rule that answers `true` for everyone, declared as such. */
-export const publicAccess = <F extends object>(fn: F): F =>
-  declared(fn, { kind: 'public' })
+export const attachPublicDeclaration = <F extends object>(fn: F): F =>
+  attachAccessDeclaration(fn, { kind: 'public' })
 
 /** A rule over the person's capabilities, declared with them. */
-export const capabilityAccess = <F extends object>(
+export const attachCapabilityDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
-): F => declared(fn, { capabilities, kind: 'capability' })
+): F => attachAccessDeclaration(fn, { capabilities, kind: 'capability' })
 
 /** A rule over the owner's rows or the person's capabilities, declared with them. */
-export const ownerAccess = <F extends object>(
+export const attachOwnerDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
-): F => declared(fn, { capabilities, kind: 'owner' })
+): F => attachAccessDeclaration(fn, { capabilities, kind: 'owner' })
 
 /** A rule that shows anyone what is published and holders of the capabilities everything. */
-export const publishedAccess = <F extends object>(
+export const attachPublishedDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
-): F => declared(fn, { capabilities, kind: 'published' })
+): F => attachAccessDeclaration(fn, { capabilities, kind: 'published' })
 
 /** The capabilities a declaration names, read now from `access`. */
-export const declaredCapabilities = (
+export const resolveDeclaredCapabilities = (
   capabilities: DeclaredCapabilities,
   access: AccessRegistry,
 ): readonly string[] =>

@@ -10,7 +10,7 @@ import {
   pruneInventory,
   type EndpointEntry,
 } from '../access/endpoint-audit'
-import { pravahaRegistry } from '../plugin/registry'
+import { requirePravahaRegistry } from '../plugin/registry'
 
 const DEFAULT_ALLOWANCE = 'access-check.json'
 const DEFAULT_ENDPOINTS = 'access-endpoints.json'
@@ -18,7 +18,9 @@ const DEFAULT_ENDPOINTS = 'access-endpoints.json'
 /** The findings a site carries today, by operation, as the file holds them. */
 type Allowance = Record<string, string>
 
-const whoOf = (entry: EndpointEntry | undefined): string | undefined =>
+const formatEndpointCaller = (
+  entry: EndpointEntry | undefined,
+): string | undefined =>
   typeof entry === 'object' ? `${entry.who} (when ${entry.when})` : entry
 
 const readAllowance = (path: string): Allowance =>
@@ -27,7 +29,7 @@ const readAllowance = (path: string): Allowance =>
 /** Who may call each endpoint the site mounts, as its file says. */
 type EndpointInventory = Record<string, EndpointEntry>
 
-const asAllowance = (findings: readonly AccessFinding[]): Allowance =>
+const buildAllowance = (findings: readonly AccessFinding[]): Allowance =>
   Object.fromEntries(
     findings
       .map((finding) => [finding.operation, finding.detail] as const)
@@ -123,7 +125,7 @@ export const accessCheck = defineCLICommand({
   }),
   handler: async ({ args, getConfig, isJSON }) => {
     const config = await getConfig()
-    const registry = pravahaRegistry(config)
+    const registry = requirePravahaRegistry(config)
     const { entries, findings } = auditAccess(
       registry.access,
       registry.defaultAccess.own,
@@ -156,7 +158,7 @@ export const accessCheck = defineCLICommand({
     if (args.prune && !args.write) {
       writeFileSync(path, `${JSON.stringify(allowance, null, 2)}\n`)
     }
-    const current = asAllowance(findings)
+    const current = buildAllowance(findings)
 
     const fresh = Object.entries(current).filter(
       ([operation, detail]) => allowance[operation] !== detail,
@@ -184,7 +186,7 @@ export const accessCheck = defineCLICommand({
         }
         for (const endpoint of registry.endpoints) {
           process.stdout.write(
-            `${endpoint.padEnd(60)} ${whoOf(inventory[endpoint]) ?? '(not listed)'}\n`,
+            `${endpoint.padEnd(60)} ${formatEndpointCaller(inventory[endpoint]) ?? '(not listed)'}\n`,
           )
         }
       }

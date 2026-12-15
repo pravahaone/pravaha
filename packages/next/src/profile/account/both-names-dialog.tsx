@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { Pencil } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { formError, FormRefusal } from '@pravahaone/core/react'
+import { getFormErrorMessage, FormRefusal } from '@pravahaone/core/react'
 import { setNames } from '@pravahaone/payload-profile/client/react'
 import type { User } from '@pravahaone/payload-profile/types'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
@@ -117,7 +117,7 @@ export const BothNamesDialog = ({
             </div>
           </div>
 
-          <FormStatus error={formError(save.error, t('failed'))} />
+          <FormStatus error={getFormErrorMessage(save.error, t('failed'))} />
 
           <DialogFooter>
             <Button disabled={save.isPending} type="submit">

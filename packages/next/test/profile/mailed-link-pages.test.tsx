@@ -5,7 +5,7 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { ConfirmAccountDeletionClient } from '../../src/profile/account/confirm-account-deletion-client'
 import { ConfirmMergeClient } from '../../src/profile/account/confirm-merge-client'
@@ -35,7 +35,7 @@ vi.mock('@pravahaone/payload-profile/client/react', async () => {
   }
 })
 
-const messages = (await profileMessages('en')) as AbstractIntlMessages
+const messages = (await getProfileMessages('en')) as AbstractIntlMessages
 
 let container: HTMLDivElement
 let root: Root

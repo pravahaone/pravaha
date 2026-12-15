@@ -4,16 +4,16 @@ import type { SanitizedConfig } from 'payload'
 
 import {
   createAccessRegistry,
-  permissionHelpers,
-  declarationOf,
+  createPermissionHelpers,
+  getAccessDeclaration,
   declareCapabilities,
   declareRoles,
-  fromRoles,
+  createRolePermissions,
   type CapabilityRequest,
   type Permission,
 } from '../src/access'
 
-describe('permissionHelpers()', () => {
+describe('createPermissionHelpers()', () => {
   const PERMISSIONS = {
     manageOrders: 'shop.orders',
     manageInventory: 'shop.stock',
@@ -28,7 +28,7 @@ describe('permissionHelpers()', () => {
       },
       user,
     }) as CapabilityRequest
-  const { can, canFieldLevel, hasAnyPermission } = permissionHelpers(
+  const { can, canFieldLevel, hasAnyPermission } = createPermissionHelpers(
     PERMISSIONS,
     (config) => (config.custom as { access: ShopAccess }).access,
   )
@@ -89,11 +89,11 @@ describe('permissionHelpers()', () => {
   it('builds collection and field rules that declare the capabilities they ask about', async () => {
     const rule = can('shop.orders', 'shop.stock')
     const field = canFieldLevel('shop.orders')
-    expect(declarationOf(rule)).toEqual({
+    expect(getAccessDeclaration(rule)).toEqual({
       capabilities: ['shop.orders', 'shop.stock'],
       kind: 'capability',
     })
-    expect(declarationOf(field)).toEqual({
+    expect(getAccessDeclaration(field)).toEqual({
       capabilities: ['shop.orders'],
       kind: 'capability',
     })
@@ -104,7 +104,7 @@ describe('permissionHelpers()', () => {
   })
 })
 
-describe('fromRoles()', () => {
+describe('createRolePermissions()', () => {
   const registry = createAccessRegistry()
   declareRoles(registry, 'shop', [
     {
@@ -120,7 +120,9 @@ describe('fromRoles()', () => {
       user,
     } as CapabilityRequest,
   })
-  const { manageOrders } = fromRoles({ manageOrders: 'shop.orders' })
+  const { manageOrders } = createRolePermissions({
+    manageOrders: 'shop.orders',
+  })
 
   it('answers each permission from the roles on the request’s config, and refuses every one when pravaha() is not configured', () => {
     const underPravaha = { pravaha: { access: registry } }
@@ -131,7 +133,7 @@ describe('fromRoles()', () => {
   })
 })
 
-describe('fromRoles() by location', () => {
+describe('createRolePermissions() by location', () => {
   const registry = createAccessRegistry()
   declareCapabilities(registry, 'inn', [
     { key: 'inn.coordinate', description: 'Confirm stays.', scope: 'location' },
@@ -165,11 +167,11 @@ describe('fromRoles() by location', () => {
   const at = (...locations: unknown[]) => ({
     grants: [{ locations, role: 'inn:coordinator' }],
   })
-  const byLocation = fromRoles(
+  const byLocation = createRolePermissions(
     { coordinates: 'inn.coordinate', opensPanel: 'inn.panel' },
     { byLocation: ['coordinates'] },
   )
-  const plain = fromRoles({ coordinates: 'inn.coordinate' })
+  const plain = createRolePermissions({ coordinates: 'inn.coordinate' })
 
   it('answers where a per-location grant holds, everywhere for a site-wide one, and nowhere for one naming no location', () => {
     expect(byLocation.coordinates(asking(at('a', { id: 'b' })))).toEqual([

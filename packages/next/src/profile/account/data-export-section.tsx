@@ -1,6 +1,6 @@
 import { useTranslations } from 'next-intl'
 
-import { dataExportUrl } from '@pravahaone/payload-profile/api'
+import { getDataExportUrl } from '@pravahaone/payload-profile/api'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import { SecurityCard } from './security-card'
@@ -13,7 +13,7 @@ export const DataExportLink = () => {
     <a
       className={buttonVariants({ size: 'sm', variant: 'outline' })}
       download
-      href={dataExportUrl()}
+      href={getDataExportUrl()}
     >
       {t('action')}
     </a>

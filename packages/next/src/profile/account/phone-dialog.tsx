@@ -5,7 +5,7 @@ import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -178,7 +178,9 @@ export const PhoneDialog = ({
             </div>
           </div>
 
-          <FormStatus error={formError(save.error, t('unreachable'))} />
+          <FormStatus
+            error={getFormErrorMessage(save.error, t('unreachable'))}
+          />
 
           <DialogFooter>
             <Button disabled={save.isPending || atCap} type="submit">

@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
 import { CMSLink } from '../../link'
-import type { ListingViewProps } from '../item'
+import type { ListingViewProps } from '../listing-view-props'
 
 /** The map itself, loaded with MapLibre only once a visitor asks for it. */
 const MapCanvas = dynamic(() => import('./map-canvas'), {
@@ -21,7 +21,7 @@ const MapCanvas = dynamic(() => import('./map-canvas'), {
  * Returns the host the base map is drawn from, as a visitor is told before
  * it loads.
  */
-const hostOf = (style: string): string => {
+const getHost = (style: string): string => {
   try {
     return new URL(style).host
   } catch {
@@ -81,7 +81,7 @@ export function MapView({ items, map }: ListingViewProps) {
             {t('show')}
           </Button>
           <p className="max-w-prose text-sm text-muted-foreground">
-            {t('loadsFrom', { host: hostOf(map.style) })}
+            {t('loadsFrom', { host: getHost(map.style) })}
           </p>
         </div>
       )}

@@ -1,20 +1,23 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { getSiteFormatter, type SiteFormatter } from '@pravahaone/next/content'
 import {
-  eventCheckInPath,
+  buildEventCheckInPath,
   type CheckInEvent,
 } from '@pravahaone/payload-reservation/lib'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
-import { CodeJump } from './code-jump'
+import { TicketCodeLookup } from './ticket-code-lookup'
 
 /** Returns a day on the event's own clock. */
 const dateLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
-  format.dateTime(new Date(iso), zoneOptions({ dateStyle: 'medium' }, timeZone))
+  format.dateTime(
+    new Date(iso),
+    buildDateTimeFormatOptions({ dateStyle: 'medium' }, timeZone),
+  )
 
 /**
  * The desk's front page: the events that are on or
@@ -26,7 +29,10 @@ export async function CheckInHome({
   events,
   locale,
 }: {
-  /** The site's country (`siteCountryOf`), which dates are written in with the page's language. */
+  /**
+   * The site's country (`getSiteCountry`), which dates are written in with
+   * the page's language.
+   */
   country?: string
   events: CheckInEvent[]
   locale: string
@@ -38,7 +44,7 @@ export async function CheckInHome({
     <article className="flex flex-col gap-6" data-quiet-chrome>
       <PageHeader lede={t('homeLede')} title={t('home')} />
       <Section as="div" flush="top">
-        <CodeJump label={t('codeJump')} locale={locale} />
+        <TicketCodeLookup label={t('codeJump')} locale={locale} />
       </Section>
       <Section as="div">
         {events.length === 0 ? (
@@ -49,18 +55,18 @@ export async function CheckInHome({
               <li key={event.id}>
                 <Link
                   className="font-medium underline"
-                  href={eventCheckInPath(locale, event.id)}
+                  href={buildEventCheckInPath(locale, event.id)}
                 >
                   {event.title}
                 </Link>
                 {event.firstStart ? (
                   <span className="text-muted-foreground">
                     {' '}
-                    · {dateLabel(event.firstStart, format, event.timeZone)}
+                    · {dateLabel(event.firstStart, format, event.timezone)}
                     {event.lastEnd &&
-                    dateLabel(event.lastEnd, format, event.timeZone) !==
-                      dateLabel(event.firstStart, format, event.timeZone)
-                      ? ` – ${dateLabel(event.lastEnd, format, event.timeZone)}`
+                    dateLabel(event.lastEnd, format, event.timezone) !==
+                      dateLabel(event.firstStart, format, event.timezone)
+                      ? ` – ${dateLabel(event.lastEnd, format, event.timezone)}`
                       : ''}
                   </span>
                 ) : null}

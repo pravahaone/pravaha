@@ -4,7 +4,7 @@ import type { RouteArgs } from '@pravahaone/next/views'
 import {
   generateSitePageMetadata,
   SitePage,
-  sitePageParams,
+  generateSitePageParams,
 } from '@pravahaone/next/views/content'
 
 import { sections } from '@/renderers'
@@ -18,7 +18,7 @@ export const revalidate = 3600
 
 type Args = RouteArgs<{ locale: string; slug?: string[] }>
 
-export const generateStaticParams = () => sitePageParams(config)
+export const generateStaticParams = () => generateSitePageParams(config)
 
 export const generateMetadata = ({ params }: Args) =>
   generateSitePageMetadata({ config, params })

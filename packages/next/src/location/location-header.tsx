@@ -1,11 +1,11 @@
 import { getTranslations } from 'next-intl/server'
 
-import { serverUrl } from '@pravahaone/core/env'
+import { getServerUrl } from '@pravahaone/core/env'
 import {
-  appleMapsUrl,
-  googleMapsUrl,
-  jsonLdScript,
-  openStreetMapUrl,
+  buildAppleMapsUrl,
+  buildGoogleMapsUrl,
+  serializeJsonLd,
+  buildOpenStreetMapUrl,
 } from '@pravahaone/core/lib'
 import {
   DirectionsLink,
@@ -13,9 +13,9 @@ import {
   PostalAddress,
 } from '@pravahaone/core/react'
 import {
-  addressOf,
-  locationPath,
-  placeJsonLd,
+  getAddress,
+  buildLocationPath,
+  buildPlaceJsonLd,
   VCARD_SEGMENT,
 } from '@pravahaone/payload-location/lib'
 import type { Location } from '@pravahaone/payload-location/types'
@@ -61,11 +61,12 @@ export async function LocationHeader({
   pageUrl,
 }: Props) {
   const t = await getTranslations({ locale, namespace: 'location' })
-  const address = addressOf(location)
+  const address = getAddress(location)
   const phones = location.phones ?? []
   const hours = location.hours ?? []
   const url =
-    pageUrl ?? `${serverUrl()}${locationPath(locale, location.slug ?? '')}`
+    pageUrl ??
+    `${getServerUrl()}${buildLocationPath(locale, location.slug ?? '')}`
   if (!address && phones.length === 0 && hours.length === 0) return null
 
   return (
@@ -73,8 +74,8 @@ export async function LocationHeader({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: jsonLdScript(
-            placeJsonLd({ ...location, image: imageUrl, url }),
+          __html: serializeJsonLd(
+            buildPlaceJsonLd({ ...location, image: imageUrl, url }),
           ),
         }}
       />
@@ -85,10 +86,10 @@ export async function LocationHeader({
             <PostalAddress address={address} />
             <div>
               <DirectionsLink
-                appleUrl={appleMapsUrl(address)}
-                googleUrl={googleMapsUrl(address)}
+                appleUrl={buildAppleMapsUrl(address)}
+                googleUrl={buildGoogleMapsUrl(address)}
                 label={t('directions')}
-                openStreetMapUrl={openStreetMapUrl(address)}
+                openStreetMapUrl={buildOpenStreetMapUrl(address)}
               />
             </div>
           </div>
@@ -135,7 +136,7 @@ export async function LocationHeader({
       <div className="mt-6">
         <a
           className="text-sm text-muted-foreground underline transition-colors hover:text-foreground"
-          href={`${locationPath(locale, location.slug ?? '')}/${VCARD_SEGMENT}`}
+          href={`${buildLocationPath(locale, location.slug ?? '')}/${VCARD_SEGMENT}`}
         >
           {t('saveContact')}
         </a>

@@ -10,7 +10,7 @@ export {
   LoginPage,
   generateLoginViewMetadata,
   LoginViewPage,
-  loginViewParams,
+  generateLoginViewParams,
 } from './auth'
 export {
   generateTwoFactorResetMetadata,

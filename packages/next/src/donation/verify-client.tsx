@@ -5,7 +5,7 @@ import { useTimeZone, useTranslations } from 'next-intl'
 import { useReaderZone } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
 import { useLetterVerification } from '@pravahaone/payload-donation/client/react'
-import { giftZoneOf } from '@pravahaone/payload-donation/lib'
+import { getDonationTimezone } from '@pravahaone/payload-donation/lib'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 /**
@@ -80,8 +80,8 @@ export const VerifyClient = ({ code }: { code: string }) => {
             <dd className="text-base font-medium">
               {format.dateTime(new Date(String(result.date)), {
                 dateStyle: 'long',
-                timeZone: giftZoneOf(
-                  { timeZone: result.timeZone as null | string },
+                timeZone: getDonationTimezone(
+                  { timezone: result.timezone as null | string },
                   timeZone,
                 ),
               })}

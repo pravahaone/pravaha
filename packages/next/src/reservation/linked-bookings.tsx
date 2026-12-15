@@ -4,16 +4,16 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import {
-  reportNotRight,
+  reportIncorrectBooking,
   type LinkedBooking,
 } from '@pravahaone/payload-reservation/api'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
@@ -46,7 +46,7 @@ export const LinkedBookings = ({
   const [reported, setReported] = useState<(number | string)[]>([])
   const report = useMutation({
     mutationFn: async (id: number | string) => {
-      const outcome = await reportNotRight(collection, id)
+      const outcome = await reportIncorrectBooking(collection, id)
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('failed')))
       }
@@ -70,11 +70,11 @@ export const LinkedBookings = ({
           const span = format.dateTimeRange(
             new Date(booking.startTime),
             new Date(booking.endTime ?? booking.startTime),
-            zoneOptions(
+            buildDateTimeFormatOptions(
               collection === 'registrations'
                 ? { dateStyle: 'medium', timeStyle: 'short' }
                 : { dateStyle: 'medium' },
-              timeZoneOf(place) ?? siteZone,
+              getLocationTimezone(place) ?? siteZone,
             ),
           )
           const where =
@@ -122,7 +122,9 @@ export const LinkedBookings = ({
           )
         })}
       </ul>
-      <FormStatus error={formError(report.error, tCommon('unreachable'))} />
+      <FormStatus
+        error={getFormErrorMessage(report.error, tCommon('unreachable'))}
+      />
     </SettingsCard>
   )
 }

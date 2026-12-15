@@ -35,7 +35,7 @@ const ENCODERS: Record<string, (image: Sharp) => Sharp> = {
 
 type UploadedFile = NonNullable<PayloadRequest['file']>
 
-const contentsOf = async (file: UploadedFile): Promise<Buffer> => {
+const readUploadContents = async (file: UploadedFile): Promise<Buffer> => {
   if (file.tempFilePath) return readFile(file.tempFilePath)
   if (file.data.length !== file.size) {
     throw new Error(
@@ -46,7 +46,7 @@ const contentsOf = async (file: UploadedFile): Promise<Buffer> => {
 }
 
 /** Sharp's format for the bytes, AVIF told apart from HEIC (both are HEIF). */
-const formatOf = async (input: Buffer): Promise<string | undefined> => {
+const getImageFormat = async (input: Buffer): Promise<string | undefined> => {
   try {
     const { compression, format } = await sharp(input).metadata()
     if (format === 'heif') return compression === 'av1' ? 'heif' : undefined
@@ -62,8 +62,10 @@ const formatOf = async (input: Buffer): Promise<string | undefined> => {
  * color profile; a GIF keeps its frames, and an SVG loses its `metadata`
  * elements. None where its bytes are not an image Sharp re-encodes.
  */
-export const cleaned = async (input: Buffer): Promise<Buffer | undefined> => {
-  const format = await formatOf(input)
+export const stripImageMetadata = async (
+  input: Buffer,
+): Promise<Buffer | undefined> => {
+  const format = await getImageFormat(input)
   // shortcut: drops `metadata` elements only, not comments or editor attributes; parse the XML if those ever matter.
   if (format === 'svg') {
     return Buffer.from(
@@ -94,14 +96,14 @@ const cleanUpload =
     if (operation !== 'create' && operation !== 'update') return
     const file = req.file
     if (!file) return
-    const contents = await contentsOf(file)
+    const contents = await readUploadContents(file)
     // By the bytes, as Payload decides later: a browser may send a photo as
     // `application/octet-stream`, and Payload then keeps it as the image it is.
     if (!file.mimetype.startsWith('image/')) {
-      const format = await formatOf(contents)
+      const format = await getImageFormat(contents)
       if (!format || (format !== 'svg' && !(format in ENCODERS))) return
     }
-    const bytes = await cleaned(contents)
+    const bytes = await stripImageMetadata(contents)
     if (!bytes) {
       throw new APIError(
         req.t('core:storage.imageNotCleaned' as never, { name: file.name }),

@@ -5,7 +5,7 @@ import type { Payload } from 'payload'
 
 import { RenderBlocks } from '../../src/content/blocks/render-blocks'
 import { RenderHero } from '../../src/content/heros/render-hero'
-import { listingView } from '../../src/content/listing/view'
+import { resolveListingView } from '../../src/content/listing/view'
 import { defineRenderers, NO_RENDERERS } from '../../src/content/renderers'
 import { RichText } from '../../src/content/rich-text'
 
@@ -175,12 +175,20 @@ describe('the section registry', () => {
       listingViews: { cards: { default: Default, feature: Named } },
     })
     const defaults = { cards: Own, 'cards:feature': Upstream }
-    expect(listingView(registry, defaults, 'cards', 'feature')).toBe(Named)
-    expect(listingView(registry, defaults, 'cards', 'unknown')).toBe(Default)
-    expect(listingView(NO_RENDERERS, defaults, 'cards', 'feature')).toBe(
+    expect(resolveListingView(registry, defaults, 'cards', 'feature')).toBe(
+      Named,
+    )
+    expect(resolveListingView(registry, defaults, 'cards', 'unknown')).toBe(
+      Default,
+    )
+    expect(resolveListingView(NO_RENDERERS, defaults, 'cards', 'feature')).toBe(
       Upstream,
     )
-    expect(listingView(NO_RENDERERS, defaults, 'cards', 'unknown')).toBe(Own)
-    expect(listingView(NO_RENDERERS, defaults, 'list', null)).toBeUndefined()
+    expect(resolveListingView(NO_RENDERERS, defaults, 'cards', 'unknown')).toBe(
+      Own,
+    )
+    expect(
+      resolveListingView(NO_RENDERERS, defaults, 'list', null),
+    ).toBeUndefined()
   })
 })

@@ -7,10 +7,10 @@ export {
   AUTO_LOCALE,
   defineConfig,
   isLocaleCode,
-  localeLabelOf,
+  getLocaleLabel,
   swapLocaleInPath,
   type PravahaConfig,
-  type LocaleOf,
+  type ConfigLocale,
   type PravahaConfigInput,
   type SiteLocale,
 } from './config'

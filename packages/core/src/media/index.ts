@@ -1,4 +1,8 @@
-export { IMAGE_SETTINGS, media, MEDIA_IMAGE_SETTINGS } from './collection'
+export {
+  IMAGE_SETTINGS,
+  createMediaCollection,
+  MEDIA_IMAGE_SETTINGS,
+} from './collection'
 export { withSharpImages } from './images'
-export { mediaFolders } from './folders'
-export { measureMediaLuminance } from './measure-luminance'
+export { createMediaFoldersCollection } from './folders'
+export { setLuminance } from './measure-luminance'

@@ -4,13 +4,13 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { contentMessages } from '@pravahaone/payload-content/messages'
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getContentMessages } from '@pravahaone/payload-content/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { NotificationBar } from '../../src/content/site/notification-bar'
 import { PasskeyStep } from '../../src/profile/auth-ui/passkey-step'
 import { LocaleSync } from '../../src/profile/preferences/locale-sync'
-import { guestCartSecret } from '../../src/store/store-provider'
+import { getGuestCartSecret } from '../../src/store/store-provider'
 
 const replace = vi.hoisted(() => vi.fn())
 
@@ -29,8 +29,8 @@ const LOCALES = [
 ] as never
 
 const messages = {
-  ...((await contentMessages('en')) as AbstractIntlMessages),
-  ...((await profileMessages('en')) as AbstractIntlMessages),
+  ...((await getContentMessages('en')) as AbstractIntlMessages),
+  ...((await getProfileMessages('en')) as AbstractIntlMessages),
 }
 
 type Block = 'access' | 'read' | 'write'
@@ -168,7 +168,7 @@ describe.each<Block>(['access', 'read', 'write'])(
     })
 
     it('reads no guest cart', () => {
-      expect(guestCartSecret()).toBeUndefined()
+      expect(getGuestCartSecret()).toBeUndefined()
     })
 
     it('shows a notice, and a dismissal still hides it on this page', async () => {

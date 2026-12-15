@@ -1,19 +1,27 @@
 import type { PayloadRequest } from 'payload'
 
-import { accessOf, RUN_JOBS_CAPABILITY, userCan } from '../access'
-import { cronSecret } from '../env'
-import { safeEqual } from '../tokens'
+import {
+  getAccessRegistry,
+  RUN_JOBS_CAPABILITY,
+  hasCapability,
+} from '../access'
+import { getCronSecret } from '../env'
+import { isSecretEqual } from '../tokens'
 
 /**
  * Who may run the job queue: `core.runJobs`, which no role carries, or a
  * scheduler presenting `CRON_SECRET` as a bearer token. Not any signed-in
  * user: tasks make real, billed calls.
  */
-export const runJobsAccess = ({ req }: { req: PayloadRequest }): boolean => {
-  if (userCan(accessOf(req), req.user, RUN_JOBS_CAPABILITY)) return true
+export const canRunJobs = ({ req }: { req: PayloadRequest }): boolean => {
+  if (hasCapability(getAccessRegistry(req), req.user, RUN_JOBS_CAPABILITY))
+    return true
 
-  const secret = cronSecret()
+  const secret = getCronSecret()
   if (!secret) return false
 
-  return safeEqual(req.headers.get('authorization') ?? '', `Bearer ${secret}`)
+  return isSecretEqual(
+    req.headers.get('authorization') ?? '',
+    `Bearer ${secret}`,
+  )
 }

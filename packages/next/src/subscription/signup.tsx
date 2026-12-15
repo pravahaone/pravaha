@@ -1,6 +1,6 @@
 import type { Payload } from 'payload'
 
-import { subscribableTags } from '@pravahaone/payload-subscription/server'
+import { getSubscribableTags } from '@pravahaone/payload-subscription/server'
 
 import { NewsletterSignupForm, type SignupTag } from './signup-form'
 
@@ -19,13 +19,13 @@ export const NewsletterSignup = async ({
   payload: Payload
   source?: string
 }) => {
-  const tags: SignupTag[] = (await subscribableTags({ locale, payload })).map(
-    (tag) => ({
-      description: tag.newsletter?.description,
-      name: tag.title,
-      slug: tag.slug,
-    }),
-  )
+  const tags: SignupTag[] = (
+    await getSubscribableTags({ locale, payload })
+  ).map((tag) => ({
+    description: tag.newsletter?.description,
+    name: tag.title,
+    slug: tag.slug,
+  }))
 
   return <NewsletterSignupForm locale={locale} source={source} tags={tags} />
 }

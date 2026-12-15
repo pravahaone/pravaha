@@ -23,7 +23,7 @@ test.describe('a location’s schedule', () => {
       data: {
         name: `Community Hall ${slug}`,
         slug,
-        timeZone: 'America/Chicago',
+        timezone: 'America/Chicago',
       } as never,
       overrideAccess: true,
     })

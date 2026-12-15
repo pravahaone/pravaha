@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contentRegistry } from '@pravahaone/payload-content/registries'
+import { getContentRegistry } from '@pravahaone/payload-content/registries'
 
 import configPromise from '@/payload.config'
 
@@ -12,7 +12,7 @@ import configPromise from '@/payload.config'
  */
 describe('blocks, by the sets they are offered in', () => {
   it('offers each set what its modules registered, a later plugin’s included', async () => {
-    const { blocks } = contentRegistry(await configPromise)
+    const { blocks } = getContentRegistry(await configPromise)
     expect(Object.fromEntries(blocks.sets)).toEqual({
       footer: ['address'],
       // The location module's header block joins the page set.
@@ -48,7 +48,7 @@ describe('blocks, by the sets they are offered in', () => {
 
   it('defines every offered block once, and offers every defined block somewhere', async () => {
     const config = await configPromise
-    const { blocks } = contentRegistry(config)
+    const { blocks } = getContentRegistry(config)
     const defined = (config.blocks ?? []).map(({ slug }) => slug)
     const offered = [...new Set([...blocks.sets.values()].flat())]
     expect(new Set(defined).size).toBe(defined.length)
@@ -88,7 +88,7 @@ describe('blocks, by the sets they are offered in', () => {
   })
 
   it('reads every set that has a block in it', async () => {
-    const { blocks } = contentRegistry(await configPromise)
+    const { blocks } = getContentRegistry(await configPromise)
     expect(
       [...blocks.sets.keys()].filter((set) => !blocks.read.has(set)),
     ).toEqual([])

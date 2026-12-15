@@ -20,7 +20,7 @@ import {
   getEarnedProfileBadges,
   getProfileEnrichmentChecklist,
   needsTermsAcceptance,
-  nudgeRemindersKey,
+  buildNudgeRemindersKey,
   parseNudgeReminders,
   PROFILE_BADGES,
   PROFILE_ENRICHMENT_ITEMS,
@@ -107,7 +107,7 @@ export const AccountNudgesProvider = ({
     setRemindersOf(userId)
     // A choice that storage could not keep reads as one nobody stated.
     setRemindersState(
-      parseNudgeReminders(readStored('local', nudgeRemindersKey(userId))),
+      parseNudgeReminders(readStored('local', buildNudgeRemindersKey(userId))),
     )
   }
 
@@ -115,7 +115,11 @@ export const AccountNudgesProvider = ({
     (next: NudgeReminders) => {
       setRemindersState(next)
       if (userId !== undefined) {
-        writeStored('local', nudgeRemindersKey(userId), JSON.stringify(next))
+        writeStored(
+          'local',
+          buildNudgeRemindersKey(userId),
+          JSON.stringify(next),
+        )
       }
     },
     [userId],

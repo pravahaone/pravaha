@@ -4,17 +4,17 @@ import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { idOf, zoneOptions } from '@pravahaone/core/lib'
+import { getId, buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
-import { timeZoneOf } from '@pravahaone/payload-location/lib'
+import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
-  asksNames,
+  shouldAskPartyNames,
   changeRegistration,
   type OpenEvent,
   type PartyMember,
@@ -31,7 +31,7 @@ import {
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
 
-import { PartyFields, rowOf } from './party-fields'
+import { PartyFields, buildPartyMember } from './party-fields'
 
 export type EditableRegistration = {
   id: number | string
@@ -48,7 +48,7 @@ export type EditableEvent = Partial<
 > & {
   attendance: 'any-sessions' | 'whole-event'
   /** The event's place, whose zone its sessions are read in. */
-  location?: { timeZone?: null | string }
+  location?: { timezone?: null | string }
   sessions: { endTime: string; id: string; label?: string; startTime: string }[]
 }
 
@@ -56,7 +56,7 @@ const partyFromRegistration = (
   registration: EditableRegistration,
 ): PartyMember[] =>
   (registration.party ?? []).map((member) => ({
-    account: idOf(member.account) ?? null,
+    account: getId(member.account) ?? null,
     ageGroup: member.ageGroup ?? '',
     gender: member.gender ?? '',
     id: member.id ?? null,
@@ -106,7 +106,7 @@ export const EditRegistrationPartyDialog = ({
   const format = useSiteFormatter()
   // In the visitor's language, on the place's clock with its zone named.
   const sessionLabel = (session: EditableEvent['sessions'][number]) =>
-    `${session.label ? `${session.label} — ` : ''}${format.dateTime(new Date(session.startTime), zoneOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZoneOf(event?.location) ?? siteZone))}`
+    `${session.label ? `${session.label}: ` : ''}${format.dateTime(new Date(session.startTime), buildDateTimeFormatOptions({ dateStyle: 'medium', timeStyle: 'short' }, getLocationTimezone(event?.location) ?? siteZone))}`
   const [open, setOpen] = useState(false)
   const [party, setParty] = useState<PartyMember[]>(() =>
     partyFromRegistration(registration),
@@ -116,7 +116,7 @@ export const EditRegistrationPartyDialog = ({
   )
   const choosesSessions =
     event?.attendance === 'any-sessions' && event.sessions.length > 1
-  const names = event ? asksNames(event) : true
+  const names = event ? shouldAskPartyNames(event) : true
   const lodging = (event?.lodging?.offer ?? 'none') !== 'none'
 
   const addPartyMember = () => {
@@ -148,7 +148,7 @@ export const EditRegistrationPartyDialog = ({
       const outcome = await changeRegistration(registration.id, {
         locale,
         party: party.map((member) => ({
-          account: idOf(member.account) ?? null,
+          account: getId(member.account) ?? null,
           ageGroup: member.ageGroup,
           gender: (lodging && member.gender) || undefined,
           id: member.id ?? undefined,
@@ -239,14 +239,16 @@ export const EditRegistrationPartyDialog = ({
             ageOfMajority={ageOfMajority}
             onAdd={addPartyMember}
             onPick={(person) =>
-              setParty((current) => [...current, rowOf(person)])
+              setParty((current) => [...current, buildPartyMember(person)])
             }
             onRemove={removePartyMember}
             onUpdate={updatePartyMember}
             party={party}
           />
 
-          <FormStatus error={formError(save.error, tCommon('unreachable'))} />
+          <FormStatus
+            error={getFormErrorMessage(save.error, tCommon('unreachable'))}
+          />
 
           <DialogFooter>
             <Button disabled={save.isPending} type="submit">

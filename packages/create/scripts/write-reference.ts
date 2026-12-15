@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url'
 import { format } from 'oxfmt'
 
 import oxfmtConfig from '../../../oxfmt.config'
-import { closureOf, MODULE_NAMES } from '../src/catalog'
-import { scaffoldWrites } from '../src/scaffold'
+import { getClosure, MODULE_NAMES } from '../src/catalog'
+import { buildScaffoldFiles } from '../src/scaffold'
 
 const APP = resolve(
   dirname(fileURLToPath(import.meta.url)),
   '../../../apps/starter',
 )
 
-const files = scaffoldWrites(new Set(closureOf(MODULE_NAMES)), {
+const files = buildScaffoldFiles(new Set(getClosure(MODULE_NAMES)), {
   agents: true,
   stays: true,
   workspace: true,

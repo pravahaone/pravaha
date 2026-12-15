@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { formatPhoneDisplay } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
@@ -163,7 +163,7 @@ export const VerifyPhoneDialog = ({
   const sending = open && (sendCode.variables === number || sendCode.isIdle)
   const checking = open && checkCode.variables?.number === number
   const busy = !sending || sendCode.isPending || checkCode.isPending
-  const error = formError(
+  const error = getFormErrorMessage(
     (checking ? checkCode.error : null) ?? (sending ? sendCode.error : null),
     t('unreachable'),
   )

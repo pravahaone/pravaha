@@ -1,10 +1,14 @@
 import { notFound } from 'next/navigation'
 
 import { VisitorStaySection } from '@pravahaone/next/reservation'
-import { reservationOptions } from '@pravahaone/payload-reservation'
+import { getReservationOptions } from '@pravahaone/payload-reservation'
 
 import type { ViewArgs } from '../shared/args'
-import { localeIn, pageMetadata, searchParam } from '../shared/site'
+import {
+  requireLocale,
+  createMetadataGenerator,
+  getSearchParam,
+} from '../shared/site'
 
 type VisitorStayArgs = ViewArgs<{ id?: string; locale: string }>
 
@@ -19,13 +23,13 @@ export async function VisitorStayPage({
   searchParams,
 }: VisitorStayArgs) {
   const { id = '', locale: raw } = await params
-  const locale = await localeIn(config, raw)
-  const key = searchParam((await searchParams)?.key)
+  const locale = await requireLocale(config, raw)
+  const key = getSearchParam((await searchParams)?.key)
   if (!key) notFound()
   return (
     <div className="container mx-auto max-w-3xl py-16">
       <VisitorStaySection
-        currency={reservationOptions(await config).currency}
+        currency={getReservationOptions(await config).currency}
         locale={locale}
         stayId={id}
         stayKey={key}
@@ -35,7 +39,7 @@ export async function VisitorStayPage({
 }
 
 /** Returns a visitor's stay's title, kept from crawlers: the link is theirs. */
-export const generateVisitorStayMetadata = pageMetadata(
+export const generateVisitorStayMetadata = createMetadataGenerator(
   'reservation.stays.visitor',
   'title',
   { referrer: 'no-referrer', robots: { follow: false, index: false } },

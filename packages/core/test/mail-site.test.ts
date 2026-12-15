@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { BasePayload } from 'payload'
 
 import {
-  mailTheme,
+  resolveMailTheme,
   type DeclaredIdentity,
   type DeclaredPalette,
 } from '@pravahaone/theme'
@@ -15,7 +15,7 @@ import { mailSite } from '../src/plugin'
 const site = {
   defaultLocale: 'en',
   locales: [{ code: 'en', label: 'English' }],
-  timeZone: 'UTC',
+  timezone: 'UTC',
 }
 
 describe('the site mail is sent as', () => {
@@ -61,7 +61,7 @@ describe('the look mail wears', () => {
   })
 
   it("wears the site's own identity and palette", () => {
-    const look = mailTheme({
+    const look = resolveMailTheme({
       identities: [
         {
           value: 'ledger',
@@ -92,8 +92,8 @@ describe('the look mail wears', () => {
     expect(look.display).toBe('serif')
     expect(look.radius).toBe(2)
     // One the config neither ships nor declares is the default's.
-    expect(mailTheme({ palette: 'brand-harbor' }).colors).toEqual(
-      mailTheme().colors,
+    expect(resolveMailTheme({ palette: 'brand-harbor' }).colors).toEqual(
+      resolveMailTheme().colors,
     )
   })
 
@@ -103,7 +103,7 @@ describe('the look mail wears', () => {
     ) as { items: { meta: { declare: unknown }; name: string }[] }
     const declared = (name: string) =>
       items.find((item) => item.name === name)?.meta.declare
-    const look = mailTheme({
+    const look = resolveMailTheme({
       identities: [declared('identity-quiet') as DeclaredIdentity],
       identity: 'quiet',
       palette: 'cool-teal',

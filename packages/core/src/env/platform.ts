@@ -1,13 +1,17 @@
 import { formatAdminURL } from 'payload/shared'
 
-import { envCount } from './parsers'
+import {
+  SERVER_URL_VARS,
+  getServerUrlFrom,
+  getServerUrlSource,
+} from './get-server-url'
+import { parseEnvCount } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
   type ConfigEntry,
   type ConfigWarning,
 } from './report'
-import { SERVER_URL_VARS, serverUrlFrom, serverUrlSource } from './server-url'
 
 /**
  * The platform's own environment: the variables core reads, and the
@@ -37,24 +41,27 @@ const parseEmails = (raw: string | undefined): string[] | undefined => {
 }
 
 /** Accounts granted `core:superuser` on every boot. Empty when unset. */
-export const bootstrapAdminEmails = (): string[] =>
+export const getBootstrapAdminEmails = (): string[] =>
   parseEmails(process.env[BOOTSTRAP_VAR]) ?? []
 
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
 
 /**
- * Every origin the site answers at, `serverUrlFrom`'s first: a Vercel
+ * Every origin the site answers at, `getServerUrlFrom`'s first: a Vercel
  * preview at its deployment's address and its branch's
  * (`VERCEL_BRANCH_URL`), anywhere else at the one.
  */
-export const siteOriginsFrom = (env: Env): string[] => {
+export const getSiteOrigins = (env: Env): string[] => {
   const branch =
     env[VERCEL_ENV_VAR] === 'preview'
       ? env[VERCEL_BRANCH_URL_VAR]?.trim()
       : undefined
   return [
-    ...new Set([serverUrlFrom(env), ...(branch ? [`https://${branch}`] : [])]),
+    ...new Set([
+      getServerUrlFrom(env),
+      ...(branch ? [`https://${branch}`] : []),
+    ]),
   ]
 }
 
@@ -64,8 +71,8 @@ export const siteOriginsFrom = (env: Env): string[] => {
  * the panel calls the address it was opened at, whose cookies it holds,
  * rather than the other.
  */
-export const payloadServerUrlFrom = (env: Env): string | undefined => {
-  const origins = siteOriginsFrom(env)
+export const getPayloadServerUrl = (env: Env): string | undefined => {
+  const origins = getSiteOrigins(env)
   return origins.length === 1 ? origins[0] : undefined
 }
 
@@ -75,9 +82,9 @@ export const payloadServerUrlFrom = (env: Env): string | undefined => {
  * assume. Built by Payload's own `formatAdminURL`, so a `basePath` and a
  * trailing slash follow the application's, as they do in the panel's links.
  *
- *     panelUrl(payload, `/collections/${ORDERS_SLUG}/${orderId}`)
+ *     formatPanelUrl(payload, `/collections/${ORDERS_SLUG}/${orderId}`)
  */
-export const panelUrl = (
+export const formatPanelUrl = (
   payload: { config: { routes: { admin: string }; serverURL?: string } },
   path: '' | `/${string}` = '',
 ): string =>
@@ -94,7 +101,7 @@ export const panelUrl = (
  * served through the application and absolute when a bucket serves it, and
  * this is the one place that difference is resolved.
  */
-export const absoluteUrl = (
+export const getAbsoluteUrl = (
   payload: { config: { serverURL?: string } },
   target: string,
 ): string => new URL(target, payload.config.serverURL).toString()
@@ -103,7 +110,7 @@ export const absoluteUrl = (
 const SHORTEST_CRON_SECRET = 32
 
 /** The bearer token a scheduler presents to run the job queue. */
-export const cronSecret = (): string | undefined =>
+export const getCronSecret = (): string | undefined =>
   process.env[CRON_VAR]?.trim() || undefined
 
 export const describePlatform: ConfigDescriber = (env) => {
@@ -121,8 +128,8 @@ export const describePlatform: ConfigDescriber = (env) => {
   entries.push(emails.entry)
   if (emails.warning) warnings.push(emails.warning)
 
-  const server = serverUrlSource(env)
-  const origins = siteOriginsFrom(env)
+  const server = getServerUrlSource(env)
+  const origins = getSiteOrigins(env)
   entries.push({
     envVar: server.envVar,
     name: 'server URL',
@@ -148,12 +155,12 @@ export const describePlatform: ConfigDescriber = (env) => {
   entries.push({
     envVar: CRON_VAR,
     name: 'cron secret',
-    source: cronSecret() ? 'env' : 'default',
-    value: cronSecret()
+    source: getCronSecret() ? 'env' : 'default',
+    value: getCronSecret()
       ? '(set)'
       : '(unset: only admins can run the job queue)',
   })
-  const cron = cronSecret()
+  const cron = getCronSecret()
   // The platform's cron is the only runner of the queue, and it is refused
   // without the secret, so in production nothing scheduled would run.
   if (!cron && env.NODE_ENV === 'production') {
@@ -178,7 +185,7 @@ export const describePlatform: ConfigDescriber = (env) => {
       envVar,
       fallback,
       name,
-      parsed: envCount(env[envVar]),
+      parsed: parseEnvCount(env[envVar]),
       raw: env[envVar],
       render: (ms) => (ms ? `${ms} ms` : '(no bound)'),
     })

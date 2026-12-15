@@ -4,17 +4,17 @@ import { describe, expect, it } from 'vitest'
 import { DonationReceiptPdfDocument } from '../../src/donation/pdf/letter-document'
 
 /** Every string the element tree holds, in order, joined. */
-const textOf = (node: ReactNode): string => {
+const getText = (node: ReactNode): string => {
   if (typeof node === 'string' || typeof node === 'number') return String(node)
-  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (Array.isArray(node)) return node.map(getText).join('')
   if (isValidElement<{ children?: ReactNode }>(node))
-    return textOf(node.props.children)
+    return getText(node.props.children)
   return ''
 }
 
 /** The receipt for a $50 donation that came with `extra`. */
 const receipt = (extra: { givenWith?: string; givenWithValue?: number }) =>
-  textOf(
+  getText(
     DonationReceiptPdfDocument({
       code: 'ABCD-1234',
       donatedAtLabel: 'December 14, 2026',

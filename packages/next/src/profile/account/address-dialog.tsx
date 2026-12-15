@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
   type AddressInput,
@@ -34,13 +34,13 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 
 import { useAddressCheck } from './address-check'
 import {
-  emptyPostalAddress,
+  createEmptyPostalAddress,
   PostalAddressFields,
-  postalAddressForEdit,
-  postalAddressForSave,
-  postalAddressLine,
-  postalAddressProblems,
-  problemsAfterEdit,
+  resolvePostalAddressSubdivision,
+  normalizePostalAddress,
+  formatOneLinePostalAddress,
+  getPostalAddressProblems,
+  omitEditedProblems,
   type PostalAddressProblems,
   type PostalAddressValue,
 } from './postal-address-fields'
@@ -48,34 +48,25 @@ import {
 type AddressRow = NonNullable<User['addresses']>[number]
 
 /**
- * Adds an address to `AddressSection`'s rows, or edits one, through the
- * whole-array `PATCH /api/users/:id` the row actions use. `existingRows`
- * is read at submit time, so it is whatever the section holds then.
+ * The dialog that adds an address to `AddressSection`'s list or edits one,
+ * through the whole-array `PATCH /api/users/:id` the row actions use.
+ * `existingRows` is read at submit time. The fields are
+ * `PostalAddressFields`, held to `getPostalAddressProblems` before the
+ * address check is asked.
  *
- * Without `editing` it adds, behind its own trigger, and refuses to open
- * at the cap rather than failing on submit; the submit's own check covers
- * the one race the trigger cannot see (another tab adding a row). A row
- * may carry a `label` ("Home"), which the account's list and the store's
- * checkout show it by; a new row sends its country explicitly (a
- * whole-array PATCH applies no field default), and is primary when it is
- * the first.
+ * Without `editing` it adds, behind its own trigger, and refuses to open at
+ * the cap; the submit checks the cap again. A new address sends its country
+ * explicitly, since a whole-array PATCH applies no field default, and is
+ * primary when it is the first. With `editing` it is mounted once per
+ * section and opened by the row's menu item; it keeps the row's other
+ * fields (`id`, `isPrimary`, the map ids, the staff-only validation stamp)
+ * and overwrites only those it shows.
  *
- * With `editing` it is mounted once per section and opened by the row's
- * menu item setting the index, never by a trigger inside the menu, whose
- * focus and close timing with a nested dialog are untested. It spreads the
- * row and overwrites only the fields it shows, so `id`, `isPrimary`, the
- * map ids and the staff-only validation stamp survive. It
- * re-seeds when a different row starts being edited, during render rather
- * than by a `key`, so it keeps the row while it animates closed.
- *
- * The site's address check is a silent step before either save: Google
- * Address Validation, or the site's own under `AddressCheckProvider`. An
- * address the check confirms, or a site without one, saves at once; one
- * it flags pauses on a `confirm` step showing what was entered beside the
- * check's suggestion, and the person chooses. Never a hard block: a real
- * address (new construction, a rural route) can fail validation. The
- * fields are `PostalAddressFields`, shared with the store's checkout, held
- * to `postalAddressProblems` before the check is asked.
+ * The site's address check (Google Address Validation, or the site's own
+ * under `AddressCheckProvider`) runs before either save. An address it
+ * confirms, or any address on a site with no check, saves at once; one it
+ * flags pauses on a `confirm` step beside the suggestion, and the person
+ * chooses. It never blocks: a real address can fail validation.
  */
 export const AddressDialog = ({
   defaultCountry,
@@ -89,9 +80,15 @@ export const AddressDialog = ({
 }: {
   /** The site's configured default country; see `AddressSection`. */
   defaultCountry: CountryCode
-  /** Holds the add trigger off, as while the section saves a row action. */
+  /**
+   * Whether the add trigger is held off, as while the section saves a row
+   * action.
+   */
   disabled?: boolean
-  /** The row being edited (`null` while closed) and how the caller closes it; absent, the dialog adds. */
+  /**
+   * The row being edited (`null` while closed) and how the caller closes it;
+   * absent, the dialog adds.
+   */
   editing?: { index: null | number; onOpenChange: (open: boolean) => void }
   existingRows: AddressRow[]
   locale: string
@@ -109,13 +106,13 @@ export const AddressDialog = ({
 
   const [adding, setAdding] = useState(false)
   const [address, setAddress] = useState<PostalAddressValue>(() =>
-    emptyPostalAddress(defaultCountry),
+    createEmptyPostalAddress(defaultCountry),
   )
   const [problems, setProblems] = useState<PostalAddressProblems>({})
   const [label, setLabel] = useState('')
 
-  // The confirm step: `form` for the whole happy path, `confirm` only for
-  // an address the check flagged.
+  // The confirm step: `form` for every address, `confirm` only for one the
+  // check flagged.
   const [step, setStep] = useState<'confirm' | 'form'>('form')
   const [suggested, setSuggested] = useState<AddressInput | null>(null)
   const [unconfirmedTypes, setUnconfirmedTypes] = useState<string[]>([])
@@ -138,13 +135,13 @@ export const AddressDialog = ({
     setSeededFor(index)
     if (row) {
       seed(
-        postalAddressForEdit({
-          city: row.city ?? '',
+        resolvePostalAddressSubdivision({
+          locality: row.locality ?? '',
           country: row.country ?? defaultCountry,
           dependentLocality: row.dependentLocality ?? '',
           extendedAddress: row.extendedAddress ?? '',
           postalCode: row.postalCode ?? '',
-          state: row.state ?? '',
+          region: row.region ?? '',
           streetAddress: row.streetAddress ?? '',
         }),
         row.label ?? '',
@@ -164,8 +161,8 @@ export const AddressDialog = ({
         extendedAddress: fields.extendedAddress || undefined,
         // Omitted, not sent as '', when blank.
         dependentLocality: fields.dependentLocality || undefined,
-        city: fields.city,
-        state: fields.state,
+        locality: fields.locality,
+        region: fields.region,
         postalCode: fields.postalCode,
         country: fields.country as CountryCode,
       }
@@ -194,10 +191,10 @@ export const AddressDialog = ({
   const check = useMutation({
     mutationFn: async () => {
       if (atCap) throw new FormRefusal(t('limit', { max: MAX_ADDRESSES }))
-      const found = postalAddressProblems(address)
+      const found = getPostalAddressProblems(address)
       setProblems(found)
       if (Object.keys(found).length > 0) return null
-      const entered: AddressInput = postalAddressForSave(address)
+      const entered: AddressInput = normalizePostalAddress(address)
       return { entered, result: await checkAddress(entered) }
     },
     onSuccess: (checked) => {
@@ -220,12 +217,13 @@ export const AddressDialog = ({
       return
     }
     setAdding(false)
-    seed(emptyPostalAddress(defaultCountry))
+    seed(createEmptyPostalAddress(defaultCountry))
   }
 
   // What the confirm step shows of an address: the row list's line.
   const formatForDisplay = (fields: AddressInput) =>
-    postalAddressLine(fields, { defaultCountry, locale }) || t('fallback')
+    formatOneLinePostalAddress(fields, { defaultCountry, locale }) ||
+    t('fallback')
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -233,15 +231,15 @@ export const AddressDialog = ({
     check.mutate()
   }
 
-  const entered: AddressInput = postalAddressForSave(address)
+  const entered: AddressInput = normalizePostalAddress(address)
   const suggestedDiffers =
     suggested !== null &&
     (suggested.streetAddress !== entered.streetAddress ||
       (suggested.extendedAddress || '') !== (entered.extendedAddress || '') ||
       (suggested.dependentLocality || '') !==
         (entered.dependentLocality || '') ||
-      suggested.city !== entered.city ||
-      suggested.state !== entered.state ||
+      suggested.locality !== entered.locality ||
+      suggested.region !== entered.region ||
       suggested.postalCode !== entered.postalCode ||
       suggested.country !== entered.country)
 
@@ -306,7 +304,7 @@ export const AddressDialog = ({
                 locale={locale}
                 onChange={(next) => {
                   setProblems((current) =>
-                    problemsAfterEdit(current, address, next),
+                    omitEditedProblems(current, address, next),
                   )
                   setAddress(next)
                 }}
@@ -347,7 +345,10 @@ export const AddressDialog = ({
           )}
 
           <FormStatus
-            error={formError(save.error ?? check.error, t('unreachable'))}
+            error={getFormErrorMessage(
+              save.error ?? check.error,
+              t('unreachable'),
+            )}
           />
 
           <DialogFooter>

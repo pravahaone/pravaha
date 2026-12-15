@@ -39,13 +39,14 @@ const MODULES = [
  * marks, so each site loads every module afresh. The database adapter
  * connects only on init, which never runs.
  */
-const siteOf = async ({
+const getSite = async ({
   modules = false,
   pravaha: off = false,
 }: Off): Promise<Config> => {
   vi.resetModules()
   const { postgresAdapter } = await import('@payloadcms/db-postgres')
-  const { audiencesByRoles, fromRoles } = await import('../src/access')
+  const { audiencesByRoles, createRolePermissions } =
+    await import('../src/access')
   const { agents } = await import('../src/agents')
   const { defineConfig } = await import('../src/config')
   const { defaultEditor } = await import('../src/editor')
@@ -71,7 +72,7 @@ const siteOf = async ({
         { code: 'en', label: 'English' },
         { code: 'es', label: 'Español' },
       ],
-      timeZone: 'UTC',
+      timezone: 'UTC',
     },
   })
   const disabled = modules || undefined
@@ -79,7 +80,7 @@ const siteOf = async ({
     secretKey: 'sk_test_fake',
     webhookSecret: 'whsec_fake',
   })
-  const { holdersOf } = plugin
+  const { createHolderRecipients } = plugin
   return {
     db: postgresAdapter({
       idType: 'uuidv7',
@@ -94,57 +95,57 @@ const siteOf = async ({
       agents(),
       messagingPlugin({ disabled, site: plugin.mailSite(site) }),
       profile.profilePlugin({
-        access: fromRoles(profile.PROFILE_PERMISSIONS),
+        access: createRolePermissions(profile.PROFILE_PERMISSIONS),
         avatars: { gravatar: true },
         disabled,
         signup: { requireFirstName: true },
       }),
       payment.paymentPlugin({
-        access: fromRoles(payment.PAYMENT_PERMISSIONS),
+        access: createRolePermissions(payment.PAYMENT_PERMISSIONS),
         disabled,
-        payee: location.organizationIdentity,
+        payee: location.getOrganizationIdentity,
         processors: [stripe],
       }),
       ...contentModule.content({
         access: {
-          ...fromRoles(contentModule.CONTENT_PERMISSIONS),
+          ...createRolePermissions(contentModule.CONTENT_PERMISSIONS),
           ...audiencesByRoles,
         },
         disabled,
-        legal: { policy: plugin.policyOf },
+        legal: { policy: plugin.getPolicy },
         notify: {
-          legal: holdersOf(
+          legal: createHolderRecipients(
             contentModule.CONTENT_PERMISSIONS.updateLegalDocuments,
           ),
         },
-        reservedPathOwner: plugin.reservedPathOwner,
-        site: { identity: plugin.siteIdentityOf },
+        reservedPathOwner: plugin.findReservedPathOwner,
+        site: { identity: plugin.getSiteIdentity },
       }),
       location.locationPlugin({
-        access: fromRoles(location.LOCATION_PERMISSIONS),
+        access: createRolePermissions(location.LOCATION_PERMISSIONS),
         disabled,
       }),
       publication.publicationPlugin({
-        access: fromRoles(publication.PUBLICATION_PERMISSIONS),
+        access: createRolePermissions(publication.PUBLICATION_PERMISSIONS),
         disabled,
         files: { staticDir: 'publication-files' },
       }),
       subscription.subscriptionPlugin({
-        access: fromRoles(subscription.SUBSCRIPTION_PERMISSIONS),
+        access: createRolePermissions(subscription.SUBSCRIPTION_PERMISSIONS),
         collections: ['posts', 'events'],
         disabled,
       }),
       donation.donationPlugin({
-        access: fromRoles(donation.DONATION_PERMISSIONS),
+        access: createRolePermissions(donation.DONATION_PERMISSIONS),
         disabled,
         notify: {
-          failedPayments: holdersOf(
+          failedPayments: createHolderRecipients(
             payment.PAYMENT_PERMISSIONS.reconcilePayments,
           ),
         },
       }),
       reservation.reservationPlugin({
-        access: fromRoles(reservation.RESERVATION_PERMISSIONS, {
+        access: createRolePermissions(reservation.RESERVATION_PERMISSIONS, {
           byLocation: reservation.RESERVATION_LOCATION_PERMISSIONS,
         }),
         disabled,
@@ -152,7 +153,7 @@ const siteOf = async ({
         stays: true,
       }),
       store.storePlugin({
-        access: fromRoles(store.STORE_PERMISSIONS),
+        access: createRolePermissions(store.STORE_PERMISSIONS),
         disabled,
         notify: { orders: () => [] },
         payAtPickup: true,
@@ -172,7 +173,7 @@ const siteOf = async ({
 
 /** The site as its plugins leave it, in Payload's order, before sanitizing. */
 const run = async (off: Off): Promise<Config> => {
-  let config = await siteOf(off)
+  let config = await getSite(off)
   const sorted = [...(config.plugins ?? [])].sort(
     (a, b) => (a.order ?? 0) - (b.order ?? 0),
   )
@@ -182,7 +183,7 @@ const run = async (off: Off): Promise<Config> => {
 
 /** The site as Payload sanitizes it, with the collections it adds itself. */
 const sanitized = async (off: Off): Promise<SanitizedConfig> => {
-  const config = await siteOf(off)
+  const config = await getSite(off)
   const { buildConfig } = await import('payload')
   return buildConfig(config)
 }
@@ -191,7 +192,7 @@ const sanitized = async (off: Off): Promise<SanitizedConfig> => {
  * Every named field with its type, or a select's values, by its path through
  * groups, arrays, rows and tabs.
  */
-const namesOf = (fields: readonly Field[], prefix = ''): string[] =>
+const getNames = (fields: readonly Field[], prefix = ''): string[] =>
   fields.flatMap((field): string[] => {
     const name = fieldAffectsData(field) ? `${prefix}${field.name}` : ''
     const inner = name ? `${name}.` : prefix
@@ -208,34 +209,34 @@ const namesOf = (fields: readonly Field[], prefix = ''): string[] =>
           : `${name}: ${field.type}`
     if (field.type === 'tabs') {
       return field.tabs.flatMap((tab) =>
-        namesOf(tab.fields, tabHasName(tab) ? `${inner}${tab.name}.` : inner),
+        getNames(tab.fields, tabHasName(tab) ? `${inner}${tab.name}.` : inner),
       )
     }
     if (fieldHasSubFields(field)) {
-      return [...(own ? [own] : []), ...namesOf(field.fields, inner)]
+      return [...(own ? [own] : []), ...getNames(field.fields, inner)]
     }
     return own ? [own] : []
   })
 
 /** The schema a config gives the database: slugs, fields, locales, tasks. */
-const schemaOf = (config: SanitizedConfig) => ({
+const getSchema = (config: SanitizedConfig) => ({
   collections: config.collections.map(
-    ({ fields, slug }): [string, string[]] => [slug, namesOf(fields)],
+    ({ fields, slug }): [string, string[]] => [slug, getNames(fields)],
   ),
   globals: config.globals.map(({ fields, slug }): [string, string[]] => [
     slug,
-    namesOf(fields),
+    getNames(fields),
   ]),
   localization:
     config.localization && config.localization.localeCodes.join(','),
   tasks: (config.jobs.tasks ?? []).map(({ slug }) => slug),
 })
 
-const collectionOf = (config: Config, slug: string) =>
+const findCollection = (config: Config, slug: string) =>
   config.collections!.find((collection) => collection.slug === slug)!
 
 /** The endpoints the plugins mount, the root's and each collection's. */
-const endpointsOf = (config: Config): string[] => [
+const getEndpoints = (config: Config): string[] => [
   ...(config.endpoints || []).map(({ method, path }) => `${method} ${path}`),
   ...(config.collections ?? []).flatMap(({ endpoints, slug }) =>
     (endpoints || []).map(({ method, path }) => `${slug} ${method} ${path}`),
@@ -243,17 +244,17 @@ const endpointsOf = (config: Config): string[] => [
 ]
 
 /** The domains of the boot report, by name. */
-const reportOf = async (config: Config) => {
-  const { pravahaRegistry } = await import('../src/plugin/registry')
+const getReport = async (config: Config) => {
+  const { requirePravahaRegistry } = await import('../src/plugin/registry')
   return new Map(
-    pravahaRegistry(config)
+    requirePravahaRegistry(config)
       .describers.map((describe) => describe({}) as ConfigDomain)
       .map((domain) => [domain.domain, domain]),
   )
 }
 
 /** A Payload that reads options from the config alone, as a policy reader does. */
-const payloadOf = (config: Config) => ({ config }) as unknown as Payload
+const loadPayload = (config: Config) => ({ config }) as unknown as Payload
 
 let enabled: Config
 let modulesOff: Config
@@ -269,15 +270,15 @@ describe('pravaha() with each module disabled', () => {
   it('keeps the schema and the task column', async () => {
     const before = await sanitized({})
     const after = await sanitized({ modules: true })
-    expect(schemaOf(after)).toEqual(schemaOf(before))
+    expect(getSchema(after)).toEqual(getSchema(before))
   })
 
   // The site keeps its route folders, so an editor's page there would be
   // shadowed: a disabled module's paths stay reserved.
   it('keeps the paths reserved and adds no account entry', async () => {
-    const { accountNavOf, reservedPathsOf } = await import('../src/plugin')
+    const { getAccountNav, getReservedPaths } = await import('../src/plugin')
     const owners = (config: Config) =>
-      [...new Set(reservedPathsOf(config).map(([, owner]) => owner))].sort()
+      [...new Set(getReservedPaths(config).map(([, owner]) => owner))].sort()
     expect(owners(enabled)).toEqual([
       'content',
       'donation',
@@ -288,22 +289,22 @@ describe('pravaha() with each module disabled', () => {
       'store',
       'subscription',
     ])
-    expect(reservedPathsOf(modulesOff)).toEqual(reservedPathsOf(enabled))
-    expect(accountNavOf(enabled, 'account').length).toBeGreaterThan(0)
-    expect(accountNavOf(modulesOff, 'account')).toEqual([])
-    expect(accountNavOf(modulesOff, 'avatar')).toEqual([])
+    expect(getReservedPaths(modulesOff)).toEqual(getReservedPaths(enabled))
+    expect(getAccountNav(enabled, 'account').length).toBeGreaterThan(0)
+    expect(getAccountNav(modulesOff, 'account')).toEqual([])
+    expect(getAccountNav(modulesOff, 'avatar')).toEqual([])
   })
 
   // A legal document tags what it covers with these names, so each stays.
   it('keeps every policy name, and says none of the modules runs', async () => {
-    const { policyOf } = await import('../src/plugin')
+    const { getPolicy } = await import('../src/plugin')
     const names = (config: Config) => ({
-      features: [...policyOf(config).features.keys()].sort(),
-      values: [...policyOf(config).values.keys()].sort(),
+      features: [...getPolicy(config).features.keys()].sort(),
+      values: [...getPolicy(config).values.keys()].sort(),
     })
     expect(names(modulesOff)).toEqual(names(enabled))
     const on = (config: Config, name: string) =>
-      policyOf(config).features.get(name)!.on(payloadOf(config))
+      getPolicy(config).features.get(name)!.on(loadPayload(config))
     for (const name of [
       'donations',
       'events',
@@ -321,7 +322,7 @@ describe('pravaha() with each module disabled', () => {
       await on(enabled, 'closedAccountsErased'),
     )
     const value = (config: Config, name: string) =>
-      policyOf(config).values.get(name)!.read(payloadOf(config))
+      getPolicy(config).values.get(name)!.read(loadPayload(config))
     // No feed, which a disabled payment plugin drops, flags a report.
     expect(await value(modulesOff, 'unfoundZelleBusinessDays')).toBeNull()
     for (const name of ['abandonedCheckoutDays', 'hostedGuestContactDays']) {
@@ -334,8 +335,8 @@ describe('pravaha() with each module disabled', () => {
   })
 
   it('reports no reservation, wallet or sign-in as working', async () => {
-    const before = await reportOf(enabled)
-    const after = await reportOf(modulesOff)
+    const before = await getReport(enabled)
+    const after = await getReport(modulesOff)
     for (const domain of ['reservation', 'apple wallet', 'auth', 'sign-in']) {
       expect(before.has(domain)).toBe(true)
       expect([domain, after.has(domain)]).toEqual([domain, false])
@@ -358,7 +359,7 @@ describe('pravaha() with each module disabled', () => {
 
   it("queues no event's reminder, and its task does nothing", async () => {
     const hooks = (config: Config) =>
-      (collectionOf(config, 'events').hooks?.afterChange ?? []).map(
+      (findCollection(config, 'events').hooks?.afterChange ?? []).map(
         ({ name }) => name,
       )
     expect(hooks(enabled)).toContain('queueReminder')
@@ -386,8 +387,8 @@ describe('pravaha() with each module disabled', () => {
     }
     expect(oauth(enabled)).toHaveProperty('authenticate')
     // Nobody signs in, so nobody could allow an agent.
-    expect(endpointsOf(enabled)).toContain('post /mcp')
-    expect(endpointsOf(modulesOff).filter((path) => /mcp/.test(path))).toEqual(
+    expect(getEndpoints(enabled)).toContain('post /mcp')
+    expect(getEndpoints(modulesOff).filter((path) => /mcp/.test(path))).toEqual(
       [],
     )
   })
@@ -397,7 +398,7 @@ describe('pravaha({ disabled: true })', () => {
   it('keeps the schema: collections, globals, fields, tasks and locales', async () => {
     const before = await sanitized({})
     const after = await sanitized({ pravaha: true })
-    expect(schemaOf(after)).toEqual(schemaOf(before))
+    expect(getSchema(after)).toEqual(getSchema(before))
   })
 
   it('disables every module it composes with', () => {
@@ -411,7 +412,7 @@ describe('pravaha({ disabled: true })', () => {
 
   it('adds no endpoint, start-up step, command or panel view', () => {
     // The enabled build has each, so the disabled one is a real contrast.
-    expect(endpointsOf(enabled)).toEqual(
+    expect(getEndpoints(enabled)).toEqual(
       expect.arrayContaining(['post /mcp', 'post /alt-text/generate']),
     )
     expect(enabled.onInit).toBeTypeOf('function')
@@ -423,7 +424,7 @@ describe('pravaha({ disabled: true })', () => {
     // The subscription plugin keeps what records consent: the unsubscribe
     // endpoints and the provider's delivery events.
     expect(
-      endpointsOf(platformOff).filter(
+      getEndpoints(platformOff).filter(
         (path) => !/unsubscribe|webhooks\/resend/.test(path),
       ),
     ).toEqual([])
@@ -445,52 +446,52 @@ describe('pravaha({ disabled: true })', () => {
   })
 
   it('keeps the paths reserved, adds no entry and says no module runs', async () => {
-    const { accountNavOf, policyOf, reservedPathsOf } =
+    const { getAccountNav, getPolicy, getReservedPaths } =
       await import('../src/plugin')
-    expect(reservedPathsOf(platformOff)).toEqual(reservedPathsOf(enabled))
-    expect(accountNavOf(platformOff, 'account')).toEqual([])
-    expect([...policyOf(platformOff).features.keys()].sort()).toEqual(
-      [...policyOf(enabled).features.keys()].sort(),
+    expect(getReservedPaths(platformOff)).toEqual(getReservedPaths(enabled))
+    expect(getAccountNav(platformOff, 'account')).toEqual([])
+    expect([...getPolicy(platformOff).features.keys()].sort()).toEqual(
+      [...getPolicy(enabled).features.keys()].sort(),
     )
     expect(
-      await policyOf(platformOff)
+      await getPolicy(platformOff)
         .features.get('donations')!
-        .on(payloadOf(platformOff)),
+        .on(loadPayload(platformOff)),
     ).toBe(false)
   })
 
   // Every hook left guards or tidies data that stays, the grants' end on
   // closure and their record among them; none mails or answers a request.
   it('leaves on users only the hooks that keep its data whole', () => {
-    const users = collectionOf(platformOff, 'users').hooks ?? {}
+    const users = findCollection(platformOff, 'users').hooks ?? {}
     expect(
       Object.entries(users).flatMap(([kind, hooks]) =>
         (hooks as { name: string }[]).map(({ name }) => `${kind} ${name}`),
       ),
     ).toEqual([
       'afterChange ',
-      'afterChange enforceMinorRestriction',
-      'afterChange mirrorRelationshipInverse',
-      'afterChange journalRestore',
-      'afterChange journalTermsAcceptance',
+      'afterChange setMinorRestriction',
+      'afterChange syncInverseRelationships',
+      'afterChange recordRestore',
+      'afterChange recordTermsAcceptance',
       'afterChange deleteCustomerOfErased',
-      'afterChange journalGrants',
+      'afterChange recordGrantChanges',
       'beforeValidate prepareCreatedAccount',
       'beforeValidate validateBirthdate',
-      'beforeValidate guardStaffHonorific',
-      'beforeValidate guardPhoneRows',
-      'beforeValidate guardTwoFactorChannel',
-      'beforeValidate keepAName',
-      'beforeChange guardRestore',
-      'beforeChange composeName',
-      'beforeChange mirrorPrimaryEmail',
-      'beforeChange mirrorPrimaryPhone',
+      'beforeValidate assertNoStaffOnlyHonorific',
+      'beforeValidate setPhoneVerification',
+      'beforeValidate assertVerifiedPhoneForSms',
+      'beforeValidate assertNameKept',
+      'beforeChange assertCanRestoreAccount',
+      'beforeChange setNameFromParts',
+      'beforeChange syncPrimaryEmail',
+      'beforeChange syncPrimaryPhone',
       'beforeChange lockRelatedRows',
       'beforeChange erasePayerRecords',
       'beforeChange clearLinksOnErasure',
-      'beforeChange suppressOnLifecycle',
+      'beforeChange suppressMailOnAccountChange',
       'beforeChange endGrantsOnClosure',
-      'beforeDelete keepDocuments',
+      'beforeDelete assertNoUserDocuments',
       'beforeDelete deleteAuthRecords',
       'beforeDelete deleteMemberReports',
       'beforeDelete deletePayerRecordsWithMember',
@@ -506,12 +507,12 @@ describe('pravaha({ disabled: true })', () => {
   })
 
   it('writes no alt text with a vision model', async () => {
-    const { policyOf } = await import('../src/plugin')
+    const { getPolicy } = await import('../src/plugin')
     process.env.ALT_TEXT_PROVIDER = 'anthropic'
     process.env.ALT_TEXT_API_KEY = 'unused'
     try {
       const on = (config: Config) =>
-        policyOf(config).features.get('altText')!.on(payloadOf(config))
+        getPolicy(config).features.get('altText')!.on(loadPayload(config))
       expect(await on(enabled)).toBe(true)
       expect(await on(platformOff)).toBe(false)
     } finally {

@@ -14,34 +14,34 @@ import {
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useFormattingLocale } from '@pravahaone/next/content'
-import { ReportedGifts, ReportPayment } from '@pravahaone/next/payment'
-import { startCheckout } from '@pravahaone/payload-donation/api'
+import { ReportedDonations, PaymentReportForm } from '@pravahaone/next/payment'
+import { startDonationCheckout } from '@pravahaone/payload-donation/api'
 import {
-  useDonationPlaces,
+  useDonationLocations,
   useRecurringDonations,
   useWaysToDonate,
 } from '@pravahaone/payload-donation/client/react'
 import {
-  coveredFeeOf,
+  getCoveredFee,
   DONATION_DONATIONS_TARGET,
-  donationPath,
+  buildDonationPath,
   type ProcessingFeeRates,
 } from '@pravahaone/payload-donation/lib'
-import { openPaymentReportsKey } from '@pravahaone/payload-payment/client/react'
+import { getOpenPaymentReportsKey } from '@pravahaone/payload-payment/client/react'
 import {
   formatAmount,
-  minorOf,
-  minorUnitsOf,
-  typedOf,
+  parseAmount,
+  getMinorUnits,
+  formatAmountInput,
 } from '@pravahaone/payload-payment/lib'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import {
   PROFILE_FIELD_REFUSALS,
-  signInPath,
+  buildSignInPath,
 } from '@pravahaone/payload-profile/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import {
-  refuseForm,
+  showFormError,
   useFormValues,
   usePravahaForm,
 } from '@pravahaone/ui/components/form/form'
@@ -52,11 +52,10 @@ import {
 } from '@pravahaone/ui/components/ui/alert'
 import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
 
-// Trimmed to just what this banner shows: `ui/recurring-donation-section.tsx`'s
-// own `RecurringDonation` type also carries `id`/`processor` for its
-// Manage button, which this file has no use for.
-
-/** The amount and frequency a link or a sign-in brought back, where they are valid. */
+/**
+ * Returns the amount, frequency and fee choice that a link or a sign-in
+ * brought back in the query; an amount that is not valid is `null`.
+ */
 const askedFor = (params: URLSearchParams, units: number) => {
   const amount = Number(params.get('amount'))
   const frequency = params.get('frequency')
@@ -68,11 +67,11 @@ const askedFor = (params: URLSearchParams, units: number) => {
 }
 
 /**
- * The amount a donor chose, in the currency's smallest unit: what they
- * typed (`minorOf`; NaN, so never valid, when it is no number), else the
- * preset.
+ * Returns the amount a donor chose, in the currency's smallest unit: what
+ * they typed (`parseAmount`; NaN, so never valid, when it is not a number),
+ * else the preset.
  */
-const amountOf = (
+const getAmount = (
   {
     amountCents,
     customAmount,
@@ -82,29 +81,28 @@ const amountOf = (
   },
   currency: string,
 ) =>
-  customAmount ? (minorOf(customAmount, currency) ?? Number.NaN) : amountCents
+  customAmount
+    ? (parseAmount(customAmount, currency) ?? Number.NaN)
+    : amountCents
 
-/** Whether an amount is one a card gift may be: a whole number of the smallest unit, a major unit or more. */
-const validOf = (amount: number, units: number) =>
+/**
+ * Returns whether an amount may be a card donation: a whole number of the
+ * smallest unit, one major unit or more.
+ */
+const isValidAmount = (amount: number, units: number) =>
   Number.isFinite(amount) && amount >= units
 
 /**
- * The card form of the donate page: a route of the module's, beside the
- * page an editor writes, as the store's checkout sits beside the store.
- * Hosted checkout only: the form never touches card details or Stripe.js,
- * it starts a session and follows the URL it is given, and no ledger row
- * exists until the webhook says so.
+ * The card form of the donate page. It starts a hosted checkout session and
+ * follows the URL it is given: the form never touches card details, and no
+ * donation is recorded until the processor's webhook confirms it. A visitor
+ * may donate too; the processor's page asks their email.
  *
- * The flow, top to bottom: how often, how much, then give. A visitor
- * gives as a member does, and Stripe's page asks their email. A donor who already gives monthly is told so beside the
- * choice of monthly, and only there: a one-time gift on top is simply
- * given, and a second monthly one is named as such on the button, so it is
- * never started by mistake.
- *
- * Where the organization offers it, the donor may add the processor's fee,
- * unticked until they tick it, so the whole of their gift arrives; the
- * button then names the total they are charged. The server works the fee
- * out again at the same rates and never takes it from the form.
+ * A donor who already gives monthly is told so beside the monthly choice,
+ * and a second monthly donation is named as such on the button. Where the
+ * organization offers it, the donor may add the processor's fee (unticked
+ * by default); the button then names the total. The server works the fee
+ * out again and never takes it from the form.
  */
 const CardForm = ({
   currency,
@@ -113,9 +111,15 @@ const CardForm = ({
   locale,
   presetAmounts,
 }: {
-  /** What the form asks in; a recurring gift in another currency is the portal's. */
+  /**
+   * The currency the form asks in. A recurring donation in another currency
+   * is changed in the processor's billing portal.
+   */
   currency: string
-  /** The slug of the location the donation is for; none, and the server gives it to the main one. */
+  /**
+   * The slug of the location the donation is for; `null` gives it to the
+   * main location.
+   */
   donationFor: null | string
   /** The rates a donor may cover the fee at; `null` where it is not offered. */
   feeRates: null | ProcessingFeeRates
@@ -133,7 +137,7 @@ const CardForm = ({
   } = useCurrentUser()
   const searchParams = useSearchParams()
   const canceled = searchParams.get('canceled') === '1'
-  const units = minorUnitsOf(currency)
+  const units = getMinorUnits(currency)
   // The site's amounts in the smallest unit, as the form keeps an amount.
   const presets = presetAmounts.map((amount) => amount * units)
   const asked = askedFor(searchParams, units)
@@ -144,11 +148,11 @@ const CardForm = ({
   // A visitor's answer to the challenge, spent by each attempt.
   const [captchaToken, setCaptchaToken] = useState<null | string>(null)
   const resetCaptcha = useRef<(() => void) | null>(null)
-  // What covering the processor's fee adds to a gift; nothing where it is
+  // What covering the processor's fee adds to a donation; nothing where it is
   // not offered.
-  const feeOf = (amount: number, frequency: 'monthly' | 'one-time') =>
-    validOf(amount, units) && feeRates
-      ? coveredFeeOf(amount, feeRates, frequency)
+  const getFee = (amount: number, frequency: 'monthly' | 'one-time') =>
+    isValidAmount(amount, units) && feeRates
+      ? getCoveredFee(amount, feeRates, frequency)
       : 0
 
   // How often and how much decide the fee, the total and where a visitor
@@ -159,13 +163,13 @@ const CardForm = ({
       coverFee: asked.coverFee,
       customAmount:
         asked.amount !== null && !askedPreset
-          ? typedOf(asked.amount, currency)
+          ? formatAmountInput(asked.amount, currency)
           : '',
       frequency: asked.frequency as 'monthly' | 'one-time',
     },
     validators: {
       onSubmit: ({ value }) =>
-        validOf(amountOf(value, currency), units)
+        isValidAmount(getAmount(value, currency), units)
           ? undefined
           : t('minimum', {
               amount: formatAmount(units, currency, formatAs, {
@@ -174,12 +178,12 @@ const CardForm = ({
             }),
     },
     onSubmit: async ({ formApi, value }) => {
-      const amount = amountOf(value, currency)
+      const amount = getAmount(value, currency)
       try {
-        const result = await startCheckout({
+        const result = await startDonationCheckout({
           amount,
           captchaToken,
-          coverFee: value.coverFee && feeOf(amount, value.frequency) > 0,
+          coverFee: value.coverFee && getFee(amount, value.frequency) > 0,
           frequency: value.frequency,
           locale,
           location: donationFor,
@@ -190,7 +194,7 @@ const CardForm = ({
           // Any refusal on a signed-in page re-reads the member: a lapsed
           // session then reads as a visitor's, and the challenge shows.
           if (user) void refreshUser()
-          refuseForm(
+          showFormError(
             formApi,
             refusal(result.refused ?? {}, t('checkoutFailed')),
           )
@@ -200,7 +204,7 @@ const CardForm = ({
         setLeaving(true)
       } catch {
         resetCaptcha.current?.()
-        refuseForm(formApi, t('checkoutFailed'))
+        showFormError(formApi, t('checkoutFailed'))
       }
     },
   })
@@ -212,9 +216,9 @@ const CardForm = ({
 
   const values = useFormValues(form)
   const { coverFee, customAmount, frequency } = values
-  const effectiveAmount = amountOf(values, currency)
-  const valid = validOf(effectiveAmount, units)
-  const fee = feeOf(effectiveAmount, frequency)
+  const effectiveAmount = getAmount(values, currency)
+  const valid = isValidAmount(effectiveAmount, units)
+  const fee = getFee(effectiveAmount, frequency)
   const covering = coverFee && fee > 0
   const shown = formatAmount(
     valid ? effectiveAmount + (covering ? fee : 0) : 0,
@@ -379,12 +383,13 @@ const CardForm = ({
 }
 
 /**
- * "Donated by Zelle or check? Tell us": for a signed-in donor, the report of a
- * gift sent outside the processor, for the location chosen, with the gifts
- * already reported and not yet shown by the bank; for a visitor, the way
- * to sign in to say so. Nothing when the organization takes neither here.
+ * The "Donated by Zelle or check? Tell us" section. For a signed-in donor,
+ * the form that reports a donation sent outside the processor for the
+ * chosen location, with the reported donations the bank has not shown yet;
+ * for a visitor, a link to sign in. Renders nothing when the organization
+ * takes neither Zelle nor check here.
  */
-const ReportGift = ({
+const ReportDonation = ({
   currency,
   donationFor,
   locale,
@@ -409,7 +414,7 @@ const ReportGift = ({
       <p className="text-sm">
         <Link
           className="underline"
-          href={signInPath(locale, donationPath(locale, 'donate'))}
+          href={buildSignInPath(locale, buildDonationPath(locale, 'donate'))}
         >
           {t('reportSignIn')}
         </Link>
@@ -418,20 +423,23 @@ const ReportGift = ({
   }
   return (
     <section className="flex flex-col gap-4">
-      <ReportPayment
+      <PaymentReportForm
         currency={currency}
         details={donationFor ? { location: donationFor } : undefined}
-        gift
+        donation
         instructions={offered}
         locale={locale}
         onReported={() =>
           queryClient.invalidateQueries({
-            queryKey: openPaymentReportsKey(user.id, DONATION_DONATIONS_TARGET),
+            queryKey: getOpenPaymentReportsKey(
+              user.id,
+              DONATION_DONATIONS_TARGET,
+            ),
           })
         }
         target={DONATION_DONATIONS_TARGET}
       />
-      <ReportedGifts
+      <ReportedDonations
         locale={locale}
         member={user.id}
         target={DONATION_DONATIONS_TARGET}
@@ -441,20 +449,22 @@ const ReportGift = ({
 }
 
 /**
- * The donate page, generated, and for a visitor: a few
- * words of the organization's own, the card form (which alone asks for an
- * account), the other ways to donate, each worded by the platform from what
- * the organization filled in, and what the legal entity behind the chosen
- * location says of its tax status, so the page cannot disagree with the
- * receipt that follows. With several locations the donor chooses once, at
- * the top, and everything beneath follows the choice.
+ * The donate page: a few words of the organization's own, the card form, the
+ * other ways to donate, each worded from what the organization filled in,
+ * and what the legal entity behind the chosen location says of its tax
+ * status, so the page cannot disagree with the receipt that follows. With
+ * several locations the donor chooses one at the top, and everything below
+ * follows the choice.
  */
 export const DonateClient = ({
   currency,
   locale,
   presetAmounts,
 }: {
-  /** The plugin's currency (`donationOptions(payload).currency`), which the form asks in. */
+  /**
+   * The plugin's currency (`getDonationOptions(payload).currency`), which
+   * the form asks in.
+   */
   currency: string
   locale: string
   /** The plugin's `presetAmounts`, in whole units of `currency`. */
@@ -471,7 +481,7 @@ export const DonateClient = ({
   // chosen unless the link that brought the donor here named another
   // (`?for=<slug>`). One location, or none read, and nothing is asked: the
   // server gives the donation to the main location.
-  const { data: places = [] } = useDonationPlaces(locale)
+  const { data: places = [] } = useDonationLocations(locale)
   const asked = searchParams.get('for')
   // The donor's own choice, kept only for the link it was made under: a
   // link that names another location starts from that one.
@@ -590,7 +600,7 @@ export const DonateClient = ({
         </section>
       ) : null}
 
-      <ReportGift
+      <ReportDonation
         currency={currency}
         donationFor={donationFor}
         locale={locale}

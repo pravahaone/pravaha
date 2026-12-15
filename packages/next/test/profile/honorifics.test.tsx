@@ -3,12 +3,12 @@ import { NextIntlClientProvider, type AbstractIntlMessages } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
-import { profileMessages } from '@pravahaone/payload-profile/messages'
+import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
-import { useNameFields } from '../../src/profile/auth-ui/name-fields'
+import { useNameFields } from '../../src/profile/auth-ui/use-name-fields'
 import { HonorificsProvider } from '../../src/profile/honorifics'
 
-const en = (await profileMessages('en')) as AbstractIntlMessages
+const en = (await getProfileMessages('en')) as AbstractIntlMessages
 
 type Options = { label: string; value: string }[]
 

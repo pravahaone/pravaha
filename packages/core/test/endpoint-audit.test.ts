@@ -4,7 +4,7 @@ import type { Config } from 'payload'
 
 import {
   auditEndpoints,
-  mountedEndpoints,
+  getMountedEndpoints,
   pruneInventory,
 } from '../src/access/endpoint-audit'
 
@@ -30,7 +30,7 @@ describe('the mounted endpoints', () => {
         },
       ],
     } as unknown as Config
-    expect(mountedEndpoints(config)).toEqual([
+    expect(getMountedEndpoints(config)).toEqual([
       'collections.carts POST /:id/add-item',
       'globals.header GET /preview',
       'root GET /reserve/slots',

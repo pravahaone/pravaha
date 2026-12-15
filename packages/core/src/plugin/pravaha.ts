@@ -10,9 +10,9 @@ import {
   CORE_ROLES,
   MEDIA_MANAGE_CAPABILITY,
   MEDIA_UPLOAD_CAPABILITY,
-  undeclaredGrants,
+  getUndeclaredGrants,
 } from '../access'
-import { mountedEndpoints } from '../access/endpoint-audit'
+import { getMountedEndpoints } from '../access/endpoint-audit'
 import {
   accessCheck,
   configShow,
@@ -29,46 +29,60 @@ import {
 } from '../cli/commands'
 import type { PravahaConfig } from '../config'
 import {
-  addressLookupOn,
-  altTextSettings,
+  isAddressLookupEnabled,
+  getAltTextSettings,
   describeAddressLookup,
   describeAccess,
   describeAltText,
   describeConfig,
   describePlatform,
   describeStorage,
-  enforceTwoFactor,
+  shouldEnforceTwoFactor,
   logEffectiveConfig,
 } from '../env'
-import { meta } from '../globals/globals'
-import { runJobsAccess } from '../jobs/jobs'
-import { media, MEDIA_IMAGE_SETTINGS, mediaFolders } from '../media'
+import { createMetaGlobal } from '../globals/globals'
+import { canRunJobs } from '../jobs/jobs'
+import {
+  createMediaCollection,
+  MEDIA_IMAGE_SETTINGS,
+  createMediaFoldersCollection,
+} from '../media'
 import { withAltText, withAltTextFields } from '../media/alt-text'
 import { withPravahaImages } from '../media/images'
 import { MEDIA_FOLDERS_SLUG, MEDIA_SLUG, META_SLUG, USERS_SLUG } from '../slugs'
 import { withPravahaStorage, type PravahaStorage } from '../storage/storage'
 import { translations } from '../translations'
-import { tr } from '../translations/labels'
+import { createTranslatedLabel } from '../translations/labels'
 import {
   bootstrapAdmins,
-  fallbackUsers,
+  createFallbackUsersCollection,
   reportTwoFactor,
-  withPlatformUsers,
+  extendUsersCollection,
 } from '../users/users'
 import { registerCapabilities, registerRoles } from './access'
-import { closeContent, withContent } from './adapters/content'
-import { closeDonation, withDonation } from './adapters/donation'
-import { closeEventMail, withEventMail } from './adapters/event-mail'
-import { closeLocation, withLocation } from './adapters/location'
-import { withMessaging } from './adapters/messaging'
-import { closePayment, withPayment } from './adapters/payment'
-import { closeProfile, withProfile } from './adapters/profile'
-import { closePublication, withPublication } from './adapters/publication'
-import { closeReservation, withReservation } from './adapters/reservation'
-import { closeStore, withStore } from './adapters/store'
-import { closeSubscription, withSubscription } from './adapters/subscription'
-import { withTranslate } from './adapters/translate'
-import { guardAgentWrites, recordUpdatedVia } from './agents'
+import { finalizeContent, registerContent } from './adapters/content'
+import { finalizeDonation, registerDonation } from './adapters/donation'
+import { finalizeEventMail, registerEventMail } from './adapters/event-mail'
+import { finalizeLocation, registerLocation } from './adapters/location'
+import { registerMessaging } from './adapters/messaging'
+import { finalizePayment, registerPayment } from './adapters/payment'
+import { finalizeProfile, registerProfile } from './adapters/profile'
+import {
+  finalizePublication,
+  registerPublication,
+} from './adapters/publication'
+import {
+  finalizeReservation,
+  registerReservation,
+} from './adapters/reservation'
+import { finalizeStore, registerStore } from './adapters/store'
+import {
+  finalizeSubscription,
+  registerSubscription,
+} from './adapters/subscription'
+import { registerTranslate } from './adapters/translate'
+import { registerDescribedTypes } from './add-translated-descriptions'
+import { restrictAgentWrites, addUpdatedViaField } from './agents'
 import { withPravahaDashboard } from './dashboard'
 import {
   installDefaultAccess,
@@ -76,11 +90,14 @@ import {
   reportDefaultAccess,
   surveyAccess,
 } from './default-access'
-import { registerDescribedTypes } from './described-types'
 import { registerPolicy } from './policy'
-import { createRegistry, pravahaRegistry, registerUploads } from './registry'
+import {
+  createRegistry,
+  requirePravahaRegistry,
+  registerUploads,
+} from './registry'
 import { reservePaths } from './routes'
-import { guardUsersFields } from './users'
+import { applyUsersFieldAccess } from './users'
 
 /** The slug `pravaha()` registers under; a plugin finds it in `plugins`. */
 export const PRAVAHA_PLUGIN_SLUG = '@pravahaone/core'
@@ -195,17 +212,17 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       describeAddressLookup,
     )
     if (plugins[PROFILE_PLUGIN_SLUG]) {
-      withProfile(payloadConfig, off(PROFILE_PLUGIN_SLUG))
+      registerProfile(payloadConfig, off(PROFILE_PLUGIN_SLUG))
     }
     if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      withSubscription(payloadConfig, off(SUBSCRIPTION_PLUGIN_SLUG))
+      registerSubscription(payloadConfig, off(SUBSCRIPTION_PLUGIN_SLUG))
     }
     reservePaths(payloadConfig, 'site', config.site.reservedPaths)
     // The generated types keep the JSDoc of every translated description.
     registerDescribedTypes(payloadConfig)
     // On in production and off elsewhere, unless the config or, over it,
-    // the environment says (`enforceTwoFactor` in `@pravahaone/core/env`).
-    registry.access.enforceTwoFactor = enforceTwoFactor(
+    // the environment says (`shouldEnforceTwoFactor` in `@pravahaone/core/env`).
+    registry.access.enforceTwoFactor = shouldEnforceTwoFactor(
       config.access.enforceTwoFactor,
     )
     registerCapabilities(payloadConfig, 'core', CORE_CAPABILITIES)
@@ -216,56 +233,61 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
         // The page that offers it loads Google Maps, which sets cookies.
         addressLookup: {
           coveredBy: ['privacy', 'cookies'],
-          label: tr('core:policy.addressLookup'),
-          on: addressLookupOn,
+          label: createTranslatedLabel('core:policy.addressLookup'),
+          on: isAddressLookupEnabled,
         },
         // A disabled platform hands images to no vision model.
         altText: {
-          label: tr('core:policy.altText'),
-          on: () => !disabled && altTextSettings().provider !== 'none',
+          label: createTranslatedLabel('core:policy.altText'),
+          on: () => !disabled && getAltTextSettings().provider !== 'none',
         },
       },
       // The address the legal documents state, where the site names one.
       values: config.site.contactEmail
         ? {
             contactEmail: {
-              label: tr('core:policy.contactEmail'),
+              label: createTranslatedLabel('core:policy.contactEmail'),
               read: () => config.site.contactEmail ?? null,
             },
           }
         : {},
     })
-    if (plugins[PAYMENT_PLUGIN_SLUG]) withPayment(payloadConfig)
+    if (plugins[PAYMENT_PLUGIN_SLUG]) registerPayment(payloadConfig)
     if (plugins[CONTENT_PLUGIN_SLUG]) {
-      withContent(payloadConfig, off(CONTENT_PLUGIN_SLUG))
+      registerContent(payloadConfig, off(CONTENT_PLUGIN_SLUG))
     }
     if (plugins[LOCATION_PLUGIN_SLUG]) {
-      withLocation(payloadConfig, plugins[LOCATION_PLUGIN_SLUG])
+      registerLocation(payloadConfig, plugins[LOCATION_PLUGIN_SLUG])
     }
-    if (plugins[PUBLICATION_PLUGIN_SLUG]) withPublication(payloadConfig)
+    if (plugins[PUBLICATION_PLUGIN_SLUG]) registerPublication(payloadConfig)
     if (plugins[DONATION_PLUGIN_SLUG]) {
-      withDonation(payloadConfig, off(DONATION_PLUGIN_SLUG))
+      registerDonation(payloadConfig, off(DONATION_PLUGIN_SLUG))
     }
     if (plugins[RESERVATION_PLUGIN_SLUG]) {
-      withReservation(payloadConfig, plugins, off(RESERVATION_PLUGIN_SLUG))
+      registerReservation(payloadConfig, plugins, off(RESERVATION_PLUGIN_SLUG))
     }
     if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      withEventMail(plugins)
+      registerEventMail(plugins)
     }
     if (plugins[STORE_PLUGIN_SLUG]) {
-      withStore(payloadConfig, plugins, off(STORE_PLUGIN_SLUG))
+      registerStore(payloadConfig, plugins, off(STORE_PLUGIN_SLUG))
     }
 
     payloadConfig.collections = [
       ...(payloadConfig.collections ?? []),
-      media({ staticDir: options.media.staticDir }),
-      mediaFolders(),
+      createMediaCollection({ staticDir: options.media.staticDir }),
+      createMediaFoldersCollection(),
       // The account model is the profile plugin's, which makes `users`;
       // without it, a minimal one ahead of every module that extends it.
-      ...(plugins[PROFILE_PLUGIN_SLUG] ? [] : [fallbackUsers()]),
+      ...(plugins[PROFILE_PLUGIN_SLUG]
+        ? []
+        : [createFallbackUsersCollection()]),
     ]
 
-    payloadConfig.globals = [...(payloadConfig.globals ?? []), meta()]
+    payloadConfig.globals = [
+      ...(payloadConfig.globals ?? []),
+      createMetaGlobal(),
+    ]
 
     // The site's media is public; modules register their own collections,
     // and the closing plugin builds the storage adapters over all of them.
@@ -350,21 +372,21 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
         ...payloadConfig.admin?.timezones,
         defaultTimezone: oneSiteZone(
           payloadConfig.admin?.timezones?.defaultTimezone,
-          config.site.timeZone,
+          config.site.timezone,
         ),
         supportedTimezones:
           payloadConfig.admin?.timezones?.supportedTimezones ??
           (({ defaultTimezones }) =>
-            defaultTimezones.some(({ value }) => value === config.site.timeZone)
+            defaultTimezones.some(({ value }) => value === config.site.timezone)
               ? defaultTimezones
               : [
                   ...defaultTimezones,
-                  { label: config.site.timeZone, value: config.site.timeZone },
+                  { label: config.site.timezone, value: config.site.timezone },
                 ]),
       },
       user: payloadConfig.admin?.user ?? USERS_SLUG,
       // The site's country, which the modules read with the page's or the
-      // message's language to write dates and amounts (`siteCountryOf`).
+      // message's language to write dates and amounts (`getSiteCountry`).
       ...(config.site.country
         ? {
             custom: {
@@ -409,7 +431,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
 
     payloadConfig.jobs = {
       ...payloadConfig.jobs,
-      access: { run: runJobsAccess, ...payloadConfig.jobs?.access },
+      access: { run: canRunJobs, ...payloadConfig.jobs?.access },
     }
 
     // The commands and the start-up steps act, so a disabled platform stops
@@ -451,7 +473,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       // switches must name something a module declared. A misspelled key
       // would otherwise grant nothing, silently.
       const findings = [
-        ...undeclaredGrants(registry.access),
+        ...getUndeclaredGrants(registry.access),
         ...Object.keys(config.access.roles)
           .filter((key) => !registry.access.roles.has(key))
           .map(
@@ -499,7 +521,7 @@ const oneSiteZone = (
 ): string => {
   if (payloadDefault !== undefined && payloadDefault !== siteZone) {
     throw new Error(
-      `pravaha(): admin.timezones.defaultTimezone is "${payloadDefault}" but site.timeZone is "${siteZone}". Set the site's zone in pravaha.config.ts only.`,
+      `pravaha(): admin.timezones.defaultTimezone is "${payloadDefault}" but site.timezone is "${siteZone}". Set the site's zone in pravaha.config.ts only.`,
     )
   }
   return siteZone
@@ -512,7 +534,7 @@ const oneSiteZone = (
  * the collections that exist (its fields alone where `pravaha()` is
  * disabled), the steps modules asked for
  * (`registerAfterPlugins`), then the platform's part of the users
- * collection (`withPlatformUsers`, its `/users/me` answer only where
+ * collection (`extendUsersCollection`, its `/users/me` answer only where
  * `pravaha()` is enabled), the people fields' guard, the guard on
  * what an agent saves and deletes with the record of which API saved, and
  * the deny-by-default survey of each collection's own access as the last plugin left
@@ -522,19 +544,19 @@ const pravahaClosePlugin = definePlugin({
   slug: PRAVAHA_CLOSE_PLUGIN_SLUG,
   order: PLUGIN_ORDER.closing,
   plugin: ({ config: initial, plugins }) => {
-    const registry = pravahaRegistry(initial)
+    const registry = requirePravahaRegistry(initial)
     const disabled = plugins[PRAVAHA_PLUGIN_SLUG]?.options.disabled === true
     const off = (slug: string) => disabledIn(plugins, slug)
     // Translate's feature before messaging's, the order the policy lists them in.
     if (plugins[TRANSLATE_PLUGIN_SLUG]) {
-      withTranslate(initial, off(TRANSLATE_PLUGIN_SLUG))
+      registerTranslate(initial, off(TRANSLATE_PLUGIN_SLUG))
     }
-    if (plugins[MESSAGING_PLUGIN_SLUG]) withMessaging(initial)
+    if (plugins[MESSAGING_PLUGIN_SLUG]) registerMessaging(initial)
     // The modules' uploads before the storage is built over them, and content's feature tags once translate and messaging have
     // declared theirs.
-    if (plugins[CONTENT_PLUGIN_SLUG]) closeContent(initial)
-    if (plugins[LOCATION_PLUGIN_SLUG]) closeLocation(initial)
-    if (plugins[PUBLICATION_PLUGIN_SLUG]) closePublication(initial)
+    if (plugins[CONTENT_PLUGIN_SLUG]) finalizeContent(initial)
+    if (plugins[LOCATION_PLUGIN_SLUG]) finalizeLocation(initial)
+    if (plugins[PUBLICATION_PLUGIN_SLUG]) finalizePublication(initial)
     let config = withPravahaImages(initial, registry.uploads)
     config = withPravahaStorage(
       config,
@@ -547,30 +569,31 @@ const pravahaClosePlugin = definePlugin({
       config = withPravahaDashboard(config, registry.uploads.altText.size > 0)
     }
     for (const step of registry.afterPlugins) step(config, registry)
-    if (plugins[PROFILE_PLUGIN_SLUG]) closeProfile(config)
+    if (plugins[PROFILE_PLUGIN_SLUG]) finalizeProfile(config)
     if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      closeSubscription(config, off(SUBSCRIPTION_PLUGIN_SLUG))
+      finalizeSubscription(config, off(SUBSCRIPTION_PLUGIN_SLUG))
     }
     if (plugins[DONATION_PLUGIN_SLUG]) {
-      closeDonation(config, off(DONATION_PLUGIN_SLUG))
+      finalizeDonation(config, off(DONATION_PLUGIN_SLUG))
     }
     if (plugins[RESERVATION_PLUGIN_SLUG]) {
-      closeReservation(config, off(RESERVATION_PLUGIN_SLUG))
+      finalizeReservation(config, off(RESERVATION_PLUGIN_SLUG))
     }
     if (plugins[RESERVATION_PLUGIN_SLUG] && plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      closeEventMail(
+      finalizeEventMail(
         config,
         off(RESERVATION_PLUGIN_SLUG) || off(SUBSCRIPTION_PLUGIN_SLUG),
       )
     }
-    if (plugins[STORE_PLUGIN_SLUG]) closeStore(config, off(STORE_PLUGIN_SLUG))
-    if (plugins[PAYMENT_PLUGIN_SLUG]) closePayment(config)
-    withPlatformUsers(config, disabled)
-    guardUsersFields(config)
-    guardAgentWrites(config, registry.config.access.agents)
-    recordUpdatedVia(config, registry.config.access.agents)
+    if (plugins[STORE_PLUGIN_SLUG])
+      finalizeStore(config, off(STORE_PLUGIN_SLUG))
+    if (plugins[PAYMENT_PLUGIN_SLUG]) finalizePayment(config)
+    extendUsersCollection(config, disabled)
+    applyUsersFieldAccess(config)
+    restrictAgentWrites(config, registry.config.access.agents)
+    addUpdatedViaField(config, registry.config.access.agents)
     surveyAccess(config, registry)
-    registry.endpoints = mountedEndpoints(config)
+    registry.endpoints = getMountedEndpoints(config)
     return config
   },
 })

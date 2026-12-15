@@ -24,10 +24,10 @@ import { expect, test } from './fixtures/test'
  * which the handlers absorb.
  */
 
-const payloadOf = getPayloadClient
+const loadPayload = getPayloadClient
 
 /** The id Stripe gives a Checkout Session, out of the hosted page's address. */
-const sessionIdOf = (url: string): string => {
+const getSessionId = (url: string): string => {
   const id = /cs_(?:test|live)_[A-Za-z0-9]+/.exec(url)?.[0]
   if (!id) throw new Error(`no Checkout Session id in ${url}`)
   return id
@@ -75,17 +75,17 @@ test.describe('the store takes payment through Stripe', () => {
 
   /** A customer with an address on their profile and a cart holding two of the product. */
   const customerWithCart = async (user: TestUser) => {
-    const payload = await payloadOf()
+    const payload = await loadPayload()
     const profile = (await payload.update({
       collection: 'users',
       data: {
         addresses: [
           {
-            city: 'Springfield',
+            locality: 'Springfield',
             country: 'US',
             label: 'Home',
             postalCode: '62701',
-            state: 'IL',
+            region: 'IL',
             streetAddress: '1 Test Street',
           },
         ],
@@ -137,7 +137,7 @@ test.describe('the store takes payment through Stripe', () => {
       .check()
     await page.getByRole('button', { name: 'Continue to payment' }).click()
     await page.waitForURL(/^https:\/\/checkout\.stripe\.com\//)
-    const sessionId = sessionIdOf(page.url())
+    const sessionId = getSessionId(page.url())
     const session = await stripeClient().checkout.sessions.retrieve(sessionId)
     expect(session.amount_total).toBe(2900)
     expect(session.mode).toBe('payment')
@@ -184,7 +184,7 @@ test.describe('the store takes payment through Stripe', () => {
     await expect(page.getByText('Contact +13125550100')).toBeVisible()
     await expect(page.getByText('Standard post')).toBeVisible()
 
-    const payload = await payloadOf()
+    const payload = await loadPayload()
     const orders = await payload.find({
       collection: 'orders',
       depth: 0,
@@ -198,7 +198,7 @@ test.describe('the store takes payment through Stripe', () => {
     expect(order.lines?.total).toBe(2900)
     expect(order.fulfillmentMethod).toBe('ship')
     expect(order.contactPhone).toBe('+13125550100')
-    expect(order.shippingAddress?.city).toBe('Springfield')
+    expect(order.shippingAddress?.locality).toBe('Springfield')
     expect(order.payment?.cardBrand).toBe('visa')
     expect(order.payment?.cardLast4).toBe('4242')
     expect(order.payment?.method).toBe('card')
@@ -301,7 +301,7 @@ test.describe('the store takes payment through Stripe', () => {
     )
     expect(again.status()).toBe(200)
 
-    const payload = await payloadOf()
+    const payload = await loadPayload()
     const orders = await payload.find({
       collection: 'orders',
       depth: 0,
@@ -382,7 +382,7 @@ test.describe('the store takes payment through Stripe', () => {
       },
     )
     expect(refused.ok()).toBe(false)
-    const payload = await payloadOf()
+    const payload = await loadPayload()
     const transactions = await payload.find({
       collection: 'transactions',
       depth: 0,

@@ -9,7 +9,7 @@ import type { TextField } from '@payloadcms/plugin-form-builder/types'
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
-import { Error, invalidProps } from './field-error'
+import { FormFieldError, getInvalidFieldProps } from './field-error'
 import { Width } from './field-width'
 import { RequiredMark } from './required-mark'
 
@@ -35,11 +35,11 @@ export function Text({
       <Input
         defaultValue={defaultValue}
         id={name}
-        {...invalidProps(name, errors)}
+        {...getInvalidFieldProps(name, errors)}
         type="text"
         {...register(name, { required })}
       />
-      {errors[name] && <Error name={name} />}
+      {errors[name] && <FormFieldError name={name} />}
     </Width>
   )
 }

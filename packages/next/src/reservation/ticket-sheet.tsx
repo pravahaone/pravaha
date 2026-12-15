@@ -1,50 +1,59 @@
 'use client'
 
-/**
- * A scanned ticket's registration as the desk checks it in, whether the code came from the camera or from a
- * scanner typing into the list's search. Everyone not yet in is ticked
- * for the session the desk is working; one tap checks the ticked names in,
- * by name. It says what is owing or missing, or held on a card to be
- * charged as they come in, and links to the desk screen for it. A ticket
- * for another event, or a registration that holds no seat, is named and
- * offers no check-in.
- */
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
-import { zoneOptions } from '@pravahaone/core/lib'
+import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import {
-  formError,
+  getFormErrorMessage,
   FormRefusal,
   useRefusalMessage,
 } from '@pravahaone/core/react'
 import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
-import { checkIn } from '@pravahaone/payload-reservation/api'
+import { checkInAttendees } from '@pravahaone/payload-reservation/api'
 import {
-  ticketPath,
+  buildTicketPath,
   type CheckInRegistration,
 } from '@pravahaone/payload-reservation/lib'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
 
-import { sessionName } from './session-name'
+import { formatSessionName } from './format-session-name'
 
 export type TicketSheetProps = {
-  /** Take the focus on the check-in button: right over the camera, not under the search a scanner types into. */
+  /**
+   * Whether the check-in button takes the focus: it sits over the camera,
+   * not under the search a scanner types into.
+   */
   autoFocus?: boolean
-  /** The event whose desk list this is: a ticket for another is named, not checked in. */
+  /**
+   * The event whose desk list this is: a ticket for another event is named,
+   * not checked in.
+   */
   eventId: string
   locale: string
-  /** After a check-in, with the names checked in as the desk's language lists them. */
+  /**
+   * Called after a check-in, with the names checked in as the desk's
+   * language lists them.
+   */
   onCheckedIn: (names: string) => void
-  /** When the desk puts the ticket away without checking anyone in. */
+  /** Called when the desk puts the ticket away without checking anyone in. */
   onDismiss: () => void
   registration: CheckInRegistration
 }
 
+/**
+ * A scanned ticket's registration as the desk checks it in, whether the
+ * code came from the camera or from a scanner typing into the list's
+ * search. Everyone not yet in is ticked for the session the desk is
+ * working, and one tap checks the ticked names in. It says what is owing
+ * or missing, or held on a card to be charged on arrival, and links to the
+ * desk screen for it. A ticket for another event, or a registration that
+ * holds no seat, is named and offers no check-in.
+ */
 export function TicketSheet({
   autoFocus = false,
   eventId,
@@ -98,7 +107,7 @@ export function TicketSheet({
       attendees: typeof chosen
       session: string
     }) => {
-      const outcome = await checkIn(registration.id, {
+      const outcome = await checkInAttendees(registration.id, {
         attendees: attendees.map((attendee) => attendee.id),
         session,
       })
@@ -113,7 +122,7 @@ export function TicketSheet({
         ),
       ),
   })
-  const error = formError(admit.error, tc('unreachable'))
+  const error = getFormErrorMessage(admit.error, tc('unreachable'))
 
   return (
     <div
@@ -162,7 +171,7 @@ export function TicketSheet({
       {admits && session ? (
         <fieldset className="flex flex-col gap-2">
           <legend className="sr-only">
-            {sessionName(session, format, registration.event.timeZone)}
+            {formatSessionName(session, format, registration.event.timezone)}
           </legend>
           {registration.attendees.map((attendee) => {
             const inAlready = rows.some((row) => row.attendee === attendee.id)
@@ -214,9 +223,9 @@ export function TicketSheet({
             {t('opensAt', {
               time: format.dateTime(
                 new Date(session.opensAt),
-                zoneOptions(
+                buildDateTimeFormatOptions(
                   { dateStyle: 'medium', timeStyle: 'short' },
-                  registration.event.timeZone,
+                  registration.event.timezone,
                 ),
               ),
             })}
@@ -233,10 +242,10 @@ export function TicketSheet({
             {registration.sessions.length > 1
               ? t('checkInFor', {
                   count: chosen.length,
-                  session: sessionName(
+                  session: formatSessionName(
                     session,
                     format,
-                    registration.event.timeZone,
+                    registration.event.timezone,
                   ),
                 })
               : t('checkIn', { count: chosen.length })}
@@ -246,7 +255,7 @@ export function TicketSheet({
         ) : null}
         <a
           className={buttonVariants({ size: 'sm', variant: 'outline' })}
-          href={ticketPath(locale, registration.code)}
+          href={buildTicketPath(locale, registration.code)}
         >
           {t('openCheckInScreen')}
         </a>

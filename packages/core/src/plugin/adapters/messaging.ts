@@ -1,17 +1,17 @@
 import type { Config } from 'payload'
 
-import { messagingOptions } from '@pravahaone/payload-messaging'
-import { smsConfigured } from '@pravahaone/payload-messaging/server'
+import { getMessagingOptions } from '@pravahaone/payload-messaging'
+import { isSmsConfigured } from '@pravahaone/payload-messaging/server'
 
 import {
   describeEmail,
   describeSms,
-  refuseMailSinkInProduction,
-  refuseSmsSinkInProduction,
+  assertNoMailSinkInProduction,
+  assertNoSmsSinkInProduction,
 } from '../../env/messaging'
-import { tr } from '../../translations/labels'
+import { createTranslatedLabel } from '../../translations/labels'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry } from '../registry'
+import { requirePravahaRegistry } from '../registry'
 
 /**
  * What the platform knows of the messaging plugin:
@@ -21,24 +21,24 @@ import { pravahaRegistry } from '../registry'
  * production build is refused. `pravaha()` calls it once every plugin has
  * run, so `config.email` is the site's adapter or none.
  */
-export const withMessaging = (config: Config): void => {
-  const resolved = messagingOptions(config)
-  refuseMailSinkInProduction(resolved.mail.sink, config.serverURL)
-  refuseSmsSinkInProduction(config.serverURL)
-  pravahaRegistry(config).describers.push(
+export const registerMessaging = (config: Config): void => {
+  const resolved = getMessagingOptions(config)
+  assertNoMailSinkInProduction(resolved.mail.sink, config.serverURL)
+  assertNoSmsSinkInProduction(config.serverURL)
+  requirePravahaRegistry(config).describers.push(
     describeEmail(resolved, { given: Boolean(config.email) }),
     describeSms,
   )
   registerPolicy(config, {
     features: {
       texts: {
-        label: tr('core:policy.texts'),
-        on: smsConfigured,
+        label: createTranslatedLabel('core:policy.texts'),
+        on: isSmsConfigured,
       },
     },
     values: {
       failedMailDays: {
-        label: tr('core:policy.failedMailDays'),
+        label: createTranslatedLabel('core:policy.failedMailDays'),
         // A disabled plugin schedules no cleanup, so failed mail is kept.
         read: () =>
           resolved.disabled || resolved.mail.failedJobDays === false

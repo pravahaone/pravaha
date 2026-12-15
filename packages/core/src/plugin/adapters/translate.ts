@@ -1,11 +1,11 @@
 import type { Config } from 'payload'
 
-import { translateOptions } from '@pravahaone/payload-translate'
+import { getTranslateOptions } from '@pravahaone/payload-translate'
 
 import { describeTranslate } from '../../env/translate'
-import { tr } from '../../translations/labels'
+import { createTranslatedLabel } from '../../translations/labels'
 import { registerPolicy } from '../policy'
-import { pravahaRegistry } from '../registry'
+import { requirePravahaRegistry } from '../registry'
 
 /**
  * What the platform knows of the translation plugin:
@@ -14,15 +14,15 @@ import { pravahaRegistry } from '../registry'
  * disabled plugin resolves no vendor, and the report says it is disabled.
  * `pravaha()` calls it once every plugin has run.
  */
-export const withTranslate = (config: Config, disabled: boolean): void => {
-  pravahaRegistry(config).describers.push(
-    describeTranslate(translateOptions(config), { disabled }),
+export const registerTranslate = (config: Config, disabled: boolean): void => {
+  requirePravahaRegistry(config).describers.push(
+    describeTranslate(getTranslateOptions(config), { disabled }),
   )
   registerPolicy(config, {
     features: {
       machineTranslation: {
-        label: tr('core:policy.machineTranslation'),
-        on: (payload) => translateOptions(payload).provider !== undefined,
+        label: createTranslatedLabel('core:policy.machineTranslation'),
+        on: (payload) => getTranslateOptions(payload).provider !== undefined,
       },
     },
   })

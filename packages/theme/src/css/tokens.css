@@ -45,7 +45,7 @@
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Text over media: fixed pairs outside every palette, light on a dark
-     scrim or near-black on a light one. `scrimAlpha` in
+     scrim or near-black on a light one. `getScrimAlpha` in
      `@pravahaone/theme/color` sizes the scrim from the measured backdrop. */
   --on-media-light: oklch(0.99 0 0);
   --on-media-dark: oklch(0.16 0 0);

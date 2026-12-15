@@ -154,18 +154,18 @@ stays, it also reserves `/account/reservations` and the pages under
 | `@pravahaone/payload-reservation`              | The plugin, its options, roles, paths, account entries and slugs                                                                                                               |
 | `@pravahaone/payload-reservation/api`          | Every request the site's sections make, as plain functions with no React. Each answers an `Outcome`: the record, or the refusal for the page to word. A network failure throws |
 | `@pravahaone/payload-reservation/client/react` | TanStack Query hooks for the reads a page keeps on screen: `useOpenEvents`, `useRegistrations`, `useStays`, `useStayLocations`, `useStayPricing`, `useVisitorStay`             |
-| `@pravahaone/payload-reservation/server`       | The emails, `eventServer`, placement, the bed with a registration, reminders, hosted guests' retention and the wallet passes                                                   |
-| `@pravahaone/payload-reservation/lib`          | The pure parts: `quote`, `withinSelfServiceWindow`, `partyFits`, the pricing and status lists, and the routes                                                                  |
+| `@pravahaone/payload-reservation/server`       | The emails, `createEventServer`, placement, the bed with a registration, reminders, hosted guests' retention and the wallet passes                                                   |
+| `@pravahaone/payload-reservation/lib`          | The pure parts: `quoteBooking`, `isWithinSelfServiceWindow`, `canSeatParty`, the pricing and status lists, and the routes                                                           |
 | `@pravahaone/payload-reservation/mail`         | An event as an email, for the subscription module. It loads none of the plugin                                                                                                 |
 | `@pravahaone/payload-reservation/types`        | `Reservation`, `Event`, `Registration`, `StayRoom`, `StayType`, `WaiverSnapshot`, `User`, `Location`: your generated types where you have them, else the plugin's own          |
 | `@pravahaone/payload-reservation/messages`     | The `reservation` messages the sections read, for next-intl                                                                                                                    |
-| `@pravahaone/payload-reservation/testing`      | Throwaway wallet settings for tests (`testWalletOptions`). Needs `node-forge`                                                                                                  |
+| `@pravahaone/payload-reservation/testing`      | Throwaway wallet settings for tests (`createTestWalletOptions`). Needs `node-forge`                                                                                                  |
 
 `@pravahaone/next/reservation` holds the site's sections: the account page's
 `ReservationsSection` and `RegistrationsSection`, a visitor's `VisitorStaySection`,
 `EventList`, `EventDetail`, `Ticket`, `PriceChooser`, `PayNowButton` and
 `PartyFields`, and the desk's `CheckInHome`, `CheckInList`, `CheckInScreen`,
-`TicketScanner`, `CodeJump`, `StayCheckInHome`, `HouseDayView` and
+`TicketScanner`, `TicketCodeLookup`, `StayCheckInHome`, `HouseDayView` and
 `HouseStaySheet`. Each reaches the plugin only through the package entries,
 so each is also a registry item under `reservation-*` in `registry.json`.
 Copy one with `shadcn add` to change how it looks.

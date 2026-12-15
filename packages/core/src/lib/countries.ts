@@ -3,8 +3,8 @@ import type { CountryCode } from '@pravahaone/payload-fields/address'
 /** The country list and its names in a locale, from `@pravahaone/payload-fields/address`. */
 export {
   COUNTRY_CODES,
-  countryLabel,
-  countryOptions,
+  getCountryLabel,
+  getCountryOptions,
   type CountryCode,
 } from '@pravahaone/payload-fields/address'
 
@@ -13,5 +13,5 @@ export {
  * code is read in: the site's country (`site.country`), or `US` where it
  * has none.
  */
-export const defaultCountry = (country?: null | string): CountryCode =>
+export const getDefaultCountry = (country?: null | string): CountryCode =>
   (country || 'US') as CountryCode

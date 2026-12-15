@@ -12,7 +12,7 @@ import { authClient } from '@pravahaone/payload-profile/auth/client'
 import { MIN_PASSWORD_LENGTH } from '@pravahaone/payload-profile/lib'
 
 import { AuthProvider } from '../better-auth-ui/components/auth/auth-provider'
-// The copied components read the plugin type this module widens; it is
+// The copied components read the plugin type this file widens; it is
 // imported for that widening, so every program that reaches them has it.
 import type {} from '../better-auth-ui/lib/auth/auth-plugin'
 import { emailOtpPlugin } from '../better-auth-ui/lib/auth/email-otp-plugin'
@@ -20,17 +20,17 @@ import { lastLoginMethodPlugin } from '../better-auth-ui/lib/auth/last-login-met
 import { magicLinkPlugin } from '../better-auth-ui/lib/auth/magic-link-plugin'
 import { passkeyPlugin } from '../better-auth-ui/lib/auth/passkey-plugin'
 import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
+import { useAuthLocale } from './auth-locale-provider'
 import { CurrentUserSync } from './current-user-sync'
-import { useAuthLocale } from './locale'
 import { SignUpTurnstile } from './sign-up-turnstile'
 
 /**
- * The plugins the library's screens run with, set as the server's are:
- * magic link and email code sign in only, email verification and password
- * reset stay links, two-factor may be enrolled without a password, and the
- * captcha is drawn on sign-up alone. On sign-up the passwordless plugins
- * run without their buttons: the sign-up by link is `LinkSignUp`, which
- * sends the terms tick, and the emailed code signs in only.
+ * Returns the plugins the library's screens run with, set as the server's
+ * are: magic link and email code sign in only, email verification and
+ * password reset stay links, two-factor may be enrolled without a password,
+ * and the captcha is drawn on sign-up alone. On sign-up the passwordless
+ * plugins run without their buttons: the sign-up by link is `LinkSignUp`,
+ * which sends the terms tick, and the emailed code signs in only.
  */
 const plugins = (signUp: boolean) => {
   const passwordless = <T extends { authButtons?: unknown[] }>(plugin: T) =>

@@ -1,4 +1,4 @@
-import { siteProxy } from '@pravahaone/next/proxy'
+import { createSiteProxy } from '@pravahaone/next/proxy'
 
 import { defaultLocale, locales } from '@/i18n/locales'
 import { needsSession } from '@/lib/auth/protected-routes'
@@ -6,9 +6,9 @@ import { ADMIN_ROUTE } from '@/routes'
 
 /**
  * Prefixes every page path with a locale, and sends a visitor without a
- * session from a signed-in-only area to sign-in (`siteProxy`).
+ * session from a signed-in-only area to sign-in (`createSiteProxy`).
  */
-export const proxy = siteProxy({
+export const proxy = createSiteProxy({
   adminRoute: ADMIN_ROUTE,
   defaultLocale,
   locales,

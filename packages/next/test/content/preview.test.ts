@@ -16,10 +16,10 @@ const state = vi.hoisted(() => ({
 vi.mock('next/headers', () => ({ draftMode: async () => state.draft }))
 vi.mock('next/navigation', () => ({ redirect: state.redirect }))
 vi.mock('@pravahaone/payload-content', () => ({
-  contentOptions: () => ({ preview: { secret: SECRET } }),
+  getContentOptions: () => ({ preview: { secret: SECRET } }),
 }))
 vi.mock('../../src/views/shared/site', () => ({
-  payloadOf: async () => ({
+  loadPayload: async () => ({
     auth: async () => ({
       permissions: { collections: state.permissions },
       user: state.user,
@@ -34,14 +34,17 @@ vi.mock('../../src/views/shared/site', () => ({
   }),
 }))
 
-const { previewEnter } = await import('../../src/views/content/preview')
+const { createPreviewEnterRoute } =
+  await import('../../src/views/content/preview')
 
 const open = async (query: Record<string, string>) => {
   const url = new URL('https://example.com/next/preview')
   for (const [key, value] of Object.entries(query))
     url.searchParams.set(key, value)
   try {
-    return await previewEnter(Promise.resolve({} as never))(new Request(url))
+    return await createPreviewEnterRoute(Promise.resolve({} as never))(
+      new Request(url),
+    )
   } catch (error) {
     const to = (error as { to?: string }).to
     if (to === undefined) throw error

@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest'
 
-import { shippingAddressLines } from '../../src/store/orders-section'
+import { formatShippingAddressLines } from '../../src/store/orders-section'
 
 describe('an order’s shipping address', () => {
   it('prints in its country’s order', () => {
     expect(
-      shippingAddressLines({
-        addressLine1: '10 Downing St',
-        city: 'London',
+      formatShippingAddressLines({
         country: 'GB',
-        firstName: 'Ada',
-        lastName: 'Lovelace',
+        locality: 'London',
         postalCode: 'SW1A 2AA',
+        recipient: 'Ada Lovelace',
+        streetAddress: '10 Downing St',
       }),
     ).toEqual([
       'Ada Lovelace',
@@ -21,14 +20,14 @@ describe('an order’s shipping address', () => {
       'United Kingdom',
     ])
     expect(
-      shippingAddressLines({
-        addressLine1: '123 Main St',
-        addressLine2: 'Apt 4',
-        city: 'Springfield',
+      formatShippingAddressLines({
         country: 'US',
-        firstName: 'Sam',
+        extendedAddress: 'Apt 4',
+        locality: 'Springfield',
         postalCode: '62701',
-        state: 'IL',
+        recipient: 'Sam',
+        region: 'IL',
+        streetAddress: '123 Main St',
       }),
     ).toEqual([
       'Sam',
@@ -39,17 +38,38 @@ describe('an order’s shipping address', () => {
     ])
   })
 
-  it('prints the name and the company where the country’s format puts them', () => {
+  it('prints the district on its own line, where the country’s format puts it', () => {
     expect(
-      shippingAddressLines({
-        addressLine1: '123 Main St',
-        city: 'Springfield',
-        company: 'Example Organization',
+      formatShippingAddressLines({
+        country: 'MX',
+        dependentLocality: 'Centro',
+        extendedAddress: 'Depto 4',
+        locality: 'Ciudad de México',
+        postalCode: '06000',
+        recipient: 'Sam Smith',
+        region: 'CMX',
+        streetAddress: 'Calle 5 de Mayo 1',
+      }),
+    ).toEqual([
+      'Sam Smith',
+      'Calle 5 de Mayo 1',
+      'Depto 4',
+      'Centro',
+      '06000 Ciudad de México, Ciudad de México',
+      'Mexico',
+    ])
+  })
+
+  it('prints the recipient and the organization where the country’s format puts them', () => {
+    expect(
+      formatShippingAddressLines({
         country: 'US',
-        firstName: 'Sam',
-        lastName: 'Smith',
+        locality: 'Springfield',
+        organization: 'Example Organization',
         postalCode: '62701',
-        state: 'IL',
+        recipient: 'Sam Smith',
+        region: 'IL',
+        streetAddress: '123 Main St',
       }),
     ).toEqual([
       'Sam Smith',
@@ -60,14 +80,13 @@ describe('an order’s shipping address', () => {
     ])
     // Austria writes the organization above the person.
     expect(
-      shippingAddressLines({
-        addressLine1: 'Musterstraße 1',
-        city: 'Wien',
-        company: 'Example Organization',
+      formatShippingAddressLines({
         country: 'AT',
-        firstName: 'Sam',
-        lastName: 'Smith',
+        locality: 'Wien',
+        organization: 'Example Organization',
         postalCode: '1010',
+        recipient: 'Sam Smith',
+        streetAddress: 'Musterstraße 1',
       }),
     ).toEqual([
       'Example Organization',

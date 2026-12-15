@@ -3,19 +3,23 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
 import { DonateClient, VerifyClient } from '@pravahaone/next/donation'
-import { donationOptions } from '@pravahaone/payload-donation'
-import { checkoutStateOf } from '@pravahaone/payload-donation/server'
+import { getDonationOptions } from '@pravahaone/payload-donation'
+import { getCheckoutState } from '@pravahaone/payload-donation/server'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import type { LayoutArgs, ViewArgs } from '../shared/args'
-import { localeIn, pageMetadata, readerOf } from '../shared/site'
+import {
+  requireLocale,
+  createMetadataGenerator,
+  getReader,
+} from '../shared/site'
 
 /**
  * The donate page's chrome: its heading. It is a route of its own, not a
  * block on the editable donation page.
  */
 export async function DonateLayout({ children, config, params }: LayoutArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
 
   return (
@@ -26,10 +30,14 @@ export async function DonateLayout({ children, config, params }: LayoutArgs) {
   )
 }
 
-/** The give page's title, kept from crawlers: a gift is made signed in. */
-export const generateDonateMetadata = pageMetadata('donation.pages', 'donate', {
-  robots: { follow: false, index: false },
-})
+/** Returns the donate page's title, kept from crawlers. */
+export const generateDonateMetadata = createMetadataGenerator(
+  'donation.pages',
+  'donate',
+  {
+    robots: { follow: false, index: false },
+  },
+)
 
 /**
  * The form, behind a static shell: identity and form state resolve in the
@@ -38,9 +46,9 @@ export const generateDonateMetadata = pageMetadata('donation.pages', 'donate', {
  * Next asks of a prerendered page that does.
  */
 export async function DonatePage({ config, params }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
-  const { currency, presetAmounts } = donationOptions(await config)
+  const { currency, presetAmounts } = getDonationOptions(await config)
 
   return (
     <Suspense fallback={<p className="text-sm opacity-70">{t('loading')}</p>}>
@@ -65,13 +73,13 @@ export async function DonateSuccessPage({
   params,
   searchParams,
 }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
-  const { payload, user } = await readerOf(config, locale)
+  const { payload, user } = await getReader(config, locale)
   const sessionId = (await searchParams)?.session_id
   const state =
     typeof sessionId === 'string'
-      ? await checkoutStateOf(payload, sessionId)
+      ? await getCheckoutState(payload, sessionId)
       : undefined
 
   return (
@@ -88,7 +96,7 @@ export async function DonateSuccessPage({
       <div>
         <Link
           className={buttonVariants()}
-          href={`/${locale}${user ? donationOptions(await config).accountPath : ''}`}
+          href={`/${locale}${user ? getDonationOptions(await config).accountPath : ''}`}
         >
           {t(user ? 'toAccount' : 'toSite')}
         </Link>
@@ -98,7 +106,7 @@ export async function DonateSuccessPage({
 }
 
 /** Returns the thanks page's title. */
-export const generateDonateSuccessMetadata = pageMetadata(
+export const generateDonateSuccessMetadata = createMetadataGenerator(
   'donation.pages',
   'thanksTitle',
 )
@@ -115,7 +123,7 @@ export async function DonationVerifyPage({
 }
 
 /** Returns the check's title, never indexed. */
-export const generateDonationVerifyMetadata = pageMetadata(
+export const generateDonationVerifyMetadata = createMetadataGenerator(
   'donation.pages',
   'verifyTitle',
   { robots: { follow: false, index: false } },

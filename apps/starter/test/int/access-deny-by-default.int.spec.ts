@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { pravahaRegistry } from '@pravahaone/core/plugin'
+import { requirePravahaRegistry } from '@pravahaone/core/plugin'
 
 import configPromise from '@/payload.config'
 
@@ -14,7 +14,7 @@ import configPromise from '@/payload.config'
 describe('deny-by-default access', () => {
   it('knows every collection and global', async () => {
     const config = await configPromise
-    const { defaultAccess } = pravahaRegistry(config)
+    const { defaultAccess } = requirePravahaRegistry(config)
     expect(
       config.collections
         .map((collection) => collection.slug)
@@ -29,7 +29,7 @@ describe('deny-by-default access', () => {
 
   it('finds no operation left to Payload’s default', async () => {
     const config = await configPromise
-    const { defaultAccess } = pravahaRegistry(config)
+    const { defaultAccess } = requirePravahaRegistry(config)
     expect(defaultAccess.unnamed).toEqual([])
   })
 })

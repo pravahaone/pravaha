@@ -4,13 +4,13 @@ import { redirect } from 'next/navigation'
 import type { CollectionSlug } from 'payload'
 import { getSafeRedirect } from 'payload/shared'
 
-import { safeEqual } from '@pravahaone/core/tokens'
-import { contentOptions } from '@pravahaone/payload-content'
+import { isSecretEqual } from '@pravahaone/core/tokens'
+import { getContentOptions } from '@pravahaone/payload-content'
 
 import type { ConfigArg } from '../shared/args'
-import { payloadOf } from '../shared/site'
+import { loadPayload } from '../shared/site'
 
-const refused = () =>
+const createForbiddenResponse = () =>
   new Response('You are not allowed to preview this page', { status: 403 })
 
 /**
@@ -21,18 +21,18 @@ const refused = () =>
  * permissions hold it: `readVersions` where the collection keeps drafts,
  * `update` where it keeps none.
  */
-export const previewEnter =
+export const createPreviewEnterRoute =
   (config: ConfigArg) =>
   async (request: Request): Promise<Response> => {
-    const payload = await payloadOf(config)
+    const payload = await loadPayload(config)
     const query = new URL(request.url).searchParams
     const path = query.get('path')
     const collection = query.get('collection') as CollectionSlug | null
     const slug = query.get('slug')
 
-    const { secret } = contentOptions(payload.config).preview
-    if (!secret || !safeEqual(query.get('previewSecret') ?? '', secret))
-      return refused()
+    const { secret } = getContentOptions(payload.config).preview
+    if (!secret || !isSecretEqual(query.get('previewSecret') ?? '', secret))
+      return createForbiddenResponse()
     if (!path || !collection || !slug)
       return new Response('Insufficient search params', { status: 404 })
     // Payload's own rule: `//host` and `/\host` are not this site's.
@@ -51,7 +51,7 @@ export const previewEnter =
         { err: error },
         'Error verifying token for live preview',
       )
-      return refused()
+      return createForbiddenResponse()
     }
 
     const draft = await draftMode()
@@ -61,7 +61,7 @@ export const previewEnter =
     const may = auth.permissions.collections?.[collection]
     if (!auth.user || (drafts ? may?.readVersions : may?.update) !== true) {
       draft.disable()
-      return refused()
+      return createForbiddenResponse()
     }
 
     draft.enable()
@@ -69,7 +69,7 @@ export const previewEnter =
   }
 
 /** Turns draft mode off again: the exit route's `GET`. */
-export const previewExit = async (): Promise<Response> => {
+export const handlePreviewExit = async (): Promise<Response> => {
   ;(await draftMode()).disable()
   return new Response('Draft mode is disabled')
 }

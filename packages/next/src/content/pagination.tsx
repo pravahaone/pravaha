@@ -44,7 +44,7 @@ export function Pagination({
   const hasExtraNextPages = page + 1 < totalPages
 
   // The first page is the index itself; `/page/1` is a second address of it.
-  const hrefOf = (target: number) =>
+  const getPageHref = (target: number) =>
     target === 1 ? base : `${base}/page/${target}`
 
   const pageLink = (target: number, current = false) => (
@@ -54,7 +54,7 @@ export function Pagination({
         size: 'icon',
         variant: current ? 'outline' : 'ghost',
       })}
-      href={hrefOf(target)}
+      href={getPageHref(target)}
     >
       {target}
     </Link>
@@ -81,7 +81,7 @@ export function Pagination({
     )
     const label = direction === 'next' ? t('nextPage') : t('previousPage')
     return enabled ? (
-      <Link aria-label={label} className={className} href={hrefOf(target)}>
+      <Link aria-label={label} className={className} href={getPageHref(target)}>
         {content}
       </Link>
     ) : (

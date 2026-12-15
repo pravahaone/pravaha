@@ -21,8 +21,8 @@ import type { BasePayload } from 'payload'
 
 import { GRANT_SUPERUSER_CONTEXT } from '@pravahaone/core/plugin'
 import {
-  authOf,
-  betterAuthSchemaOptions,
+  getAuth,
+  buildBetterAuthSchemaOptions,
 } from '@pravahaone/payload-profile/auth'
 
 import { failure, getPayloadClient, isNotFound } from './content'
@@ -70,7 +70,7 @@ export type TestUser = {
 
 /** The `/sign-in/email` rule, read from the auth config, never copied. */
 const SIGN_IN_RATE_LIMIT =
-  betterAuthSchemaOptions().rateLimit.customRules['/sign-in/email']
+  buildBetterAuthSchemaOptions().rateLimit.customRules['/sign-in/email']
 
 const SIGN_IN_WINDOW_MS = SIGN_IN_RATE_LIMIT.window * 1000
 const SIGN_IN_COOLDOWN_MS = (SIGN_IN_RATE_LIMIT.window + 5) * 1000
@@ -384,7 +384,7 @@ export class AuthFixtures {
     roles?: string[]
   } = {}): Promise<TestUser> {
     const payload = await getPayloadClient()
-    const auth = authOf(payload as BasePayload)
+    const auth = getAuth(payload as BasePayload)
 
     // The real signup flow, hooks included, so a fixture cannot drift from
     // what a real registration produces.
@@ -484,7 +484,7 @@ export class AuthFixtures {
    */
   async createUnverifiedUser(): Promise<TestUser> {
     const payload = await getPayloadClient()
-    const auth = authOf(payload as BasePayload)
+    const auth = getAuth(payload as BasePayload)
     const email = freshEmail()
 
     await auth.api.signUpEmail({
@@ -674,7 +674,7 @@ export class AuthFixtures {
    */
   async totpCode(secret: string): Promise<string> {
     const payload = await getPayloadClient()
-    const auth = authOf(payload as BasePayload)
+    const auth = getAuth(payload as BasePayload)
     const { code } = await auth.api.generateTOTP({ body: { secret } })
 
     return code

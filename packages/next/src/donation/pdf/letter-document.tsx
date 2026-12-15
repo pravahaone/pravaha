@@ -125,7 +125,9 @@ const LetterFooter = ({
 
 export type DonationReceiptPdfProps = {
   code: string
-  /** The families it is drawn in (`letterFamily`); Helvetica when none. */
+  /**
+   * The families it is drawn in (`registerLetterFonts`); Helvetica when none.
+   */
   family?: string | string[]
   donatedAtLabel: string
   donation: {
@@ -141,7 +143,10 @@ export type DonationReceiptPdfProps = {
   }
   donorName: string
   footer: LetterFooterData
-  /** The letter's language in the site's country (`formattingLocale`): its dates and amounts, and the PDF's language. */
+  /**
+   * The letter's language in the site's country (`getFormattingLocale`):
+   * its dates and amounts, and the PDF's language.
+   */
   locale: string
   logo: null | LetterLogo
   methodLabel: string
@@ -249,7 +254,9 @@ const namesLocations = (
 ): boolean => donations.some((donation) => Boolean(donation.locationLabel))
 
 export type AnnualLetterPdfProps = {
-  /** The families it is drawn in (`letterFamily`); Helvetica when none. */
+  /**
+   * The families it is drawn in (`registerLetterFonts`); Helvetica when none.
+   */
   family?: string | string[]
   code: string
   donorAddressLines: string[]
@@ -257,7 +264,10 @@ export type AnnualLetterPdfProps = {
   footer: LetterFooterData
   generatedAtLabel: string
   donations: AnnualLetterDonationRow[]
-  /** The letter's language in the site's country (`formattingLocale`): its dates and amounts, and the PDF's language. */
+  /**
+   * The letter's language in the site's country (`getFormattingLocale`):
+   * its dates and amounts, and the PDF's language.
+   */
   locale: string
   logo: null | LetterLogo
   org: LetterOrg

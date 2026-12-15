@@ -17,7 +17,7 @@ import configPromise from '@/payload.config'
  */
 
 /** Each collection an endpoint writes for a member, and what writes it. */
-const WRITTEN_BY_AN_ENDPOINT: Record<string, string> = {
+const ENDPOINT_WRITTEN: Record<string, string> = {
   donations: 'the Stripe webhook, after a checkout the donation module opened',
   orders: 'the store’s payment routes and the Stripe webhook',
   'pending-email-links': 'POST /api/users/request-add-email',
@@ -62,11 +62,11 @@ describe('a record an endpoint writes for a member', () => {
       payload.config.collections.map(({ slug }) => slug),
     )
     expect(
-      Object.keys(WRITTEN_BY_AN_ENDPOINT).filter((slug) => !slugs.has(slug)),
+      Object.keys(ENDPOINT_WRITTEN).filter((slug) => !slugs.has(slug)),
     ).toEqual([])
   })
 
-  it.each(Object.entries(WRITTEN_BY_AN_ENDPOINT))(
+  it.each(Object.entries(ENDPOINT_WRITTEN))(
     'is not created in %s by a member or a visitor directly (it is %s’s)',
     async (collection) => {
       for (const user of [member, undefined]) {

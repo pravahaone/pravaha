@@ -6,7 +6,12 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
 import type { ViewArgs } from '../shared/args'
-import { localeIn, pageMetadata, payloadOf, searchParam } from '../shared/site'
+import {
+  requireLocale,
+  createMetadataGenerator,
+  loadPayload,
+  getSearchParam,
+} from '../shared/site'
 
 /**
  * The page a mailed reset of two-step verification opens: what the press
@@ -23,14 +28,16 @@ export async function TwoFactorResetPage({
   params,
   searchParams,
 }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const query = (await searchParams) ?? {}
-  const token = searchParam(query.token)
-  const cancel = Boolean(searchParam(query.cancel))
+  const token = getSearchParam(query.token)
+  const cancel = Boolean(getSearchParam(query.cancel))
   const [tPages, t, asked] = await Promise.all([
     getTranslations({ locale, namespace: 'profile.pages' }),
     getTranslations({ locale, namespace: 'profile.twoFactorReset' }),
-    token ? describeTwoFactorReset(await payloadOf(config), token) : undefined,
+    token
+      ? describeTwoFactorReset(await loadPayload(config), token)
+      : undefined,
   ])
 
   return (
@@ -82,7 +89,7 @@ export async function TwoFactorResetPage({
 }
 
 /** Returns the two-step reset page's title, never indexed. */
-export const generateTwoFactorResetMetadata = pageMetadata(
+export const generateTwoFactorResetMetadata = createMetadataGenerator(
   'profile.pages',
   'twoFactorReset',
   { robots: { follow: false, index: false } },

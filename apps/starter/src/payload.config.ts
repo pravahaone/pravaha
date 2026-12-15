@@ -7,41 +7,44 @@ import { en } from '@payloadcms/translations/languages/en'
 import { es } from '@payloadcms/translations/languages/es'
 import { buildConfig } from 'payload'
 
-import { audiencesByRoles, fromRoles } from '@pravahaone/core/access'
+import {
+  audiencesByRoles,
+  createRolePermissions,
+} from '@pravahaone/core/access'
 import { agents } from '@pravahaone/core/agents'
 import { turnstileCaptcha } from '@pravahaone/core/captcha'
 import { defaultEditor } from '@pravahaone/core/editor'
 import {
-  envBoolean,
-  envCount,
-  envList,
-  envNumber,
-  envRedirectPath,
-  envZone,
-  googleAddressUspsCass,
-  googleMapsApiKey,
-  payloadServerUrlFrom,
-  siteOriginsFrom,
+  parseEnvBoolean,
+  parseEnvCount,
+  parseEnvList,
+  parseEnvNumber,
+  parseEnvRedirectPath,
+  parseEnvTimezone,
+  isUspsCassEnabled,
+  getGoogleMapsApiKey,
+  getPayloadServerUrl,
+  getSiteOrigins,
 } from '@pravahaone/core/env'
-import { defaultCountry } from '@pravahaone/core/lib'
+import { getDefaultCountry } from '@pravahaone/core/lib'
 import {
-  holdersOf,
+  createHolderRecipients,
   mailSite,
-  policyOf,
+  getPolicy,
   pravaha,
   PRAVAHA_INCIDENTAL_RECORDS,
   PRAVAHA_RECORD_LABELS,
   PRAVAHA_RECORDS,
   PRAVAHA_TRANSLATABLE,
-  reservedPathOwner,
-  siteIdentityOf,
+  findReservedPathOwner,
+  getSiteIdentity,
 } from '@pravahaone/core/plugin'
 import { nextRevalidate } from '@pravahaone/next/revalidate'
 import {
   content,
   CONTENT_PERMISSIONS,
-  publishedPrivacyVersion,
-  publishedTermsVersion,
+  getPrivacyVersion,
+  getTermsVersion,
   searchIndex,
 } from '@pravahaone/payload-content'
 import { contentEmailBlocks } from '@pravahaone/payload-content/email'
@@ -54,7 +57,7 @@ import {
 import {
   LOCATION_PERMISSIONS,
   locationPlugin,
-  organizationIdentity,
+  getOrganizationIdentity,
 } from '@pravahaone/payload-location'
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 import {
@@ -89,38 +92,35 @@ import {
   storage,
 } from '@/adapters/adapters'
 import { appleWallet, googleWallet } from '@/adapters/wallets'
-import { AddressBlock } from '@/blocks/address-block/config'
+import { AddressBlock } from '@/blocks/address-block/address-block'
 import config from '@/pravaha.config'
 import { ADMIN_ROUTE } from '@/routes'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
-// Turnstile on `TURNSTILE_SECRET_KEY`, the captcha the plugins take as the
-// site's: Better Auth's options for sign-up, and the
-// check a visitor's form, registration, payment, gift and subscription answer.
+// Turnstile on `TURNSTILE_SECRET_KEY`: `auth` for Better Auth's sign-up, and
+// `verify` for the modules' public forms, from contact forms to checkout.
 const { auth: signUpCaptcha, verify } = turnstileCaptcha({
-  origins: siteOriginsFrom(process.env),
+  origins: getSiteOrigins(process.env),
   secretKey: process.env.TURNSTILE_SECRET_KEY,
 })
 
-// The site's address, and a preview's second one, which accounts are served
-// at too.
-const [siteUrl, ...previewOrigins] = siteOriginsFrom(process.env)
+// The site's origin, then a preview's branch address, where sign-in works too
+// (`trustedOrigins`).
+const [siteUrl, ...previewOrigins] = getSiteOrigins(process.env)
 
-// The languages a run of rich text, a name in its own script and a
-// quote's original may be marked in, each labeled in its own language:
-// one written left to right in Latin letters, one in another script and
-// one written right to left. A site lists its own.
+// The languages a run of rich text, a name or a quote may be marked in, each
+// labeled in its own: one left to right, one in another script, one right to
+// left. A site lists its own.
 const markedLanguages = [
   { label: 'Français', value: 'fr' },
   { label: 'Ελληνικά', value: 'el' },
   { label: 'العربية', value: 'ar' },
 ]
 
-// Legal thresholds, kept in source with the rest of the config: the account
-// plugin's, and the age reservation counts a guest a minor below. A site
-// that serves only the United States may set `minimumAge` to 13.
+// Legal thresholds for the profile and reservation modules. A site that
+// serves only the United States may set `minimumAge` to 13.
 const memberPolicy = {
   ageOfMajority: 18,
   collectBirthdate: false,
@@ -128,11 +128,8 @@ const memberPolicy = {
   restrictMinorAccounts: true,
 }
 
-// The bank this site banks with, an invented one: how the payments
-// inbox reads its checking account's activity export. The columns are read
-// by position after one header row, a row of money coming in says `CREDIT`,
-// and a Zelle credit is one of the bank's two types, described as "Zelle
-// payment from", the name, the reference. A site writes its own bank's here.
+// How the payments inbox reads an invented bank's checking-account export;
+// a site writes its own bank's here.
 const bank: BankProfile = {
   columns: {
     amount: 3,
@@ -162,7 +159,7 @@ const bank: BankProfile = {
   ],
 }
 
-/** A sign-in provider, on only with both of its values. */
+/** Returns a sign-in provider's options, or undefined unless both are set. */
 const oauth = (clientId?: string, clientSecret?: string) =>
   clientId && clientSecret ? { clientId, clientSecret } : undefined
 
@@ -194,14 +191,11 @@ export default buildConfig({
       ],
     },
   },
-  // The staff panel is at Payload's default; the setting is
-  // written so the config and the pieces that run without it (the proxy,
-  // the seed, the end-to-end suite) read the same `ADMIN_ROUTE`. It is a
-  // route directory too (`app/(payload)/admin`), so the two move together;
-  // links read `config.routes.admin`.
+  // Written out so the config and the code that runs without it read the
+  // same `ADMIN_ROUTE`; links read `config.routes.admin`.
   routes: { admin: ADMIN_ROUTE },
   // The panel's languages: English, the fallback, and Spanish, which
-  // Payload and the plugins both word the panel in.
+  // Payload and the modules both translate the panel into.
   i18n: {
     fallbackLanguage: 'en',
     supportedLanguages: { en, es },
@@ -219,30 +213,24 @@ export default buildConfig({
       seed: './cli/seed.ts#seedCommand',
     },
   },
-  // The site's origin, once: Payload builds the panel's API calls and an
-  // upload's URL on it, and every module's absolute link reads it back. A
-  // preview answers at two addresses and is given none, so its panel calls
-  // whichever it was opened at.
-  serverURL: payloadServerUrlFrom(process.env),
-  cors: siteOriginsFrom(process.env),
+  // Payload builds the panel's API calls and upload URLs on it, and every
+  // module's absolute link reads it; a preview gets none.
+  serverURL: getPayloadServerUrl(process.env),
+  cors: getSiteOrigins(process.env),
   // The origins a signed-in request may come from; the session cookie from
   // any other reads as signed out.
-  csrf: siteOriginsFrom(process.env),
+  csrf: getSiteOrigins(process.env),
   email: emailAdapter,
-  // Each plugin declares where it runs (`PLUGIN_ORDER`), so the list is in
-  // no load-bearing order: `pravaha()` first and its closing plugin last,
-  // delivery, payments and accounts before content, and what extends
-  // content, places and every module's registrations after it.
+  // Each module's plugin declares where it runs (`PLUGIN_ORDER`); a plugin
+  // without an `order`, such as the SMS one, runs where it is listed.
   plugins: [
     ...pravaha(config, {
       media: { staticDir: path.resolve(dirname, '../public/media') },
       // The site's storage adapters (`adapters/storage.ts`).
       storage,
     }),
-    // Mail written inside a write is sent by Next's `after` once the
-    // response is out; the scheduled job run (`vercel.json`) sends what a
-    // request did not.
-    // The adapters are this site's (`adapters/delivery.ts`).
+    // Mail queued in a request is sent by Next's `after` once the response is
+    // out; the scheduled job run (`vercel.json`) sends what a request did not.
     messagingPlugin({
       mail: {
         afterResponse: after,
@@ -255,9 +243,8 @@ export default buildConfig({
       },
       site: mailSite(config),
     }),
-    // Text messages through this site's gateway, or no plugin at all,
-    // so the account page says the channel is off. No log collection: it
-    // would hold every one-time code sent.
+    // No SMS plugin without a gateway, so the account page shows the channel
+    // as off. No log collection: it would hold every one-time code sent.
     ...(smsAdapter
       ? [
           smsPlugin({
@@ -267,14 +254,12 @@ export default buildConfig({
           }),
         ]
       : []),
-    // The card processor as an adapter: this
-    // site keeps its Stripe keys in `.env`, read here and nowhere
-    // else. The payments inbox reads the export of the bank this site
-    // banks with (`bank`, above).
+    // The Stripe keys are read from `.env` here and nowhere else; the payments
+    // inbox reads the export of this site's bank (`bank`, above).
     paymentPlugin({
-      access: fromRoles(PAYMENT_PERMISSIONS),
+      access: createRolePermissions(PAYMENT_PERMISSIONS),
       // Who the organization is on a check, as the locations say.
-      payee: organizationIdentity,
+      payee: getOrganizationIdentity,
       processors: process.env.STRIPE_SECRET_KEY
         ? [
             stripeAdapter({
@@ -286,25 +271,21 @@ export default buildConfig({
         : [],
       bank: { profiles: [bank] },
       currency: config.currency,
-      // Where people send money outside Stripe: an example for the invented
-      // organization. Replace each row with the site's own, or remove it;
-      // a change is a deploy.
+      // Where people send money outside Stripe, for the invented organization;
+      // a site replaces each row with its own, effective at the next deploy.
       waysToPay: [
         { handle: 'giving@example.org', method: 'zelle' },
         { method: 'check', payee: 'Example Organization' },
       ],
     }),
-    // The account plugin reads no environment variable itself: its options are read from `.env` here, each as the boot
-    // report reads it.
-    // An address a member verifies claims the records the modules keep at
-    // it: gifts, registrations, orders, a subscription. The labels word what
-    // a member holds; the incidental rows are not theirs to lose.
+    // The profile module reads no environment variable: its options are read
+    // from `.env` here, each as the boot report reads it.
     profilePlugin({
-      access: fromRoles(PROFILE_PERMISSIONS),
+      access: createRolePermissions(PROFILE_PERMISSIONS),
       address: {
         google: {
-          apiKey: googleMapsApiKey(),
-          uspsCass: googleAddressUspsCass(),
+          apiKey: getGoogleMapsApiKey(),
+          uspsCass: isUspsCassEnabled(),
         },
       },
       auth: {
@@ -312,25 +293,27 @@ export default buildConfig({
         secret: process.env.BETTER_AUTH_SECRET,
         trustedOrigins: previewOrigins,
         ipAddress: {
-          ipAddressHeaders: envList(process.env.AUTH_IP_ADDRESS_HEADERS),
-          trustedProxies: envList(process.env.AUTH_TRUSTED_PROXIES),
+          ipAddressHeaders: parseEnvList(process.env.AUTH_IP_ADDRESS_HEADERS),
+          trustedProxies: parseEnvList(process.env.AUTH_TRUSTED_PROXIES),
         },
       },
-      crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) },
+      crypto: {
+        encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS),
+      },
       documents: {
         staticDir: path.resolve(dirname, '../private-uploads/documents'),
       },
       recovery: {
-        windowDays: envNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS),
+        windowDays: parseEnvNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS),
       },
       signup: {
-        defaultPostLoginPath: envRedirectPath(
+        defaultPostLoginPath: parseEnvRedirectPath(
           process.env.AUTH_DEFAULT_POST_LOGIN_PATH,
         ),
-        defaultTimezone: envZone(process.env.AUTH_DEFAULT_TIMEZONE),
-        requireFirstName: envBoolean(process.env.AUTH_REQUIRE_FIRST_NAME),
+        defaultTimezone: parseEnvTimezone(process.env.AUTH_DEFAULT_TIMEZONE),
+        requireFirstName: parseEnvBoolean(process.env.AUTH_REQUIRE_FIRST_NAME),
       },
-      site: { defaultCountry: defaultCountry(config.site.country) },
+      site: { defaultCountry: getDefaultCountry(config.site.country) },
       social: {
         apple: oauth(
           process.env.APPLE_CLIENT_ID,
@@ -342,7 +325,7 @@ export default buildConfig({
         ),
       },
       captcha: signUpCaptcha,
-      currentTermsVersion: publishedTermsVersion,
+      currentTermsVersion: getTermsVersion,
       memberPolicy,
       records: PRAVAHA_RECORDS,
       recordLabels: PRAVAHA_RECORD_LABELS,
@@ -351,15 +334,20 @@ export default buildConfig({
     // The album photos live outside `public/`, as the publication files do:
     // they are served through Payload's file route, which checks read access.
     ...content({
-      access: { ...fromRoles(CONTENT_PERMISSIONS), ...audiencesByRoles },
+      access: {
+        ...createRolePermissions(CONTENT_PERMISSIONS),
+        ...audiencesByRoles,
+      },
       revalidate: nextRevalidate,
       captcha: { verify },
-      notify: { legal: holdersOf(CONTENT_PERMISSIONS.updateLegalDocuments) },
+      notify: {
+        legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments),
+      },
       // The platform's policy, reserved paths and site identity, which the
       // legal documents, pages, redirects and page metadata read.
-      legal: { policy: policyOf },
-      reservedPathOwner,
-      site: { identity: siteIdentityOf },
+      legal: { policy: getPolicy },
+      reservedPathOwner: findReservedPathOwner,
+      site: { identity: getSiteIdentity },
       preview: { secret: process.env.PREVIEW_SECRET },
       albums: { staticDir: path.resolve(dirname, '../album-photos') },
       // A post names its authors by their biographies, by a printed name
@@ -376,11 +364,11 @@ export default buildConfig({
     // The files live outside `public/`: they are served through Payload's
     // file route, which checks read access, never as static assets.
     publicationPlugin({
-      access: fromRoles(PUBLICATION_PERMISSIONS),
+      access: createRolePermissions(PUBLICATION_PERMISSIONS),
       files: { staticDir: path.resolve(dirname, '../publication-files') },
     }),
     subscriptionPlugin({
-      access: fromRoles(SUBSCRIPTION_PERMISSIONS),
+      access: createRolePermissions(SUBSCRIPTION_PERMISSIONS),
       replyTo: process.env.EMAIL_REPLY_TO,
       webhook: { secret: process.env.RESEND_WEBHOOK_SECRET },
       blocks: contentEmailBlocks,
@@ -390,22 +378,19 @@ export default buildConfig({
       collections: ['posts', 'events'],
       // A subscription records the privacy policy it was asked under, and
       // every issue prints the organization's postal address.
-      currentNoticeVersion: publishedPrivacyVersion,
-      postalAddress: organizationIdentity,
+      currentNoticeVersion: getPrivacyVersion,
+      postalAddress: getOrganizationIdentity,
     }),
     // Pages, posts and albums may name the place they are about, a facility
-    // stands in one, and a timeline entry belongs to
-    // one's history.
-    // A location's address starts in the site's country, with Google's
-    // lookup on the browser key this site's `.env` names.
+    // stands in one, and a timeline entry belongs to one's history.
     locationPlugin({
-      access: fromRoles(LOCATION_PERMISSIONS),
+      access: createRolePermissions(LOCATION_PERMISSIONS),
       revalidate: nextRevalidate,
       address: {
-        defaultCountry: defaultCountry(config.site.country),
+        defaultCountry: getDefaultCountry(config.site.country),
         google: {
-          apiKey: googleMapsApiKey(),
-          uspsCass: googleAddressUspsCass(),
+          apiKey: getGoogleMapsApiKey(),
+          uspsCass: isUspsCassEnabled(),
         },
       },
       collections: [
@@ -415,16 +400,20 @@ export default buildConfig({
         'albums',
         'timeline-entries',
       ],
-      // The legal entities' signatures, under the birthdate's keys.
-      crypto: { encryptionKeys: envList(process.env.FIELD_ENCRYPTION_KEYS) },
+      // A legal entity's signature, encrypted with the profile module's keys.
+      crypto: {
+        encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS),
+      },
     }),
     donationPlugin({
-      access: fromRoles(DONATION_PERMISSIONS),
+      access: createRolePermissions(DONATION_PERMISSIONS),
       captcha: { verify },
       currency: config.currency,
       letter: { logo: path.resolve(dirname, '../public/logo-light.svg') },
       notify: {
-        failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments),
+        failedPayments: createHolderRecipients(
+          PAYMENT_PERMISSIONS.reconcilePayments,
+        ),
       },
       // The other ways to donate, after the ways to pay: an example for the
       // invented organization.
@@ -440,38 +429,38 @@ export default buildConfig({
     // The donate link on every ticket is this site's, since it runs
     // the donation module.
     reservationPlugin({
-      access: fromRoles(RESERVATION_PERMISSIONS, {
+      access: createRolePermissions(RESERVATION_PERMISSIONS, {
         byLocation: RESERVATION_LOCATION_PERMISSIONS,
       }),
       notify: {
-        bookings: holdersOf(
+        bookings: createHolderRecipients(
           RESERVATION_PERMISSIONS.manageBookings,
           RESERVATION_PERMISSIONS.coordinateEventsAt,
         ),
-        stays: holdersOf(
+        stays: createHolderRecipients(
           RESERVATION_PERMISSIONS.confirmStays,
           RESERVATION_PERMISSIONS.coordinateStaysAt,
         ),
       },
       stays: true,
       captcha: { verify },
-      checkInOpensMinutesBefore: envCount(
+      checkInOpensMinutesBefore: parseEnvCount(
         process.env.RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE,
       ),
       currency: config.currency,
       deadlines: {
-        reminderHoursBefore: envCount(
+        reminderHoursBefore: parseEnvCount(
           process.env.RESERVATION_REMINDER_HOURS_BEFORE,
         ),
-        selfServiceHours: envCount(
+        selfServiceHours: parseEnvCount(
           process.env.RESERVATION_SELF_SERVICE_DEADLINE_HOURS,
         ),
       },
-      largestParty: envCount(process.env.RESERVATION_LARGEST_PARTY),
+      largestParty: parseEnvCount(process.env.RESERVATION_LARGEST_PARTY),
       links: { donate: `/${DONATION_SEGMENT}` },
       ageOfMajority: memberPolicy.ageOfMajority,
       // The wallets this site set (`adapters/wallets.ts`), and the
-      // logo a pass wears, which is its icon too.
+      // logo a pass shows, which is its icon too.
       wallet: {
         apple: appleWallet,
         google: googleWallet,
@@ -480,18 +469,18 @@ export default buildConfig({
     }),
     // Orders collected in person may be paid when they are collected.
     storePlugin({
-      access: fromRoles(STORE_PERMISSIONS),
+      access: createRolePermissions(STORE_PERMISSIONS),
       revalidate: nextRevalidate,
       captcha: { verify },
-      notify: { orders: holdersOf(STORE_PERMISSIONS.manageOrders) },
+      notify: {
+        orders: createHolderRecipients(STORE_PERMISSIONS.manageOrders),
+      },
       currency: config.currency,
-      // Every order asks for the tick on the published terms of use.
-      currentTermsVersion: publishedTermsVersion,
+      // Every order asks the buyer to accept the published terms of use.
+      currentTermsVersion: getTermsVersion,
       payAtPickup: true,
-      // One flat rate for every country, its label in each of the site's
-      // languages; a site sets its own. Tax rates and a volume discount
-      // are options too (`taxRates`, `volumeTiers`), none here. A change
-      // to any of them is a deploy.
+      // One flat rate for every country, labeled in each locale; `taxRates`
+      // and `volumeTiers` are options too. A change applies at the next deploy.
       shippingRates: [
         {
           label: { en: 'Standard post', es: 'Correo ordinario' },

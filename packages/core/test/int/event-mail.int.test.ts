@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { getPayload, type Payload } from 'payload'
 
-import { messagingOptions } from '@pravahaone/payload-messaging'
+import { getMessagingOptions } from '@pravahaone/payload-messaging'
 
 import config from '../../dev/event-mail.config'
 
@@ -43,7 +43,7 @@ type Sent = { html: string; subject: string; to: string }
 
 /** Run an issue's send against a mailer that keeps what it is given. */
 const send = async (issueId: number | string): Promise<Sent[]> => {
-  const mail = messagingOptions(payload).mail as {
+  const mail = getMessagingOptions(payload).mail as {
     bulk?: unknown
     sender: { address?: string }
   }
@@ -141,7 +141,7 @@ const event = async (
   })
 }
 
-const issuesOf = async (eventId: number | string) =>
+const getIssues = async (eventId: number | string) =>
   (
     await payload.find({
       collection: 'issues',
@@ -171,7 +171,7 @@ const remind = async (jobId: number | string) => {
   }
 }
 
-const reminderJobsOf = async (eventId: number | string) =>
+const getReminderJobs = async (eventId: number | string) =>
   (
     await payload.find({
       collection: 'payload-jobs',
@@ -237,7 +237,7 @@ describe('an event as a newsletter source', () => {
       locale: 'es',
       overrideAccess: true,
     })
-    const issues = await issuesOf(talk.id)
+    const issues = await getIssues(talk.id)
     expect(issues.map((issue) => issue.kind)).toEqual(['publish'])
 
     const sent = await send(issues[0]!.id)
@@ -264,11 +264,11 @@ describe('an event as a newsletter source', () => {
     const topic = await tag('past')
     await subscribe('past-reader', topic.id)
     const past = await event('past', topic.id, -3)
-    const issues = await issuesOf(past.id)
+    const issues = await getIssues(past.id)
     expect(issues.map((issue) => issue.kind)).toEqual(['publish'])
 
     expect(await send(issues[0]!.id)).toEqual([])
-    expect(await issuesOf(past.id)).toEqual([])
+    expect(await getIssues(past.id)).toEqual([])
   })
 
   it('mails an event a visitor may not read only to the subscribers whose account may', async () => {
@@ -277,7 +277,7 @@ describe('an event as a newsletter source', () => {
     const holder = await account('holder')
     const member = await subscribe('holder', topic.id, { account: holder.id })
     const meeting = await event('meeting', topic.id, 20, { membersOnly: true })
-    const [issue] = await issuesOf(meeting.id)
+    const [issue] = await getIssues(meeting.id)
 
     const sent = await send(issue!.id)
     expect(sent.map((mail) => mail.to)).toEqual([member])
@@ -291,7 +291,7 @@ describe('the reminder to subscribers who have not registered', () => {
     const fair = await event('fair', topic.id, 10, {
       newsletter: { remindDaysBefore: 3 },
     })
-    const [queued] = await reminderJobsOf(fair.id)
+    const [queued] = await getReminderJobs(fair.id)
     const start = new Date(fair.startTime as string).getTime()
     expect(new Date(queued!.waitUntil as string).getTime()).toBe(
       start - 3 * DAY_MS,
@@ -312,7 +312,7 @@ describe('the reminder to subscribers who have not registered', () => {
       id: fair.id,
       overrideAccess: true,
     })
-    const pending = await reminderJobsOf(fair.id)
+    const pending = await getReminderJobs(fair.id)
     expect(pending).toHaveLength(1)
     expect(new Date(pending[0]!.waitUntil as string).getTime()).toBe(
       later - 3 * DAY_MS,
@@ -358,9 +358,9 @@ describe('the reminder to subscribers who have not registered', () => {
     })
     await register({ customer: leaver.id, status: 'cancelled' })
 
-    const [job] = await reminderJobsOf(camp.id)
+    const [job] = await getReminderJobs(camp.id)
     await remind(job!.id)
-    const [reminder] = await issuesOf(camp.id)
+    const [reminder] = await getIssues(camp.id)
     expect(reminder?.kind).toBe('reminder')
 
     const sent = await send(reminder!.id)
@@ -375,7 +375,7 @@ describe('the reminder to subscribers who have not registered', () => {
       task: 'remindEventSubscribers',
     } as never)
     await remind(again.id)
-    expect(await issuesOf(camp.id)).toHaveLength(1)
+    expect(await getIssues(camp.id)).toHaveLength(1)
   })
 
   it('is not sent for a cancelled event', async () => {
@@ -390,8 +390,8 @@ describe('the reminder to subscribers who have not registered', () => {
       id: walk.id,
       overrideAccess: true,
     })
-    const [job] = await reminderJobsOf(walk.id)
+    const [job] = await getReminderJobs(walk.id)
     await remind(job!.id)
-    expect(await issuesOf(walk.id)).toHaveLength(0)
+    expect(await getIssues(walk.id)).toHaveLength(0)
   })
 })

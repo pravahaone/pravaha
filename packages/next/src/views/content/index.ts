@@ -11,18 +11,22 @@ export {
   generateAlbumsMetadata,
   AlbumsPage,
 } from './albums'
-export { contentFeed } from './feed'
-export { generateLegalMetadata, LegalPage, legalParams } from './legal'
-export { generateSitePageMetadata, sitePageParams, SitePage } from './pages'
+export { createFeedRoute } from './feed'
+export { generateLegalMetadata, LegalPage, generateLegalParams } from './legal'
+export {
+  generateSitePageMetadata,
+  generateSitePageParams,
+  SitePage,
+} from './pages'
 export {
   PostIndexPage,
   generatePostIndexMetadata,
   PostLinkPage,
   generatePostMetadata,
   PostPage,
-  postPagesParams,
-  postParams,
+  generatePostIndexParams,
+  generatePostParams,
 } from './posts'
-export { previewEnter, previewExit } from './preview'
+export { createPreviewEnterRoute, handlePreviewExit } from './preview'
 export { generateSearchMetadata, SearchPage } from './search'
-export { contentSitemap } from './sitemap'
+export { createSitemapRoute } from './sitemap'

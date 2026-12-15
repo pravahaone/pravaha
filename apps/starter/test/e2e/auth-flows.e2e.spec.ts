@@ -192,7 +192,7 @@ test.describe('email-borne auth flows', () => {
     context,
   }) => {
     // Better Auth mails any address it is given and checks for an account
-    // only on verify; profile's `refuseMagicLinkForUnknownAddress` hook adds
+    // only on verify; profile's `assertTermsAccepted` hook adds
     // the check the OTP route has. The answer must match a real send (no
     // "is this address registered" oracle), and nothing may reach the sink.
     // A real send lands within the polling interval, so a short fixed wait

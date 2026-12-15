@@ -22,12 +22,12 @@ does not arrive.
 | Zelle  | The transaction number                                                                                             |
 | Check  | Its number, its date, the bank's routing number and the account's last four digits. Never the whole account number |
 
-A report is toward a record: what the member owes on a booking or an
-order, which then shows "reported". A donation has no record until its
-money arrives, so a reported gift is listed among the gifts on their way.
+A report is toward a record: what the member owes on a booking or an order,
+which then shows "reported". A donation has no record until its money arrives,
+so a reported donation is listed among the donations on their way.
 
-A member who sends more than a record owes may say the rest is a gift
-(`restIsGift`). The inbox shows this beside the extra money, and staff
+A member who sends more than a record owes may say the rest is a donation
+(`restIsDonation`). The inbox shows this beside the extra money, and staff
 still make the split.
 
 The member may withdraw a report while it is open. Reporting again toward
@@ -56,7 +56,7 @@ when all of these hold:
 - exactly one open report carries the row's number
 - the record is still taking payments
 - the row is the amount the member reported, and no more than the record
-  owes. For a gift, exactly the amount reported
+  owes. For a donation, exactly the amount reported
 
 The row then names the rule: `allocatedRule: reported-reference`. This
 works in either order: a report made after its money reached the inbox
@@ -94,11 +94,11 @@ never prints, so a person is offered the match instead.
 
 The sections are in `@pravahaone/next/payment`:
 
-| Section           | What it shows                                |
-| ----------------- | -------------------------------------------- |
-| `ReportPayment`   | The form: "Paid by Zelle or check?"          |
-| `ReportedPayment` | What a record shows while its report is open |
-| `ReportedGifts`   | The member's gifts on their way              |
+| Section             | What it shows                                |
+| ------------------- | -------------------------------------------- |
+| `PaymentReportForm`     | The form: "Paid by Zelle or check?"          |
+| `ReportedPayment`   | What a record shows while its report is open |
+| `ReportedDonations` | The member's donations on their way          |
 
 Their requests are in `@pravahaone/payload-payment/api`, and their queries
 in `@pravahaone/payload-payment/client/react`.

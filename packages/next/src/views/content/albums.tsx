@@ -4,23 +4,26 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { absoluteUrl } from '@pravahaone/core/env'
-import { jsonLdScript } from '@pravahaone/core/lib'
+import { getAbsoluteUrl } from '@pravahaone/core/env'
+import { serializeJsonLd } from '@pravahaone/core/lib'
 import {
   AlbumCard,
   AlbumGallery,
-  sourcesOf,
+  getImageSources,
   type GalleryPhoto,
 } from '@pravahaone/next/content'
-import { contentSlugsOf } from '@pravahaone/payload-content'
-import { albumPath, imageGalleryJsonLd } from '@pravahaone/payload-content/lib'
+import { getContentSlugMap } from '@pravahaone/payload-content'
+import {
+  buildAlbumPath,
+  buildImageGalleryJsonLd,
+} from '@pravahaone/payload-content/lib'
 import {
   ALBUM_PAGE_SIZE,
-  albumAwaitsSignIn,
-  readAlbum,
-  readAlbums,
+  isAlbumBehindSignIn,
+  getAlbum,
+  getAlbums,
 } from '@pravahaone/payload-content/server'
-import { signInPath } from '@pravahaone/payload-profile/lib'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
 import { CardGrid } from '@pravahaone/ui/components/layout/card-grid'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
@@ -28,12 +31,12 @@ import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import {
-  contentOf,
-  formatterOf,
-  localeIn,
-  pageMetadata,
-  readerOf,
-  searchParam,
+  getContentServer,
+  getPageFormatter,
+  requireLocale,
+  createMetadataGenerator,
+  getReader,
+  getSearchParam,
 } from '../shared/site'
 
 type AlbumArgs = ViewArgs<{ locale: string; slug: string }>
@@ -50,13 +53,13 @@ const DAY = { dateStyle: 'long', timeZone: 'UTC' } as const
 
 /** The albums the reader may see, as cards. */
 export async function AlbumsPage({ config, params }: ViewArgs) {
-  const locale = await localeIn(config, (await params).locale)
+  const locale = await requireLocale(config, (await params).locale)
   const [t, format, reader] = await Promise.all([
     getTranslations({ locale, namespace: 'content.albums' }),
-    formatterOf(config, locale),
-    readerOf(config, locale),
+    getPageFormatter(config, locale),
+    getReader(config, locale),
   ])
-  const albums = await readAlbums(reader)
+  const albums = await getAlbums(reader)
 
   return (
     <>
@@ -75,7 +78,7 @@ export async function AlbumsPage({ config, params }: ViewArgs) {
                       ? format.dateTime(new Date(album.date), DAY)
                       : undefined
                   }
-                  href={`/${locale}${albumPath(album.slug)}`}
+                  href={`/${locale}${buildAlbumPath(album.slug)}`}
                 />
               </li>
             ))}
@@ -87,41 +90,46 @@ export async function AlbumsPage({ config, params }: ViewArgs) {
 }
 
 /** Returns the albums page's title. */
-export const generateAlbumsMetadata = pageMetadata('content.albums', 'title')
+export const generateAlbumsMetadata = createMetadataGenerator(
+  'content.albums',
+  'title',
+)
 
-/** One read per request for an album's page and its metadata. */
-const albumOf = cache(
+/** Reads an album once per request, for its page and its metadata. */
+const getCachedAlbum = cache(
   async (config: ConfigArg, locale: string, slug: string, pages: number) => {
-    const reader = await readerOf(config, locale)
+    const reader = await getReader(config, locale)
     return {
       reader,
-      view: await readAlbum(reader, slug, { limit: ALBUM_PAGE_SIZE * pages }),
+      view: await getAlbum(reader, slug, { limit: ALBUM_PAGE_SIZE * pages }),
     }
   },
 )
 
-/** How many pages of photos `?page=` asks for: 1 unless it names more. */
-const pagesOf = async (searchParams: AlbumArgs['searchParams']) => {
-  const pages = Number(searchParam((await searchParams)?.page))
+/**
+ * Returns how many pages of photos `?page=` asks for: 1 unless it names more.
+ */
+const parsePageCount = async (searchParams: AlbumArgs['searchParams']) => {
+  const pages = Number(getSearchParam((await searchParams)?.page))
   return Number.isInteger(pages) && pages > 1 ? pages : 1
 }
 
 /**
- * An album's page, read with the reader's session: the album's wall and
+ * An album's page, read with the reader's session: the album's access and
  * each photo's decide what is shown. A signed-out reader of an album that
  * is not public is asked to sign in; anyone else who may not see it is
  * told there is nothing there.
  */
 export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
+  const locale = await requireLocale(config, raw)
   const t = await getTranslations({ locale, namespace: 'content.albums' })
-  const pages = await pagesOf(searchParams)
-  const { reader, view } = await albumOf(config, locale, slug, pages)
-  const signIn = signInPath(locale, `/${locale}${albumPath(slug)}`)
+  const pages = await parsePageCount(searchParams)
+  const { reader, view } = await getCachedAlbum(config, locale, slug, pages)
+  const signIn = buildSignInPath(locale, `/${locale}${buildAlbumPath(slug)}`)
 
   if (!view) {
-    if (!reader.user && (await albumAwaitsSignIn(reader.payload, slug))) {
+    if (!reader.user && (await isAlbumBehindSignIn(reader.payload, slug))) {
       return (
         <PageHeader lede={t('signInBody')} title={t('signInTitle')}>
           <Link className={buttonVariants()} href={signIn}>
@@ -134,7 +142,7 @@ export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
   }
 
   const { album, morePhotosSignedIn, photos, totalPhotos } = view
-  const format = await formatterOf(config, locale)
+  const format = await getPageFormatter(config, locale)
   const gallery: GalleryPhoto[] = photos.flatMap((photo) =>
     photo.width && photo.height
       ? [
@@ -143,7 +151,7 @@ export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
             caption: photo.caption ?? undefined,
             height: photo.height,
             id: String(photo.id),
-            sources: sourcesOf(photo),
+            sources: getImageSources(photo),
             width: photo.width,
           },
         ]
@@ -151,17 +159,17 @@ export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
   )
   const structured =
     album.access === 'public'
-      ? imageGalleryJsonLd({
+      ? buildImageGalleryJsonLd({
           datePublished: album.date,
           description: album.description,
           images: photos
             .filter((photo) => photo.access === 'public' && photo.url)
             .map((photo) => ({
               caption: photo.alt,
-              url: absoluteUrl(reader.payload, photo.url!),
+              url: getAbsoluteUrl(reader.payload, photo.url!),
             })),
           name: album.title,
-          url: `${reader.payload.config.serverURL}/${locale}${albumPath(album.slug)}`,
+          url: `${reader.payload.config.serverURL}/${locale}${buildAlbumPath(album.slug)}`,
         })
       : null
 
@@ -169,7 +177,7 @@ export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
     <article>
       {structured ? (
         <script
-          dangerouslySetInnerHTML={{ __html: jsonLdScript(structured) }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(structured) }}
           type="application/ld+json"
         />
       ) : null}
@@ -195,7 +203,7 @@ export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
               className: 'self-start',
               variant: 'outline',
             })}
-            href={`/${locale}${albumPath(slug)}?page=${pages + 1}`}
+            href={`/${locale}${buildAlbumPath(slug)}?page=${pages + 1}`}
             scroll={false}
           >
             {t('showMore')}
@@ -237,12 +245,12 @@ export async function generateAlbumMetadata({
   searchParams,
 }: AlbumArgs): Promise<Metadata> {
   const { locale: raw, slug } = await params
-  const locale = await localeIn(config, raw)
-  const { reader, view } = await albumOf(
+  const locale = await requireLocale(config, raw)
+  const { reader, view } = await getCachedAlbum(
     config,
     locale,
     slug,
-    await pagesOf(searchParams),
+    await parsePageCount(searchParams),
   )
   if (!view) return { robots: { follow: false, index: false } }
   const { album } = view
@@ -251,8 +259,10 @@ export async function generateAlbumMetadata({
     everyone && album.cover && typeof album.cover === 'object'
       ? album.cover
       : null
-  const meta = await contentOf(config).generateMeta({
-    ...(everyone ? { collection: contentSlugsOf(reader.payload).albums } : {}),
+  const meta = await getContentServer(config).generateMeta({
+    ...(everyone
+      ? { collection: getContentSlugMap(reader.payload).albums }
+      : {}),
     doc: {
       meta: {
         description: album.description,
