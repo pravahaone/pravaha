@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
+import type { BasePayload } from 'payload'
+
 import {
   mailTheme,
   type DeclaredIdentity,
@@ -15,6 +17,31 @@ const site = {
   locales: [{ code: 'en', label: 'English' }],
   timeZone: 'UTC',
 }
+
+describe('the site mail is sent as', () => {
+  it("takes the name from the meta global and the address from the site's configuration", async () => {
+    const config = defineConfig({ site })
+    const configured = {
+      ...config,
+      site: { ...config.site, contactEmail: 'hello@example.org' },
+    }
+    // A database that still holds the global's old address column.
+    const payload = {
+      findGlobal: async () => ({
+        contactEmail: 'old@example.org',
+        siteName: 'Example Organization',
+      }),
+    } as unknown as BasePayload
+    expect(await mailSite(configured).identity(payload, 'en')).toEqual({
+      address: 'hello@example.org',
+      name: 'Example Organization',
+    })
+    expect(await mailSite(config).identity(payload, 'en')).toEqual({
+      address: undefined,
+      name: 'Example Organization',
+    })
+  })
+})
 
 describe('the look mail wears', () => {
   it("is the site's theme, what mail keeps of the identity over the palette's colors", () => {

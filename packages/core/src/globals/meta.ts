@@ -12,8 +12,9 @@ import { tr } from '../translations/labels'
  * `siteName` and `siteNameShort` are localized but never machine-translated
  * (an organization's name is a proper noun), so they fall back to the default
  * locale until someone types a locale-specific override. `siteDescription` is
- * a tagline and is translated like ordinary content. The handle, the address
- * and the image are the same in every locale.
+ * a tagline and is translated like ordinary content. The handle and the
+ * image are the same in every locale. The contact address is the site
+ * configuration's (`site.contactEmail`).
  */
 export const meta = (): GlobalConfig => ({
   slug: META_SLUG,
@@ -22,6 +23,8 @@ export const meta = (): GlobalConfig => ({
     // Site identity drives every page's metadata and the outgoing email "from"
     // name; an unspecified `update` would default to any authenticated user.
     update: can(SITE_IDENTITY_CAPABILITY),
+    // Its earlier versions are read by whoever may change it, never by everyone who reads it.
+    readVersions: can(SITE_IDENTITY_CAPABILITY),
   },
   fields: [
     {
@@ -60,13 +63,6 @@ export const meta = (): GlobalConfig => ({
       },
     },
     {
-      name: 'contactEmail',
-      type: 'email',
-      admin: {
-        description: tr('core:meta.contactEmailDescription'),
-      },
-    },
-    {
       name: 'defaultOgImage',
       type: 'upload',
       relationTo: MEDIA_SLUG,
@@ -75,5 +71,6 @@ export const meta = (): GlobalConfig => ({
       },
     },
   ],
-  versions: false,
+  // Each save is kept as a version, the last fifty, and any can be restored.
+  versions: { drafts: false, max: 50 },
 })

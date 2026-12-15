@@ -6,9 +6,16 @@ import { buildConfig, type EmailAdapter, type SendEmailOptions } from 'payload'
 
 import { messagingPlugin } from '@pravahaone/payload-messaging'
 
+import { defineConfig } from '../src/config'
 import { defaultEditor } from '../src/editor'
 import { mailSite, pravaha } from '../src/plugin'
-import config from './pravaha.config'
+import base from './pravaha.config'
+
+/** The smallest site, with the contact address mail is sent from. */
+const config = defineConfig({
+  ...base,
+  site: { ...base.site, contactEmail: 'hello@example.com' },
+})
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -26,8 +33,8 @@ const recordingEmailAdapter = (): EmailAdapter => () => ({
 })
 
 /**
- * Core with the messaging plugin: the site `mailSite` hands it from the
- * `meta` global, and the report and policy the platform registers for it.
+ * Core with the messaging plugin: the site `mailSite` hands it, its name
+ * from the `meta` global and its address from the configuration, and the report and policy the platform registers for it.
  * Its own Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`.
  */

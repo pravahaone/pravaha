@@ -9,6 +9,7 @@ import type {
   TypedLocale,
 } from 'payload'
 
+import { pravahaConfigOf } from '@pravahaone/core/plugin'
 import { mainLocationOf } from '@pravahaone/payload-location'
 import { authOf } from '@pravahaone/payload-profile/auth'
 
@@ -87,7 +88,8 @@ export const seed = async ({
   const siteDescription =
     'An open-source website built with Payload and Next.js.'
   const siteTwitterHandle = '@Handle'
-  const contactEmail = 'hello@example.com'
+  // The contact address is the site configuration's.
+  const { contactEmail } = pravahaConfigOf(payload).site
   const markdown = markdownReader(payload.config)
 
   payload.logger.info(`Clearing collections and globals...`)
@@ -462,7 +464,6 @@ export const seed = async ({
   // time: the `type` validator reads the documents saved before it.
   const legalContext = { disableSideEffects: true }
   for (const { data, locale, translations } of await legalDocuments(payload, {
-    contactEmail,
     name: siteName,
     shortName: siteNameShort,
   })) {
@@ -565,7 +566,6 @@ export const seed = async ({
         siteNameShort,
         siteDescription,
         siteTwitterHandle,
-        contactEmail,
       },
       context: { disableSideEffects: true },
       depth: 0,

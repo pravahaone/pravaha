@@ -420,7 +420,6 @@ const nodesOf = (
 
 describe('legalDocuments', () => {
   const site = {
-    contactEmail: 'privacy@example.com',
     name: 'Example Organization',
     shortName: 'the Organization',
   }
@@ -460,12 +459,12 @@ describe('legalDocuments', () => {
     }
   })
 
-  it('seeds the privacy policy from its starting text, with the site’s name and address in place', () => {
+  it('seeds the privacy policy from its starting text, with the site’s name and the configured contact address in place', () => {
     const text = privacy()
       .map((node) => node.text ?? '')
       .join('')
     expect(text).toContain('Example Organization ("the Organization", "we")')
-    expect(text).toContain('privacy@example.com')
+    expect(text).toContain('hello@example.com')
     // What the seed cannot know stays for the organization to fill.
     expect(text).toContain('[postal address]')
     expect(privacy().filter((node) => node.type === 'heading').length).toBe(10)

@@ -11,8 +11,9 @@ import { configOf } from '@pravahaone/shared/payload'
 import { pravahaRegistry } from './registry'
 
 /**
- * A number a legal document promises that a setting decides. `read` answers
- * it without its unit, which the sentence holds; `null` where it does not apply.
+ * A value a legal document states that a setting decides, a number or an
+ * address. `read` answers it without its unit, which the sentence holds;
+ * `null` where it does not apply.
  */
 export type PolicyValue = {
   label: LabelFunction | StaticLabel

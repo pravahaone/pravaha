@@ -210,7 +210,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     )
     registerCapabilities(payloadConfig, 'core', CORE_CAPABILITIES)
     registerRoles(payloadConfig, 'core', CORE_ROLES)
-    // What a privacy policy covers from the platform's own settings.
+    // What a legal document covers and states from the platform's own settings.
     registerPolicy(payloadConfig, {
       features: {
         // The page that offers it loads Google Maps, which sets cookies.
@@ -225,6 +225,15 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
           on: () => !disabled && altTextSettings().provider !== 'none',
         },
       },
+      // The address the legal documents state, where the site names one.
+      values: config.site.contactEmail
+        ? {
+            contactEmail: {
+              label: tr('core:policy.contactEmail'),
+              read: () => config.site.contactEmail ?? null,
+            },
+          }
+        : {},
     })
     if (plugins[PAYMENT_PLUGIN_SLUG]) withPayment(payloadConfig)
     if (plugins[CONTENT_PLUGIN_SLUG]) {

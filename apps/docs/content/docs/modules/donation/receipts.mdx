@@ -32,9 +32,24 @@ donation unmarked, so staff can see it never went and send it again.
 
 The receipt shows the amount, and how much of it covered the processing
 fee where the donor added it, the date, the location and the legal entity
-that received it. Its text is in English, and its dates and amounts are
-written for your site's country (`site.country`). A receipt is neither
-sent nor downloaded for a donation that is not `completed`.
+that received it. A receipt is neither sent nor downloaded for a
+donation that is not `completed`.
+
+The receipt email is written whole in one language: the donor's, where
+the site gives the receipt's words in it, else English. The platform
+ships English only. Its dates and amounts are written as that language
+writes them for your site's country (`site.country`). The PDFs are
+written in English.
+
+A receipt is a tax document, so add a language once its wording has
+been checked. Put the receipt's words in your
+[mail messages](/docs/languages) for that language,
+`messages/email/<locale>.json`, under `donation.receipt`, in the shape
+of the donation plugin's `messages/receipt/en.json`. If a message is
+missing or empty, the donor gets the whole receipt in English, never
+part of it in each language; `payload locales:check` lists what is
+missing. An update that adds a message leaves your file without it
+until you add it.
 
 What a receipt or a letter says about goods or services given in return,
 and about the organization's tax status, comes from the legal entity

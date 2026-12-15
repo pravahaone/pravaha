@@ -8,12 +8,13 @@ import {
 } from '@pravahaone/payload-messaging/server'
 
 import config, { sentMail } from '../../dev/messaging.config'
-import { pravahaRegistry } from '../../src/plugin'
+import { livePolicyValues, pravahaRegistry } from '../../src/plugin'
 import { META_SLUG } from '../../src/slugs'
 
 /**
  * The messaging plugin under `pravaha()`: the site the platform hands it,
- * read from the `meta` global at send time in the message's locale, and its
+ * its name read from the `meta` global at send time in the message's
+ * locale and its address from the site's configuration, and its
  * report domains and policy feature, which the platform registers.
  */
 
@@ -22,10 +23,7 @@ let payload: Payload
 beforeAll(async () => {
   payload = await getPayload({ config })
   await payload.updateGlobal({
-    data: {
-      contactEmail: 'hello@example.com',
-      siteName: 'Example Organization',
-    },
+    data: { siteName: 'Example Organization' },
     locale: 'en',
     overrideAccess: true,
     slug: META_SLUG,
@@ -51,7 +49,7 @@ describe('messagingPlugin() under pravaha()', () => {
     expect(registry.policy.features.has('texts')).toBe(true)
   })
 
-  it('reads the sender from the meta global in the default locale, and fills it in on every send', async () => {
+  it('reads the sender’s name from the meta global in the default locale and its address from the configuration, and fills them in on every send', async () => {
     expect(await emailSender(payload)).toEqual({
       address: 'hello@example.com',
       name: 'Example Organization',
@@ -63,6 +61,12 @@ describe('messagingPlugin() under pravaha()', () => {
       to: 'someone@real.tld',
     })
     expect(sentMail[0]!.from).toBe('Example Organization <hello@example.com>')
+  })
+
+  it('gives the legal documents the configured contact address', async () => {
+    expect((await livePolicyValues(payload)).get('contactEmail')).toBe(
+      'hello@example.com',
+    )
   })
 
   it('describes the site in the message’s locale, with the site’s theme', async () => {

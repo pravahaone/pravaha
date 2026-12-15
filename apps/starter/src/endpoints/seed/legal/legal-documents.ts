@@ -6,7 +6,6 @@ import { legalBodyFromStarter } from '@pravahaone/payload-content'
 
 /** The organization's name as the seed writes it, until set in the panel. */
 export type SeedSite = {
-  contactEmail: string
   name: string
   shortName: string
 }
@@ -30,7 +29,10 @@ export type SeededLegalDocument = {
   translations: SeededText[]
 }
 
-/** The reserved types a starting text's file may be named for, every type but `other`; any other file is an `other` document under its own slug. */
+/**
+ * The document types a starting text's file may be named for: every type but
+ * `other`. Any other file is an `other` document under its own slug.
+ */
 const RESERVED = {
   cookies: true,
   privacy: true,
@@ -40,16 +42,22 @@ const RESERVED = {
 const isReserved = (name: string): name is keyof typeof RESERVED =>
   Object.hasOwn(RESERVED, name)
 
-/** This folder, where each language's starting texts sit in a folder named for it. */
+/** This folder, which holds a folder of starting texts for each locale. */
 const HERE = new URL('./', import.meta.url)
 
-/** A starting text's title, its first line (`# Terms of Use`), and the rest as its body's Markdown. */
+/**
+ * Splits a starting text into its title, the first line (`# Terms of Use`),
+ * and its body's Markdown, the rest.
+ */
 const split = (markdown: string): { body: string; title: string } => {
   const [first = '', ...rest] = markdown.split('\n')
   return { body: rest.join('\n'), title: first.replace(/^#\s+/, '').trim() }
 }
 
-/** The starting texts in one language's folder, by file name; none where the folder is missing. */
+/**
+ * Reads the starting texts in one locale's folder, by file name; none where
+ * the folder is missing.
+ */
 const textsIn = async (locale: string): Promise<Map<string, string>> => {
   const folder = new URL(`./${locale}/`, HERE)
   const names = await readdir(folder).catch(() => [])
@@ -64,23 +72,23 @@ const textsIn = async (locale: string): Promise<Map<string, string>> => {
 }
 
 /**
- * The legal documents a new site starts with, as drafts: each language's
- * starting texts are the Markdown files in this folder's folder of that
- * language (`en/privacy.md`), read for every language the site has, its
- * default first. A file named `terms`, `privacy` or `cookies` is that
- * document; any other is an `other` document under the file's name as its
- * slug. Each text opens with a placeholder and leaves the organization's
- * own details in brackets, so none can be published before someone has
- * made it the organization's; the seed's name and contact address are
- * filled. A feature's lines are kept only where it is switched on, and
- * the numbers a setting decides are filled from it.
+ * Builds the legal documents a new site starts with, as drafts, from the
+ * Markdown files in this folder's locale folders (`en/privacy.md`), for
+ * every locale the site has, the default first. A file named `terms`,
+ * `privacy` or `cookies` is that type; any other is an `other` document with
+ * the file's name as its slug.
+ *
+ * Each text opens with a placeholder and leaves the organization's own
+ * details in brackets, so none can be published before someone has made it
+ * the organization's. The site's name, the lines of each feature that is on
+ * and the values a setting decides (the contact address among them) are
+ * filled in.
  */
 export const legalDocuments = async (
   payload: Payload,
   site: SeedSite,
 ): Promise<SeededLegalDocument[]> => {
   const own = new Map([
-    ['contactEmail', site.contactEmail],
     ['siteName', site.name],
     ['siteShortName', site.shortName],
   ])

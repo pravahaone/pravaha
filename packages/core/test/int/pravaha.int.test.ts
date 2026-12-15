@@ -10,7 +10,7 @@ import {
 import config from '../../dev/payload.config'
 import { accessOf, declareRoles, userCan } from '../../src/access'
 import { GRANTING } from '../../src/access/testing'
-import { pravahaRegistry } from '../../src/plugin'
+import { policyOf, pravahaRegistry } from '../../src/plugin'
 import { bootstrapAdmins, GRANT_SUPERUSER_CONTEXT } from '../../src/users/users'
 
 /**
@@ -43,14 +43,18 @@ describe('pravaha()', () => {
     expect(payload.config.admin.user).toBe('users')
   })
 
-  it('keeps accounts, media and site identity unversioned', () => {
+  it('keeps accounts and media unversioned, and the site identity versioned', () => {
     // Payload 4 versions collections by default; these must opt out or a
     // site on migrations gets an insert into a versions table it never created.
     expect(payload.collections.users!.config.versions).toBeFalsy()
     expect(payload.collections.media!.config.versions).toBeFalsy()
     expect(
       payload.globals.config.find((global) => global.slug === 'meta')!.versions,
-    ).toBeFalsy()
+    ).toEqual({ drafts: false, max: 50 })
+  })
+
+  it('gives the legal documents no contact address where the configuration names none', () => {
+    expect(policyOf(payload).values.has('contactEmail')).toBe(false)
   })
 
   it('derives content localization from pravaha.config.ts', () => {
@@ -232,7 +236,8 @@ describe('core’s own records, by capability', () => {
       overrideAccess: true,
     })
 
-  it('lets whoever attaches images add one and change their own, and only media.manage change any or remove one', async () => {
+  /** An uploader, whose capability is core's, and a keeper of the library and the site identity. */
+  const declareTestRoles = () =>
     declareRoles(accessOf(payload), 'mediatest', [
       {
         key: 'uploader',
@@ -250,6 +255,9 @@ describe('core’s own records, by capability', () => {
         requires: { twoFactor: false },
       },
     ])
+
+  it('lets whoever attaches images add one and change their own, and only media.manage change any or remove one', async () => {
+    declareTestRoles()
     const uploader = await account('uploader', 'mediatest:uploader')
     const keeper = await account('keeper', 'mediatest:keeper')
     const member = await account('media-member')
@@ -287,6 +295,47 @@ describe('core’s own records, by capability', () => {
       overrideAccess: false,
       user: keeper as never,
     })
+  })
+
+  it('keeps each change to the site identity as a version, which only whoever keeps the identity reads', async () => {
+    declareTestRoles()
+    const uploader = await account('versions-uploader', 'mediatest:uploader')
+    const keeper = await account('versions-keeper', 'mediatest:keeper')
+    const count = async () =>
+      (
+        await payload.findGlobalVersions({
+          slug: 'meta',
+          overrideAccess: true,
+        })
+      ).totalDocs
+    const before = await count()
+    await payload.updateGlobal({
+      slug: 'meta',
+      data: { siteName: 'Kept as a version' } as never,
+      overrideAccess: false,
+      user: keeper as never,
+    })
+    expect(await count()).toBe(before + 1)
+    const { docs } = await payload.findGlobalVersions({
+      slug: 'meta',
+      overrideAccess: false,
+      sort: '-updatedAt',
+      user: keeper as never,
+    })
+    expect((docs[0]!.version as { siteName?: string }).siteName).toBe(
+      'Kept as a version',
+    )
+    // A visitor, and an account with another core capability that
+    // deny-by-default access lets through to the global's own rule.
+    for (const user of [undefined, uploader]) {
+      await expect(
+        payload.findGlobalVersions({
+          slug: 'meta',
+          overrideAccess: false,
+          user: user as never,
+        }),
+      ).rejects.toThrow(/not allowed/)
+    }
   })
 
   it('keeps running jobs and removing accounts to capabilities no role carries', async () => {

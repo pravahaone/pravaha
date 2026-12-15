@@ -4,7 +4,11 @@ import type { Markdown } from './markdown'
 
 type ContactFormArgs = {
   siteName: string
-  contactEmail: string
+  /**
+   * The site's contact address, the confirmation's sender; unset, the site's
+   * default sender.
+   */
+  contactEmail?: string
   /** The reader that turns the form's Markdown into rich text. */
   markdown: Markdown
 }
@@ -23,7 +27,9 @@ export const contactForm: (
   createdAt: '2023-01-12T21:47:41.374Z',
   emails: [
     {
-      emailFrom: `"${siteName}" \u003C${contactEmail}\u003E`,
+      ...(contactEmail
+        ? { emailFrom: `"${siteName}" \u003C${contactEmail}\u003E` }
+        : {}),
       emailTo: '{{email}}',
       message: markdown(
         'Your contact form submission was successfully received.',

@@ -85,6 +85,20 @@ describe('defineConfig', () => {
     ).toThrow(/expected a two-letter country code/)
   })
 
+  it('takes the site’s contact address as an email address, and none unless named', () => {
+    expect(defineConfig({ site }).site.contactEmail).toBeUndefined()
+    expect(
+      defineConfig({ site: { ...site, contactEmail: 'hello@example.org' } })
+        .site.contactEmail,
+    ).toBe('hello@example.org')
+    for (const bad of ['hello', 'hello@', 'hello example.org', '']) {
+      expect(
+        () => defineConfig({ site: { ...site, contactEmail: bad } }),
+        bad,
+      ).toThrow(/site\.contactEmail: expected an email address/)
+    }
+  })
+
   it('rejects an unknown key rather than ignoring it', () => {
     expect(() => defineConfig({ site, locale: 'en' } as never)).toThrow(
       /Invalid pravaha.config.ts/,

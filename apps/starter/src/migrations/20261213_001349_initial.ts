@@ -150,15 +150,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_activities_repeats_week" AS ENUM('first', 'second', 'third', 'fourth', 'last');
   CREATE TYPE "public"."enum_activities_repeats_day" AS ENUM('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday');
   CREATE TYPE "public"."enum_donations_receipted_by" AS ENUM('organization', 'giving-platform', 'donor-advised-fund');
-  CREATE TYPE "public"."enum_donations_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
+  CREATE TYPE "public"."enum_donations_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_donations_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum_donations_status" AS ENUM('completed', 'refunded', 'disputed', 'failed');
   CREATE TYPE "public"."enum__donations_v_version_receipted_by" AS ENUM('organization', 'giving-platform', 'donor-advised-fund');
-  CREATE TYPE "public"."enum__donations_v_version_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
+  CREATE TYPE "public"."enum__donations_v_version_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum__donations_v_version_method" AS ENUM('cash', 'check', 'card', 'bank-transfer', 'zelle', 'paypal', 'other');
   CREATE TYPE "public"."enum__donations_v_version_status" AS ENUM('completed', 'refunded', 'disputed', 'failed');
   CREATE TYPE "public"."enum_recurring_donations_processor" AS ENUM('stripe');
-  CREATE TYPE "public"."enum_recurring_donations_currency" AS ENUM('usd', 'eur', 'gbp', 'cad');
+  CREATE TYPE "public"."enum_recurring_donations_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_recurring_donations_interval" AS ENUM('month', 'year');
   CREATE TYPE "public"."enum_recurring_donations_status" AS ENUM('active', 'trialing', 'past_due', 'unpaid', 'canceled', 'incomplete', 'incomplete_expired', 'paused');
   CREATE TYPE "public"."enum_events_sessions_starttime_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
@@ -4674,7 +4674,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "meta" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"site_twitter_handle" varchar,
-  	"contact_email" varchar,
   	"default_og_image_id" uuid,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone,
@@ -4692,6 +4691,35 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   );
   
   CREATE TABLE "meta_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" uuid NOT NULL,
+  	"path" varchar NOT NULL,
+  	"users_id" uuid
+  );
+  
+  CREATE TABLE "_meta_v" (
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"version_site_twitter_handle" varchar,
+  	"version_default_og_image_id" uuid,
+  	"version_source_updated_at" timestamp(3) with time zone,
+  	"version_updated_at" timestamp(3) with time zone,
+  	"version_created_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "_meta_v_locales" (
+  	"version_site_name" varchar NOT NULL,
+  	"version_site_name_short" varchar,
+  	"version_site_description" varchar,
+  	"version_locale_synced_at" timestamp(3) with time zone,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" uuid NOT NULL
+  );
+  
+  CREATE TABLE "_meta_v_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -4765,10 +4793,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "payment_instructions" (
   	"id" uuid PRIMARY KEY NOT NULL,
-  	"processing_fee_offered" boolean DEFAULT true,
-  	"processing_fee_percent" numeric DEFAULT 2.9,
-  	"processing_fee_fixed" numeric DEFAULT 30,
-  	"processing_fee_recurring_percent" numeric DEFAULT 0.7,
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
   );
@@ -4854,10 +4878,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "_payment_instructions_v" (
   	"id" uuid PRIMARY KEY NOT NULL,
-  	"version_processing_fee_offered" boolean DEFAULT true,
-  	"version_processing_fee_percent" numeric DEFAULT 2.9,
-  	"version_processing_fee_fixed" numeric DEFAULT 30,
-  	"version_processing_fee_recurring_percent" numeric DEFAULT 0.7,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -5964,6 +5984,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "meta_locales" ADD CONSTRAINT "meta_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."meta"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "meta_rels" ADD CONSTRAINT "meta_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."meta"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "meta_rels" ADD CONSTRAINT "meta_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_meta_v" ADD CONSTRAINT "_meta_v_version_default_og_image_id_media_id_fk" FOREIGN KEY ("version_default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_meta_v_locales" ADD CONSTRAINT "_meta_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payment_instructions_methods_offered_for" ADD CONSTRAINT "payment_instructions_methods_offered_for_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payment_instructions_methods"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payment_instructions_methods" ADD CONSTRAINT "payment_instructions_methods_qr_id_media_id_fk" FOREIGN KEY ("qr_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "payment_instructions_methods" ADD CONSTRAINT "payment_instructions_methods_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
@@ -7533,6 +7557,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "meta_rels_parent_idx" ON "meta_rels" USING btree ("parent_id");
   CREATE INDEX "meta_rels_path_idx" ON "meta_rels" USING btree ("path");
   CREATE INDEX "meta_rels_users_id_idx" ON "meta_rels" USING btree ("users_id");
+  CREATE INDEX "_meta_v_version_version_default_og_image_idx" ON "_meta_v" USING btree ("version_default_og_image_id");
+  CREATE INDEX "_meta_v_created_at_idx" ON "_meta_v" USING btree ("created_at");
+  CREATE INDEX "_meta_v_updated_at_idx" ON "_meta_v" USING btree ("updated_at");
+  CREATE UNIQUE INDEX "_meta_v_locales_parent_id_locale_unique" ON "_meta_v_locales" USING btree ("_parent_id","_locale");
+  CREATE INDEX "_meta_v_rels_order_idx" ON "_meta_v_rels" USING btree ("order");
+  CREATE INDEX "_meta_v_rels_parent_idx" ON "_meta_v_rels" USING btree ("parent_id");
+  CREATE INDEX "_meta_v_rels_path_idx" ON "_meta_v_rels" USING btree ("path");
+  CREATE INDEX "_meta_v_rels_users_id_idx" ON "_meta_v_rels" USING btree ("users_id");
   CREATE INDEX "payment_instructions_methods_offered_for_order_idx" ON "payment_instructions_methods_offered_for" USING btree ("order");
   CREATE INDEX "payment_instructions_methods_offered_for_parent_idx" ON "payment_instructions_methods_offered_for" USING btree ("parent_id");
   CREATE INDEX "payment_instructions_methods_order_idx" ON "payment_instructions_methods" USING btree ("_order");
@@ -8032,6 +8064,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "meta" CASCADE;
   DROP TABLE "meta_locales" CASCADE;
   DROP TABLE "meta_rels" CASCADE;
+  DROP TABLE "_meta_v" CASCADE;
+  DROP TABLE "_meta_v_locales" CASCADE;
+  DROP TABLE "_meta_v_rels" CASCADE;
   DROP TABLE "payment_instructions_methods_offered_for" CASCADE;
   DROP TABLE "payment_instructions_methods" CASCADE;
   DROP TABLE "payment_instructions_methods_locales" CASCADE;

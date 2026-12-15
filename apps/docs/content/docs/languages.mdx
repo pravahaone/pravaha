@@ -103,6 +103,11 @@ message shares, in the shape of the messaging plugin's `messages/en.json`.
 `messages/sms/en.json`. As for pages, a key you leave out reads the
 plugin's string, else English.
 
+The donation receipt is the exception. Its words are `donation.receipt`,
+in the shape of the donation plugin's `messages/receipt/en.json`, and a
+language that lacks any of them gets the whole receipt in English. See
+[Receipts](/docs/modules/donation/receipts).
+
 ## The sign-in and security screens
 
 The screens come from better-auth-ui. Their strings are the library's

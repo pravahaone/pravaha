@@ -1,10 +1,11 @@
 import { defineConfig } from '@pravahaone/core'
 
 /**
- * This site's structural configuration: what the compiler can know
- * about: locales, the currency, the look, the roles on offer, legal thresholds. Secrets and
- * per-environment values stay in the environment; editorial content stays in
- * the CMS. `payload.config.ts` composes the platform from this file.
+ * This site's configuration in source, typed and checked by `defineConfig`:
+ * locales, time zone, contact address, currency, look, the roles on offer
+ * and what an AI agent may reach. Secrets and per-environment values stay in
+ * the environment; editorial content stays in the CMS. `payload.config.ts`
+ * composes the platform from this file.
  */
 export default defineConfig({
   site: {
@@ -14,6 +15,7 @@ export default defineConfig({
     ],
     defaultLocale: 'en',
     timeZone: 'America/New_York',
+    contactEmail: 'hello@example.com',
   },
   currency: 'USD',
   theme: {

@@ -40,6 +40,10 @@ const siteSchema = z
     country: z.optional(
       z.enum(COUNTRY_CODES, 'expected a two-letter country code, e.g. GB'),
     ),
+    /** The organization's contact address: the address its mail is sent from where the messaging plugin's `mail.sender` names none, and the one its legal documents state. Unset, mail is sent from the email adapter's default and the legal documents leave the address to fill. */
+    contactEmail: z.optional(
+      z.email('expected an email address, e.g. hello@example.org'),
+    ),
     /** Site paths the site's own routes occupy, e.g. `/legal`, which no module or editor can take. */
     reservedPaths: z._default(z.array(z.string()), []),
     /** What `robots.txt` asks of crawlers; search and the AI-answer crawlers that cite a site are always welcome. */

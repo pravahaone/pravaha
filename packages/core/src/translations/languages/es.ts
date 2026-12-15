@@ -112,8 +112,6 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'location.roles.administrator.label': 'Administrador de sedes',
     'media.luminanceDescription':
       'Se mide automáticamente al subir el archivo. Determina el velo de contraste del texto sobre esta imagen.',
-    'meta.contactEmailDescription':
-      'Se usa como dirección de remitente (“from”) de los correos transaccionales.',
     'meta.defaultOgImageDescription':
       'Imagen de respaldo para compartir en redes sociales (Open Graph) en las páginas y entradas que no definen la suya.',
     'meta.siteDescriptionDescription':
@@ -143,6 +141,8 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'policy.bankFeed': 'La conexión bancaria (Stripe Financial Connections)',
     'policy.bankFeedReadMinutes':
       'Minutos entre dos lecturas de la conexión bancaria',
+    'policy.contactEmail':
+      'La dirección de correo de contacto de la organización',
     'policy.donations': 'Donativos',
     'policy.failedMailDays':
       'Días que se conserva un correo que no se pudo enviar',

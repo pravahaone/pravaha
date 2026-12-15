@@ -117,8 +117,6 @@ export const enTranslations = {
     'location.roles.administrator.label': 'Locations administrator',
     'media.luminanceDescription':
       'Measured automatically on upload. Drives the contrast scrim for text over this image.',
-    'meta.contactEmailDescription':
-      'Used as the outgoing "from" address for transactional email.',
     'meta.defaultOgImageDescription':
       'Fallback social-share (Open Graph) image for pages/posts that do not set their own.',
     'meta.siteDescriptionDescription':
@@ -145,6 +143,7 @@ export const enTranslations = {
     'policy.altText': 'Image descriptions by a vision model',
     'policy.bankFeed': 'The bank feed (Stripe Financial Connections)',
     'policy.bankFeedReadMinutes': 'Minutes between two reads of the bank feed',
+    'policy.contactEmail': 'The organization’s contact email address',
     'policy.donations': 'Donations',
     'policy.failedMailDays': 'Days an email that could not be sent is kept',
     'policy.formSubmissionsKeptDays':
