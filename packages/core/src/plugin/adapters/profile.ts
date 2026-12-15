@@ -62,6 +62,7 @@ export const PROFILE_PATHS = [
   '/account/revert-email',
   '/account/security',
   '/auth/error',
+  '/auth/two-factor-reset',
   '/auth/verify-email',
   '/login',
   '/login/*',
