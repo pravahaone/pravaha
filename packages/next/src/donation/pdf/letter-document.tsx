@@ -125,8 +125,20 @@ const LetterFooter = ({
 
 export type DonationReceiptPdfProps = {
   code: string
+  /** The families it is drawn in (`letterFamily`); Helvetica when none. */
+  family?: string | string[]
   donatedAtLabel: string
-  donation: { amount: number; coveredFee?: null | number; currency: string }
+  donation: {
+    amount: number
+    coveredFee?: null | number
+    currency: string
+    /**
+     * What came with the donation, and its estimated value, in the smallest
+     * unit.
+     */
+    givenWith?: null | string
+    givenWithValue?: null | number
+  }
   donorName: string
   footer: LetterFooterData
   /** The letter's language in the site's country (`formattingLocale`): its dates and amounts, and the PDF's language. */
@@ -148,6 +160,7 @@ export type DonationReceiptPdfProps = {
  */
 export const DonationReceiptPdfDocument = ({
   code,
+  family,
   donatedAtLabel,
   donation,
   donorName,
@@ -168,7 +181,13 @@ export const DonationReceiptPdfDocument = ({
       subject={`Donation receipt for ${donorName}, ${donatedAtLabel}`}
       title={`Donation receipt: ${org.legalName}`}
     >
-      <Page size="LETTER" style={tw('p-[48pt] text-[11pt]')}>
+      <Page
+        size="LETTER"
+        style={[
+          tw('p-[48pt] text-[11pt]'),
+          { fontFamily: family ?? 'Helvetica' },
+        ]}
+      >
         <OrgHeaderBlock logo={logo} org={org} />
         <Text style={tw('text-[16pt] font-bold mb-[12pt]')}>
           Donation Receipt
@@ -188,6 +207,13 @@ export const DonationReceiptPdfDocument = ({
             </Text>
           ) : null}
           <Text style={tw('text-[10pt] py-[4pt]')}>Date: {donatedAtLabel}</Text>
+          {donation.givenWith ? (
+            <Text style={tw('text-[10pt] py-[4pt]')}>
+              {donation.givenWithValue
+                ? `Given with: ${donation.givenWith} (estimated value ${formatAmount(donation.givenWithValue, donation.currency, locale)}; its price is not part of this donation)`
+                : `Given with: ${donation.givenWith} (its price is not part of this donation)`}
+            </Text>
+          ) : null}
           <Text style={tw('text-[10pt] py-[4pt]')}>Method: {methodLabel}</Text>
         </View>
         {org.acknowledgment ? (
@@ -223,6 +249,8 @@ const namesLocations = (
 ): boolean => donations.some((donation) => Boolean(donation.locationLabel))
 
 export type AnnualLetterPdfProps = {
+  /** The families it is drawn in (`letterFamily`); Helvetica when none. */
+  family?: string | string[]
   code: string
   donorAddressLines: string[]
   donorName: string
@@ -243,6 +271,7 @@ export type AnnualLetterPdfProps = {
  * only, with the verification code and page in the footer.
  */
 export const AnnualLetterPdfDocument = ({
+  family,
   code,
   donorAddressLines,
   donorName,
@@ -263,7 +292,13 @@ export const AnnualLetterPdfDocument = ({
     subject={`${year} annual donation summary for ${donorName}`}
     title={`${year} annual donation letter: ${org.legalName}`}
   >
-    <Page size="LETTER" style={tw('p-[48pt] text-[11pt]')}>
+    <Page
+      size="LETTER"
+      style={[
+        tw('p-[48pt] text-[11pt]'),
+        { fontFamily: family ?? 'Helvetica' },
+      ]}
+    >
       <OrgHeaderBlock logo={logo} org={org} />
       <Text style={tw('text-muted text-[9pt]')}>{generatedAtLabel}</Text>
 

@@ -1,5 +1,6 @@
 'use client'
 
+import type { ReactElement } from 'react'
 import { pdf } from '@react-pdf/renderer'
 import QRCode from 'qrcode'
 
@@ -14,10 +15,17 @@ import { donationPath } from '@pravahaone/payload-donation/lib'
 import {
   AnnualLetterPdfDocument,
   DonationReceiptPdfDocument,
+  type DonationReceiptPdfProps,
   type AnnualLetterDonationRow,
   type LetterLogo,
   type LetterOrg,
 } from './pdf/letter-document'
+import {
+  getDrawnText,
+  hasEveryGlyph,
+  letterFamily,
+  type LetterFont,
+} from './pdf/letter-fonts'
 
 /**
  * Returns the letter's verification link as a QR code, a PNG data URL for
@@ -46,6 +54,29 @@ const triggerDownload = (blob: Blob, filename: string) => {
   URL.revokeObjectURL(url)
 }
 
+/**
+ * Writes one warning to the browser's console when some character `letter`
+ * draws is in none of `family`'s fonts, naming the letter by its `code`
+ * alone so the warning holds nothing of what the letter says.
+ */
+const recordMissingGlyphs = async (
+  letter: ReactElement,
+  family: string | string[],
+  kind: string,
+  code: string,
+): Promise<void> => {
+  try {
+    if (await hasEveryGlyph(family, getDrawnText(letter))) return
+  } catch {
+    // The letter is already downloaded: a failed check must not fail it.
+    return
+  }
+  // eslint-disable-next-line no-console -- the browser has no Payload logger
+  console.warn(
+    `[donation] the ${kind} ${code} has characters that none of its fonts has; they print as other characters. List a font that has them in \`letter.fonts\`.`,
+  )
+}
+
 const buildFooter = async (
   code: string,
   letter: LetterRequest,
@@ -72,6 +103,7 @@ const buildFooter = async (
  */
 export const downloadDonationReceiptPdf = async ({
   defaultLocale,
+  fonts,
   donatedAtLabel,
   donation,
   donationId,
@@ -85,8 +117,10 @@ export const downloadDonationReceiptPdf = async ({
 }: {
   /** The site's default locale, for the verification link. */
   defaultLocale: string
+  /** The site's own typefaces (`letter.fonts`), before the built-in one. */
+  fonts: readonly LetterFont[]
   donatedAtLabel: string
-  donation: { amount: number; coveredFee?: null | number; currency: string }
+  donation: DonationReceiptPdfProps['donation']
   donationId: string
   donorName: string
   filename: string
@@ -107,21 +141,21 @@ export const downloadDonationReceiptPdf = async ({
     defaultLocale,
   )
 
-  const blob = await pdf(
-    DonationReceiptPdfDocument({
-      code,
-      donatedAtLabel,
-      donation,
-      donorName,
-      footer,
-      locale,
-      logo,
-      methodLabel,
-      org,
-    }),
-  ).toBlob()
-
-  triggerDownload(blob, filename)
+  const family = letterFamily(fonts)
+  const letter = DonationReceiptPdfDocument({
+    code,
+    family,
+    donatedAtLabel,
+    donation,
+    donorName,
+    footer,
+    locale,
+    logo,
+    methodLabel,
+    org,
+  })
+  triggerDownload(await pdf(letter).toBlob(), filename)
+  await recordMissingGlyphs(letter, family, 'receipt', code)
 }
 
 /**
@@ -131,6 +165,7 @@ export const downloadDonationReceiptPdf = async ({
  */
 export const downloadAnnualLetterPdf = async ({
   defaultLocale,
+  fonts,
   donorAddressLines,
   donorName,
   entityId,
@@ -146,6 +181,8 @@ export const downloadAnnualLetterPdf = async ({
 }: {
   /** The site's default locale, for the verification link. */
   defaultLocale: string
+  /** The site's own typefaces (`letter.fonts`), before the built-in one. */
+  fonts: readonly LetterFont[]
   donorAddressLines: string[]
   /** The legal entity the letter is from; `null` when none is on file. */
   entityId: null | string
@@ -171,21 +208,21 @@ export const downloadAnnualLetterPdf = async ({
     defaultLocale,
   )
 
-  const blob = await pdf(
-    AnnualLetterPdfDocument({
-      code,
-      donorAddressLines,
-      donorName,
-      footer,
-      generatedAtLabel,
-      donations,
-      locale,
-      logo,
-      org,
-      totals,
-      year,
-    }),
-  ).toBlob()
-
-  triggerDownload(blob, filename)
+  const family = letterFamily(fonts)
+  const letter = AnnualLetterPdfDocument({
+    code,
+    family,
+    donorAddressLines,
+    donorName,
+    footer,
+    generatedAtLabel,
+    donations,
+    locale,
+    logo,
+    org,
+    totals,
+    year,
+  })
+  triggerDownload(await pdf(letter).toBlob(), filename)
+  await recordMissingGlyphs(letter, family, 'annual letter', code)
 }

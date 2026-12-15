@@ -4,6 +4,7 @@ import {
   RecurringDonationSection,
 } from '@pravahaone/next/donation'
 import { DeleteAccountClient } from '@pravahaone/next/profile'
+import { donationOptions } from '@pravahaone/payload-donation'
 import { profileOptions } from '@pravahaone/payload-profile/options'
 
 import type { ViewArgs } from '../shared/args'
@@ -16,7 +17,10 @@ export async function AccountDonationsPage({ config, params }: ViewArgs) {
   return (
     <div className="flex flex-col gap-8">
       <RecurringDonationSection locale={locale} />
-      <DonationsSection defaultLocale={site.defaultLocale} />
+      <DonationsSection
+        defaultLocale={site.defaultLocale}
+        letterFonts={donationOptions(await config).letter.fonts}
+      />
     </div>
   )
 }

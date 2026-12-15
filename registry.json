@@ -4482,6 +4482,11 @@
           "target": "components/pravaha/donation/donations-section.tsx"
         },
         {
+          "path": "packages/next/src/donation/pdf/letter-fonts.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/donation/pdf/letter-fonts.ts"
+        },
+        {
           "path": "packages/next/src/donation/download-letter-pdf.ts",
           "type": "registry:component",
           "target": "components/pravaha/donation/download-letter-pdf.ts"
@@ -4503,8 +4508,8 @@
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 962
+        "files": 6,
+        "lines": 1105
       }
     },
     {
@@ -6262,7 +6267,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 5657,
+        "lines": 5664,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6331,7 +6336,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 282
+        "lines": 289
       }
     },
     {

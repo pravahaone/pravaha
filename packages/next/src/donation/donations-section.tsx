@@ -20,6 +20,7 @@ import {
 } from '@pravahaone/payload-donation/client/react'
 import {
   DONATION_DONATIONS_TARGET,
+  getLetterDonor,
   giftYearOf,
   giftZoneOf,
   isOrganizationsOwn,
@@ -30,6 +31,8 @@ import { useOpenPaymentReports } from '@pravahaone/payload-payment/client/react'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
+
+import type { LetterFont } from './pdf/letter-fonts'
 
 /** The letters' PDF module, with @react-pdf, loaded at the first download, not with the page. */
 const letterPdfs = () => import('./download-letter-pdf')
@@ -65,9 +68,12 @@ const methodKey = (method: string): string =>
  */
 export const DonationsSection = ({
   defaultLocale,
+  letterFonts = [],
 }: {
   /** The site's default locale: the language the letters' verification links use. */
   defaultLocale: string
+  /** The donation plugin's `letter.fonts`, which the letters are drawn in. */
+  letterFonts?: readonly LetterFont[]
 }) => {
   const t = useTranslations('donation.history')
   const format = useSiteFormatter()
@@ -159,15 +165,13 @@ export const DonationsSection = ({
           (candidate) => candidate.id === String(donation.location ?? ''),
         )?.name ?? null)
       : null
-  const donorAddress =
-    user?.addresses?.find(
-      (address: { isPrimary?: boolean | null }) => address.isPrimary,
-    ) ?? user?.addresses?.[0]
-  const donorName = user?.name || 'friend'
+  const { address: donorAddress, name: accountName } = getLetterDonor(user)
+  const donorName = accountName || 'friend'
 
   const receiptPdf = async (donation: DonationRow) =>
     (await letterPdfs()).downloadDonationReceiptPdf({
       defaultLocale,
+      fonts: letterFonts,
       locale: letterLocale,
       donatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
         dateStyle: 'long',
@@ -177,6 +181,8 @@ export const DonationsSection = ({
         amount: standingAmountOf(donation),
         coveredFee: donation.coveredFee,
         currency: donation.currency,
+        givenWith: donation.givenWith,
+        givenWithValue: donation.givenWithValue,
       },
       donationId: String(donation.id),
       donorName,
@@ -203,9 +209,10 @@ export const DonationsSection = ({
       await letterPdfs()
     ).downloadAnnualLetterPdf({
       defaultLocale,
+      fonts: letterFonts,
       locale: letterLocale,
       donorAddressLines: donorAddress ? addressLines(donorAddress) : [],
-      donorName: user?.name || 'Donor',
+      donorName: accountName || 'Donor',
       entityId,
       filename: `annual-donation-letter-${year}.pdf`,
       generatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
