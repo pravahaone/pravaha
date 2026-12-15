@@ -156,7 +156,12 @@ const Invitations = () => {
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('inviteFailed')))
       }
-      return { mailed: Boolean(to), url: outcome.result.url }
+      // An address given but not mailed says so, and the link is the way.
+      return {
+        asked: Boolean(to),
+        mailed: outcome.result.mailed,
+        url: outcome.result.url,
+      }
     },
     onSuccess: async () => {
       setEmail('')
@@ -242,8 +247,10 @@ const Invitations = () => {
           error={formError(invite.error, t('unreachable'))}
           notice={
             invite.data
-              ? invite.data.mailed
-                ? t('invitationSent')
+              ? invite.data.asked
+                ? invite.data.mailed
+                  ? t('invitationSent')
+                  : t('invitationNotMailed')
                 : t('linkReady')
               : null
           }

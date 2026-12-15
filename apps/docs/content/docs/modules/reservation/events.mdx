@@ -129,7 +129,15 @@ books a paid bed with every registration sends the visitor to sign in.
 The page answers a visitor the same whatever the address, so it never tells
 whether an address is registered: an address that holds a registration
 already is mailed it again, at most once a day. Whether the visitor is
-registered, waitlisted or owes a payment is in the mail.
+registered, waitlisted or owes a payment is in the mail. Where a bed is
+asked for, whether a room is free is decided before the address is looked
+up, so "no room" is the answer for every address alike, a registered one
+included. On an event with no bed to book, the registration is placed after
+the answer is sent.
+
+The Stripe page for a visitor's registration paid now is made after the
+answer is sent. If Stripe fails, the failure is logged and the seat is
+released.
 
 A visitor is emailed everything a member is, with a link to their ticket
 instead of an account page. From the ticket they pay what is due. The link
