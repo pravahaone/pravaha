@@ -54,9 +54,9 @@ Two setups are supported. They differ only in where the code runs.
 Payload's [deployment guide](https://payloadcms.com/docs/production/deployment)
 covers what applies to any Payload app.
 
-| Setup              | Where the code runs                                                        | What calls the job queue                              |
-| ------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------- |
-| Vercel             | Vercel Pro                                                                 | The cron in `vercel.json`                             |
+| Setup              | Where the code runs                                                        | What calls the job queue                        |
+| ------------------ | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| Vercel             | Vercel Pro                                                                 | The cron in `vercel.json`                       |
 | Container platform | Railway, Render or DigitalOcean App Platform, running the standalone build | The platform's scheduler, calling the run route |
 
 Both use the same services:
@@ -123,15 +123,15 @@ from `x-forwarded-for` when that header holds one address, as on Vercel.
 Behind two proxies, such as Cloudflare in front of your own reverse proxy,
 the header holds two, and every visitor shares one count. Set one of these:
 
-| Variable                  | What to set                                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------------------------- |
+| Variable                  | What to set                                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
 | `AUTH_IP_ADDRESS_HEADERS` | The header your outermost proxy sets to the visitor's address: `cf-connecting-ip` for Cloudflare |
-| `AUTH_TRUSTED_PROXIES`    | Your proxies' addresses or CIDR ranges, comma-separated, so `x-forwarded-for` is read past them |
+| `AUTH_TRUSTED_PROXIES`    | Your proxies' addresses or CIDR ranges, comma-separated, so `x-forwarded-for` is read past them  |
 
 <Callout type="warn">
-  Anyone can send a header. Name one only when your server accepts traffic
-  from that proxy alone, for example by allowing only Cloudflare's addresses
-  in its firewall.
+  Anyone can send a header. Name one only when your server accepts traffic from
+  that proxy alone, for example by allowing only Cloudflare's addresses in its
+  firewall.
 </Callout>
 
 An entry that cannot be used stops the start. The boot report's "visitor
@@ -152,7 +152,7 @@ openssl rand -hex 32
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `PAYLOAD_SECRET`        | Signs Payload's tokens and keys what Payload encrypts, API keys among them                                                                            | Payload refuses to start                                                           |
 | `BETTER_AUTH_SECRET`    | Signs sessions                                                                                                                                        | A production build stops with an error. Elsewhere, a public default signs sessions |
-| `CRON_SECRET`           | The bearer token a scheduler sends to the job queue. The boot report warns when it is shorter than 32 characters                                     | No scheduler can run the queue                                                     |
+| `CRON_SECRET`           | The bearer token a scheduler sends to the job queue. The boot report warns when it is shorter than 32 characters                                      | No scheduler can run the queue                                                     |
 | `PREVIEW_SECRET`        | The secret the admin panel's preview links carry                                                                                                      | Every preview is refused                                                           |
 | `FIELD_ENCRYPTION_KEYS` | Comma-separated keys for the fields encrypted at rest: a legal entity's signature image, and the birthdate when `memberPolicy.collectBirthdate` is on | Neither can be saved                                                               |
 
@@ -174,8 +174,8 @@ read. To rotate the keys:
 3. Remove the old key. A value written under it alone now reads as unset.
 
 <Callout type="warn">
-  If the keys are lost, the encrypted data is lost. Keep a copy where your
-  other recovery secrets are, never in the database.
+  If the keys are lost, the encrypted data is lost. Keep a copy where your other
+  recovery secrets are, never in the database.
 </Callout>
 
 ## Set the site's address
@@ -267,10 +267,11 @@ const SITE_SOURCES = {
 
 Two options of the platform need an origin added:
 
-| Option                    | Add                                                                                   |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `avatars.gravatar` on     | `'img-src': ['https://www.gravatar.com']`, in both `SITE_SOURCES` and `PANEL_SOURCES` |
-| Another listing map style | The style's hosts, under `connect-src` and `img-src`                                  |
+| Option                           | Add                                                                                                                                                                          |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `avatars.gravatar` on            | `'img-src': ['https://www.gravatar.com']`, in both `SITE_SOURCES` and `PANEL_SOURCES`                                                                                        |
+| Another listing map style        | The style's hosts, under `connect-src` and `img-src`                                                                                                                         |
+| Your own address search or check | Its service's hosts under `connect-src`, and `script-src` if it loads a script. In `PANEL_SOURCES` for the admin panel, and in `SITE_SOURCES` where the account page asks it |
 
 Gravatar's origin goes in both lists because a member's account pages and
 the admin panel both show Gravatar pictures when `avatars.gravatar` is on.
@@ -358,8 +359,8 @@ pnpm starter payload migrate:fresh
 ```
 
 <Callout type="warn">
-  Data in a database made before the baseline is not carried over.
-  Production starts from the baseline, and from a seed if you load one.
+  Data in a database made before the baseline is not carried over. Production
+  starts from the baseline, and from a seed if you load one.
 </Callout>
 
 Before the first release to production:
@@ -431,7 +432,7 @@ Vercel.
 | `contentDeleteExpiredSubmissions` | content     | 03:30 | Deletes form submissions older than their form's `keepFor`, 180 days unless the form says otherwise                                  |
 | `messagingDeleteFailedMail`       | messaging   | 03:50 | Deletes mail jobs that failed for good, `mail.failedJobDays` (30) after their last attempt                                           |
 | `reservationClearGuestContact`    | reservation | 04:10 | Clears hosted guests' contact details `retention.hostedGuestContactDays` (365) after their booking ended. The names stay             |
-| `storeDeleteAbandonedCheckouts`   | store       | 04:00 | Deletes checkouts and carts that never became an order, `retention.abandonedCheckoutDays` (30) after they last changed                         |
+| `storeDeleteAbandonedCheckouts`   | store       | 04:00 | Deletes checkouts and carts that never became an order, `retention.abandonedCheckoutDays` (30) after they last changed               |
 
 The days-options take `false` to keep the records. A form keeps its
 submissions when its `keepFor` is set to forever. The module pages describe

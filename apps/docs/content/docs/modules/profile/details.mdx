@@ -74,9 +74,9 @@ fields (`PostalAddressFields`), driven by Google's address metadata through
 The server checks the postal code against the country's pattern. Everything
 else stays free text, so staff can enter any address in the admin panel.
 
-With a Google Maps key (`address.google.apiKey`), the dialogs and the admin
-panel add Google's place search and Address Validation. Validation never
-blocks a save: an address it cannot confirm is shown beside Google's
+With a Google Maps key (`address.google.apiKey`), the admin panel adds
+Google's place search, and the dialogs and the admin panel add Google's
+Address Validation. Validation never blocks a save: an address it cannot confirm is shown beside Google's
 suggestion, and the member chooses. `address.google.uspsCass` adds USPS's own
 check for US and Puerto Rico addresses, so an address USPS cannot deliver to
 is held for that choice too.
@@ -85,6 +85,42 @@ is held for that choice too.
   Check how Google bills the USPS check before you turn on
   `NEXT_PUBLIC_GOOGLE_ADDRESS_USPS_CASS`.
 </Callout>
+
+### Use another address provider
+
+In the admin panel, `address.search` and `address.check` put your own
+component in place of Google's. The
+[fields guide](https://pravahaone.github.io/payload-plugins/docs/fields#use-another-address-provider)
+says what such a component is given and how it records a verdict.
+
+On the account page, the dialogs ask Google's check unless your site gives
+its own. A check of your own is a function with the shape of
+`validateAddress`, typed `AddressCheck` in `@pravahaone/core/react`. Give it
+with `AddressCheckProvider` from `@pravahaone/next/profile`, in the
+component your site passes as `providers` (`src/providers/providers.tsx` in
+the starter). A function cannot pass from a server component to a client
+one, so wrap the provider in a client component of your own:
+
+```tsx title="src/providers/address-check.tsx"
+'use client'
+
+import type { ReactNode } from 'react'
+
+import { AddressCheckProvider } from '@pravahaone/next/profile'
+
+import { checkAddress } from './check-address'
+
+export function SiteAddressCheck({ children }: { children: ReactNode }) {
+  return (
+    <AddressCheckProvider check={checkAddress}>{children}</AddressCheckProvider>
+  )
+}
+```
+
+The account page has no search: a member types the address. The page
+records no verdict either: that is staff's, from the admin panel. Add your
+provider's servers to the content security policy, as
+[Add an origin](/docs/deployment#add-an-origin) shows.
 
 ## Birthdate and age
 

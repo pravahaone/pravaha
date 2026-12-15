@@ -37,6 +37,7 @@ export {
   type PostalAddressProblems,
   type PostalAddressValue,
 } from './account/postal-address-fields'
+export { AddressCheckProvider } from './account/address-check'
 export { AddressDialog } from './account/address-dialog'
 export { AddressSection } from './account/address-section'
 export { AppearanceSection } from './account/appearance-section'

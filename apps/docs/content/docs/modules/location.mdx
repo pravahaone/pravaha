@@ -1,6 +1,6 @@
 ---
 title: Location
-description: "Location module: the places your organization runs, their legal entities, what recurs at each, a landing page, the footer listing and a vCard"
+description: 'Location module: the places your organization runs, their legal entities, what recurs at each, a landing page, the footer listing and a vCard'
 ---
 
 The location module, `@pravahaone/payload-location`, holds the places your
@@ -58,18 +58,18 @@ legal entity.
 
 ## Options
 
-| Option                  | Type                                                | Description                                                                                                                                                                                                                                     |
-| ----------------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `access`                | `object`                                            | Required. `manageLocations`, `manageLegalEntities`, `manageActivities` and `updateTimeZones`, each `({ req }) => boolean`. Anyone reads. A Pravaha site passes `fromRoles(LOCATION_PERMISSIONS)`                                                |
-| `collections`           | `string[]`                                          | Collections given the optional `location` field. Each must already be in the config                                                                                                                                                             |
-| `address`               | `{ defaultCountry?; google? }`                      | `defaultCountry`: the country a new address starts in, and whose postal code pattern applies when an address names none. Default `US`. `google`: `{ apiKey, uspsCass }` for Google's place search and Address Validation, shown only with a key |
-| `pages`                 | `'module' \| 'tree'`                                | Who renders `/locations/<slug>`. Default `module`. [More](#choose-who-renders-the-landing-page)                                                                                                                                                 |
-| `crypto.encryptionKeys` | `string[]`                                          | The keys a legal entity's signature is encrypted with, each at least 32 characters. The first encrypts, every one decrypts. A Pravaha site passes `FIELD_ENCRYPTION_KEYS`. Without one, saving a signature fails, and the server warns at start |
-| `disabled`              | `boolean`                                           | Default `false`. Adds the collections and fields alone, so the schema stays the same, and none of the plugin's behavior: no warnings at start, no live preview, no rule between a location's slug and its landing page. The plugin's own collections keep their hooks |
-| `signatures.normalize`  | `(bytes, mimeType) => Promise<{ bytes, mimeType }>` | How a new signature image is cleaned. Core passes the cleaner every upload goes through, which removes what a camera wrote                                                                                                                      |
-| `revalidate`            | `{ path, tag }`                                     | How your site clears its cache of a changed location. A Next.js site passes `nextRevalidate`. None clears nothing                                                                                                                               |
-| `slugs`                 | `object`                                            | `biographies` (an activity's leaders), `media` (a location's hero image), `pages` and `forms`, where yours differ from the content module's                                                                                                     |
-| `overrides`             | `object`                                            | `locations`, `legalEntities`, `activities`: each `({ defaultCollection }) => CollectionConfig`. The slug stays                                                                                                                                  |
+| Option                  | Type                                                | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `access`                | `object`                                            | Required. `manageLocations`, `manageLegalEntities`, `manageActivities` and `updateTimeZones`, each `({ req }) => boolean`. Anyone reads. A Pravaha site passes `fromRoles(LOCATION_PERMISSIONS)`                                                                                                                                                                                                                                  |
+| `collections`           | `string[]`                                          | Collections given the optional `location` field. Each must already be in the config                                                                                                                                                                                                                                                                                                                                               |
+| `address`               | `{ defaultCountry?; google?; search?; check? }`     | `defaultCountry`: the country a new address starts in, and whose postal code pattern applies when an address names none. Default `US`. `google`: `{ apiKey, uspsCass }` for Google's place search and Address Validation, shown only with a key. `search`, `check`: your own admin component in place of Google's, each on its own. [More](https://pravahaone.github.io/payload-plugins/docs/fields#use-another-address-provider) |
+| `pages`                 | `'module' \| 'tree'`                                | Who renders `/locations/<slug>`. Default `module`. [More](#choose-who-renders-the-landing-page)                                                                                                                                                                                                                                                                                                                                   |
+| `crypto.encryptionKeys` | `string[]`                                          | The keys a legal entity's signature is encrypted with, each at least 32 characters. The first encrypts, every one decrypts. A Pravaha site passes `FIELD_ENCRYPTION_KEYS`. Without one, saving a signature fails, and the server warns at start                                                                                                                                                                                   |
+| `disabled`              | `boolean`                                           | Default `false`. Adds the collections and fields alone, so the schema stays the same, and none of the plugin's behavior: no warnings at start, no live preview, no rule between a location's slug and its landing page. The plugin's own collections keep their hooks                                                                                                                                                             |
+| `signatures.normalize`  | `(bytes, mimeType) => Promise<{ bytes, mimeType }>` | How a new signature image is cleaned. Core passes the cleaner every upload goes through, which removes what a camera wrote                                                                                                                                                                                                                                                                                                        |
+| `revalidate`            | `{ path, tag }`                                     | How your site clears its cache of a changed location. A Next.js site passes `nextRevalidate`. None clears nothing                                                                                                                                                                                                                                                                                                                 |
+| `slugs`                 | `object`                                            | `biographies` (an activity's leaders), `media` (a location's hero image), `pages` and `forms`, where yours differ from the content module's                                                                                                                                                                                                                                                                                       |
+| `overrides`             | `object`                                            | `locations`, `legalEntities`, `activities`: each `({ defaultCollection }) => CollectionConfig`. The slug stays                                                                                                                                                                                                                                                                                                                    |
 
 ## Who may do what
 
@@ -114,9 +114,9 @@ new location starts in its `defaultTimezone`, which on a Pravaha site is
 `site.timeZone`. A save that would clear it is refused.
 
 <Callout type="warn">
-  Once a location is saved, only `location.updateTimeZones` can change its
-  time zone, and no role carries it. Every event and stay there is written
-  on the location's clock, so changing the zone moves them all.
+  Once a location is saved, only `location.updateTimeZones` can change its time
+  zone, and no role carries it. Every event and stay there is written on the
+  location's clock, so changing the zone moves them all.
 </Callout>
 
 `timeZoneOf(location)` from `@pravahaone/payload-location/lib` reads it.
@@ -196,11 +196,11 @@ says which mode a site is in.
 `locationServer(getPayload)` from `@pravahaone/payload-location/server`
 binds the readers to your site's Payload:
 
-| Reader                       | What it returns                                                                                                             |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `getCachedLocations(locale)` | The active locations and their towns, for the footer. Cleared by every write to the collection                              |
-| `getActiveLocationSlugs`     | The slugs, for static generation                                                                                            |
-| `getLocationBySlug`          | One active location                                                                                                         |
+| Reader                       | What it returns                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `getCachedLocations(locale)` | The active locations and their towns, for the footer. Cleared by every write to the collection                                                                     |
+| `getActiveLocationSlugs`     | The slugs, for static generation                                                                                                                                   |
+| `getLocationBySlug`          | One active location                                                                                                                                                |
 | `getRelatedDocuments`        | The published documents that name it, one group per collection that has both the `location` field and a search registration: up to 50 items each, with `totalDocs` |
 
 `LocationDetail` from `@pravahaone/next/location` is the built-in page: the

@@ -4450,7 +4450,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 575
+        "lines": 579
       }
     },
     {
@@ -5283,6 +5283,28 @@
       }
     },
     {
+      "name": "profile-account-address-check",
+      "type": "registry:block",
+      "title": "AddressCheckProvider",
+      "description": "The check the account's address form asks before it saves, for the client components under it: the site's own on another service, mounted in the site frame's providers.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/address-check.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/address-check.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 19
+      }
+    },
+    {
       "name": "profile-account-address-dialog",
       "type": "registry:block",
       "title": "AddressDialog",
@@ -5310,14 +5332,19 @@
           "target": "components/pravaha/profile/account/address-dialog.tsx"
         },
         {
+          "path": "packages/next/src/profile/account/address-check.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/address-check.tsx"
+        },
+        {
           "path": "packages/next/src/profile/account/postal-address-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/postal-address-fields.tsx"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 770
+        "files": 3,
+        "lines": 792
       }
     },
     {
@@ -5357,14 +5384,19 @@
           "target": "components/pravaha/profile/account/address-dialog.tsx"
         },
         {
+          "path": "packages/next/src/profile/account/address-check.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/address-check.tsx"
+        },
+        {
           "path": "packages/next/src/profile/account/postal-address-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/postal-address-fields.tsx"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 1013
+        "files": 4,
+        "lines": 1035
       }
     },
     {
@@ -6153,6 +6185,11 @@
           "target": "components/pravaha/profile/account/address-dialog.tsx"
         },
         {
+          "path": "packages/next/src/profile/account/address-check.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/address-check.tsx"
+        },
+        {
           "path": "packages/next/src/profile/account/postal-address-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/postal-address-fields.tsx"
@@ -6224,8 +6261,8 @@
         }
       ],
       "meta": {
-        "files": 39,
-        "lines": 5635,
+        "files": 40,
+        "lines": 5657,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530

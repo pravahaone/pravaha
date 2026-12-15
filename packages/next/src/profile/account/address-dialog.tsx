@@ -9,7 +9,6 @@ import {
   formError,
   FormRefusal,
   useRefusalMessage,
-  validateAddress,
   type AddressInput,
 } from '@pravahaone/core/react'
 import { useSiteFormatter } from '@pravahaone/next/content'
@@ -33,6 +32,7 @@ import {
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
+import { useAddressCheck } from './address-check'
 import {
   emptyPostalAddress,
   PostalAddressFields,
@@ -68,13 +68,14 @@ type AddressRow = NonNullable<User['addresses']>[number]
  * re-seeds when a different row starts being edited, during render rather
  * than by a `key`, so it keeps the row while it animates closed.
  *
- * Google Address Validation is a silent step before either save: an
- * address Google confirms, or a site without it, saves at once; one
- * Google flags pauses on a `confirm` step showing what was entered beside
- * Google's suggestion, and the person chooses. Never a hard block: a real
+ * The site's address check is a silent step before either save: Google
+ * Address Validation, or the site's own under `AddressCheckProvider`. An
+ * address the check confirms, or a site without one, saves at once; one
+ * it flags pauses on a `confirm` step showing what was entered beside the
+ * check's suggestion, and the person chooses. Never a hard block: a real
  * address (new construction, a rural route) can fail validation. The
  * fields are `PostalAddressFields`, shared with the store's checkout, held
- * to `postalAddressProblems` before Google is asked.
+ * to `postalAddressProblems` before the check is asked.
  */
 export const AddressDialog = ({
   defaultCountry,
@@ -103,6 +104,7 @@ export const AddressDialog = ({
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const tDialog = useTranslations('profile.dialog')
   const format = useSiteFormatter()
+  const checkAddress = useAddressCheck()
   const atCap = !editing && existingRows.length >= MAX_ADDRESSES
 
   const [adding, setAdding] = useState(false)
@@ -113,7 +115,7 @@ export const AddressDialog = ({
   const [label, setLabel] = useState('')
 
   // The confirm step: `form` for the whole happy path, `confirm` only for
-  // an address Google flagged.
+  // an address the check flagged.
   const [step, setStep] = useState<'confirm' | 'form'>('form')
   const [suggested, setSuggested] = useState<AddressInput | null>(null)
   const [unconfirmedTypes, setUnconfirmedTypes] = useState<string[]>([])
@@ -187,7 +189,7 @@ export const AddressDialog = ({
     },
   })
 
-  // Google is asked before the save; an address it flags pauses on the
+  // The check is asked before the save; an address it flags pauses on the
   // confirm step, and any other answer saves at once.
   const check = useMutation({
     mutationFn: async () => {
@@ -196,7 +198,7 @@ export const AddressDialog = ({
       setProblems(found)
       if (Object.keys(found).length > 0) return null
       const entered: AddressInput = postalAddressForSave(address)
-      return { entered, result: await validateAddress(entered) }
+      return { entered, result: await checkAddress(entered) }
     },
     onSuccess: (checked) => {
       if (!checked) return
@@ -317,8 +319,9 @@ export const AddressDialog = ({
               <p className="text-muted-foreground">
                 {unconfirmedTypes.length > 0
                   ? t('confirm.unconfirmed', {
-                      // Google's own component type identifiers, listed the
-                      // way the visitor's language separates a list.
+                      // The check's names for the parts it could not
+                      // confirm (Google's component types), listed the way
+                      // the visitor's language separates a list.
                       types: format.list(unconfirmedTypes, {
                         style: 'short',
                         type: 'unit',

@@ -2,7 +2,7 @@
 // renderers of an address row, a phone list and the ways to pay outside
 // the processor, a country's address format
 // for a form, the Google Maps loader and address validation the admin
-// components and forms share, and the captcha widget any anonymous form
+// components and forms share and the shape of a site's own check, and the captcha widget any anonymous form
 // mounts, the one query client a page's reads share, and the refusal a
 // plain form's mutation throws. `react` and `@tanstack/react-query` are
 // peers.
@@ -16,7 +16,10 @@ export {
 export { DirectionsLink } from './directions-link'
 export { FormRefusal, formError } from '@pravahaone/shared'
 export { validateAddress, type AddressInput } from './google-address-validation'
-export { loadGoogleMapsScript } from '@pravahaone/payload-fields/address/react'
+export {
+  loadGoogleMapsScript,
+  type AddressCheck,
+} from '@pravahaone/payload-fields/address/react'
 export { PhoneLinks } from './phone-links'
 export { PostalAddress } from './postal-address'
 export { QueryProvider } from './query-provider'
