@@ -4,78 +4,22 @@ import { expect, test } from './fixtures/test'
 
 /**
  * A quote says what it applied as data the page words, and a shipping
- * rate's label in the language the customer reads: the checkout in
- * Spanish shows the editor's Spanish label, a volume discount as its
- * percentage and a pickup as the page's own word.
+ * rate's label in the language the customer reads: the starter's one rate
+ * (`payload.config.ts`) is "Correo ordinario" to a customer who reads
+ * Spanish and "Standard post" in English, and a pickup is the page's own
+ * word. A volume discount is an option the starter leaves unset; the
+ * store's integration suite covers its percentage in the quote.
  */
 test.describe('a quote, in the customer’s language', () => {
   const auth = new AuthFixtures()
   const fixtures = new Fixtures()
-  let previous: Record<string, unknown> = {}
-
-  test.beforeAll(async () => {
-    const payload = await getPayloadClient()
-    const current = (await payload.findGlobal({
-      slug: 'store-settings',
-      depth: 0,
-      locale: 'all',
-      overrideAccess: true,
-    })) as unknown as Record<string, unknown>
-    previous = {
-      shippingRates: current.shippingRates ?? [],
-      taxRates: current.taxRates ?? [],
-      volumeTiers: current.volumeTiers ?? [],
-    }
-    const saved = await payload.updateGlobal({
-      slug: 'store-settings',
-      data: {
-        shippingRates: [
-          {
-            label: 'Post',
-            countries: [],
-            bands: [{ upTo: 50_000, amount: 400 }],
-          },
-        ],
-        taxRates: [],
-        volumeTiers: [{ threshold: 1, percent: 10 }],
-      } as never,
-      locale: 'en',
-      overrideAccess: true,
-    })
-    const rate = (saved as unknown as { shippingRates: { id: string }[] })
-      .shippingRates[0]!
-    await payload.updateGlobal({
-      slug: 'store-settings',
-      data: {
-        shippingRates: [
-          {
-            id: rate.id,
-            label: 'Correo',
-            countries: [],
-            bands: [{ upTo: 50_000, amount: 400 }],
-          },
-        ],
-      } as never,
-      locale: 'es',
-      overrideAccess: true,
-    })
-  })
 
   test.afterAll(async () => {
-    const payload = await getPayloadClient()
-    await payload
-      .updateGlobal({
-        slug: 'store-settings',
-        data: previous as never,
-        locale: 'all' as never,
-        overrideAccess: true,
-      })
-      .catch(() => {})
     await fixtures.cleanup()
     await auth.cleanup()
   })
 
-  test('words the rate, the discount and the pickup', async ({ context }) => {
+  test('words the rate and the pickup', async ({ context }) => {
     const payload = await getPayloadClient()
     const product = await fixtures.product({
       price: 2000,
@@ -98,15 +42,9 @@ test.describe('a quote, in the customer’s language', () => {
     })
     expect(shipped.ok()).toBe(true)
     const { quote } = (await shipped.json()) as {
-      quote: {
-        discounts: { kind: string; percent?: number }[]
-        shipping: { label: string }
-      }
+      quote: { shipping: { label: string } }
     }
-    expect(quote.shipping.label).toBe('Correo')
-    expect(quote.discounts).toEqual([
-      expect.objectContaining({ kind: 'volume', percent: 10 }),
-    ])
+    expect(quote.shipping.label).toBe('Correo ordinario')
 
     const english = await context.request.post('/api/carts/quote?locale=en', {
       data: { fulfillment: { country: 'US', method: 'ship' } },
@@ -114,7 +52,7 @@ test.describe('a quote, in the customer’s language', () => {
     expect(
       ((await english.json()) as { quote: { shipping: { label: string } } })
         .quote.shipping.label,
-    ).toBe('Post')
+    ).toBe('Standard post')
 
     const picked = await context.request.post('/api/carts/quote?locale=es', {
       data: { fulfillment: { method: 'pickup' } },

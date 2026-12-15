@@ -3,8 +3,8 @@ import { Fixtures, getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 import { stubTurnstile } from './fixtures/turnstile'
 
-// The rows are fields and the sentences the platform's.
-const ZELLE = 'Send by Zelle to giving@example.test.'
+// The rows are the starter's `waysToPay`, and the sentences the platform's.
+const ZELLE = 'Send by Zelle to giving@example.org.'
 const CHECK = 'Make your check payable to Example Organization.'
 
 /**
@@ -19,7 +19,6 @@ const CHECK = 'Make your check payable to Example Organization.'
 test.describe('paying outside the processor', () => {
   const auth = new AuthFixtures()
   const fixtures = new Fixtures()
-  let previousMethods: unknown
   let eventId: number | string
   let eventTitle: string
   let locationId: number | string
@@ -28,25 +27,6 @@ test.describe('paying outside the processor', () => {
 
   test.beforeAll(async () => {
     const payload = await getPayloadClient()
-    const current = await payload.findGlobal({
-      slug: 'payment-instructions',
-      depth: 0,
-      locale: 'all',
-      overrideAccess: true,
-    })
-    previousMethods = current.methods ?? []
-    await payload.updateGlobal({
-      slug: 'payment-instructions',
-      data: {
-        methods: [
-          { handle: 'giving@example.test', method: 'zelle' },
-          { method: 'check', payee: 'Example Organization' },
-        ],
-      },
-      locale: 'en',
-      overrideAccess: true,
-    })
-
     const waiver = await payload.find({
       collection: 'legal-documents',
       depth: 0,
@@ -105,12 +85,6 @@ test.describe('paying outside the processor', () => {
 
   test.afterAll(async () => {
     const payload = await getPayloadClient()
-    await payload.updateGlobal({
-      slug: 'payment-instructions',
-      data: { methods: previousMethods } as never,
-      locale: 'all',
-      overrideAccess: true,
-    })
     const registrations = await payload.find({
       collection: 'registrations',
       depth: 0,
@@ -145,7 +119,7 @@ test.describe('paying outside the processor', () => {
     await expect(page.locator('#registration-event')).toHaveValue(
       String(eventId),
     )
-    // Only the methods the organization wrote instructions for are offered.
+    // Only the methods the site lists in `waysToPay` are offered.
     const payBy = page.getByLabel('How will you pay?')
     await expect(payBy.getByRole('option')).toHaveText([
       'I will decide later',

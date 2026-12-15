@@ -58278,12 +58278,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "contact_email": {
-          "name": "contact_email",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
         "default_og_image_id": {
           "name": "default_og_image_id",
           "type": "uuid",
@@ -58570,740 +58564,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.payment_instructions_methods_offered_for": {
-      "name": "payment_instructions_methods_offered_for",
-      "schema": "",
-      "columns": {
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "value": {
-          "name": "value",
-          "type": "enum_payment_instructions_methods_offered_for",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "payment_instructions_methods_offered_for_order_idx": {
-          "name": "payment_instructions_methods_offered_for_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_methods_offered_for_parent_idx": {
-          "name": "payment_instructions_methods_offered_for_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_methods_offered_for_parent_fk": {
-          "name": "payment_instructions_methods_offered_for_parent_fk",
-          "tableFrom": "payment_instructions_methods_offered_for",
-          "tableTo": "payment_instructions_methods",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_methods": {
-      "name": "payment_instructions_methods",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "method": {
-          "name": "method",
-          "type": "enum_payment_instructions_methods_method",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "payee": {
-          "name": "payee",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mail_to": {
-          "name": "mail_to",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "handle": {
-          "name": "handle",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "recipient_name": {
-          "name": "recipient_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "qr_id": {
-          "name": "qr_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_details": {
-          "name": "bank_details",
-          "type": "enum_payment_instructions_methods_bank_details",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'on-request'"
-        },
-        "contact": {
-          "name": "contact",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "account_name": {
-          "name": "account_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_name": {
-          "name": "bank_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "routing_number": {
-          "name": "routing_number",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "account_number": {
-          "name": "account_number",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "swift": {
-          "name": "swift",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "payment_instructions_methods_order_idx": {
-          "name": "payment_instructions_methods_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_methods_parent_id_idx": {
-          "name": "payment_instructions_methods_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_methods_parent_uuid_idx": {
-          "name": "payment_instructions_methods_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_methods_qr_idx": {
-          "name": "payment_instructions_methods_qr_idx",
-          "columns": [
-            {
-              "expression": "qr_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_methods_qr_id_media_id_fk": {
-          "name": "payment_instructions_methods_qr_id_media_id_fk",
-          "tableFrom": "payment_instructions_methods",
-          "tableTo": "media",
-          "columnsFrom": [
-            "qr_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "payment_instructions_methods_parent_id_fk": {
-          "name": "payment_instructions_methods_parent_id_fk",
-          "tableFrom": "payment_instructions_methods",
-          "tableTo": "payment_instructions",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_methods_locales": {
-      "name": "payment_instructions_methods_locales",
-      "schema": "",
-      "columns": {
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "where": {
-          "name": "where",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "payment_instructions_methods_locales_parent_id_locale_unique": {
-          "name": "payment_instructions_methods_locales_parent_id_locale_unique",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_methods_locales_parent_id_fk": {
-          "name": "payment_instructions_methods_locales_parent_id_fk",
-          "tableFrom": "payment_instructions_methods_locales",
-          "tableTo": "payment_instructions_methods",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_giving_ways": {
-      "name": "payment_instructions_giving_ways",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "enum_payment_instructions_giving_ways_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "contact": {
-          "name": "contact",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "payment_instructions_giving_ways_order_idx": {
-          "name": "payment_instructions_giving_ways_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_giving_ways_parent_id_idx": {
-          "name": "payment_instructions_giving_ways_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_giving_ways_parent_uuid_idx": {
-          "name": "payment_instructions_giving_ways_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_giving_ways_parent_id_fk": {
-          "name": "payment_instructions_giving_ways_parent_id_fk",
-          "tableFrom": "payment_instructions_giving_ways",
-          "tableTo": "payment_instructions",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_giving_ways_locales": {
-      "name": "payment_instructions_giving_ways_locales",
-      "schema": "",
-      "columns": {
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "payment_instructions_giving_ways_locales_parent_id_locale_un": {
-          "name": "payment_instructions_giving_ways_locales_parent_id_locale_un",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_giving_ways_locales_parent_id_fk": {
-          "name": "payment_instructions_giving_ways_locales_parent_id_fk",
-          "tableFrom": "payment_instructions_giving_ways_locales",
-          "tableTo": "payment_instructions_giving_ways",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_paypal_links": {
-      "name": "payment_instructions_paypal_links",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "location_id": {
-          "name": "location_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "payment_instructions_paypal_links_order_idx": {
-          "name": "payment_instructions_paypal_links_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_paypal_links_parent_id_idx": {
-          "name": "payment_instructions_paypal_links_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_paypal_links_parent_uuid_idx": {
-          "name": "payment_instructions_paypal_links_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_paypal_links_location_idx": {
-          "name": "payment_instructions_paypal_links_location_idx",
-          "columns": [
-            {
-              "expression": "location_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_paypal_links_location_id_locations_id_fk": {
-          "name": "payment_instructions_paypal_links_location_id_locations_id_fk",
-          "tableFrom": "payment_instructions_paypal_links",
-          "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "payment_instructions_paypal_links_parent_id_fk": {
-          "name": "payment_instructions_paypal_links_parent_id_fk",
-          "tableFrom": "payment_instructions_paypal_links",
-          "tableTo": "payment_instructions",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions": {
-      "name": "payment_instructions",
+    "public._meta_v": {
+      "name": "_meta_v",
       "schema": "",
       "columns": {
         "id": {
@@ -59312,966 +58574,23 @@
           "primaryKey": true,
           "notNull": true
         },
-        "processing_fee_offered": {
-          "name": "processing_fee_offered",
-          "type": "boolean",
+        "version_site_twitter_handle": {
+          "name": "version_site_twitter_handle",
+          "type": "varchar",
           "primaryKey": false,
-          "notNull": false,
-          "default": true
+          "notNull": false
         },
-        "processing_fee_percent": {
-          "name": "processing_fee_percent",
-          "type": "numeric",
+        "version_default_og_image_id": {
+          "name": "version_default_og_image_id",
+          "type": "uuid",
           "primaryKey": false,
-          "notNull": false,
-          "default": 2.9
+          "notNull": false
         },
-        "processing_fee_fixed": {
-          "name": "processing_fee_fixed",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 30
-        },
-        "processing_fee_recurring_percent": {
-          "name": "processing_fee_recurring_percent",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0.7
-        },
-        "updated_at": {
-          "name": "updated_at",
+        "version_source_updated_at": {
+          "name": "version_source_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_locales": {
-      "name": "payment_instructions_locales",
-      "schema": "",
-      "columns": {
-        "giving_introduction": {
-          "name": "giving_introduction",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "payment_instructions_locales_parent_id_locale_unique": {
-          "name": "payment_instructions_locales_parent_id_locale_unique",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_locales_parent_id_fk": {
-          "name": "payment_instructions_locales_parent_id_fk",
-          "tableFrom": "payment_instructions_locales",
-          "tableTo": "payment_instructions",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.payment_instructions_rels": {
-      "name": "payment_instructions_rels",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "users_id": {
-          "name": "users_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "payment_instructions_rels_order_idx": {
-          "name": "payment_instructions_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_rels_parent_idx": {
-          "name": "payment_instructions_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_rels_path_idx": {
-          "name": "payment_instructions_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payment_instructions_rels_users_id_idx": {
-          "name": "payment_instructions_rels_users_id_idx",
-          "columns": [
-            {
-              "expression": "users_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "payment_instructions_rels_parent_fk": {
-          "name": "payment_instructions_rels_parent_fk",
-          "tableFrom": "payment_instructions_rels",
-          "tableTo": "payment_instructions",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "payment_instructions_rels_users_fk": {
-          "name": "payment_instructions_rels_users_fk",
-          "tableFrom": "payment_instructions_rels",
-          "tableTo": "users",
-          "columnsFrom": [
-            "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v_version_methods_offered_for": {
-      "name": "_payment_instructions_v_version_methods_offered_for",
-      "schema": "",
-      "columns": {
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "value": {
-          "name": "value",
-          "type": "enum__payment_instructions_v_version_methods_offered_for",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "_payment_instructions_v_version_methods_offered_for_order_idx": {
-          "name": "_payment_instructions_v_version_methods_offered_for_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_v_version_methods_offered_for_parent_idx": {
-          "name": "_payment_instructions_v_version_methods_offered_for_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_v_version_methods_offered_for_parent_fk": {
-          "name": "_payment_instructions_v_version_methods_offered_for_parent_fk",
-          "tableFrom": "_payment_instructions_v_version_methods_offered_for",
-          "tableTo": "_payment_instructions_v_version_methods",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v_version_methods": {
-      "name": "_payment_instructions_v_version_methods",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "method": {
-          "name": "method",
-          "type": "enum__payment_instructions_v_version_methods_method",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "payee": {
-          "name": "payee",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mail_to": {
-          "name": "mail_to",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "handle": {
-          "name": "handle",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "recipient_name": {
-          "name": "recipient_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "qr_id": {
-          "name": "qr_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_details": {
-          "name": "bank_details",
-          "type": "enum__payment_instructions_v_version_methods_bank_details",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false,
-          "default": "'on-request'"
-        },
-        "contact": {
-          "name": "contact",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "account_name": {
-          "name": "account_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "bank_name": {
-          "name": "bank_name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "routing_number": {
-          "name": "routing_number",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "account_number": {
-          "name": "account_number",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "swift": {
-          "name": "swift",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "_payment_instructions_v_version_methods_order_idx": {
-          "name": "_payment_instructions_v_version_methods_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_v_version_methods_parent_id_idx": {
-          "name": "_payment_instructions_v_version_methods_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_v_version_methods_qr_idx": {
-          "name": "_payment_instructions_v_version_methods_qr_idx",
-          "columns": [
-            {
-              "expression": "qr_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_v_version_methods_qr_id_media_id_fk": {
-          "name": "_payment_instructions_v_version_methods_qr_id_media_id_fk",
-          "tableFrom": "_payment_instructions_v_version_methods",
-          "tableTo": "media",
-          "columnsFrom": [
-            "qr_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
-        "_payment_instructions_v_version_methods_parent_id_fk": {
-          "name": "_payment_instructions_v_version_methods_parent_id_fk",
-          "tableFrom": "_payment_instructions_v_version_methods",
-          "tableTo": "_payment_instructions_v",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v_version_methods_locales": {
-      "name": "_payment_instructions_v_version_methods_locales",
-      "schema": "",
-      "columns": {
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "where": {
-          "name": "where",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "_payment_instructions_v_version_methods_locales_parent_id_lo": {
-          "name": "_payment_instructions_v_version_methods_locales_parent_id_lo",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_v_version_methods_locales_parent_id_fk": {
-          "name": "_payment_instructions_v_version_methods_locales_parent_id_fk",
-          "tableFrom": "_payment_instructions_v_version_methods_locales",
-          "tableTo": "_payment_instructions_v_version_methods",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v_version_giving_ways": {
-      "name": "_payment_instructions_v_version_giving_ways",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "enum__payment_instructions_v_version_giving_ways_kind",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "name": {
-          "name": "name",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "contact": {
-          "name": "contact",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "_payment_instructions_v_version_giving_ways_order_idx": {
-          "name": "_payment_instructions_v_version_giving_ways_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_v_version_giving_ways_parent_id_idx": {
-          "name": "_payment_instructions_v_version_giving_ways_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_v_version_giving_ways_parent_id_fk": {
-          "name": "_payment_instructions_v_version_giving_ways_parent_id_fk",
-          "tableFrom": "_payment_instructions_v_version_giving_ways",
-          "tableTo": "_payment_instructions_v",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v_version_giving_ways_locales": {
-      "name": "_payment_instructions_v_version_giving_ways_locales",
-      "schema": "",
-      "columns": {
-        "note": {
-          "name": "note",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "_payment_instructions_v_version_giving_ways_locales_parent_i": {
-          "name": "_payment_instructions_v_version_giving_ways_locales_parent_i",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_v_version_giving_ways_locales_paren_fk": {
-          "name": "_payment_instructions_v_version_giving_ways_locales_paren_fk",
-          "tableFrom": "_payment_instructions_v_version_giving_ways_locales",
-          "tableTo": "_payment_instructions_v_version_giving_ways",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_paypal_links_v": {
-      "name": "_payment_instructions_paypal_links_v",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "location_id": {
-          "name": "location_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "link": {
-          "name": "link",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "_payment_instructions_paypal_links_v_order_idx": {
-          "name": "_payment_instructions_paypal_links_v_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_paypal_links_v_parent_id_idx": {
-          "name": "_payment_instructions_paypal_links_v_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "_payment_instructions_paypal_links_v_location_idx": {
-          "name": "_payment_instructions_paypal_links_v_location_idx",
-          "columns": [
-            {
-              "expression": "location_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "_payment_instructions_paypal_links_v_parent_id_fk": {
-          "name": "_payment_instructions_paypal_links_v_parent_id_fk",
-          "tableFrom": "_payment_instructions_paypal_links_v",
-          "tableTo": "_payment_instructions_v",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "_payment_instructions_paypal_links_v_location_id_lo_3ad240e6_fk": {
-          "name": "_payment_instructions_paypal_links_v_location_id_lo_3ad240e6_fk",
-          "tableFrom": "_payment_instructions_paypal_links_v",
-          "tableTo": "locations",
-          "columnsFrom": [
-            "location_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public._payment_instructions_v": {
-      "name": "_payment_instructions_v",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "version_processing_fee_offered": {
-          "name": "version_processing_fee_offered",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": true
-        },
-        "version_processing_fee_percent": {
-          "name": "version_processing_fee_percent",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 2.9
-        },
-        "version_processing_fee_fixed": {
-          "name": "version_processing_fee_fixed",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 30
-        },
-        "version_processing_fee_recurring_percent": {
-          "name": "version_processing_fee_recurring_percent",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0.7
         },
         "version_updated_at": {
           "name": "version_updated_at",
@@ -60301,8 +58620,23 @@
         }
       },
       "indexes": {
-        "_payment_instructions_v_created_at_idx": {
-          "name": "_payment_instructions_v_created_at_idx",
+        "_meta_v_version_version_default_og_image_idx": {
+          "name": "_meta_v_version_version_default_og_image_idx",
+          "columns": [
+            {
+              "expression": "version_default_og_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_meta_v_created_at_idx": {
+          "name": "_meta_v_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -60316,8 +58650,8 @@
           "method": "btree",
           "with": {}
         },
-        "_payment_instructions_v_updated_at_idx": {
-          "name": "_payment_instructions_v_updated_at_idx",
+        "_meta_v_updated_at_idx": {
+          "name": "_meta_v_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -60332,20 +58666,52 @@
           "with": {}
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "_meta_v_version_default_og_image_id_media_id_fk": {
+          "name": "_meta_v_version_default_og_image_id_media_id_fk",
+          "tableFrom": "_meta_v",
+          "tableTo": "media",
+          "columnsFrom": [
+            "version_default_og_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._payment_instructions_v_locales": {
-      "name": "_payment_instructions_v_locales",
+    "public._meta_v_locales": {
+      "name": "_meta_v_locales",
       "schema": "",
       "columns": {
-        "version_giving_introduction": {
-          "name": "version_giving_introduction",
+        "version_site_name": {
+          "name": "version_site_name",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "version_site_name_short": {
+          "name": "version_site_name_short",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_site_description": {
+          "name": "version_site_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_locale_synced_at": {
+          "name": "version_locale_synced_at",
+          "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
         },
@@ -60370,8 +58736,8 @@
         }
       },
       "indexes": {
-        "_payment_instructions_v_locales_parent_id_locale_unique": {
-          "name": "_payment_instructions_v_locales_parent_id_locale_unique",
+        "_meta_v_locales_parent_id_locale_unique": {
+          "name": "_meta_v_locales_parent_id_locale_unique",
           "columns": [
             {
               "expression": "_parent_id",
@@ -60393,10 +58759,10 @@
         }
       },
       "foreignKeys": {
-        "_payment_instructions_v_locales_parent_id_fk": {
-          "name": "_payment_instructions_v_locales_parent_id_fk",
-          "tableFrom": "_payment_instructions_v_locales",
-          "tableTo": "_payment_instructions_v",
+        "_meta_v_locales_parent_id_fk": {
+          "name": "_meta_v_locales_parent_id_fk",
+          "tableFrom": "_meta_v_locales",
+          "tableTo": "_meta_v",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -60413,8 +58779,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._payment_instructions_v_rels": {
-      "name": "_payment_instructions_v_rels",
+    "public._meta_v_rels": {
+      "name": "_meta_v_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -60449,8 +58815,8 @@
         }
       },
       "indexes": {
-        "_payment_instructions_v_rels_order_idx": {
-          "name": "_payment_instructions_v_rels_order_idx",
+        "_meta_v_rels_order_idx": {
+          "name": "_meta_v_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -60464,8 +58830,8 @@
           "method": "btree",
           "with": {}
         },
-        "_payment_instructions_v_rels_parent_idx": {
-          "name": "_payment_instructions_v_rels_parent_idx",
+        "_meta_v_rels_parent_idx": {
+          "name": "_meta_v_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -60479,8 +58845,8 @@
           "method": "btree",
           "with": {}
         },
-        "_payment_instructions_v_rels_path_idx": {
-          "name": "_payment_instructions_v_rels_path_idx",
+        "_meta_v_rels_path_idx": {
+          "name": "_meta_v_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -60494,8 +58860,8 @@
           "method": "btree",
           "with": {}
         },
-        "_payment_instructions_v_rels_users_id_idx": {
-          "name": "_payment_instructions_v_rels_users_id_idx",
+        "_meta_v_rels_users_id_idx": {
+          "name": "_meta_v_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -60511,10 +58877,10 @@
         }
       },
       "foreignKeys": {
-        "_payment_instructions_v_rels_parent_fk": {
-          "name": "_payment_instructions_v_rels_parent_fk",
-          "tableFrom": "_payment_instructions_v_rels",
-          "tableTo": "_payment_instructions_v",
+        "_meta_v_rels_parent_fk": {
+          "name": "_meta_v_rels_parent_fk",
+          "tableFrom": "_meta_v_rels",
+          "tableTo": "_meta_v",
           "columnsFrom": [
             "parent_id"
           ],
@@ -60524,9 +58890,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "_payment_instructions_v_rels_users_fk": {
-          "name": "_payment_instructions_v_rels_users_fk",
-          "tableFrom": "_payment_instructions_v_rels",
+        "_meta_v_rels_users_fk": {
+          "name": "_meta_v_rels_users_fk",
+          "tableFrom": "_meta_v_rels",
           "tableTo": "users",
           "columnsFrom": [
             "users_id"
@@ -64671,799 +63037,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.store_settings_volume_tiers": {
-      "name": "store_settings_volume_tiers",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "threshold": {
-          "name": "threshold",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "percent": {
-          "name": "percent",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "store_settings_volume_tiers_order_idx": {
-          "name": "store_settings_volume_tiers_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_volume_tiers_parent_id_idx": {
-          "name": "store_settings_volume_tiers_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_volume_tiers_parent_uuid_idx": {
-          "name": "store_settings_volume_tiers_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_volume_tiers_parent_id_fk": {
-          "name": "store_settings_volume_tiers_parent_id_fk",
-          "tableFrom": "store_settings_volume_tiers",
-          "tableTo": "store_settings",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_shipping_rates_countries": {
-      "name": "store_settings_shipping_rates_countries",
-      "schema": "",
-      "columns": {
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "value": {
-          "name": "value",
-          "type": "enum_store_settings_shipping_rates_countries",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "store_settings_shipping_rates_countries_order_idx": {
-          "name": "store_settings_shipping_rates_countries_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_shipping_rates_countries_parent_idx": {
-          "name": "store_settings_shipping_rates_countries_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_shipping_rates_countries_parent_fk": {
-          "name": "store_settings_shipping_rates_countries_parent_fk",
-          "tableFrom": "store_settings_shipping_rates_countries",
-          "tableTo": "store_settings_shipping_rates",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_shipping_rates_bands": {
-      "name": "store_settings_shipping_rates_bands",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "up_to": {
-          "name": "up_to",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "amount": {
-          "name": "amount",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "store_settings_shipping_rates_bands_order_idx": {
-          "name": "store_settings_shipping_rates_bands_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_shipping_rates_bands_parent_id_idx": {
-          "name": "store_settings_shipping_rates_bands_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_shipping_rates_bands_parent_uuid_idx": {
-          "name": "store_settings_shipping_rates_bands_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_shipping_rates_bands_parent_id_fk": {
-          "name": "store_settings_shipping_rates_bands_parent_id_fk",
-          "tableFrom": "store_settings_shipping_rates_bands",
-          "tableTo": "store_settings_shipping_rates",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_shipping_rates": {
-      "name": "store_settings_shipping_rates",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "free_above": {
-          "name": "free_above",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "store_settings_shipping_rates_order_idx": {
-          "name": "store_settings_shipping_rates_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_shipping_rates_parent_id_idx": {
-          "name": "store_settings_shipping_rates_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_shipping_rates_parent_uuid_idx": {
-          "name": "store_settings_shipping_rates_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_shipping_rates_parent_id_fk": {
-          "name": "store_settings_shipping_rates_parent_id_fk",
-          "tableFrom": "store_settings_shipping_rates",
-          "tableTo": "store_settings",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_shipping_rates_locales": {
-      "name": "store_settings_shipping_rates_locales",
-      "schema": "",
-      "columns": {
-        "label": {
-          "name": "label",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "_locale": {
-          "name": "_locale",
-          "type": "_locales",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "store_settings_shipping_rates_locales_parent_id_locale_uniqu": {
-          "name": "store_settings_shipping_rates_locales_parent_id_locale_uniqu",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_locale",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_shipping_rates_locales_parent_id_fk": {
-          "name": "store_settings_shipping_rates_locales_parent_id_fk",
-          "tableFrom": "store_settings_shipping_rates_locales",
-          "tableTo": "store_settings_shipping_rates",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_tax_rates": {
-      "name": "store_settings_tax_rates",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "country": {
-          "name": "country",
-          "type": "enum_store_settings_tax_rates_country",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "region": {
-          "name": "region",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tax_class": {
-          "name": "tax_class",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "percent": {
-          "name": "percent",
-          "type": "numeric",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_uuid": {
-          "name": "_uuid",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "store_settings_tax_rates_order_idx": {
-          "name": "store_settings_tax_rates_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_tax_rates_parent_id_idx": {
-          "name": "store_settings_tax_rates_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_tax_rates_parent_uuid_idx": {
-          "name": "store_settings_tax_rates_parent_uuid_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "_uuid",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_tax_rates_parent_id_fk": {
-          "name": "store_settings_tax_rates_parent_id_fk",
-          "tableFrom": "store_settings_tax_rates",
-          "tableTo": "store_settings",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings": {
-      "name": "store_settings",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "prices_include_tax": {
-          "name": "prices_include_tax",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": false,
-          "default": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp(3) with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.store_settings_rels": {
-      "name": "store_settings_rels",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "order": {
-          "name": "order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "parent_id": {
-          "name": "parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "path": {
-          "name": "path",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "users_id": {
-          "name": "users_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {
-        "store_settings_rels_order_idx": {
-          "name": "store_settings_rels_order_idx",
-          "columns": [
-            {
-              "expression": "order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_rels_parent_idx": {
-          "name": "store_settings_rels_parent_idx",
-          "columns": [
-            {
-              "expression": "parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_rels_path_idx": {
-          "name": "store_settings_rels_path_idx",
-          "columns": [
-            {
-              "expression": "path",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "store_settings_rels_users_id_idx": {
-          "name": "store_settings_rels_users_id_idx",
-          "columns": [
-            {
-              "expression": "users_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "store_settings_rels_parent_fk": {
-          "name": "store_settings_rels_parent_fk",
-          "tableFrom": "store_settings_rels",
-          "tableTo": "store_settings",
-          "columnsFrom": [
-            "parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "store_settings_rels_users_fk": {
-          "name": "store_settings_rels_users_fk",
-          "tableFrom": "store_settings_rels",
-          "tableTo": "users",
-          "columnsFrom": [
-            "users_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.payload_jobs_stats": {
       "name": "payload_jobs_stats",
       "schema": "",
@@ -68397,10 +65970,168 @@
       "name": "enum_donations_currency",
       "schema": "public",
       "values": [
-        "usd",
+        "aed",
+        "afn",
+        "all",
+        "amd",
+        "ang",
+        "aoa",
+        "ars",
+        "aud",
+        "awg",
+        "azn",
+        "bam",
+        "bbd",
+        "bdt",
+        "bgn",
+        "bhd",
+        "bif",
+        "bmd",
+        "bnd",
+        "bob",
+        "brl",
+        "bsd",
+        "btn",
+        "bwp",
+        "byn",
+        "bzd",
+        "cad",
+        "cdf",
+        "chf",
+        "clp",
+        "cny",
+        "cop",
+        "crc",
+        "cuc",
+        "cup",
+        "cve",
+        "czk",
+        "djf",
+        "dkk",
+        "dop",
+        "dzd",
+        "egp",
+        "ern",
+        "etb",
         "eur",
+        "fjd",
+        "fkp",
         "gbp",
-        "cad"
+        "gel",
+        "ghs",
+        "gip",
+        "gmd",
+        "gnf",
+        "gtq",
+        "gyd",
+        "hkd",
+        "hnl",
+        "hrk",
+        "htg",
+        "huf",
+        "idr",
+        "ils",
+        "inr",
+        "iqd",
+        "irr",
+        "isk",
+        "jmd",
+        "jod",
+        "jpy",
+        "kes",
+        "kgs",
+        "khr",
+        "kmf",
+        "kpw",
+        "krw",
+        "kwd",
+        "kyd",
+        "kzt",
+        "lak",
+        "lbp",
+        "lkr",
+        "lrd",
+        "lsl",
+        "lyd",
+        "mad",
+        "mdl",
+        "mga",
+        "mkd",
+        "mmk",
+        "mnt",
+        "mop",
+        "mru",
+        "mur",
+        "mvr",
+        "mwk",
+        "mxn",
+        "myr",
+        "mzn",
+        "nad",
+        "ngn",
+        "nio",
+        "nok",
+        "npr",
+        "nzd",
+        "omr",
+        "pab",
+        "pen",
+        "pgk",
+        "php",
+        "pkr",
+        "pln",
+        "pyg",
+        "qar",
+        "ron",
+        "rsd",
+        "rub",
+        "rwf",
+        "sar",
+        "sbd",
+        "scr",
+        "sdg",
+        "sek",
+        "sgd",
+        "shp",
+        "sle",
+        "sll",
+        "sos",
+        "srd",
+        "ssp",
+        "stn",
+        "svc",
+        "syp",
+        "szl",
+        "thb",
+        "tjs",
+        "tmt",
+        "tnd",
+        "top",
+        "try",
+        "ttd",
+        "twd",
+        "tzs",
+        "uah",
+        "ugx",
+        "usd",
+        "uyu",
+        "uzs",
+        "ves",
+        "vnd",
+        "vuv",
+        "wst",
+        "xaf",
+        "xcd",
+        "xcg",
+        "xdr",
+        "xof",
+        "xpf",
+        "xsu",
+        "yer",
+        "zar",
+        "zmw",
+        "zwg",
+        "zwl"
       ]
     },
     "public.enum_donations_method": {
@@ -68439,10 +66170,168 @@
       "name": "enum__donations_v_version_currency",
       "schema": "public",
       "values": [
-        "usd",
+        "aed",
+        "afn",
+        "all",
+        "amd",
+        "ang",
+        "aoa",
+        "ars",
+        "aud",
+        "awg",
+        "azn",
+        "bam",
+        "bbd",
+        "bdt",
+        "bgn",
+        "bhd",
+        "bif",
+        "bmd",
+        "bnd",
+        "bob",
+        "brl",
+        "bsd",
+        "btn",
+        "bwp",
+        "byn",
+        "bzd",
+        "cad",
+        "cdf",
+        "chf",
+        "clp",
+        "cny",
+        "cop",
+        "crc",
+        "cuc",
+        "cup",
+        "cve",
+        "czk",
+        "djf",
+        "dkk",
+        "dop",
+        "dzd",
+        "egp",
+        "ern",
+        "etb",
         "eur",
+        "fjd",
+        "fkp",
         "gbp",
-        "cad"
+        "gel",
+        "ghs",
+        "gip",
+        "gmd",
+        "gnf",
+        "gtq",
+        "gyd",
+        "hkd",
+        "hnl",
+        "hrk",
+        "htg",
+        "huf",
+        "idr",
+        "ils",
+        "inr",
+        "iqd",
+        "irr",
+        "isk",
+        "jmd",
+        "jod",
+        "jpy",
+        "kes",
+        "kgs",
+        "khr",
+        "kmf",
+        "kpw",
+        "krw",
+        "kwd",
+        "kyd",
+        "kzt",
+        "lak",
+        "lbp",
+        "lkr",
+        "lrd",
+        "lsl",
+        "lyd",
+        "mad",
+        "mdl",
+        "mga",
+        "mkd",
+        "mmk",
+        "mnt",
+        "mop",
+        "mru",
+        "mur",
+        "mvr",
+        "mwk",
+        "mxn",
+        "myr",
+        "mzn",
+        "nad",
+        "ngn",
+        "nio",
+        "nok",
+        "npr",
+        "nzd",
+        "omr",
+        "pab",
+        "pen",
+        "pgk",
+        "php",
+        "pkr",
+        "pln",
+        "pyg",
+        "qar",
+        "ron",
+        "rsd",
+        "rub",
+        "rwf",
+        "sar",
+        "sbd",
+        "scr",
+        "sdg",
+        "sek",
+        "sgd",
+        "shp",
+        "sle",
+        "sll",
+        "sos",
+        "srd",
+        "ssp",
+        "stn",
+        "svc",
+        "syp",
+        "szl",
+        "thb",
+        "tjs",
+        "tmt",
+        "tnd",
+        "top",
+        "try",
+        "ttd",
+        "twd",
+        "tzs",
+        "uah",
+        "ugx",
+        "usd",
+        "uyu",
+        "uzs",
+        "ves",
+        "vnd",
+        "vuv",
+        "wst",
+        "xaf",
+        "xcd",
+        "xcg",
+        "xdr",
+        "xof",
+        "xpf",
+        "xsu",
+        "yer",
+        "zar",
+        "zmw",
+        "zwg",
+        "zwl"
       ]
     },
     "public.enum__donations_v_version_method": {
@@ -68479,10 +66368,168 @@
       "name": "enum_recurring_donations_currency",
       "schema": "public",
       "values": [
-        "usd",
+        "aed",
+        "afn",
+        "all",
+        "amd",
+        "ang",
+        "aoa",
+        "ars",
+        "aud",
+        "awg",
+        "azn",
+        "bam",
+        "bbd",
+        "bdt",
+        "bgn",
+        "bhd",
+        "bif",
+        "bmd",
+        "bnd",
+        "bob",
+        "brl",
+        "bsd",
+        "btn",
+        "bwp",
+        "byn",
+        "bzd",
+        "cad",
+        "cdf",
+        "chf",
+        "clp",
+        "cny",
+        "cop",
+        "crc",
+        "cuc",
+        "cup",
+        "cve",
+        "czk",
+        "djf",
+        "dkk",
+        "dop",
+        "dzd",
+        "egp",
+        "ern",
+        "etb",
         "eur",
+        "fjd",
+        "fkp",
         "gbp",
-        "cad"
+        "gel",
+        "ghs",
+        "gip",
+        "gmd",
+        "gnf",
+        "gtq",
+        "gyd",
+        "hkd",
+        "hnl",
+        "hrk",
+        "htg",
+        "huf",
+        "idr",
+        "ils",
+        "inr",
+        "iqd",
+        "irr",
+        "isk",
+        "jmd",
+        "jod",
+        "jpy",
+        "kes",
+        "kgs",
+        "khr",
+        "kmf",
+        "kpw",
+        "krw",
+        "kwd",
+        "kyd",
+        "kzt",
+        "lak",
+        "lbp",
+        "lkr",
+        "lrd",
+        "lsl",
+        "lyd",
+        "mad",
+        "mdl",
+        "mga",
+        "mkd",
+        "mmk",
+        "mnt",
+        "mop",
+        "mru",
+        "mur",
+        "mvr",
+        "mwk",
+        "mxn",
+        "myr",
+        "mzn",
+        "nad",
+        "ngn",
+        "nio",
+        "nok",
+        "npr",
+        "nzd",
+        "omr",
+        "pab",
+        "pen",
+        "pgk",
+        "php",
+        "pkr",
+        "pln",
+        "pyg",
+        "qar",
+        "ron",
+        "rsd",
+        "rub",
+        "rwf",
+        "sar",
+        "sbd",
+        "scr",
+        "sdg",
+        "sek",
+        "sgd",
+        "shp",
+        "sle",
+        "sll",
+        "sos",
+        "srd",
+        "ssp",
+        "stn",
+        "svc",
+        "syp",
+        "szl",
+        "thb",
+        "tjs",
+        "tmt",
+        "tnd",
+        "top",
+        "try",
+        "ttd",
+        "twd",
+        "tzs",
+        "uah",
+        "ugx",
+        "usd",
+        "uyu",
+        "uzs",
+        "ves",
+        "vnd",
+        "vuv",
+        "wst",
+        "xaf",
+        "xcd",
+        "xcg",
+        "xdr",
+        "xof",
+        "xpf",
+        "xsu",
+        "yer",
+        "zar",
+        "zmw",
+        "zwg",
+        "zwl"
       ]
     },
     "public.enum_recurring_donations_interval": {
@@ -71374,84 +69421,6 @@
         "schedulePublish"
       ]
     },
-    "public.enum_payment_instructions_methods_offered_for": {
-      "name": "enum_payment_instructions_methods_offered_for",
-      "schema": "public",
-      "values": [
-        "donations",
-        "bookings",
-        "orders"
-      ]
-    },
-    "public.enum_payment_instructions_methods_method": {
-      "name": "enum_payment_instructions_methods_method",
-      "schema": "public",
-      "values": [
-        "cash",
-        "check",
-        "bank-transfer",
-        "zelle",
-        "paypal",
-        "other"
-      ]
-    },
-    "public.enum_payment_instructions_methods_bank_details": {
-      "name": "enum_payment_instructions_methods_bank_details",
-      "schema": "public",
-      "values": [
-        "on-request",
-        "published"
-      ]
-    },
-    "public.enum_payment_instructions_giving_ways_kind": {
-      "name": "enum_payment_instructions_giving_ways_kind",
-      "schema": "public",
-      "values": [
-        "employer-matching",
-        "giving-platform",
-        "securities",
-        "bequest"
-      ]
-    },
-    "public.enum__payment_instructions_v_version_methods_offered_for": {
-      "name": "enum__payment_instructions_v_version_methods_offered_for",
-      "schema": "public",
-      "values": [
-        "donations",
-        "bookings",
-        "orders"
-      ]
-    },
-    "public.enum__payment_instructions_v_version_methods_method": {
-      "name": "enum__payment_instructions_v_version_methods_method",
-      "schema": "public",
-      "values": [
-        "cash",
-        "check",
-        "bank-transfer",
-        "zelle",
-        "paypal",
-        "other"
-      ]
-    },
-    "public.enum__payment_instructions_v_version_methods_bank_details": {
-      "name": "enum__payment_instructions_v_version_methods_bank_details",
-      "schema": "public",
-      "values": [
-        "on-request",
-        "published"
-      ]
-    },
-    "public.enum__payment_instructions_v_version_giving_ways_kind": {
-      "name": "enum__payment_instructions_v_version_giving_ways_kind",
-      "schema": "public",
-      "values": [
-        "employer-matching",
-        "giving-platform",
-        "securities",
-        "bequest"
-      ]
-    },
     "public.enum_header_nav_items_panel_groups_items_icon": {
       "name": "enum_header_nav_items_panel_groups_items_icon",
       "schema": "public",
@@ -71676,518 +69645,6 @@
         "vimeo",
         "youtube"
       ]
-    },
-    "public.enum_store_settings_shipping_rates_countries": {
-      "name": "enum_store_settings_shipping_rates_countries",
-      "schema": "public",
-      "values": [
-        "AF",
-        "AX",
-        "AL",
-        "DZ",
-        "AS",
-        "AD",
-        "AO",
-        "AI",
-        "AQ",
-        "AG",
-        "AR",
-        "AM",
-        "AW",
-        "AU",
-        "AT",
-        "AZ",
-        "BS",
-        "BH",
-        "BD",
-        "BB",
-        "BY",
-        "BE",
-        "BZ",
-        "BJ",
-        "BM",
-        "BT",
-        "BO",
-        "BA",
-        "BW",
-        "BV",
-        "BR",
-        "IO",
-        "VG",
-        "BN",
-        "BG",
-        "BF",
-        "BI",
-        "KH",
-        "CM",
-        "CA",
-        "CV",
-        "BQ",
-        "KY",
-        "CF",
-        "TD",
-        "CL",
-        "CN",
-        "CX",
-        "CC",
-        "CO",
-        "KM",
-        "CG",
-        "CD",
-        "CK",
-        "CR",
-        "CI",
-        "HR",
-        "CU",
-        "CW",
-        "CY",
-        "CZ",
-        "DK",
-        "DJ",
-        "DM",
-        "DO",
-        "EC",
-        "EG",
-        "SV",
-        "GQ",
-        "ER",
-        "EE",
-        "SZ",
-        "ET",
-        "FK",
-        "FO",
-        "FJ",
-        "FI",
-        "FR",
-        "GF",
-        "PF",
-        "TF",
-        "GA",
-        "GM",
-        "GE",
-        "DE",
-        "GH",
-        "GI",
-        "GR",
-        "GL",
-        "GD",
-        "GP",
-        "GU",
-        "GT",
-        "GG",
-        "GN",
-        "GW",
-        "GY",
-        "HT",
-        "HM",
-        "HN",
-        "HK",
-        "HU",
-        "IS",
-        "IN",
-        "ID",
-        "IR",
-        "IQ",
-        "IE",
-        "IM",
-        "IL",
-        "IT",
-        "JM",
-        "JP",
-        "JE",
-        "JO",
-        "KZ",
-        "KE",
-        "KI",
-        "XK",
-        "KW",
-        "KG",
-        "LA",
-        "LV",
-        "LB",
-        "LS",
-        "LR",
-        "LY",
-        "LI",
-        "LT",
-        "LU",
-        "MO",
-        "MG",
-        "MW",
-        "MY",
-        "MV",
-        "ML",
-        "MT",
-        "MH",
-        "MQ",
-        "MR",
-        "MU",
-        "YT",
-        "MX",
-        "FM",
-        "MD",
-        "MC",
-        "MN",
-        "ME",
-        "MS",
-        "MA",
-        "MZ",
-        "MM",
-        "NA",
-        "NR",
-        "NP",
-        "NL",
-        "NC",
-        "NZ",
-        "NI",
-        "NE",
-        "NG",
-        "NU",
-        "NF",
-        "KP",
-        "MK",
-        "MP",
-        "NO",
-        "OM",
-        "PK",
-        "PW",
-        "PS",
-        "PA",
-        "PG",
-        "PY",
-        "PE",
-        "PH",
-        "PN",
-        "PL",
-        "PT",
-        "PR",
-        "QA",
-        "RE",
-        "RO",
-        "RU",
-        "RW",
-        "WS",
-        "SM",
-        "ST",
-        "SA",
-        "SN",
-        "RS",
-        "SC",
-        "SL",
-        "SG",
-        "SX",
-        "SK",
-        "SI",
-        "SB",
-        "SO",
-        "ZA",
-        "GS",
-        "KR",
-        "SS",
-        "ES",
-        "LK",
-        "BL",
-        "SH",
-        "KN",
-        "LC",
-        "MF",
-        "PM",
-        "VC",
-        "SD",
-        "SR",
-        "SJ",
-        "SE",
-        "CH",
-        "SY",
-        "TW",
-        "TJ",
-        "TZ",
-        "TH",
-        "TL",
-        "TG",
-        "TK",
-        "TO",
-        "TT",
-        "TN",
-        "TR",
-        "TM",
-        "TC",
-        "TV",
-        "UM",
-        "VI",
-        "UG",
-        "UA",
-        "AE",
-        "GB",
-        "US",
-        "UY",
-        "UZ",
-        "VU",
-        "VA",
-        "VE",
-        "VN",
-        "WF",
-        "EH",
-        "YE",
-        "ZM",
-        "ZW"
-      ]
-    },
-    "public.enum_store_settings_tax_rates_country": {
-      "name": "enum_store_settings_tax_rates_country",
-      "schema": "public",
-      "values": [
-        "AF",
-        "AX",
-        "AL",
-        "DZ",
-        "AS",
-        "AD",
-        "AO",
-        "AI",
-        "AQ",
-        "AG",
-        "AR",
-        "AM",
-        "AW",
-        "AU",
-        "AT",
-        "AZ",
-        "BS",
-        "BH",
-        "BD",
-        "BB",
-        "BY",
-        "BE",
-        "BZ",
-        "BJ",
-        "BM",
-        "BT",
-        "BO",
-        "BA",
-        "BW",
-        "BV",
-        "BR",
-        "IO",
-        "VG",
-        "BN",
-        "BG",
-        "BF",
-        "BI",
-        "KH",
-        "CM",
-        "CA",
-        "CV",
-        "BQ",
-        "KY",
-        "CF",
-        "TD",
-        "CL",
-        "CN",
-        "CX",
-        "CC",
-        "CO",
-        "KM",
-        "CG",
-        "CD",
-        "CK",
-        "CR",
-        "CI",
-        "HR",
-        "CU",
-        "CW",
-        "CY",
-        "CZ",
-        "DK",
-        "DJ",
-        "DM",
-        "DO",
-        "EC",
-        "EG",
-        "SV",
-        "GQ",
-        "ER",
-        "EE",
-        "SZ",
-        "ET",
-        "FK",
-        "FO",
-        "FJ",
-        "FI",
-        "FR",
-        "GF",
-        "PF",
-        "TF",
-        "GA",
-        "GM",
-        "GE",
-        "DE",
-        "GH",
-        "GI",
-        "GR",
-        "GL",
-        "GD",
-        "GP",
-        "GU",
-        "GT",
-        "GG",
-        "GN",
-        "GW",
-        "GY",
-        "HT",
-        "HM",
-        "HN",
-        "HK",
-        "HU",
-        "IS",
-        "IN",
-        "ID",
-        "IR",
-        "IQ",
-        "IE",
-        "IM",
-        "IL",
-        "IT",
-        "JM",
-        "JP",
-        "JE",
-        "JO",
-        "KZ",
-        "KE",
-        "KI",
-        "XK",
-        "KW",
-        "KG",
-        "LA",
-        "LV",
-        "LB",
-        "LS",
-        "LR",
-        "LY",
-        "LI",
-        "LT",
-        "LU",
-        "MO",
-        "MG",
-        "MW",
-        "MY",
-        "MV",
-        "ML",
-        "MT",
-        "MH",
-        "MQ",
-        "MR",
-        "MU",
-        "YT",
-        "MX",
-        "FM",
-        "MD",
-        "MC",
-        "MN",
-        "ME",
-        "MS",
-        "MA",
-        "MZ",
-        "MM",
-        "NA",
-        "NR",
-        "NP",
-        "NL",
-        "NC",
-        "NZ",
-        "NI",
-        "NE",
-        "NG",
-        "NU",
-        "NF",
-        "KP",
-        "MK",
-        "MP",
-        "NO",
-        "OM",
-        "PK",
-        "PW",
-        "PS",
-        "PA",
-        "PG",
-        "PY",
-        "PE",
-        "PH",
-        "PN",
-        "PL",
-        "PT",
-        "PR",
-        "QA",
-        "RE",
-        "RO",
-        "RU",
-        "RW",
-        "WS",
-        "SM",
-        "ST",
-        "SA",
-        "SN",
-        "RS",
-        "SC",
-        "SL",
-        "SG",
-        "SX",
-        "SK",
-        "SI",
-        "SB",
-        "SO",
-        "ZA",
-        "GS",
-        "KR",
-        "SS",
-        "ES",
-        "LK",
-        "BL",
-        "SH",
-        "KN",
-        "LC",
-        "MF",
-        "PM",
-        "VC",
-        "SD",
-        "SR",
-        "SJ",
-        "SE",
-        "CH",
-        "SY",
-        "TW",
-        "TJ",
-        "TZ",
-        "TH",
-        "TL",
-        "TG",
-        "TK",
-        "TO",
-        "TT",
-        "TN",
-        "TR",
-        "TM",
-        "TC",
-        "TV",
-        "UM",
-        "VI",
-        "UG",
-        "UA",
-        "AE",
-        "GB",
-        "US",
-        "UY",
-        "UZ",
-        "VU",
-        "VA",
-        "VE",
-        "VN",
-        "WF",
-        "EH",
-        "YE",
-        "ZM",
-        "ZW"
-      ]
     }
   },
   "schemas": {},
@@ -72200,6 +69657,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "155460e4-20e9-4d22-8375-d19bb4257645",
+  "id": "9023a78a-86ec-40ab-bfde-aa7edc68ca6b",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

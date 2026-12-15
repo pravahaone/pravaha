@@ -286,6 +286,13 @@ export default buildConfig({
         : [],
       bank: { profiles: [bank] },
       currency: config.currency,
+      // Where people send money outside Stripe: an example for the invented
+      // organization. Replace each row with the site's own, or remove it;
+      // a change is a deploy.
+      waysToPay: [
+        { handle: 'giving@example.org', method: 'zelle' },
+        { method: 'check', payee: 'Example Organization' },
+      ],
     }),
     // The account plugin reads no environment variable itself: its options are read from `.env` here, each as the boot
     // report reads it.
@@ -419,6 +426,16 @@ export default buildConfig({
       notify: {
         failedPayments: holdersOf(PAYMENT_PERMISSIONS.reconcilePayments),
       },
+      // The other ways to donate, after the ways to pay: an example for the
+      // invented organization.
+      waysToDonate: [
+        { kind: 'employer-matching', name: 'Benevity' },
+        { kind: 'donor-advised-fund' },
+      ],
+      waysToDonateIntroduction: {
+        en: 'Thank you for keeping the lamp lit.',
+        es: 'Gracias por mantener la lámpara encendida.',
+      },
     }),
     // The donate link on every ticket is this site's, since it runs
     // the donation module.
@@ -471,6 +488,16 @@ export default buildConfig({
       // Every order asks for the tick on the published terms of use.
       currentTermsVersion: publishedTermsVersion,
       payAtPickup: true,
+      // One flat rate for every country, its label in each of the site's
+      // languages; a site sets its own. Tax rates and a volume discount
+      // are options too (`taxRates`, `volumeTiers`), none here. A change
+      // to any of them is a deploy.
+      shippingRates: [
+        {
+          label: { en: 'Standard post', es: 'Correo ordinario' },
+          bands: [{ upTo: 50_000, amount: 400 }],
+        },
+      ],
     }),
     searchIndex,
     // What each module keeps in sync. Without a Google project nothing is

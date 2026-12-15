@@ -47,7 +47,7 @@ describe('paymentPlugin() under pravaha()', () => {
     }
   })
 
-  it('declares its collections and its global to the access audit', () => {
+  it('declares its collections to the access audit, and no global', () => {
     const { own } = pravahaRegistry(payload.config).defaultAccess
     expect(
       declarationOf(own.get('collections.incoming-payments.read')),
@@ -62,15 +62,8 @@ describe('paymentPlugin() under pravaha()', () => {
       capabilities: ['payment.reconcilePayments'],
       kind: 'owner',
     })
-    expect(declarationOf(own.get('globals.payment-instructions.read'))).toEqual(
-      { kind: 'public' },
-    )
-    expect(
-      declarationOf(own.get('globals.payment-instructions.update')),
-    ).toEqual({
-      capabilities: ['payment.managePaymentInstructions'],
-      kind: 'capability',
-    })
+    expect(own.get('globals.payment-instructions.read')).toBeUndefined()
+    expect(own.get('globals.payment-instructions.update')).toBeUndefined()
   })
 
   it('reports the processor and says what a policy covers of the bank feed', async () => {

@@ -90,5 +90,3 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | `header` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `meta` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `payload-jobs-stats` (global) | -- | -- | -- | -- | -- | RU | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
-| `payment-instructions` (global) | R- | R- | R- | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
-| `store-settings` (global) | -- | -- | -- | -- | -- | RU | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | RU | -- | -- | -- | -- |

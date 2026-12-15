@@ -82,10 +82,6 @@ const DECLARED: Record<string, Record<string, unknown>> = {
   'collections.variantOptions': { ...list, update: by(MANAGE_PRODUCTS) },
   'collections.variants': product,
   'collections.variantTypes': { ...list, update: by(MANAGE_PRODUCTS) },
-  'globals.store-settings': {
-    read: by(MANAGE_STORE_SETTINGS),
-    update: by(MANAGE_STORE_SETTINGS),
-  },
 }
 
 describe('storePlugin() under pravaha()', () => {

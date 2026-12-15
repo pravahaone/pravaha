@@ -4,52 +4,12 @@ import { expect, test } from './fixtures/test'
 
 /**
  * The donate page is generated, and is for a visitor:
- * the card form takes a visitor's gift with no account, and the other ways to give, worded by the platform from what the
- * organization filled in, are there for whoever comes.
+ * the card form takes a visitor's gift with no account, and the other ways
+ * to donate, worded by the platform from the site's options, are there for
+ * whoever comes.
  */
 test.describe('the donate page, for a visitor', () => {
-  let previous: Record<string, unknown>
-
-  test.beforeAll(async () => {
-    const payload = await getPayloadClient()
-    const current = (await payload.findGlobal({
-      slug: 'payment-instructions',
-      depth: 0,
-      locale: 'all',
-      overrideAccess: true,
-    })) as unknown as Record<string, unknown>
-    previous = {
-      givingIntroduction: current.givingIntroduction ?? null,
-      givingWays: current.givingWays ?? [],
-      methods: current.methods ?? [],
-    }
-    await payload.updateGlobal({
-      slug: 'payment-instructions',
-      data: {
-        givingIntroduction: 'Thank you for keeping the lamp lit.',
-        givingWays: [{ kind: 'employer-matching', name: 'Benevity' }],
-        methods: [
-          { method: 'check', payee: 'Example Organization' },
-          { handle: 'give@example.test', method: 'zelle' },
-          // Offered for store orders only: not on a donation's page.
-          { method: 'cash', offeredFor: ['orders'] },
-        ],
-      } as never,
-      locale: 'en',
-      overrideAccess: true,
-    })
-  })
-
-  test.afterAll(async () => {
-    const payload = await getPayloadClient()
-    await payload.updateGlobal({
-      slug: 'payment-instructions',
-      data: previous as never,
-      locale: 'all',
-      overrideAccess: true,
-    })
-  })
-
+  // The starter's `waysToPay` and `waysToDonate` in `payload.config.ts`.
   test('a visitor reads the ways to donate, and donates with no account', async ({
     page,
   }) => {
@@ -72,7 +32,7 @@ test.describe('the donate page, for a visitor', () => {
       'Make your check payable to Example Organization.',
     )
     await expect(ways.locator('[data-way="zelle"]')).toContainText(
-      'Send by Zelle to give@example.test.',
+      'Send by Zelle to giving@example.org.',
     )
     await expect(ways.locator('[data-way="employer-matching"]')).toContainText(
       'We are listed on Benevity.',
@@ -86,7 +46,7 @@ test.describe('the donate page, for a visitor', () => {
     await page.goto('/es/donation/donate')
     await expect(
       page.locator('[data-ways-to-donate] [data-way="zelle"]'),
-    ).toContainText('Envíe por Zelle a give@example.test.', {
+    ).toContainText('Envíe por Zelle a giving@example.org.', {
       timeout: 20_000,
     })
   })
@@ -134,66 +94,37 @@ test.describe('the card form', () => {
   test('lets a donor cover the processing fee, unticked until they tick it', async ({
     page,
   }) => {
-    const payload = await getPayloadClient()
-    const before = (
-      (await payload.findGlobal({
-        slug: 'payment-instructions',
-        depth: 0,
-        overrideAccess: true,
-      })) as unknown as { processingFee?: unknown }
-    ).processingFee
-    await payload.updateGlobal({
-      slug: 'payment-instructions',
-      data: {
-        processingFee: {
-          fixed: 30,
-          offered: true,
-          percent: 2.9,
-          recurringPercent: 0.7,
-        },
-      } as never,
-      overrideAccess: true,
+    // The starter leaves the plugin's `processingFee` option at Stripe's
+    // standard rate: 2.9% and 30 cents, and 0.7% more on a monthly gift.
+    await page.goto('/en/donation/donate')
+    await expect(
+      page.getByRole('button', { name: 'Donate $50', exact: true }),
+    ).toBeVisible({ timeout: 20_000 })
+    const cover = page.getByRole('checkbox', {
+      name: 'Add $1.81 to cover the card processing fee, so the whole $50 reaches us',
     })
-    try {
-      await page.goto('/en/donation/donate')
-      await expect(
-        page.getByRole('button', { name: 'Donate $50', exact: true }),
-      ).toBeVisible({ timeout: 20_000 })
-      const cover = page.getByRole('checkbox', {
-        name: 'Add $1.81 to cover the card processing fee, so the whole $50 reaches us',
-      })
-      await expect(cover).not.toBeChecked()
-      // The fee is a card's, and the page says what a bank debit does.
-      await expect(page.getByText(/^The fee shown is a card's\./)).toBeVisible()
-      await expect(
-        page.getByText(/^A card is charged at once; a bank debit/),
-      ).toBeVisible()
+    await expect(cover).not.toBeChecked()
+    // The fee is a card's, and the page says what a bank debit does.
+    await expect(page.getByText(/^The fee shown is a card's\./)).toBeVisible()
+    await expect(
+      page.getByText(/^A card is charged at once; a bank debit/),
+    ).toBeVisible()
 
-      await cover.click()
-      await expect(
-        page.getByRole('button', { name: 'Donate $51.81', exact: true }),
-      ).toBeVisible()
-      // A monthly gift pays the billing percentage too.
-      await page.getByRole('button', { name: 'Monthly', exact: true }).click()
-      await expect(
-        page.getByRole('button', {
-          name: 'Donate $52.19 / month',
-          exact: true,
-        }),
-      ).toBeVisible()
+    await cover.click()
+    await expect(
+      page.getByRole('button', { name: 'Donate $51.81', exact: true }),
+    ).toBeVisible()
+    // A monthly gift pays the billing percentage too.
+    await page.getByRole('button', { name: 'Monthly', exact: true }).click()
+    await expect(
+      page.getByRole('button', { name: 'Donate $52.19 / month', exact: true }),
+    ).toBeVisible()
 
-      // A link may ask for the fee covered, ticked from the start.
-      await page.goto('/en/donation/donate?amount=5000&cover=1')
-      await expect(
-        page.getByRole('checkbox', { name: /Add \$1\.81/ }),
-      ).toBeChecked({ timeout: 20_000 })
-    } finally {
-      await payload.updateGlobal({
-        slug: 'payment-instructions',
-        data: { processingFee: before ?? {} } as never,
-        overrideAccess: true,
-      })
-    }
+    // A link may ask for the fee covered, ticked from the start.
+    await page.goto('/en/donation/donate?amount=5000&cover=1')
+    await expect(
+      page.getByRole('checkbox', { name: /Add \$1\.81/ }),
+    ).toBeChecked({ timeout: 20_000 })
   })
 
   test('tells a monthly donor of their gift beside monthly alone', async ({

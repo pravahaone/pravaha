@@ -134,7 +134,7 @@ export const enTranslations = {
     'payment.capabilities.reconcilePayments':
       'Process the payments inbox: read what arrived outside the card processor, import a bank’s export, set a row aside, keep the details saved about a payer, and read an account’s Stripe customer id. Allocating a payment to a donation, a booking or an order also takes that module’s own capability.',
     'payment.capabilities.managePaymentInstructions':
-      'Say where people send money that does not go through the card processor: whom a check is made out to, a payment service’s address or link, the bank details; and link the organization’s own bank account to the payments inbox. A changed address redirects money, so no role carries it: it is the superuser’s.',
+      'Link the organization’s own bank account to the payments inbox. Where people send money is set in the site’s configuration, not here. A linked account is read by Stripe, so no role carries it: it is the superuser’s.',
     'payment.roles.bookkeeper.description':
       'Processes the payments inbox: reads what arrived by bank transfer, check or a payment service, imports the bank’s export, sets rows aside and keeps the details saved about a payer. To allocate a payment to a donation, a booking or an order they also need that module’s role.',
     'payment.roles.bookkeeper.label': 'Bookkeeper',

@@ -26,19 +26,6 @@ import { expect, test } from './fixtures/test'
 
 const payloadOf = getPayloadClient
 
-/** The rules the checkout needs: one rate that ships anywhere, no tax. */
-const rules = {
-  shippingRates: [
-    {
-      label: 'E2E post',
-      countries: [],
-      bands: [{ upTo: 5000, amount: 400 }],
-    },
-  ],
-  taxRates: [],
-  volumeTiers: [],
-}
-
 /** The id Stripe gives a Checkout Session, out of the hosted page's address. */
 const sessionIdOf = (url: string): string => {
   const id = /cs_(?:test|live)_[A-Za-z0-9]+/.exec(url)?.[0]
@@ -73,38 +60,15 @@ const holdFor = async (sessionId: string) => {
 test.describe('the store takes payment through Stripe', () => {
   const auth = new AuthFixtures()
   const fixtures = new Fixtures()
-  let previousRules: Record<string, unknown> = {}
   let product: { id: number | string; slug: string; title: string }
 
   test.beforeAll(async () => {
-    const payload = await payloadOf()
-    const current = await payload.findGlobal({
-      slug: 'store-settings',
-      depth: 0,
-      overrideAccess: true,
-    })
-    previousRules = {
-      shippingRates: current.shippingRates ?? [],
-      taxRates: current.taxRates ?? [],
-      volumeTiers: current.volumeTiers ?? [],
-    }
-    await payload.updateGlobal({
-      slug: 'store-settings',
-      data: rules as never,
-      overrideAccess: true,
-    })
+    // The starter's own rules price the checkout: one rate for
+    // everywhere, no tax and no volume discount (`payload.config.ts`).
     product = await fixtures.product({ price: 1250, title: 'E2E paid book' })
   })
 
   test.afterAll(async () => {
-    const payload = await payloadOf()
-    await payload
-      .updateGlobal({
-        slug: 'store-settings',
-        data: previousRules as never,
-        overrideAccess: true,
-      })
-      .catch(() => {})
     await fixtures.cleanup()
     await auth.cleanup()
   })
@@ -218,7 +182,7 @@ test.describe('the store takes payment through Stripe', () => {
     await expect(page.getByText(/Visa ending 4242: held/)).toBeVisible()
     await expect(page.getByText('1 Test Street')).toBeVisible()
     await expect(page.getByText('Contact +13125550100')).toBeVisible()
-    await expect(page.getByText('E2E post')).toBeVisible()
+    await expect(page.getByText('Standard post')).toBeVisible()
 
     const payload = await payloadOf()
     const orders = await payload.find({

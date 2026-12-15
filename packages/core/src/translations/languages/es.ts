@@ -129,7 +129,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'payment.capabilities.reconcilePayments':
       'Procesar la bandeja de entrada de pagos: leer lo que llegó fuera del procesador de tarjetas, importar la exportación de un banco, apartar una fila, mantener los datos guardados de un pagador y leer el id de cliente de Stripe de una cuenta. Asignar un pago a una donación, una reserva o un pedido requiere además la capacidad propia de ese módulo.',
     'payment.capabilities.managePaymentInstructions':
-      'Indicar adónde envía la gente el dinero que no pasa por el procesador de tarjetas: a nombre de quién se extiende un cheque, la dirección o el enlace de un servicio de pago, los datos bancarios; y vincular la cuenta bancaria propia de la organización a la bandeja de entrada de pagos. Una dirección cambiada desvía el dinero, así que ningún rol la incluye: es del superusuario.',
+      'Vincular la cuenta bancaria propia de la organización a la bandeja de entrada de pagos. Adónde envía la gente el dinero se fija en la configuración del sitio, no aquí. Stripe lee la cuenta vinculada, así que ningún rol la incluye: es del superusuario.',
     'payment.roles.bookkeeper.description':
       'Procesa la bandeja de entrada de pagos: lee lo que llegó por transferencia bancaria, cheque o un servicio de pago, importa la exportación del banco, aparta filas y mantiene los datos guardados de un pagador. Para asignar un pago a una donación, una reserva o un pedido necesita además el rol de ese módulo.',
     'payment.roles.bookkeeper.label': 'Contable',

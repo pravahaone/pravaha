@@ -268,14 +268,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
   CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
-  CREATE TYPE "public"."enum_payment_instructions_methods_offered_for" AS ENUM('donations', 'bookings', 'orders');
-  CREATE TYPE "public"."enum_payment_instructions_methods_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
-  CREATE TYPE "public"."enum_payment_instructions_methods_bank_details" AS ENUM('on-request', 'published');
-  CREATE TYPE "public"."enum_payment_instructions_giving_ways_kind" AS ENUM('employer-matching', 'giving-platform', 'securities', 'bequest');
-  CREATE TYPE "public"."enum__payment_instructions_v_version_methods_offered_for" AS ENUM('donations', 'bookings', 'orders');
-  CREATE TYPE "public"."enum__payment_instructions_v_version_methods_method" AS ENUM('cash', 'check', 'bank-transfer', 'zelle', 'paypal', 'other');
-  CREATE TYPE "public"."enum__payment_instructions_v_version_methods_bank_details" AS ENUM('on-request', 'published');
-  CREATE TYPE "public"."enum__payment_instructions_v_version_giving_ways_kind" AS ENUM('employer-matching', 'giving-platform', 'securities', 'bequest');
   CREATE TYPE "public"."enum_header_nav_items_panel_groups_items_icon" AS ENUM('Accessibility', 'Award', 'Baby', 'Bed', 'Bell', 'Book', 'BookOpen', 'Bookmark', 'Building2', 'Bus', 'Calendar', 'CalendarDays', 'Camera', 'Car', 'ClipboardList', 'Clock', 'Compass', 'FileText', 'Download', 'Feather', 'Flag', 'Flame', 'Flower2', 'Gift', 'Globe', 'GraduationCap', 'HandCoins', 'Handshake', 'Headphones', 'Heart', 'HeartHandshake', 'CircleHelp', 'House', 'Image', 'Info', 'Languages', 'Leaf', 'Library', 'Lightbulb', 'MapPin', 'Mail', 'MessageCircle', 'Mic', 'Music', 'Newspaper', 'Phone', 'PiggyBank', 'Play', 'Presentation', 'Quote', 'Receipt', 'Route', 'Scroll', 'Search', 'Shield', 'ShoppingBag', 'Soup', 'Sparkles', 'Sprout', 'Star', 'Store', 'Sun', 'Sunrise', 'Target', 'Tent', 'Ticket', 'TreePine', 'Users', 'Utensils', 'Video', 'Wallet');
   CREATE TYPE "public"."enum_header_nav_items_panel_groups_items_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_header_blocks_nav_promo_link_type" AS ENUM('reference', 'custom');
@@ -293,8 +285,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_footer_navigation_groups_navigation_links_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_footer_utility_links_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_footer_social_links_link_network" AS ENUM('bluesky', 'facebook', 'github', 'instagram', 'linkedin', 'pinterest', 'twitch', 'twitter', 'vimeo', 'youtube');
-  CREATE TYPE "public"."enum_store_settings_shipping_rates_countries" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
-  CREATE TYPE "public"."enum_store_settings_tax_rates_country" AS ENUM('AF', 'AX', 'AL', 'DZ', 'AS', 'AD', 'AO', 'AI', 'AQ', 'AG', 'AR', 'AM', 'AW', 'AU', 'AT', 'AZ', 'BS', 'BH', 'BD', 'BB', 'BY', 'BE', 'BZ', 'BJ', 'BM', 'BT', 'BO', 'BA', 'BW', 'BV', 'BR', 'IO', 'VG', 'BN', 'BG', 'BF', 'BI', 'KH', 'CM', 'CA', 'CV', 'BQ', 'KY', 'CF', 'TD', 'CL', 'CN', 'CX', 'CC', 'CO', 'KM', 'CG', 'CD', 'CK', 'CR', 'CI', 'HR', 'CU', 'CW', 'CY', 'CZ', 'DK', 'DJ', 'DM', 'DO', 'EC', 'EG', 'SV', 'GQ', 'ER', 'EE', 'SZ', 'ET', 'FK', 'FO', 'FJ', 'FI', 'FR', 'GF', 'PF', 'TF', 'GA', 'GM', 'GE', 'DE', 'GH', 'GI', 'GR', 'GL', 'GD', 'GP', 'GU', 'GT', 'GG', 'GN', 'GW', 'GY', 'HT', 'HM', 'HN', 'HK', 'HU', 'IS', 'IN', 'ID', 'IR', 'IQ', 'IE', 'IM', 'IL', 'IT', 'JM', 'JP', 'JE', 'JO', 'KZ', 'KE', 'KI', 'XK', 'KW', 'KG', 'LA', 'LV', 'LB', 'LS', 'LR', 'LY', 'LI', 'LT', 'LU', 'MO', 'MG', 'MW', 'MY', 'MV', 'ML', 'MT', 'MH', 'MQ', 'MR', 'MU', 'YT', 'MX', 'FM', 'MD', 'MC', 'MN', 'ME', 'MS', 'MA', 'MZ', 'MM', 'NA', 'NR', 'NP', 'NL', 'NC', 'NZ', 'NI', 'NE', 'NG', 'NU', 'NF', 'KP', 'MK', 'MP', 'NO', 'OM', 'PK', 'PW', 'PS', 'PA', 'PG', 'PY', 'PE', 'PH', 'PN', 'PL', 'PT', 'PR', 'QA', 'RE', 'RO', 'RU', 'RW', 'WS', 'SM', 'ST', 'SA', 'SN', 'RS', 'SC', 'SL', 'SG', 'SX', 'SK', 'SI', 'SB', 'SO', 'ZA', 'GS', 'KR', 'SS', 'ES', 'LK', 'BL', 'SH', 'KN', 'LC', 'MF', 'PM', 'VC', 'SD', 'SR', 'SJ', 'SE', 'CH', 'SY', 'TW', 'TJ', 'TZ', 'TH', 'TL', 'TG', 'TK', 'TO', 'TT', 'TN', 'TR', 'TM', 'TC', 'TV', 'UM', 'VI', 'UG', 'UA', 'AE', 'GB', 'US', 'UY', 'UZ', 'VU', 'VA', 'VE', 'VN', 'WF', 'EH', 'YE', 'ZM', 'ZW');
   CREATE TABLE "media" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"luminance" jsonb,
@@ -4727,178 +4717,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" uuid
   );
   
-  CREATE TABLE "payment_instructions_methods_offered_for" (
-  	"order" integer NOT NULL,
-  	"parent_id" uuid NOT NULL,
-  	"value" "enum_payment_instructions_methods_offered_for",
-  	"id" uuid PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "payment_instructions_methods" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"method" "enum_payment_instructions_methods_method" NOT NULL,
-  	"payee" varchar,
-  	"mail_to" varchar,
-  	"handle" varchar,
-  	"recipient_name" varchar,
-  	"link" varchar,
-  	"qr_id" uuid,
-  	"bank_details" "enum_payment_instructions_methods_bank_details" DEFAULT 'on-request',
-  	"contact" varchar,
-  	"account_name" varchar,
-  	"bank_name" varchar,
-  	"routing_number" varchar,
-  	"account_number" varchar,
-  	"swift" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "payment_instructions_methods_locales" (
-  	"name" varchar,
-  	"where" varchar,
-  	"note" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "payment_instructions_giving_ways" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"kind" "enum_payment_instructions_giving_ways_kind" NOT NULL,
-  	"name" varchar,
-  	"link" varchar,
-  	"contact" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "payment_instructions_giving_ways_locales" (
-  	"note" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "payment_instructions_paypal_links" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"location_id" uuid NOT NULL,
-  	"link" varchar NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "payment_instructions" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
-  );
-  
-  CREATE TABLE "payment_instructions_locales" (
-  	"giving_introduction" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "payment_instructions_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" uuid
-  );
-  
-  CREATE TABLE "_payment_instructions_v_version_methods_offered_for" (
-  	"order" integer NOT NULL,
-  	"parent_id" uuid NOT NULL,
-  	"value" "enum__payment_instructions_v_version_methods_offered_for",
-  	"id" uuid PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "_payment_instructions_v_version_methods" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"method" "enum__payment_instructions_v_version_methods_method" NOT NULL,
-  	"payee" varchar,
-  	"mail_to" varchar,
-  	"handle" varchar,
-  	"recipient_name" varchar,
-  	"link" varchar,
-  	"qr_id" uuid,
-  	"bank_details" "enum__payment_instructions_v_version_methods_bank_details" DEFAULT 'on-request',
-  	"contact" varchar,
-  	"account_name" varchar,
-  	"bank_name" varchar,
-  	"routing_number" varchar,
-  	"account_number" varchar,
-  	"swift" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_payment_instructions_v_version_methods_locales" (
-  	"name" varchar,
-  	"where" varchar,
-  	"note" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "_payment_instructions_v_version_giving_ways" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"kind" "enum__payment_instructions_v_version_giving_ways_kind" NOT NULL,
-  	"name" varchar,
-  	"link" varchar,
-  	"contact" varchar,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_payment_instructions_v_version_giving_ways_locales" (
-  	"note" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "_payment_instructions_paypal_links_v" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"location_id" uuid NOT NULL,
-  	"link" varchar NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "_payment_instructions_v" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"version_updated_at" timestamp(3) with time zone,
-  	"version_created_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
-  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
-  );
-  
-  CREATE TABLE "_payment_instructions_v_locales" (
-  	"version_giving_introduction" varchar,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "_payment_instructions_v_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
-  	"users_id" uuid
-  );
-  
   CREATE TABLE "header_nav_items_panel_groups_items" (
   	"_order" integer NOT NULL,
   	"_parent_id" uuid NOT NULL,
@@ -5207,72 +5025,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"albums_id" uuid,
   	"publications_id" uuid,
   	"events_id" uuid,
-  	"users_id" uuid
-  );
-  
-  CREATE TABLE "store_settings_volume_tiers" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"threshold" numeric NOT NULL,
-  	"percent" numeric NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "store_settings_shipping_rates_countries" (
-  	"order" integer NOT NULL,
-  	"parent_id" uuid NOT NULL,
-  	"value" "enum_store_settings_shipping_rates_countries",
-  	"id" uuid PRIMARY KEY NOT NULL
-  );
-  
-  CREATE TABLE "store_settings_shipping_rates_bands" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"up_to" numeric NOT NULL,
-  	"amount" numeric NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "store_settings_shipping_rates" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"free_above" numeric,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "store_settings_shipping_rates_locales" (
-  	"label" varchar NOT NULL,
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"_locale" "_locales" NOT NULL,
-  	"_parent_id" uuid NOT NULL
-  );
-  
-  CREATE TABLE "store_settings_tax_rates" (
-  	"_order" integer NOT NULL,
-  	"_parent_id" uuid NOT NULL,
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"country" "enum_store_settings_tax_rates_country" NOT NULL,
-  	"region" varchar,
-  	"tax_class" varchar,
-  	"percent" numeric NOT NULL,
-  	"_uuid" varchar
-  );
-  
-  CREATE TABLE "store_settings" (
-  	"id" uuid PRIMARY KEY NOT NULL,
-  	"prices_include_tax" boolean DEFAULT false,
-  	"updated_at" timestamp(3) with time zone,
-  	"created_at" timestamp(3) with time zone
-  );
-  
-  CREATE TABLE "store_settings_rels" (
-  	"id" serial PRIMARY KEY NOT NULL,
-  	"order" integer,
-  	"parent_id" uuid NOT NULL,
-  	"path" varchar NOT NULL,
   	"users_id" uuid
   );
   
@@ -5988,28 +5740,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_meta_v_locales" ADD CONSTRAINT "_meta_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_methods_offered_for" ADD CONSTRAINT "payment_instructions_methods_offered_for_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payment_instructions_methods"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_methods" ADD CONSTRAINT "payment_instructions_methods_qr_id_media_id_fk" FOREIGN KEY ("qr_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "payment_instructions_methods" ADD CONSTRAINT "payment_instructions_methods_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_methods_locales" ADD CONSTRAINT "payment_instructions_methods_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions_methods"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_giving_ways" ADD CONSTRAINT "payment_instructions_giving_ways_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_giving_ways_locales" ADD CONSTRAINT "payment_instructions_giving_ways_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions_giving_ways"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_paypal_links" ADD CONSTRAINT "payment_instructions_paypal_links_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "payment_instructions_paypal_links" ADD CONSTRAINT "payment_instructions_paypal_links_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_locales" ADD CONSTRAINT "payment_instructions_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_rels" ADD CONSTRAINT "payment_instructions_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payment_instructions"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "payment_instructions_rels" ADD CONSTRAINT "payment_instructions_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_methods_offered_for" ADD CONSTRAINT "_payment_instructions_v_version_methods_offered_for_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_payment_instructions_v_version_methods"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_methods" ADD CONSTRAINT "_payment_instructions_v_version_methods_qr_id_media_id_fk" FOREIGN KEY ("qr_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_methods" ADD CONSTRAINT "_payment_instructions_v_version_methods_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_methods_locales" ADD CONSTRAINT "_payment_instructions_v_version_methods_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v_version_methods"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_giving_ways" ADD CONSTRAINT "_payment_instructions_v_version_giving_ways_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_version_giving_ways_locales" ADD CONSTRAINT "_payment_instructions_v_version_giving_ways_locales_paren_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v_version_giving_ways"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_paypal_links_v" ADD CONSTRAINT "_payment_instructions_paypal_links_v_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_paypal_links_v" ADD CONSTRAINT "_payment_instructions_paypal_links_v_location_id_lo_3ad240e6_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_locales" ADD CONSTRAINT "_payment_instructions_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_payment_instructions_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_rels" ADD CONSTRAINT "_payment_instructions_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_payment_instructions_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_payment_instructions_v_rels" ADD CONSTRAINT "_payment_instructions_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items" ADD CONSTRAINT "header_nav_items_panel_groups_items_icon_media_id_media_id_fk" FOREIGN KEY ("icon_media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items" ADD CONSTRAINT "header_nav_items_panel_groups_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."header_nav_items_panel_groups"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items_locales" ADD CONSTRAINT "header_nav_items_panel_groups_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."header_nav_items_panel_groups_items"("id") ON DELETE cascade ON UPDATE no action;
@@ -6071,14 +5801,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "footer_rels" ADD CONSTRAINT "footer_rels_publications_fk" FOREIGN KEY ("publications_id") REFERENCES "public"."publications"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "footer_rels" ADD CONSTRAINT "footer_rels_events_fk" FOREIGN KEY ("events_id") REFERENCES "public"."events"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "footer_rels" ADD CONSTRAINT "footer_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_volume_tiers" ADD CONSTRAINT "store_settings_volume_tiers_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."store_settings"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_shipping_rates_countries" ADD CONSTRAINT "store_settings_shipping_rates_countries_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."store_settings_shipping_rates"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_shipping_rates_bands" ADD CONSTRAINT "store_settings_shipping_rates_bands_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."store_settings_shipping_rates"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_shipping_rates" ADD CONSTRAINT "store_settings_shipping_rates_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."store_settings"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_shipping_rates_locales" ADD CONSTRAINT "store_settings_shipping_rates_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."store_settings_shipping_rates"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_tax_rates" ADD CONSTRAINT "store_settings_tax_rates_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."store_settings"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_rels" ADD CONSTRAINT "store_settings_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."store_settings"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "store_settings_rels" ADD CONSTRAINT "store_settings_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   CREATE INDEX "media_folder_idx" ON "media" USING btree ("folder_id");
   CREATE INDEX "media_updated_at_idx" ON "media" USING btree ("updated_at");
   CREATE INDEX "media_created_at_idx" ON "media" USING btree ("created_at");
@@ -7565,45 +7287,6 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_meta_v_rels_parent_idx" ON "_meta_v_rels" USING btree ("parent_id");
   CREATE INDEX "_meta_v_rels_path_idx" ON "_meta_v_rels" USING btree ("path");
   CREATE INDEX "_meta_v_rels_users_id_idx" ON "_meta_v_rels" USING btree ("users_id");
-  CREATE INDEX "payment_instructions_methods_offered_for_order_idx" ON "payment_instructions_methods_offered_for" USING btree ("order");
-  CREATE INDEX "payment_instructions_methods_offered_for_parent_idx" ON "payment_instructions_methods_offered_for" USING btree ("parent_id");
-  CREATE INDEX "payment_instructions_methods_order_idx" ON "payment_instructions_methods" USING btree ("_order");
-  CREATE INDEX "payment_instructions_methods_parent_id_idx" ON "payment_instructions_methods" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "payment_instructions_methods_parent_uuid_idx" ON "payment_instructions_methods" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "payment_instructions_methods_qr_idx" ON "payment_instructions_methods" USING btree ("qr_id");
-  CREATE UNIQUE INDEX "payment_instructions_methods_locales_parent_id_locale_unique" ON "payment_instructions_methods_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "payment_instructions_giving_ways_order_idx" ON "payment_instructions_giving_ways" USING btree ("_order");
-  CREATE INDEX "payment_instructions_giving_ways_parent_id_idx" ON "payment_instructions_giving_ways" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "payment_instructions_giving_ways_parent_uuid_idx" ON "payment_instructions_giving_ways" USING btree ("_parent_id","_uuid");
-  CREATE UNIQUE INDEX "payment_instructions_giving_ways_locales_parent_id_locale_un" ON "payment_instructions_giving_ways_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "payment_instructions_paypal_links_order_idx" ON "payment_instructions_paypal_links" USING btree ("_order");
-  CREATE INDEX "payment_instructions_paypal_links_parent_id_idx" ON "payment_instructions_paypal_links" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "payment_instructions_paypal_links_parent_uuid_idx" ON "payment_instructions_paypal_links" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "payment_instructions_paypal_links_location_idx" ON "payment_instructions_paypal_links" USING btree ("location_id");
-  CREATE UNIQUE INDEX "payment_instructions_locales_parent_id_locale_unique" ON "payment_instructions_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "payment_instructions_rels_order_idx" ON "payment_instructions_rels" USING btree ("order");
-  CREATE INDEX "payment_instructions_rels_parent_idx" ON "payment_instructions_rels" USING btree ("parent_id");
-  CREATE INDEX "payment_instructions_rels_path_idx" ON "payment_instructions_rels" USING btree ("path");
-  CREATE INDEX "payment_instructions_rels_users_id_idx" ON "payment_instructions_rels" USING btree ("users_id");
-  CREATE INDEX "_payment_instructions_v_version_methods_offered_for_order_idx" ON "_payment_instructions_v_version_methods_offered_for" USING btree ("order");
-  CREATE INDEX "_payment_instructions_v_version_methods_offered_for_parent_idx" ON "_payment_instructions_v_version_methods_offered_for" USING btree ("parent_id");
-  CREATE INDEX "_payment_instructions_v_version_methods_order_idx" ON "_payment_instructions_v_version_methods" USING btree ("_order");
-  CREATE INDEX "_payment_instructions_v_version_methods_parent_id_idx" ON "_payment_instructions_v_version_methods" USING btree ("_parent_id");
-  CREATE INDEX "_payment_instructions_v_version_methods_qr_idx" ON "_payment_instructions_v_version_methods" USING btree ("qr_id");
-  CREATE UNIQUE INDEX "_payment_instructions_v_version_methods_locales_parent_id_lo" ON "_payment_instructions_v_version_methods_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_payment_instructions_v_version_giving_ways_order_idx" ON "_payment_instructions_v_version_giving_ways" USING btree ("_order");
-  CREATE INDEX "_payment_instructions_v_version_giving_ways_parent_id_idx" ON "_payment_instructions_v_version_giving_ways" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "_payment_instructions_v_version_giving_ways_locales_parent_i" ON "_payment_instructions_v_version_giving_ways_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_payment_instructions_paypal_links_v_order_idx" ON "_payment_instructions_paypal_links_v" USING btree ("_order");
-  CREATE INDEX "_payment_instructions_paypal_links_v_parent_id_idx" ON "_payment_instructions_paypal_links_v" USING btree ("_parent_id");
-  CREATE INDEX "_payment_instructions_paypal_links_v_location_idx" ON "_payment_instructions_paypal_links_v" USING btree ("location_id");
-  CREATE INDEX "_payment_instructions_v_created_at_idx" ON "_payment_instructions_v" USING btree ("created_at");
-  CREATE INDEX "_payment_instructions_v_updated_at_idx" ON "_payment_instructions_v" USING btree ("updated_at");
-  CREATE UNIQUE INDEX "_payment_instructions_v_locales_parent_id_locale_unique" ON "_payment_instructions_v_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_payment_instructions_v_rels_order_idx" ON "_payment_instructions_v_rels" USING btree ("order");
-  CREATE INDEX "_payment_instructions_v_rels_parent_idx" ON "_payment_instructions_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_payment_instructions_v_rels_path_idx" ON "_payment_instructions_v_rels" USING btree ("path");
-  CREATE INDEX "_payment_instructions_v_rels_users_id_idx" ON "_payment_instructions_v_rels" USING btree ("users_id");
   CREATE INDEX "header_nav_items_panel_groups_items_order_idx" ON "header_nav_items_panel_groups_items" USING btree ("_order");
   CREATE INDEX "header_nav_items_panel_groups_items_parent_id_idx" ON "header_nav_items_panel_groups_items" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "header_nav_items_panel_groups_items_parent_uuid_idx" ON "header_nav_items_panel_groups_items" USING btree ("_parent_id","_uuid");
@@ -7695,26 +7378,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "footer_rels_albums_id_idx" ON "footer_rels" USING btree ("albums_id");
   CREATE INDEX "footer_rels_publications_id_idx" ON "footer_rels" USING btree ("publications_id");
   CREATE INDEX "footer_rels_events_id_idx" ON "footer_rels" USING btree ("events_id");
-  CREATE INDEX "footer_rels_users_id_idx" ON "footer_rels" USING btree ("users_id");
-  CREATE INDEX "store_settings_volume_tiers_order_idx" ON "store_settings_volume_tiers" USING btree ("_order");
-  CREATE INDEX "store_settings_volume_tiers_parent_id_idx" ON "store_settings_volume_tiers" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "store_settings_volume_tiers_parent_uuid_idx" ON "store_settings_volume_tiers" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "store_settings_shipping_rates_countries_order_idx" ON "store_settings_shipping_rates_countries" USING btree ("order");
-  CREATE INDEX "store_settings_shipping_rates_countries_parent_idx" ON "store_settings_shipping_rates_countries" USING btree ("parent_id");
-  CREATE INDEX "store_settings_shipping_rates_bands_order_idx" ON "store_settings_shipping_rates_bands" USING btree ("_order");
-  CREATE INDEX "store_settings_shipping_rates_bands_parent_id_idx" ON "store_settings_shipping_rates_bands" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "store_settings_shipping_rates_bands_parent_uuid_idx" ON "store_settings_shipping_rates_bands" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "store_settings_shipping_rates_order_idx" ON "store_settings_shipping_rates" USING btree ("_order");
-  CREATE INDEX "store_settings_shipping_rates_parent_id_idx" ON "store_settings_shipping_rates" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "store_settings_shipping_rates_parent_uuid_idx" ON "store_settings_shipping_rates" USING btree ("_parent_id","_uuid");
-  CREATE UNIQUE INDEX "store_settings_shipping_rates_locales_parent_id_locale_uniqu" ON "store_settings_shipping_rates_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "store_settings_tax_rates_order_idx" ON "store_settings_tax_rates" USING btree ("_order");
-  CREATE INDEX "store_settings_tax_rates_parent_id_idx" ON "store_settings_tax_rates" USING btree ("_parent_id");
-  CREATE UNIQUE INDEX "store_settings_tax_rates_parent_uuid_idx" ON "store_settings_tax_rates" USING btree ("_parent_id","_uuid");
-  CREATE INDEX "store_settings_rels_order_idx" ON "store_settings_rels" USING btree ("order");
-  CREATE INDEX "store_settings_rels_parent_idx" ON "store_settings_rels" USING btree ("parent_id");
-  CREATE INDEX "store_settings_rels_path_idx" ON "store_settings_rels" USING btree ("path");
-  CREATE INDEX "store_settings_rels_users_id_idx" ON "store_settings_rels" USING btree ("users_id");`)
+  CREATE INDEX "footer_rels_users_id_idx" ON "footer_rels" USING btree ("users_id");`)
 }
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
@@ -8067,24 +7731,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_meta_v" CASCADE;
   DROP TABLE "_meta_v_locales" CASCADE;
   DROP TABLE "_meta_v_rels" CASCADE;
-  DROP TABLE "payment_instructions_methods_offered_for" CASCADE;
-  DROP TABLE "payment_instructions_methods" CASCADE;
-  DROP TABLE "payment_instructions_methods_locales" CASCADE;
-  DROP TABLE "payment_instructions_giving_ways" CASCADE;
-  DROP TABLE "payment_instructions_giving_ways_locales" CASCADE;
-  DROP TABLE "payment_instructions_paypal_links" CASCADE;
-  DROP TABLE "payment_instructions" CASCADE;
-  DROP TABLE "payment_instructions_locales" CASCADE;
-  DROP TABLE "payment_instructions_rels" CASCADE;
-  DROP TABLE "_payment_instructions_v_version_methods_offered_for" CASCADE;
-  DROP TABLE "_payment_instructions_v_version_methods" CASCADE;
-  DROP TABLE "_payment_instructions_v_version_methods_locales" CASCADE;
-  DROP TABLE "_payment_instructions_v_version_giving_ways" CASCADE;
-  DROP TABLE "_payment_instructions_v_version_giving_ways_locales" CASCADE;
-  DROP TABLE "_payment_instructions_paypal_links_v" CASCADE;
-  DROP TABLE "_payment_instructions_v" CASCADE;
-  DROP TABLE "_payment_instructions_v_locales" CASCADE;
-  DROP TABLE "_payment_instructions_v_rels" CASCADE;
   DROP TABLE "header_nav_items_panel_groups_items" CASCADE;
   DROP TABLE "header_nav_items_panel_groups_items_locales" CASCADE;
   DROP TABLE "header_nav_items_panel_groups" CASCADE;
@@ -8118,14 +7764,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "footer" CASCADE;
   DROP TABLE "footer_locales" CASCADE;
   DROP TABLE "footer_rels" CASCADE;
-  DROP TABLE "store_settings_volume_tiers" CASCADE;
-  DROP TABLE "store_settings_shipping_rates_countries" CASCADE;
-  DROP TABLE "store_settings_shipping_rates_bands" CASCADE;
-  DROP TABLE "store_settings_shipping_rates" CASCADE;
-  DROP TABLE "store_settings_shipping_rates_locales" CASCADE;
-  DROP TABLE "store_settings_tax_rates" CASCADE;
-  DROP TABLE "store_settings" CASCADE;
-  DROP TABLE "store_settings_rels" CASCADE;
   DROP TABLE "payload_jobs_stats" CASCADE;
   DROP TYPE "public"."_locales";
   DROP TYPE "public"."enum_users_relationships_type";
@@ -8393,14 +8031,6 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_payload_jobs_log_state";
   DROP TYPE "public"."enum_payload_jobs_log_parent_task_slug";
   DROP TYPE "public"."enum_payload_jobs_task_slug";
-  DROP TYPE "public"."enum_payment_instructions_methods_offered_for";
-  DROP TYPE "public"."enum_payment_instructions_methods_method";
-  DROP TYPE "public"."enum_payment_instructions_methods_bank_details";
-  DROP TYPE "public"."enum_payment_instructions_giving_ways_kind";
-  DROP TYPE "public"."enum__payment_instructions_v_version_methods_offered_for";
-  DROP TYPE "public"."enum__payment_instructions_v_version_methods_method";
-  DROP TYPE "public"."enum__payment_instructions_v_version_methods_bank_details";
-  DROP TYPE "public"."enum__payment_instructions_v_version_giving_ways_kind";
   DROP TYPE "public"."enum_header_nav_items_panel_groups_items_icon";
   DROP TYPE "public"."enum_header_nav_items_panel_groups_items_link_type";
   DROP TYPE "public"."enum_header_blocks_nav_promo_link_type";
@@ -8417,7 +8047,5 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_footer_content_columns_size";
   DROP TYPE "public"."enum_footer_navigation_groups_navigation_links_link_type";
   DROP TYPE "public"."enum_footer_utility_links_link_type";
-  DROP TYPE "public"."enum_footer_social_links_link_network";
-  DROP TYPE "public"."enum_store_settings_shipping_rates_countries";
-  DROP TYPE "public"."enum_store_settings_tax_rates_country";`)
+  DROP TYPE "public"."enum_footer_social_links_link_network";`)
 }

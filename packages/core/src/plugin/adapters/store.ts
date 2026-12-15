@@ -175,7 +175,6 @@ export const withStore = (
       variants: 'public-read',
       variantTypes: 'public-read',
     },
-    globals: { 'store-settings': 'staff' },
   })
   registerPolicy(config, {
     // A disabled store sells nothing, and still deletes abandoned checkouts.
@@ -266,9 +265,6 @@ export const closeStore = (config: Config, disabled: boolean): void => {
       variantOptions: CATALOG_LIST,
       variants: PRODUCT,
       variantTypes: CATALOG_LIST,
-    },
-    globals: {
-      'store-settings': { read: BY_MANAGER, update: BY_MANAGER },
     },
   })
 }

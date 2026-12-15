@@ -475,18 +475,14 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'es') | ('en' | 'es')[];
   globals: {
     meta: Meta;
-    'payment-instructions': PaymentInstruction;
     header: Header;
     footer: Footer;
-    'store-settings': StoreSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     meta: MetaSelect<false> | MetaSelect<true>;
-    'payment-instructions': PaymentInstructionsSelect<false> | PaymentInstructionsSelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
-    'store-settings': StoreSettingsSelect<false> | StoreSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: 'en' | 'es';
@@ -5731,7 +5727,7 @@ export interface Product {
    */
   weight: number;
   /**
-   * Empty for the standard rate. A code from the tax rates in the store's settings, such as reduced or zero, taxes this product at that class's rate, or at the standard rate where the destination has none.
+   * Empty for the standard rate. A tax class the site's tax rates name, such as reduced or zero, taxes this product at that class's rate, or at the standard rate where the destination has none. The tax rates are set in the site's configuration.
    */
   taxClass?: string | null;
   /**
@@ -8260,7 +8256,169 @@ export interface Donation {
   /**
    * ISO 4217, lowercase, as the processor writes it.
    */
-  currency: 'usd' | 'eur' | 'gbp' | 'cad';
+  currency:
+    | 'aed'
+    | 'afn'
+    | 'all'
+    | 'amd'
+    | 'ang'
+    | 'aoa'
+    | 'ars'
+    | 'aud'
+    | 'awg'
+    | 'azn'
+    | 'bam'
+    | 'bbd'
+    | 'bdt'
+    | 'bgn'
+    | 'bhd'
+    | 'bif'
+    | 'bmd'
+    | 'bnd'
+    | 'bob'
+    | 'brl'
+    | 'bsd'
+    | 'btn'
+    | 'bwp'
+    | 'byn'
+    | 'bzd'
+    | 'cad'
+    | 'cdf'
+    | 'chf'
+    | 'clp'
+    | 'cny'
+    | 'cop'
+    | 'crc'
+    | 'cuc'
+    | 'cup'
+    | 'cve'
+    | 'czk'
+    | 'djf'
+    | 'dkk'
+    | 'dop'
+    | 'dzd'
+    | 'egp'
+    | 'ern'
+    | 'etb'
+    | 'eur'
+    | 'fjd'
+    | 'fkp'
+    | 'gbp'
+    | 'gel'
+    | 'ghs'
+    | 'gip'
+    | 'gmd'
+    | 'gnf'
+    | 'gtq'
+    | 'gyd'
+    | 'hkd'
+    | 'hnl'
+    | 'hrk'
+    | 'htg'
+    | 'huf'
+    | 'idr'
+    | 'ils'
+    | 'inr'
+    | 'iqd'
+    | 'irr'
+    | 'isk'
+    | 'jmd'
+    | 'jod'
+    | 'jpy'
+    | 'kes'
+    | 'kgs'
+    | 'khr'
+    | 'kmf'
+    | 'kpw'
+    | 'krw'
+    | 'kwd'
+    | 'kyd'
+    | 'kzt'
+    | 'lak'
+    | 'lbp'
+    | 'lkr'
+    | 'lrd'
+    | 'lsl'
+    | 'lyd'
+    | 'mad'
+    | 'mdl'
+    | 'mga'
+    | 'mkd'
+    | 'mmk'
+    | 'mnt'
+    | 'mop'
+    | 'mru'
+    | 'mur'
+    | 'mvr'
+    | 'mwk'
+    | 'mxn'
+    | 'myr'
+    | 'mzn'
+    | 'nad'
+    | 'ngn'
+    | 'nio'
+    | 'nok'
+    | 'npr'
+    | 'nzd'
+    | 'omr'
+    | 'pab'
+    | 'pen'
+    | 'pgk'
+    | 'php'
+    | 'pkr'
+    | 'pln'
+    | 'pyg'
+    | 'qar'
+    | 'ron'
+    | 'rsd'
+    | 'rub'
+    | 'rwf'
+    | 'sar'
+    | 'sbd'
+    | 'scr'
+    | 'sdg'
+    | 'sek'
+    | 'sgd'
+    | 'shp'
+    | 'sle'
+    | 'sll'
+    | 'sos'
+    | 'srd'
+    | 'ssp'
+    | 'stn'
+    | 'svc'
+    | 'syp'
+    | 'szl'
+    | 'thb'
+    | 'tjs'
+    | 'tmt'
+    | 'tnd'
+    | 'top'
+    | 'try'
+    | 'ttd'
+    | 'twd'
+    | 'tzs'
+    | 'uah'
+    | 'ugx'
+    | 'usd'
+    | 'uyu'
+    | 'uzs'
+    | 'ves'
+    | 'vnd'
+    | 'vuv'
+    | 'wst'
+    | 'xaf'
+    | 'xcd'
+    | 'xcg'
+    | 'xdr'
+    | 'xof'
+    | 'xpf'
+    | 'xsu'
+    | 'yer'
+    | 'zar'
+    | 'zmw'
+    | 'zwg'
+    | 'zwl';
   /**
    * From the payment plugin’s one list of payment methods, so a donation read from a bank export matches one typed in. The method is the instrument, never the processor: a donation the processor took is recorded as what paid it (a card or a wallet over one, a bank debit, PayPal, or other) and its reference is the processor’s id. Every other donation is recorded here by a person.
    */
@@ -8367,7 +8525,169 @@ export interface RecurringDonation {
    * Of the amount per charge, what the donor added to cover the processor’s fee.
    */
   coveredFee?: number | null;
-  currency: 'usd' | 'eur' | 'gbp' | 'cad';
+  currency:
+    | 'aed'
+    | 'afn'
+    | 'all'
+    | 'amd'
+    | 'ang'
+    | 'aoa'
+    | 'ars'
+    | 'aud'
+    | 'awg'
+    | 'azn'
+    | 'bam'
+    | 'bbd'
+    | 'bdt'
+    | 'bgn'
+    | 'bhd'
+    | 'bif'
+    | 'bmd'
+    | 'bnd'
+    | 'bob'
+    | 'brl'
+    | 'bsd'
+    | 'btn'
+    | 'bwp'
+    | 'byn'
+    | 'bzd'
+    | 'cad'
+    | 'cdf'
+    | 'chf'
+    | 'clp'
+    | 'cny'
+    | 'cop'
+    | 'crc'
+    | 'cuc'
+    | 'cup'
+    | 'cve'
+    | 'czk'
+    | 'djf'
+    | 'dkk'
+    | 'dop'
+    | 'dzd'
+    | 'egp'
+    | 'ern'
+    | 'etb'
+    | 'eur'
+    | 'fjd'
+    | 'fkp'
+    | 'gbp'
+    | 'gel'
+    | 'ghs'
+    | 'gip'
+    | 'gmd'
+    | 'gnf'
+    | 'gtq'
+    | 'gyd'
+    | 'hkd'
+    | 'hnl'
+    | 'hrk'
+    | 'htg'
+    | 'huf'
+    | 'idr'
+    | 'ils'
+    | 'inr'
+    | 'iqd'
+    | 'irr'
+    | 'isk'
+    | 'jmd'
+    | 'jod'
+    | 'jpy'
+    | 'kes'
+    | 'kgs'
+    | 'khr'
+    | 'kmf'
+    | 'kpw'
+    | 'krw'
+    | 'kwd'
+    | 'kyd'
+    | 'kzt'
+    | 'lak'
+    | 'lbp'
+    | 'lkr'
+    | 'lrd'
+    | 'lsl'
+    | 'lyd'
+    | 'mad'
+    | 'mdl'
+    | 'mga'
+    | 'mkd'
+    | 'mmk'
+    | 'mnt'
+    | 'mop'
+    | 'mru'
+    | 'mur'
+    | 'mvr'
+    | 'mwk'
+    | 'mxn'
+    | 'myr'
+    | 'mzn'
+    | 'nad'
+    | 'ngn'
+    | 'nio'
+    | 'nok'
+    | 'npr'
+    | 'nzd'
+    | 'omr'
+    | 'pab'
+    | 'pen'
+    | 'pgk'
+    | 'php'
+    | 'pkr'
+    | 'pln'
+    | 'pyg'
+    | 'qar'
+    | 'ron'
+    | 'rsd'
+    | 'rub'
+    | 'rwf'
+    | 'sar'
+    | 'sbd'
+    | 'scr'
+    | 'sdg'
+    | 'sek'
+    | 'sgd'
+    | 'shp'
+    | 'sle'
+    | 'sll'
+    | 'sos'
+    | 'srd'
+    | 'ssp'
+    | 'stn'
+    | 'svc'
+    | 'syp'
+    | 'szl'
+    | 'thb'
+    | 'tjs'
+    | 'tmt'
+    | 'tnd'
+    | 'top'
+    | 'try'
+    | 'ttd'
+    | 'twd'
+    | 'tzs'
+    | 'uah'
+    | 'ugx'
+    | 'usd'
+    | 'uyu'
+    | 'uzs'
+    | 'ves'
+    | 'vnd'
+    | 'vuv'
+    | 'wst'
+    | 'xaf'
+    | 'xcd'
+    | 'xcg'
+    | 'xdr'
+    | 'xof'
+    | 'xpf'
+    | 'xsu'
+    | 'yer'
+    | 'zar'
+    | 'zmw'
+    | 'zwg'
+    | 'zwl';
   interval: 'month' | 'year';
   /**
    * As the processor reports it, in its own words.
@@ -12340,10 +12660,6 @@ export interface Meta {
    */
   siteTwitterHandle?: string | null;
   /**
-   * Used as the outgoing "from" address for transactional email.
-   */
-  contactEmail?: string | null;
-  /**
    * Fallback social-share (Open Graph) image for pages/posts that do not set their own.
    */
   defaultOgImage?: (string | null) | Media;
@@ -12363,144 +12679,6 @@ export interface Meta {
     relationTo: 'users';
     value: string | User;
   } | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Where people send money that does not go through the card processor. A method with no row is not offered.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-instructions".
- */
-export interface PaymentInstruction {
-  id: string;
-  methods?:
-    | {
-        method: 'cash' | 'check' | 'bank-transfer' | 'zelle' | 'paypal' | 'other';
-        /**
-         * What this way to pay is offered for. Left empty, everything: a PayPal donate button is for donations, not for a stay.
-         */
-        offeredFor?: ('donations' | 'bookings' | 'orders')[] | null;
-        /**
-         * Whom a check is made out to. Left empty, the legal name of the main location’s legal entity.
-         */
-        payee?: string | null;
-        /**
-         * Where a check is mailed, one line of the address per line. Left empty, that legal entity’s mailing address.
-         */
-        mailTo?: string | null;
-        /**
-         * The email address or phone number Zelle payments go to.
-         */
-        handle?: string | null;
-        /**
-         * The name the payer’s bank will show for that address, so they know they have the right one.
-         */
-        recipientName?: string | null;
-        /**
-         * What this way to pay is called, as a person reads it.
-         */
-        name?: string | null;
-        /**
-         * Where a person pays, or reads more.
-         */
-        link?: string | null;
-        /**
-         * A code to scan, as the bank’s or PayPal’s app gives it.
-         */
-        qr?: (string | null) | Media;
-        /**
-         * A routing and account number on a public page is what check and debit fraud starts from. Publish them only if the organization has decided to.
-         */
-        bankDetails?: ('on-request' | 'published') | null;
-        /**
-         * Whom to ask for the details: an email address or a phone.
-         */
-        contact?: string | null;
-        accountName?: string | null;
-        bankName?: string | null;
-        routingNumber?: string | null;
-        accountNumber?: string | null;
-        swift?: string | null;
-        /**
-         * Where cash is taken, as a sentence ("At the office, Tuesday to Sunday"). Left empty, "Pay in cash when you come."
-         */
-        where?: string | null;
-        /**
-         * One short remark of your own, per language ("No fee reaches us this way", "Allow five days"). Everything else the site words itself, in every language.
-         */
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Who last changed where money is sent. Set by the site.
-   */
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  /**
-   * The give page offers a donor giving by card or bank account a box, unticked, to add the processor’s fee so the whole of their gift arrives. What they add is part of their donation and of its receipt. Enter your card rates as the processor’s dashboard shows them: a nonprofit rate once it is granted.
-   */
-  processingFee?: {
-    offered?: boolean | null;
-    /**
-     * 2.9 for 2.9%.
-     */
-    percent?: number | null;
-    /**
-     * In the smallest unit of the currency: 30 for £0.30.
-     */
-    fixed?: number | null;
-    /**
-     * What the processor takes on top for a recurring charge: Stripe Billing’s 0.7%.
-     */
-    recurringPercent?: number | null;
-  };
-  /**
-   * A few words of the organization’s own at the top of the give page, per language. The only free text on it: everything else the site words itself.
-   */
-  givingIntroduction?: string | null;
-  /**
-   * Ways to give that are not ways to pay. Shown on the give page after the ways to pay above that are offered for donations.
-   */
-  givingWays?:
-    | {
-        kind: 'employer-matching' | 'giving-platform' | 'securities' | 'bequest';
-        /**
-         * The platform’s name: where the organization is listed for matching (Benevity), or the giving platform (left empty, PayPal Giving Fund).
-         */
-        name?: string | null;
-        link?: string | null;
-        /**
-         * Whom to ask: an email address or a phone.
-         */
-        contact?: string | null;
-        /**
-         * One short remark of your own, per language.
-         */
-        note?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Where a location has a PayPal button of its own, a donation for that location is sent to it; every other donation to the PayPal row above.
-   */
-  paypalByLocation?:
-    | {
-        /**
-         * The location whose donations go to this link.
-         */
-        location: string | Location;
-        link: string;
-        id?: string | null;
-      }[]
-    | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -12934,592 +13112,6 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "store-settings".
- */
-export interface StoreSetting {
-  id: string;
-  /**
-   * A storewide discount by order size: the highest tier a cart's subtotal reaches applies to the whole order, once. Amounts in the smallest unit of the currency.
-   */
-  volumeTiers?:
-    | {
-        /**
-         * Subtotal from which this tier applies.
-         */
-        threshold: number;
-        percent: number;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * One rate per destination group. A rate that names no countries covers everywhere else. The cart's weight picks the band; a cart heavier than the last band cannot be shipped there.
-   */
-  shippingRates?:
-    | {
-        /**
-         * Shown to the customer as the shipping line, e.g. "Standard post".
-         */
-        label: string;
-        /**
-         * The countries this rate covers. Leave empty for the rate that covers every other country.
-         */
-        countries?:
-          | (
-              | 'AF'
-              | 'AX'
-              | 'AL'
-              | 'DZ'
-              | 'AS'
-              | 'AD'
-              | 'AO'
-              | 'AI'
-              | 'AQ'
-              | 'AG'
-              | 'AR'
-              | 'AM'
-              | 'AW'
-              | 'AU'
-              | 'AT'
-              | 'AZ'
-              | 'BS'
-              | 'BH'
-              | 'BD'
-              | 'BB'
-              | 'BY'
-              | 'BE'
-              | 'BZ'
-              | 'BJ'
-              | 'BM'
-              | 'BT'
-              | 'BO'
-              | 'BA'
-              | 'BW'
-              | 'BV'
-              | 'BR'
-              | 'IO'
-              | 'VG'
-              | 'BN'
-              | 'BG'
-              | 'BF'
-              | 'BI'
-              | 'KH'
-              | 'CM'
-              | 'CA'
-              | 'CV'
-              | 'BQ'
-              | 'KY'
-              | 'CF'
-              | 'TD'
-              | 'CL'
-              | 'CN'
-              | 'CX'
-              | 'CC'
-              | 'CO'
-              | 'KM'
-              | 'CG'
-              | 'CD'
-              | 'CK'
-              | 'CR'
-              | 'CI'
-              | 'HR'
-              | 'CU'
-              | 'CW'
-              | 'CY'
-              | 'CZ'
-              | 'DK'
-              | 'DJ'
-              | 'DM'
-              | 'DO'
-              | 'EC'
-              | 'EG'
-              | 'SV'
-              | 'GQ'
-              | 'ER'
-              | 'EE'
-              | 'SZ'
-              | 'ET'
-              | 'FK'
-              | 'FO'
-              | 'FJ'
-              | 'FI'
-              | 'FR'
-              | 'GF'
-              | 'PF'
-              | 'TF'
-              | 'GA'
-              | 'GM'
-              | 'GE'
-              | 'DE'
-              | 'GH'
-              | 'GI'
-              | 'GR'
-              | 'GL'
-              | 'GD'
-              | 'GP'
-              | 'GU'
-              | 'GT'
-              | 'GG'
-              | 'GN'
-              | 'GW'
-              | 'GY'
-              | 'HT'
-              | 'HM'
-              | 'HN'
-              | 'HK'
-              | 'HU'
-              | 'IS'
-              | 'IN'
-              | 'ID'
-              | 'IR'
-              | 'IQ'
-              | 'IE'
-              | 'IM'
-              | 'IL'
-              | 'IT'
-              | 'JM'
-              | 'JP'
-              | 'JE'
-              | 'JO'
-              | 'KZ'
-              | 'KE'
-              | 'KI'
-              | 'XK'
-              | 'KW'
-              | 'KG'
-              | 'LA'
-              | 'LV'
-              | 'LB'
-              | 'LS'
-              | 'LR'
-              | 'LY'
-              | 'LI'
-              | 'LT'
-              | 'LU'
-              | 'MO'
-              | 'MG'
-              | 'MW'
-              | 'MY'
-              | 'MV'
-              | 'ML'
-              | 'MT'
-              | 'MH'
-              | 'MQ'
-              | 'MR'
-              | 'MU'
-              | 'YT'
-              | 'MX'
-              | 'FM'
-              | 'MD'
-              | 'MC'
-              | 'MN'
-              | 'ME'
-              | 'MS'
-              | 'MA'
-              | 'MZ'
-              | 'MM'
-              | 'NA'
-              | 'NR'
-              | 'NP'
-              | 'NL'
-              | 'NC'
-              | 'NZ'
-              | 'NI'
-              | 'NE'
-              | 'NG'
-              | 'NU'
-              | 'NF'
-              | 'KP'
-              | 'MK'
-              | 'MP'
-              | 'NO'
-              | 'OM'
-              | 'PK'
-              | 'PW'
-              | 'PS'
-              | 'PA'
-              | 'PG'
-              | 'PY'
-              | 'PE'
-              | 'PH'
-              | 'PN'
-              | 'PL'
-              | 'PT'
-              | 'PR'
-              | 'QA'
-              | 'RE'
-              | 'RO'
-              | 'RU'
-              | 'RW'
-              | 'WS'
-              | 'SM'
-              | 'ST'
-              | 'SA'
-              | 'SN'
-              | 'RS'
-              | 'SC'
-              | 'SL'
-              | 'SG'
-              | 'SX'
-              | 'SK'
-              | 'SI'
-              | 'SB'
-              | 'SO'
-              | 'ZA'
-              | 'GS'
-              | 'KR'
-              | 'SS'
-              | 'ES'
-              | 'LK'
-              | 'BL'
-              | 'SH'
-              | 'KN'
-              | 'LC'
-              | 'MF'
-              | 'PM'
-              | 'VC'
-              | 'SD'
-              | 'SR'
-              | 'SJ'
-              | 'SE'
-              | 'CH'
-              | 'SY'
-              | 'TW'
-              | 'TJ'
-              | 'TZ'
-              | 'TH'
-              | 'TL'
-              | 'TG'
-              | 'TK'
-              | 'TO'
-              | 'TT'
-              | 'TN'
-              | 'TR'
-              | 'TM'
-              | 'TC'
-              | 'TV'
-              | 'UM'
-              | 'VI'
-              | 'UG'
-              | 'UA'
-              | 'AE'
-              | 'GB'
-              | 'US'
-              | 'UY'
-              | 'UZ'
-              | 'VU'
-              | 'VA'
-              | 'VE'
-              | 'VN'
-              | 'WF'
-              | 'EH'
-              | 'YE'
-              | 'ZM'
-              | 'ZW'
-            )[]
-          | null;
-        /**
-         * Ships free when the discounted subtotal reaches this amount. Leave empty for no free shipping.
-         */
-        freeAbove?: number | null;
-        /**
-         * Each band is an upper weight bound in grams and a flat amount.
-         */
-        bands: {
-          /**
-           * Up to this many grams.
-           */
-          upTo: number;
-          amount: number;
-          id?: string | null;
-        }[];
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Tick when your prices already include tax, as is usual where prices are shown with VAT. The tax is then taken out of the prices for the order's tax line instead of being added to them.
-   */
-  pricesIncludeTax?: boolean | null;
-  /**
-   * A rate by the order's destination: the pickup location's country and region, or the shipping address's, and by tax class for products that name one. Unmatched destinations are taxed at 0%.
-   */
-  taxRates?:
-    | {
-        country:
-          | 'AF'
-          | 'AX'
-          | 'AL'
-          | 'DZ'
-          | 'AS'
-          | 'AD'
-          | 'AO'
-          | 'AI'
-          | 'AQ'
-          | 'AG'
-          | 'AR'
-          | 'AM'
-          | 'AW'
-          | 'AU'
-          | 'AT'
-          | 'AZ'
-          | 'BS'
-          | 'BH'
-          | 'BD'
-          | 'BB'
-          | 'BY'
-          | 'BE'
-          | 'BZ'
-          | 'BJ'
-          | 'BM'
-          | 'BT'
-          | 'BO'
-          | 'BA'
-          | 'BW'
-          | 'BV'
-          | 'BR'
-          | 'IO'
-          | 'VG'
-          | 'BN'
-          | 'BG'
-          | 'BF'
-          | 'BI'
-          | 'KH'
-          | 'CM'
-          | 'CA'
-          | 'CV'
-          | 'BQ'
-          | 'KY'
-          | 'CF'
-          | 'TD'
-          | 'CL'
-          | 'CN'
-          | 'CX'
-          | 'CC'
-          | 'CO'
-          | 'KM'
-          | 'CG'
-          | 'CD'
-          | 'CK'
-          | 'CR'
-          | 'CI'
-          | 'HR'
-          | 'CU'
-          | 'CW'
-          | 'CY'
-          | 'CZ'
-          | 'DK'
-          | 'DJ'
-          | 'DM'
-          | 'DO'
-          | 'EC'
-          | 'EG'
-          | 'SV'
-          | 'GQ'
-          | 'ER'
-          | 'EE'
-          | 'SZ'
-          | 'ET'
-          | 'FK'
-          | 'FO'
-          | 'FJ'
-          | 'FI'
-          | 'FR'
-          | 'GF'
-          | 'PF'
-          | 'TF'
-          | 'GA'
-          | 'GM'
-          | 'GE'
-          | 'DE'
-          | 'GH'
-          | 'GI'
-          | 'GR'
-          | 'GL'
-          | 'GD'
-          | 'GP'
-          | 'GU'
-          | 'GT'
-          | 'GG'
-          | 'GN'
-          | 'GW'
-          | 'GY'
-          | 'HT'
-          | 'HM'
-          | 'HN'
-          | 'HK'
-          | 'HU'
-          | 'IS'
-          | 'IN'
-          | 'ID'
-          | 'IR'
-          | 'IQ'
-          | 'IE'
-          | 'IM'
-          | 'IL'
-          | 'IT'
-          | 'JM'
-          | 'JP'
-          | 'JE'
-          | 'JO'
-          | 'KZ'
-          | 'KE'
-          | 'KI'
-          | 'XK'
-          | 'KW'
-          | 'KG'
-          | 'LA'
-          | 'LV'
-          | 'LB'
-          | 'LS'
-          | 'LR'
-          | 'LY'
-          | 'LI'
-          | 'LT'
-          | 'LU'
-          | 'MO'
-          | 'MG'
-          | 'MW'
-          | 'MY'
-          | 'MV'
-          | 'ML'
-          | 'MT'
-          | 'MH'
-          | 'MQ'
-          | 'MR'
-          | 'MU'
-          | 'YT'
-          | 'MX'
-          | 'FM'
-          | 'MD'
-          | 'MC'
-          | 'MN'
-          | 'ME'
-          | 'MS'
-          | 'MA'
-          | 'MZ'
-          | 'MM'
-          | 'NA'
-          | 'NR'
-          | 'NP'
-          | 'NL'
-          | 'NC'
-          | 'NZ'
-          | 'NI'
-          | 'NE'
-          | 'NG'
-          | 'NU'
-          | 'NF'
-          | 'KP'
-          | 'MK'
-          | 'MP'
-          | 'NO'
-          | 'OM'
-          | 'PK'
-          | 'PW'
-          | 'PS'
-          | 'PA'
-          | 'PG'
-          | 'PY'
-          | 'PE'
-          | 'PH'
-          | 'PN'
-          | 'PL'
-          | 'PT'
-          | 'PR'
-          | 'QA'
-          | 'RE'
-          | 'RO'
-          | 'RU'
-          | 'RW'
-          | 'WS'
-          | 'SM'
-          | 'ST'
-          | 'SA'
-          | 'SN'
-          | 'RS'
-          | 'SC'
-          | 'SL'
-          | 'SG'
-          | 'SX'
-          | 'SK'
-          | 'SI'
-          | 'SB'
-          | 'SO'
-          | 'ZA'
-          | 'GS'
-          | 'KR'
-          | 'SS'
-          | 'ES'
-          | 'LK'
-          | 'BL'
-          | 'SH'
-          | 'KN'
-          | 'LC'
-          | 'MF'
-          | 'PM'
-          | 'VC'
-          | 'SD'
-          | 'SR'
-          | 'SJ'
-          | 'SE'
-          | 'CH'
-          | 'SY'
-          | 'TW'
-          | 'TJ'
-          | 'TZ'
-          | 'TH'
-          | 'TL'
-          | 'TG'
-          | 'TK'
-          | 'TO'
-          | 'TT'
-          | 'TN'
-          | 'TR'
-          | 'TM'
-          | 'TC'
-          | 'TV'
-          | 'UM'
-          | 'VI'
-          | 'UG'
-          | 'UA'
-          | 'AE'
-          | 'GB'
-          | 'US'
-          | 'UY'
-          | 'UZ'
-          | 'VU'
-          | 'VA'
-          | 'VE'
-          | 'VN'
-          | 'WF'
-          | 'EH'
-          | 'YE'
-          | 'ZM'
-          | 'ZW';
-        /**
-         * The code of a state or province, where the country needs one; leave empty for the whole country.
-         */
-        region?: string | null;
-        /**
-         * Empty for the standard rate. A code such as reduced or zero makes this the rate for products of that tax class.
-         */
-        taxClass?: string | null;
-        percent: number;
-        id?: string | null;
-      }[]
-    | null;
-  createdBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedBy?: {
-    relationTo: 'users';
-    value: string | User;
-  } | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -13545,72 +13137,11 @@ export interface MetaSelect<T extends boolean = true> {
   siteNameShort?: T;
   siteDescription?: T;
   siteTwitterHandle?: T;
-  contactEmail?: T;
   defaultOgImage?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
   createdBy?: T;
   updatedBy?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payment-instructions_select".
- */
-export interface PaymentInstructionsSelect<T extends boolean = true> {
-  methods?:
-    | T
-    | {
-        method?: T;
-        offeredFor?: T;
-        payee?: T;
-        mailTo?: T;
-        handle?: T;
-        recipientName?: T;
-        name?: T;
-        link?: T;
-        qr?: T;
-        bankDetails?: T;
-        contact?: T;
-        accountName?: T;
-        bankName?: T;
-        routingNumber?: T;
-        accountNumber?: T;
-        swift?: T;
-        where?: T;
-        note?: T;
-        id?: T;
-      };
-  updatedBy?: T;
-  createdBy?: T;
-  processingFee?:
-    | T
-    | {
-        offered?: T;
-        percent?: T;
-        fixed?: T;
-        recurringPercent?: T;
-      };
-  givingIntroduction?: T;
-  givingWays?:
-    | T
-    | {
-        kind?: T;
-        name?: T;
-        link?: T;
-        contact?: T;
-        note?: T;
-        id?: T;
-      };
-  paypalByLocation?:
-    | T
-    | {
-        location?: T;
-        link?: T;
-        id?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -13772,49 +13303,6 @@ export interface FooterSelect<T extends boolean = true> {
   updatedBy?: T;
   sourceUpdatedAt?: T;
   localeSyncedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "store-settings_select".
- */
-export interface StoreSettingsSelect<T extends boolean = true> {
-  volumeTiers?:
-    | T
-    | {
-        threshold?: T;
-        percent?: T;
-        id?: T;
-      };
-  shippingRates?:
-    | T
-    | {
-        label?: T;
-        countries?: T;
-        freeAbove?: T;
-        bands?:
-          | T
-          | {
-              upTo?: T;
-              amount?: T;
-              id?: T;
-            };
-        id?: T;
-      };
-  pricesIncludeTax?: T;
-  taxRates?:
-    | T
-    | {
-        country?: T;
-        region?: T;
-        taxClass?: T;
-        percent?: T;
-        id?: T;
-      };
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

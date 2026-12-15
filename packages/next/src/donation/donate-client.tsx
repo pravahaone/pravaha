@@ -52,11 +52,6 @@ import {
 } from '@pravahaone/ui/components/ui/alert'
 import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
 
-// Placeholder presets, in cents. Free to change at any time, not a
-// schema decision (nothing stores "the presets," only whatever amount a
-// donor actually submits).
-const PRESET_AMOUNTS = [2500, 5000, 10000, 25000]
-
 // Trimmed to just what this banner shows: `ui/recurring-donation-section.tsx`'s
 // own `RecurringDonation` type also carries `id`/`processor` for its
 // Manage button, which this file has no use for.
@@ -116,6 +111,7 @@ const CardForm = ({
   donationFor,
   feeRates,
   locale,
+  presetAmounts,
 }: {
   /** What the form asks in; a recurring gift in another currency is the portal's. */
   currency: string
@@ -124,6 +120,8 @@ const CardForm = ({
   /** The rates a donor may cover the fee at; `null` where it is not offered. */
   feeRates: null | ProcessingFeeRates
   locale: string
+  /** The amounts offered, in whole units of `currency`. */
+  presetAmounts: readonly number[]
 }) => {
   const t = useTranslations('donation.donate')
   const formatAs = useFormattingLocale()
@@ -136,9 +134,10 @@ const CardForm = ({
   const searchParams = useSearchParams()
   const canceled = searchParams.get('canceled') === '1'
   const units = minorUnitsOf(currency)
+  // The site's amounts in the smallest unit, as the form keeps an amount.
+  const presets = presetAmounts.map((amount) => amount * units)
   const asked = askedFor(searchParams, units)
-  const askedPreset =
-    asked.amount !== null && PRESET_AMOUNTS.includes(asked.amount)
+  const askedPreset = asked.amount !== null && presets.includes(asked.amount)
 
   // The browser is on its way to the checkout: the button says so.
   const [leaving, setLeaving] = useState(false)
@@ -156,7 +155,7 @@ const CardForm = ({
   // is sent back to, so the four are one form.
   const form = usePravahaForm({
     defaultValues: {
-      amountCents: askedPreset ? asked.amount : PRESET_AMOUNTS[1]!,
+      amountCents: askedPreset ? asked.amount : (presets[1] ?? presets[0]!),
       coverFee: asked.coverFee,
       customAmount:
         asked.amount !== null && !askedPreset
@@ -288,7 +287,7 @@ const CardForm = ({
               role="group"
               aria-label={t('amount')}
             >
-              {PRESET_AMOUNTS.map((preset) => {
+              {presets.map((preset) => {
                 const chosen = !customAmount && field.state.value === preset
                 return (
                   <Button
@@ -453,10 +452,13 @@ const ReportGift = ({
 export const DonateClient = ({
   currency,
   locale,
+  presetAmounts,
 }: {
   /** The plugin's currency (`donationOptions(payload).currency`), which the form asks in. */
   currency: string
   locale: string
+  /** The plugin's `presetAmounts`, in whole units of `currency`. */
+  presetAmounts: readonly number[]
 }) => {
   const t = useTranslations('donation.donate')
   const searchParams = useSearchParams()
@@ -528,6 +530,7 @@ export const DonateClient = ({
           key={hydrated ? 'live' : 'prerendered'}
           feeRates={said?.processingFee ?? null}
           locale={locale}
+          presetAmounts={presetAmounts}
         />
       </section>
 

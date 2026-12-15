@@ -33,19 +33,21 @@ export const generateDonateMetadata = pageMetadata('donation.pages', 'donate', {
 
 /**
  * The form, behind a static shell: identity and form state resolve in the
- * browser, and only the plugin's currency comes from the server.
+ * browser, and only the plugin's currency and amounts come from the server.
  * `DonateClient` reads `?canceled=1`, so it sits in a Suspense boundary
  * Next asks of a prerendered page that does.
  */
 export async function DonatePage({ config, params }: ViewArgs) {
   const locale = await localeIn(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
+  const { currency, presetAmounts } = donationOptions(await config)
 
   return (
     <Suspense fallback={<p className="text-sm opacity-70">{t('loading')}</p>}>
       <DonateClient
-        currency={donationOptions(await config).currency}
+        currency={currency}
         locale={locale}
+        presetAmounts={presetAmounts}
       />
     </Suspense>
   )

@@ -13,7 +13,7 @@ test.describe('the store, by who is asking', () => {
     await auth.cleanup()
   })
 
-  test('a merchandiser keeps the catalog and reads no order, coupon or setting', async ({
+  test('a merchandiser keeps the catalog and reads no order or coupon', async ({
     context,
     page,
   }) => {
@@ -25,9 +25,6 @@ test.describe('the store, by who is asking', () => {
     const drafts = await page.request.get('/api/products?draft=true&limit=1')
     expect(drafts.ok()).toBeTruthy()
     expect((await page.request.get('/api/coupons')).status()).toBe(403)
-    expect(
-      (await page.request.get('/api/globals/store-settings')).status(),
-    ).toBe(403)
     const orders = await page.request.get('/api/orders?limit=1')
     expect(orders.ok()).toBeTruthy()
     expect((await orders.json()).totalDocs).toBe(0)
