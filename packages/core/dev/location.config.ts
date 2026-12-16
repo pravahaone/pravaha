@@ -22,9 +22,9 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the location plugin, in `tree` mode, beside the content it
- * extends: what the platform registers for it. Its own Postgres schema in
- * core's database, so it never pushes over `payload.config.ts`.
+ * Core with the location module, with `pages` set to `'tree'`, beside the
+ * content it extends: what the platform registers for it. Its own Postgres
+ * schema in core's database, so it never pushes over `payload.config.ts`.
  */
 export default buildConfig({
   db: postgresAdapter({

@@ -9,14 +9,17 @@ import {
   type PayloadRequest,
 } from 'payload'
 
-/** Writes bytes over one object in the bucket a collection's direct uploads go to. */
+/**
+ * A function that writes bytes over one object in the bucket a collection's
+ * direct uploads go to.
+ */
 export type WriteObject = (
   key: string,
   body: Buffer,
   contentType: string,
 ) => Promise<unknown>
 
-/** Deletes one object from that bucket. */
+/** A function that deletes one object from that bucket. */
 export type RemoveObject = (key: string) => Promise<unknown>
 
 /**
@@ -45,7 +48,10 @@ const readUploadContents = async (file: UploadedFile): Promise<Buffer> => {
   return file.data
 }
 
-/** Sharp's format for the bytes, AVIF told apart from HEIC (both are HEIF). */
+/**
+ * Returns Sharp's format for the bytes, AVIF told apart from HEIC (both are
+ * HEIF).
+ */
 const getImageFormat = async (input: Buffer): Promise<string | undefined> => {
   try {
     const { compression, format } = await sharp(input).metadata()
@@ -57,10 +63,10 @@ const getImageFormat = async (input: Buffer): Promise<string | undefined> => {
 }
 
 /**
- * The upload, turned upright and stripped of what its camera wrote (the
+ * Returns the upload, turned upright and stripped of what its camera wrote (the
  * place it was taken, the device, the time), at its own size and with its
  * color profile; a GIF keeps its frames, and an SVG loses its `metadata`
- * elements. None where its bytes are not an image Sharp re-encodes.
+ * elements; undefined where its bytes are not an image Sharp re-encodes.
  */
 export const stripImageMetadata = async (
   input: Buffer,
@@ -83,11 +89,11 @@ export const stripImageMetadata = async (
 }
 
 /**
- * Before Payload keeps any copy of an upload, the image as cleaned: Payload
- * stores the source of every upload as its `original`, before any
- * transformer runs, so the request's file is replaced, and a direct
- * upload's object, which Payload keeps as that original, is written over
- * in the bucket (`write`).
+ * Returns the hook that puts the cleaned image in place of an upload before
+ * Payload keeps any copy of it. Payload stores the source of every upload as
+ * its `original`, before any transformer runs, so the request's file is
+ * replaced, and a direct upload's object, which Payload keeps as that
+ * original, is written over in the bucket (`write`).
  */
 const cleanUpload =
   (write?: WriteObject, remove?: RemoveObject): CollectionBeforeOperationHook =>
@@ -138,7 +144,8 @@ const cleanUpload =
   }
 
 /**
- * An upload collection whose images are cleaned before Payload keeps them: every copy it stores, the original included, carries no
+ * Returns an upload collection whose images are cleaned before Payload keeps
+ * them: every copy it stores, the original included, carries no
  * EXIF, XMP or IPTC. `write` is how a direct upload's object in the bucket
  * is replaced; without it, the collection takes no direct uploads.
  */

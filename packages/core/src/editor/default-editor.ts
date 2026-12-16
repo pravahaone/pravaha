@@ -21,26 +21,24 @@ import {
 } from './languages'
 
 /**
- * The site-wide default editor, for every rich-text field without its own.
+ * Returns the sitewide default editor, for every rich-text field without its
+ * own.
  *
- * Headings `h2`–`h4` are enabled: Lexical can only parse node types its
- * features register, while nothing stops a heading being written to a field
- * by the seed, the API or a paste: a field without the feature accepts
- * content it can never open again. `h1` is excluded because the document
- * title owns it. A field that must not allow headings declares its own
- * editor.
- *
- * A run of text may be marked with its language, where the site lists
- * languages, so a run in another language carries `lang` on the site.
- *
- * @param linkCollections The collections an internal link may point at.
- * @param languages The languages a run may be marked in; none offers no mark.
+ * Headings `h2`–`h4` are on: Lexical parses only the nodes its features
+ * register, and a heading can arrive from the seed, the API or a paste, so a
+ * field without the feature could not open its own content again. `h1` is
+ * the document title's. A run of text may be marked with its language.
  */
 export const defaultEditor = ({
   languages = MARKED_LANGUAGES,
   linkCollections,
 }: {
+  /**
+   * The languages a run may be marked in; none offers no mark.
+   * @default []
+   */
   languages?: readonly MarkedLanguage[]
+  /** The collections an internal link may point at. */
   linkCollections: CollectionSlug[]
 }) =>
   lexicalEditor({

@@ -5,8 +5,9 @@ import { describeConfig, formatConfigReport } from '../env'
 import { requirePravahaRegistry } from '../plugin/registry'
 
 /**
- * `payload config:show`: the effective environment-backed configuration of
- * this shell, with the source of every value. Reads the config without
+ * The `payload config:show` command, which prints the effective
+ * environment-backed configuration of this shell, with the source of every
+ * value. Reads the config without
  * connecting to the database, so it works when the database is the problem.
  * A hosting platform injects variables a local run cannot see; for a
  * site the boot log is the source of truth. `--json` returns the

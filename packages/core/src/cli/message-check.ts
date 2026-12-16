@@ -1,13 +1,13 @@
-// What every language of a set of message files is held to against its
-// English: the same keys, the same ICU arguments, messages that compile.
-// Self-contained, with no relative import, so the repository's
-// `check-locales` loads it straight from source as `locales:check` does
-// from the package.
+// No relative import: the repository's `check-locales` loads this file
+// straight from source.
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import IntlMessageFormat from 'intl-messageformat'
 
-/** The parser's element types, as `@formatjs/icu-messageformat-parser` numbers them. */
+/**
+ * The parser's element types, as `@formatjs/icu-messageformat-parser` numbers
+ * them.
+ */
 const TYPE = {
   argument: 1,
   number: 2,
@@ -28,7 +28,7 @@ type Element = {
 const parse = (message: string): Element[] =>
   new IntlMessageFormat(message, 'en').getAst() as unknown as Element[]
 
-/** Every leaf, keyed by its path; arrays index like objects. */
+/** Returns every leaf, keyed by its path; arrays index like objects. */
 const flatten = (
   value: unknown,
   prefix = '',
@@ -46,7 +46,10 @@ const flatten = (
   return out
 }
 
-/** The argument names a message uses, plural and select branches included. */
+/**
+ * Returns the argument names a message uses, plural and select branches
+ * included.
+ */
 const getArguments = (ast: Element[], out = new Set<string>()): Set<string> => {
   for (const element of ast) {
     if (
@@ -70,16 +73,16 @@ const getArguments = (ast: Element[], out = new Set<string>()): Set<string> => {
 }
 
 /**
- * A proper noun or a symbol reads the same in every language, and so does a
- * message that is only its arguments and punctuation (`{method}:`): an
- * argument's name is not text anyone reads.
+ * Returns whether a message reads the same in every language: a proper noun
+ * or a symbol, or a message that is only its arguments and punctuation
+ * (`{method}:`), since an argument's name is not text anyone reads.
  */
 const sameEverywhere = (value: string): boolean =>
   !/\p{L}/u.test(value.replace(/\{\s*\w+\s*\}/g, '')) ||
   /^[A-Z][A-Za-z]*$/.test(value)
 
 /**
- * What is wrong with one language's messages against English: a key of
+ * Returns what is wrong with one language's messages against English: a key of
  * English that neither `messages` nor `shipped` (what the packages ship in
  * that language) has, a key English lacks, a message that does not
  * compile, and arguments other than English's. With `notEnglish`, a
@@ -137,14 +140,14 @@ export const checkMessages = (
   return findings
 }
 
-/** The messages of a JSON file. */
+/** Returns the messages of a JSON file. */
 export const readMessages = (file: string): object =>
   JSON.parse(readFileSync(file, 'utf8')) as object
 
 /**
- * A package's message directory: `en.json`, required, whose every message
- * compiles, and each other language beside it held to it, a copy of the
- * English text included.
+ * Returns what is wrong with a package's message directory: `en.json` is
+ * required and every message in it must compile, and each other language
+ * beside it is held to it, a copy of the English text included.
  */
 export const checkMessageDir = (dir: string): string[] => {
   const files = readdirSync(dir).filter((file) => file.endsWith('.json'))

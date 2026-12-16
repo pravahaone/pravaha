@@ -6,7 +6,7 @@ import type { PravahaConfig } from '../config'
 import { META_SLUG } from '../slugs'
 
 /**
- * The site as the messaging plugin takes it: the name from the `meta`
+ * Returns the site as the messaging module takes it: the name from the `meta`
  * global, read at send time in the message's locale so an editor's rename
  * reaches the next message; the contact address the site's configuration
  * names (`site.contactEmail`); and the look the site's theme gives mail at

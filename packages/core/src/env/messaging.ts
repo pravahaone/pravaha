@@ -8,10 +8,6 @@ import type {
   ConfigWarning,
 } from './report'
 
-// The report on the variables a Pravaha site builds its delivery
-// adapters from in its `src/adapters/delivery.ts`, read beside the options
-// messaging resolved.
-
 const EMAIL_ADAPTER_VAR = 'EMAIL_ADAPTER'
 const RESEND_API_KEY_VAR = 'RESEND_API_KEY'
 const SMTP_HOST_VAR = 'SMTP_HOST'
@@ -29,7 +25,10 @@ const TWILIO_AUTH_TOKEN_VAR = 'TWILIO_AUTH_TOKEN'
 const TWILIO_FROM_VAR = 'TWILIO_FROM'
 const TWILIO_MESSAGING_SERVICE_SID_VAR = 'TWILIO_MESSAGING_SERVICE_SID'
 
-/** The adapters `EMAIL_ADAPTER` may name; unset means Resend when its key is there, none otherwise. */
+/**
+ * The adapters `EMAIL_ADAPTER` may name; unset means Resend when its key is
+ * there, none otherwise.
+ */
 const EMAIL_ADAPTERS = ['resend', 'nodemailer'] as const
 type EmailAdapterId = (typeof EMAIL_ADAPTERS)[number]
 
@@ -37,11 +36,17 @@ type EmailAdapterId = (typeof EMAIL_ADAPTERS)[number]
 const SMS_PROVIDERS = ['none', 'sink', 'twilio'] as const
 type SmsProviderId = (typeof SMS_PROVIDERS)[number]
 
-/** A variable's value without surrounding space, or undefined when it holds none. */
+/**
+ * Returns a variable's value without surrounding space, or undefined when it
+ * holds none.
+ */
 const trimmed = (value: string | undefined): string | undefined =>
   value?.trim() || undefined
 
-/** `EMAIL_ADAPTER` as the report reads it; undefined when it names nothing known. */
+/**
+ * Returns `EMAIL_ADAPTER` as the report reads it; undefined when it names
+ * nothing known.
+ */
 const parseEmailAdapterId = (
   raw: string | undefined,
 ): EmailAdapterId | undefined => {
@@ -49,7 +54,10 @@ const parseEmailAdapterId = (
   return EMAIL_ADAPTERS.find((id) => id === value)
 }
 
-/** `SMS_PROVIDER` as the report reads it; undefined when it names nothing known. */
+/**
+ * Returns `SMS_PROVIDER` as the report reads it; undefined when it names
+ * nothing known.
+ */
 const parseSmsProviderId = (
   raw: string | undefined,
 ): SmsProviderId | undefined => {
@@ -57,7 +65,10 @@ const parseSmsProviderId = (
   return SMS_PROVIDERS.find((id) => id === value)
 }
 
-/** The adapter the environment chooses: named, or implied by the Resend key. */
+/**
+ * Returns the adapter the environment chooses: named, or implied by the
+ * Resend key.
+ */
 const emailAdapterId = (
   env: Record<string, string | undefined>,
 ): EmailAdapterId | undefined =>
@@ -65,12 +76,12 @@ const emailAdapterId = (
   (trimmed(env[RESEND_API_KEY_VAR]) ? 'resend' : undefined)
 
 /**
- * The email domain of the boot-time report: which adapter sends, who
+ * Returns the email domain of the boot report: which adapter sends, who
  * messages come from, whether the sink is on, when a message written inside
  * a write goes out, and what sends a mailing, never a key. `given` says
  * whether the site set `config.email` at all, since an adapter the
- * environment did not name is still one; a disabled plugin applies no
- * sender and queues nothing.
+ * environment did not name is still one; a disabled messaging plugin applies
+ * no sender and queues nothing.
  *
  * The sink writes live credentials to disk (verification links, one-time
  * codes), so the report warns whenever it is on.
@@ -114,7 +125,8 @@ export const describeEmail =
         value: `${trimmed(env[SMTP_HOST_VAR]) ?? ''}:${trimmed(env[SMTP_PORT_VAR]) ?? '587'}`,
       })
     }
-    // A disabled plugin applies no sender: the adapter's own goes out.
+    // A disabled messaging plugin applies no sender: the adapter's own goes
+    // out.
     const unapplied = "(the adapter's default: the plugin is disabled)"
     entries.push({
       envVar: EMAIL_FROM_ADDRESS_VAR,
@@ -189,7 +201,7 @@ export const describeEmail =
   }
 
 /**
- * The SMS domain of the boot-time report: the gateway `SMS_PROVIDER` names
+ * Returns the SMS domain of the boot report: the gateway `SMS_PROVIDER` names
  * for the SMS plugin the site installs, or that none does and the
  * channels that need one are off. The sink writes live codes to disk, so
  * the report warns whenever it is on.
@@ -270,9 +282,9 @@ export const describeSms: ConfigDescriber = (env): ConfigDomain => {
 }
 
 /**
- * Whether a sink must be refused: a production build or start whose site
- * is not this machine's. A local address is allowed, since end-to-end tests
- * run against a production build.
+ * Returns whether a sink must be refused: a production build or start whose
+ * site is not this machine's. A local address is allowed, since end-to-end
+ * tests run against a production build.
  */
 const sinkRefused = (serverURL: string | undefined): boolean => {
   if (process.env.NODE_ENV !== 'production') return false

@@ -13,7 +13,7 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the translation plugin, which keeps the site identity in sync
+ * Core with the translate module, which keeps the site identity in sync
  * through a vendor that only tags its texts: the report and policy the
  * platform registers for it. Its own Postgres schema in core's database,
  * so it never pushes over `payload.config.ts`.

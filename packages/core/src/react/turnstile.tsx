@@ -6,7 +6,8 @@ import type { TurnstileInstance } from '@marsidev/react-turnstile'
 
 import { useColorScheme } from '@pravahaone/theme/react'
 
-// Rule 5's exception: a `NEXT_PUBLIC_*` value, inlined by Next at build.
+// Read here, not through an environment reader: a `NEXT_PUBLIC_*` value is
+// inlined by Next at build.
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 
 /**
@@ -16,20 +17,17 @@ const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
 export const turnstileEnabled = Boolean(SITE_KEY)
 
 /**
- * Cloudflare Turnstile over `@marsidev/react-turnstile`; this component is the
- * seam, so another provider changes it, not every call site. A token is single
- * use and expires in minutes: reset after every submit through `onReady`, or
- * the form works once. No site CSS reaches the iframe, so `interaction-only`
- * shows it only when Cloudflare needs the visitor, `flexible` fills the form's
- * width, and the theme is the site's resolved scheme (`auto` follows the OS,
- * not the site's switch), keyed since a rendered widget does not re-theme.
+ * Cloudflare Turnstile over `@marsidev/react-turnstile`. A token is single use
+ * and expires in minutes: reset after every submit through `onReady`, or the
+ * form works once. No site CSS reaches the iframe, so the theme is the site's
+ * resolved scheme, keyed since a rendered widget does not re-theme.
  */
 export const Turnstile = ({
   action = 'auth',
   onToken,
   onReady,
 }: {
-  /** Matches the server's `expectedAction`, or the token is refused as a cross-context replay. */
+  /** The action; it must match the server's `expectedAction`. */
   action?: string
   onToken: (token: string | null) => void
   onReady?: (reset: () => void) => void

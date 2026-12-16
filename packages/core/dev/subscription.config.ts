@@ -19,7 +19,7 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the subscription plugin: what the platform registers for it.
+ * Core with the subscription module: what the platform registers for it.
  * The site brings the tags and the posts that mail, as any site does.
  * Its own Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`.

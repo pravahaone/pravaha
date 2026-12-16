@@ -14,11 +14,11 @@ import { registerPolicy } from '../policy'
 import { requirePravahaRegistry } from '../registry'
 
 /**
- * What the platform knows of the messaging plugin:
- * its two domains of the boot report, read from the options it resolved
- * and the environment, and the text messages a privacy policy covers where
- * the site's SMS plugin sends them; a mail or text-message sink in a
- * production build is refused. `pravaha()` calls it once every plugin has
+ * Registers what the platform knows of the messaging module: its two domains
+ * of the boot report, read from the options it resolved and the environment,
+ * and the text messages a privacy policy covers where the site's SMS plugin
+ * sends them; it throws on a mail or text-message sink in a production
+ * build. `pravaha()` calls it once every plugin has
  * run, so `config.email` is the site's adapter or none.
  */
 export const registerMessaging = (config: Config): void => {

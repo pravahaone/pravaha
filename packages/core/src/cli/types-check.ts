@@ -5,13 +5,11 @@ import { defineCLICommand } from 'payload/cli'
 import { generateTypes } from 'payload/node'
 
 /**
- * `payload types:check`: the committed `payload-types.ts` is what the
- * config generates. Payload writes the file itself whenever it boots
- * outside production, so a stale one is only ever a commit behind; a
- * description a plugin words at render time is resolved into the file
- * too, so a change of wording moves it as a field does. One call to
- * Payload's `generateTypes`, asked for the string rather than the file,
- * compared with what is on disk; nothing is written.
+ * The `payload types:check` command, which checks that the committed
+ * `payload-types.ts` is what the config generates; it writes nothing.
+ * Payload rewrites the file whenever it boots outside production. A
+ * description a plugin words at render time is part of the file too, so a
+ * change of wording changes it as a field does.
  */
 export const typesCheck = defineCLICommand({
   description:

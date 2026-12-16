@@ -4,23 +4,29 @@ import {
   type AccessRegistry,
 } from './capabilities'
 
-// What a module registers a collection or global with deny-by-default access as: `public-read`, anyone reads and writing is a job;
-// `account-owned`, a signed-in account reaches it, its own access narrows that
-// to the owner's rows and the rest is a job; `staff`, reading is a job too.
+/**
+ * How a module registers a collection or global with deny-by-default access:
+ *
+ * - `public-read`: anyone reads; writing needs a capability of the module.
+ * - `account-owned`: any signed-in account reaches it, its own access
+ *   narrowing that to the owner's rows; the rest needs a capability.
+ * - `staff`: reading needs a capability too.
+ */
 type DefaultAccessKind = 'account-owned' | 'public-read' | 'staff'
 
-/** A registration with deny-by-default access; `create: 'anyone'` is for what a visitor writes with no account, a form's submission. */
+/** A collection's or global's registration with deny-by-default access. */
 export type DefaultAccessEntry = {
-  /** Refused whatever `access.denyByDefault` says: Payload's own collections, which take no access from a config. */
+  /** Whether it is refused whatever `access.denyByDefault` says. */
   always?: true
+  /** `'anyone'` where a visitor creates with no account (a form submission). */
   create?: 'anyone'
   /**
-   * An `account-owned` record a visitor reaches too, its own access
-   * narrowing them to what they hold the secret of: a guest's cart.
+   * Whether an `account-owned` collection lets a visitor in, its own access
+   * narrowing them to what they hold the secret of (a guest's cart).
    */
   guests?: true
   kind: DefaultAccessKind
-  /** The module whose capabilities are the job: `<module>.*`. */
+  /** The module whose capabilities open the collection: `<module>.*`. */
   module: string
 }
 
@@ -41,14 +47,12 @@ export type DefaultAccessVerdict =
   | { allowed: false; reason: string }
 
 /**
- * Access is denied unless declared: Payload lets any signed-in user (here,
- * every account holder) through an operation a collection does not name.
- * AND-ed with each collection's and global's own access (`baseAccess`),
- * deny-by-default access only takes away, passing the superuser, a capability of the owning
- * module, a `public-read` read and a signed-in account on an `account-owned`
- * record, or a visitor where it lets `guests` in. Custom endpoints are
- * beyond it and listed by `check-access`; fields, jobs and a Local API call
- * that overrides access are beyond it and held by their own suites.
+ * Returns whether deny-by-default access lets `user` through `operation`,
+ * with the reason when not. It runs beside each collection's own access
+ * (`baseAccess`) and only takes away, letting through the superuser, a
+ * capability of the owning module, a `public-read` read, a `create: 'anyone'`
+ * create, an account on an `account-owned` record, and `guests`. Endpoints,
+ * fields, jobs and Local API calls that override access are outside it.
  */
 export const getDefaultAccessVerdict = ({
   access,
@@ -96,16 +100,14 @@ export type AgentReach = Record<
   readonly string[]
 >
 
-/** Whether a request came through Payload's MCP endpoint: an agent acting as its person. */
+/** Returns whether a request came through Payload's MCP endpoint. */
 export const isAgentRequest = (req: { payloadAPI?: string }): boolean =>
   req.payloadAPI === 'MCP'
 
 /**
- * Whether an agent may attempt `operation` on a collection or global, before
- * its person's own access is asked: the listed collections only, never a
- * global, never an edit lock, and a delete only where the site listed one.
- * It only takes away, as the rest of deny-by-default access does, the superuser's agent
- * included.
+ * Returns whether an agent may attempt `operation`, before its person's own
+ * access: listed collections only, never a global or an edit lock, and a
+ * delete only where listed. It only takes away, for the superuser's too.
  */
 export const canAgentReach = (
   agents: AgentReach,

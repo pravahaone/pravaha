@@ -38,13 +38,6 @@ import {
   type AccessDeclarations,
 } from './declare-access'
 
-// What the platform knows of the content plugin: its
-// capabilities and roles, its paths, what a privacy policy says of the
-// forms, the legal documents' nudges, deny-by-default access, the album photos' uploads,
-// the preview secret's line of the boot report, and its collections' and
-// globals' access as the audit reads it. Content tells the platform none of
-// it.
-
 const {
   manageAlbums: MANAGE_ALBUMS,
   manageHeaderAndFooter: MANAGE_HEADER_AND_FOOTER,
@@ -65,8 +58,8 @@ type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
   buildStaticLabel((file) => file.core[key])
 
-// `content.manageLegalDocuments` and `content.reindexSearch` are declared and bundled by
-// no role: like `core.assignRoles`, they are the superuser's alone.
+// `content.manageLegalDocuments` and `content.reindexSearch` are declared and
+// bundled by no role: like `core.assignRoles`, they are the superuser's alone.
 const CAPABILITIES: readonly CapabilityDeclaration[] = (
   [
     [MANAGE_PAGES, 'managePages'],
@@ -90,7 +83,7 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
 
 /**
  * The content module's preset roles. With the module's own
- * capabilities they carry core's: the panel's door, the media library and,
+ * capabilities they carry core's: `core.panel`, the media library and,
  * for the administrator, the site's identity. The author only drafts:
  * publishing a page, a post, an editorial record, an album or a legal
  * document is `content.publishContent`, the administrator's and the editor's.
@@ -154,7 +147,7 @@ const ROLES: readonly RoleInput[] = [
 ]
 
 /**
- * Registers what the platform knows of content that no slug decides;
+ * Registers what the platform knows of the content module that no slug decides;
  * `pravaha()` calls it where the plugin is installed. The policy reads the
  * forms when it is read. A disabled plugin nudges nobody; its task still
  * deletes the submissions their forms keep no longer.
@@ -203,7 +196,10 @@ const owner = (capabilities: string[]): AccessDeclaration => ({
   capabilities,
   kind: 'owner',
 })
-/** Every operation by any of the capabilities, reading what is published. */
+/**
+ * Returns the declarations of a collection kept by any of the capabilities,
+ * whose read shows anyone what is published.
+ */
 const keptBy = (...capabilities: string[]) => ({
   create: createCapabilityDeclaration(...capabilities),
   delete: createCapabilityDeclaration(...capabilities),
@@ -212,17 +208,18 @@ const keptBy = (...capabilities: string[]) => ({
 })
 
 /**
- * Content's part once every plugin has run, by the slugs it resolved:
- * deny-by-default access, the album photos' uploads, the preview secret's line of the boot
- * report, the legal feature tag's options with the features the platform
- * declares at its close, and its collections and globals declared to the
- * access audit. `pravaha()`'s closing plugin calls it before it builds the
- * storage over the uploads.
+ * Registers the content module's part once every plugin has run, by the slugs
+ * it resolved: deny-by-default access, the album photos' uploads, the preview
+ * secret's line of the boot report, the legal feature tag's options with the
+ * features the platform declares at its close, and its collections and globals
+ * declared to the access audit. `pravaha()`'s closing plugin calls it before it
+ * builds the storage over the uploads.
  */
 export const finalizeContent = (config: Config): void => {
   const slugs = getContentSlugMap(config)
   const { preview } = getContentOptions(config)
-  // Deny-by-default access only takes away; each collection's own access still decides.
+  // Deny-by-default access only takes away; each collection's own access still
+  // decides.
   registerDefaultAccess(config, 'content', {
     collections: {
       [slugs.biographies]: 'public-read',
@@ -230,10 +227,11 @@ export const finalizeContent = (config: Config): void => {
       [slugs.places]: 'public-read',
       [slugs.quotes]: 'public-read',
       [slugs.timelineEntries]: 'public-read',
-      // Walled per album and per photo by their own read rules.
+      // Narrowed per album and per photo by their own read rules.
       [slugs.albumPhotos]: 'public-read',
       [slugs.albums]: 'public-read',
-      // A visitor submits a form; reading what was submitted is a job.
+      // A visitor submits a form; reading what was submitted needs a
+      // capability.
       [slugs.formSubmissions]: { create: 'anyone', kind: 'staff' },
       [slugs.forms]: 'public-read',
       [slugs.legalDocuments]: 'public-read',
@@ -245,9 +243,10 @@ export const finalizeContent = (config: Config): void => {
     },
     globals: { [slugs.footer]: 'public-read', [slugs.header]: 'public-read' },
   })
-  // The album photos are read only through Payload's file route and its
-  // wall, and carry alt text as the media library's images do; whoever adds
-  // them may ask for it to be written. Content re-encodes them itself.
+  // The album photos are read only through Payload's file route and their
+  // read rules, and carry alt text as the media library's images do; whoever
+  // adds them may ask for it to be written. The content module re-encodes
+  // them itself.
   registerUploads(config, {
     altText: [slugs.albumPhotos],
     altTextBy: WORKS_ON_ALBUMS,

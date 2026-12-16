@@ -8,8 +8,9 @@ import {
 import { CORE_CAPABILITIES, CORE_ROLES } from './core-roles'
 
 /**
- * For unit tests, which build no Payload config: the platform's own roles
- * and stand-ins for the content roles `getGrantsForLegacyNames` maps to, so
+ * Returns a registry for unit tests, which build no Payload config: the
+ * platform's own roles and stand-ins for the content roles
+ * `getGrantsForLegacyNames` maps to, so
  * `{ grants: [{ role: 'content:administrator' }] }` means what it means in a
  * running site. An integration test reads its config's instead.
  */
@@ -21,7 +22,7 @@ export const createTestAccessRegistry = (): AccessRegistry => {
   return access
 }
 
-/** Stand-ins for the content roles `getGrantsForLegacyNames` maps to, where content's own are not declared. */
+/** Declares stand-ins for the content roles a test names, where none exist. */
 export const declareContentStandIns = (access: AccessRegistry): void => {
   for (const key of ['administrator', 'author'] as const) {
     if (access.roles.has(`content:${key}`)) continue
@@ -36,7 +37,7 @@ export const declareContentStandIns = (access: AccessRegistry): void => {
   }
 }
 
-/** A request as an access function reads it: `user`, on a config whose declarations are `access`. */
+/** Returns a request as an access check reads it: `user`, on `access`. */
 export const createTestRequest = (
   access: AccessRegistry,
   user: unknown = null,
@@ -46,7 +47,7 @@ export const createTestRequest = (
     user,
   }) as never
 
-/** A user document holding `roles` (`<module>:<role>`), as far as a check reads one. */
+/** Returns a user document holding `roles` (`<module>:<role>`). */
 export const createTestUser = (
   ...roles: readonly string[]
 ): { grants: { role: string }[] } => ({
@@ -60,10 +61,8 @@ const LEGACY_NAMES: Record<string, string> = {
 }
 
 /**
- * `grants` for a test account described by the role names the platform had
- * before capabilities (`admin`, `editor`, `author`; `member` is no grant), for the integration tests of a module whose checks are not
- * rewired yet. A test of a rewired module names its roles:
- * `createTestUser('reservation:check-in').grants`.
+ * Returns `grants` for the role names `admin` (the superuser), `editor` and
+ * `author`; `member` gives none. A test of a module's role names it.
  */
 export const getGrantsForLegacyNames = (
   names: readonly string[],
@@ -72,7 +71,7 @@ export const getGrantsForLegacyNames = (
     .filter((name) => name in LEGACY_NAMES)
     .map((name) => ({ note: 'test', role: LEGACY_NAMES[name] as string }))
 
-/** The `context` a test's Local API write carries to grant `core:superuser`, as the shell's (`GRANT_SUPERUSER_CONTEXT`). */
+/** The `context` that grants `core:superuser`, as `GRANT_SUPERUSER_CONTEXT`. */
 export const GRANT_SUPERUSER_TEST_CONTEXT = {
   pravahaGrantSuperuser: true,
 } as const

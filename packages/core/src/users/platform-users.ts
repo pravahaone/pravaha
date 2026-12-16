@@ -26,10 +26,10 @@ import { USERS_SLUG } from '../slugs'
 import { createTranslatedLabel } from '../translations/labels'
 import { grantsField } from './grants'
 
-/** Marks the users collection's preferences group, as profile makes it. */
+/** Marks the users collection's preferences group, as in the profile module. */
 const PREFERENCES_GROUP = 'pravahaPreferences'
 
-/** The color scheme a person prefers: the platform's theme, among their preferences. */
+/** The color scheme a person prefers, among their preferences. */
 const themeField: Field = {
   name: 'theme',
   type: 'select',
@@ -38,10 +38,10 @@ const themeField: Field = {
 }
 
 /**
- * The users collection of a site without the account plugin, which
- * makes its own: Payload's password sign-in, a name
- * and `publicId`, so a site with nothing else installed can still sign in to
- * the panel. Made ahead of every module that extends it.
+ * Returns the users collection of a site without the profile module, which
+ * makes its own: Payload's password sign-in, a name and `publicId`, so a site
+ * with nothing else installed can still sign in to the admin panel. It is
+ * made ahead of every module that extends it.
  */
 export const createFallbackUsersCollection = (): CollectionConfig => ({
   slug: USERS_SLUG,
@@ -53,7 +53,8 @@ export const createFallbackUsersCollection = (): CollectionConfig => ({
     afterChange: [createSetPublicIdHook({ collection: USERS_SLUG })],
   },
   fields: [
-    // The id a payment processor is shown, as profile's users carry it.
+    // The id a payment processor is shown, as the profile module's users
+    // carry it.
     {
       name: 'publicId',
       type: 'text',
@@ -69,11 +70,11 @@ export const createFallbackUsersCollection = (): CollectionConfig => ({
 })
 
 /**
- * The `afterMe` hook that adds what the signed-in person may do, for the
- * browser: the roles are declared on the server, so a client component
- * cannot work it out from `grants` and reads this list (`hasListedCapability` in
- * `@pravahaone/core/react`). It says nothing the person's own grants do
- * not, and no server check reads it.
+ * Adds what the signed-in person may do to the `/users/me` answer, for the
+ * browser: the roles are declared on the server, so a client component cannot
+ * work it out from `grants` and reads this list (`hasListedCapability` in
+ * `@pravahaone/core/react`). It says nothing the person's own grants do not,
+ * and no server check reads it.
  */
 const addCapabilities: CollectionAfterMeHook = ({ req, response }) => {
   // From `req.user`, the document the session was read into, not from the
@@ -91,11 +92,10 @@ const addCapabilities: CollectionAfterMeHook = ({ req, response }) => {
 }
 
 /**
- * The platform's part of the users collection, added once every plugin has
- * run: the grants, first in the edit view; who may
- * open the panel, make, read, change and remove an account; the
- * capabilities `/users/me` answers with, unless `pravaha()` is disabled;
- * and the color scheme among the preferences.
+ * Adds the platform's part of the users collection once every plugin has
+ * run: the grants; who may open the admin panel and make, read, change and
+ * remove an account; the capabilities `/users/me` answers with, unless
+ * `pravaha()` is disabled; and the color scheme among the preferences.
  */
 export const extendUsersCollection = (
   config: Config,
@@ -107,18 +107,18 @@ export const extendUsersCollection = (
   const site = (users.access ?? {}) as Record<string, AccessRule | undefined>
   users.access = {
     ...users.access,
-    // The panel's door is a capability the roles that need it carry, and
-    // no others: `reservation:check-in` works the desk from a site page.
+    // Opening the admin panel is a capability the roles that need it carry,
+    // and no others: `reservation:check-in` works the desk from a site page.
     admin: combineAccessRules(site.admin, can(PANEL_CAPABILITY)),
     // The superuser, or whoever creates accounts for people; what a creator
     // may fill in is a named list of fields. People make their own through
     // the sign-up flows, which do not come this way.
     create: combineAccessRules(site.create, canCreateUsers),
-    // From the panel, `core.removeAccounts`, which no role carries. A person
-    // closes their own from their account page, through the profile module.
+    // In the admin panel, `core.removeAccounts`, the superuser's alone; a
+    // person closes their own account through the profile module.
     delete: combineAccessRules(site.delete, can(REMOVE_ACCOUNTS_CAPABILITY)),
     // Their own, or whoever finds people; what a finder is shown of someone
-    // else is a named few fields (`access/people.ts`).
+    // else is a named few fields.
     read: combineAccessRules(site.read, canReadUsers),
     // Their own, or whoever edits people; what an editor may change on
     // someone else's record is a named list of fields.

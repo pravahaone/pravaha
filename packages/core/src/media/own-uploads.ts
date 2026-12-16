@@ -17,12 +17,12 @@ import {
 } from '../access'
 
 /**
- * Every file for `media.manage`; for `media.upload`, the files one added
- * (Payload's `createdBy`). A `Where`, so an uploader's list narrows rather
- * than refusing. A file the system added (a seed, a migration) carries no
- * stamp and is `media.manage`'s alone. What an uploader may change on their
- * own file is what describes it; the rest is `canManageMediaField`, and the file
- * itself is `assertCanChangeFile`'.
+ * The `media` update rule: every file for `media.manage`; for `media.upload`,
+ * the files the person added (Payload's `createdBy`). It returns a `Where`,
+ * so an uploader's list narrows rather than refusing. A file the system added
+ * (a seed, a migration) has no `createdBy` and is `media.manage`'s alone. An
+ * uploader may change only what describes their own file; the other fields
+ * are held by `canManageMediaField`, and the file by `assertCanChangeFile`.
  */
 export const canUpdateMedia: Access = attachOwnerDeclaration(
   ({ req }) => {
@@ -40,18 +40,19 @@ export const canUpdateMedia: Access = attachOwnerDeclaration(
 )
 
 /**
- * What only `media.manage` changes once a file is added: anything that is
- * not a description of it. A file is shared by every page that shows it,
- * so its facts, its derived data and where it is filed are the library's.
+ * The field access rule for what only `media.manage` changes once a file is
+ * added: anything that is not a description of it. A file is shared by every
+ * page that shows it, so its facts, its derived data and where it is filed are
+ * the library's.
  */
 export const canManageMediaField: FieldAccess = canFieldLevel(
   MEDIA_MANAGE_CAPABILITY,
 )
 
 /**
- * Payload's own upload fields, each named again only to give it
- * `canManageMediaField`: Payload merges a field of the same name into its own, as
- * an auth collection's `email` is restricted, so everything else about it
+ * Returns Payload's own upload fields, each named again only to give it
+ * `canManageMediaField`: Payload merges a field of the same name into its own,
+ * as an auth collection's `email` is restricted, so everything else about it
  * stays Payload's. `variants` is restricted whole; its fields are Payload's.
  * Without these, an uploader's update could point `url` or a variant's
  * `filename` at another file.
@@ -93,8 +94,8 @@ const isImageEdit = (edits: unknown): boolean => {
 }
 
 /**
- * Whoever may change only a file's description cannot change the file: a
- * new file, a rename, a crop, a resize or a new focal point is refused,
+ * Refuses to let whoever may change only a file's description change the
+ * file: a new file, a rename, a crop, a resize or a new focal point is refused,
  * since each rewrites the image on every page that shows it. Field access
  * cannot hold this, because the file is no field and Payload processes it,
  * focal point included, before field access runs. The focal point the panel

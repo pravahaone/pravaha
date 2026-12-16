@@ -6,7 +6,7 @@ import {
 } from './report'
 
 /**
- * The vision model that writes alt text for the media library, if any.
+ * The vision model providers that can write alt text for the media library.
  *
  * Unset, alt text is written by hand: the field and its rule are the same,
  * and the plugin disables its Generate button. Set, the named provider is
@@ -41,8 +41,8 @@ const parseProvider = (
 }
 
 /**
- * The provider in effect. A named provider without its key falls back to
- * none, so a deploy with a missing secret boots and the report says so,
+ * Returns the provider in effect. A named provider without its key falls back
+ * to none, so a deploy with a missing secret boots and the report says so,
  * rather than failing on the first image.
  */
 export const getAltTextSettings = (): AltTextSettings => {

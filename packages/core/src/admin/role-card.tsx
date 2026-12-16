@@ -3,18 +3,20 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { CoreTranslationKeys } from '../translations'
 import type { DescribedRole } from './describe'
 
-/** The namespace's reader the server component rendering the card holds. */
+/**
+ * The translation function for core's messages, as the server component that
+ * renders the card holds it.
+ */
 export type CoreTr = (
   key: CoreTranslationKeys,
   vars?: Record<string, number | string>,
 ) => string
 
-/*
- * The admin is Payload's, so these lean on its CSS variables and nothing
- * else: no stylesheet to load, and the panel's light and dark themes apply.
- * The role arrives described in the panel's language.
+/**
+ * The card's style. The admin panel is Payload's, so these styles use its CSS
+ * variables and nothing else: no stylesheet to load, and the panel's light
+ * and dark themes apply.
  */
-
 export const card: CSSProperties = {
   background: 'var(--color-bg-secondary)',
   border: '1px solid var(--color-border)',
@@ -24,7 +26,10 @@ export const card: CSSProperties = {
 
 export const muted: CSSProperties = { color: 'var(--color-text-secondary)' }
 
-/** Payload's own heading tokens: the panel resets `h1`–`h3` to body text. */
+/**
+ * Returns Payload's own heading style for `size`, since the admin panel
+ * resets `h1`–`h3` to body text.
+ */
 export const getHeadingStyle = (
   size: 'large' | 'medium' | 'small',
 ): CSSProperties => ({
@@ -65,7 +70,10 @@ const Tag = ({
   tone?: 'off' | 'on' | 'plain'
 }) => <span style={tag(tone)}>{children}</span>
 
-/** What a role is for and what it may do, as it was declared. */
+/**
+ * What a role is for and what it may do, as it was declared, in the admin
+ * panel's language.
+ */
 export const RoleCard = ({
   children,
   enforceTwoFactor,

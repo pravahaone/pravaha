@@ -19,7 +19,8 @@ const rolesWidget: Widget = {
 }
 
 /**
- * The admin dashboard's widgets and the layout a person starts with: the
+ * Returns the config with the admin dashboard's widgets and the layout a
+ * person starts with: the
  * roles widget first, then Payload's own collections and recent activity,
  * and the alt-text health widget for whoever manages the media library,
  * who can act on what it lists. A layout a site sets is left as it

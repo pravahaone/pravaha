@@ -21,14 +21,19 @@ export type StorageLibraries = {
   PutObjectCommand: typeof PutObject
   S3Client: typeof Client
   s3Storage: typeof S3Storage
-  /** Optional: a site that never stores in Vercel Blob need not install it. */
+  /**
+   * Vercel Blob's adapter; a site that never stores there need not install it.
+   */
   vercelBlobStorage?: (options: {
     collections: Record<string, true>
     token: string
   }) => StorageAdapter
 }
 
-/** Each slug with the same options, as Payload's storage adapters take collections. */
+/**
+ * Returns each slug with the same options, as Payload's storage adapters take
+ * collections.
+ */
 const each = <T>(slugs: readonly string[], options: T) =>
   Object.fromEntries(slugs.map((slug) => [slug, options]))
 
@@ -45,9 +50,9 @@ const clientConfig = (settings: S3Settings) => ({
 })
 
 /**
- * The public bucket's files are served from its own hostname, with
- * Payload's access check off, where `ASSETS_URL` names one; else through
- * the application as any other upload.
+ * Returns the public bucket's options: its files are served from its own
+ * hostname, with Payload's access check off, where `ASSETS_URL` names one; else
+ * through the application as any other upload.
  */
 const publicOptions = ({ assetsUrl }: S3Settings) =>
   assetsUrl
@@ -65,11 +70,11 @@ const publicOptions = ({ assetsUrl }: S3Settings) =>
     : (true as const)
 
 /**
- * S3 (R2 or any compatible store): the public bucket and, where named, the
- * private one, whose files Payload's access check guards and hands out as
- * URLs signed for minutes. Both take uploads straight from the browser: a
- * host's request-body limit (Vercel's 4.5 MB) would refuse most photos and
- * many PDFs sent through the application.
+ * Returns the S3 storage (R2 or any compatible store): the public bucket and,
+ * where named, the private one, whose files Payload's access check guards and
+ * hands out as URLs signed for minutes. Both take uploads straight from the
+ * browser: a host's request-body limit (Vercel's 4.5 MB) would refuse most
+ * photos and many PDFs sent through the application.
  */
 const s3 = (
   {
@@ -134,11 +139,19 @@ const s3 = (
  * Returns the storage `STORAGE_PROVIDER` calls for (`getStorageSettings()`):
  * S3, Vercel Blob for the public files (Blob keeps no private ones), or
  * undefined, which keeps every upload on disk. The site passes the storage
- * libraries it installs, so the plugin needs none of them; Blob named
- * without its library is refused at boot.
+ * libraries it installs, so core needs none of them; Blob named without its
+ * library is refused at boot.
  *
  * @example
- * export const storage = siteStorage({ DeleteObjectCommand, PutObjectCommand, S3Client, s3Storage, vercelBlobStorage })
+ * ```ts
+ * export const storage = siteStorage({
+ *   DeleteObjectCommand,
+ *   PutObjectCommand,
+ *   S3Client,
+ *   s3Storage,
+ *   vercelBlobStorage,
+ * })
+ * ```
  */
 export const siteStorage = (
   libraries: StorageLibraries,

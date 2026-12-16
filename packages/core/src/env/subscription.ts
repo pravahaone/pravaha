@@ -4,13 +4,13 @@ const REPLY_TO_VAR = 'EMAIL_REPLY_TO'
 const WEBHOOK_SECRET_VAR = 'RESEND_WEBHOOK_SECRET'
 
 /**
- * The newsletter's two variables a Pravaha site passes to
- * subscription: where replies to an issue go, and the secret Resend's
+ * Returns the boot report's domain for the two variables a site passes to the
+ * subscription module: where replies to an issue go, and the secret Resend's
  * delivery events are verified against, set or not and never any part of it.
  */
 export const describeSubscription: ConfigDescriber = (env) => {
   const replyTo = env[REPLY_TO_VAR]?.trim()
-  // Untrimmed, as the plugin verifies against it.
+  // Untrimmed, as the subscription module verifies against it.
   const secret = Boolean(env[WEBHOOK_SECRET_VAR])
   return {
     domain: 'newsletter',

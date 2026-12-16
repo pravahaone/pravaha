@@ -13,7 +13,9 @@ const list = {
   paddingInlineStart: 0,
 }
 
-/** One nudge: its title, a link where it names where to act, and its sentences. */
+/**
+ * One nudge: its title, a link where it names where to act, and its sentences.
+ */
 const NudgeRow = ({
   adminRoute,
   doneLabel,
@@ -57,12 +59,11 @@ const NudgeRow = ({
 )
 
 /**
- * Above the dashboard, for whoever may act on them: what needs attention
- * now, and the steps of setting the site up, done and not, with how far
- * along they are. It stands above the widgets rather than among them
- * because a person's saved layout never takes up a widget added later,
- * and what is wrong must reach them. Nothing at all once every step is
- * done and nothing needs attention.
+ * The list above the dashboard's widgets of what needs attention now and of
+ * the site's setup steps, done and not, with how far along they are, shown
+ * to whoever may act on each. It is not a widget because a person's saved
+ * layout never shows a widget added later. It renders nothing once every
+ * step is done and nothing needs attention.
  */
 export const AdminNudges = async ({ i18n, payload, user }: ServerProps) => {
   if (!user) return null

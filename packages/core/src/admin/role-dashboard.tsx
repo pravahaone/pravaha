@@ -26,8 +26,8 @@ const SOON_DAYS = 14
 const DAY = 24 * 60 * 60 * 1000
 
 /**
- * A collection's or a global's label as the panel shows it, through
- * Payload's own `getTranslation` (a string, a record by language, or a
+ * Returns a collection's or a global's label as the admin panel shows it,
+ * through Payload's own `getTranslation` (a string, a record by language, or a
  * plugin's `tr()` function), and the slug where it gives none.
  */
 const getFieldLabel = (
@@ -42,8 +42,8 @@ const getFieldLabel = (
 }
 
 /**
- * Every grant that lapses within `SOON_DAYS`, soonest first, outside the
- * component's body because it reads the clock.
+ * Returns every grant that lapses within `SOON_DAYS`, soonest first. It is
+ * outside the component's body because it reads the clock.
  */
 const grantsEndingSoon = async (
   payload: Payload,
@@ -116,7 +116,7 @@ export const RoleDashboard = async ({
       .map((grant) => [grant.role as string, grant.until as string]),
   )
 
-  /** What a role works on, of what this person may read. */
+  /** Returns what a role works on, among what this person may read. */
   const entryPoints = (role: RoleDeclaration) => {
     const modules = new Set(getModules(role))
     const collections = [...registry.defaultAccess.collections.entries()]

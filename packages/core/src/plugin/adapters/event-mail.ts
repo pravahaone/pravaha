@@ -9,6 +9,8 @@ import type {
 } from 'payload'
 import { fieldAffectsData } from 'payload/shared'
 
+// Each module is reached through its light entries and the subscription
+// module's task, so a site with only one of them still type-checks this.
 import {
   buildEventMail,
   getEventRegistrants,
@@ -23,17 +25,12 @@ import { hasSideEffectsDisabled } from '@pravahaone/shared/payload'
 import { createTranslatedLabel } from '../../translations/labels'
 import { declareAccess } from './declare-access'
 
-// Events as a newsletter source, where a site has the reservation and the
-// subscription plugins and lists `events` among the collections that mail.
-// Neither plugin knows the other: the platform gives the events their tags,
-// their mail and a reminder to the subscribers who have not registered.
-// Each plugin is reached through its light entries and the subscription
-// plugin's task, so a site with one of them still type-checks this.
-
 const EVENTS = 'events'
 const SUBSCRIPTION_PLUGIN_SLUG = '@pravahaone/payload-subscription'
 
-/** The task that reminds an event's tags' subscribers who have not registered. */
+/**
+ * The task that reminds an event's tags' subscribers who have not registered.
+ */
 const REMIND_SUBSCRIBERS_TASK = 'remindEventSubscribers'
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -45,7 +42,9 @@ const isEvents = (entry: Listed) =>
   (typeof entry === 'string' ? entry : entry.slug) === EVENTS
 
 /**
- * Before the subscription plugin runs: a listed `events` is written as an
+ * Makes events a newsletter source where a site has the reservation and
+ * subscription modules and lists `events` among the collections that mail:
+ * before the subscription plugin runs, a listed `events` is written as an
  * event mail and mailed only to subscribers who may read the event. A
  * site's own `toIssue` or `readersOnly` stays.
  */
@@ -90,7 +89,7 @@ type EventDoc = {
 }
 
 /**
- * Queue the reminder of a published event that asks for one, at its days
+ * Queues the reminder of a published event that asks for one, at its days
  * before the start, or now where that has passed. One job per event: a
  * later save supersedes the pending one, so a moved event or a changed
  * setting is reminded once, at the new time.
@@ -115,7 +114,7 @@ const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
 }
 
 /**
- * The reminder job's work: queue the event's second send to its tags'
+ * Runs the reminder job: queues the event's second send to its tags'
  * subscribers, less everyone who holds a registration that is not
  * cancelled. Skipped for an event that is no longer published, is
  * cancelled, has started, takes no registrations, shows on the web only or
@@ -146,7 +145,7 @@ const remindSubscribers = async (
   ) {
     return 'skipped'
   }
-  // The subscription plugin sends it once: a reminder already made, or
+  // The subscription module sends it once: a reminder already made, or
   // cancelled, is not made again.
   await payload.jobs.queue({
     input: {
@@ -202,12 +201,12 @@ const idleRemindSubscribersTask: typeof remindSubscribersTask = {
 }
 
 /**
- * Once every plugin has run: where events mail, they gain the tags their
- * subscribers follow (the field the subscription plugin reads, unless the
- * site added it), the reminder setting in their newsletter group, the hook
- * that queues it, and its job; their read is declared narrowed. Where
- * either plugin is disabled, the fields and the job stay, so the schema is
- * the same, and no reminder is queued or sent.
+ * Adds to events, once every plugin has run and where events mail, the tags
+ * their subscribers follow (the field the subscription module reads, unless
+ * the site added it), the reminder setting in their newsletter group, the
+ * hook that queues the reminder, and its job; their read is declared
+ * narrowed. Where either module's plugin is disabled, the fields and the job
+ * stay, so the schema is the same, and no reminder is queued or sent.
  */
 export const finalizeEventMail = (config: Config, disabled: boolean): void => {
   const options = getSubscriptionOptions(config)

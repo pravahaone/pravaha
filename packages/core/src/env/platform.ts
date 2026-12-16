@@ -13,12 +13,6 @@ import {
   type ConfigWarning,
 } from './report'
 
-/**
- * The platform's own environment: the variables core reads, and the
- * database bounds a site's adapter reads. Everything else is a
- * module's, described beside its reader.
- */
-
 const BOOTSTRAP_VAR = 'BOOTSTRAP_ADMIN_EMAILS'
 const CRON_VAR = 'CRON_SECRET'
 const {
@@ -40,7 +34,10 @@ const parseEmails = (raw: string | undefined): string[] | undefined => {
   return emails.length > 0 ? emails : undefined
 }
 
-/** Accounts granted `core:superuser` on every boot. Empty when unset. */
+/**
+ * Returns the accounts granted `core:superuser` on every boot; empty when
+ * unset.
+ */
 export const getBootstrapAdminEmails = (): string[] =>
   parseEmails(process.env[BOOTSTRAP_VAR]) ?? []
 
@@ -48,8 +45,8 @@ export const getBootstrapAdminEmails = (): string[] =>
 type Env = Record<string, string | undefined>
 
 /**
- * Every origin the site answers at, `getServerUrlFrom`'s first: a Vercel
- * preview at its deployment's address and its branch's
+ * Returns every origin the site answers at, `getServerUrlFrom`'s first: a
+ * Vercel preview at its deployment's address and its branch's
  * (`VERCEL_BRANCH_URL`), anywhere else at the one.
  */
 export const getSiteOrigins = (env: Env): string[] => {
@@ -66,9 +63,9 @@ export const getSiteOrigins = (env: Env): string[] => {
 }
 
 /**
- * Payload's `serverURL` in an environment: the site's origin where the
- * site answers at one. A preview that answers at two gets none, so
- * the panel calls the address it was opened at, whose cookies it holds,
+ * Returns Payload's `serverURL` in an environment: the site's origin where
+ * the site answers at one. A preview that answers at two gets none, so the
+ * admin panel calls the address it was opened at, whose cookies it holds,
  * rather than the other.
  */
 export const getPayloadServerUrl = (env: Env): string | undefined => {
@@ -77,12 +74,15 @@ export const getPayloadServerUrl = (env: Env): string | undefined => {
 }
 
 /**
- * A link into the staff panel, for an email to staff: the panel is wherever
- * the site's `routes.admin` puts it, not at a path a module may
- * assume. Built by Payload's own `formatAdminURL`, so a `basePath` and a
- * trailing slash follow the application's, as they do in the panel's links.
+ * Returns a link into the admin panel, for an email to staff: the panel is
+ * wherever the site's `routes.admin` puts it, not at a path a module may
+ * assume. It is built by Payload's own `formatAdminURL`, so a `basePath` and
+ * a trailing slash follow the application's, as they do in the panel's links.
  *
- *     formatPanelUrl(payload, `/collections/${ORDERS_SLUG}/${orderId}`)
+ * @example
+ * ```ts
+ * formatPanelUrl(payload, `/collections/${ORDERS_SLUG}/${orderId}`)
+ * ```
  */
 export const formatPanelUrl = (
   payload: { config: { routes: { admin: string }; serverURL?: string } },
@@ -96,23 +96,31 @@ export const formatPanelUrl = (
   })
 
 /**
- * A URL a server-side fetch or an email can use, against the site's origin
- * as Payload holds it: an upload's `url` is a bare path when the file is
- * served through the application and absolute when a bucket serves it, and
- * this is the one place that difference is resolved.
+ * Returns a URL a server-side fetch or an email can use, against the site's
+ * origin as Payload holds it: an upload's `url` is a bare path when the file is
+ * served through the application and absolute when a bucket serves it, and this
+ * is the one place that difference is resolved.
  */
 export const getAbsoluteUrl = (
   payload: { config: { serverURL?: string } },
   target: string,
 ): string => new URL(target, payload.config.serverURL).toString()
 
-/** The length under which the boot report warns that the cron secret can be guessed. */
+/**
+ * The length under which the boot report warns that the cron secret can be
+ * guessed.
+ */
 const SHORTEST_CRON_SECRET = 32
 
-/** The bearer token a scheduler presents to run the job queue. */
+/** Returns the bearer token a scheduler presents to run the job queue. */
 export const getCronSecret = (): string | undefined =>
   process.env[CRON_VAR]?.trim() || undefined
 
+/**
+ * Returns the boot report's domain for the platform's own environment: the
+ * variables core reads, and the database bounds a site's adapter reads.
+ * Every other variable is a module's, described beside its reader.
+ */
 export const describePlatform: ConfigDescriber = (env) => {
   const entries: ConfigEntry[] = []
   const warnings: ConfigWarning[] = []

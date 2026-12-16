@@ -9,9 +9,9 @@ import { isExactlyTrue } from '../env/parsers'
 export type { AddressInput }
 
 /**
- * Google Address Validation for a site's form, on the site's browser
- * key and its USPS CASS switch: `NEXT_PUBLIC_*` literals, which Next inlines
- * at build.
+ * Validates an address for a site's form with Google Address Validation, on the
+ * site's browser key and its USPS CASS switch: `NEXT_PUBLIC_*` literals, which
+ * Next inlines at build.
  */
 export const validateAddress = (
   input: AddressInput,

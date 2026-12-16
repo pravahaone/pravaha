@@ -9,10 +9,9 @@ import {
 import { requirePravahaRegistry } from './registry'
 
 /**
- * Declare the capabilities a module's checks name:
- * `<module>.<act>`, each with a sentence saying what its holder can do. The
- * admin's Roles view is made from these, so a capability without a
- * description is refused.
+ * Declares the capabilities a module's checks name, `<module>.<act>`, each
+ * with a sentence saying what its holder can do. A capability without a
+ * description throws, since the admin's Roles view is made from them.
  */
 export const registerCapabilities = (
   config: Config,
@@ -28,10 +27,10 @@ export const registerCapabilities = (
 }
 
 /**
- * Declare a module's preset roles: bundles of capabilities, in
- * code. A site declares roles of its own the same way, under its own
- * module name, and switches a preset on or off in `pravaha.config.ts`
- * (`access.roles`), which is applied here so a module need not know.
+ * Declares a module's preset roles: bundles of capabilities, in code. A site
+ * declares roles of its own the same way, under its own module name, and
+ * switches a preset on or off in `pravaha.config.ts` (`access.roles`), which
+ * is applied here so a module need not know.
  */
 export const registerRoles = (
   config: Config,

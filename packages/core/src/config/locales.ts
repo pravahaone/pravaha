@@ -3,21 +3,24 @@ import type { SiteLocale } from './define'
 /** The stored value meaning "follow the browser", never a real locale code. */
 export const AUTO_LOCALE = 'auto'
 
-/** Whether `value` is one of the site's locale codes. */
+/** Returns whether `value` is one of the site's locale codes. */
 export const isLocaleCode = (
   locales: readonly SiteLocale[],
   value: unknown,
 ): value is string =>
   typeof value === 'string' && locales.some((locale) => locale.code === value)
 
-/** The locale's own name, or the code itself when it is not a site locale. */
+/**
+ * Returns the locale's own name, or the code itself when it is not a site
+ * locale.
+ */
 export const getLocaleLabel = (
   locales: readonly SiteLocale[],
   code: string,
 ): string => locales.find((locale) => locale.code === code)?.label ?? code
 
 /**
- * The same path under another locale prefix. Every frontend route is
+ * Returns the same path under another locale prefix. Every frontend route is
  * locale-prefixed, so a path without a prefix gets one.
  */
 export const swapLocaleInPath = (

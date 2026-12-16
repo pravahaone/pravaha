@@ -7,26 +7,27 @@ import { PLUGIN_ORDER } from '@pravahaone/shared/payload'
 import { getAccessRegistry, PANEL_CAPABILITY, hasCapability } from '../access'
 import { getPravahaConfig } from '../plugin/registry'
 
-/** The account plugin's slug, found among the plugins rather than imported. */
+/** The profile module's plugin slug, found in `plugins`, not imported. */
 const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
-/** `pravaha()`'s slug, found among the plugins rather than imported. */
+/** `pravaha()`'s slug, found in `plugins`, not imported. */
 const PRAVAHA_PLUGIN_SLUG = '@pravahaone/core'
 
-/** What a site adds to the agent endpoint: its own tools, prompts and resources, in Payload's shapes. */
+/** A site's own agent tools, prompts and resources, in Payload's shapes. */
 export type AgentsOptions = Pick<
   MCPPluginConfig,
   'prompts' | 'resources' | 'tools'
 >
 
 /**
- * Payload's MCP endpoint at `/api/mcp`, for an AI agent acting as the
- * person who connects it: a holder of `core.panel`, once `access.agents`
- * lists a collection. Its token is a Better Auth session of theirs where
- * the profile plugin keeps the accounts, else Payload's own login token.
- * A disabled `pravaha()` or profile plugin mounts none of it.
- * Deny-by-default access and `pravaha()`'s guard hold it to `access.agents`.
+ * Returns the plugin that mounts Payload's MCP endpoint at `/api/mcp`, for
+ * an AI agent acting as a holder of `core.panel` who connects it, once
+ * `access.agents` lists a collection. Its token is a Better Auth session
+ * where the profile module keeps the accounts, else Payload's login token.
  *
- * @param options The site's own tools, prompts and resources.
+ * @example
+ * ```ts
+ * plugins: [...pravaha(config, options), agents()]
+ * ```
  */
 export const agents = (options: AgentsOptions = {}): Plugin => {
   const mcp = mcpPlugin({

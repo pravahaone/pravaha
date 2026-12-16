@@ -14,11 +14,12 @@ import { findReservedPathOwner, getReservedPaths } from '../plugin/routes'
 const DEFAULT_DIRS = 'src/app/(frontend)/[locale]'
 
 /**
- * Site paths a Next.js app directory serves, in reservation grammar: static
- * segments as themselves, ignoring route groups, a dynamic segment as `/*`
- * beneath its parent and walked beneath, a catch-all as `/*` and stopped
- * at. `store/products/[slug]` contributes `/store`, `/store/products` and
- * `/store/products/*`; `locations/[slug]/vcard` adds `/locations/*\/vcard`.
+ * Returns the site paths a Next.js app directory serves, in reservation
+ * grammar: static segments as themselves, ignoring route groups, a dynamic
+ * segment as `/*` beneath its parent and walked beneath, a catch-all as `/*`
+ * and stopped at. `store/products/[slug]` contributes `/store`,
+ * `/store/products` and `/store/products/*`; `locations/[slug]/vcard` adds
+ * `/locations/*\/vcard`.
  */
 export const getStaticRoutePaths = (dir: string): string[] => {
   const paths = new Set<string>()
@@ -44,10 +45,10 @@ export const getStaticRoutePaths = (dir: string): string[] => {
 }
 
 /**
- * The site paths the directory serves a page or a route handler at, a
+ * Returns the site paths the directory serves a page or a route handler at, a
  * dynamic segment spelled `*` and walked beneath: `events/[slug]/page.tsx`
- * contributes `/events/*`, `events/page.tsx` contributes `/events`. The
- * home page and the catch-all are the editors' and are left out.
+ * contributes `/events/*`, `events/page.tsx` contributes `/events`. The home
+ * page and the catch-all are the editors' and are left out.
  */
 export const getServedRoutePaths = (dir: string): string[] => {
   const paths = new Set<string>()
@@ -69,14 +70,14 @@ export const getServedRoutePaths = (dir: string): string[] => {
 }
 
 /**
- * `payload routes:check`: the route tree and the reservations must agree:
- * every top-level static route directory has a reservation at or beneath it,
- * so it belongs to a module or the site; every path the app serves a
- * page at is itself reserved, since a page on a path reserved only beneath
- * it (`/events` beside `/events/*`) shadows the landing page an editor may
- * publish there, which is the editors' by the reservation grammar; and
- * every reservation has a route directory to serve it. Reads the config
- * without connecting to the database.
+ * The `payload routes:check` command, which checks that the route tree and the
+ * reservations agree: every top-level static route directory has a reservation
+ * at or beneath it, so it belongs to a module or the site; every path the app
+ * serves a page at is itself reserved, since a page on a path reserved only
+ * beneath it (`/events` beside `/events/*`) shadows the landing page an editor
+ * may publish there, which is the editors' by the reservation grammar; and
+ * every reservation has a route directory to serve it. Reads the config without
+ * connecting to the database.
  */
 export const routesCheck = defineCLICommand({
   description: 'Verify that reserved paths and the app route directory agree.',
@@ -116,7 +117,8 @@ export const routesCheck = defineCLICommand({
     const served = [...new Set(dirs.flatMap(getServedRoutePaths))].sort()
     const shadowing = served.filter(
       (path) =>
-        // A dynamic segment matches a `/x/*` reservation like any concrete value.
+        // A dynamic segment matches a `/x/*` reservation like any concrete
+        // value.
         findReservedPathOwner(config, path.replaceAll('*', '_')) === undefined,
     )
     const unmounted = reserved.filter(([path]) => !routes.includes(path))

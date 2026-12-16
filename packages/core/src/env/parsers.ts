@@ -1,26 +1,22 @@
 import { getSafeRedirect } from 'payload/shared'
 
-// Parsers for a variable a site's config and its boot report read
-// alike: the raw string in, the option's type out, or `undefined` for a
-// value it cannot use, so the plugin keeps its default.
-
 const ZONES = new Set([...Intl.supportedValuesOf('timeZone'), 'UTC'])
 
-/** A comma-separated list, each entry trimmed and the empty ones dropped. */
+/** Returns a comma-separated list's entries, trimmed, empty ones dropped. */
 export const parseEnvList = (raw: string | undefined): string[] =>
   (raw ?? '')
     .split(',')
     .map((entry) => entry.trim())
     .filter(Boolean)
 
-/** A finite number; a blank or a typo is `undefined`. */
+/** Returns a finite number; a blank or a typo gives `undefined`. */
 export const parseEnvNumber = (raw: string | undefined): number | undefined => {
   if (raw === undefined || raw.trim() === '') return undefined
   const parsed = Number(raw)
   return Number.isFinite(parsed) ? parsed : undefined
 }
 
-/** A positive whole number (hours, minutes, people); zero, a fraction or a typo is `undefined`. */
+/** Returns a positive whole number; zero, a fraction or a typo is undefined. */
 export const parseEnvCount = (raw: string | undefined): number | undefined => {
   const parsed = parseEnvNumber(raw)
   return parsed !== undefined && Number.isInteger(parsed) && parsed > 0
@@ -28,7 +24,10 @@ export const parseEnvCount = (raw: string | undefined): number | undefined => {
     : undefined
 }
 
-/** `1`, `on`, `true`, `yes` or `0`, `off`, `false`, `no`, in any case; anything else is `undefined`, as `Boolean('false')` would be `true`. */
+/**
+ * Returns `true` for `1`, `on`, `true`, `yes` and `false` for `0`, `off`,
+ * `false`, `no`, in any case; else `undefined` (`Boolean('false')` is true).
+ */
 export const parseEnvBoolean = (
   raw: string | undefined,
 ): boolean | undefined => {
@@ -39,11 +38,11 @@ export const parseEnvBoolean = (
   return undefined
 }
 
-/** A billed switch, on for the word `true` alone: not a habitual `1` or `yes`. */
+/** Returns whether a billed switch is on: for the word `true` alone. */
 export const isExactlyTrue = (value: string | undefined): boolean =>
   value?.trim() === 'true'
 
-/** Returns a zone as this runtime names it, or undefined for one it does not know. */
+/** Returns a zone as this runtime names it, or undefined if unknown. */
 export const getRuntimezone = (name: string): string | undefined => {
   try {
     return new Intl.DateTimeFormat('en', { timeZone: name }).resolvedOptions()
@@ -54,10 +53,9 @@ export const getRuntimezone = (name: string): string | undefined => {
 }
 
 /**
- * A time zone as this runtime lists it, or `UTC`; a mistyped one is
- * `undefined`. A name the runtime knows by another (`Asia/Kolkata` where
- * its ICU lists `Asia/Calcutta`, `US/Central`, any case) is given as listed,
- * since a zone field's options are that list.
+ * Returns a time zone as this runtime lists it, or `UTC`; a mistyped one is
+ * `undefined`. Another name for a listed zone (`Asia/Kolkata`, any case) is
+ * given as listed, since a zone field's options are that list.
  */
 export const parseEnvTimezone = (
   raw: string | undefined,
@@ -70,9 +68,8 @@ export const parseEnvTimezone = (
 }
 
 /**
- * A same-origin path, with its query and hash, as Payload's
- * `getSafeRedirect` keeps one; a path that would leave the site, a blank or
- * a bare `/` is `undefined`.
+ * Returns a same-origin path with its query and hash, as Payload's
+ * `getSafeRedirect` keeps one; else, or for a bare `/`, `undefined`.
  */
 export const parseEnvRedirectPath = (
   raw: string | undefined,

@@ -30,11 +30,6 @@ import {
   type AccessDeclarations,
 } from './declare-access'
 
-// What the platform knows of the subscription plugin:
-// its capabilities and roles, deny-by-default access, its paths and navigation, and its
-// collections' access as the audit reads it. The plugin tells the platform
-// none of it.
-
 const {
   manageIssueRecords: MANAGE_ISSUE_RECORDS,
   manageSubscribers: MANAGE_SUBSCRIBERS,
@@ -62,7 +57,10 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
   described(REMOVE_SUPPRESSIONS, 'removeSuppressions'),
 ]
 
-/** Both read who receives mail, so both ask for two-step verification (the default). */
+/**
+ * Both read who receives mail, so both ask for two-step verification (the
+ * default).
+ */
 const ROLES: readonly RoleInput[] = [
   {
     key: 'administrator',
@@ -111,9 +109,10 @@ const SUBSCRIPTION_ACCESS: AccessDeclarations = {
 }
 
 /**
- * Registers what the platform knows of subscription; `pravaha()` calls it
- * where the plugin is installed. A disabled plugin sends no newsletter, so
- * the policy's feature reads off; its webhook stays, and so does its report.
+ * Registers what the platform knows of the subscription module; `pravaha()`
+ * calls it where the plugin is installed. A disabled plugin sends no
+ * newsletter, so the policy's feature reads off; its webhook stays, and so does
+ * its report.
  */
 export const registerSubscription = (
   config: Config,
@@ -140,11 +139,11 @@ export const registerSubscription = (
 }
 
 /**
- * Subscription's part once every plugin has run: its paths and, unless the
- * plugin is disabled, its navigation, which follow the account page its
- * options name, and its collections declared to the access audit, each
- * operation wrapped so the declaration rides on a function of the
- * platform's. `pravaha()`'s closing plugin calls it before the survey.
+ * Registers the subscription module's part once every plugin has run: its
+ * paths and, unless the plugin is disabled, its navigation, which follow the
+ * account page its options name, and its collections declared to the access
+ * audit, each operation wrapped so the declaration is carried by a function
+ * of the platform's. `pravaha()`'s closing plugin calls it before the survey.
  */
 export const finalizeSubscription = (
   config: Config,

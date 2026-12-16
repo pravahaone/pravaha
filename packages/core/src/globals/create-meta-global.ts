@@ -5,16 +5,15 @@ import { MEDIA_SLUG, META_SLUG } from '../slugs'
 import { createTranslatedLabel } from '../translations/labels'
 
 /**
- * Site identity, edited in the admin panel rather than baked into the build
- * as environment variables: the only global that holds organization display
- * content. Infrastructure configuration stays in the environment.
+ * Returns the `meta` global: the site's identity, edited in the admin panel
+ * rather than set as environment variables, and the only global that holds
+ * the organization's display content.
  *
- * `siteName` and `siteNameShort` are localized but never machine-translated
- * (an organization's name is a proper noun), so they fall back to the default
- * locale until someone types a locale-specific override. `siteDescription` is
- * a tagline and is translated like ordinary content. The handle and the
- * image are the same in every locale. The contact address is the site
- * configuration's (`site.contactEmail`).
+ * `siteName` and `siteNameShort` are localized but never machine-translated,
+ * since an organization's name is a proper noun, so they fall back to the
+ * default locale until someone types one for a locale. `siteDescription` is
+ * translated like other content; the handle and the image are the same in
+ * every locale. The contact address is `site.contactEmail`.
  */
 export const createMetaGlobal = (): GlobalConfig => ({
   slug: META_SLUG,
@@ -23,7 +22,8 @@ export const createMetaGlobal = (): GlobalConfig => ({
     // Site identity drives every page's metadata and the outgoing email "from"
     // name; an unspecified `update` would default to any authenticated user.
     update: can(SITE_IDENTITY_CAPABILITY),
-    // Its earlier versions are read by whoever may change it, never by everyone who reads it.
+    // Its earlier versions are read by whoever may change it, never by
+    // everyone who reads it.
     readVersions: can(SITE_IDENTITY_CAPABILITY),
   },
   fields: [

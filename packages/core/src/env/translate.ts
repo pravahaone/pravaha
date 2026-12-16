@@ -11,9 +11,9 @@ const GOOGLE_TRANSLATE_CREDENTIALS_VAR = 'GOOGLE_TRANSLATE_CREDENTIALS_JSON'
 const GOOGLE_TRANSLATE_PROJECT_VAR = 'GOOGLE_TRANSLATE_PROJECT_ID'
 
 /**
- * The translation domain of the boot-time report: which vendor answers,
- * or that none does or the plugin is disabled, and how many collections
- * and globals are kept in sync, never the material.
+ * Returns the translation domain of the boot report: which vendor answers,
+ * or that none does or the translate plugin is disabled, and how many
+ * collections and globals are kept in sync, never a key.
  */
 export const describeTranslate =
   (

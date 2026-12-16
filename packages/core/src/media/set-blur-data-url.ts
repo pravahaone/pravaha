@@ -8,14 +8,14 @@ import { getUploadedImage } from './uploaded-image'
 const PREVIEW_SIZE = 16
 
 /**
- * The image shrunk to sixteen pixels on its long side, as `blurDataURL` for
- * `next/image`'s `placeholder="blur"`: each picture loads as a soft version of
- * itself, not one generic smudge. A WebP data URL of a few hundred bytes that
- * travels with the document, so it costs no request.
+ * Sets `blurDataURL` to the image shrunk to sixteen pixels on its long side,
+ * for `next/image`'s `placeholder="blur"`: each picture loads as a soft version
+ * of itself, not one generic placeholder. A WebP data URL of a few hundred
+ * bytes that travels with the document, so it costs no request.
  *
- * Runs `beforeChange`, like `setLuminance`, on the bytes or the
- * temporary file Payload holds: one tiny resize per upload. It never blocks an upload: an SVG needs
- * no preview, and a file sharp cannot read leaves the field unset for the
+ * Runs `beforeChange`, like `setLuminance`, on the bytes or the temporary file
+ * Payload holds: one tiny resize per upload. It never blocks an upload: an SVG
+ * needs no preview, and a file sharp cannot read leaves the field unset for the
  * generic placeholder. `rotate()` applies the EXIF orientation first.
  */
 export const setBlurDataURL: CollectionBeforeChangeHook<

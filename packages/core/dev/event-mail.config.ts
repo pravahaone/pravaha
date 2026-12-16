@@ -26,7 +26,10 @@ import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-/** A visitor reads no event the site marks for members, as a site's override may say. */
+/**
+ * Returns `read` narrowed so a visitor reads no event the site marks for
+ * members, as a site's override may do.
+ */
 const membersOnly =
   (read: Access | undefined): Access =>
   async (args) => {
@@ -37,7 +40,7 @@ const membersOnly =
   }
 
 /**
- * Core with the reservation and subscription plugins, the events listed
+ * Core with the reservation and subscription modules, the events listed
  * among the collections that mail: what the platform joins between the
  * two. The site marks some events for members only. Its own Postgres
  * schema in core's database, so it never pushes over `payload.config.ts`.

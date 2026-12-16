@@ -24,7 +24,7 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the content plugin: what the platform registers for it, and the
+ * Core with the content module: what the platform registers for it, and the
  * policy and reserved paths it passes back. Its own Postgres schema in
  * core's database, so it never pushes over `payload.config.ts`.
  */

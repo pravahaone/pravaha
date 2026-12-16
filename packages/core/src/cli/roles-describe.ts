@@ -5,8 +5,9 @@ import { getAccessRegistry } from '../access'
 import { getDescribedRoles } from '../admin/describe'
 
 /**
- * `payload roles:describe`: the roles this site declares, read from what
- * the checks run on, so it cannot say something the site does not do. The admin's Roles view shows the same thing.
+ * The `payload roles:describe` command, which prints the roles this site
+ * declares, read from the registry the access checks use, so it cannot say
+ * something the site does not do.
  */
 export const describeRoles = defineCLICommand({
   description:

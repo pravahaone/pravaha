@@ -5,12 +5,18 @@ import {
   type AccessDeclaration,
 } from '../../access/declare'
 
-/** What each operation of a plugin's collections or globals asks, by slug, as the audit reads it. */
+/**
+ * What each operation of a module's collections or globals asks, by slug, as
+ * the audit reads it.
+ */
 export type AccessDeclarations = Readonly<
   Record<string, Readonly<Record<string, AccessDeclaration>>>
 >
 
-/** An operation that asks for any of the capabilities. */
+/**
+ * Returns the declaration of an operation that asks for any of the
+ * capabilities.
+ */
 export const createCapabilityDeclaration = (
   ...capabilities: string[]
 ): AccessDeclaration => ({
@@ -19,11 +25,10 @@ export const createCapabilityDeclaration = (
 })
 
 /**
- * Declares a plugin's own rules to the access audit, the plugin
- * telling the platform nothing: each named operation's rule is wrapped so
- * the declaration rides on a function of the platform's, and answers as it
- * did. An adapter calls it from `pravaha()`'s closing plugin, before the
- * survey.
+ * Declares a module's own rules to the access audit: each named operation's
+ * rule is wrapped so the declaration is carried by a function of the
+ * platform's, which answers as the rule did. An adapter calls it from
+ * `pravaha()`'s closing plugin, before the survey.
  */
 export const declareAccess = (
   config: Config,

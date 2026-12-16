@@ -15,63 +15,56 @@ import type { PolicyRegistrations } from './policy'
 import type { AccountNavRegistration, ReservedPath } from './routes'
 
 /**
- * What modules hand to the platform while the config is being assembled,
- * kept on Payload's `config.custom` so any plugin can reach it without
- * importing another module. `pravaha()` creates it, so a module that runs
- * before `pravaha()` gets an ordering error.
+ * What modules hand to the platform while the config is assembled, kept on
+ * `config.custom` so any plugin reaches it without importing another module.
+ * A module that runs before `pravaha()` creates it gets an ordering error.
  */
 export type PravahaRegistry = {
   /** The declared capabilities, roles and people access every check reads. */
   access: AccessRegistry
   /** The site's validated `pravaha.config.ts`. */
   config: PravahaConfig
-  /** Contributors to the boot report and `config:show`. */
+  /** Contributors to the boot report and `payload config:show`. */
   describers: ConfigDescriber[]
-  /**
-   * What modules registered with deny-by-default access, by slug, and
-   * what it has refused (or would have) since boot, by line, with a count.
-   */
+  /** Deny-by-default registrations by slug, and what it refused since boot. */
   defaultAccess: {
     collections: Map<string, DefaultAccessEntry>
     globals: Map<string, DefaultAccessEntry>
-    /** Each collection's and global's own access before deny-by-default access wraps it, by `<kind>.<slug>.<operation>`. */
+    /** Each collection's and global's own access, by `<kind>.<slug>.<op>`. */
     own: Map<string, Access | undefined>
     reported: Map<string, number>
-    /** Operations a collection or global left to Payload's default, "any signed-in user". */
+    /** The operations left to Payload's default: any signed-in user. */
     unnamed: string[]
   }
   /** Site paths modules mount as routes, by the module that holds each. */
   reservedPaths: Map<ReservedPath, string>
   /** Entries modules add to the signed-in user's navigation. */
   accountNav: AccountNavRegistration[]
-  /** Steps that run once every plugin has, to read what later modules registered. */
+  /** Steps that run once every plugin has, to read later registrations. */
   afterPlugins: ((config: Config, registry: PravahaRegistry) => void)[]
-  /** Every endpoint the config mounts, as `root GET /path` or `collections.<slug> POST /path`. */
+  /** Every mounted endpoint, as `root GET /path` or `collections.<slug> …`. */
   endpoints: string[]
-  /** Upload collections by who may fetch their files, for the storage adapters. */
+  /** Upload collections by who may fetch their files. */
   uploads: UploadRegistrations
-  /** The values a legal document may promise and the features it may cover, by name. */
+  /** The values and features a legal document may name, by name. */
   policy: PolicyRegistrations
-  /** What the dashboard asks of staff, by the module that asks it, in registration order. */
+  /** What the dashboard asks of staff, by module, in registration order. */
   nudges: Map<string, AdminNudgeSource>
 }
 
-/**
- * Upload collections the site serves to everyone and those only their owner
- * may fetch, from which `pravaha()`'s closing plugin builds storage adapters.
- */
+/** Upload collections, public and private, for the storage adapters. */
 export type UploadRegistrations = {
   public: Set<string>
   private: Set<string>
-  /** Collections whose images carry alt text in every locale, through the alt-text plugin. */
+  /** Collections whose images carry alt text in every locale. */
   altText: Set<string>
-  /** Capabilities whose holder may ask the vision model for alt text, on the images they may read. */
+  /** Capabilities that may ask the vision model for alt text. */
   altTextBy: Set<string>
-  /** What Payload's Sharp transformer makes of each collection's uploaded images: its limits and variants. */
+  /** Each collection's Sharp settings: its limits and variants. */
   images: Map<string, SharpCollectionConfig>
 }
 
-/** The registry `pravaha()` put on the config; throws where `pravaha()` has not run. */
+/** Returns the registry on the config; throws where `pravaha()` has not run. */
 export const requirePravahaRegistry = (
   config: Config | SanitizedConfig,
 ): PravahaRegistry => {
@@ -84,7 +77,7 @@ export const requirePravahaRegistry = (
   return registry
 }
 
-/** Creates the empty registry on the config's `custom.pravaha`; `pravaha()` calls it first. */
+/** Creates the empty registry on `custom.pravaha`; `pravaha()` calls it. */
 export const createRegistry = (
   config: Config,
   pravahaConfig: PravahaConfig,
@@ -118,12 +111,12 @@ export const createRegistry = (
   return registry
 }
 
-/** The site's `pravaha.config.ts`, from anywhere that holds the Payload instance or config. */
+/** Returns the site's `pravaha.config.ts` from a Payload instance or config. */
 export const getPravahaConfig = (
   source: Config | Payload | SanitizedConfig,
 ): PravahaConfig => requirePravahaRegistry(getPayloadConfig(source)).config
 
-/** Add a module's environment describers to the boot report. */
+/** Adds a module's environment describers to the boot report. */
 export const registerDescribers = (
   config: Config,
   ...describers: ConfigDescriber[]
@@ -133,10 +126,9 @@ export const registerDescribers = (
 }
 
 /**
- * Declare a module's upload collections to the storage adapters: a public one
- * is served to everyone, a private one only through the access check. One in
- * `altText` gets the alt-text plugin's localized, required `alt`; one in
- * `images` is processed by Payload's Sharp transformer with its settings.
+ * Declares a module's upload collections: a public one is served to everyone,
+ * a private one only through the access check. One in `altText` gets a
+ * localized, required `alt`; one in `images` goes through Sharp.
  */
 export const registerUploads = (
   config: Config,

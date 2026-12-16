@@ -17,7 +17,7 @@ const makeQueryClient = () =>
 let browserQueryClient: QueryClient | undefined
 
 /**
- * One client per server render, so one visitor's reads never reach
+ * Returns one client per server render, so one visitor's reads never reach
  * another's, and one for the life of the browser tab, so a client made
  * again on a suspended render does not drop what is cached.
  */
@@ -30,7 +30,7 @@ const getQueryClient = () =>
  * The one query client a page's reads share: on the site, the signed-in
  * user's document, every account section's reads and the auth kit's
  * session, which takes the client from this provider when it finds one;
- * in the panel, the admin components' reads (`pravaha()` registers it as
+ * in the admin panel, the admin components' reads (`pravaha()` registers it as
  * an admin provider).
  */
 export function QueryProvider({ children }: { children: ReactNode }) {

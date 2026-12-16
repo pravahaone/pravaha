@@ -1,9 +1,9 @@
-import * as migration_20261213_001349_initial from './20261213_001349_initial';
+import * as migration_20261215_164309_initial from './20261215_164309_initial';
 
 export const migrations = [
   {
-    up: migration_20261213_001349_initial.up,
-    down: migration_20261213_001349_initial.down,
-    name: '20261213_001349_initial'
+    up: migration_20261215_164309_initial.up,
+    down: migration_20261215_164309_initial.down,
+    name: '20261215_164309_initial'
   },
 ];

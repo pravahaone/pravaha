@@ -104,21 +104,27 @@ export const PRAVAHA_PLUGIN_SLUG = '@pravahaone/core'
 
 /** The slug of the plugin `pravaha()` closes with, after every other. */
 const PRAVAHA_CLOSE_PLUGIN_SLUG = '@pravahaone/core/close'
-/** The account plugin's slug, found among the plugins rather than imported. */
+/** The profile plugin's slug, found among the plugins rather than imported. */
 const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
 /** The payment plugin's slug, found among the plugins rather than imported. */
 const PAYMENT_PLUGIN_SLUG = '@pravahaone/payload-payment'
-/** The subscription plugin's slug, found among the plugins rather than imported. */
+/**
+ * The subscription plugin's slug, found among the plugins rather than imported.
+ */
 const SUBSCRIPTION_PLUGIN_SLUG = '@pravahaone/payload-subscription'
 /** The content plugin's slug, found among the plugins rather than imported. */
 const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
 /** The location plugin's slug, found among the plugins rather than imported. */
 const LOCATION_PLUGIN_SLUG = '@pravahaone/payload-location'
-/** The publication plugin's slug, found among the plugins rather than imported. */
+/**
+ * The publication plugin's slug, found among the plugins rather than imported.
+ */
 const PUBLICATION_PLUGIN_SLUG = '@pravahaone/payload-publication'
 /** The donation plugin's slug, found among the plugins rather than imported. */
 const DONATION_PLUGIN_SLUG = '@pravahaone/payload-donation'
-/** The reservation plugin's slug, found among the plugins rather than imported. */
+/**
+ * The reservation plugin's slug, found among the plugins rather than imported.
+ */
 const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
 /** The store plugin's slug, found among the plugins rather than imported. */
 const STORE_PLUGIN_SLUG = '@pravahaone/payload-store'
@@ -138,33 +144,41 @@ const MODULE_PLUGIN_SLUGS = [
   TRANSLATE_PLUGIN_SLUG,
 ] as const
 
-/** Whether the plugin under `slug` is installed with `disabled: true`. */
+/**
+ * Returns whether the plugin under `slug` is installed with `disabled: true`.
+ */
 const disabledIn = (plugins: PluginsMap, slug: string): boolean =>
   (plugins[slug]?.options as undefined | { disabled?: boolean })?.disabled ===
   true
 
-/** What the platform needs from the site that cannot live in `pravaha.config.ts`. */
+/** The options of `pravaha()` that cannot be in `pravaha.config.ts`. */
 export type PravahaPluginOptions = {
   /**
    * Whether the platform adds only what shapes the database: its
    * collections, global and fields, so the schema stays the same. It mounts
-   * no endpoint, command, start-up step or panel view of its own, and
+   * no endpoint, command, start-up step or admin view of its own, and
    * passes `disabled: true` to every module, each keeping what its own
    * option keeps. Access rules stay, so a disabled site is never more open.
    * @default false
    */
   disabled?: boolean
   media: {
-    /** Where uploads land when no storage adapter claims them, e.g. `public/media`. */
+    /**
+     * Where uploads are kept when no storage adapter takes them, such as
+     * `public/media`.
+     */
     staticDir: string
   }
-  /** The site's storage adapters over every module's uploads; none keeps them on disk. */
+  /**
+   * The site's storage adapters over every module's uploads; without them,
+   * uploads are kept on disk.
+   */
   storage?: PravahaStorage
 }
 
 /**
- * What `pravaha()` was given, carried on the plugin for every other plugin
- * to read from Payload's `plugins` map as `plugins['@pravahaone/core'].options`.
+ * What `pravaha()` was given, carried on the plugin for every other plugin to
+ * read from Payload's `plugins` map as `plugins['@pravahaone/core'].options`.
  */
 export type PravahaPluginArgs = PravahaPluginOptions & {
   /** The site's validated `pravaha.config.ts`. */
@@ -220,8 +234,8 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     reservePaths(payloadConfig, 'site', config.site.reservedPaths)
     // The generated types keep the JSDoc of every translated description.
     registerDescribedTypes(payloadConfig)
-    // On in production and off elsewhere, unless the config or, over it,
-    // the environment says (`shouldEnforceTwoFactor` in `@pravahaone/core/env`).
+    // On in production and off elsewhere, unless the config or, over it, the
+    // environment says (`shouldEnforceTwoFactor` in `@pravahaone/core/env`).
     registry.access.enforceTwoFactor = shouldEnforceTwoFactor(
       config.access.enforceTwoFactor,
     )
@@ -277,7 +291,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       ...(payloadConfig.collections ?? []),
       createMediaCollection({ staticDir: options.media.staticDir }),
       createMediaFoldersCollection(),
-      // The account model is the profile plugin's, which makes `users`;
+      // The account model is the profile module's, which makes `users`;
       // without it, a minimal one ahead of every module that extends it.
       ...(plugins[PROFILE_PLUGIN_SLUG]
         ? []
@@ -311,15 +325,11 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       },
       globals: { [META_SLUG]: 'public-read' },
     })
-    // Payload's own collections take no access from a config, and the ones
-    // it does not close itself default to "any signed-in user": every
-    // account holder could read who is editing what and lock any document,
-    // and rewrite the job queue's schedule state. They are nobody's module
-    // to rewire, so deny-by-default access refuses for them whatever its mode. Edit
-    // locks are for whoever works in the panel (`core.panel` is a `core`
-    // capability); the queue, its state, the key-value store and the
-    // migrations are for nobody but the superuser: Payload itself reads
-    // and writes them past access.
+    // Payload's own collections take no access from a config and would allow
+    // any signed-in user, so they are refused whatever `access.denyByDefault`
+    // says: edit locks are for a holder of a `core` capability such as
+    // `core.panel`, the rest for the superuser alone. Payload itself reads and
+    // writes them past access.
     registerDefaultAccess(payloadConfig, 'core', {
       collections: {
         'payload-locked-documents': { always: true, kind: 'staff' },
@@ -511,9 +521,9 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
 })
 
 /**
- * The site's zone, as `pravaha.config.ts` names it; a site that sets
- * Payload's default zone too must set the same, or the server and the
- * pages would keep two clocks.
+ * Returns the site's zone, as `pravaha.config.ts` names it; throws where
+ * Payload's default zone is set to another, since the server and the pages
+ * would then keep two clocks.
  */
 const oneSiteZone = (
   payloadDefault: string | undefined,
@@ -528,17 +538,17 @@ const oneSiteZone = (
 }
 
 /**
- * What runs once every plugin has, whatever order they were listed in: the
- * Sharp transformer over every image collection a module registered, the
- * storage adapters over every upload collection, the alt-text plugin over
- * the collections that exist (its fields alone where `pravaha()` is
- * disabled), the steps modules asked for
- * (`registerAfterPlugins`), then the platform's part of the users
- * collection (`extendUsersCollection`, its `/users/me` answer only where
- * `pravaha()` is enabled), the people fields' guard, the guard on
- * what an agent saves and deletes with the record of which API saved, and
- * the deny-by-default survey of each collection's own access as the last plugin left
- * it, before Payload wraps it, with the endpoints mounted by then.
+ * The plugin `pravaha()` closes with, which runs once every plugin has,
+ * whatever order they were listed in. It adds the Sharp transformer over
+ * every image collection a module registered, the storage adapters over
+ * every upload collection, the alt-text plugin over the collections that
+ * exist (its fields alone where `pravaha()` is disabled), and the steps
+ * modules asked for (`registerAfterPlugins`). Then it adds the platform's
+ * part of the users collection (`extendUsersCollection`, its `/users/me`
+ * answer only where `pravaha()` is enabled), the people fields' rules, the
+ * check on what an agent saves and deletes with the record of which API
+ * saved, and the survey of each collection's own access as the last plugin
+ * left it, with the endpoints mounted by then.
  */
 const pravahaClosePlugin = definePlugin({
   slug: PRAVAHA_CLOSE_PLUGIN_SLUG,
@@ -547,13 +557,14 @@ const pravahaClosePlugin = definePlugin({
     const registry = requirePravahaRegistry(initial)
     const disabled = plugins[PRAVAHA_PLUGIN_SLUG]?.options.disabled === true
     const off = (slug: string) => disabledIn(plugins, slug)
-    // Translate's feature before messaging's, the order the policy lists them in.
+    // Translate's feature before messaging's, the order the policy lists them
+    // in.
     if (plugins[TRANSLATE_PLUGIN_SLUG]) {
       registerTranslate(initial, off(TRANSLATE_PLUGIN_SLUG))
     }
     if (plugins[MESSAGING_PLUGIN_SLUG]) registerMessaging(initial)
-    // The modules' uploads before the storage is built over them, and content's feature tags once translate and messaging have
-    // declared theirs.
+    // The modules' uploads before the storage is built over them, and content's
+    // feature tags once translate and messaging have declared theirs.
     if (plugins[CONTENT_PLUGIN_SLUG]) finalizeContent(initial)
     if (plugins[LOCATION_PLUGIN_SLUG]) finalizeLocation(initial)
     if (plugins[PUBLICATION_PLUGIN_SLUG]) finalizePublication(initial)
@@ -599,14 +610,22 @@ const pravahaClosePlugin = definePlugin({
 })
 
 /**
- * The composing plugins, spread into `plugins`. The first installs
- * everything every site has (the media library, the
- * site identity global, content localization from `site`, the site's
- * reserved paths, the job queue's access rule, the platform CLI commands,
- * the boot report and the admin bootstrap), and runs before every feature
- * module, which extends what it installs; the second runs after them all.
+ * Returns the two plugins that compose the site, spread into `plugins`. The
+ * first installs what every site has (the media library, the site identity
+ * global, content localization from `site`, the site's reserved paths, the
+ * job queue's access rule, the CLI commands, the boot report and the admin
+ * bootstrap) and runs before every module, which extends what it installs;
+ * the second runs after them all.
  *
- * @param config The site's validated `pravaha.config.ts`.
+ * @example
+ * ```ts
+ * plugins: [
+ *   ...pravaha(config, {
+ *     media: { staticDir: path.resolve(dirname, '../public/media') },
+ *     storage,
+ *   }),
+ * ]
+ * ```
  */
 export const pravaha = (
   config: PravahaConfig,

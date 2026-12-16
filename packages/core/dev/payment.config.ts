@@ -22,7 +22,10 @@ import config from './pravaha.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
-/** This site's bank, an invented one: its export for the inbox and its descriptions for the feed. */
+/**
+ * This site's bank, an invented one: its export for the inbox and its
+ * descriptions for the feed.
+ */
 const bank: BankProfile = {
   columns: {
     amount: 3,
@@ -53,7 +56,7 @@ const bank: BankProfile = {
 }
 
 /**
- * Core with the payment plugin: what the platform registers for it. Its
+ * Core with the payment module: what the platform registers for it. Its
  * own Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`. The processor is a fake the suite never reaches.
  */

@@ -7,8 +7,8 @@ import { useCurrentUser } from './use-current-user'
 import { useHydrated } from './use-hydrated'
 
 /**
- * The zone a signed-in reader's own acts are shown in: the account's, else the browser's once hydrated, else `site` (UTC
- * without one).
+ * Returns the zone a signed-in reader's own acts are shown in: the account's,
+ * else the browser's once hydrated, else `site` (UTC without one).
  */
 export const useReaderZone = (site?: null | string): string => {
   const hydrated = useHydrated()
@@ -20,17 +20,17 @@ export const useReaderZone = (site?: null | string): string => {
   })
 }
 
-/** A zone as this runtime names it, an old alias as its current name or the reverse. */
+/** Returns a zone as this runtime names it, an alias as its current name. */
 const resolvedZone = (name: string): string => getRuntimezone(name) ?? name
 
-/** The zone's offset at `at`, as `Intl` writes it (`GMT+01:00`). */
+/** Returns the zone's offset at `at`, as `Intl` writes it (`GMT+01:00`). */
 const offsetAt = (timeZone: string, at: Date): string =>
   new Intl.DateTimeFormat('en', { timeZone, timeZoneName: 'longOffset' })
     .formatToParts(at)
     .find((part) => part.type === 'timeZoneName')?.value ?? ''
 
 /**
- * Whether two zone names show the same clock: one name as the runtime
+ * Returns whether two zone names show the same clock: one name as the runtime
  * resolves each (`Asia/Calcutta`, `Asia/Kolkata`), or the same offsets
  * through the coming year.
  */

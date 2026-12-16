@@ -14,15 +14,11 @@ type Props = {
 }
 
 /**
- * `tel:` links for a `phones` array of numbers, for any read-only listing
- * of several numbers (a main line, a direct line, an after-hours number).
- * A plain server component with no interactivity, unlike the account page's
- * self-service phone editor: it only turns stored E.164 numbers into links a
- * visitor can tap to call.
- *
- * No platform sniffing. `tel:` is one URI scheme every phone OS resolves the
- * same way, so there is no second convention to choose between and no reason
- * to become a client component.
+ * `tel:` links for a `phones` array of numbers, for any read-only listing of
+ * several numbers (a main line, a direct line, an after-hours number): it
+ * turns stored E.164 numbers into links a visitor can tap to call. A server
+ * component, since `tel:` is one URI scheme every phone resolves the same
+ * way and nothing depends on the device.
  */
 export function PhoneLinks({ className, phones }: Props) {
   const validPhones = (phones || []).filter(

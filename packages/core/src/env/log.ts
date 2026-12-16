@@ -5,20 +5,22 @@ import {
   type ConfigDomain,
 } from './report'
 
-/** The subset of a pino logger the report needs. `payload.logger` satisfies it. */
+/**
+ * The subset of a pino logger the report needs. `payload.logger` satisfies it.
+ */
 export type ConfigLogger = {
   info: (obj: Record<string, unknown>, msg?: string) => void
   warn: (obj: Record<string, unknown>, msg?: string) => void
 }
 
-/** Run every describer once, over the environment this reader reads. */
+/** Returns the entries of every describer, run once over `env`. */
 export const describeConfig = (
   describers: readonly ConfigDescriber[],
   env: Record<string, string | undefined> = process.env,
 ): ConfigDomain[] => describers.map((describe) => describe(env))
 
 /**
- * Log the effective configuration as structured events: one `info` per
+ * Logs the effective configuration as structured events: one `info` per
  * domain carrying every entry with its value and source, and one `warn` per
  * warning. Pretty in development through pino-pretty, one JSON object per
  * line in production, and filterable either way: no formatting is owned

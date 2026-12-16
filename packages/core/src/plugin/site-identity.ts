@@ -5,7 +5,7 @@ import type { SiteIdentity } from '@pravahaone/payload-content/registration'
 import { META_SLUG } from '../slugs'
 
 /**
- * The site's identity in `locale` as the content plugin's titles,
+ * Returns the site's identity in `locale` as the content module's titles,
  * descriptions and share images fall back to it, for its `site.identity`: the
  * `meta` global's name and tagline, and its default share image with its
  * sizes. Read as a visitor reads it, the default language standing in for

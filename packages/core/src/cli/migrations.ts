@@ -13,26 +13,23 @@ import { isDeepStrictEqual } from 'node:util'
 import { type Payload, strictObject, writeMigrationIndex, z } from 'payload'
 import { type CLIRuntime, defineCLICommand } from 'payload/cli'
 
-/*
- * The app's schema. Until the baseline is cut it is
- * one migration, regenerated whole from the assembled config on every
- * schema change. `migrate:baseline` cuts it when the first site
- * goes to production: the marker beside the migrations names that file
- * and hashes it with its snapshot, `migrate:regenerate` refuses from then
- * on, and a change
- * is a migration added with `payload migrate:create`. Every command calls
- * the adapter's `createMigration`, which writes the file, its snapshot
- * and the directory's index; nothing here reads or writes the database.
- */
-
-// The name is optional: `payload migrate:create` with none writes `<timestamp>.ts`.
+// The name is optional: `payload migrate:create` with none writes
+// `<timestamp>.ts`.
 const MIGRATION_FILE = /^\d{8}_\d{6}(_.+)?\.ts$/
+/**
+ * The marker `migrate:baseline` writes beside the migrations when the first
+ * site goes to production, naming that migration and hashing it with its
+ * snapshot. Before it, the schema is one migration, regenerated whole on
+ * every change; after it, `migrate:regenerate` refuses and a change is a
+ * migration added with `payload migrate:create`. No command here reads or
+ * writes the database.
+ */
 const BASELINE = '.baseline'
 
 /** The baseline marker: the migration production starts from, and its hash. */
 type Baseline = { migration: string; sha256: string }
 
-/** The migration files in the adapter's directory, oldest first. */
+/** Returns the migration files in the adapter's directory, oldest first. */
 const migrationsIn = (dir: string): string[] => {
   try {
     return readdirSync(dir)
@@ -43,10 +40,13 @@ const migrationsIn = (dir: string): string[] => {
   }
 }
 
-/** The snapshot `migrate:create` diffs the next migration against. */
+/**
+ * Returns the name of the snapshot `migrate:create` diffs the next migration
+ * against.
+ */
 const getSnapshotName = (name: string): string => name.replace(/\.ts$/, '.json')
 
-/** One hash over a migration and its snapshot, read from `dir`. */
+/** Returns one hash over a migration and its snapshot, read from `dir`. */
 const hashMigration = (dir: string, name: string): string => {
   const hash = createHash('sha256')
   for (const file of [name, getSnapshotName(name)]) {
@@ -61,7 +61,10 @@ const hashMigration = (dir: string, name: string): string => {
   return hash.digest('hex')
 }
 
-/** A migration file that would be the whole schema, not a change to it. */
+/**
+ * Returns whether a migration file would be the whole schema rather than a
+ * change to it.
+ */
 const isWholeSchemaMigration = (dir: string, name: string): boolean => {
   try {
     return readFileSync(join(dir, name), 'utf8').includes(
@@ -114,7 +117,7 @@ type DrizzleKitAdapter = {
   schema: unknown
 }
 
-/** A snapshot without the ids that differ on every generation. */
+/** Returns a snapshot without the ids that differ on every generation. */
 const getSnapshotSchema = ({
   id: _id,
   prevId: _prevId,
@@ -122,9 +125,9 @@ const getSnapshotSchema = ({
 }: Record<string, unknown>) => schema
 
 /**
- * Whether a drizzle adapter's schema, as the config builds it, differs from
- * the newest migration's snapshot. Comparing the two needs no migration, so
- * nothing asks whether a table dropped and another added are one renamed;
+ * Returns whether a drizzle adapter's schema, as the config builds it, differs
+ * from the newest migration's snapshot. Comparing the two needs no migration,
+ * so nothing asks whether a table dropped and another added are one renamed;
  * drizzle-kit asks that while it generates one, with no terminal to answer.
  */
 const hasDrizzleDrift = async (
@@ -151,12 +154,12 @@ const hasDrizzleDrift = async (
 }
 
 /**
- * Whether the config has changed since the newest migration's snapshot. On
- * a drizzle adapter the two schemas are compared. Elsewhere,
- * `createMigration` with `skipEmpty` writes nothing when they agree; a file
- * it does write is the drift, removed again with its snapshot and the
- * index written without it (whether the probe returns or throws), so the
- * directory is as it was.
+ * Returns whether the config has changed since the newest migration's snapshot.
+ * On a drizzle adapter the two schemas are compared. Elsewhere,
+ * `createMigration` with `skipEmpty` writes nothing when they agree; a file it
+ * does write is the drift, removed again with its snapshot and the index
+ * written without it, whether the probe returns or throws, so the directory
+ * is as it was.
  */
 const detectDrift = async (payload: Payload, dir: string): Promise<boolean> => {
   const db = payload.db as unknown as Partial<DrizzleKitAdapter>
@@ -200,13 +203,13 @@ const detectDrift = async (payload: Payload, dir: string): Promise<boolean> => {
 }
 
 /**
- * `payload migrate:regenerate`: the one migration, thrown away and made
- * again from the config under a new timestamped name, as Payload does for
- * its templates: a database that ran the earlier one then fails on the new
- * one, where a kept name would leave it stale without a word. Writes
- * nothing when the config matches it.
- * Refuses once the baseline is cut; where the directory holds more than one
- * migration, replaces them all only when asked (`--all`).
+ * The `payload migrate:regenerate` command, which deletes the one migration
+ * and makes it again from the config under a new timestamped name, as
+ * Payload does for its templates: a database that ran the earlier one then
+ * fails on the new one, where a kept name would leave it stale without an
+ * error. It writes nothing when the config matches the migration, refuses
+ * once the baseline is cut, and replaces several migrations only with
+ * `--all`.
  */
 export const migrateRegenerate = defineCLICommand({
   description:
@@ -271,9 +274,10 @@ export const migrateRegenerate = defineCLICommand({
 })
 
 /**
- * `payload migrate:baseline`: cut the baseline: the one migration, matching
- * the config, becomes the first of a history. Run once, in the commit that
- * goes to production first; the marker it writes is committed with it.
+ * The `payload migrate:baseline` command, which cuts the baseline: the one
+ * migration, matching the config, becomes the first of a history. Run once, in
+ * the commit that goes to production first; the marker it writes is committed
+ * with it.
  */
 export const migrateBaseline = defineCLICommand({
   description:
@@ -322,7 +326,8 @@ export const migrateBaseline = defineCLICommand({
 })
 
 /**
- * `payload migrate:check`: the migrations match the config. Before the
+ * The `payload migrate:check` command, which checks that the migrations
+ * match the config. Before the
  * baseline, the directory holds one migration; after it, the baseline is
  * the oldest migration and unchanged, and any number follow it.
  */

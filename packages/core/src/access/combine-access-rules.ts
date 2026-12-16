@@ -2,10 +2,10 @@
 export type AccessRule = (args: never) => unknown
 
 /**
- * Two rules both of which must allow, combined as Payload's
- * `withBaseAccess` combines a base rule with a collection's: a refusal from
- * either refuses, and two queries must both hold. Without the first, the
- * second alone.
+ * Returns a rule that allows only where both `first` and `second` allow, as
+ * Payload's `withBaseAccess` combines a base rule with a collection's: a
+ * refusal from either refuses, and two queries are joined with `and`.
+ * Without `first`, returns `second` itself.
  */
 export const combineAccessRules = (
   first: AccessRule | undefined,

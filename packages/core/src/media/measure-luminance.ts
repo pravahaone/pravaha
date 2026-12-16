@@ -43,7 +43,7 @@ export const setLuminance: CollectionBeforeChangeHook<
   }
 }
 
-/** Nine cell luminances, reading order: top-left to bottom-right. */
+/** Returns nine cell luminances, in reading order: top-left to bottom-right. */
 const gridLuminance = async (input: Buffer | string): Promise<number[]> => {
   const { data } = await sharp(input)
     // Composite onto white rather than drop the alpha: the RGB under a
@@ -72,5 +72,6 @@ const gridLuminance = async (input: Buffer | string): Promise<number[]> => {
   return cells
 }
 
-// Three places keeps the stored JSON readable and is plenty for a two-decimal alpha.
+// Three places keeps the stored JSON readable and is plenty for a two-decimal
+// alpha.
 const round = (value: number) => Math.round(value * 1000) / 1000

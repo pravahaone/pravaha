@@ -1,12 +1,11 @@
 import type { PluginLanguage } from '../types'
 
 /**
- * The panel's strings for the platform itself, under the `core` namespace: the
- * Roles view and the dashboard's role cards, the grant row on an account, and
- * the fields, roles and capabilities the platform declares itself. Every module
- * words its own components the same way from its own namespace. Spanish has a
- * file of its own with every key of this one; a site's own value for a key
- * wins.
+ * The admin panel's strings for the platform itself, under the `core`
+ * namespace: the Roles view and the dashboard's role cards, the grant row on
+ * an account, and the fields, roles and capabilities the platform declares
+ * itself. Spanish has a file of its own with every key of this one; a site's
+ * own value for a key wins.
  */
 export const enTranslations = {
   core: {

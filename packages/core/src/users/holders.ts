@@ -8,10 +8,11 @@ import {
 import { USERS_SLUG } from '../slugs'
 
 /**
- * The accounts that hold one of `roles` now (`<module>:<role>`), for code
- * that chooses who to tell something: a stay to confirm, an order held.
- * Choosing recipients is not an authorization check and grants nothing. A grant past its end date, or of a role the
- * site has off, is left out, as it is at every check.
+ * Returns the accounts that hold one of `roles` now (`<module>:<role>`), for
+ * code that chooses who to tell something: a stay to confirm, an order held.
+ * Choosing recipients is not an authorization check and grants nothing. A grant
+ * past its end date, or of a role the site has off, is left out, as it is at
+ * every check.
  */
 export const getRoleHolders = async (
   payload: Payload,
@@ -36,12 +37,12 @@ export const getRoleHolders = async (
 }
 
 /**
- * Whoever may do it is told: the accounts that hold any of `capabilities`
- * now, the superuser among them, for code that chooses who to tell there is
- * something to do (a stay to confirm); given a location, only those who hold
- * one there. A superuser holds every job and is told
- * what each is, so a site whose only staff is its superuser still hears of a
- * request. Choosing recipients grants nothing.
+ * Returns the accounts that hold any of `capabilities` now, the superuser
+ * among them, for code that chooses whom to tell there is something to do (a
+ * stay to confirm); given a location, only those who hold one there. A
+ * superuser has every capability and is told of each, so a site whose only
+ * staff is its superuser still hears of a request. Choosing recipients
+ * grants nothing.
  */
 export const getCapabilityHolders = async (
   payload: Payload,
@@ -73,10 +74,9 @@ export const getCapabilityHolders = async (
 }
 
 /**
- * Who a plugin tells, answered by the roles: the
- * addresses of whoever holds one of `capabilities` now, at the location the
- * plugin names where it names one, once each, for a plugin's `notify`
- * option.
+ * Returns the recipients for a module's `notify` option, answered by the
+ * roles: the addresses of whoever holds one of `capabilities` now, at the
+ * location the module names where it names one, once each.
  */
 export const createHolderRecipients =
   (...capabilities: readonly string[]) =>

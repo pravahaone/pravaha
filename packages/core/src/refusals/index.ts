@@ -1,5 +1,9 @@
-// The server's half of a refusal, from `@pravahaone/shared/payload`, where
-// a plugin that takes no core reads it.
+/**
+ * The server's half of a refusal, from `@pravahaone/shared/payload`, where a
+ * module that does not depend on core reads it.
+ *
+ * @packageDocumentation
+ */
 export {
   readJsonBody,
   createRefusalResponse,

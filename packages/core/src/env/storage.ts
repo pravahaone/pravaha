@@ -7,24 +7,6 @@ import {
 } from './report'
 import { parseStorageProvider, type StorageProvider } from './storage-provider'
 
-/**
- * Where uploads live, read once here for `pravaha()` to declare the adapters
- * and for the boot report to say what is in effect. Three providers:
- *
- * - `local`: the filesystem under each collection's `staticDir`, for
- *   development and the test suite. Wrong for any host whose filesystem
- *   does not persist, which the report says when it can tell.
- * - `s3`: any S3-compatible store; Cloudflare R2 is the documented one. Two
- *   buckets: a public one for what the site serves to everyone, and a
- *   private one for what only its owner may fetch. With `ASSETS_URL` set to
- *   the public bucket's hostname the site's media is served straight from
- *   it; without it, through the application. Private files are always
- *   served through the application's access check, which redirects to a
- *   short-lived signed URL so the bytes leave the bucket directly.
- * - `vercel-blob`: Vercel's own store for the public collections; private
- *   collections stay on disk, which the report warns about.
- */
-
 const PROVIDER_VAR = 'STORAGE_PROVIDER'
 const ASSETS_URL_VAR = 'ASSETS_URL'
 const S3_ENDPOINT_VAR = 'S3_ENDPOINT'
@@ -52,23 +34,46 @@ const KNOWN_VARS = [
 /** How long a signed URL for a private file stays valid, in seconds. */
 export const SIGNED_URL_TTL_SECONDS = 5 * 60
 
-/** The S3 provider's settings, as the `S3_*` variables and `ASSETS_URL` give them. */
+/**
+ * The S3 provider's settings, as the `S3_*` variables and `ASSETS_URL` give
+ * them.
+ */
 export type S3Settings = {
   provider: 's3'
-  /** The public bucket's hostname, e.g. `https://assets.example.org`; unset serves through the application. */
+  /**
+   * The public bucket's hostname, e.g. `https://assets.example.org`; unset
+   * serves through the application.
+   */
   assetsUrl?: string
   endpoint: string
   region: string
   accessKeyId: string
   secretAccessKey: string
   publicBucket: string
-  /** Unset leaves private collections on disk. */
+  /** The private bucket; unset leaves private collections on disk. */
   privateBucket?: string
-  /** Path-style addressing, which MinIO and some proxies need. */
+  /**
+   * Whether to use path-style addressing, which MinIO and some proxies need.
+   */
   forcePathStyle: boolean
 }
 
-/** Where uploads are kept, as `STORAGE_PROVIDER` and its variables say; `local` where a required one is missing. */
+/**
+ * Where uploads are kept, as `STORAGE_PROVIDER` and its variables say;
+ * `local` where a required one is missing.
+ *
+ * - `local`: the filesystem under each collection's `staticDir`, for
+ *   development and the test suite; wrong for any host whose filesystem does
+ *   not persist, which the report says when it can tell.
+ * - `s3`: any S3-compatible store, such as Cloudflare R2, with a public
+ *   bucket for what the site serves to everyone and a private one for what
+ *   only its owner may fetch. With `ASSETS_URL` set to the public bucket's
+ *   hostname, media is served straight from it; without it, through the
+ *   application. A private file is always served through the application's
+ *   access check, which redirects to a short-lived signed URL.
+ * - `vercel-blob`: Vercel's store for the public collections; private
+ *   collections stay on disk, which the report warns about.
+ */
 export type StorageSettings =
   | { provider: 'local' }
   | { provider: 'vercel-blob'; token: string }
@@ -89,17 +94,19 @@ const parseUrl = (raw: string | undefined): string | undefined => {
   }
 }
 
-/** Whether this process runs where the filesystem does not outlive a deploy. */
+/**
+ * Returns whether this process runs where the filesystem does not outlive a
+ * deploy.
+ */
 const ephemeralFilesystem = (): boolean => Boolean(process.env.VERCEL)
 
 /**
- * Whether an upload kept on this server's disk is refused: on a production
- * site whose filesystem goes with the next deploy, every such file
- * would be lost, so the build or the boot stops instead; and in any
- * production build whose `STORAGE_PROVIDER` names a bucket, where a file on
- * disk is one the site meant for the bucket (a variable missing, or S3
- * without its private bucket). A preview, whose uploads go with it anyway,
- * is warned.
+ * Returns whether an upload kept on this server's disk is refused: on a
+ * production site whose filesystem goes with the next deploy, every such file
+ * would be lost, so the build or the boot stops instead; and in any production
+ * build whose `STORAGE_PROVIDER` names a bucket, where a file on disk is one
+ * the site meant for the bucket (a variable missing, or S3 without its private
+ * bucket). A preview, whose uploads go with it anyway, is warned.
  */
 export const isDiskUploadRefused = (): boolean =>
   (ephemeralFilesystem() && process.env.VERCEL_ENV === 'production') ||
@@ -108,9 +115,9 @@ export const isDiskUploadRefused = (): boolean =>
     (parseStorageProvider(process.env[PROVIDER_VAR]) ?? 'local') !== 'local')
 
 /**
- * The storage settings in effect. A provider whose required variables are
- * missing falls back to `local`, so a misconfigured deploy boots and says so
- * in the report rather than failing on the first upload, except where
+ * Returns the storage settings in effect. A provider whose required variables
+ * are missing falls back to `local`, so a misconfigured deploy boots and says
+ * so in the report rather than failing on the first upload, except where
  * `isDiskUploadRefused` stops it.
  */
 export const getStorageSettings = (): StorageSettings => {

@@ -10,9 +10,6 @@ import {
 
 import type { ConfigDescriber, ConfigEntry, ConfigWarning } from './report'
 
-// The report on the variables a Pravaha site keeps the reservation
-// plugin's settings in, read beside the options the plugin resolved.
-
 const SELF_SERVICE_HOURS_VAR = 'RESERVATION_SELF_SERVICE_DEADLINE_HOURS'
 const REMINDER_HOURS_VAR = 'RESERVATION_REMINDER_HOURS_BEFORE'
 const LARGEST_PARTY_VAR = 'RESERVATION_LARGEST_PARTY'
@@ -26,7 +23,7 @@ const GOOGLE_WALLET_ISSUER_VAR = 'GOOGLE_WALLET_ISSUER_ID'
 const GOOGLE_WALLET_CREDENTIALS_VAR = 'GOOGLE_WALLET_CREDENTIALS_JSON'
 
 /**
- * The reservation plugin's line of the boot-time report: the three
+ * Returns the reservation module's line of the boot report: the three
  * hours and the largest party as resolved, and whether each is the
  * default or the site's. The variables are named so the report can
  * say where a value came from and flag an unknown one under the prefix.
@@ -96,7 +93,7 @@ const CERTIFICATE_WARNING_DAYS = 30
 
 const day = (date: Date) => date.toISOString().slice(0, 10)
 
-/** A certificate's end, and a warning when it is near or past. */
+/** Returns a certificate's end, and a warning when it is near or past. */
 const certificateEnd = (
   pem: string,
   name: string,
@@ -131,8 +128,9 @@ const certificateEnd = (
 }
 
 /**
- * A certificate name as short as it is telling: Apple's intermediates are
- * told apart by their unit (`OU=G4`), anything else by its common name.
+ * Returns a short certificate name that still tells certificates apart:
+ * Apple's intermediates by their unit (`OU=G4`), anything else by its common
+ * name.
  */
 const shortName = (name: string): string => {
   const part = (key: string) =>
@@ -144,11 +142,11 @@ const shortName = (name: string): string => {
 }
 
 /**
- * Whether the pass type certificate hangs together: issued (and signed) by
- * the intermediate the passes carry, and the key's own. Either mismatch
- * makes Wallet refuse every pass, and a guest is the first to see it; the
- * report says so at boot. A certificate that cannot be read at all is
- * `certificateEnd`'s warning.
+ * Returns a warning for each way the pass type certificate does not fit: it
+ * must be issued (and signed) by the intermediate the passes carry, and
+ * match the key. Either mismatch makes Wallet refuse every pass, which a
+ * guest would be the first to see. A certificate that cannot be read at all
+ * is `certificateEnd`'s warning.
  */
 const passTypeWarnings = (
   apple: NonNullable<ResolvedReservationOptions['wallet']['apple']>,
@@ -197,7 +195,7 @@ const passTypeWarnings = (
 }
 
 /**
- * Apple Wallet's line of the boot report: the pass type, and when its
+ * Returns Apple Wallet's line of the boot report: the pass type, and when its
  * certificate and the WWDR intermediate run out, which no pass is signed
  * past; a warning when the certificate was not issued by that
  * intermediate or is not the key's. Never the key.
@@ -262,7 +260,7 @@ export const describeAppleWallet =
   }
 
 /**
- * Google Wallet's line of the boot report: the issuer and the service
+ * Returns Google Wallet's line of the boot report: the issuer and the service
  * account that signs its links. Never the key.
  */
 export const describeGoogleWallet =

@@ -8,11 +8,11 @@ import {
 import { MEDIA_FOLDERS_SLUG } from '../slugs'
 
 /**
- * The media library's folders: filing for whoever adds and keeps media, in
- * the panel only. Payload's `folders` preset makes this collection the tree
- * and `createFolderField` on `media` files a picture in one folder. The
- * parent field is named `folder`, which Payload also gives the field it
- * finds on `media`, so both read the same way.
+ * Returns the media library's folders: filing for whoever adds and keeps media,
+ * in the admin panel only. Payload's `folders` preset makes this collection the
+ * tree and `createFolderField` on `media` files a picture in one folder. The
+ * parent field is named `folder`, which Payload also gives the field it finds
+ * on `media`, so both read the same way.
  *
  * Whoever adds media may make a folder to put it in; renaming, moving or
  * removing one changes where other people's files are filed, so that is

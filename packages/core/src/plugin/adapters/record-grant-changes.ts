@@ -11,7 +11,10 @@ import { getGrants, getIds, type GrantRow } from '../../access'
 
 // server-strings: staff — journal entries are read in `/admin`
 
-/** A grant's end on the site's clock, its zone named: the instant it lapses. */
+/**
+ * Returns a grant's end on the site's clock, its zone named: the instant it
+ * lapses.
+ */
 const endOn = (iso: string, timeZone: string): string => {
   const time = new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
@@ -22,16 +25,16 @@ const endOn = (iso: string, timeZone: string): string => {
   return `${getDayInZone(iso, timeZone)} ${time} ${timeZone}`
 }
 
-/** The instant a grant ends, for comparing two ends; null for none. */
+/** Returns the instant a grant ends, for comparing two ends; null for none. */
 const instant = (iso: null | string | undefined) =>
   iso ? Date.parse(iso) : null
 
 /**
- * Every grant and every revocation is written to the account's journal: who may do what changed, by whom, and when, kept
- * where the rest of the account's history is and not only in a log. A grant
- * that lapses on its `until` is not an event (nothing is written when it
- * does, since nothing happens: the date is read at the check), so the entry
- * for the grant says when it ends.
+ * Writes every grant and every revocation to the account's journal: who may
+ * do what changed, by whom, and when, kept where the rest of the account's
+ * history is and not only in a log. A grant that lapses on its `until`
+ * writes nothing, since nothing happens then (the date is read at the
+ * check), so the entry for the grant says when it ends.
  *
  * The entry is written on the request's transaction, so a failure to write
  * it fails the change: a nested write that fails rolls the shared
@@ -105,7 +108,8 @@ export const recordGrantChanges: CollectionAfterChangeHook<
   }
   if (lines.length === 0) return doc
 
-  // Profile's collection: no site's generated types are known here.
+  // The profile module's collection: no site's generated types are known
+  // here.
   await req.payload.create({
     collection: 'user-journal' as never,
     data: {
@@ -121,9 +125,9 @@ export const recordGrantChanges: CollectionAfterChangeHook<
 }
 
 /**
- * An account erased or memorialized keeps no staff access: the write that
- * closes it ends every grant, which `recordGrantChanges` then records. An erased
- * one also loses the color scheme the platform keeps for it.
+ * Ends every grant of an account being erased or memorialized, so it keeps
+ * no staff access; `recordGrantChanges` then records it. An erased account
+ * also loses the color scheme the platform keeps for it.
  */
 export const endGrantsOnClosure: CollectionBeforeChangeHook<TypeWithID> = ({
   data,

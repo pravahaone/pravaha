@@ -1,27 +1,26 @@
-// Every collection and global declares every operation through named,
-// registered capabilities. Payload wraps an access function and no
-// capability can be read back out of a closure, so each helper that makes one
-// attaches a declaration, which `access:check` reads off the resolved config.
-
 import type { AccessRegistry } from './capabilities'
 
-/** Capabilities as given, or read from the config's declarations when asked, for a rule whose capabilities modules register later. */
+/** A declaration's capabilities, or a function that reads them later. */
 export type DeclaredCapabilities =
   | ((access: AccessRegistry) => readonly string[])
   | readonly string[]
 
-/** What an access function says of itself; one without is the finding, an inline rule or an undeclared helper. */
+/**
+ * What an access function declares about itself, for `access:check`. A
+ * closure hides its capabilities, so each helper attaches one; a function
+ * without one is an `untraceable` finding.
+ */
 export type AccessDeclaration =
-  /** Held by whoever has any of the capabilities: `can('store.manageOrders')`. */
+  /** Whoever has any of the capabilities: `can('store.manageOrders')`. */
   | { capabilities: DeclaredCapabilities; kind: 'capability' }
   /** The owner's own rows, or whoever has any of the capabilities. */
   | { capabilities: DeclaredCapabilities; kind: 'owner' }
   | { kind: 'signed-in' }
   /** Anyone, or anyone for what is published. */
   | { kind: 'public'; only?: 'published' }
-  /** What is published for anyone; everything for whoever has any of the capabilities. */
+  /** What is published for anyone; everything for the capabilities. */
   | { capabilities: DeclaredCapabilities; kind: 'published' }
-  /** Less than what is published, by the rule's own condition (a wall); everything for holders. */
+  /** Less than what is published (an audience); all for the capabilities. */
   | { capabilities: DeclaredCapabilities; kind: 'narrowed' }
   /** Nobody: the operation is closed. */
   | { kind: 'nobody' }
@@ -30,7 +29,7 @@ const DECLARATION = Symbol.for('pravaha.access.declaration')
 
 type Declared = { [DECLARATION]?: AccessDeclaration }
 
-/** Attaches `declaration` to `fn` and returns it, for a helper that makes access functions. */
+/** Attaches `declaration` to `fn` and returns `fn`. */
 export const attachAccessDeclaration = <F extends object>(
   fn: F,
   declaration: AccessDeclaration,
@@ -44,35 +43,35 @@ export const attachAccessDeclaration = <F extends object>(
   return fn
 }
 
-/** The declaration an access function carries, or none. */
+/** Returns the declaration an access function carries, or undefined. */
 export const getAccessDeclaration = (
   fn: unknown,
 ): AccessDeclaration | undefined =>
   fn && typeof fn === 'function' ? (fn as Declared)[DECLARATION] : undefined
 
-/** A rule that answers `true` for everyone, declared as such. */
+/** Returns `fn` declared as a rule that allows everyone. */
 export const attachPublicDeclaration = <F extends object>(fn: F): F =>
   attachAccessDeclaration(fn, { kind: 'public' })
 
-/** A rule over the person's capabilities, declared with them. */
+/** Returns `fn` declared as a rule over the person's `capabilities`. */
 export const attachCapabilityDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
 ): F => attachAccessDeclaration(fn, { capabilities, kind: 'capability' })
 
-/** A rule over the owner's rows or the person's capabilities, declared with them. */
+/** Returns `fn` declared as a rule over own rows or `capabilities`. */
 export const attachOwnerDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
 ): F => attachAccessDeclaration(fn, { capabilities, kind: 'owner' })
 
-/** A rule that shows anyone what is published and holders of the capabilities everything. */
+/** Returns `fn` declared as public when published, else for `capabilities`. */
 export const attachPublishedDeclaration = <F extends object>(
   fn: F,
   capabilities: DeclaredCapabilities,
 ): F => attachAccessDeclaration(fn, { capabilities, kind: 'published' })
 
-/** The capabilities a declaration names, read now from `access`. */
+/** Returns the capabilities a declaration names, read now from `access`. */
 export const resolveDeclaredCapabilities = (
   capabilities: DeclaredCapabilities,
   access: AccessRegistry,

@@ -54,12 +54,6 @@ import {
 } from '../routes'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the reservation plugin:
-// its capabilities and roles, deny-by-default access, its paths and navigation as far as
-// the site offers stays, its report, its policy values and features, and
-// its collections' access as the audit reads it. Reservation tells the
-// platform none of it.
-
 const {
   manageBookings: MANAGE_BOOKINGS,
   confirmStays: CONFIRM_STAYS,
@@ -99,7 +93,8 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
   ...(PER_LOCATION.has(key) ? { scope: 'location' as const } : {}),
 }))
 
-// Profile's, named rather than imported: a booking's account is optional.
+// The profile module's capability, named rather than imported: a booking's
+// account is optional.
 const FIND_USERS = 'profile.find'
 
 const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
@@ -107,15 +102,9 @@ const PROFILE_PLUGIN_SLUG = '@pravahaone/payload-profile'
 const RESERVATION_PLUGIN_SLUG = '@pravahaone/payload-reservation'
 
 /**
- * The module's preset roles. `check-in` opens no admin panel: check-in is a
- * site page. `check-in`, `stay-coordinator` and
- * `event-coordinator` are granted per location, the grant naming where
- * they hold; they are this module's and not the location
- * module's, because what they may do is this module's act. The event
- * coordinator's role bundles the desk: it works its locations' event
- * desks, whatever an event's `checkInStaff` says. Whoever looks after
- * bookings in the panel finds people: a guest's name, email and phone. The
- * desk does not: its pages are served what the desk needs and no more.
+ * The module's roles granted per location, each grant naming where they
+ * apply. They are this module's, not the location module's, because what
+ * they may do is this module's act.
  */
 const PER_LOCATION_ROLES = new Set([
   'check-in',
@@ -123,6 +112,14 @@ const PER_LOCATION_ROLES = new Set([
   'stay-coordinator',
 ])
 
+/**
+ * The module's preset roles. `check-in` opens no admin panel, since check-in
+ * is a site page. The event coordinator's role includes the desk: it works
+ * its locations' event desks, whatever an event's `checkInStaff` says.
+ * Whoever looks after bookings in the admin panel finds people (a guest's
+ * name, email and phone); the desk does not, since its pages are served
+ * what the desk needs and no more.
+ */
 const ROLES = (
   [
     [
@@ -227,14 +224,17 @@ const ACCOUNT_NAV: readonly AccountNavEntry[] = [
   },
 ]
 
-/** An event's page, in the reader's language. */
+/** Returns an event's page, in the reader's language. */
 const localizeEventHref = (
   locales: readonly string[],
   slug: string,
   locale: string,
 ) => localizeHref(locales, `/${EVENTS_SEGMENT}/${slug}`, locale)
 
-/** What the site's search covers of the module: published events by slug, indexing the description. */
+/**
+ * What the site's search covers of the module: published events by slug,
+ * indexing the description.
+ */
 const EVENTS_SEARCHABLE: SearchableEntry = {
   collection: 'events',
   href: localizeEventHref,
@@ -244,7 +244,7 @@ const EVENTS_SEARCHABLE: SearchableEntry = {
 }
 
 /**
- * The slug of the one location a listing is narrowed to, as the block
+ * Returns the slug of the one location a listing is narrowed to, as the block
  * holds it, read to the page's depth; none for no location, several, or
  * one not read.
  */
@@ -260,7 +260,7 @@ const oneSlug = (value: unknown): string | undefined => {
 }
 
 /**
- * What the listing block may show of the module:
+ * Returns what the listing block may show of the module:
  * published events, sorted and windowed by the span of their sessions, and
  * narrowed by the location they are held at where the site has places,
  * which is how a location's page lists them.
@@ -281,7 +281,7 @@ const eventsListable = (places: boolean): ListableEntry => ({
     ? {
         filters: [
           {
-            // The location plugin's own word, there wherever a location is.
+            // The location module's own word, there wherever a location is.
             label: ({ t }) => t('location:locationLabel' as never),
             name: 'location',
             relationTo: 'locations',
@@ -320,13 +320,13 @@ const SET_UP = {
 }
 
 /**
- * Registers what the platform knows of reservation: its capabilities and
- * roles, the stays' only where the site offers stays, its policy, whose
- * answers read the options when asked, and, where the site runs content,
- * its events in the site's search and listings; `pravaha()` calls it where
- * the plugin is installed. A disabled plugin takes no booking and offers no
- * ticket, so the policy's features read off, as its self-service hours do;
- * it still clears a hosted guest's contact details.
+ * Registers what the platform knows of the reservation module: its capabilities
+ * and roles, the stays' only where the site offers stays, its policy, whose
+ * answers read the options when asked, and, where the site runs content, its
+ * events in the site's search and listings; `pravaha()` calls it where the
+ * plugin is installed. A disabled plugin takes no booking and offers no ticket,
+ * so the policy's features read off, as its self-service hours do; it still
+ * clears a hosted guest's contact details.
  */
 export const registerReservation = (
   config: Config,
@@ -429,11 +429,11 @@ export const registerReservation = (
 }
 
 /**
- * Reservation's part once every plugin has run: its paths, and its
- * navigation and report unless the plugin is disabled, the stays' and the
- * house desk's only where the site offers stays, and its collections
- * declared to the access audit. `pravaha()`'s closing plugin calls it
- * before the survey.
+ * Registers the reservation module's part once every plugin has run: its paths,
+ * and its navigation and report unless the plugin is disabled, the stays' and
+ * the house desk's only where the site offers stays, and its collections
+ * declared to the access audit. `pravaha()`'s closing plugin calls it before
+ * the survey.
  */
 export const finalizeReservation = (
   config: Config,

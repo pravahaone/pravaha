@@ -16,17 +16,17 @@ export type AccountNavPlacement = 'account' | 'avatar'
 
 /** An entry a module adds to the signed-in user's navigation. */
 export type AccountNavEntry = {
-  /** Reserved path the entry links to, with an optional `#fragment`; a caller prepends the locale. */
+  /** The reserved path it links to, with any `#fragment`, minus the locale. */
   href: string
-  /** next-intl message key in the owning module's namespace, e.g. `donation.nav.donations`. */
+  /** The next-intl key in its module's namespace (`donation.nav.donations`). */
   label: string
-  /** lucide icon name in kebab case, e.g. `heart`. */
+  /** The lucide icon name in kebab case, such as `heart`. */
   icon?: string
-  /** `account` is the account settings navigation, `avatar` the header menu. */
+  /** Where it shows: `'account'` settings navigation or the `'avatar'` menu. */
   placement: AccountNavPlacement[]
-  /** Lower sorts first; entries with the same order keep registration order. */
+  /** Its place: lower sorts first; a tie keeps registration order. */
   order?: number
-  /** Shown only to a holder of this capability, or of any of these; the page asks again. */
+  /** The capability, or any of several, that shows it; the page asks again. */
   capability?: readonly string[] | string
 }
 
@@ -36,8 +36,9 @@ export type AccountNavRegistration = AccountNavEntry & { owner: string }
 const PATH = /^\/[a-z0-9-]+(\/([a-z0-9-]+|\*))*$/
 
 /**
- * `/Store/` → `/store`, throwing on anything not static. `*` is one segment
- * of anything, last or in the middle (`/locations/*\/vcard`); the first segment is always static.
+ * Returns a path in reserved form, as `/Store/` becomes `/store`; throws on
+ * anything not static. `*` is one segment of anything, last or in the middle
+ * (`/locations/*\/vcard`); the first segment is always static.
  */
 export const normalizePath = (path: string): ReservedPath => {
   const normalized = `/${path
@@ -53,8 +54,8 @@ export const normalizePath = (path: string): ReservedPath => {
 }
 
 /**
- * Whether a site path equals or lies beneath a reservation, `*` matching any
- * one segment; `/locations` does not collide with `/locations/*`.
+ * Returns whether a site path equals or lies beneath a reservation, `*`
+ * matching any one segment; `/locations` does not collide with `/locations/*`.
  */
 const collides = (reserved: ReservedPath, path: string): boolean => {
   const pattern = reserved.split('/').slice(1)
@@ -69,7 +70,7 @@ const getModuleRegistry = (source: Config | Payload | SanitizedConfig) =>
   requirePravahaRegistry(getPayloadConfig(source))
 
 /**
- * Claim site paths for a module so no other module and no editor can take
+ * Claims site paths for a module so no other module and no editor can take
  * them; a second owner of the same path throws at boot.
  */
 export const reservePaths = (
@@ -91,7 +92,7 @@ export const reservePaths = (
   return config
 }
 
-/** Every reservation, as `[path, owner]` pairs sorted by path. */
+/** Returns every reservation, as `[path, owner]` pairs sorted by path. */
 export const getReservedPaths = (
   source: Config | Payload | SanitizedConfig,
 ): [ReservedPath, string][] =>
@@ -100,8 +101,8 @@ export const getReservedPaths = (
   )
 
 /**
- * The owner of the reservation a site path, with or without its locale,
- * equals or lies beneath; undefined where there is none.
+ * Returns the owner of the reservation a site path (with or without its
+ * locale) equals or lies beneath, if any.
  */
 export const findReservedPathOwner = (
   source: Config | Payload | SanitizedConfig,
@@ -124,9 +125,8 @@ export const findReservedPathOwner = (
 }
 
 /**
- * Field validation for any value that becomes a root-level site path: a page
- * slug, a redirect source. Runs on the server for the admin UI, the REST and
- * Local APIs alike, so seeds cannot bypass it either.
+ * Validates a value that becomes a root-level site path (a page slug, a
+ * redirect source), on the server for every API, seeds included.
  */
 export const validateUnreservedPath: Validate<string> = (value, { req }) => {
   if (!value) return true
@@ -136,7 +136,7 @@ export const validateUnreservedPath: Validate<string> = (value, { req }) => {
     : true
 }
 
-/** Add entries to the signed-in user's navigation on behalf of a module. */
+/** Adds entries to the signed-in user's navigation on behalf of a module. */
 export const registerAccountNav = (
   config: Config,
   owner: string,
@@ -151,7 +151,7 @@ export const registerAccountNav = (
   return config
 }
 
-/** The navigation entries for one placement, in display order. */
+/** Returns the navigation entries for one placement, in display order. */
 export const getAccountNav = (
   source: Config | Payload | SanitizedConfig,
   placement: AccountNavPlacement,

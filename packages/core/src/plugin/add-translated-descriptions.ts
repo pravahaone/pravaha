@@ -14,18 +14,18 @@ type Described = { admin?: object }
  * Puts a translated description back into the generated types.
  *
  * `payload generate:types` prints a field's or a collection's
- * `admin.description` as the JSDoc of the generated property, but only
- * when the description is a string or a per-language map: a function it
- * leaves out, on the grounds that its output may vary. Every description a
- * Pravaha module gives is a function (`tr('profile:…')`, read from the
- * panel's translations at render time, so a site can override it and
- * choose its language), and so every module's fields lost their comments
- *. This contribution to `config.typescript.schema` walks each
- * collection and global after Payload has built the schema, resolves each
- * function with the `i18n` the generator initialized (the config's own
- * merged translations, in its default language), and writes the result
- * where Payload would have written a string. A description that is already
- * there is left alone; a function that returns nothing writes nothing.
+ * `admin.description` as the JSDoc of the generated property only when the
+ * description is a string or a per-language map; a function it leaves out,
+ * since its output may vary. Every description a module gives is a function
+ * (`tr('profile:…')`, read from the admin panel's translations at render
+ * time, so a site can override it and choose its language).
+ *
+ * This contribution to `config.typescript.schema` walks each collection and
+ * global after Payload has built the schema, resolves each function with the
+ * `i18n` the generator initialized (the config's own merged translations, in
+ * its default language), and writes the result where Payload would have
+ * written a string. A description already there is left alone; a function
+ * that returns nothing writes nothing.
  */
 const addTranslatedDescriptions: SchemaHook = ({
   config,

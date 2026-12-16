@@ -28,9 +28,19 @@ const buildDefaultAccessEntry = (
     : { ...registration, module }
 
 /**
- * Register a module's collections and globals with deny-by-default access: `{ posts: 'public-read', 'form-submissions': { kind: 'staff',
- * create: 'anyone' } }`. A collection nobody registers is the superuser's
- * alone once deny-by-default access refuses, which is the point: forgetting fails closed.
+ * Registers a module's collections and globals with deny-by-default access.
+ * A collection nobody registers is the superuser's alone once
+ * deny-by-default access refuses, so a forgotten one fails closed.
+ *
+ * @example
+ * ```ts
+ * registerDefaultAccess(config, 'content', {
+ *   collections: {
+ *     posts: 'public-read',
+ *     'form-submissions': { kind: 'staff', create: 'anyone' },
+ *   },
+ * })
+ * ```
  */
 export const registerDefaultAccess = (
   config: Config,
@@ -66,14 +76,13 @@ const describeUser = (registry: PravahaRegistry, user: unknown): string => {
 }
 
 /**
- * Deny-by-default access as Payload's `baseAccess`. In `enforce` mode it refuses. In
- * `report` mode it refuses nothing and says, once for each, what it alone
- * would have changed: an operation the collection's own access lets through
- * and deny-by-default access would not. What both refuse is not news and is not
- * reported, so the first run of a site is a list worth reading.
- * The platform was built in `report` and refuses since the last module's
- * checks named capabilities; `report` stays for a site's own additions.
- * An agent's request is refused in both modes outside `access.agents`.
+ * Returns deny-by-default access as Payload's `baseAccess`. When
+ * `access.denyByDefault` is `'enforce'` it refuses; when it is `'report'` it
+ * refuses nothing and logs, once for each, what it alone would have
+ * refused: an operation the collection's own access lets through and
+ * deny-by-default access would not. What both refuse is not logged.
+ * `'report'` is for trying a site's own additions before they are enforced.
+ * An agent's request outside `access.agents` is refused either way.
  */
 export const createDefaultAccess = (
   registry: PravahaRegistry,
@@ -101,7 +110,7 @@ export const createDefaultAccess = (
     if (registry.config.access.denyByDefault === 'enforce' || entry?.always)
       return false
 
-    // Report mode. Would the collection itself have let this through?
+    // With `'report'`: would the collection itself have let this through?
     const own = registry.defaultAccess.own.get(`${kind}.${slug}.${operation}`)
     let passes: unknown
     try {
@@ -125,10 +134,15 @@ export const createDefaultAccess = (
 
 const GLOBAL_OPERATIONS = ['read', 'readVersions', 'update'] as const
 
-/** The four a collection must name, or Payload answers "any signed-in user" for it. */
+/**
+ * The operations a collection must name, or Payload allows any signed-in user.
+ */
 const MUST_NAME = ['create', 'delete', 'read', 'update'] as const
 
-/** Each of core's rules joined with the site's of the same name; the site's others kept. */
+/**
+ * Returns each of core's rules joined with the site's of the same name, and
+ * the site's others as they are.
+ */
 const combineSiteRules = (
   site: Record<string, AccessRule | undefined> | undefined,
   core: Record<string, AccessRule>,
@@ -147,7 +161,10 @@ const combineSiteRules = (
   ),
 })
 
-/** Install deny-by-default access on the config, beside a site's own; `pravaha()` does. */
+/**
+ * Installs deny-by-default access on the config, beside a site's own;
+ * `pravaha()` calls it.
+ */
 export const installDefaultAccess = (
   config: Config,
   registry: PravahaRegistry,
@@ -188,9 +205,9 @@ export const installDefaultAccess = (
 }
 
 /**
- * Once every plugin has run: keep each collection's and global's own access
- * for the report, and note the operations left to Payload's default. Called
- * from `pravaha()`'s closing plugin.
+ * Keeps each collection's and global's own access for the report, and notes
+ * the operations left to Payload's default. `pravaha()`'s closing plugin
+ * calls it once every plugin has run.
  */
 export const surveyAccess = (
   config: Config,
@@ -222,10 +239,10 @@ export const surveyAccess = (
 }
 
 /**
- * At boot, say what deny-by-default access cannot vouch for: collections and globals no
- * module registered (the superuser's alone once it refuses), and operations
- * left to Payload's default, which is "any signed-in user" and, here, every
- * account holder.
+ * Logs at boot what deny-by-default access cannot cover: collections and
+ * globals no module registered (the superuser's alone once it refuses), and
+ * operations left to Payload's default, which allows any signed-in user and,
+ * here, every account holder.
  */
 export const reportDefaultAccess = (
   payload: Payload,

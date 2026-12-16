@@ -1,16 +1,3 @@
-/**
- * The effective-configuration report: what each environment-backed setting
- * resolved to, and where the value came from.
- *
- * Every configuration domain exposes a describer beside its reader. The set
- * of describers is the environment's configuration surface, which is what
- * makes a boot-time report and a `config:show` command possible at all. Three
- * things only this can say: a variable set but unparseable (reported as
- * IGNORED with the raw value, never as a default), a variable set but read by
- * nothing (with a spelling suggestion), and a domain's own cross-variable
- * warnings.
- */
-
 /** Where a reported setting's value came from. */
 type ConfigSource = 'default' | 'env' | 'invalid'
 
@@ -36,13 +23,23 @@ export type ConfigWarning = {
 export type ConfigDomain = {
   domain: string
   entries: ConfigEntry[]
-  /** Variables the domain reads. With `envPrefix`, anything else under the prefix is flagged. */
+  /**
+   * Variables the domain reads. With `envPrefix`, anything else under the
+   * prefix is flagged.
+   */
   knownEnvVars: readonly string[]
   envPrefix?: string
   warnings: ConfigWarning[]
 }
 
-/** A domain's describer, handed the environment the report reads rather than reading it itself. */
+/**
+ * A domain's describer, kept beside its reader and handed the environment the
+ * report reads rather than reading it itself. The describers make the boot
+ * report and `payload config:show`, which tell what each setting resolved to
+ * and where it came from: a variable set but unusable (IGNORED, with its raw
+ * value), a variable set but read by nothing (with a spelling suggestion),
+ * and a domain's own warnings across its variables.
+ */
 export type ConfigDescriber = (
   env: Record<string, string | undefined>,
 ) => ConfigDomain
@@ -51,7 +48,7 @@ const truncate = (value: string, limit = 32): string =>
   value.length <= limit ? value : `${value.slice(0, limit)}…`
 
 /**
- * Resolve one setting from its parsed environment value and its fallback,
+ * Resolves one setting from its parsed environment value and its fallback,
  * recording which won. A variable that is set but unparseable is reported as
  * ignored, with a warning, rather than being indistinguishable from unset; an
  * empty one is unset.
@@ -146,9 +143,9 @@ const nearest = (
 }
 
 /**
- * Variables under a domain's prefix that no reader knows about: the failure
- * with no other symptom, since an unset variable and a misspelled one behave
- * identically.
+ * Returns the variables under a domain's prefix that no reader knows about:
+ * the failure with no other symptom, since an unset variable and a misspelled
+ * one behave the same.
  */
 export const scanForUnknownVars = ({
   env = process.env,
@@ -179,7 +176,10 @@ export const scanForUnknownVars = ({
 const SENSITIVE_NAME = /SECRET|KEY|TOKEN|PASSWORD|CREDENTIAL|DSN/i
 const CONNECTION_NAME = /_URI$|_URL$/i
 
-/** A URL is a secret when it carries credentials; a plain hostname is not. */
+/**
+ * Returns whether a value is a secret: a URL is one when it carries
+ * credentials, and a value that is no URL always is.
+ */
 const carriesCredentials = (value: string): boolean => {
   try {
     const url = new URL(value)
@@ -190,9 +190,9 @@ const carriesCredentials = (value: string): boolean => {
 }
 
 /**
- * Redact any entry whose rendered value contains the value of a
- * secret-looking environment variable. Describers should never render a
- * secret; this is the backstop for the one that does by accident.
+ * Redacts any entry whose rendered value contains the value of a
+ * secret-looking environment variable. A describer should never render a
+ * secret; this catches one that does by mistake.
  */
 export const redactSecrets = (
   entries: ConfigEntry[],
@@ -217,7 +217,7 @@ export const redactSecrets = (
   })
 }
 
-/** A domain's own warnings plus the unknown-variable scan. */
+/** Returns a domain's own warnings plus the unknown-variable scan. */
 export const getDomainWarnings = (domain: ConfigDomain): ConfigWarning[] => [
   ...domain.warnings,
   ...scanForUnknownVars({
@@ -242,7 +242,7 @@ const SOURCE_MARK: Record<ConfigSource, string> = {
 }
 
 /**
- * The report as plain text, one line per entry, for a human reading a
+ * Returns the report as plain text, one line per entry, for a human reading a
  * terminal. Machine consumers take the domains themselves (`--json`).
  */
 export const formatConfigReport = (domains: ConfigDomain[]): string[] => {

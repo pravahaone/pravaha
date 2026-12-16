@@ -13,8 +13,9 @@ import { USERS_SLUG } from '../slugs'
 import { requirePravahaRegistry } from './registry'
 
 /**
- * Say which capabilities find and read people, and what a finder is shown. The profile module does; a site may add a
- * find field of its own. Additive: nothing registered is taken back.
+ * Declares which capabilities find and read people, and what a finder is
+ * shown; the profile module does, and a site may add a find field of its
+ * own. It only adds: nothing registered is taken back.
  */
 export const registerUsersAccess = (
   config: Config,
@@ -52,7 +53,10 @@ const both =
   async (args) =>
     Boolean(await own(args)) && Boolean(await also(args))
 
-/** Fields that only arrange others on the form and hold no data of their own. */
+/**
+ * Returns whether a field only arranges others on the form and holds no data
+ * of its own.
+ */
 const arranges = (
   field: Field,
 ): field is
@@ -118,13 +122,12 @@ const applyFieldAccess = (fields: Field[], lists: Lists): Field[] =>
   })
 
 /**
- * Once every plugin has run: put the person's read rule on every field of
+ * Puts, once every plugin has run, the person's read rule on every field of
  * `users` that is not a find field, the person's write rule on every field
  * that is not an edit field, and the create rule on every field that is not
- * a create field. Done here and not field by field because
- * forgetting must fail closed: a field a module or a site adds later
- * is hidden from a finder, and out of an editor's reach, unless somebody
- * lists it.
+ * a create field. It is done here rather than field by field so a forgotten
+ * field fails closed: a field a module or a site adds later is hidden from a
+ * finder, and out of an editor's reach, unless somebody lists it.
  */
 export const applyUsersFieldAccess = (config: Config): void => {
   const users = config.collections?.find(
@@ -134,7 +137,8 @@ export const applyUsersFieldAccess = (config: Config): void => {
   const { createFields, editFields, findFields } =
     requirePravahaRegistry(config).access.people
   // Payload adds `createdBy` and `updatedBy` after every plugin, with no read
-  // rule: given here, who made or changed an account is for whoever reads people.
+  // rule: given here, who made or changed an account is for whoever reads
+  // people.
   const { fields } = restrictAuthorshipToStaff(users, ({ req }) =>
     canReadOtherUsers(req),
   )

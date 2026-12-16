@@ -1,64 +1,39 @@
-/*
- * Who may do what: a check names a capability (`reservation.checkInGuestsAt`)
- * and a person is granted a role (`reservation:check-in`), a bundle of
- * capabilities declared in code, never data an admin edits. The declarations
- * are the config's, kept where `pravaha()` keeps its registry and read
- * through the request, never a process global, so two
- * configs in one process never share them; declaring one thing twice is
- * harmless, two things under one key an error. Nothing but `payload/shared`
- * is imported from Payload at run time; a client component asks
- * `hasListedCapability`.
- */
-
 import { getId } from '@pravahaone/shared'
 
-/**
- * Words a module states a role or a capability in: English, or a record by
- * Payload's language code (`everyLanguage` of a module's translations), as
- * Payload takes a static label.
- */
+/** A role's or capability's words: English, or a record by language code. */
 export type Words = string | Record<string, string>
 
-/** The words in `language`, else in English. */
+/** Returns the words in `language`, else in English. */
 export const getWords = (words: Words, language = 'en'): string =>
   typeof words === 'string' ? words : (words[language] ?? words.en ?? '')
 
-/** What a check names: `<module>.<act>`. */
+/** A capability an access check names, keyed `<module>.<act>`. */
 export type CapabilityDeclaration = {
-  /**
-   * Set when holding the capability makes someone one of a group a record can
-   * be walled to; `label` names the group where an editor picks.
-   */
+  /** The audience it puts its holders in; `label` is shown to editors. */
   audience?: { label: string }
-  /** In a sentence, what someone who has it can do. Shown in the admin's Roles view. */
+  /** What its holder can do, in a sentence, for the Roles view. */
   description: Words
   key: string
-  /**
-   * `location` when the module's checks ask where: held through a
-   * per-location grant, it holds at that grant's locations only.
-   */
+  /** Where it applies; `'location'` limits each grant to its locations. */
   scope?: 'location'
 }
 
-/** A capability declared as an audience: its key, its label and who declared it. */
+/** A capability declared as an audience: its key, label and module. */
 export type AudienceDeclaration = {
   key: string
   label: string
   module: string
 }
 
-/** What a person is granted: `<module>:<role>`, a bundle of capabilities. */
+/** A role: capabilities bundled under `<module>:<role>`, declared in code. */
 export type RoleDeclaration = {
-  /**
-   * In a sentence or two, what the holder is there to do: the Roles view, the
-   * dashboard and `payload roles:describe` are made from it.
-   */
+  /** What the holder is there to do, for the Roles view and dashboard. */
   description: Words
-  /** Whether the role is offered where roles are granted; a grant of a role that is off grants nothing. */
+  /** Whether the role is on; a grant of a role that is off gives nothing. */
   enabled: boolean
-  /** The capabilities it bundles; `'*'` is every capability, the superuser's alone. */
+  /** The capabilities it bundles; only the superuser's is `'*'`, every one. */
   grants: '*' | readonly string[]
-  /** `<module>:<role>`. */
+  /** The role's key, `<module>:<role>`. */
   key: string
   /** The role's name as the admin shows it. */
   label: Words
@@ -66,42 +41,44 @@ export type RoleDeclaration = {
   module: string
   /** What the holder must have before the role's capabilities count. */
   requires: { twoFactor: boolean }
-  /** `location`: each grant names the locations it holds at. */
+  /** Where a grant applies: `'site'`, or `'location'` at its locations. */
   scope: 'location' | 'site'
 }
 
 /**
- * Who reads, finds, edits and creates an account that is not their own, as
- * the profile module registers it through `registerUsersAccess`; with core
- * alone it is the superuser. A field nobody listed is hidden from a finder.
+ * Who reads, finds, edits and creates other people's accounts, as
+ * `registerUsersAccess` sets it; with core alone, only the superuser.
  */
 type PeopleAccess = {
-  /** Capabilities whose holder may create an account for someone: `createFields`, no others. */
+  /** The capabilities that create accounts, filling in `createFields` only. */
   create: Set<string>
   /** The top-level fields a creator may fill in on the account they create. */
   createFields: Set<string>
-  /** Capabilities whose holder may change another person's record: `editFields`, no others. */
+  /** The capabilities that change others' records, `editFields` only. */
   edit: Set<string>
   /** The top-level fields an editor may change on someone else's record. */
   editFields: Set<string>
-  /** Capabilities whose holder may find a person: the collection reads, `findFields` show. */
+  /** The capabilities that find people, who are shown `findFields`. */
   find: Set<string>
-  /** The top-level fields a finder is shown. Everything else is the reader's. */
+  /** The top-level fields a finder is shown; only a reader sees the rest. */
   findFields: Set<string>
-  /** Capabilities whose holder may read a person's record. */
+  /** The capabilities whose holder may read a person's record. */
   read: Set<string>
 }
 
-/** A config's declarations: what every access check of the site reads. */
+/**
+ * A config's declared capabilities and roles, which every check reads. It
+ * is read through the request, so two configs in one process never share it.
+ */
 export type AccessRegistry = {
   capabilities: Map<string, CapabilityDeclaration & { module: string }>
-  /** Whether a role that asks for two-step verification is inert without it, or only reported. */
+  /** Whether a role needing two-step verification is inert without it. */
   enforceTwoFactor: boolean
   people: PeopleAccess
   roles: Map<string, RoleDeclaration>
 }
 
-/** An empty registry: no capability, no role, people found by their name alone. */
+/** Returns an empty registry; people are found by their name alone. */
 export const createAccessRegistry = (): AccessRegistry => ({
   capabilities: new Map(),
   enforceTwoFactor: false,
@@ -117,7 +94,7 @@ export const createAccessRegistry = (): AccessRegistry => ({
   roles: new Map(),
 })
 
-/** Where the declarations are read from: a config, or anything carrying one (a request, a Payload instance). */
+/** A config, or what carries one: a request or a Payload instance. */
 export type AccessSource =
   | { config: { custom?: Record<string, unknown> } }
   | { custom?: Record<string, unknown> }
@@ -130,13 +107,10 @@ const getSourceConfig = (source: AccessSource) =>
       ? source.config
       : source
 
-/** What a config without `pravaha()` declares: nothing, so every check answers no. */
+/** The empty registry of a config without `pravaha()`: every check fails. */
 const NONE = createAccessRegistry()
 
-/**
- * The declarations of the config `source` carries, where `pravaha()` keeps
- * them; a config without it declares nothing.
- */
+/** Returns the registry `pravaha()` keeps on the config, else an empty one. */
 export const getAccessRegistry = (source: AccessSource): AccessRegistry =>
   (
     getSourceConfig(source).custom?.pravaha as
@@ -153,19 +127,19 @@ export const PANEL_CAPABILITY = 'core.panel'
 /** The capability to change anyone's grants; only `'*'` carries it. */
 export const ASSIGN_ROLES_CAPABILITY = 'core.assignRoles'
 
-/** Add a file to the media library: every role that attaches an image bundles it. */
+/** The capability to add media; every role that adds images bundles it. */
 export const MEDIA_UPLOAD_CAPABILITY = 'media.upload'
 
-/** Change or remove any file in the media library. */
+/** The capability to change or remove any file in the media library. */
 export const MEDIA_MANAGE_CAPABILITY = 'media.manage'
 
-/** Change the site's identity: its name, description, social image and the like. */
+/** The capability to change the site's name, description and share image. */
 export const SITE_IDENTITY_CAPABILITY = 'core.siteIdentity'
 
-/** Run the job queue by hand; no role carries it. */
+/** The capability to run the job queue by hand; only the superuser has it. */
 export const RUN_JOBS_CAPABILITY = 'core.runJobs'
 
-/** Remove an account from the panel; no role carries it. */
+/** The capability to remove accounts in the admin panel; superuser only. */
 export const REMOVE_ACCOUNTS_CAPABILITY = 'core.removeAccounts'
 
 const CAPABILITY_KEY = /^[a-z][a-z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/
@@ -174,7 +148,10 @@ const ROLE_NAME = /^[a-z][a-z0-9-]*$/
 const isSameDeclaration = (a: unknown, b: unknown) =>
   JSON.stringify(a) === JSON.stringify(b)
 
-/** Declare a module's capabilities. See `registerCapabilities` in `@pravahaone/core/plugin`. */
+/**
+ * Declares a module's capabilities (see `registerCapabilities`); throws on a
+ * bad key, a missing description or label, or a conflicting redeclaration.
+ */
 export const declareCapabilities = (
   registry: AccessRegistry,
   module: string,
@@ -211,10 +188,7 @@ export const declareCapabilities = (
   }
 }
 
-/**
- * Every capability declared as an audience, in the order declared: what a
- * wall's select offers beside `public` and `member`.
- */
+/** Returns the capabilities declared as audiences, in declaration order. */
 export const getDeclaredAudiences = (
   registry: AccessRegistry,
 ): AudienceDeclaration[] =>
@@ -225,19 +199,31 @@ export const getDeclaredAudiences = (
 /** A role as a module writes it; `enabled` and `requires` have defaults. */
 export type RoleInput = {
   description: Words
-  /** Default `true`. */
+  /**
+   * Whether the role is offered where roles are granted.
+   * @default true
+   */
   enabled?: boolean
   grants: '*' | readonly string[]
-  /** The role's name within its module: `check-in` for `reservation:check-in`. */
+  /** The role's name in its module: `check-in` of `reservation:check-in`. */
   key: string
   label: Words
-  /** Default `{ twoFactor: true }`: most roles read other people's data. */
+  /**
+   * What the holder needs before it counts; most roles read others' data.
+   * @default { twoFactor: true }
+   */
   requires?: { twoFactor?: boolean }
-  /** Default `site`; `location` when each grant names the locations it holds at. */
+  /**
+   * Where a grant applies: `'location'` at the locations it names.
+   * @default 'site'
+   */
   scope?: 'location' | 'site'
 }
 
-/** Declare a module's roles. See `registerRoles` in `@pravahaone/core/plugin`. */
+/**
+ * Declares a module's roles (see `registerRoles`); throws on a bad key,
+ * missing words, `'*'` on any role but the superuser, or a conflict.
+ */
 export const declareRoles = (
   registry: AccessRegistry,
   module: string,
@@ -282,8 +268,8 @@ export const declareRoles = (
 }
 
 /**
- * Every role's capabilities must have been declared by someone. Run once
- * the last plugin has registered (`pravaha()` does, when Payload starts).
+ * Returns a finding for each capability a role grants that nobody declares;
+ * `pravaha()` calls it at start, once every plugin has registered.
  */
 export const getUndeclaredGrants = ({
   capabilities,
@@ -319,10 +305,7 @@ export const getGrants = (doc: unknown): GrantRow[] => {
   return Array.isArray(grants) ? (grants as GrantRow[]) : []
 }
 
-/**
- * Returns the ids a relationship list holds, as text and sorted, leaving out
- * anything that is no id.
- */
+/** Returns a relationship list's ids as sorted text, dropping non-ids. */
 export const getIds = (values: unknown): string[] =>
   (Array.isArray(values) ? values : [])
     .map((value) => getId(value))
@@ -335,7 +318,7 @@ type UserWithGrants = {
   twoFactorEnabled?: boolean | null
 }
 
-/** A grant that counts: its role, and for a per-location role where it holds. */
+/** A grant that counts: its role, and where a per-location one holds. */
 type GrantHeld = { locations: string[]; role: RoleDeclaration }
 
 const hasLapsed = (until: null | string | undefined, now: number): boolean => {
@@ -346,9 +329,8 @@ const hasLapsed = (until: null | string | undefined, now: number): boolean => {
 }
 
 /**
- * The grants `user` holds now: not past `until`, of a role declared and
- * enabled, and for a per-location role naming a location; a grant of one
- * that names none holds nowhere.
+ * Returns the grants `user` holds now, of roles declared and enabled; a
+ * per-location grant naming no location holds nowhere.
  */
 const getGrantsHeld = (
   { roles }: AccessRegistry,
@@ -368,7 +350,7 @@ const getGrantsHeld = (
   })
 }
 
-/** The grants among `getGrantsHeld` that count, two-step verification read as `getRolesInForce` says. */
+/** Returns the held grants that count once two-step verification applies. */
 const getGrantsInForce = (
   registry: AccessRegistry,
   user: unknown,
@@ -387,8 +369,8 @@ const getDistinctRoles = (grants: GrantHeld[]): RoleDeclaration[] => [
 ]
 
 /**
- * The roles `user` holds now: granted, not past `until`, declared and enabled.
- * The lapse is read at the check and by no job; a non-user holds none.
+ * Returns the roles `user` holds now: granted, not past `until`, declared
+ * and enabled. A lapsed grant stops counting at the next check.
  */
 export const getRolesHeld = (
   registry: AccessRegistry,
@@ -397,9 +379,8 @@ export const getRolesHeld = (
 ): RoleDeclaration[] => getDistinctRoles(getGrantsHeld(registry, user, now))
 
 /**
- * The roles among `getRolesHeld` whose capabilities count: a role that asks
- * for two-step verification is inert until its holder has enrolled, once
- * the site enforces that (`access.enforceTwoFactor`).
+ * Returns the held roles that count: with `access.enforceTwoFactor`, a role
+ * asking for two-step verification is inert until its holder enrolls.
  */
 export const getRolesInForce = (
   registry: AccessRegistry,
@@ -408,10 +389,9 @@ export const getRolesInForce = (
 ): RoleDeclaration[] => getDistinctRoles(getGrantsInForce(registry, user, now))
 
 /**
- * Where `grants` hold `capability`: `true` everywhere, else the locations of
- * the per-location grants that bundle it, none when no grant does. A
- * capability not declared per location holds everywhere through any grant
- * that bundles it.
+ * Returns where `grants` give `capability`: `true` everywhere, else the
+ * locations of per-location grants that bundle it. A capability not
+ * declared per location is given everywhere by any grant that bundles it.
  */
 const getGrantsScope = (
   registry: AccessRegistry,
@@ -430,10 +410,7 @@ const getGrantsScope = (
   return [...at]
 }
 
-/**
- * Where `user` has `capability` now: `true` everywhere, else the ids of the
- * locations their per-location grants name, none when they lack it.
- */
+/** Returns where `user` has `capability` now: `true`, or location ids. */
 export const getCapabilityScope = (
   registry: AccessRegistry,
   user: unknown,
@@ -441,21 +418,20 @@ export const getCapabilityScope = (
 ): string[] | true =>
   getGrantsScope(registry, getGrantsInForce(registry, user), capability)
 
-/** True if `user` holds `role` (`<module>:<role>`) now, for the few places that ask about a role, not an act. */
+/** Returns whether `user` holds `role` (`<module>:<role>`) now. */
 const hasRole = (
   registry: AccessRegistry,
   user: unknown,
   role: string,
 ): boolean => getRolesInForce(registry, user).some((held) => held.key === role)
 
-/** True if `user` is the sitewide superuser. */
+/** Returns whether `user` is the sitewide superuser. */
 export const isSuperuser = (registry: AccessRegistry, user: unknown): boolean =>
   hasRole(registry, user, SUPERUSER_ROLE)
 
 /**
- * True if a role `user` holds grants `capability`, anywhere; false for an
- * anonymous request, an unknown capability, a lapsed grant or a role that
- * is off. Where it holds is `getCapabilityScope`'s to say.
+ * Returns whether a role `user` holds grants `capability` anywhere; false
+ * for a guest, an unknown capability, a lapsed grant or a role that is off.
  */
 export const hasCapability = (
   registry: AccessRegistry,
@@ -466,7 +442,7 @@ export const hasCapability = (
   return scope === true || scope.length > 0
 }
 
-/** True if `user` has any of `capabilities`: a record two jobs both need to read. */
+/** Returns whether `user` has any of `capabilities`. */
 export const hasAnyCapability = (
   registry: AccessRegistry,
   user: unknown,
@@ -474,7 +450,7 @@ export const hasAnyCapability = (
 ): boolean =>
   capabilities.some((capability) => hasCapability(registry, user, capability))
 
-/** True if `user` has every one of `capabilities`: an act that lands in two modules needs both. */
+/** Returns whether `user` has every one of `capabilities`; false for none. */
 export const hasEveryCapability = (
   registry: AccessRegistry,
   user: unknown,
@@ -484,8 +460,8 @@ export const hasEveryCapability = (
   capabilities.every((capability) => hasCapability(registry, user, capability))
 
 /**
- * True if `user` has any capability a module declared, as deny-by-default access asks: by who declared it, or by its key's prefix where
- * nobody did.
+ * Returns whether `user` has any capability of `module`, by who declared it
+ * or else by its key's prefix, as deny-by-default access asks.
  */
 export const hasCapabilityInModule = (
   registry: AccessRegistry,
@@ -505,10 +481,9 @@ export const hasCapabilityInModule = (
 }
 
 /**
- * True if a role `user` holds grants `capability`, in force or not yet, for
- * choosing whom to tell something; an access check asks `hasCapability`. Given a
- * location, only where it holds there; given none, a per-location holder is
- * not one, since a booking at no location is the site-wide holders'.
+ * Returns whether a role `user` holds grants `capability`, counted or not yet
+ * under two-step verification, for choosing whom to notify. Given no
+ * `location`, only sitewide grants count; given one, also grants there.
  */
 export const hasGrantedCapability = (
   registry: AccessRegistry,
@@ -525,7 +500,7 @@ export const hasGrantedCapability = (
   return location != null && scope.includes(String(location))
 }
 
-/** Every capability `user` has now, sorted; the superuser's is every one declared. */
+/** Returns every capability `user` has now, sorted; all for the superuser. */
 export const getCapabilities = (
   registry: AccessRegistry,
   user: unknown,

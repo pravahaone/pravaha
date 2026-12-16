@@ -26,9 +26,9 @@ const readRequestBody = async (req: IncomingMessage): Promise<Buffer> => {
 }
 
 /**
- * A body the SDK sent in `aws-chunked` encoding, as it does for a stream:
- * hexadecimal sizes, each before its chunk, ending at a chunk of none and
- * the trailing checksum.
+ * Returns a body the SDK sent in `aws-chunked` encoding, as it does for a
+ * stream, decoded: hexadecimal sizes, each before its chunk, ending at a chunk
+ * of none and the trailing checksum.
  */
 const unchunked = (raw: Buffer): Buffer => {
   const parts: Buffer[] = []
@@ -46,10 +46,10 @@ const unchunked = (raw: Buffer): Buffer => {
 }
 
 /**
- * An S3 stand-in for the int suite, on a local port: path-style PUT (with
- * `If-None-Match: *`), HEAD, GET (with a byte range) and DELETE, which is
- * what Payload's S3 adapter and a browser's direct upload ask of a bucket.
- * Signatures are not checked. `objects` is every bucket's keys as
+ * Starts an S3 stand-in for the integration tests, on a local port: path-style
+ * PUT (with `If-None-Match: *`), HEAD, GET (with a byte range) and DELETE,
+ * which is what Payload's S3 adapter and a browser's direct upload ask of a
+ * bucket. Signatures are not checked. `objects` is every bucket's keys as
  * `bucket/key`, for a test to read.
  */
 export const startFakeS3 = async () => {
@@ -135,10 +135,10 @@ export const startFakeS3 = async () => {
 }
 
 /**
- * The environment that points Pravaha's storage at the stand-in, for a test
- * to stub (`vi.stubEnv`) before it builds its Payload config: an S3 provider
- * with a public bucket, a private one where `privateBucket` is given, and
- * no assets hostname. A variable left `undefined` is one the test unsets.
+ * Returns the environment that points Pravaha's storage at the stand-in, for a
+ * test to stub (`vi.stubEnv`) before it builds its Payload config: an S3
+ * provider with a public bucket, a private one where `privateBucket` is given,
+ * and no assets hostname. A variable left `undefined` is one the test unsets.
  */
 export const buildFakeS3Env = (
   endpoint: string,
@@ -156,7 +156,7 @@ export const buildFakeS3Env = (
 })
 
 /**
- * What the admin's upload handler does with a file the browser picked:
+ * Sends a file as the admin's upload handler sends one the browser picked:
  * asks for upload instructions, puts the bytes where they say, and creates
  * the document with the upload's reference, as `user`. Returns the
  * document, its file's folder, and every key it keeps in the bucket.
@@ -227,7 +227,7 @@ type StoredFile = {
 }
 
 /**
- * Every object a document's upload keeps in its bucket, relative to the
+ * Returns every object a document's upload keeps in its bucket, relative to the
  * bucket: the file, the original Payload keeps of what was sent, and each
  * variant, each in the folder its own `prefix` and `_objectKey` name (a
  * variant without them is in the file's).
@@ -255,7 +255,7 @@ const getStoredKeys = (
   ].sort()
 }
 
-/** A phone's photo, its GPS in the EXIF. */
+/** Returns a phone's photo, its GPS in the EXIF. */
 export const createGpsPhoto = (): Promise<Buffer> =>
   sharp({
     // color: a test photo's flat fill, never drawn on a page
@@ -272,7 +272,10 @@ export const createGpsPhoto = (): Promise<Buffer> =>
     })
     .toBuffer()
 
-/** What an image's bytes say of it: its size, and whether it carries EXIF. */
+/**
+ * Returns what an image's bytes say of it: its size, and whether it carries
+ * EXIF.
+ */
 export const readImageFacts = async (bytes: Buffer) => {
   const { exif, height, width } = await sharp(bytes).metadata()
   return { hasExif: exif !== undefined, height, width }

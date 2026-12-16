@@ -14,23 +14,23 @@ import {
 } from './capabilities'
 import { attachCapabilityDeclaration } from './declare'
 
-/** What a check reads of a request: the config the predicate sits on, and who is asking. */
+/** What an access check reads of a request: its Payload and who asks. */
 export type CapabilityRequest = Pick<PayloadRequest, 'payload' | 'user'>
 
 /** The three helpers every module's access rules are written with. */
 export type CapabilityHelpers = {
-  /** Collection or global access by any of the capabilities; it asks of the person alone, never narrowing a result set. */
+  /** Returns a collection or global rule for any of the capabilities. */
   can: (...capabilities: readonly string[]) => Access
-  /** Field level: readable, or writable, by a capability (or any of several). */
+  /** Returns a field access rule for any of the capabilities. */
   canFieldLevel: (...capabilities: readonly string[]) => FieldAccess
-  /** Whether the request's user holds any of the capabilities. */
+  /** Returns whether the request's person has any of the capabilities. */
   hasAnyPermission: (
     req: CapabilityRequest,
     ...capabilities: readonly string[]
   ) => boolean
 }
 
-/** One permission a site gives of the request's person, answered at once. */
+/** A permission the site answers about the request's person, synchronously. */
 export type Permission = (args: { req: CapabilityRequest }) => boolean
 
 /**
@@ -42,9 +42,9 @@ export type ScopedPermission = (args: {
 }) => boolean | readonly string[]
 
 /**
- * A site's answer, refused unless a boolean: an async permission's promise or
- * a `Where` would otherwise read as yes, or, compared to `true`, lock
- * everyone out with no word why.
+ * Returns `answer` when it is a boolean and throws otherwise: an async
+ * permission's promise or a `Where` would read as true, or, compared with
+ * `true`, refuse everyone without an error.
  */
 export const requirePermissionAnswer = (
   answer: unknown,
@@ -52,9 +52,11 @@ export const requirePermissionAnswer = (
 ): boolean => answeredOf('access', permission, answer)
 
 /**
- * A module's access helpers over the site's permissions: `permissions` names each one's capability, `readAccess` reads them
- * off the request's config. A capability none answers is refused when a
- * rule asking it is built, or when it is asked.
+ * Returns a module's access helpers over the site's permissions.
+ * `permissions` maps each permission's name to its capability, and
+ * `readAccess` reads the permissions from the request's config. A capability
+ * no permission answers throws when a rule naming it is built, or when it is
+ * asked.
  */
 export const createPermissionHelpers = <K extends string>(
   permissions: Readonly<Record<K, string>>,
@@ -98,11 +100,11 @@ export const createPermissionHelpers = <K extends string>(
 }
 
 /**
- * A module's permissions answered by the roles `pravaha()` keeps on the
- * request's config; without it, nobody holds one.
- * Those named in `byLocation` answer with the locations a per-location
- * grant holds at; any other permission of a capability declared per location
- * holds only where it holds everywhere.
+ * Returns a module's permissions answered by the roles `pravaha()` keeps on
+ * the request's config; without `pravaha()`, nobody has one. Those named in
+ * `byLocation` answer with the locations a per-location grant names; any
+ * other permission of a capability declared per location is true only when
+ * a grant gives it everywhere.
  */
 export const createRolePermissions = <
   const D extends Readonly<Record<string, string>>,

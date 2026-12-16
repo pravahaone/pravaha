@@ -22,11 +22,6 @@ import { registerPolicy } from '../policy'
 import { registerAccountNav, reservePaths } from '../routes'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the donation plugin: its
-// capabilities and roles, deny-by-default access, its pages and the account's entry, and
-// its collections' access as the audit reads it. Donation tells the
-// platform none of it.
-
 const { manageDonations: MANAGE_DONATIONS, readDonations: READ_DONATIONS } =
   DONATION_PERMISSIONS
 
@@ -45,8 +40,8 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
   },
 ]
 
-// Profile's, named rather than imported: the account a donation links to is
-// optional.
+// The profile module's capability, named rather than imported: the account a
+// donation links to is optional.
 const FIND_USERS = 'profile.find'
 
 /**
@@ -78,9 +73,9 @@ const ROLES: readonly RoleInput[] = [
 ]
 
 /**
- * Registers what the platform knows of donation that no option decides;
- * `pravaha()` calls it where the plugin is installed. A disabled plugin
- * takes no donation, so the policy's feature reads off.
+ * Registers what the platform knows of the donation module that no option
+ * decides; `pravaha()` calls it where the plugin is installed. A disabled
+ * plugin takes no donation, so the policy's feature reads off.
  */
 export const registerDonation = (config: Config, disabled: boolean): void => {
   registerCapabilities(config, 'donation', CAPABILITIES)
@@ -102,10 +97,10 @@ export const registerDonation = (config: Config, disabled: boolean): void => {
 }
 
 /**
- * Donation's part once every plugin has run: its pages and, unless the
- * plugin is disabled, the account's entry, which follow the account page
- * its options name, and its collections declared to the access audit.
- * `pravaha()`'s closing plugin calls it before the survey.
+ * Registers the donation module's part once every plugin has run: its pages
+ * and, unless the plugin is disabled, the account's entry, which follow the
+ * account page its options name, and its collections declared to the access
+ * audit. `pravaha()`'s closing plugin calls it before the survey.
  */
 export const finalizeDonation = (config: Config, disabled: boolean): void => {
   const { accountPath } = getDonationOptions(config)

@@ -16,9 +16,6 @@ import {
   type ConfigWarning,
 } from './report'
 
-// The report on the variables a Pravaha site passes to profile; its
-// `payload.config.ts` reads them inline with the same parsers.
-
 const REQUIRE_FIRST_NAME_VAR = 'AUTH_REQUIRE_FIRST_NAME'
 const DEFAULT_TIMEZONE_VAR = 'AUTH_DEFAULT_TIMEZONE'
 const POST_LOGIN_PATH_VAR = 'AUTH_DEFAULT_POST_LOGIN_PATH'
@@ -27,10 +24,16 @@ const RECOVERY_WINDOW_VAR = 'ACCOUNT_RECOVERY_WINDOW_DAYS'
 const SECRET_VAR = 'BETTER_AUTH_SECRET'
 const IP_HEADERS_VAR = 'AUTH_IP_ADDRESS_HEADERS'
 const TRUSTED_PROXIES_VAR = 'AUTH_TRUSTED_PROXIES'
-/** Better Auth's own variable for its base URL, not read: the base URL is the site's. */
+/**
+ * Better Auth's own variable for its base URL, which is not read: the base
+ * URL is the site's.
+ */
 const RETIRED_URL_VAR = 'NEXT_PUBLIC_BETTER_AUTH_URL'
 
-/** One variable's domain: its value as the reader took it, or why it was ignored. */
+/**
+ * Returns one variable's domain: its value as the reader took it, or why it
+ * was ignored.
+ */
 const oneVariable =
   <T>({
     domain,
@@ -67,7 +70,10 @@ const oneVariable =
     }
   }
 
-/** Better Auth's secret, set or not and never any part of it, and the variable no longer read. */
+/**
+ * Returns the boot report's domain for Better Auth's secret, set or not and
+ * never any part of it, and for the variable no longer read.
+ */
 const describeAuth: ConfigDescriber = (env) => {
   const set = Boolean(env[SECRET_VAR]?.trim())
   const warnings: ConfigWarning[] = []
@@ -101,7 +107,10 @@ const describeAuth: ConfigDescriber = (env) => {
   }
 }
 
-/** The ways in a site switched on, and a warning for each a live site should not go without. */
+/**
+ * Returns the sign-in methods a site switched on, and a warning for each a
+ * live site should not go without.
+ */
 const describeSignIn: ConfigDescriber = (env) => {
   const entries: ConfigEntry[] = []
   const warnings: ConfigWarning[] = []
@@ -184,7 +193,10 @@ const describeSignIn: ConfigDescriber = (env) => {
   }
 }
 
-/** Where the visitor's address is read, which the sign-in limits count by; profile refuses a value it cannot use. */
+/**
+ * Returns where the visitor's address is read, which the sign-in limits
+ * count by; the profile module refuses a value it cannot use.
+ */
 const describeVisitorAddress: ConfigDescriber = (env) => {
   const headers = parseEnvList(env[IP_HEADERS_VAR])
   const proxies = parseEnvList(env[TRUSTED_PROXIES_VAR])
@@ -212,7 +224,10 @@ const describeVisitorAddress: ConfigDescriber = (env) => {
   }
 }
 
-/** How many field-encryption keys are set, never a key; they serve profile's birthdate and location's signatures. */
+/**
+ * Returns how many field-encryption keys are set, never a key; they encrypt
+ * the profile module's birthdate and the location module's signatures.
+ */
 export const describeFieldEncryption: ConfigDescriber = (env): ConfigDomain => {
   const keys = parseEnvList(env[KEYS_VAR])
   return {
@@ -234,7 +249,10 @@ export const describeFieldEncryption: ConfigDescriber = (env): ConfigDomain => {
   }
 }
 
-/** The report's domains for the variables profile's options are read from; `pravaha()` adds them where profile is installed. */
+/**
+ * The report's domains for the variables the profile module's options are
+ * read from; `pravaha()` adds them where the profile plugin is installed.
+ */
 export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
   oneVariable({
     domain: 'signup policy',
@@ -263,7 +281,7 @@ export const PROFILE_DESCRIBERS: readonly ConfigDescriber[] = [
   oneVariable({
     domain: 'account recovery',
     envVar: RECOVERY_WINDOW_VAR,
-    // Profile's own default, which takes the same values.
+    // The profile module's own default, which takes the same values.
     fallback: 30,
     name: 'recovery window (days)',
     parse: (raw) => {

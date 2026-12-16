@@ -26,11 +26,6 @@ import { requirePravahaRegistry } from '../registry'
 import { reservePaths } from '../routes'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the location plugin: its
-// capabilities and its role, deny-by-default access, its paths by the pages' mode, the
-// image cleaner its signatures go through, and its collections' access as
-// the audit reads it. Location tells the platform none of it.
-
 const {
   updateTimezones: UPDATE_TIMEZONES,
   manageActivities: MANAGE_ACTIVITIES,
@@ -42,8 +37,8 @@ type CoreKey = keyof PluginDefaultTranslationsObject['core']
 const inEveryLanguage = (key: CoreKey) =>
   buildStaticLabel((file) => file.core[key])
 
-// `location.updateTimezones` is declared and bundled by no role: correcting a zone
-// is the superuser's alone.
+// `location.updateTimezones` is declared and bundled by no role: correcting a
+// zone is the superuser's alone.
 const CAPABILITIES: readonly CapabilityDeclaration[] = (
   [
     [MANAGE_LOCATIONS, 'manageLocations'],
@@ -57,10 +52,8 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
 }))
 
 /**
- * The module's preset role, with no `supervisor` beside it: "a
- * coordinator's rights at every location" are the reservation module's,
- * so no second role repeats them. A location has a picture, kept in the
- * media library.
+ * The module's preset role. A location has a picture, kept in the media
+ * library.
  */
 const ROLES: readonly RoleInput[] = [
   {
@@ -77,7 +70,10 @@ const ROLES: readonly RoleInput[] = [
   },
 ]
 
-/** Every operation by the capability, read by anyone. */
+/**
+ * Returns the declarations of a collection kept by the capability and read
+ * by anyone.
+ */
 const keptBy = (capability: string) => ({
   create: createCapabilityDeclaration(capability),
   delete: createCapabilityDeclaration(capability),
@@ -86,13 +82,14 @@ const keptBy = (capability: string) => ({
 })
 
 /**
- * Registers what the platform knows of location that no option decides, and
- * gives a new signature the cleaning every upload has, unless the site
- * passed its own; `pravaha()` calls it where the plugin is installed, before
- * the plugin runs.
+ * Registers what the platform knows of the location module that no option
+ * decides, and gives a new signature the cleaning every upload has, unless the
+ * site passed its own; `pravaha()` calls it where the plugin is installed,
+ * before the plugin runs.
  */
 export const registerLocation = (config: Config, plugin: Plugin): void => {
-  // The keys serve the signatures too; profile's report may already name them.
+  // The keys encrypt the signatures too; the profile module's report may
+  // already name them.
   const { describers } = requirePravahaRegistry(config)
   if (!describers.includes(describeFieldEncryption)) {
     describers.push(describeFieldEncryption)
@@ -121,9 +118,9 @@ export const registerLocation = (config: Config, plugin: Plugin): void => {
 }
 
 /**
- * Location's part once every plugin has run: its paths by the pages' mode
- * it resolved, and its collections declared to the access audit;
- * `pravaha()`'s closing plugin calls it.
+ * Registers the location module's part once every plugin has run: its paths by
+ * the `pages` option it resolved, and its collections declared to the access
+ * audit; `pravaha()`'s closing plugin calls it.
  */
 export const finalizeLocation = (config: Config): void => {
   reservePaths(
@@ -137,7 +134,8 @@ export const finalizeLocation = (config: Config): void => {
     collections: {
       activities: keptBy(MANAGE_ACTIVITIES),
       'legal-entities': keptBy(MANAGE_LEGAL_ENTITIES),
-      // Narrowed to the active locations for anyone; every one for whoever keeps them.
+      // Narrowed to the active locations for anyone; every one for whoever
+      // keeps them.
       locations: {
         ...keptBy(MANAGE_LOCATIONS),
         read: { capabilities: [MANAGE_LOCATIONS], kind: 'narrowed' },

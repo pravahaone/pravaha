@@ -17,11 +17,6 @@ import { registerUploads } from '../registry'
 import { reservePaths } from '../routes'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the publication plugin:
-// its capabilities and roles, deny-by-default access, the reader's path, the files among
-// the private uploads, and its collections' access as the audit reads it.
-// Publication tells the platform none of it.
-
 const {
   managePublicationFiles: MANAGE_PUBLICATION_FILES,
   managePublications: MANAGE_PUBLICATIONS,
@@ -48,8 +43,8 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
 }))
 
 /**
- * The module's preset roles. Neither reads anyone's data: a
- * publication is a document, and who may read it is its wall.
+ * The module's preset roles. Neither reads anyone's data: a publication is a
+ * document, and its own access setting decides who may read it.
  */
 const ROLES: readonly RoleInput[] = [
   {
@@ -79,8 +74,8 @@ const ROLES: readonly RoleInput[] = [
 const BY_PUBLICATIONS = createCapabilityDeclaration(MANAGE_PUBLICATIONS)
 
 /**
- * Registers what the platform knows of publication that no option decides;
- * `pravaha()` calls it where the plugin is installed.
+ * Registers what the platform knows of the publication module that no option
+ * decides; `pravaha()` calls it where the plugin is installed.
  */
 export const registerPublication = (config: Config): void => {
   registerCapabilities(config, 'publication', CAPABILITIES)
@@ -96,11 +91,11 @@ export const registerPublication = (config: Config): void => {
 }
 
 /**
- * Publication's part once every plugin has run: the reader's path as the
- * plugin resolved it, the files stored where member documents are, and its
- * collections declared to the access audit, a read behind the wall as
- * narrowed. `pravaha()`'s closing plugin calls it before it builds
- * the storage over the uploads.
+ * Registers the publication module's part once every plugin has run: the
+ * reader's path as the plugin resolved it, the files stored where member
+ * documents are, and its collections declared to the access audit, with a read
+ * limited by a publication's access setting declared as narrowed. `pravaha()`'s
+ * closing plugin calls it before it builds the storage over the uploads.
  */
 export const finalizePublication = (config: Config): void => {
   reservePaths(config, 'publication', [getPublicationOptions(config).basePath])

@@ -28,11 +28,6 @@ import { registerUploads } from '../registry'
 import { registerAccountNav, reservePaths } from '../routes'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the store plugin: its
-// capabilities and roles, deny-by-default access, its paths and navigation, and its and
-// the ecommerce plugin's collections' access as the audit reads it. Store
-// tells the platform none of it.
-
 const {
   manageProducts: MANAGE_PRODUCTS,
   manageInventory: MANAGE_INVENTORY,
@@ -56,7 +51,8 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = (
   description: inEveryLanguage(`store.capabilities.${name}`),
 }))
 
-// Profile's, named rather than imported: an order's account is optional.
+// The profile module's capability, named rather than imported: an order's
+// account is optional.
 const FIND_USERS = 'profile.find'
 
 /**
@@ -148,10 +144,10 @@ const SPREADSHEETS = {
 const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
 
 /**
- * Registers what the platform knows of store that no option decides, and,
- * where the site runs content, its products in the site's search: published
- * by slug, indexing the description; `pravaha()` calls it where the plugin
- * is installed.
+ * Registers what the platform knows of the store module that no option decides,
+ * and, where the site runs content, its products in the site's search:
+ * published by slug, indexing the description; `pravaha()` calls it where the
+ * plugin is installed.
  */
 export const registerStore = (
   config: Config,
@@ -213,10 +209,10 @@ export const registerStore = (
 }
 
 /**
- * Store's part once every plugin has run: its paths, its navigation unless
- * the plugin is disabled, the spreadsheets' files stored where member
- * documents are, and the collections it and the ecommerce plugin make
- * declared to the access audit. `pravaha()`'s closing plugin calls it
+ * Registers the store module's part once every plugin has run: its paths, its
+ * navigation unless the plugin is disabled, the spreadsheets' files stored
+ * where member documents are, and the collections it and the ecommerce plugin
+ * make declared to the access audit. `pravaha()`'s closing plugin calls it
  * before the survey.
  */
 export const finalizeStore = (config: Config, disabled: boolean): void => {

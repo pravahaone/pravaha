@@ -3,7 +3,10 @@ import { parseStorageProvider } from './env/storage-provider'
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
 
-/** Sources by directive, as a site adds them: `{ 'img-src': ['https://cdn.example.org'] }`. */
+/**
+ * Sources by directive, as a site adds them:
+ * `{ 'img-src': ['https://cdn.example.org'] }`.
+ */
 export type PolicySources = Readonly<Record<string, readonly string[]>>
 
 /** A rule of `headers()` in `next.config.ts`. */
@@ -13,10 +16,10 @@ export type PolicyHeader = {
 }
 
 /**
- * What every page and the panel may load: the site's own files, inline
- * scripts and styles (Next writes its page data as inline scripts, and a
- * nonce would make every static page render per request), images from
- * `blob:` and `data:` URLs, and nothing framed from or posted to elsewhere.
+ * Returns what every page and the admin panel may load: the site's own files,
+ * inline scripts and styles (Next writes its page data as inline scripts, and a
+ * nonce would make every static page render per request), images from `blob:`
+ * and `data:` URLs, and nothing framed from or posted to elsewhere.
  */
 const getBaseSources = (env: Env): PolicySources => ({
   'default-src': ["'self'"],
@@ -50,7 +53,9 @@ const merge = (...all: PolicySources[]): Record<string, string[]> => {
 
 const set = (value: string | undefined) => Boolean(value?.trim())
 
-/** Turnstile, on the pages' forms, where its site key is set. */
+/**
+ * Returns Turnstile's sources, on the pages' forms, where its site key is set.
+ */
 const getTurnstileSources = (env: Env): PolicySources =>
   // Cloudflare's CSP reference lists these two; the widget's script is
   // `https://challenges.cloudflare.com/turnstile/v0/api.js`.
@@ -61,7 +66,10 @@ const getTurnstileSources = (env: Env): PolicySources =>
       }
     : {}
 
-/** Google's address lookup, on the pages and in the panel, where its key is set. */
+/**
+ * Returns the sources of Google's address lookup, on the pages and in the
+ * admin panel, where its key is set.
+ */
 const getGoogleSources = (env: Env): PolicySources =>
   // Address lookup and validation. The script is
   // `https://maps.googleapis.com/maps/api/js`; the rest is Google's CSP guide
@@ -79,7 +87,7 @@ const getGoogleSources = (env: Env): PolicySources =>
       }
     : {}
 
-/** What Payload's admin panel loads beyond the pages' services. */
+/** Returns what Payload's admin panel loads beyond the pages' services. */
 const getPanelServiceSources = (env: Env): PolicySources[] => {
   const endpoint =
     parseStorageProvider(env.STORAGE_PROVIDER) === 's3' &&
@@ -122,7 +130,7 @@ const getPanelServiceSources = (env: Env): PolicySources[] => {
   ]
 }
 
-/** The policy's header value: the base, then what `sources` add. */
+/** Returns the policy's header value: the base, then what `sources` add. */
 const serialize = (sources: Record<string, string[]>, https: boolean) =>
   [
     ...Object.entries(sources).map(([name, values]) =>
@@ -132,12 +140,12 @@ const serialize = (sources: Record<string, string[]>, https: boolean) =>
   ].join('; ')
 
 /**
- * The `Content-Security-Policy` rules for `headers()` in `next.config.ts`:
- * one for the pages and one for the admin panel, on paths that never
- * overlap, since a browser enforces every policy a response carries.
- * `/api` gets neither: Payload sets its own on the files it serves.
- * `site` and `panel` are the origins a site adds; the services an
- * environment variable turns on are added here.
+ * Returns the `Content-Security-Policy` rules for `headers()` in
+ * `next.config.ts`: one for the pages and one for the admin panel, on paths
+ * that never overlap, since a browser enforces every policy a response carries.
+ * `/api` gets neither: Payload sets its own on the files it serves. `site` and
+ * `panel` are the origins a site adds; the services an environment variable
+ * turns on are added here.
  */
 export const contentSecurityPolicy = ({
   adminRoute,
@@ -146,7 +154,7 @@ export const contentSecurityPolicy = ({
   serverUrl,
   site = {},
 }: {
-  /** Where the panel is, `routes.admin`. */
+  /** Where the admin panel is, `routes.admin`. */
   adminRoute: `/${string}`
   /** The environment, `process.env`: the services it turns on are added. */
   env: Env

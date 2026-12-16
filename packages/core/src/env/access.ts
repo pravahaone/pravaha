@@ -8,7 +8,11 @@ import {
 
 const ENFORCE_VAR = 'ENFORCE_TWO_FACTOR'
 
-/** `write posts; read tags, media; publish none; delete none at /api/mcp`, or `off`. */
+/**
+ * Returns what agents reach, for the boot report:
+ * `write posts; read tags, media; publish none; delete none at /api/mcp`, or
+ * `off`.
+ */
 const describeAgents = (agents: AgentReach, mounted: boolean): string => {
   if (agents.write.length + agents.read.length === 0) return 'off'
   const lists = (['write', 'read', 'publish', 'delete'] as const)
@@ -20,10 +24,10 @@ const describeAgents = (agents: AgentReach, mounted: boolean): string => {
 }
 
 /**
- * Whether a role that asks for two-step verification is inert until its
- * holder has enrolled. **On in production, off
- * elsewhere**, unless `pravaha.config.ts` says (`access.enforceTwoFactor`)
- * or, over that, the environment does (`ENFORCE_TWO_FACTOR`).
+ * Returns whether a role that asks for two-step verification is inert until
+ * its holder has enrolled: **on in production, off elsewhere**, unless
+ * `pravaha.config.ts` says (`access.enforceTwoFactor`) or, over that, the
+ * environment does (`ENFORCE_TWO_FACTOR`).
  *
  * The variable exists for the one case the config cannot tell apart: a
  * production build that is not production. The end-to-end tests run against
@@ -40,7 +44,7 @@ export const shouldEnforceTwoFactor = (
   configured ??
   process.env.NODE_ENV === 'production'
 
-/** The boot report's lines for who may do what. */
+/** Returns the boot report's lines for who may do what. */
 export const describeAccess =
   ({
     agents,

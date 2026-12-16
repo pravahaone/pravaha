@@ -4,29 +4,22 @@ import type { AccessRegistry } from './capabilities'
 import { getAccessDeclaration, resolveDeclaredCapabilities } from './declare'
 
 /**
- * Every collection and global declares every operation through named,
- * registered capabilities, so that the deny-by-default promise can be checked. The audit reads the access functions deny-by-default access kept
- * before Payload wrapped them, so a collection a plugin brings is covered,
- * and asks each one what it declares. What it cannot trace is the
- * finding, in three kinds:
+ * The kind of an access finding: an operation whose rule the audit cannot
+ * trace to declared, registered capabilities.
  *
- * - `unnamed`: no function; Payload answers "any signed-in user".
+ * - `unnamed`: no access function; Payload then allows any signed-in user.
  * - `untraceable`: a function with no declaration (an inline rule, or a
- *   helper not yet declared), which nobody can audit without reading it.
- * - `unregistered:<key>`: a declared capability no module registered, so
- *   nobody can hold it and the operation is closed by accident.
- *
- * What is traced (a capability, the owner's rows, what is published,
- * a signed-in account, the public, nobody) is reported by kind and is no
- * finding: a public read on a public collection is a declaration too.
+ *   helper that attaches none), which only reading its code can audit.
+ * - `unregistered`: a declared capability no module registered, so nobody
+ *   can hold it and the operation is closed by mistake.
  */
 type AccessFindingKind = 'unnamed' | 'unregistered' | 'untraceable'
 
 export type AccessFinding = {
-  /** `unregistered:store.manageOrders`, `untraceable`, `unnamed`. */
+  /** The finding: `unnamed`, `untraceable` or `unregistered:<capability>`. */
   detail: string
   kind: AccessFindingKind
-  /** `posts.update`, `meta (global).read`. */
+  /** The operation, as `posts.update` or `meta (global).read`. */
   operation: string
 }
 
@@ -43,17 +36,29 @@ export type AccessAudit = {
   findings: AccessFinding[]
 }
 
-/** The operations a collection must name, or Payload answers "any signed-in user". */
+/**
+ * The operations a collection must name, or Payload answers "any signed-in
+ * user".
+ */
 const COLLECTION_OPERATIONS = ['create', 'delete', 'read', 'update'] as const
 const GLOBAL_OPERATIONS = ['read', 'update'] as const
 
-/** Whether the slug is one of Payload's own collections, which take no access from a config. */
+/**
+ * Returns whether `slug` is one of Payload's own collections, which take no
+ * access from a config.
+ */
 const isPayloadOwn = (slug: string) => slug.startsWith('payload-')
 
 /**
- * Audits `own` (the deny-by-default map of each collection's and global's access
- * as its config wrote it, keyed `collections.<slug>.<op>` and
- * `globals.<slug>.<op>`) against the registered capabilities.
+ * Returns the audit of `own` against the registered capabilities: an entry
+ * for every operation, and a finding for each rule it cannot trace.
+ *
+ * `own` is each collection's and global's access as its config wrote it,
+ * before Payload wrapped it, keyed `collections.<slug>.<op>` and
+ * `globals.<slug>.<op>`, so a collection a plugin adds is covered. A traced
+ * rule (a capability, the owner's rows, what is published, a signed-in
+ * account, the public, nobody) is no finding: a public read is a
+ * declaration too.
  */
 export const auditAccess = (
   access: AccessRegistry,

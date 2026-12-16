@@ -14,7 +14,7 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
  * Core on its own with the agent endpoint: a site without the profile
- * plugin, whose accounts sign in with Payload's password, so an agent's
+ * module, whose accounts sign in with Payload's password, so an agent's
  * token is Payload's own login token. The media library is what it reads.
  */
 export default buildConfig({

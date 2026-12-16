@@ -10,12 +10,13 @@ import { createTranslatedLabel } from '../translations/labels'
 /**
  * Holds an agent (MCP) to drafts and keeps it from deleting, on every
  * collection it reaches, even past access: Payload runs `beforeOperation`
- * under `overrideAccess`, which deny-by-default access cannot see. A save to a collection
- * with drafts must be a plain draft save unless the site listed it in
- * `access.agents.publish`; a delete is refused unless listed in
+ * under `overrideAccess`, which deny-by-default access cannot see. A save to
+ * a collection with drafts must be a plain draft save unless the site listed
+ * it in `access.agents.publish`; a delete is refused unless listed in
  * `access.agents.delete`. Where listed, the person's own access decides.
- * Collections it does not reach are left to deny-by-default access alone, so the hooks of an
- * allowed save may keep their own records in step (the search index).
+ * Collections the agent does not reach are left to deny-by-default access
+ * alone, so the hooks of an allowed save may keep their own records in sync
+ * (the search index).
  */
 export const restrictAgentWrites = (
   config: Config,
@@ -83,11 +84,12 @@ export const restrictAgentWrites = (
 }
 
 /**
- * On each collection an agent may write, which API the last save came
- * through (`req.payloadAPI`): `REST` from the panel or the site, `MCP` from
- * an agent, `local` from the server. Each version keeps it, so an agent's
- * save can be told from its person's afterwards. Text, not a select, since
- * Payload may add APIs; no input is kept, as Payload's `updatedBy` keeps none.
+ * Adds `updatedVia` to each collection an agent may write: which API the last
+ * save came through (`req.payloadAPI`): `REST` from the panel or the site,
+ * `MCP` from an agent, `local` from the server. Each version keeps it, so an
+ * agent's save can be told from its person's afterwards. Text, not a select,
+ * since Payload may add APIs; no input is kept, as Payload's `updatedBy` keeps
+ * none.
  */
 export const addUpdatedViaField = (
   config: Config,

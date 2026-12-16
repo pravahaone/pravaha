@@ -8,8 +8,8 @@ import { registerPolicy } from '../policy'
 import { requirePravahaRegistry } from '../registry'
 
 /**
- * What the platform knows of the translation plugin:
- * its domain of the boot report, read from the options it resolved, and the
+ * Registers what the platform knows of the translate module: its domain of
+ * the boot report, read from the options it resolved, and the
  * machine translation a privacy policy covers where a vendor runs; a
  * disabled plugin resolves no vendor, and the report says it is disabled.
  * `pravaha()` calls it once every plugin has run.

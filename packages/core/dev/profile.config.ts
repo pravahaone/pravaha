@@ -16,9 +16,10 @@ import { storage } from './storage'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the profile plugin: what the platform knows of it (its roles
- * and people access, its deny-by-default access, paths and navigation, its report, its
- * private documents) and its permissions answered by Pravaha's roles. Its own
+ * Core with the profile module: what the platform knows of it (its roles and
+ * people access, its deny-by-default access, paths and navigation, its
+ * report, its private documents) and its permissions answered by Pravaha's
+ * roles. Its own
  * Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`.
  */

@@ -9,7 +9,7 @@ import type { PluginDefaultTranslationsObject } from './types'
 
 /**
  * The `core` namespace by Payload's language code, as Payload's plugins
- * keep theirs. The plugin merges it for the languages the config enables.
+ * keep theirs. `pravaha()` merges it for the languages the config enables.
  * Another language is its file in `languages/` and its line here.
  */
 export const translations = {

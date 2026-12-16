@@ -37,30 +37,24 @@ const buildAllowance = (findings: readonly AccessFinding[]): Allowance =>
   )
 
 /**
- * `payload access:check`: every collection and global declares every
- * operation through named, registered capabilities. Reads the
- * config without connecting to the database and audits the access each
+ * The `payload access:check` command, which audits the access every
  * collection and global was given, plugins' included, against the
- * capabilities modules registered. A finding is an operation left to
- * Payload's default, a rule with no declaration, a role-name check from
- * before capabilities, or a capability nobody registered. The
- * findings a site carries today are listed in its allowance file and
- * may only fall: a new finding fails, a finding that has gone is reported
- * until `--write` records it, so the file always says exactly what is
- * still undeclared.
+ * capabilities the modules registered. It reads the config without
+ * connecting to the database.
  *
- * Deny-by-default access covers collections and globals, never an endpoint, so the
- * command also holds every endpoint the config mounts once every plugin
- * has run, a plugin's included, to the site's endpoint inventory:
- * each says who may call it, in the words `auditEndpoints` knows, and the
- * inventory is read in review. An endpoint mounted and not listed fails,
- * and so does one listed and no longer mounted.
+ * A finding is an operation left to Payload's default, a rule with no
+ * declaration, or a capability nobody registered. The site's allowance file
+ * lists the findings it has: a new finding fails, and so does one that has
+ * gone, until `--write` records it.
  *
- * `--prune` fits both files to a site that installs fewer modules
- * than they were written for: it drops what the config does not have and
- * adds nothing, so whatever the site has that the files do not
- * still fails. An endpoint listed with `when` stays, since this config
- * cannot say whether some setting would mount it.
+ * Deny-by-default access never covers an endpoint, so the command also holds
+ * every endpoint the config mounts to the site's endpoint inventory, in the
+ * words `auditEndpoints` knows: an endpoint mounted and not listed fails, and
+ * so does one listed and no longer mounted.
+ *
+ * `--prune` fits both files to a site that installs fewer modules than they
+ * were written for: it drops what the config does not have and adds
+ * nothing. An endpoint listed with `when` stays.
  */
 export const accessCheck = defineCLICommand({
   description:

@@ -5,7 +5,10 @@ import type {
 
 const trimmed = (value: string | undefined) => value?.trim() || undefined
 
-/** Every one of `names` set, none, or a refusal naming the unset. */
+/**
+ * Returns whether every one of `names` is set: false when none is, and
+ * throws, naming the unset, when only some are.
+ */
 const allOrNone = (wallet: string, names: readonly string[]): boolean => {
   const missing = names.filter((name) => !trimmed(process.env[name]))
   if (missing.length === names.length) return false
@@ -17,7 +20,11 @@ const allOrNone = (wallet: string, names: readonly string[]): boolean => {
   return true
 }
 
-/** A PEM as written, or base64-encoded onto one line, as a host's settings page wants a multi-line value. */
+/**
+ * Returns the PEM in variable `name`, written as it is or base64-encoded onto
+ * one line, as a host's settings page wants a multi-line value; throws when
+ * it is neither.
+ */
 const pem = (name: string): string => {
   const raw = trimmed(process.env[name])!
   const text = raw.startsWith('-----BEGIN')
@@ -32,8 +39,8 @@ const pem = (name: string): string => {
 }
 
 /**
- * Returns reservation's `wallet.apple` as the environment sets it: every
- * `APPLE_WALLET_*` variable, or none. A wallet partly set, or a PEM that
+ * Returns the reservation module's `wallet.apple` as the environment sets it:
+ * every `APPLE_WALLET_*` variable, or none. A wallet partly set, or a PEM that
  * cannot be read, is refused, naming the variable.
  */
 export const getAppleWalletSettings = (): AppleWalletOptions | undefined => {
@@ -58,8 +65,8 @@ export const getAppleWalletSettings = (): AppleWalletOptions | undefined => {
 }
 
 /**
- * Returns reservation's `wallet.google` as the environment sets it: the
- * issuer and the service account's JSON key as one line, or neither.
+ * Returns the reservation module's `wallet.google` as the environment sets it:
+ * the issuer and the service account's JSON key as one line, or neither.
  */
 export const getGoogleWalletSettings = (): GoogleWalletOptions | undefined => {
   if (

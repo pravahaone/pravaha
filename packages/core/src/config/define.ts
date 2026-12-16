@@ -30,26 +30,51 @@ const siteSchema = z
     locales: z.array(localeSchema).check(z.minLength(1)),
     /** The locale content falls back to; must be one of `locales`. */
     defaultLocale: z.string(),
-    /** The site's own time zone, an IANA name (`Asia/Singapore`): the zone a new location starts in, and a mail's for a reader whose own is unknown. */
+    /**
+     * The site's own time zone, an IANA name (`Asia/Singapore`): the zone a new
+     * location starts in, and mail's zone for a reader whose own is unknown.
+     */
     timezone: z
       .string()
       .check(
         z.refine(isZoneName, 'expected an IANA time zone, e.g. Europe/Dublin'),
       ),
-    /** The site's country, an ISO 3166-1 alpha-2 code (`GB`): with the page's language it decides how dates, times, numbers and amounts are written, so `en` with `GB` writes "10 December 2026". Unset, the language alone decides. */
+    /**
+     * The site's country, an ISO 3166-1 alpha-2 code (`GB`). With the page's
+     * language it decides how dates, times, numbers and amounts are written, so
+     * `en` with `GB` writes "10 December 2026". Unset, the language alone
+     * decides.
+     */
     country: z.optional(
       z.enum(COUNTRY_CODES, 'expected a two-letter country code, e.g. GB'),
     ),
-    /** The organization's contact address: the address its mail is sent from where the messaging plugin's `mail.sender` names none, and the one its legal documents state. Unset, mail is sent from the email adapter's default and the legal documents leave the address to fill. */
+    /**
+     * The organization's contact address: mail is sent from it where the
+     * messaging plugin's `mail.sender` names none, and the legal documents
+     * state it. Unset, mail is sent from the email adapter's default address
+     * and the legal documents leave the address to fill in.
+     */
     contactEmail: z.optional(
       z.email('expected an email address, e.g. hello@example.org'),
     ),
-    /** Site paths the site's own routes occupy, e.g. `/legal`, which no module or editor can take. */
+    /**
+     * The paths the site's own routes take (`/legal`), which no module or
+     * editor can take.
+     * @default []
+     */
     reservedPaths: z._default(z.array(z.string()), []),
-    /** What `robots.txt` asks of crawlers; search and the AI-answer crawlers that cite a site are always welcome. */
+    /**
+     * What `robots.txt` asks of crawlers. Search crawlers and the AI-answer
+     * crawlers that cite a site are always allowed.
+     * @default { refuseTraining: false }
+     */
     crawlers: z._default(
       z.strictObject({
-        /** Ask the model-training crawlers (GPTBot, ClaudeBot, Google-Extended, …) to stay away. */
+        /**
+         * Whether to ask the model-training crawlers (GPTBot, ClaudeBot,
+         * Google-Extended and the rest) to stay away.
+         * @default false
+         */
         refuseTraining: z._default(z.boolean(), false),
       }),
       { refuseTraining: false },
@@ -66,7 +91,10 @@ const siteSchema = z
     ),
   )
 
-/** The name a declared look's CSS keys on (`[data-palette='<value>']`). */
+/**
+ * A declared identity's or palette's name, as its CSS selects it
+ * (`[data-palette='<value>']`).
+ */
 const lookName = z
   .string()
   .check(z.regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'expected a kebab-case name'))
@@ -79,7 +107,10 @@ const declaredPaletteSchema = z.strictObject({
   value: lookName,
   label,
   description: z.optional(z.string()),
-  /** Its light-mode colors as sRGB hex, for mail; `palette:generate --declare` prints them. */
+  /**
+   * The palette's light-mode colors as sRGB hex, for mail, which reads no
+   * CSS. `palette:generate --declare` prints them.
+   */
   colors: z.strictObject({
     surface: hex,
     'surface-raised': hex,
@@ -96,7 +127,7 @@ const declaredIdentitySchema = z.strictObject({
   value: lookName,
   label,
   description: z.optional(z.string()),
-  /** What mail keeps of it, since mail loads none of the site's faces. */
+  /** The identity's values mail uses, since mail loads no site fonts. */
   mail: z.strictObject({
     display: z.enum(['sans', 'serif']),
     /** The corner radius in pixels. */
@@ -108,23 +139,38 @@ const declaredIdentitySchema = z.strictObject({
 
 const themeSchema = z
   .strictObject({
-    /** The identity: type, shape and rhythm. A shipped one or a declared one; unset means the platform default. */
+    /**
+     * The identity (type, shape and rhythm), a shipped one or a declared one.
+     * Unset, the platform default.
+     */
     identity: z.optional(z.string()),
-    /** The palette: color. A shipped one or a declared one; unset means the platform default. */
+    /**
+     * The palette (color), a shipped one or a declared one. Unset, the platform
+     * default.
+     */
     palette: z.optional(z.string()),
-    /** The site's own identities, whose CSS the app imports after `@pravahaone/ui/globals.css`. */
+    /**
+     * The site's own identities. The app imports their CSS after
+     * `@pravahaone/ui/globals.css`.
+     */
     identities: z.optional(z.array(declaredIdentitySchema)),
-    /** The site's own palettes, whose CSS the app imports after `@pravahaone/ui/globals.css`. */
+    /**
+     * The site's own palettes. The app imports their CSS after
+     * `@pravahaone/ui/globals.css`.
+     */
     palettes: z.optional(z.array(declaredPaletteSchema)),
-    /** Palette windows that override `palette` while open; may wrap the year end. */
+    /**
+     * Date ranges in which their palette replaces `palette`; a range may wrap
+     * the year end.
+     */
     seasons: z.optional(
       z.array(
         z.strictObject({
-          /** The first day the window is open, as MM-DD. */
+          /** The first day of the range, as MM-DD. */
           from: monthDay,
-          /** The last day the window is open, as MM-DD. */
+          /** The last day of the range, as MM-DD. */
           to: monthDay,
-          /** The palette worn while the window is open, a shipped one or a declared one. */
+          /** The palette for the range, shipped or declared. */
           palette: z.string(),
         }),
       ),
@@ -176,13 +222,26 @@ const slugs = z._default(z.array(z.string()), [])
 
 const agentsSchema = z
   .strictObject({
-    /** Collections an agent may create and change drafts in, and read. */
+    /**
+     * The collections an agent may create and change drafts in, and read.
+     * @default []
+     */
     write: slugs,
-    /** Collections it may only read, beyond those it writes. */
+    /**
+     * The collections an agent may only read, beyond those in `write`.
+     * @default []
+     */
     read: slugs,
-    /** Collections in `write` where its save may publish or unpublish, where its person may. */
+    /**
+     * The collections in `write` where an agent's save may publish or
+     * unpublish, if its person may.
+     * @default []
+     */
     publish: slugs,
-    /** Collections in `write` where it may delete, where its person may. */
+    /**
+     * The collections in `write` where an agent may delete, if its person may.
+     * @default []
+     */
     delete: slugs,
   })
   .check(
@@ -201,31 +260,34 @@ const agentsSchema = z
     }),
   )
 
-// Which of the roles modules ship are offered, and how strictly.
 const accessSchema = z.strictObject({
   /**
    * Preset roles switched on or off, by `<module>:<role>`. A role not named
-   * keeps its module's default; one that is off is not offered, and a grant
+   * keeps its module's default; a role that is off is not offered, and a grant
    * of it grants nothing.
+   * @default {}
    */
   roles: z._default(z.record(z.string(), z.boolean()), {}),
   /**
    * Whether a role that asks for two-step verification is inert until its
-   * holder enrolls: unset, on in production only; off, the boot log names who
-   * would be affected. `ENFORCE_TWO_FACTOR` in the environment overrides it.
+   * holder enrolls. Unset, it is on in production only; off, the boot log names
+   * who would be affected. `ENFORCE_TWO_FACTOR` in the environment overrides
+   * it.
    */
   enforceTwoFactor: z.optional(z.boolean()),
   /**
-   * Deny-by-default access under every collection and global: `enforce`
-   * refuses what no rule allows; `report` refuses nothing and logs, once
+   * Deny-by-default access under every collection and global: `'enforce'`
+   * refuses what no rule allows; `'report'` refuses nothing and logs, once
    * each, what it alone would have refused.
+   * @default 'enforce'
    */
   denyByDefault: z._default(z.enum(['enforce', 'report']), 'enforce'),
   /**
-   * What an AI agent (MCP) reaches, as the signed-in person who connects it
-   * and never beyond that person's own access. Collection slugs; none means
-   * agents are off. `agents()` from `@pravahaone/core/agents` mounts the
+   * What an AI agent (MCP) reaches, as the signed-in person who connects it and
+   * never beyond that person's own access: collection slugs, and empty lists
+   * turn agents off. `agents()` from `@pravahaone/core/agents` mounts the
    * endpoint.
+   * @default { delete: [], publish: [], read: [], write: [] }
    */
   agents: z._default(agentsSchema, {
     delete: [],
@@ -235,22 +297,35 @@ const accessSchema = z.strictObject({
   }),
 })
 
-/** The configuration schema, also the source of the generated reference docs. */
+/**
+ * The configuration schema, also the source of the generated configuration
+ * reference.
+ */
 export const pravahaConfigSchema = z.strictObject({
   /** The site's languages and the paths its own routes occupy. */
   site: siteSchema,
   /**
-   * The site's currency, a three-letter ISO 4217 code (`USD`): the
-   * site passes it to every module that takes money, so the store, the
-   * bookings and the donations are all in one.
+   * The site's currency, a three-letter ISO 4217 code (`USD`). The site passes
+   * it to every module that takes money, so the store, the bookings and the
+   * donations are all in one currency.
+   * @default 'USD'
    */
   currency: z._default(
     z.string().check(z.regex(/^[A-Z]{3}$/, 'expected a code such as USD')),
     'USD',
   ),
-  /** The look: an identity, a palette, seasonal palette windows, and the site's own identities and palettes. */
+  /**
+   * The look: an identity, a palette, seasonal palettes, and the site's own
+   * identities and palettes.
+   * @default {}
+   */
   theme: z._default(themeSchema, {}),
-  /** Which preset roles are offered, and how strictly roles are held. */
+  /**
+   * Which preset roles are offered, and how strictly roles are held.
+   * @default
+   * { roles: {}, denyByDefault: 'enforce',
+   *   agents: { delete: [], publish: [], read: [], write: [] } }
+   */
   access: z._default(accessSchema, {
     agents: { delete: [], publish: [], read: [], write: [] },
     denyByDefault: 'enforce',
@@ -269,7 +344,10 @@ export type PravahaConfigInput = Omit<Input, 'site'> & {
   site: Omit<Input['site'], 'locales'> & { locales: readonly SiteLocale[] }
 }
 
-/** The validated configuration the platform runs on, generic over the input so literal locale codes survive. */
+/**
+ * The validated configuration the platform runs on, generic over its input so
+ * the input's literal locale codes are kept.
+ */
 export type PravahaConfig<T extends PravahaConfigInput = PravahaConfigInput> =
   Omit<Output, 'site'> & {
     site: Omit<Output['site'], 'locales' | 'defaultLocale'> & {
@@ -282,7 +360,10 @@ export type PravahaConfig<T extends PravahaConfigInput = PravahaConfigInput> =
 export type ConfigLocale<T extends PravahaConfigInput> =
   T['site']['locales'][number]['code']
 
-/** Validate a site's configuration and apply defaults, throwing on an unknown key or an invalid value. */
+/**
+ * Validates a site's configuration and applies its defaults. Throws on an
+ * unknown key or an invalid value.
+ */
 export const defineConfig = <const T extends PravahaConfigInput>(
   input: T,
 ): PravahaConfig<T> => {

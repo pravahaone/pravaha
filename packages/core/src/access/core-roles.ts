@@ -11,7 +11,7 @@ import {
   type RoleInput,
 } from './capabilities'
 
-/** What the platform itself checks for, before any module is installed. */
+/** The capabilities the platform checks itself, with or without modules. */
 export const CORE_CAPABILITIES: readonly CapabilityDeclaration[] = [
   {
     key: PANEL_CAPABILITY,

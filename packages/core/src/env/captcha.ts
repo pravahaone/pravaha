@@ -1,7 +1,10 @@
 import { isThisMachine } from './get-server-url'
 import { parseEnvBoolean } from './parsers'
 
-/** The variable a site sets to run a production build without a captcha, on purpose. */
+/**
+ * The variable a site sets to run a production build without a captcha, on
+ * purpose.
+ */
 export const NO_CAPTCHA_VAR = 'ALLOW_NO_CAPTCHA'
 
 /**

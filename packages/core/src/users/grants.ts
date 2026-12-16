@@ -17,10 +17,10 @@ import { createTranslatedLabel } from '../translations/labels'
 // server-strings: staff — only a superuser changes grants, in `/admin` or from a shell
 
 /**
- * Set on a Local API write's `context` by the two places that may grant the
- * superuser role: `payload users:grant-role` and `BOOTSTRAP_ADMIN_EMAILS`.
- * Both sit in the trust tier of the database's credentials. No request can
- * set it, so a superuser whose account is taken over cannot mint another.
+ * The `context` key a Local API write sets to grant the superuser role, set
+ * only by `payload users:grant-role` and `BOOTSTRAP_ADMIN_EMAILS`, both
+ * guarded like the database's credentials. No request can set it, so a
+ * superuser whose account is taken over cannot create another.
  */
 export const GRANT_SUPERUSER_CONTEXT = 'pravahaGrantSuperuser'
 
@@ -38,13 +38,13 @@ const sameIds = (a: unknown, b: unknown): boolean =>
   getIds(a).join() === getIds(b).join()
 
 /**
- * What a change to `grants` may be. A row that was already there is left as
- * it was but for its end date, note and locations: its role and its stamps
- * are not the form's to rewrite. A new row must name a role this site
+ * Normalizes a change to `grants`, and throws on one that is not allowed. A
+ * row that was already there keeps its role and stamps; only its end date,
+ * note and locations may change. A new row must name a role this site
  * declares and has on, is stamped with who granted it and when, and is never
  * the superuser's unless the write says it comes from a shell. A
- * per-location role's row names a location or more, and a site-wide role's
- * none.
+ * per-location role's row names one location or more, and a site-wide
+ * role's none.
  */
 const normalizeGrants: FieldHook = ({ context, previousValue, req, value }) => {
   if (!Array.isArray(value)) return value
@@ -116,28 +116,28 @@ const normalizeGrants: FieldHook = ({ context, previousValue, req, value }) => {
 }
 
 /**
- * `users.grants`: the roles an account holds. Rows,
- * not a select, so a grant can end on a date and says who made it; `role` is
- * text checked against the roles declared in code, not a database enum, so a
- * role comes or goes without a migration.
+ * Returns the `grants` field of `users`: the roles an account holds, as rows
+ * rather than a select, so a grant can end on a date and says who made it.
+ * `role` is text checked against the roles declared in code, not a database
+ * enum, so a role comes or goes without a migration. An account with no rows
+ * is an account holder and nothing more.
  *
- * Field-level access is the privilege boundary, not collection access: an
- * account holder may update their own document, so without `create` and
- * `update` pinned here the same path would let anyone grant themselves a
- * role. Payload drops a field the request may not write rather than
- * erroring, so the escalation fails closed. `read` is the holder's own and
- * whoever assigns roles: a person seeing their own grants is harmless and
- * the profile shows them.
- *
- * An account with no rows is an account holder and nothing more; there is no
- * baseline role.
+ * Field access is the privilege boundary, not collection access: an account
+ * holder may update their own document, so without `create` and `update`
+ * set here anyone could grant themselves a role. Payload drops a field the
+ * request may not write rather than throwing, so the attempt fails closed.
+ * `read` is the holder's, whose profile shows their grants, and whoever
+ * assigns roles.
  */
 export const grantsField = ({
   config,
   locations,
 }: {
   config: Config
-  /** The locations collection's slug, where the site has one: per-location roles name theirs. */
+  /**
+   * The locations collection's slug, where the site has one: per-location
+   * roles name theirs.
+   */
   locations?: string
 }): Field => ({
   name: 'grants',

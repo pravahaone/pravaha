@@ -26,8 +26,8 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the donation plugin, beside the account model, the payment
- * plugin and the locations it builds on: what the platform registers for
+ * Core with the donation module, beside the profile module, the payment
+ * module and the locations it builds on: what the platform registers for
  * it. Its own Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`. The processor is a fake the suite never reaches.
  */

@@ -9,9 +9,10 @@ import { getCronSecret } from '../env'
 import { isSecretEqual } from '../tokens'
 
 /**
- * Who may run the job queue: `core.runJobs`, which no role carries, or a
- * scheduler presenting `CRON_SECRET` as a bearer token. Not any signed-in
- * user: tasks make real, billed calls.
+ * Returns whether the request may run the job queue: a holder of
+ * `core.runJobs`, which only the superuser has, or a scheduler presenting
+ * `CRON_SECRET` as a bearer token. Not any signed-in user: tasks make real,
+ * billed calls.
  */
 export const canRunJobs = ({ req }: { req: PayloadRequest }): boolean => {
   if (hasCapability(getAccessRegistry(req), req.user, RUN_JOBS_CAPABILITY))

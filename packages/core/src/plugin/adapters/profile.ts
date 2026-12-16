@@ -36,12 +36,6 @@ import {
 } from './declare-access'
 import { endGrantsOnClosure, recordGrantChanges } from './record-grant-changes'
 
-// What the platform knows of the profile plugin: its
-// capabilities and roles, the people access, deny-by-default access, its paths and
-// navigation, its policy values and features, its report, and its
-// collections' access as the audit reads it. Profile tells the platform
-// none of it.
-
 const {
   manageCredentials: MANAGE_CREDENTIALS,
   updateUsers: UPDATE_USERS,
@@ -53,11 +47,14 @@ const {
   readUsers: READ_USERS,
   reassignUserRecords: REASSIGN_USER_RECORDS,
 } = PROFILE_PERMISSIONS
-/** Finding and creating people are the platform's people access, which no permission of profile's asks. */
+/**
+ * The capability to find people. Finding and creating people are the
+ * platform's people access, which no permission of the profile module asks.
+ */
 const FIND = 'profile.find'
 const CREATE = 'profile.create'
 
-/** The site paths the binding's account pages answer at. */
+/** The site paths the account pages answer at. */
 export const PROFILE_PATHS = [
   '/account',
   '/account/add-email',
@@ -75,7 +72,10 @@ export const PROFILE_PATHS = [
   '/login/*',
 ] as const
 
-/** The account pages' entries in the navigation; other modules slot theirs between by `order`. */
+/**
+ * The account pages' entries in the navigation; other modules place theirs
+ * between them by `order`.
+ */
 export const PROFILE_ACCOUNT_NAV: readonly AccountNavEntry[] = [
   {
     href: '/account',
@@ -198,10 +198,10 @@ const EDIT_FIELDS = [
 ]
 
 /**
- * Registers what the platform knows of profile; `pravaha()` calls it where
- * profile is installed. A disabled plugin signs nobody in or up and sets no
- * cookie, so it adds no entry, reports only its encrypted fields and turns
- * those policy lines off; its erasure and purge still run.
+ * Registers what the platform knows of the profile module; `pravaha()` calls it
+ * where its plugin is installed. A disabled plugin signs nobody in or up and
+ * sets no cookie, so it adds no entry, reports only its encrypted fields and
+ * turns those policy lines off; its erasure and purge still run.
  */
 export const registerProfile = (config: Config, disabled: boolean): void => {
   const live =
@@ -361,7 +361,10 @@ const IDENTITY_ONLY = {
   update: NOBODY,
 }
 
-/** What each of profile's collections asks, by operation, as the audit reads it. */
+/**
+ * What each of the profile module's collections asks, by operation, as the
+ * audit reads it.
+ */
 const PROFILE_ACCESS: AccessDeclarations = {
   accounts: IDENTITY_ONLY,
   passkeys: IDENTITY_ONLY,
@@ -406,11 +409,11 @@ const PROFILE_ACCESS: AccessDeclarations = {
 }
 
 /**
- * Profile's part once every plugin has run: its collections declared to the
- * access audit, each operation wrapped so the declaration rides on
- * a function of the platform's, and the grants on its accounts journaled and
- * ended with the account. `pravaha()`'s closing plugin calls it before the
- * survey.
+ * Registers the profile module's part once every plugin has run: its
+ * collections declared to the access audit, each operation wrapped so the
+ * declaration is carried by a function of the platform's, and the grants on its
+ * accounts journaled and ended with the account. `pravaha()`'s closing plugin
+ * calls it before the survey.
  */
 export const finalizeProfile = (config: Config): void => {
   const users = config.collections?.find(({ slug }) => slug === 'users')

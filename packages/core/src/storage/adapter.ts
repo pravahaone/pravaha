@@ -15,7 +15,10 @@ import {
  * collections Pravaha's modules registered. None keeps every file on disk.
  */
 export type PravahaStorage = {
-  /** Payload's `storage` over the registered collections, by slug, built once every module has registered them. */
+  /**
+   * Returns Payload's `storage` over the registered collections, by slug;
+   * called once every module has registered them.
+   */
   adapters: (collections: {
     private: string[]
     public: string[]
@@ -37,9 +40,9 @@ export type PravahaStorage = {
 }
 
 /**
- * Every registered upload collection with its images cleaned before Payload
- * keeps them, whatever the provider; with `replaceObject`, a direct
- * upload's object is replaced too, which Payload keeps as the original.
+ * Returns the config with every registered upload collection's images cleaned
+ * before Payload keeps them, whatever the provider; with `replaceObject`, a
+ * direct upload's object is replaced too, which Payload keeps as the original.
  */
 const withCleanImages = (
   config: Config,
@@ -69,7 +72,10 @@ const withCleanImages = (
   }
 }
 
-/** The registered upload collections no adapter stores: their files stay on disk. */
+/**
+ * Returns the registered upload collections no adapter stores, whose files
+ * stay on disk.
+ */
 const getOnDiskCollections = (
   uploads: UploadRegistrations,
   adapters: readonly StorageAdapter[],
@@ -84,7 +90,7 @@ const getOnDiskCollections = (
  * Stops a build or a boot that would keep uploads on a disk the next
  * deploy discards, or that the site meant to keep in a bucket
  * (`isDiskUploadRefused`), naming the collections and the adapters given:
- * every file sent there would be lost without a word.
+ * every file sent there would be lost without an error.
  */
 const assertNoUploadsOnDisk = (
   onDisk: readonly string[],
@@ -104,9 +110,9 @@ const assertNoUploadsOnDisk = (
 }
 
 /**
- * The storage fields (`prefix`, `_objectKey`) on every upload collection no
- * adapter stores, so each upload table has the same columns whichever
- * adapters a site gives: the one migration is generated on disk and
+ * Returns the storage fields (`prefix`, `_objectKey`) on every upload
+ * collection no adapter stores, so each upload table has the same columns
+ * whichever adapters a site gives: the one migration is generated on disk and
  * run against a bucket. Payload's storage plugin, off, adds its fields and
  * nothing else, which is Payload's own way to keep a schema the same.
  */
@@ -130,7 +136,7 @@ const fieldsOnlyFor = (onDisk: readonly string[]): StorageAdapter[] =>
  * What a private file's answer carries: it is for the one who asked, and no
  * cache between them and the application may keep it. A shared cache that
  * kept one reader's redirect to a signed URL, or the bytes, would hand a
- * walled file to the next reader of the same address.
+ * private file to the next reader of the same address.
  */
 const PRIVATE_CACHE_CONTROL = 'private, no-store'
 
@@ -153,7 +159,8 @@ const keptPrivate = (handler: UploadHandler): UploadHandler =>
   }) as UploadHandler
 
 /**
- * Every private collection's file answers, whoever serves them: the
+ * Returns the config with every private collection's file answers marked
+ * private, whoever serves them: the
  * storage adapters' handlers (a signed redirect, or the bytes) and
  * Payload's own reading from disk.
  */
@@ -178,13 +185,14 @@ const markPrivateAnswers = (config: Config, slugs: Set<string>): Config => ({
 })
 
 /**
- * The config with the site's adapters (`storage`) added to Payload's
- * `storage`, over every registered upload collection, every private
- * collection's answers kept private, every image cleaned before Payload
- * keeps it, and the storage fields on the collections that stay on disk, or
- * a refusal where that disk is lost at the next deploy. `pravaha()`'s
- * closing plugin calls it, after every module has registered its
- * collections; Payload initializes the adapters after every plugin and the
+ * Returns the config with the site's adapters (`storage`) added to Payload's
+ * `storage` over every registered upload collection, every private
+ * collection's answers kept private, every image cleaned before Payload keeps
+ * it, and the storage fields on the collections that stay on disk; throws
+ * where that disk is lost at the next deploy.
+ *
+ * `pravaha()`'s closing plugin calls it once every module has registered its
+ * collections. Payload initializes the adapters after every plugin and the
  * file transformers, so each sees the image variants the transformers
  * declared. The adapter that serves the private collections marks their
  * answers once it has installed its handlers; with none, Payload's own

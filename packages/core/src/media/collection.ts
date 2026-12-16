@@ -45,7 +45,10 @@ export const IMAGE_SETTINGS = {
   ],
 } satisfies SharpCollectionConfig
 
-/** The media library's: every image's variants, and the one a link preview shows. */
+/**
+ * The media library's image settings: every image's variants, and the one a
+ * link preview shows.
+ */
 export const MEDIA_IMAGE_SETTINGS = {
   ...IMAGE_SETTINGS,
   variants: [
@@ -85,20 +88,21 @@ const MEDIA_MIME_TYPES = [
 ]
 
 /**
- * The shared media library. Authors upload so they can illustrate their own
- * posts, and may later fix the alt text and caption of the files they added;
- * replacing, editing or deleting an asset can break pages an author never
- * touched, so that stays with editors. A file the system added (a seed, a
+ * Returns the shared media library. Authors upload so they can illustrate their
+ * own posts, and may later fix the alt text and caption of the files they
+ * added; replacing, editing or deleting an asset can break pages an author
+ * never touched, so that stays with editors. A file the system added (a seed, a
  * migration) carries no `createdBy`, so it is the editors' alone by
- * construction, not by mistake. Reads are public: these are the images the
- * site serves.
- *
- * @param staticDir Where files land when no storage adapter claims the
- * collection: a site's `public/media`.
+ * construction, not by mistake. Reads are public: these are the images the site
+ * serves.
  */
 export const createMediaCollection = ({
   staticDir,
 }: {
+  /**
+   * Where files are kept when no storage adapter takes the collection, such
+   * as a site's `public/media`.
+   */
   staticDir: string
 }): CollectionConfig => ({
   slug: MEDIA_SLUG,

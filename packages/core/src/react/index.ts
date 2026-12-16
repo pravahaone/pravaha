@@ -1,11 +1,14 @@
-// Client-safe React and browser code: the hook on the users base, the
-// renderers of an address row, a phone list and the ways to pay outside
-// the processor, a country's address format
-// for a form, the Google Maps loader and address validation the admin
-// components and forms share and the shape of a site's own check, and the captcha widget any anonymous form
-// mounts, the one query client a page's reads share, and the refusal a
-// plain form's mutation throws. `react` and `@tanstack/react-query` are
-// peers.
+/**
+ * Client-safe React and browser code: the current user's hook, the
+ * renderers of an address and a phone list, a country's address format for
+ * a form, the Google Maps loader and address validation that admin
+ * components and forms share and the type of a site's own address check,
+ * the captcha widget any anonymous form mounts, the one query client a
+ * page's reads share, and the refusal a plain form's mutation throws.
+ * `react` and `@tanstack/react-query` are peers.
+ *
+ * @packageDocumentation
+ */
 export {
   getSubdivisionKey,
   getSubdivisionLabel,

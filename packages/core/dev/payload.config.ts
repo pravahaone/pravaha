@@ -18,9 +18,9 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
  * the package develops against. Schema comes from Payload's dev push, so a
  * fresh database needs nothing but to exist.
  *
- * The database variable is package-specific on purpose: a shell that exports
- * a site's `DATABASE_URL` must never point a package's dev push (or
- * its tests' cleanup) at that site.
+ * The database variable is the package's own: a shell that exports a site's
+ * `DATABASE_URL` must never point a package's dev push, or its tests'
+ * cleanup, at that site.
  */
 export default buildConfig({
   db: postgresAdapter({

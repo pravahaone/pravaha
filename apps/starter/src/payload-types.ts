@@ -3486,7 +3486,7 @@ export interface StayType {
   allowGuestBooking?: ('inherit' | 'enabled' | 'disabled') | null;
   active?: boolean | null;
   /**
-   * The amount asked to help cover the costs of a stay of this type. It is not a donation; what a guest gives beyond it is a donation, with its own receipt. Amounts are whole numbers in the smallest unit of the currency. Per night multiplies by the nights booked; per person counts the requester and the party.
+   * The amount asked to help cover the costs of a stay of this type. It is not a donation; anything a guest pays beyond it is a donation, with its own receipt. Amounts are whole numbers in the smallest unit of the currency. Per night multiplies by the nights booked; per person counts the requester and the party.
    */
   pricing: {
     mode: 'free' | 'fixed' | 'sliding';

@@ -3,9 +3,9 @@ import type { ConfigDescriber } from './report'
 const PREVIEW_VAR = 'PREVIEW_SECRET'
 
 /**
- * The boot report's entry for the secret a content preview link carries,
- * as the content plugin resolved it from `PREVIEW_SECRET`: set or not,
- * never its value.
+ * Returns the boot report's entry for the secret a content preview link
+ * carries, as the content module resolved it from `PREVIEW_SECRET`: set or
+ * not, never its value.
  */
 export const describePreview =
   (secret: string): ConfigDescriber =>

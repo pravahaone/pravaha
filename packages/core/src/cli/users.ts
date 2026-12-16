@@ -21,7 +21,10 @@ import { GRANT_SUPERUSER_CONTEXT } from '../users/grants'
 
 type Grant = GrantRow
 
-/** The locations by slug, the location module's collection named rather than imported. */
+/**
+ * Returns the locations by slug; the location module's collection is named
+ * rather than imported.
+ */
 const getLocationSlugs = async (
   payload: Payload,
   where?: Where,
@@ -37,8 +40,8 @@ const getLocationSlugs = async (
   ).docs as { id: number | string; slug?: null | string }[]
 
 /**
- * The ids of the locations `--at` names, by slug; an error's words when it
- * names none or one the site does not have.
+ * Returns the ids of the locations `--at` names, by slug, or an error message
+ * when it names none or one the site does not have.
  */
 const locationsAt = async (
   payload: Payload,
@@ -61,7 +64,10 @@ const locationsAt = async (
   return places.map((place) => place.id)
 }
 
-/** `payload users:list`: every account that holds a role, and the roles. */
+/**
+ * The `payload users:list` command, which lists every account that holds a
+ * role, and the roles.
+ */
 export const listUsers = defineCLICommand({
   description:
     'List the accounts that hold a role, and the roles. `--all` lists every account.',
@@ -118,16 +124,9 @@ export const listUsers = defineCLICommand({
 })
 
 /**
- * `payload users:grant-role <email> <role...>`: grant roles through the
- * Local API, past the field access that keeps grants to a superuser. This
- * is the one way, with `BOOTSTRAP_ADMIN_EMAILS`, that `core:superuser` is
- * ever granted: a shell is in the trust tier of the
- * database's credentials, and the panel is not.
- */
-/**
- * The instant a grant given on the command line ends: a bare date is the
- * end of that day on the site's clock, and a date and time is taken as
- * written. Undefined for what is no date.
+ * Returns the instant a grant given on the command line ends: a bare date is
+ * the end of that day on the site's clock, and a date and time is taken as
+ * written; undefined for what is no date.
  */
 export const parseGrantEnd = (
   text: string,
@@ -139,6 +138,13 @@ export const parseGrantEnd = (
   return Number.isNaN(end.getTime()) ? undefined : end
 }
 
+/**
+ * The `payload users:grant-role <email> <role...>` command, which grants
+ * roles through the Local API, past the field access that keeps grants to a
+ * superuser. With `BOOTSTRAP_ADMIN_EMAILS`, it is the only way
+ * `core:superuser` is granted: a shell is trusted as the database's
+ * credentials are, and the admin panel is not.
+ */
 export const grantRole = defineCLICommand({
   description:
     'Grant an account one or more roles (<module>:<role>). `payload roles:describe` lists them.',
@@ -213,7 +219,8 @@ export const grantRole = defineCLICommand({
     }
 
     // A per-location role is granted at the locations `--at` names, added to
-    // the account's row of it with the same end date, else a row of its own; `--at` means nothing to a site-wide role.
+    // the account's row of it with the same end date, else a row of its own;
+    // `--at` means nothing to a site-wide role.
     const perLocation = args.roles.filter(
       (role) => roles.get(role)?.scope === 'location',
     )
@@ -283,9 +290,9 @@ export const grantRole = defineCLICommand({
 })
 
 /**
- * `payload users:revoke-role <email> <role...> [--at slug,...]`: end grants,
- * whoever made them; with `--at`, a per-location role's at those locations
- * only, a row left naming none ended with it.
+ * The `payload users:revoke-role <email> <role...> [--at slug,...]` command,
+ * which ends grants, whoever made them; with `--at`, a per-location role's at
+ * those locations only, a row left naming none ended with it.
  */
 export const revokeRole = defineCLICommand({
   description:

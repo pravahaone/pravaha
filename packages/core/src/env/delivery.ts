@@ -34,7 +34,7 @@ export type EmailSettings =
  * is set, with its options; undefined with neither, and Payload logs mail
  * instead of sending it. One named without what it needs is refused,
  * naming the variable. Never Nodemailer without a host: given none, it
- * opens a test account on a stranger's server.
+ * opens a test account on Ethereal, a third party's server.
  */
 export const getEmailSettings = (): EmailSettings | undefined => {
   const named = process.env.EMAIL_ADAPTER?.trim().toLowerCase()
@@ -45,7 +45,8 @@ export const getEmailSettings = (): EmailSettings | undefined => {
       : apiKey
         ? 'resend'
         : undefined
-  // Placeholders: messaging sends as `mail.sender` or the site's own name and address.
+  // Placeholders: the messaging module sends as `mail.sender` or the site's
+  // own name and address.
   const from = {
     defaultFromAddress:
       trimmed(process.env.EMAIL_FROM_ADDRESS) ?? 'hello@example.com',
@@ -71,7 +72,8 @@ export const getEmailSettings = (): EmailSettings | undefined => {
     options: {
       ...from,
       transportOptions: {
-        // Nodemailer waits minutes by default; a stalled server fails in seconds instead.
+        // Nodemailer waits minutes by default; a stalled server fails in
+        // seconds instead.
         connectionTimeout: 10_000,
         greetingTimeout: 10_000,
         host,

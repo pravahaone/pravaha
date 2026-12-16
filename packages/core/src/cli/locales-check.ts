@@ -8,11 +8,14 @@ import { getMessagingOptions } from '@pravahaone/payload-messaging'
 
 import { checkMessages, readMessages } from './message-check'
 
-/** A file's messages, or nothing where it is not there. */
+/** Returns a file's messages, or undefined where the file does not exist. */
 const readIfThere = (file: string): object | undefined =>
   existsSync(file) ? readMessages(file) : undefined
 
-/** The plugins the site depends on, by short name (`profile`), with their folders. */
+/**
+ * Returns the modules the site depends on, by short name (`profile`), with
+ * their folders.
+ */
 const installedPlugins = (cwd: string): Map<string, string> => {
   const pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as {
     dependencies?: Record<string, string>
@@ -25,14 +28,14 @@ const installedPlugins = (cwd: string): Map<string, string> => {
   return plugins
 }
 
-/** A site's mail and text-message words, by kind, language and plugin. */
+/** A site's mail and text-message words, by kind, language and module. */
 type SiteMailMessages = Partial<
   Record<'email' | 'sms', Record<string, Record<string, object>>>
 >
 
 /**
  * Returns what a site's mail and text-message words lack or add, each held
- * to its plugin's English. The donation receipt is a set of its own
+ * to its module's English. The donation receipt is a set of its own
  * (`messages/receipt/`), used whole or not at all, so it is held to its own.
  */
 export const checkMailMessages = (
@@ -44,7 +47,7 @@ export const checkMailMessages = (
     for (const [locale, byPlugin] of Object.entries(messages[kind] ?? {})) {
       for (const [plugin, own] of Object.entries(byPlugin)) {
         const where = `messages.${kind}.${locale}.${plugin}`
-        // The mail's header and footer are the messaging plugin's own file.
+        // The mail's header and footer are the messaging module's own file.
         const folder = plugin === 'messaging' ? 'messages' : `messages/${kind}`
         const root = plugins.get(plugin)
         if (!root || !readIfThere(join(root, folder, 'en.json'))) {
@@ -78,12 +81,15 @@ export const checkMailMessages = (
 }
 
 /**
- * The account screens read their library's strings, of which profile words
- * only a few itself: a site may word any of the others.
+ * The key prefixes a site may word beyond English: the account screens read
+ * their library's strings, of which the profile module words only a few.
  */
 const OPEN = ['profile.authUI.']
 
-/** Every plugin's file of one folder and language, merged: each keeps its own namespace. */
+/**
+ * Returns every module's file of one folder and language, merged, each under
+ * its own namespace.
+ */
 const getPages = (plugins: Map<string, string>, file: string): object =>
   Object.assign(
     {},
@@ -93,10 +99,10 @@ const getPages = (plugins: Map<string, string>, file: string): object =>
   )
 
 /**
- * `payload locales:check`: a site's own strings against the installed
- * plugins' English, after an upgrade: its page messages
- * (`messages/<locale>.json`), and its mail and text messages, the
- * messaging plugin's `messages` option. Each lists a key English has that
+ * The `payload locales:check` command, which checks a site's own strings
+ * against the installed modules' English after an upgrade: its page messages
+ * (`messages/<locale>.json`), and its mail and text messages, the messaging
+ * module's `messages` option. Each lists a key English has that
  * neither the site nor the plugins give in that language, a key English
  * lacks, and a message that does not compile or names other arguments.
  */

@@ -1,6 +1,6 @@
 import type { PluginDefaultTranslationsObject, PluginLanguage } from '../types'
 
-/** The platform's panel strings in Spanish, key for key with `en.ts`. */
+/** The platform's admin panel strings in Spanish, key for key with `en.ts`. */
 export const esTranslations: PluginDefaultTranslationsObject = {
   core: {
     'storage.imageNotCleaned':

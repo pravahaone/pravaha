@@ -31,14 +31,17 @@ export type PolicyFeature = {
   on: (payload: Payload) => boolean | Promise<boolean>
 }
 
-/** What modules declare to the legal documents: the values a policy may promise, and the features it may cover. */
+/**
+ * What modules declare to the legal documents: the values a policy may promise,
+ * and the features it may cover.
+ */
 export type PolicyRegistrations = {
   features: Map<string, PolicyFeature>
   values: Map<string, PolicyValue>
 }
 
 /**
- * Declare the values a module decides that a legal document may promise,
+ * Declares the values a module decides that a legal document may promise,
  * and the features it may switch on, each by a name the document's text
  * uses. A name declared twice keeps the later declaration.
  */
@@ -62,14 +65,14 @@ export const registerPolicy = (
   return config
 }
 
-/** Every declared value and feature, by name. */
+/** Returns every declared value and feature, by name. */
 export const getPolicy = (
   source: Config | Payload | SanitizedConfig,
 ): PolicyRegistrations =>
   requirePravahaRegistry(getPayloadConfig(source)).policy
 
 /**
- * Each declared value as the configuration has it now, by name: `null`
+ * Returns each declared value as the configuration has it now, by name: `null`
  * where the setting does not apply. A reader that throws is logged and
  * left out, since a value that could not be read is unknown, not gone.
  */
@@ -90,7 +93,7 @@ export const getLivePolicyValues = async (
   return live
 }
 
-/** The names of the declared features switched on now. */
+/** Returns the names of the declared features switched on now. */
 export const getLivePolicyFeatures = async (
   payload: Payload,
 ): Promise<Set<string>> => {

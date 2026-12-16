@@ -7,10 +7,10 @@ import type { Config } from 'payload'
 import type { UploadRegistrations } from '../plugin/registry'
 
 /**
- * The config with a Payload Sharp transformer, under its own slug, over the
- * collections given, each with its own limits and variants. Payload drives
- * a collection's upload through one Sharp transformer, so a collection is
- * given to one call only.
+ * Returns the config with a Payload Sharp transformer, under its own slug, over
+ * the collections given, each with its own limits and variants. Payload drives
+ * a collection's upload through one Sharp transformer, so a collection is given
+ * to one call only.
  */
 export const withSharpImages = (
   config: Config,
@@ -31,7 +31,7 @@ export const withSharpImages = (
       }
 
 /**
- * The config with one Sharp transformer over every collection a module
+ * Returns the config with one Sharp transformer over every collection a module
  * registered images for: the modules' settings meet here rather than in
  * a transformer each. Its slug is Pravaha's, so a site's own Sharp
  * transformer, over collections of its own, keeps Payload's default.

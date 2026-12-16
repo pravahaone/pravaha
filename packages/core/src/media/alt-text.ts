@@ -52,7 +52,7 @@ export const unconfiguredResolver: AltTextResolver = {
 }
 
 /**
- * The house rule added to every provider's own instructions: alt text says
+ * The rule added to every provider's own instructions: alt text says
  * what can be seen, never who someone is or what they are assumed to be.
  */
 export const ALT_TEXT_RULE =
@@ -63,7 +63,10 @@ export const ALT_TEXT_RULE =
 const withHouseRule: VisionInstructions = ({ defaultInstructions }) =>
   `${defaultInstructions}\n\n${ALT_TEXT_RULE}`
 
-/** The resolver the site's settings name, or none. */
+/**
+ * Returns the resolver the site's settings name, or `unconfiguredResolver`
+ * for none.
+ */
 export const getAltTextResolver = (
   settings: AltTextSettings,
 ): AltTextResolver => {
@@ -96,7 +99,8 @@ export const getAltTextResolver = (
 const ALT_TEXT_MIME_TYPES = ['image/*']
 
 /**
- * The plugin's rule, except where a write does not touch `alt`. The rule
+ * Validates `alt` by the alt-text plugin's rule, except where a write does
+ * not touch `alt`. The rule
  * lets an upload through without alt text, so a bulk upload of an event's
  * photos is not blocked, and asks for it on every later save of an image
  * in the locale being saved. Moving a file to a folder, or any partial
@@ -109,7 +113,8 @@ const validateAltUnlessUntouched: TextareaFieldValidation = (value, args) => {
 }
 
 /**
- * The media library's rule. Where no vision provider is configured, an
+ * Returns the media library's `alt` validation. Where no vision provider is
+ * configured, an
  * image's alt text is asked for when it is added: nothing can generate it
  * later, and whoever added it may afterwards change only their own files.
  * With a provider, the plugin's rule, under which the image is saved first
@@ -143,9 +148,9 @@ export const validateAltOnUpload =
 type StoredSize = { filename?: null | string; url?: null | string }
 
 /**
- * A private file as the one asking may fetch it, through Payload's own file
- * route and its access check: the signed URL a private bucket redirects to,
- * or, where files are kept on disk, the bytes as a `data:` URL. Either is
+ * Returns a private file as the one asking may fetch it, through Payload's own
+ * file route and its access check: the signed URL a private bucket redirects
+ * to, or, where files are kept on disk, the bytes as a `data:` URL. Either is
  * something a provider's fetch can read without the asker's session, and
  * neither outlives the request by more than the signed URL's minutes.
  */
@@ -183,7 +188,8 @@ const privateFileUrl = async (
 }
 
 /**
- * The image the resolver describes: the `medium` variant where it exists (a
+ * Returns the function that gives the image the resolver describes: the
+ * `medium` variant where it exists (a
  * resized copy, which carries no EXIF), else the file itself. A public
  * collection's is its absolute URL, which any provider can fetch; a private
  * collection's is fetched as the one asking (`privateFileUrl`).
@@ -208,7 +214,7 @@ const altTextThumbnail =
   }
 
 /**
- * The plugin's `alt` field with two changes.
+ * Returns the alt-text plugin's `alt` field with two changes.
  *
  * It is not `required` in the schema: a required localized field is a NOT
  * NULL column, so saving an image in a locale that has no alt text yet
@@ -230,12 +236,12 @@ const altAsPravahaShowsIt = (field: TextareaField): TextareaField => ({
 })
 
 /**
- * The alt-text plugin over the upload collections that registered for it:
- * a localized, required `alt` with a Generate button, generated `keywords`
- * for the panel's search, bulk generation from the list view and a health
- * widget. Generating is for whoever adds images to one of them, about the
- * images they may read; the health report is for whoever manages the media
- * library.
+ * Returns the config with the alt-text plugin over the upload collections that
+ * registered for it: a localized, required `alt` with a Generate button,
+ * generated `keywords` for the admin panel's search, bulk generation from the
+ * list view and a health widget. Generating is for whoever adds images to one
+ * of them, about the images they may read; the health report is for whoever
+ * manages the media library.
  */
 export const withAltText = (
   config: Config,

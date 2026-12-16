@@ -1,7 +1,3 @@
-// Turnstile, the platform's captcha, which a Pravaha site hands each
-// plugin: Better Auth's options for profile's
-// sign-up, and a `verify` for the endpoints the other plugins guard.
-
 import { assertCaptchaInProduction } from '../env/captcha'
 
 const SITEVERIFY_URL =
@@ -15,20 +11,23 @@ type SiteverifyResponse = {
   success?: boolean
 }
 
-/** A verification's outcome: `skipped` where no secret is configured, `reason` where it refuses. */
+/**
+ * A verification's outcome: `skipped` where no secret is configured, `reason`
+ * where it refuses.
+ */
 export type CaptchaResult =
   | { ok: true; skipped: boolean }
   | { ok: false; reason: string }
 
-// Cloudflare's test secrets (always passes, always fails, token spent). A token
-// verified against one carries no action, so the action check stands down.
+// Cloudflare's test secrets (always passes, always fails, token spent). A
+// token verified against one carries no action or host, so neither is checked.
 const TEST_SECRETS = [
   '1x0000000000000000000000000000000AA',
   '2x0000000000000000000000000000000AA',
   '3x0000000000000000000000000000000AA',
 ]
 
-/** Whether `secret` is one of Cloudflare's test secrets (`TEST_SECRETS`). */
+/** Returns whether `secret` is one of Cloudflare's test secrets. */
 export const isTestCaptchaSecret = (secret: string | undefined): boolean =>
   secret !== undefined && TEST_SECRETS.includes(secret)
 
@@ -90,14 +89,15 @@ export const verifyCaptcha = async (
 }
 
 /**
- * Turnstile on `secretKey` as each plugin takes it: `auth`, Better Auth's
- * captcha options for profile's sign-up, whose page mints its token as
- * `auth`; and `verify`, the check content, donation, reservation, store
- * and subscription run on the token a form sent. A token must name the host of
- * one of `origins`, the site's; a test secret's names neither an action
- * nor a host. Neither without a secret, so every form goes unchecked and
- * the boot report says so; a production build refuses that, and a test
- * secret, as `assertCaptchaInProduction` says.
+ * Returns Turnstile on `secretKey` in the two forms the modules take: `auth`,
+ * Better Auth's captcha options for the profile module's sign-up, whose page
+ * issues its token for the action `auth`; and `verify`, the check other
+ * modules run on the token a form sent. A token must name the host of one of
+ * `origins`; a test secret's names neither an action nor a host.
+ *
+ * Without a secret it returns neither, so every form goes unchecked and the
+ * boot report says so; a production build refuses that, and a test secret,
+ * as `assertCaptchaInProduction` says.
  */
 export const turnstileCaptcha = ({
   origins,

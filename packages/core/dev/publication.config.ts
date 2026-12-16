@@ -18,7 +18,7 @@ import config from './pravaha.config'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 /**
- * Core with the publication plugin, beside the content it builds on: what
+ * Core with the publication module, beside the content it builds on: what
  * the platform registers for it. Its own Postgres schema in core's
  * database, so it never pushes over `payload.config.ts`.
  */

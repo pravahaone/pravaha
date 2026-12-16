@@ -25,20 +25,15 @@ import { registerPolicy } from '../policy'
 import { requirePravahaRegistry } from '../registry'
 import { createCapabilityDeclaration, declareAccess } from './declare-access'
 
-// What the platform knows of the payment plugin: its
-// capabilities and the bookkeeper's role, deny-by-default access, what a privacy policy
-// says of the bank feed, the processor's line of the boot report, and its
-// collections' access as the audit reads it. The plugin tells the platform
-// none of it.
-
 const {
   managePaymentInstructions: MANAGE_PAYMENT_INSTRUCTIONS,
   reconcilePayments: RECONCILE_PAYMENTS,
 } = PAYMENT_PERMISSIONS
 
-// Declared under the module's own name: deny-by-default access asks who works in the
-// module that owns a collection, and whoever may enter the panel works in
-// `core`, which is not reason enough to pass deny-by-default access on the inbox.
+// Declared under the module's own name: deny-by-default access asks who works
+// in the module that owns a collection, and whoever may enter the panel works
+// in `core`, which is not reason enough to pass deny-by-default access on the
+// inbox.
 const CAPABILITIES: readonly CapabilityDeclaration[] = [
   {
     key: RECONCILE_PAYMENTS,
@@ -54,7 +49,10 @@ const CAPABILITIES: readonly CapabilityDeclaration[] = [
   },
 ]
 
-/** The bookkeeper: shipped and not offered, since most sites begin with the superuser working the inbox. */
+/**
+ * The bookkeeper: shipped and not offered, since most sites begin with the
+ * superuser working the inbox.
+ */
 const ROLES: readonly RoleInput[] = [
   {
     key: 'bookkeeper',
@@ -78,8 +76,8 @@ const INBOX_STAFF_ACCESS = {
 const NOBODY = { kind: 'nobody' } as const
 
 /**
- * Registers what the platform knows of payment; `pravaha()` calls it where
- * the plugin is installed. The policy's entries read the plugin's options
+ * Registers what the platform knows of the payment module; `pravaha()` calls it
+ * where the plugin is installed. The policy's entries read the plugin's options
  * when the policy is read.
  */
 export const registerPayment = (config: Config): void => {
@@ -99,7 +97,8 @@ export const registerPayment = (config: Config): void => {
         label: createTranslatedLabel('core:policy.bankFeed'),
         on: (payload) => getPaymentOptions(payload).bank.feed !== undefined,
       },
-      // Card payments on Stripe's own checkout page, which sets its cookies there.
+      // Card payments on Stripe's own checkout page, which sets its cookies
+      // there.
       stripe: {
         coveredBy: ['privacy', 'cookies'],
         label: createTranslatedLabel('core:policy.stripe'),
@@ -134,10 +133,10 @@ export const registerPayment = (config: Config): void => {
 }
 
 /**
- * Payment's part once every plugin has run: the processor's line of the
- * boot report, from the options the plugin resolved, and its collections
- * declared to the access audit. `pravaha()`'s closing plugin
- * calls it before the survey.
+ * Registers the payment module's part once every plugin has run: the
+ * processor's line of the boot report, from the options the plugin resolved,
+ * and its collections declared to the access audit. `pravaha()`'s closing
+ * plugin calls it before the survey.
  */
 export const finalizePayment = (config: Config): void => {
   requirePravahaRegistry(config).describers.push(

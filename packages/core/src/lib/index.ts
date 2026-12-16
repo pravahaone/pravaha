@@ -1,6 +1,10 @@
-// Everything under `lib/` is importable from client components: pure
-// helpers and constants with no Node dependency, and of Payload only
-// `payload/shared`, its client-safe helpers.
+/**
+ * Helpers and constants importable from client components: none has a Node
+ * dependency, and of Payload they use only `payload/shared`, its client-safe
+ * helpers.
+ *
+ * @packageDocumentation
+ */
 export * from './address-format'
 export * from './address-maps'
 export * from './countries'

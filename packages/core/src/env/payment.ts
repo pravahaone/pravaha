@@ -2,18 +2,19 @@ import type { ResolvedPaymentOptions } from '@pravahaone/payload-payment/options
 
 import type { ConfigDescriber, ConfigDomain, ConfigWarning } from './report'
 
-/** The variables a Pravaha site keeps its processor's keys in, which the report names. */
+/**
+ * The variables a Pravaha site keeps its processor's keys in, which the report
+ * names.
+ */
 const STRIPE_PUBLISHABLE_KEY_VAR = 'STRIPE_PUBLISHABLE_KEY'
 const STRIPE_SECRET_KEY_VAR = 'STRIPE_SECRET_KEY'
 const STRIPE_WEBHOOK_SECRET_VAR = 'STRIPE_WEBHOOK_SECRET'
 
 /**
- * The processor's domain of the boot-time report: presence only ("set" or
- * "not set"), never the material, as every secret-bearing domain does.
- * Webhook verification waits for a site with a public HTTPS URL, so
- * an adapter without a webhook secret is an expected state during that
- * window: a warning, not an error. Payments can be initiated but nothing
- * confirms them until both are set.
+ * Returns the payment processor's domain of the boot report: "set" or "not
+ * set" for each key, never its value. A webhook needs a public HTTPS URL, so
+ * a missing webhook secret is a warning, not an error; until it is set, a
+ * payment can be started but nothing confirms it.
  */
 export const describeStripe =
   ({ processors }: ResolvedPaymentOptions): ConfigDescriber =>

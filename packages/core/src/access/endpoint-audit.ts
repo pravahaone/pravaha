@@ -1,7 +1,8 @@
 import type { Config, Endpoint } from 'payload'
 
 /**
- * Who may call an endpoint, as the inventories say it:
+ * The words a site's endpoint inventory (`access-endpoints.json`) uses for
+ * who may call an endpoint:
  *
  * - `public`: anyone; the reason after a dash.
  * - `signed-in`: any account, acting on its own records.
@@ -10,8 +11,8 @@ import type { Config, Endpoint } from 'payload'
  * - `signature`: a webhook whose body the sender signed.
  * - `cron`: the scheduler's bearer secret, or a superuser.
  *
- * A capability (`reservation.checkInGuestsAt`) is a word too; words joined by `+`
- * are all asked.
+ * A capability (`reservation.checkInGuestsAt`) is a word too; words joined
+ * by `+` are all asked.
  */
 const ENDPOINT_CALLERS = [
   'cron',
@@ -24,7 +25,10 @@ const ENDPOINT_CALLERS = [
 
 const CAPABILITY = /^[a-z][a-z0-9-]*\.[a-zA-Z][a-zA-Z0-9]*$/
 
-/** `root GET /quick-search`, `collections.donations POST /:id/send-receipt`. */
+/**
+ * Returns an endpoint's key, as `root GET /quick-search` or
+ * `collections.donations POST /:id/send-receipt`.
+ */
 const getEndpointKey = (scope: string, endpoint: Endpoint): string =>
   `${scope} ${endpoint.method.toUpperCase()} ${endpoint.path}`
 
@@ -32,8 +36,9 @@ const getEndpoints = (endpoints: unknown): Endpoint[] =>
   Array.isArray(endpoints) ? (endpoints as Endpoint[]) : []
 
 /**
- * Every endpoint the config mounts as the last plugin left it, before Payload
- * adds its REST, auth and upload routes, which access and deny-by-default access govern.
+ * Returns every endpoint the config mounts as the last plugin left it, before
+ * Payload adds its REST, auth and upload routes, which collection access and
+ * deny-by-default access govern.
  */
 export const getMountedEndpoints = (config: Config): string[] =>
   [
@@ -50,7 +55,7 @@ export const getMountedEndpoints = (config: Config): string[] =>
     ),
   ].sort()
 
-/** Who may call an endpoint, and when it is mounted where only some settings mount it. */
+/** Who may call an endpoint, with `when` for one only some settings mount. */
 export type EndpointEntry = string | { when: string; who: string }
 
 /** An endpoint the inventory and the config disagree on. */
@@ -62,10 +67,11 @@ export type EndpointFinding = {
 }
 
 /**
- * Holds the mounted endpoints to the site's inventory, since deny-by-default access
- * never covers an endpoint. A finding is an endpoint mounted and not listed,
- * one listed and not mounted without a `when`, a caller that is no word and
- * no registered capability, or `public` with no reason.
+ * Returns where the mounted endpoints and the site's inventory disagree; the
+ * inventory is the check on an endpoint, which deny-by-default access never
+ * covers. A finding is an endpoint mounted twice, mounted and not listed,
+ * listed and not mounted without a `when`, a caller that is no word and no
+ * registered capability, or `public` with no reason.
  */
 export const auditEndpoints = (
   mounted: readonly string[],
@@ -121,10 +127,10 @@ export const auditEndpoints = (
 }
 
 /**
- * The inventory without the endpoints this config does not mount, for a
- * site that installs fewer modules than it was written for; it adds
- * nothing. A comment stays, and so does an entry with `when`, since no
- * one config says whether some setting would mount it.
+ * Returns the inventory without the endpoints this config does not mount,
+ * for a site that installs fewer modules than it was written for; it adds
+ * nothing. A `//` comment key stays, and so does an entry with `when`, since
+ * one config cannot say whether another setting would mount it.
  */
 export const pruneInventory = <Entry extends EndpointEntry>(
   inventory: Readonly<Record<string, Entry>>,

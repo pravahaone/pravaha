@@ -5,20 +5,20 @@ import { getBootstrapAdminEmails } from '../env'
 import { GRANT_SUPERUSER_CONTEXT } from './grants'
 
 /**
- * Grant `core:superuser` on boot to the accounts in `BOOTSTRAP_ADMIN_EMAILS`.
- * An account starts with no role and the superuser's is never granted from the
- * panel, so the first superuser is named here; a
- * serverless deploy has no shell to run `users:grant-role` in. It elevates
- * existing accounts and never creates one, so credentials stay with the auth
- * module.
+ * Grants `core:superuser` at boot to the accounts in
+ * `BOOTSTRAP_ADMIN_EMAILS`. An account starts with no role and the
+ * superuser's is never granted in the admin panel, so the first superuser is
+ * named here; a serverless deploy has no shell to run `users:grant-role` in.
+ * It raises existing accounts and never creates one, so sign-in stays the
+ * profile module's.
  *
- * It runs on every boot and is idempotent, so it is break-glass as well as
- * bootstrap, and a grant ended in the admin UI is made again at the next
- * deploy: the variable states who is a superuser, so remove someone from it,
- * then end their grant. Whoever can set environment variables can make
- * themselves a superuser, so the variable sits in the database credentials'
- * trust tier. Writes go through the Local API, past the field access on
- * `grants`, and say on their `context` that they may grant the role.
+ * It runs at every boot, so it also restores access when every superuser is
+ * locked out, and a grant ended in the admin panel is made again at the next
+ * deploy: remove someone from the variable, then end their grant. Whoever
+ * can set environment variables can make themselves a superuser, so the
+ * variable is guarded like the database's credentials. Writes go through the
+ * Local API, past the field access on `grants`, and say on their `context`
+ * that they may grant the role.
  */
 export const bootstrapAdmins = async (payload: Payload): Promise<void> => {
   for (const email of getBootstrapAdminEmails()) {
@@ -83,7 +83,8 @@ export const bootstrapAdmins = async (payload: Payload): Promise<void> => {
         'bootstrap admins: granted core:superuser from BOOTSTRAP_ADMIN_EMAILS; to undo it, remove the address from the variable and end the grant',
       )
     } catch (err) {
-      // A failure here locks someone out of the panel; a throw would take the site down.
+      // A failure here locks someone out of the admin panel; a throw would
+      // stop the site.
       payload.logger.error(
         { email, err },
         'bootstrap admins: failed while promoting',
