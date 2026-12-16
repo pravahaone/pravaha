@@ -1,6 +1,6 @@
 # Pravaha: a guide for coding agents
 
-Pravaha is a web platform for nonprofit organizations: Payload CMS 4 and
+Pravaha is a web platform for organizations: Payload CMS 4 and
 Next.js 16 over PostgreSQL, MIT, one pnpm and Turborepo workspace. A site is
 an app that lists Payload plugins in its config; `apps/starter` is the
 reference app. Nothing that belongs to one organization is hardcoded.
@@ -56,7 +56,7 @@ Run them from the root. Clone with `--recurse-submodules`, or run
 | `pnpm lint`              | oxlint over every package; `pnpm lint:fix` fixes what it can         |
 | `pnpm format:check`      | oxfmt over the files git tracks; `pnpm format` rewrites them         |
 | `pnpm test:unit`         | The unit tests. They need no database                                |
-| `pnpm test:int:fresh`    | Each package's integration suite on a database made for the run      |
+| `pnpm test:int:fresh`    | Each package's and plugin's integration suite on a fresh database    |
 | `pnpm test:int`          | The integration suites on the databases the environment names        |
 | `pnpm test:e2e`          | Playwright over the app's production build                           |
 | `pnpm test`              | `test:unit` and `test:int` in every package                          |
@@ -120,8 +120,8 @@ passing check does not show that a page is right: open the page.
    package's `messages/<locale>.json`, one file per locale, and every key
    is in every file. The admin panel's strings are
    `src/translations/languages/<language>.ts`, each typed against English.
-   A server names what it refuses by a message key (`refuse`,
-   `refusalResponse` from `@pravahaone/shared/payload`) and the page words
+   A server names what it refuses by a message key (`createRefusalError`,
+   `createRefusalResponse` from `@pravahaone/shared/payload`) and the page words
    it. No page shows a sentence a server wrote.
 6. **Migrations, not schema push.** The app's database adapter sets
    `push: false`. `apps/starter` is a reference app, not one to run in
@@ -154,7 +154,7 @@ passing check does not show that a page is right: open the page.
     `index.ts` is an entry in the manifest's `exports` or does not exist.
     Do not import `server-only`: it stops the CLI and the tests.
 11. **Every locale is URL-prefixed** and the default language is the
-    fallback. Ask whether a document is published with `publishedWhere`
+    fallback. Ask whether a document is published with `buildPublishedWhere`
     from `@pravahaone/shared/payload` (under the platform, the `published`
     rule of `@pravahaone/core/access`), never by writing `_status` out.
     Legal documents are never machine-translated.
@@ -170,12 +170,26 @@ passing check does not show that a page is right: open the page.
     `buttonVariants`, not a button. A page reads its query on the server,
     from `searchParams`. A form whose fields depend on each other is a
     `usePravahaForm` from `@pravahaone/ui`. A postal address follows its
-    country through `addressRules` of `@pravahaone/payload-fields/address`.
+    country through `getAddressRules` of `@pravahaone/payload-fields/address`.
 15. **Payload's own traps.** Clear an array field with `[]`, never `null`.
     Type a hook with Payload's generics
     (`CollectionBeforeChangeHook<Event>`).
 16. **Tests.** A skipped spec is not a pass. Do not raise the allowance in
     `apps/starter/scripts/check-e2e-skips.mjs` to get a run through.
+
+## Comments
+
+Doc and inline comments follow "Comments" in `CONTRIBUTING.md`: the first
+sentence by kind, "module" and "plugin" as it defines them, Payload's
+terms, no file headers, no history and no plans, wrapped at 80.
+`pnpm check` runs `tools/scripts/check-comments.mjs`.
+
+## Names
+
+Names follow "Names" in `CONTRIBUTING.md`: a function is a verb and its
+object, one verb for one meaning from its table, no articles, no
+shorthand, and a file named for its main export in kebab-case.
+`pnpm check` runs `tools/scripts/check-file-names.mjs`.
 
 ## Commits
 
