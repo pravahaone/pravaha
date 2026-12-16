@@ -1,0 +1,890 @@
+---
+title: Upgrading from 0.2.0
+description: "What a site changes to move from 0.2.0 to 0.3.0: built-in kinds, the lockfile, environment variables, renamed names, a command, job names and the seed folder"
+---
+
+Version 0.3.0 renames exported names, fields, options and a collection,
+four environment variables, eight stored job names and one command. A site
+that upgrades changes its imports, its config and its environment as this
+page lists.
+The upgrade's SQL, run with `psql -v ON_ERROR_STOP=1` in this order, moves
+an existing database in place to the 0.3.0 schema:
+
+1. Spells the time zone `timezone`: the locations' enum type, and the
+   columns of locations, donations and recurring donations.
+2. Renames an event's times to `startTime` and `endTime`, with their columns
+   and indexes.
+3. Renames `rsvps` to `registrations`.
+4. Renames the price mode `donation` to `suggested`.
+5. Renames the columns that called a donation a gift.
+6. Renames the address parts `city` and `state` to `locality` and `region`.
+7. Moves an order's and a transaction's address to the fields plugin's
+   address.
+8. Renames the eight stored job names (see
+   [Rename the stored job names](#rename-the-stored-job-names)).
+9. Renames the database's migration row to 0.3.0's initial migration, so
+   Payload sees that migration as already run.
+
+Steps 2, 5, 6 and 7 each have an optional second file, run right after its
+step. It rewrites only the saved list views in the admin panel that name an
+old field, and never touches the schema.
+
+## Built-in kinds
+
+A place's built-in kinds are `building`, `campus`, `town` and `city`. A
+publication's is `periodical`. A site whose stored values include another
+kind names its own kinds in the plugin's options.
+
+**Places** are the content plugin's editorial records. Name a site's kinds
+in `records.kinds.places`, and spread `PLACE_KINDS` from
+`@pravahaone/payload-content/records` to keep the built-in four. Each kind
+is a stored `value`, a `label` and a Lucide `icon`, as
+[Editorial records](/docs/modules/content/albums#editorial-records)
+describes.
+
+A place's kind is a select field, which Postgres stores as an enum type. A
+kept database needs each kind the site names in the enum types that hold a
+place's kind:
+
+- `enum_places_kind`, and `enum__places_v_version_kind` for its versions
+- the type of each listing block's place-kind filter; in the starter these
+  are `enum_pages_blocks_listing_filters_places_kind`,
+  `enum__pages_v_blocks_listing_filters_places_kind` and
+  `enum_header_blocks_listing_filters_places_kind`
+
+**Publications** take their kinds from the publication plugin's `kinds`
+option. Spread `PUBLICATION_KINDS` from `@pravahaone/payload-publication` to
+keep `periodical`. A publication's kind is a text field, checked against
+`kinds` when a publication is saved, so the list changes without a
+migration. A publication whose stored kind is not in the list fails that
+check at its next save. See [Publication](/docs/modules/publication).
+
+## Lockfile
+
+A site whose lockfile still resolves `eslint-import-resolver-typescript`
+stops at install on `ERR_PNPM_IGNORED_BUILDS` for `unrs-resolver`. Install
+scripts run only for the packages under `permissions` in
+`pnpm-workspace.yaml`, and `unrs-resolver` is not one of them. The
+platform's lockfile no longer resolves either package. Re-resolve the site's
+lockfile from the platform's, which removes both.
+
+## Environment variables
+
+The reservation module's four variables are renamed. Rename them in the
+site's environment and, where the site's config reads them, in
+`payload.config.ts`. The boot report's `reservation` line names the new
+variables. See [Reservation](/docs/modules/reservation).
+
+| 0.2.0                                      | 0.3.0                                       |
+| ------------------------------------------ | ------------------------------------------- |
+| `BOOKING_SELF_SERVICE_EDIT_DEADLINE_HOURS` | `RESERVATION_SELF_SERVICE_DEADLINE_HOURS`   |
+| `BOOKING_REMINDER_HOURS_BEFORE`            | `RESERVATION_REMINDER_HOURS_BEFORE`         |
+| `BOOKING_LARGEST_PARTY`                    | `RESERVATION_LARGEST_PARTY`                 |
+| `BOOKING_CHECK_IN_OPENS_MINUTES_BEFORE`    | `RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE` |
+
+## Renamed collection, fields and options
+
+These change what a site's config, its queries and its stored data name.
+The SQL above moves the stored data.
+
+| 0.2.0                                                       | 0.3.0                                                                          |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| the `rsvps` collection, its endpoints and `overrides.rsvps` | `registrations`, its endpoints and `overrides.registrations`                   |
+| the account page `/account/rsvps`                           | `/account/registrations`                                                       |
+| an event's `startsAt` and `endsAt`                          | `startTime` and `endTime`                                                      |
+| `timeZone` in fields and options, `updateTimeZones`         | `timezone`, `updateTimezones`                                                  |
+| the price mode `donation`                                   | `suggested`                                                                    |
+| a donation's `gift…` fields and metadata keys               | `donation…`; `giftFor` and `giftForValue` are `givenWith` and `givenWithValue` |
+| `donationGiven`                                             | `donationPaid`                                                                 |
+| the page `/donation/give` and the `waysToGive` names        | `/donation/donate` and `waysToDonate`                                          |
+| every plugin's `slugs` option                               | `slugMap`                                                                      |
+| an address's `city` and `state`                             | `locality` and `region`                                                        |
+| messaging's `SiteIdentity`                                  | `MailIdentity`                                                                 |
+| content's `storePath`                                       | `saveTreePath`                                                                 |
+| `create`'s `--time-zone` flag                               | `--timezone`                                                                   |
+
+A ticket code is signed over `registration:` and the registration's id, so
+a code issued before the upgrade no longer verifies. Send the tickets of
+upcoming events again after upgrading.
+
+## Titles the SEO tab generated
+
+The SEO tab's generate button now stores a page's own title alone, and the
+site's name is added when the page is served. A title generated before the
+upgrade holds the site's name already and shows it twice: generate it again,
+or remove its ` | ` and the site's name.
+
+## Renamed names
+
+The exported names renamed in 0.3.0, by package. Where one package renamed
+two names spelled the same, or an old name is still exported from another
+entry of the package, the old name carries the entry the rename is in.
+Renamed files are listed by their path in the package. None of them is the
+target of an `exports` entry, so an import through a package entry does not
+change with them.
+
+Three more renamed names, `stripeOf`, `holdsAny` and `reconcilePayments`,
+are under [What else a site must change](#what-else-a-site-must-change).
+
+### `@pravahaone/core`
+
+| 0.2.0                      | 0.3.0                              |
+| -------------------------- | ---------------------------------- |
+| `absoluteUrl`              | `getAbsoluteUrl`                   |
+| `accessForTests`           | `createTestAccessRegistry`         |
+| `accessOf`                 | `getAccessRegistry`                |
+| `accessValues`             | `getAccessValues`                  |
+| `accessValuesPassed`       | `getPassedAccessValues`            |
+| `accountNavOf`             | `getAccountNav`                    |
+| `addressLookupOn`          | `isAddressLookupEnabled`           |
+| `altTextSettings`          | `getAltTextSettings`               |
+| `appleWalletSettings`      | `getAppleWalletSettings`           |
+| `assertNoSecrets`          | `redactSecrets`                    |
+| `audienceAccessValue`      | `getAudienceAccessValue`           |
+| `bootstrapAdminEmails`     | `getBootstrapAdminEmails`          |
+| `capabilitiesOf`           | `getCapabilities`                  |
+| `capabilityAccess`         | `attachCapabilityDeclaration`      |
+| `capabilityScope`          | `getCapabilityScope`               |
+| `configWarnings`           | `getConfigWarnings`                |
+| `createPersonField`        | `canCreatePersonField`             |
+| `createUsers`              | `canCreateUsers`                   |
+| `cronSecret`               | `getCronSecret`                    |
+| `currentUserCan`           | `hasListedCapability`              |
+| `databaseOnThisMachine`    | `isDatabaseOnThisMachine`          |
+| `declarationOf`            | `getAccessDeclaration`             |
+| `declared`                 | `attachAccessDeclaration`          |
+| `declaredAudiences`        | `getDeclaredAudiences`             |
+| `defaultAccessVerdict`     | `getDefaultAccessVerdict`          |
+| `defaultCountry`           | `getDefaultCountry`                |
+| `defaultLocaleOf`          | `getDefaultLocale`                 |
+| `emailSettings`            | `getEmailSettings`                 |
+| `enforceTwoFactor`         | `shouldEnforceTwoFactor`           |
+| `envBoolean`               | `parseEnvBoolean`                  |
+| `envCount`                 | `parseEnvCount`                    |
+| `envList`                  | `parseEnvList`                     |
+| `envNumber`                | `parseEnvNumber`                   |
+| `envRedirectPath`          | `parseEnvRedirectPath`             |
+| `envZone`                  | `parseEnvTimezone`                 |
+| `fakeS3Env`                | `buildFakeS3Env`                   |
+| `fromRoles`                | `createRolePermissions`            |
+| `googleAddressUspsCass`    | `isUspsCassEnabled`                |
+| `googleMapsApiKey`         | `getGoogleMapsApiKey`              |
+| `googleWalletSettings`     | `getGoogleWalletSettings`          |
+| `GRANTING`                 | `GRANT_SUPERUSER_TEST_CONTEXT`     |
+| `grantsForLegacyNames`     | `getGrantsForLegacyNames`          |
+| `grantsOf`                 | `getGrants`                        |
+| `holdersOf`                | `createHolderRecipients`           |
+| `idsOf`                    | `getIds`                           |
+| `imageFactsOf`             | `readImageFacts`                   |
+| `jsonLdScript`             | `serializeJsonLd`                  |
+| `livePolicyFeatures`       | `getLivePolicyFeatures`            |
+| `livePolicyValues`         | `getLivePolicyValues`              |
+| `localeLabelOf`            | `getLocaleLabel`                   |
+| `LocaleOf`                 | `ConfigLocale`                     |
+| `measureMediaLuminance`    | `setLuminance`                     |
+| `media`                    | `createMediaCollection`            |
+| `mediaFolders`             | `createMediaFoldersCollection`     |
+| `notReservedPath`          | `validateUnreservedPath`           |
+| `ownerAccess`              | `attachOwnerDeclaration`           |
+| `panelUrl`                 | `formatPanelUrl`                   |
+| `payloadServerUrlFrom`     | `getPayloadServerUrl`              |
+| `permissionHelpers`        | `createPermissionHelpers`          |
+| `photoWithGps`             | `createGpsPhoto`                   |
+| `policyOf`                 | `getPolicy`                        |
+| `pravahaConfigOf`          | `getPravahaConfig`                 |
+| `pravahaRegistry`          | `requirePravahaRegistry`           |
+| `publicAccess`             | `attachPublicDeclaration`          |
+| `publishedAccess`          | `attachPublishedDeclaration`       |
+| `readAsCaller`             | `getDocumentAsCaller`              |
+| `readGrantsField`          | `canReadGrantsField`               |
+| `readPersonField`          | `canReadPersonField`               |
+| `readUsers`                | `canReadUsers`                     |
+| `requestWith`              | `createTestRequest`                |
+| `reservedPathOwner`        | `findReservedPathOwner`            |
+| `reservedPathsOf`          | `getReservedPaths`                 |
+| `roleHolders`              | `getRoleHolders`                   |
+| `rolesHeld`                | `getRolesHeld`                     |
+| `rolesInForce`             | `getRolesInForce`                  |
+| `sameZone`                 | `isSameTimezone`                   |
+| `serverUrl`                | `getServerUrl`                     |
+| `serverUrlFrom`            | `getServerUrlFrom`                 |
+| `serverUrlSource`          | `getServerUrlSource`               |
+| `siteIdentityOf`           | `getSiteIdentity`                  |
+| `siteLocaleCodesOf`        | `getSiteLocaleCodes`               |
+| `siteOriginsFrom`          | `getSiteOrigins`                   |
+| `smsSettings`              | `getSmsSettings`                   |
+| `storageSettings`          | `getStorageSettings`               |
+| `undeclaredGrants`         | `getUndeclaredGrants`              |
+| `updateUsers`              | `canUpdateUsers`                   |
+| `userCan`                  | `hasCapability`                    |
+| `userCanAll`               | `hasEveryCapability`               |
+| `userCanAny`               | `hasAnyCapability`                 |
+| `userCanFindUsers`         | `canFindOtherUsers`                |
+| `userCanReadUsers`         | `canReadOtherUsers`                |
+| `userHasPermissionIn`      | `hasCapabilityInModule`            |
+| `userHoldsCapability`      | `hasGrantedCapability`             |
+| `userIsSuperuser`          | `isSuperuser`                      |
+| `userWith`                 | `createTestUser`                   |
+| `src/db/read-as-caller.ts` | `src/db/get-document-as-caller.ts` |
+
+### `@pravahaone/next`
+
+| 0.2.0                                                          | 0.3.0                                            |
+| -------------------------------------------------------------- | ------------------------------------------------ |
+| `AccountCloseConfirmPage`                                      | `AccountDeleteAccountConfirmPage`                |
+| `AccountDeleteAccountPage` (`@pravahaone/next/views/donation`) | `AccountDeleteAccountWithDonationsPage`          |
+| `byDay`                                                        | `groupByDay`                                     |
+| `CodeJump`                                                     | `TicketCodeLookup`                               |
+| `contentFeed`                                                  | `createFeedRoute`                                |
+| `contentSitemap`                                               | `createSitemapRoute`                             |
+| `DeviceZone`                                                   | `DeviceTimezonePrompt`                           |
+| `donorBadge`                                                   | `createDonorBadge`                               |
+| `emptyPostalAddress`                                           | `createEmptyPostalAddress`                       |
+| `generateAccountCloseConfirmMetadata`                          | `generateAccountDeleteAccountConfirmMetadata`    |
+| `headerOverlayAttrs`                                           | `getHeaderOverlayAttrs`                          |
+| `heroTextTreatment`                                            | `getHeroTextTreatment`                           |
+| `legalParams`                                                  | `generateLegalParams`                            |
+| `localeParams`                                                 | `generateLocaleParams`                           |
+| `locationParams`                                               | `generateLocationParams`                         |
+| `locationVCard`                                                | `createLocationVCardRoute`                       |
+| `loginViewParams`                                              | `generateLoginViewParams`                        |
+| `moneyAction`                                                  | `getMoneyAction`                                 |
+| `NavIcon` (`@pravahaone/next/profile`)                         | `NamedIcon`                                      |
+| `paymentLabel`                                                 | `formatPaymentLabel`                             |
+| `postalAddressForEdit`                                         | `resolvePostalAddressSubdivision`                |
+| `postalAddressForSave`                                         | `normalizePostalAddress`                         |
+| `postalAddressLine`                                            | `formatOneLinePostalAddress`                     |
+| `postalAddressProblems`                                        | `getPostalAddressProblems`                       |
+| `postPagesParams`                                              | `generatePostIndexParams`                        |
+| `postParams`                                                   | `generatePostParams`                             |
+| `previewEnter`                                                 | `createPreviewEnterRoute`                        |
+| `previewExit`                                                  | `handlePreviewExit`                              |
+| `problemsAfterEdit`                                            | `omitEditedProblems`                             |
+| `productParams`                                                | `generateProductParams`                          |
+| `quoteLabel`                                                   | `getQuoteResult`                                 |
+| `RecurringDonationHold`                                        | `RecurringDonationGate`                          |
+| `ReportPayment`                                                | `PaymentReportForm`                              |
+| `Search`                                                       | `SearchForm`                                     |
+| `siteManifest`                                                 | `createManifestRoute`                            |
+| `sitePageParams`                                               | `generateSitePageParams`                         |
+| `siteProxy`                                                    | `createSiteProxy`                                |
+| `siteRobots`                                                   | `createRobotsRoute`                              |
+| `sourcesOf`                                                    | `getImageSources`                                |
+| `TermsTick`                                                    | `TermsCheckbox`                                  |
+| `src/donation/recurring-donation-hold.tsx`                     | `src/donation/recurring-donation-gate.tsx`       |
+| `src/payment/report-payment.tsx`                               | `src/payment/payment-report-form.tsx`            |
+| `src/profile/account/device-zone.tsx`                          | `src/profile/account/device-timezone-prompt.tsx` |
+| `src/profile/auth-ui/terms-tick.tsx`                           | `src/profile/auth-ui/terms-checkbox.tsx`         |
+| `src/profile/nav-icon.tsx`                                     | `src/profile/named-icon.tsx`                     |
+| `src/reservation/code-jump.tsx`                                | `src/reservation/ticket-code-lookup.tsx`         |
+
+### `@pravahaone/theme`
+
+| 0.2.0                    | 0.3.0                     |
+| ------------------------ | ------------------------- |
+| `backdropScrim`          | `getBackdropScrim`        |
+| `luminance`              | `getLuminance`            |
+| `mailTheme`              | `resolveMailTheme`        |
+| `pairingNote`            | `getPairingNote`          |
+| `paletteColors`          | `getPaletteColors`        |
+| `relativeLuminanceOfRgb` | `getRgbRelativeLuminance` |
+
+### `@pravahaone/payload-content`
+
+| 0.2.0                            | 0.3.0                                         |
+| -------------------------------- | --------------------------------------------- |
+| `addressOfReference`             | `resolveReferencePath`                        |
+| `addressReaderLinks`             | `resolveReaderLinks`                          |
+| `albumAwaitsSignIn`              | `isAlbumBehindSignIn`                         |
+| `albumPath`                      | `buildAlbumPath`                              |
+| `articleJsonLd`                  | `buildArticleJsonLd`                          |
+| `blockSet`                       | `getBlockSet`                                 |
+| `breadcrumbJsonLd`               | `buildBreadcrumbJsonLd`                       |
+| `bylineMode`                     | `resolveBylineMode`                           |
+| `bylineNames`                    | `getBylineNames`                              |
+| `contentMessages`                | `getContentMessages`                          |
+| `contentOptions`                 | `getContentOptions`                           |
+| `contentRegistry`                | `getContentRegistry`                          |
+| `contentServer`                  | `createContentServer`                         |
+| `contentSlugsFor`                | `requireContentSlugMap`                       |
+| `contentSlugsOf`                 | `getContentSlugMap`                           |
+| `deriveSlug`                     | `setSlugFromTitle`                            |
+| `embedOf`                        | `parseEmbedUrl`                               |
+| `feedPath`                       | `buildFeedPath`                               |
+| `fillLegalFeatures`              | `completeLegalFeatureOptions`                 |
+| `followMoves`                    | `createMoveRedirectHooks`                     |
+| `formRetention`                  | `getFormRetentionDays`                        |
+| `GeneratePoster`                 | `GeneratePosterButton`                        |
+| `headingAnchors`                 | `createHeadingAnchors`                        |
+| `headingText`                    | `getHeadingText`                              |
+| `imageGalleryJsonLd`             | `buildImageGalleryJsonLd`                     |
+| `indexSearch`                    | `getSearchResults`                            |
+| `indexSearchCount`               | `countSearchResults`                          |
+| `keptSlugsOf`                    | `getContentSlugMapFromConfig`                 |
+| `legalBodyFromStarter`           | `buildLegalBodyFromTemplate`                  |
+| `listableEntry`                  | `getListableEntry`                            |
+| `listableOf`                     | `getListableRegistrations`                    |
+| `listingContext`                 | `getListingContext`                           |
+| `listingItems`                   | `getListingItems`                             |
+| `listingItemsOf`                 | `getCollectionListingItems`                   |
+| `organizationJsonLd`             | `buildOrganizationJsonLd`                     |
+| `pagePath`                       | `buildPagePath`                               |
+| `pageSuggestions`                | `fetchPageSuggestions`                        |
+| `paletteSearch`                  | `getPaletteResults`                           |
+| `personJsonLd`                   | `buildPersonJsonLd`                           |
+| `postKindsOf`                    | `getPostKinds`                                |
+| `postPath`                       | `buildPostPath`                               |
+| `publishedPrivacyVersion`        | `getPrivacyVersion`                           |
+| `publishedTermsVersion`          | `getTermsVersion`                             |
+| `quickSearch`                    | `fetchPaletteResults`                         |
+| `readAlbum`                      | `getAlbum`                                    |
+| `readAlbums`                     | `getAlbums`                                   |
+| `readSaying`                     | `getStoredSaying`                             |
+| `refuseWhileItHasChildren`       | `assertNoChildren`                            |
+| `repathChildren`                 | `syncChildPaths`                              |
+| `sayingOf`                       | `getSaying`                                   |
+| `searchableEntry`                | `findSearchableEntry`                         |
+| `searchableOf`                   | `getSearchableRegistrations`                  |
+| `searchAccessPassedBy`           | `getPassedSearchAccessValues`                 |
+| `searchConfig`                   | `getSearchConfig`                             |
+| `sitePathOf`                     | `getSitePath`                                 |
+| `sortOf`                         | `buildListingSort`                            |
+| `viewsFor`                       | `getOfferedViews`                             |
+| `whereOf`                        | `buildListingWhere`                           |
+| `writeQuietly`                   | `updateWithoutHooks`                          |
+| `src/client/generate-poster.tsx` | `src/client/generate-poster-button.tsx`       |
+| `src/lib/album-path.ts`          | `src/lib/build-album-path.ts`                 |
+| `src/lib/heading-anchors.ts`     | `src/lib/create-heading-anchors.ts`           |
+| `src/lib/page-path.ts`           | `src/lib/build-page-path.ts`                  |
+| `src/lib/person-json-ld.ts`      | `src/lib/build-person-json-ld.ts`             |
+| `src/lib/post-path.ts`           | `src/lib/build-post-path.ts`                  |
+| `src/lib/write-quietly.ts`       | `src/lib/update-without-hooks.ts`             |
+| `src/redirects/follow-moves.ts`  | `src/redirects/create-move-redirect-hooks.ts` |
+| `src/search/index-search.ts`     | `src/search/get-search-results.ts`            |
+
+### `@pravahaone/payload-donation`
+
+| 0.2.0                                               | 0.3.0                       |
+| --------------------------------------------------- | --------------------------- |
+| `checkoutStateOf`                                   | `getCheckoutState`          |
+| `coveredFeeOf`                                      | `getCoveredFee`             |
+| `donationMessages`                                  | `getDonationMessages`       |
+| `donationOptions`                                   | `getDonationOptions`        |
+| `donationPath`                                      | `buildDonationPath`         |
+| `donationPlaces`                                    | `fetchDonationLocations`    |
+| `donationsOf`                                       | `fetchDonations`            |
+| `donationYearOf`                                    | `getDonationYear`           |
+| `donationZoneOf`                                    | `getDonationTimezone`       |
+| `isOrganizationsOwn`                                | `isReceiptedByOrganization` |
+| `latestDonation`                                    | `fetchLatestDonation`       |
+| `letterCode`                                        | `fetchLetterCode`           |
+| `letterIdentities`                                  | `fetchIssuersByLocation`    |
+| `letterLogo`                                        | `fetchLetterLogo`           |
+| `receiptingEntityIdOf`                              | `getReceiptingEntityId`     |
+| `recurringDonations`                                | `fetchRecurringDonations`   |
+| `signatureStamp`                                    | `fetchSignatureStamp`       |
+| `siteName`                                          | `fetchSiteName`             |
+| `standingAmountOf`                                  | `getNetAmount`              |
+| `startCheckout`                                     | `startDonationCheckout`     |
+| `useDonationPlaces`                                 | `useDonationLocations`      |
+| `verifyLetterCode`                                  | `fetchLetterVerification`   |
+| `waysToDonate` (`@pravahaone/payload-donation/api`) | `fetchWaysToDonate`         |
+
+### `@pravahaone/payload-fields`
+
+| 0.2.0                                                         | 0.3.0                                      |
+| ------------------------------------------------------------- | ------------------------------------------ |
+| `addressLines`                                                | `formatPostalAddressLines`                 |
+| `addressRules`                                                | `getAddressRules`                          |
+| `appleMapsUrl`                                                | `buildAppleMapsUrl`                        |
+| `bytesOf`                                                     | `decodeDataURL`                            |
+| `checkedGenders`                                              | `requireValidGenders`                      |
+| `composeName`                                                 | `formatFullName`                           |
+| `countryLabel`                                                | `getCountryLabel`                          |
+| `countryOptions`                                              | `getCountryOptions`                        |
+| `genderLabel`                                                 | `getGenderLabel`                           |
+| `gendersIn`                                                   | `getGenderOptions`                         |
+| `googleMapsUrl`                                               | `buildGoogleMapsUrl`                       |
+| `honorificLabel`                                              | `getHonorificLabel`                        |
+| `openStreetMapUrl`                                            | `buildOpenStreetMapUrl`                    |
+| `recordAddressVerdict`                                        | `setAddressVerdict`                        |
+| `siblingPath`                                                 | `buildSiblingPath`                         |
+| `subdivisionKey` (`@pravahaone/payload-fields/address`)       | `getSubdivisionKey`                        |
+| `subdivisionKey` (`@pravahaone/payload-fields/address/react`) | `getSubdivisionKey`                        |
+| `subdivisionLabel`                                            | `getSubdivisionLabel`                      |
+| `subdivisionPostalName`                                       | `getSubdivisionPostalName`                 |
+| `src/address-rules.ts`                                        | `src/get-address-rules.ts`                 |
+| `src/client/address/sibling-path.ts`                          | `src/client/address/build-sibling-path.ts` |
+
+### `@pravahaone/payload-location`
+
+| 0.2.0                     | 0.3.0                        |
+| ------------------------- | ---------------------------- |
+| `acknowledgmentOf`        | `getAcknowledgment`          |
+| `addressOf`               | `getAddress`                 |
+| `legalEntitiesByLocation` | `getLegalEntitiesByLocation` |
+| `legalEntityOf`           | `getLegalEntity`             |
+| `locationMessages`        | `getLocationMessages`        |
+| `locationOptions`         | `getLocationOptions`         |
+| `locationPagesMode`       | `getLocationPagesMode`       |
+| `locationPath`            | `buildLocationPath`          |
+| `locationServer`          | `createLocationServer`       |
+| `locationSitePath`        | `buildLocationSitePath`      |
+| `mainLocationOf`          | `getMainLocation`            |
+| `organizationIdentity`    | `getOrganizationIdentity`    |
+| `placeJsonLd`             | `buildPlaceJsonLd`           |
+| `revenueLocationSlug`     | `getRevenueLocationSlug`     |
+| `signatureImage`          | `getSignatureImage`          |
+| `taxStatementOf`          | `getTaxStatement`            |
+| `timeZoneOf`              | `getLocationTimezone`        |
+| `vCardFilename`           | `buildVCardFilename`         |
+| `src/lib/address-of.ts`   | `src/lib/get-address.ts`     |
+
+### `@pravahaone/payload-messaging`
+
+| 0.2.0                          | 0.3.0                                     |
+| ------------------------------ | ----------------------------------------- |
+| `afterAnswer`                  | `runTaskAfterResponse`                    |
+| `batchMaxOf`                   | `getBatchMax`                             |
+| `emailImageSource`             | `getEmailImageSource`                     |
+| `emailKit`                     | `createEmailKit`                          |
+| `emailMessages`                | `getEmailMessages`                        |
+| `emailSender`                  | `resolveEmailSender`                      |
+| `emailTheme`                   | `resolveEmailTheme`                       |
+| `messagingOptions`             | `getMessagingOptions`                     |
+| `siteEmailContext`             | `buildSiteEmailContext`                   |
+| `smsConfigured`                | `isSmsConfigured`                         |
+| `smsSegments`                  | `countSmsSegments`                        |
+| `textOf`                       | `getNodeText`                             |
+| `unrenderedBlockTypes`         | `getUnrenderedBlockTypes`                 |
+| `withAppMessages`              | `mergeAppMessages`                        |
+| `src/delivery/after-answer.ts` | `src/delivery/run-task-after-response.ts` |
+
+### `@pravahaone/payload-payment`
+
+| 0.2.0                            | 0.3.0                                              |
+| -------------------------------- | -------------------------------------------------- |
+| `adoptStripeCustomer`            | `linkStripeCustomer`                               |
+| `allocationTargetsOf`            | `getAllocationTargets`                             |
+| `attachWindow`                   | `getAttachWindow`                                  |
+| `bareEntries`                    | `normalizePaymentEntries`                          |
+| `businessDaysAfter`              | `addBusinessDaysInZone`                            |
+| `chargeStepOf`                   | `getChargeStep`                                    |
+| `checkDetailsOf`                 | `parseCheckDetails`                                |
+| `checkKeyOf`                     | `getCheckKey`                                      |
+| `currencyCodeOf`                 | `resolveCurrencyCode`                              |
+| `currencyOptions`                | `getCurrencyOptions`                               |
+| `donationRecorderOf`             | `getDonationRecorder`                              |
+| `entrySourceOf`                  | `getEntrySource`                                   |
+| `feedTransactionOf`              | `buildFeedTransaction`                             |
+| `inboxAccess`                    | `canReconcilePayments`                             |
+| `incomingPayments`               | `createIncomingPaymentsCollection`                 |
+| `instructionsToShow`             | `filterPaymentInstructions`                        |
+| `loggedError`                    | `sanitizeError`                                    |
+| `methodsOfferedFor`              | `getOfferedMethods`                                |
+| `minorOf`                        | `parseAmount`                                      |
+| `minorUnitsOf`                   | `getMinorUnits`                                    |
+| `minutesBetweenRuns`             | `getMinutesBetweenRuns`                            |
+| `offeredFor`                     | `isOfferedFor`                                     |
+| `openPaymentReports`             | `fetchOpenPaymentReports`                          |
+| `openPaymentReportsKey`          | `getOpenPaymentReportsKey`                         |
+| `payerIdentity`                  | `buildPayerIdentity`                               |
+| `payerPairings`                  | `createPayerPairingsCollection`                    |
+| `paymentInstructions`            | `fetchPaymentInstructions`                         |
+| `paymentInstructionsFor`         | `getPaymentInstructions`                           |
+| `paymentMessages`                | `getPaymentMessages`                               |
+| `paymentMessagesIn`              | `getServerPaymentMessages`                         |
+| `paymentMethodOf`                | `getPaymentMethod`                                 |
+| `paymentOptions`                 | `getPaymentOptions`                                |
+| `paymentReferenceRequired`       | `isPaymentReferenceRequired`                       |
+| `paymentReport`                  | `fetchPaymentReport`                               |
+| `paymentReports`                 | `createPaymentReportsCollection`                   |
+| `READ_BANK_FEED_TASK`            | `IMPORT_BANK_FEED_TASK`                            |
+| `ReadBankExport`                 | `BankExportMenu`                                   |
+| `readBankFeed`                   | `importBankFeed`                                   |
+| `referenceKeyOf`                 | `getReferenceKey`                                  |
+| `reportEndsWhenPaid`             | `closeReportWhenPaid`                              |
+| `stripeConfigured`               | `isStripeConfigured`                               |
+| `stripeMinimumOf`                | `getStripeMinimum`                                 |
+| `stripePaidWith`                 | `getStripePaidWith`                                |
+| `stripePublishableKeyOf`         | `getStripePublishableKey`                          |
+| `stripeResourceMissing`          | `isStripeResourceMissing`                          |
+| `stripeSiteMark`                 | `getStripeSiteMark`                                |
+| `stripeWebhookEndpoint`          | `createStripeWebhookEndpoint`                      |
+| `stripeWebhooksOf`               | `getStripeWebhooks`                                |
+| `textIn`                         | `getLocalizedText`                                 |
+| `typedOf`                        | `formatAmountInput`                                |
+| `wholeAmount`                    | `validateWholeAmount`                              |
+| `wordPaymentInstruction`         | `formatPaymentInstruction`                         |
+| `zelleNumberOf`                  | `normalizeZelleNumber`                             |
+| `src/inbox/incoming-payments.ts` | `src/inbox/create-incoming-payments-collection.ts` |
+| `src/inbox/payer-pairings.ts`    | `src/inbox/create-payer-pairings-collection.ts`    |
+| `src/instructions/text-in.ts`    | `src/instructions/get-localized-text.ts`           |
+| `src/reports/payment-reports.ts` | `src/reports/create-payment-reports-collection.ts` |
+
+### `@pravahaone/payload-profile`
+
+| 0.2.0                                                     | 0.3.0                                     |
+| --------------------------------------------------------- | ----------------------------------------- |
+| `afterAnswer`                                             | `runTaskAfterResponse`                    |
+| `ageStatus`                                               | `getAgeStatus`                            |
+| `armNewAppSetup`                                          | `assignNewAppCode`                        |
+| `armRevertToken`                                          | `setRevertToken`                          |
+| `asUndoReset`                                             | `runAsUndoReset`                          |
+| `authErrorMessage`                                        | `formatAuthErrorMessage`                  |
+| `authOf`                                                  | `getAuth`                                 |
+| `authViewPaths`                                           | `getAuthViewPaths`                        |
+| `avatarImageSrc`                                          | `getAvatarImageSrc`                       |
+| `betterAuthSchemaOptions`                                 | `buildBetterAuthSchemaOptions`            |
+| `canonicalZone`                                           | `normalizeZone`                           |
+| `checkedTiers`                                            | `requireValidTiers`                       |
+| `codeMailKind`                                            | `getCodeMailKind`                         |
+| `dataExportUrl`                                           | `getDataExportUrl`                        |
+| `declaredHonorifics`                                      | `getDeclaredHonorifics`                   |
+| `declaredHonorificSuffixes`                               | `getDeclaredHonorificSuffixes`            |
+| `defaultPostLoginPath`                                    | `getDefaultPostLoginPath`                 |
+| `defaultTimezoneForSignup`                                | `getSignupDefaultTimezone`                |
+| `deletionImpact`                                          | `fetchDeletionImpact`                     |
+| `displayNameOf`                                           | `getDisplayName`                          |
+| `documentsOf`                                             | `fetchUserDocuments`                      |
+| `erasureTombstone`                                        | `buildErasureTombstone`                   |
+| `findClaimOwner`                                          | `getClaimOwner`                           |
+| `findClaimPrimaryEmail`                                   | `getClaimPrimaryEmail`                    |
+| `findEmailOwner`                                          | `getEmailOwner`                           |
+| `findLiveAddEmailLink`                                    | `getLiveAddEmailLink`                     |
+| `findPhoneOwner`                                          | `getPhoneOwner`                           |
+| `gendersOf`                                               | `getProfileGenderOptions`                 |
+| `gravatarUrl`                                             | `buildGravatarUrl`                        |
+| `heldRecordFields`                                        | `getHeldRecordFields`                     |
+| `mayRemind`                                               | `shouldShowReminder`                      |
+| `memberPolicy`                                            | `getMemberPolicy`                         |
+| `mostSpecificTiers`                                       | `getMostSpecificTiers`                    |
+| `nudgeRemindersKey`                                       | `buildNudgeRemindersKey`                  |
+| `pageLocale`                                              | `getPageLocale`                           |
+| `pendingEmailsOf`                                         | `fetchPendingEmails`                      |
+| `previewAddEmail`                                         | `fetchAddEmailPreview`                    |
+| `previewInvitation`                                       | `fetchInvitationPreview`                  |
+| `profileMessages`                                         | `getProfileMessages`                      |
+| `profileOptions`                                          | `getProfileOptions`                       |
+| `profileRecordCounts`                                     | `countProfileRecords`                     |
+| `reclaimTombstone`                                        | `buildReclaimTombstone`                   |
+| `recoveryEndsAt`                                          | `getRecoveryEndTime`                      |
+| `refuseMagicLinkForUnknownAddress`                        | `assertTermsAccepted`                     |
+| `relatedPeople`                                           | `getRelatedPeople`                        |
+| `relatedPeopleOf` (`@pravahaone/payload-profile/account`) | `getAccountRelatedPeople`                 |
+| `relatedPeopleOf` (`@pravahaone/payload-profile/api`)     | `fetchRelatedPeople`                      |
+| `repointRecords`                                          | `reassignRecords`                         |
+| `requesterOf`                                             | `getMaskedRequester`                      |
+| `requireFirstNameOnSignup`                                | `isFirstNameRequiredOnSignup`             |
+| `resetMailKind`                                           | `getResetMailKind`                        |
+| `revertArmedAt`                                           | `getRevertIssuedAt`                       |
+| `sentRecordFields`                                        | `getAuthorshipRecordFields`               |
+| `SignInAgain`                                             | `RecentSignInRequired`                    |
+| `signInPath`                                              | `buildSignInPath`                         |
+| `signUpNameFallback`                                      | `getSignUpNameFallback`                   |
+| `signUpPath`                                              | `buildSignUpPath`                         |
+| `stampTermsAcceptance`                                    | `setTermsAcceptance`                      |
+| `termsAcceptance`                                         | `buildTermsAcceptance`                    |
+| `textsReach`                                              | `canTextNumber`                           |
+| `tierLabelIn`                                             | `getTierLabel`                            |
+| `timezoneOffsetLabel`                                     | `formatTimezoneOffset`                    |
+| `undoLinkLive`                                            | `isRevertLinkLive`                        |
+| `userRecordFields`                                        | `getUserRecordFields`                     |
+| `whichAddress`                                            | `requestWhichAddress`                     |
+| `withAncestors`                                           | `addAncestorTiers`                        |
+| `yearsBetween`                                            | `countYearsBetween`                       |
+| `src/account/member-policy.ts`                            | `src/account/get-member-policy.ts`        |
+| `src/account/related-people.ts`                           | `src/account/get-related-people.ts`       |
+| `src/api/sign-in-again.ts`                                | `src/api/recent-sign-in-required.ts`      |
+| `src/auth/default-post-login-path.ts`                     | `src/auth/get-default-post-login-path.ts` |
+| `src/auth/terms-acceptance.ts`                            | `src/auth/build-terms-acceptance.ts`      |
+| `src/lib/auth-view-paths.ts`                              | `src/lib/get-auth-view-paths.ts`          |
+
+### `@pravahaone/payload-publication`
+
+| 0.2.0                 | 0.3.0                     |
+| --------------------- | ------------------------- |
+| `addressBookLinks`    | `resolvePublicationLinks` |
+| `ancestors`           | `getAncestorEntries`      |
+| `childrenOf`          | `getChildEntries`         |
+| `entryNumbers`        | `getEntryNumbers`         |
+| `entryTree`           | `buildEntryTree`          |
+| `epubLocalesOf`       | `getEpubLocales`          |
+| `neighbors`           | `getNeighborEntries`      |
+| `numberedKind`        | `isKindNumbered`          |
+| `publicationMessages` | `getPublicationMessages`  |
+| `publicationOptions`  | `getPublicationOptions`   |
+| `publicationPath`     | `buildPublicationPath`    |
+| `readDownload`        | `getDownload`             |
+| `readEntries`         | `getEntries`              |
+| `readEntry`           | `getEntry`                |
+| `readPublication`     | `getPublication`          |
+| `readPublications`    | `getPublications`         |
+| `readSeries`          | `getSeries`               |
+| `readSeriesParts`     | `getSeriesParts`          |
+
+### `@pravahaone/payload-reservation`
+
+| 0.2.0                           | 0.3.0                               |
+| ------------------------------- | ----------------------------------- |
+| `applePassJson`                 | `buildApplePassJson`                |
+| `asksNames`                     | `shouldAskPartyNames`               |
+| `awaitsVouch`                   | `isAwaitingVouch`                   |
+| `calendarPath`                  | `buildCalendarPath`                 |
+| `checkIn`                       | `checkInAttendees`                  |
+| `checkInAnswer`                 | `getCheckInAnswer`                  |
+| `checkInEventsOf`               | `getCheckInEvents`                  |
+| `checkInGuestsAnywhere`         | `canCheckInGuestsAnywhere`          |
+| `checkInGuestsAt`               | `canCheckInGuestsAt`                |
+| `checkInOf`                     | `getCheckIn`                        |
+| `checkInOpensAt`                | `getCheckInOpenTime`                |
+| `checkInPath`                   | `buildCheckInPath`                  |
+| `checkInRegistration`           | `buildCheckInRegistration`          |
+| `checkInRegistrationByCode`     | `fetchCheckInAnswerByCode`          |
+| `checkInRows`                   | `getCheckInRows`                    |
+| `currencyOf`                    | `getCurrency`                       |
+| `currentSessionOf`              | `getCurrentSession`                 |
+| `eventCalendarPath`             | `buildEventCalendarPath`            |
+| `eventCheckInPath`              | `buildEventCheckInPath`             |
+| `eventJsonLd`                   | `buildEventJsonLd`                  |
+| `eventMail`                     | `buildEventMail`                    |
+| `eventNights`                   | `getEventNights`                    |
+| `eventPath`                     | `buildEventPath`                    |
+| `eventPlace`                    | `getEventVenue`                     |
+| `eventServer`                   | `createEventServer`                 |
+| `eventTimeZone`                 | `getEventTimezone`                  |
+| `fits`                          | `canSeatPartyAtEvent`               |
+| `googlePassPayload`             | `buildGooglePassPayload`            |
+| `guestSuggestions`              | `fetchGuestSuggestions`             |
+| `heldSeats`                     | `getHeldSeats`                      |
+| `houseCheckIn`                  | `checkInStay`                       |
+| `houseCheckOut`                 | `checkOutStay`                      |
+| `houseDay`                      | `getHouseDay`                       |
+| `houseDayPath`                  | `buildHouseDayPath`                 |
+| `houseMissed`                   | `recordStayNoShow`                  |
+| `houseSectionOf`                | `getHouseSection`                   |
+| `housesOf`                      | `getHouses`                         |
+| `houseStay`                     | `getHouseStay`                      |
+| `houseStayPath`                 | `buildHouseStayPath`                |
+| `houseUndoCheckIn`              | `undoStayCheckIn`                   |
+| `icsCalendar`                   | `buildIcsCalendar`                  |
+| `icsEvent`                      | `buildIcsEvent`                     |
+| `largestPartyAt`                | `getLargestParty`                   |
+| `linkedRegistrationsOf`         | `fetchLinkedRegistrations`          |
+| `linkedStaysOf`                 | `fetchLinkedStays`                  |
+| `lodgingFor`                    | `resolveLodging`                    |
+| `lodgingNights`                 | `getLodgingNights`                  |
+| `manageBookings`                | `canManageBookings`                 |
+| `namesOnFile`                   | `hasNamesOnFile`                    |
+| `nightsBetween`                 | `countNights`                       |
+| `notifyStayRequested`           | `sendStayRequestedEmails`           |
+| `openEvents`                    | `fetchOpenEvents`                   |
+| `partyFits`                     | `canSeatParty`                      |
+| `paymentReminderAt`             | `getPaymentReminderTime`            |
+| `paymentTimingOf`               | `getPaymentTiming`                  |
+| `quote`                         | `quoteBooking`                      |
+| `readCalendar`                  | `getCalendar`                       |
+| `registeredFor`                 | `getEventRegistrants`               |
+| `registrationOpen`              | `isRegistrationOpen`                |
+| `registrationsOf`               | `fetchRegistrations`                |
+| `reportNotRight`                | `reportIncorrectBooking`            |
+| `reservationGendersOf`          | `getReservationGenderOptions`       |
+| `reservationMessages`           | `getReservationMessages`            |
+| `reservationOptions`            | `getReservationOptions`             |
+| `scanPath`                      | `buildScanPath`                     |
+| `startCheckout`                 | `startBookingCheckout`              |
+| `stayCheckInOf`                 | `getStayCheckIn`                    |
+| `stayCheckInPath`               | `buildStayCheckInPath`              |
+| `stayLocations`                 | `fetchStayHouses`                   |
+| `stayPricing`                   | `fetchStayPricing`                  |
+| `staysOf`                       | `fetchStays`                        |
+| `stayValue`                     | `getStayValue`                      |
+| `testWalletOptions`             | `createTestWalletOptions`           |
+| `ticketCodeFromScan`            | `parseScannedTicketCode`            |
+| `ticketLinkKey`                 | `computeTicketLinkKey`              |
+| `ticketLinkPath`                | `buildTicketLinkPath`               |
+| `ticketPass`                    | `buildTicketPass`                   |
+| `ticketPath`                    | `buildTicketPath`                   |
+| `walkIn`                        | `registerWalkIn`                    |
+| `walletBadgePath`               | `buildWalletBadgePath`              |
+| `walletLinks`                   | `buildWalletLinks`                  |
+| `walletPath`                    | `buildWalletPath`                   |
+| `withinSelfServiceWindow`       | `isWithinSelfServiceWindow`         |
+| `WriteReport`                   | `WriteReportButton`                 |
+| `src/lib/event-nights.ts`       | `src/lib/get-event-nights.ts`       |
+| `src/server/check-in-answer.ts` | `src/server/get-check-in-answer.ts` |
+
+### `@pravahaone/shared`
+
+| 0.2.0                                     | 0.3.0                                       |
+| ----------------------------------------- | ------------------------------------------- |
+| `answered` (`@pravahaone/shared/payload`) | `requirePermissionAnswer`                   |
+| `answered` (`@pravahaone/shared`)         | `requireFetchResult`                        |
+| `api`                                     | `getApiRoute`                               |
+| `browserZone`                             | `getBrowserZone`                            |
+| `configOf`                                | `getPayloadConfig`                          |
+| `confirmationExpiry`                      | `getConfirmationExpiry`                     |
+| `createStampPublicIdHook`                 | `createSetPublicIdHook`                     |
+| `dayInZone`                               | `getDayInZone`                              |
+| `defaultLocaleOf`                         | `getDefaultLocale`                          |
+| `derivePublicId`                          | `generatePublicId`                          |
+| `docsOf`                                  | `fetchDocuments`                            |
+| `formattingLocale`                        | `getFormattingLocale`                       |
+| `formError`                               | `getFormErrorMessage`                       |
+| `idOf`                                    | `getId`                                     |
+| `instantInZone`                           | `getInstantInZone`                          |
+| `labelHelpers`                            | `createLabelHelpers`                        |
+| `labelIn`                                 | `getLocalizedLabel`                         |
+| `labelledHmac`                            | `createLabelledHmac`                        |
+| `linkSecretsOf`                           | `getLinkSecrets`                            |
+| `onZoneClock`                             | `toZonedTime`                               |
+| `permissionChecks`                        | `createPermissionChecks`                    |
+| `publishedWhere`                          | `buildPublishedWhere`                       |
+| `read`                                    | `fetchJson`                                 |
+| `readerZone`                              | `resolveReaderZone`                         |
+| `readerZoneOf`                            | `getReaderTimezone`                         |
+| `refusalMessage`                          | `formatRefusalMessage`                      |
+| `refusalOf`                               | `getRefusal`                                |
+| `refusalResponse`                         | `createRefusalResponse`                     |
+| `refuse`                                  | `createRefusalError`                        |
+| `refuseStaleSaves`                        | `assertNoStaleSave`                         |
+| `requestLanguage`                         | `getConfiguredLanguage`                     |
+| `requireCollections`                      | `assertCollectionsPresent`                  |
+| `requirePermissions`                      | `assertPermissionsGiven`                    |
+| `requireRecipients`                       | `assertRecipientsGiven`                     |
+| `safeEqual`                               | `isSecretEqual`                             |
+| `sameClockIn`                             | `changeZoneKeepingClock`                    |
+| `send`                                    | `postJson`                                  |
+| `shippedFor`                              | `getForLocale`                              |
+| `sideEffectsDisabled`                     | `hasSideEffectsDisabled`                    |
+| `signInRequired`                          | `createSignInRequiredResponse`              |
+| `siteCountryOf`                           | `getSiteCountry`                            |
+| `siteLocaleCodesOf`                       | `getSiteLocaleCodes`                        |
+| `siteZoneOf`                              | `getSiteTimezone`                           |
+| `staffOnlyAuthorship`                     | `restrictAuthorshipToStaff`                 |
+| `staffOnlyAuthorshipOf`                   | `restrictPluginAuthorshipToStaff`           |
+| `withOverride`                            | `applyCollectionOverride`                   |
+| `zoneOptions`                             | `buildDateTimeFormatOptions`                |
+| `src/browser-zone.ts`                     | `src/get-browser-zone.ts`                   |
+| `src/formatting-locale.ts`                | `src/get-formatting-locale.ts`              |
+| `src/id-of.ts`                            | `src/get-id.ts`                             |
+| `src/label-in.ts`                         | `src/get-localized-label.ts`                |
+| `src/payload/published-where.ts`          | `src/payload/build-published-where.ts`      |
+| `src/payload/require-collections.ts`      | `src/payload/assert-collections-present.ts` |
+| `src/payload/require-permissions.ts`      | `src/payload/assert-permissions-given.ts`   |
+| `src/reader-zone.ts`                      | `src/resolve-reader-zone.ts`                |
+| `src/shipped-for.ts`                      | `src/get-for-locale.ts`                     |
+
+### `@pravahaone/payload-store`
+
+| 0.2.0                                         | 0.3.0                            |
+| --------------------------------------------- | -------------------------------- |
+| `checkoutPath`                                | `buildCheckoutPath`              |
+| `currencyFor`                                 | `createCurrency`                 |
+| `guestOrderPath`                              | `buildGuestOrderPath`            |
+| `locationsStore`                              | `extendLocationsForStore`        |
+| `markPaid`                                    | `confirmOrderPaidAgain`          |
+| `orderCurrencyOf`                             | `getOrderCurrency`               |
+| `orderNumberOf`                               | `formatOrderNumber`              |
+| `ordersOf`                                    | `fetchOrders`                    |
+| `ordersPath`                                  | `buildOrdersPath`                |
+| `payAgain`                                    | `payOrderAgain`                  |
+| `priceFieldsOf`                               | `getPriceFields`                 |
+| `priceOf`                                     | `getPrice`                       |
+| `productPath`                                 | `buildProductPath`               |
+| `quote`                                       | `priceCart`                      |
+| `quoteCart` (`@pravahaone/payload-store/api`) | `fetchCartQuote`                 |
+| `readStoreRules`                              | `getStoreRules`                  |
+| `returnedPaymentOf`                           | `getReturnedPayment`             |
+| `returnedSessionOf`                           | `getReturnedSession`             |
+| `storeImportExport`                           | `createStoreImportExportOptions` |
+| `storeMessages`                               | `getStoreMessages`               |
+| `storeOptions`                                | `getStoreOptions`                |
+| `storePath`                                   | `buildStorePath`                 |
+| `storeServer`                                 | `createStoreServer`              |
+| `usersStore`                                  | `extendUsersForStore`            |
+
+### `@pravahaone/payload-subscription`
+
+| 0.2.0                                                          | 0.3.0                     |
+| -------------------------------------------------------------- | ------------------------- |
+| `heldSubscriptions`                                            | `fetchHeldSubscriptions`  |
+| `subscribableTags` (`@pravahaone/payload-subscription/api`)    | `fetchSubscribableTags`   |
+| `subscribableTags` (`@pravahaone/payload-subscription/server`) | `getSubscribableTags`     |
+| `subscriptionMessages`                                         | `getSubscriptionMessages` |
+| `subscriptionOptions`                                          | `getSubscriptionOptions`  |
+
+### `@pravahaone/payload-translate`
+
+| 0.2.0              | 0.3.0                    |
+| ------------------ | ------------------------ |
+| `deriveSchema`     | `buildTranslationSchema` |
+| `translateOptions` | `getTranslateOptions`    |
+
+## What else a site must change
+
+### Call the bank feed's command by its new name
+
+`payload payment:read-bank-feed` is now `payload payment:import-bank-feed`,
+beside `payment:import-bank-csv`. A cron job or script that calls the old
+name stops with `unknown command`. See
+[Bank feed](/docs/modules/payment/bank-feed).
+
+### Rename the stored job names
+
+Eight job tasks have new names, and Payload stores a task's name in the
+database. Step 8 of the SQL above renames them in place: in the three enum
+types that hold a task's name, in the bank feed's concurrency key, and in
+the last scheduled run of each task.
+
+| 0.2.0                   | 0.3.0                           |
+| ----------------------- | ------------------------------- |
+| `paymentReadBankFeed`   | `paymentImportBankFeed`         |
+| `contentSyncNaming`     | `contentSyncIndexedNames`       |
+| `reservationFollowZone` | `reservationSyncEventTimezones` |
+| `reservationLinkedStay` | `reservationBookLinkedStay`     |
+| `reservationRemind`     | `reservationRemindRegistration` |
+| `reservationLapseStay`  | `reservationCancelLapsedStay`   |
+| `storeLapseOrder`       | `storeCancelLapsedOrder`        |
+| `profilePurgeExpired`   | `profileDeleteExpired`          |
+
+Stop the old code, run the SQL, then start the new code. The new code asks
+for jobs by the new names, and those queries fail against the old values. A
+job queued under an old name and picked up by the new code is marked as
+failed and is not tried again, because no task of that name is registered.
+Queue such a job again. Run the SQL also before any migration the site
+generates from the new config: such a migration recreates the three enum
+types, which needs the rows to hold only the new names. See
+[Run the job queue](/docs/deployment#run-the-job-queue).
+
+### Call the renamed helpers
+
+- Payment's `stripeOf(payload)` is now `getStripeClient(payload)`, from
+  `@pravahaone/payload-payment/stripe`.
+- The object core's `createPermissionHelpers` returns
+  (`@pravahaone/core/access`) has `hasAnyPermission` in place of `holdsAny`.
+  So has the object shared's `createPermissionChecks` returns
+  (`@pravahaone/shared/payload`).
+- Payment's check `reconcilePayments(req)` is merged into the rule
+  `canReconcilePayments`, exported from `@pravahaone/payload-payment`, which
+  takes `{ req }`: call `canReconcilePayments({ req })`. The permission
+  `reconcilePayments` keeps its name.
+
+### Move the seed folder, where a site kept the starter's seed
+
+The starter's seed moved from `apps/starter/src/endpoints/seed/` to
+`apps/starter/src/seed/`, its files unchanged. A site made with
+`@pravahaone/create` has no seed folder, since the scaffold leaves it out. A
+site that copied the starter's seed, or names its path in a script, a test
+or a page, moves it the same way and changes its `@/endpoints/seed/` imports
+to `@/seed/`.
+
+### Export targets
+
+Six files behind an `exports` entry were renamed: content's `./roles`,
+reservation's `./mail`, core's `./server-url`, and the theme's
+`./check/fonts`, `./check/rtl` and `./dialect`. Each key is the same and its
+target follows the file, so a site that imports through these entries
+changes nothing. In the published content and reservation packages,
+`./roles` now points at `dist/permissions.js` and `./mail` at
+`dist/build-event-mail.js`.

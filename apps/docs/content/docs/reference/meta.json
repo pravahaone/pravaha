@@ -1,4 +1,4 @@
 {
   "title": "Reference",
-  "pages": ["configuration", "sections", "api"]
+  "pages": ["configuration", "sections", "upgrading-from-0-2-0", "api"]
 }

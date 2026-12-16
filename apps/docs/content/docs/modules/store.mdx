@@ -467,7 +467,7 @@ renamed while it offers pickup, the checkout is rebuilt in every language.
 | `carts`                                      | A member's or a guest's cart.                                                                                                                                                             |
 | `orders`                                     | The order: what was bought, the lines it was charged, the delivery and contact, the buyer's `note`, the buyer, the terms accepted, `payment` and `fulfillment`.                                                                   |
 | `exports`, `imports`                         | The import-export plugin's files, for staff, where the site adds it.                                                                                                                                              |
-| `transactions`                               | Each payment attempt, with its Stripe ids (`stripe.checkoutSessionID`, `stripe.paymentIntentID`). For staff only.                                                                         |
+| `transactions`                               | Each payment attempt, with its Stripe ids (`stripe.checkoutSessionID`, `stripe.paymentIntentID`), both indexed, the intent unique. For staff only.                                                                         |
 
 The ecommerce plugin's `addresses` collection is left out: a member's
 saved addresses are on their profile. The `users` collection gains the
