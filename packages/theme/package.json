@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/theme",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Pravaha's design tokens: identities (type, shape, rhythm), palettes (color), the WCAG-checked palette generator, the dialect beyond shadcn's names, and the guards that keep consumers on the tokens.",
   "license": "MIT",
