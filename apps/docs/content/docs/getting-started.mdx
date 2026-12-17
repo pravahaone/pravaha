@@ -47,9 +47,11 @@ once. Installing inside `apps/starter` alone leaves the packages unlinked.
 Where a setting lives:
 
 - Secrets and values that differ per environment are environment variables.
-- Locales, the theme and the legal thresholds are in
+- Locales, the currency, the theme and the roles are in
   `apps/starter/src/pravaha.config.ts`, described in the
   [configuration reference](/docs/reference/configuration).
+- The age rules for members (`minimumAge`, `ageOfMajority`) are the profile
+  plugin's `memberPolicy`, in `apps/starter/src/payload.config.ts`.
 - What an editor changes without a deploy is content in the admin panel.
 
 ```shell

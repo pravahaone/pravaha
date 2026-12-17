@@ -103,7 +103,9 @@ export const buildPravahaConfigFile = (
 
 /**
  * This site's structural configuration: what the compiler can know
- * about: locales, the currency, the theme, legal thresholds. Secrets and
+ * about, such as the locales, the currency, the theme and the roles. The
+ * age rules for members are the profile plugin's \`memberPolicy\` in
+ * \`payload.config.ts\`. Secrets and
  * per-environment values stay in the environment; editorial content stays
  * in the CMS. \`payload.config.ts\` composes the platform from this file.
  */
@@ -426,7 +428,9 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   'check:types':
     'rm -rf .next/types .next/dev/types && cross-env NODE_OPTIONS=--no-deprecation next typegen && tsc --noEmit',
   'check:types:generated': 'pnpm run payload types:check',
-  dev: 'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation next dev',
+  // The import map is filled first: Payload fills it on a build and on a
+  // reload, not when the dev server starts, and the scaffold writes it empty.
+  dev: 'node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap && cross-env NODE_OPTIONS=--no-deprecation next dev',
   'generate:importmap':
     'cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap',
   'generate:types':
@@ -509,4 +513,20 @@ export const buildPackageJsonFile = (
     pravaha: { guards: 'all' },
   }
   return `${JSON.stringify(manifest, null, 2)}\n`
+}
+
+/**
+ * Returns whether `zone` is an IANA time zone this runtime knows. A raw
+ * offset (`+05:30`), which `Intl` also takes, is no place's zone, and the
+ * site's config refuses it: an offset starts with its sign, and no zone's
+ * name does.
+ */
+export const isTimeZone = (zone: string): boolean => {
+  if (/^[+-]/.test(zone)) return false
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: zone })
+    return true
+  } catch {
+    return false
+  }
 }

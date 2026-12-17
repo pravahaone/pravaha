@@ -28,7 +28,11 @@ import {
   scaffold,
   buildScaffoldFiles,
 } from '../src/scaffold'
-import { getSiteDependencies, buildPravahaConfigFile } from '../src/site'
+import {
+  buildPravahaConfigFile,
+  getSiteDependencies,
+  isTimeZone,
+} from '../src/site'
 import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
 
 const APP = join(ROOT, 'apps/starter')
@@ -93,6 +97,17 @@ describe('the scaffold', () => {
         readFileSync(join(APP, path), 'utf8'),
       )
     }
+  })
+
+  it('gives a site without donations the page that closes an account', () => {
+    const page = 'src/app/(frontend)/[locale]/account/delete-account/page.tsx'
+    const files = buildScaffoldFiles(new Set(getClosure(['profile'])), {
+      workspace: true,
+    })
+    // The account page links to it, whatever else the site installs.
+    expect(files[page]).toContain(
+      "import { AccountDeleteAccountPage } from '@pravahaone/next/views/account'",
+    )
   })
 
   it('lists, for the reference app with agents on, the reference app’s dependencies', () => {
@@ -287,6 +302,15 @@ describe('the scaffold', () => {
     expect(getPaletteName('@org/My.Site')).toBe('my-site')
   })
 
+  it('takes an IANA time zone and refuses a raw offset', () => {
+    expect(isTimeZone('America/New_York')).toBe(true)
+    expect(isTimeZone('UTC')).toBe(true)
+    expect(isTimeZone('Etc/GMT+5')).toBe(true)
+    expect(isTimeZone('Mars/Olympus')).toBe(false)
+    expect(isTimeZone('+05:30')).toBe(false)
+    expect(isTimeZone('-23:59')).toBe(false)
+  })
+
   it('offers every renderer the binding draws by default, each naming its key', () => {
     const renderers = readRenderers(ROOT).map((item) => item.meta!.renderer!)
     expect(
@@ -354,6 +378,20 @@ describe('the scaffold', () => {
     expect(() =>
       resolveOwnedRenderers(['content-renderer-nothing'], ROOT),
     ).toThrow(/not a renderer to own/)
+  })
+
+  it('fills the import map before the dev server starts, as the reference app does', () => {
+    const { target } = scaffolded([])
+    const read = (root: string) =>
+      (
+        JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as {
+          scripts: Record<string, string>
+        }
+      ).scripts.dev
+    // The scaffold writes an empty map, and Payload fills it only on a
+    // build and on a reload: the panel would open blank.
+    expect(read(target)).toMatch(/payload generate:importmap && .*next dev$/)
+    expect(read(target)).toBe(read(APP))
   })
 
   it('writes no agent endpoint unless asked, and only drafts unless asked for more', () => {

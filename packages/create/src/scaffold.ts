@@ -10,6 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path'
 
 import { getClosure, type ModuleName } from './catalog'
 import {
+  buildDeleteAccountPageFile,
   buildMessagesTypesFile,
   buildNextConfigFile,
   buildProtectedRoutesFile,
@@ -91,6 +92,8 @@ export const buildScaffoldFiles = (
           buildWellKnownRouteFile(),
       }
     : {}),
+  'src/app/(frontend)/[locale]/account/delete-account/page.tsx':
+    buildDeleteAccountPageFile(installed),
   'src/app/(frontend)/[locale]/layout.tsx': buildLayoutFile(installed),
   ...(hasAccountEnrichment(installed)
     ? {

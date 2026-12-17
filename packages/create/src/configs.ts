@@ -346,3 +346,26 @@ import { oauthProtectedResourceHandler } from '@payloadcms/plugin-mcp'
  */
 export const GET = oauthProtectedResourceHandler({ config })
 `
+
+/**
+ * Returns the route of the page that closes an account, which the account
+ * page links to on every site: the donation module's where it is installed,
+ * since a donor is told what happens to their gifts, else the profile
+ * module's own.
+ */
+export const buildDeleteAccountPageFile = (installed: Installed): string => {
+  const [view, group] = installed.has('donation')
+    ? ['AccountDeleteAccountWithDonationsPage', 'donation']
+    : ['AccountDeleteAccountPage', 'account']
+  return `import config from '@payload-config'
+
+import type { RouteArgs } from '@pravahaone/next/views'
+import { ${view} } from '@pravahaone/next/views/${group}'
+
+export const dynamic = 'force-static'
+
+const Page = ({ params }: RouteArgs) => ${view}({ config, params })
+
+export default Page
+`
+}

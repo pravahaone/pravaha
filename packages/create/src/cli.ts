@@ -7,7 +7,7 @@ import { parseArgs } from 'node:util'
 import { getClosure, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
 import { isBrandColor } from './palette'
 import { getDatabaseUrl, scaffold } from './scaffold'
-import type { Site } from './site'
+import { isTimeZone, type Site } from './site'
 
 const USAGE = `Usage: create-pravahaone <directory> [options]
 
@@ -79,15 +79,6 @@ const list = (value: string) =>
     .split(',')
     .map((each) => each.trim())
     .filter(Boolean)
-
-const isTimeZone = (zone: string) => {
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: zone })
-    return true
-  } catch {
-    return false
-  }
-}
 
 const fail = (message: string): never => {
   console.error(`create-pravahaone: ${message}`)
