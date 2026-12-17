@@ -16,22 +16,22 @@ import { requireLocale, loadPravahaConfig } from '../shared/site'
  * public API, and the address components get the site's country only
  * through props. The site's tiers and genders go down with their labels in
  * the page's language; which ones the person holds is read from their own
- * account.
+ * account. Whether the site takes an uploaded picture goes down too.
  */
 export async function AccountPage({ config, params }: ViewArgs) {
   const locale = await requireLocale(config, (await params).locale)
   const resolved = await config
   const policy = getMemberPolicy(resolved)
-  const tiers = getProfileOptions(resolved).tiers.map(
-    ({ label, parent, value }) => ({
-      label: getTierLabel(label, locale),
-      ...(parent ? { parent } : {}),
-      value,
-    }),
-  )
+  const profile = getProfileOptions(resolved)
+  const tiers = profile.tiers.map(({ label, parent, value }) => ({
+    label: getTierLabel(label, locale),
+    ...(parent ? { parent } : {}),
+    value,
+  }))
 
   return (
     <ProfileClient
+      avatarUpload={profile.avatars.upload}
       collectBirthdate={policy.collectBirthdate}
       defaultCountry={getDefaultCountry(
         (await loadPravahaConfig(config)).site.country,

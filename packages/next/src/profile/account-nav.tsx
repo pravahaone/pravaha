@@ -18,16 +18,8 @@ import type { AccountNavRegistration } from '@pravahaone/core/plugin'
 import { hasListedCapability } from '@pravahaone/core/react'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
-import {
-  getAvatarImageSrc,
-  buildSignInPath,
-} from '@pravahaone/payload-profile/lib'
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-  AvatarImage,
-} from '@pravahaone/ui/components/ui/avatar'
+import { buildSignInPath } from '@pravahaone/payload-profile/lib'
+import { AvatarBadge } from '@pravahaone/ui/components/ui/avatar'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 import {
   DropdownMenu,
@@ -44,7 +36,7 @@ import {
 } from '@pravahaone/ui/components/ui/tooltip'
 
 import { useAccountNudges } from './account/account-nudges-context'
-import { IdenticonAvatarFallback } from './lib/identicon'
+import { MemberAvatar } from './member-avatar'
 import { NamedIcon } from './named-icon'
 
 /**
@@ -132,16 +124,7 @@ export const AccountNav = ({
           className,
         )}
       >
-        <Avatar>
-          <AvatarImage
-            alt=""
-            referrerPolicy="no-referrer"
-            src={getAvatarImageSrc(user)}
-          />
-          <AvatarFallback>
-            <IdenticonAvatarFallback subject={user} />
-          </AvatarFallback>
-
+        <MemberAvatar user={user}>
           {/*
             A count, never an interstitial: a change of terms never locks a
             member out. The trigger's name says the same, so it is hidden.
@@ -155,7 +138,7 @@ export const AccountNav = ({
               {outstanding > 9 ? '9+' : outstanding}
             </AvatarBadge>
           )}
-        </Avatar>
+        </MemberAvatar>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="min-w-56" sideOffset={8}>
@@ -164,16 +147,7 @@ export const AccountNav = ({
           `Menu.Group`, and this block names no group. Arrow keys skip it.
         */}
         <div className="flex items-center gap-3 px-3 py-2.5">
-          <Avatar>
-            <AvatarImage
-              alt=""
-              referrerPolicy="no-referrer"
-              src={getAvatarImageSrc(user)}
-            />
-            <AvatarFallback>
-              <IdenticonAvatarFallback subject={user} />
-            </AvatarFallback>
-          </Avatar>
+          <MemberAvatar user={user} />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">
               {user.givenName || user.name || t('profile.menu.yourAccount')}

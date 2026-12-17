@@ -7,7 +7,6 @@
   "packages/next/src/donation/donate-client.tsx": 1,
   "packages/next/src/donation/verify-client.tsx": 2,
   "packages/next/src/payment/payment-ways.tsx": 1,
-  "packages/next/src/profile/lib/identicon.tsx": 1,
   "packages/next/src/reservation/ticket-scanner.tsx": 1,
   "packages/next/src/reservation/ticket.tsx": 1
 }

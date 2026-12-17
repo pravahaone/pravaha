@@ -5,21 +5,15 @@ import { useTranslations } from 'next-intl'
 
 import type { CountryCode } from '@pravahaone/core/lib'
 import {
-  getAvatarImageSrc,
   getMostSpecificTiers,
   type TierLabel,
 } from '@pravahaone/payload-profile/lib'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@pravahaone/ui/components/ui/avatar'
 
 import { AuthUIProvider } from '../auth-ui/auth-ui-provider'
 import { useNameFields } from '../auth-ui/use-name-fields'
 import { UserProfile } from '../better-auth-ui/components/auth/settings/account/user-profile'
-import { IdenticonAvatarFallback } from '../lib/identicon'
+import { MemberAvatar } from '../member-avatar'
 import { AccountGate, useAccountUser } from './account-gate'
 import { AddressSection } from './address-section'
 import { BirthdateSection } from './birthdate-section'
@@ -39,6 +33,8 @@ import { RelatedPeopleSection } from './related-people-section'
  * never called conditionally.
  */
 export const ProfileClient = (props: {
+  /** Whether the site takes an uploaded picture (`avatars.upload`). */
+  avatarUpload?: boolean
   collectBirthdate: boolean
   defaultCountry: CountryCode
   /** The site's genders in the page's language, offered on the profile card. */
@@ -77,12 +73,14 @@ const ProfileAuthUI = ({
 }
 
 const ProfileContent = ({
+  avatarUpload = false,
   collectBirthdate,
   defaultCountry,
   locale,
   ageOfMajority,
   tiers = [],
 }: {
+  avatarUpload?: boolean
   collectBirthdate: boolean
   defaultCountry: CountryCode
   locale: string
@@ -108,22 +106,16 @@ const ProfileContent = ({
     <div className="flex flex-col gap-8">
       {/*
         Avatar and name in one card; the name is edited on the profile card
-        below, and the avatar is whichever of `image`, Gravatar or the
-        identicon applies.
+        below.
       */}
       <SettingsCard id="account-details" title={t('title')}>
         <div className="flex items-start gap-4">
           <div className="shrink-0">
-            <Avatar className="data-[size=lg]:size-16" size="lg">
-              <AvatarImage
-                alt=""
-                referrerPolicy="no-referrer"
-                src={getAvatarImageSrc(user)}
-              />
-              <AvatarFallback>
-                <IdenticonAvatarFallback subject={user} />
-              </AvatarFallback>
-            </Avatar>
+            <MemberAvatar
+              className="data-[size=lg]:size-16"
+              size="lg"
+              user={user}
+            />
           </div>
 
           <div className="flex flex-1 flex-col gap-3">
@@ -160,7 +152,20 @@ const ProfileContent = ({
         </div>
       </SettingsCard>
 
-      <div id="account-name">
+      {/*
+        The library's card draws its control for a picture whatever the site
+        takes, and has no option for it. Where the site takes no uploaded
+        picture, the control would only fail, so its field is hidden from
+        here; the card stays the library's, whole.
+      */}
+      <div
+        className={
+          avatarUpload
+            ? undefined
+            : '[&_[data-slot=field]:has(>input[type=file])]:hidden'
+        }
+        id="account-name"
+      >
         <UserProfile />
       </div>
 
