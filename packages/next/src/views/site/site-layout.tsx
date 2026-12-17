@@ -68,6 +68,14 @@ type SiteChrome = {
    * paying.
    */
   quiet?: (locale: string) => string[]
+  /**
+   * Whether the layout's pages show the account reminder and offer the
+   * device's time zone. A layout for the sign-in pages turns it off; the
+   * member then sees both on the next page of the site.
+   *
+   * @default true
+   */
+  reminders?: boolean
 }
 
 const Bare = ({ children }: { children: ReactNode }) => children
@@ -91,6 +99,7 @@ export async function SiteLayout({
   params,
   providers: Providers = Bare,
   quiet,
+  reminders = true,
 }: LayoutArgs & SiteChrome) {
   const locale = await requireLocale(config, (await params).locale)
   const [
@@ -115,13 +124,18 @@ export async function SiteLayout({
   const { identity, palette } = resolveTheme(theme)
   const page = (
     <>
-      <AccountNudgeToasts
-        defaultLocale={site.defaultLocale}
-        locale={locale}
-        locales={site.locales}
-      />
+      {reminders ? (
+        <AccountNudgeToasts
+          defaultLocale={site.defaultLocale}
+          locale={locale}
+          locales={site.locales}
+        />
+      ) : null}
       <LinkErrorToast />
-      <DeviceTimezonePrompt quiet={quiet?.(locale)} />
+      {/* Still mounted with reminders off, since it also reports the zone. */}
+      <DeviceTimezonePrompt
+        quiet={reminders ? quiet?.(locale) : [`/${locale}`]}
+      />
       <EditTargetProvider>
         <EditBar adminPath={resolved.routes?.admin} preview={preview} />
         {header?.(locale)}

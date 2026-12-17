@@ -2,14 +2,14 @@ import config from '@payload-config'
 
 import type { RouteArgs } from '@pravahaone/next/views'
 import {
-  AccountRevertEmailPage,
-  generateAccountRevertEmailMetadata,
-} from '@pravahaone/next/views/account'
+  AddEmailPage,
+  generateAddEmailMetadata,
+} from '@pravahaone/next/views/auth'
 
 export const generateMetadata = ({ params }: RouteArgs) =>
-  generateAccountRevertEmailMetadata({ config, params })
+  generateAddEmailMetadata({ config, params })
 
 const Page = ({ params, searchParams }: RouteArgs) =>
-  AccountRevertEmailPage({ config, params, searchParams })
+  AddEmailPage({ config, params, searchParams })
 
 export default Page

@@ -65,27 +65,27 @@ const whichAddress = createTokenView(
 )
 
 /** The page a mailed link to add an email address opens. */
-export const AccountAddEmailPage = addEmail.View
+export const AddEmailPage = addEmail.View
 /** Returns the add-email page's title, never indexed. */
-export const generateAccountAddEmailMetadata = addEmail.generateMetadata
+export const generateAddEmailMetadata = addEmail.generateMetadata
 /** The page a mailed link to undo a change of email address opens. */
-export const AccountRevertEmailPage = revertEmail.View
+export const RevertEmailPage = revertEmail.View
 /** Returns the revert-email page's title, never indexed. */
-export const generateAccountRevertEmailMetadata = revertEmail.generateMetadata
+export const generateRevertEmailMetadata = revertEmail.generateMetadata
 /** The page a mailed link to close the account opens. */
-export const AccountDeleteAccountConfirmPage = closeAccount.View
+export const DeleteAccountConfirmPage = closeAccount.View
 /** Returns the close-account confirmation page's title, never indexed. */
-export const generateAccountDeleteAccountConfirmMetadata =
+export const generateDeleteAccountConfirmMetadata =
   closeAccount.generateMetadata
 /** The page a mailed link to merge two accounts opens. */
-export const AccountMergeConfirmPage = confirmMerge.View
+export const MergeConfirmPage = confirmMerge.View
 /** Returns the merge confirmation page's title, never indexed. */
-export const generateAccountMergeConfirmMetadata = confirmMerge.generateMetadata
+export const generateMergeConfirmMetadata = confirmMerge.generateMetadata
 /** The page an invitation to record a relationship opens. */
-export const AccountInvitationPage = invitation.View
+export const InvitationPage = invitation.View
 /** Returns the invitation page's title, never indexed. */
-export const generateAccountInvitationMetadata = invitation.generateMetadata
+export const generateInvitationMetadata = invitation.generateMetadata
 /** "Which address did I use?", offered from the sign-in screen. */
-export const AccountWhichAddressPage = whichAddress.View
+export const WhichAddressPage = whichAddress.View
 /** Returns the "Which address did I use?" page's title, never indexed. */
-export const generateAccountWhichAddressMetadata = whichAddress.generateMetadata
+export const generateWhichAddressMetadata = whichAddress.generateMetadata

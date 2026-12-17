@@ -106,7 +106,10 @@ claims.
 
 `registerAccountNav` adds links to the signed-in menu. Read them back with
 `getAccountNav(payload, placement)`. `label` is a message key in the
-module's namespace.
+module's namespace. An entry with a `capability` shows only to a member who
+holds it: the avatar menu and the account sidebar both ask
+`canSeeAccountNavEntry` from `@pravahaone/core/react`. The page the entry
+links to still checks on the server.
 
 ## Name what a member holds
 

@@ -57,17 +57,19 @@ const CREATE = 'profile.create'
 /** The site paths the account pages answer at. */
 export const PROFILE_PATHS = [
   '/account',
-  '/account/add-email',
   '/account/delete-account',
-  '/account/delete-account/confirm',
   '/account/documents',
-  '/account/merge/confirm',
   '/account/preferences',
-  '/account/revert-email',
   '/account/security',
+  '/auth/add-email',
+  '/auth/delete-account/confirm',
   '/auth/error',
+  '/auth/invitation',
+  '/auth/merge/confirm',
+  '/auth/revert-email',
   '/auth/two-factor-reset',
   '/auth/verify-email',
+  '/auth/which-address',
   '/login',
   '/login/*',
 ] as const

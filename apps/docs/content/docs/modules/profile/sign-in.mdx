@@ -40,11 +40,20 @@ same answer as a new one, and the owner is emailed instead. The sign-up screen s
 "check your email" and never that an account was made.
 
 The routes that answer the same whatever the address (sign-up, password
-reset, magic link, emailed code and `POST /api/auth/which-address`) mail
-only an address with an account. Where the site passes Next's `after` to
+reset, magic link, emailed code and `POST /api/auth/which-address`) tell
+only the inbox anything. Where the site passes Next's `after` to
 the messaging plugin as `mail.afterResponse`, that mail is sent after the
 answer, so the answer also takes the same time. Without it, the mail is sent
 first.
+
+An address that is asked for and has no account gets one short mail, where
+the site has a bot check: that no account is under it, a button for each
+other way its owner may have joined (each provider the site has on, and
+another email address) and one to create an account. The request's bot
+check must have been verified: "which address did I use?" always carries
+one, and a request for a sign-in link or code causes the mail only when it
+carries a token, which is then verified and refused if wrong. At most one
+such mail goes to an address in a day. A site with no bot check sends none.
 
 The account page's routes that take another address answer the same
 whoever holds it, and do the same: adding an address
@@ -113,6 +122,13 @@ These changes ask for it:
 - Turning two-step verification on or off, or reading its secret or new backup codes
 
 ## Emails about sign-in
+
+A new member gets one welcome mail when their address is first confirmed,
+whichever way they joined. It says how they joined, naming the address,
+lists the other ways to sign in, and has one main button: the first open
+optional step, which is the step the account page, the avatar menu and the
+reminder name. With no step open the button goes to the account. An account
+that staff or the Local API makes gets none.
 
 The module emails the account's primary address when something about
 sign-in changes:
@@ -260,7 +276,7 @@ Google, Apple and a passkey still ask for no second step.
 
 The `captcha` option puts Better Auth's captcha plugin on email and password
 sign-up (`/sign-up/email`) and "which address did I use?"
-(`/which-address`) only, because the admin panel's login sends no token. Without it the boot report's sign-in section warns. A Pravaha site
+(`/which-address`) only, because the admin panel's login sends no token. A request for a sign-in link or code that does carry a token has it verified. Without it the boot report's sign-in section warns, and an address with no account is never mailed. A Pravaha site
 passes Cloudflare Turnstile with `TURNSTILE_SECRET_KEY`. The widget belongs
 to [core](/docs/modules/core) and is shared with every form a visitor sends
 without signing in.

@@ -242,8 +242,13 @@ are under [What else a site must change](#what-else-a-site-must-change).
 
 | 0.2.0                                                          | 0.3.0                                            |
 | -------------------------------------------------------------- | ------------------------------------------------ |
-| `AccountCloseConfirmPage`                                      | `AccountDeleteAccountConfirmPage`                |
+| `AccountAddEmailPage`                                          | `AddEmailPage`                                   |
+| `AccountCloseConfirmPage`                                      | `DeleteAccountConfirmPage`                       |
 | `AccountDeleteAccountPage` (`@pravahaone/next/views/donation`) | `AccountDeleteAccountWithDonationsPage`          |
+| `AccountInvitationPage`                                        | `InvitationPage`                                 |
+| `AccountMergeConfirmPage`                                      | `MergeConfirmPage`                               |
+| `AccountRevertEmailPage`                                       | `RevertEmailPage`                                |
+| `AccountWhichAddressPage`                                      | `WhichAddressPage`                               |
 | `byDay`                                                        | `groupByDay`                                     |
 | `CodeJump`                                                     | `TicketCodeLookup`                               |
 | `contentFeed`                                                  | `createFeedRoute`                                |
@@ -251,7 +256,12 @@ are under [What else a site must change](#what-else-a-site-must-change).
 | `DeviceZone`                                                   | `DeviceTimezonePrompt`                           |
 | `donorBadge`                                                   | `createDonorBadge`                               |
 | `emptyPostalAddress`                                           | `createEmptyPostalAddress`                       |
-| `generateAccountCloseConfirmMetadata`                          | `generateAccountDeleteAccountConfirmMetadata`    |
+| `generateAccountAddEmailMetadata`                              | `generateAddEmailMetadata`                       |
+| `generateAccountCloseConfirmMetadata`                          | `generateDeleteAccountConfirmMetadata`           |
+| `generateAccountInvitationMetadata`                            | `generateInvitationMetadata`                     |
+| `generateAccountMergeConfirmMetadata`                          | `generateMergeConfirmMetadata`                   |
+| `generateAccountRevertEmailMetadata`                           | `generateRevertEmailMetadata`                    |
+| `generateAccountWhichAddressMetadata`                          | `generateWhichAddressMetadata`                   |
 | `headerOverlayAttrs`                                           | `getHeaderOverlayAttrs`                          |
 | `heroTextTreatment`                                            | `getHeroTextTreatment`                           |
 | `legalParams`                                                  | `generateLegalParams`                            |
@@ -904,6 +914,71 @@ The starter's seed moved from `apps/starter/src/endpoints/seed/` to
 site that copied the starter's seed, or names its path in a script, a test
 or a page, moves it the same way and changes its `@/endpoints/seed/` imports
 to `@/seed/`.
+
+### Move the mailed-link pages to `/auth/`
+
+The pages a mailed link opens, and the page that finds which address an
+account uses, moved out of the signed-in area. Mails now link to
+`/auth/add-email`, `/auth/revert-email`, `/auth/merge/confirm`,
+`/auth/delete-account/confirm` and `/auth/invitation`, and the sign-in
+screen links to `/auth/which-address`.
+
+In a site's `src/app/(frontend)/[locale]`, move these six folders from
+`account/` to `auth/`, keeping the rest of each path: `add-email`,
+`revert-email`, `invitation`, `which-address`, `merge/confirm` and
+`delete-account/confirm`. In each `page.tsx`, import the view from
+`@pravahaone/next/views/auth`, no longer from `views/account`, by its new
+name: `AccountAddEmailPage` is `AddEmailPage`, and so on (the table of
+renamed names above lists all twelve). Until a
+site moves them the build fails on the old names, and `payload routes:check`
+names each page that is missing.
+
+In `src/lib/auth/protected-routes.ts`, the `/account` entry needs no
+`publicSubpaths` any more.
+
+### Give the sign-in pages their own root layout
+
+The sign-in pages and the pages under `/auth/` no longer show the site's
+header and footer. They have a root layout of their own, which draws each
+page in `AuthFrame` from `@pravahaone/next/profile`: the site's mark as the
+link to the home page, the page, and the language control.
+`LoginViewPage` no longer draws a container around the sign-in form, so
+a site that skips this step shows the form at the full width of the page.
+
+Create the folder `src/app/(auth)/[locale]` and move the `login` and `auth`
+folders into it from `src/app/(frontend)/[locale]`. Add the starter's
+`layout.tsx`, `not-found.tsx` and `error.tsx` to the new folder, and take
+the modules the site does not install out of `layout.tsx`. In
+`package.json`, name both folders for the route check:
+
+```json
+"check:routes": "pnpm run payload routes:check --dir \"src/app/(frontend)/[locale],src/app/(auth)/[locale]\""
+```
+
+### Draw a member's picture with `MemberAvatar`
+
+`IdenticonAvatarFallback` is gone from `@pravahaone/next/profile`.
+`MemberAvatar`, from the same entry, draws a member's whole avatar: give it
+the user `/api/users/me` answers. A site whose own header or page drew an
+`Avatar` with `getAvatarImageSrc` and `IdenticonAvatarFallback` draws
+`<MemberAvatar user={user} />` in their place.
+
+### Choose where a member's picture comes from
+
+The profile module's `avatars` option now names three sources, each off by
+default: `upload` for a picture the member uploaded, `social` for the
+picture a social sign-in gave, and `gravatar` as before. A site that showed
+Google photos sets `avatars.social`, and adds
+`https://*.googleusercontent.com` to `img-src` in its `SITE_SOURCES`. A
+site whose members uploaded pictures sets `avatars.upload`. With every
+source off, each member shows the generated avatar. A picture already
+stored stays on the account while its source is off; with `avatars.upload`
+off, a new upload is refused.
+
+`/api/users/me` answers the picture to show as `avatar`, and no longer
+answers `gravatar`. `getAvatarImageSrc` takes the resolved `avatars` option
+as its second argument; a page that has only the `/api/users/me` answer
+reads `avatar` and does not call it.
 
 ### Export targets
 

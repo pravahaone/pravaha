@@ -5,20 +5,6 @@
  * @packageDocumentation
  */
 export { AccountLayout, generateAccountMetadata } from './account-layout'
-export {
-  AccountAddEmailPage,
-  generateAccountAddEmailMetadata,
-  AccountDeleteAccountConfirmPage,
-  generateAccountDeleteAccountConfirmMetadata,
-  AccountInvitationPage,
-  generateAccountInvitationMetadata,
-  AccountMergeConfirmPage,
-  generateAccountMergeConfirmMetadata,
-  AccountRevertEmailPage,
-  generateAccountRevertEmailMetadata,
-  AccountWhichAddressPage,
-  generateAccountWhichAddressMetadata,
-} from './links'
 export { AccountPage } from './account-page'
 export {
   AccountDeleteAccountPage,

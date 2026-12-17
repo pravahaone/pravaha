@@ -435,7 +435,8 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   'check:access': 'pnpm run payload access:check',
   'check:locales': 'pnpm run payload locales:check',
   'check:migrations': 'pnpm run payload migrate:check',
-  'check:routes': 'pnpm run payload routes:check',
+  'check:routes':
+    'pnpm run payload routes:check --dir "src/app/(frontend)/[locale],src/app/(auth)/[locale]"',
   'check:types':
     'rm -rf .next/types .next/dev/types && cross-env NODE_OPTIONS=--no-deprecation next typegen && tsc --noEmit',
   'check:types:generated': 'pnpm run payload types:check',

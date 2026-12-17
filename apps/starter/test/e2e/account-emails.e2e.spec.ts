@@ -76,8 +76,8 @@ const mailMatching = async (
   )
 }
 
-const ADD_EMAIL_LINK = /\/account\/add-email\?token=/
-const REVERT_EMAIL_LINK = /\/account\/revert-email\?token=/
+const ADD_EMAIL_LINK = /\/auth\/add-email\?token=/
+const REVERT_EMAIL_LINK = /\/auth\/revert-email\?token=/
 const VERIFY_EMAIL_LINK = /\/verify-email\?token=/
 
 /** The row of the Profile tab's email list that shows `address`. */
@@ -189,7 +189,7 @@ test.describe('email addresses on the account page', () => {
     const confirmation = await mailMatching(second, undefined, ADD_EMAIL_LINK)
     const confirmToken = tokenIn(actionLinkIn(confirmation.text))
     await page.goto(
-      `/en/account/add-email?token=${encodeURIComponent(confirmToken)}`,
+      `/en/auth/add-email?token=${encodeURIComponent(confirmToken)}`,
     )
     await expect(
       page.getByRole('heading', { name: 'Confirm this email address' }),
@@ -345,7 +345,7 @@ test.describe('email addresses on the account page', () => {
       armedToken,
     )
 
-    const revertPath = `/en/account/revert-email?token=${encodeURIComponent(revertToken)}`
+    const revertPath = `/en/auth/revert-email?token=${encodeURIComponent(revertToken)}`
     await page.goto(revertPath)
     await expect(
       page.getByRole('heading', { name: 'Undo an email address change' }),

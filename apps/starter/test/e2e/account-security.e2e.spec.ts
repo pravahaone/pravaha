@@ -93,7 +93,7 @@ test.describe('the Security tab', () => {
     // asks for an app or a passkey, which the app now fills.
     await expect(page.locator('#account-two-factor-channel')).toBeVisible()
     await expect(
-      page.locator('#account-checklist').getByText('2 of 4 done'),
+      page.locator('#account-checklist').getByText('2 of 5 done'),
     ).toBeVisible()
 
     const payload = await getPayloadClient()

@@ -3,8 +3,8 @@ import { expect, test } from './fixtures/test'
 /**
  * The signed-in-only areas are gated before the page is served: a visitor
  * with no session cookie is sent to sign in, and back to where they were
- * going, query and all. The pages a link from an email lands on stay
- * open, since that browser may not be signed in. A cookie that is present
+ * going, query and all. The pages a link from an email lands on are under
+ * `/auth`, open to a browser that is not signed in. A cookie that is present
  * but no longer a session passes the proxy, which reads no database, and
  * meets the page's own gate.
  */
@@ -27,12 +27,12 @@ test.describe('the route gate', () => {
     page,
   }) => {
     for (const path of [
-      '/en/account/add-email',
-      '/en/account/revert-email',
-      '/en/account/merge/confirm',
-      '/en/account/invitation',
-      '/en/account/which-address',
-      '/en/account/delete-account/confirm',
+      '/en/auth/add-email',
+      '/en/auth/revert-email',
+      '/en/auth/merge/confirm',
+      '/en/auth/invitation',
+      '/en/auth/which-address',
+      '/en/auth/delete-account/confirm',
       '/en/store',
       '/en/donation/donate',
     ]) {

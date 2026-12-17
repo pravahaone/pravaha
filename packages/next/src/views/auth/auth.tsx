@@ -107,21 +107,19 @@ export async function LoginViewPage({
   ])
 
   return (
-    <div className="container flex max-w-md justify-center py-16">
-      <AuthLocaleProvider locale={authLocale}>
-        <AuthUIView
-          locale={locale}
-          minimumAge={getMemberPolicy(resolved).minimumAge}
-          path={path}
-          privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
-          redirectTo={getDefaultPostLoginPath(resolved)}
-          requireFirstName={isFirstNameRequiredOnSignup(resolved)}
-          socialProviders={getConfiguredSocialProviders(resolved)}
-          socialSignUpDisabled={getSocialProviderDisableSignUp()}
-          termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
-        />
-      </AuthLocaleProvider>
-    </div>
+    <AuthLocaleProvider locale={authLocale}>
+      <AuthUIView
+        locale={locale}
+        minimumAge={getMemberPolicy(resolved).minimumAge}
+        path={path}
+        privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
+        redirectTo={getDefaultPostLoginPath(resolved)}
+        requireFirstName={isFirstNameRequiredOnSignup(resolved)}
+        socialProviders={getConfiguredSocialProviders(resolved)}
+        socialSignUpDisabled={getSocialProviderDisableSignUp()}
+        termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
+      />
+    </AuthLocaleProvider>
   )
 }
 

@@ -28,7 +28,7 @@ import { Label } from '@pravahaone/ui/components/ui/label'
 /**
  * The "Add another" dialog for a new secondary email address, with no
  * password: it posts to `/api/users/request-add-email`, and the emailed
- * link redeems it at `/account/add-email`.
+ * link redeems it at `/auth/add-email`.
  *
  * The success message is the same whatever the outcome, as the endpoint's
  * answer is, so it never tells whether an address belongs to someone else.
@@ -84,7 +84,11 @@ export const AddEmailDialog = ({
         else close()
       }}
     >
-      <DialogTrigger render={<Button type="button" variant="outline" />}>
+      <DialogTrigger
+        // The checklist's "another address" step goes to this control.
+        id="account-emails-add"
+        render={<Button type="button" variant="outline" />}
+      >
         {t('trigger')}
       </DialogTrigger>
       <DialogBody closeLabel={tDialog('close')} className="sm:max-w-md">

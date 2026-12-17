@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from 'cn'
@@ -8,28 +8,39 @@ import { LogOut, Menu, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import type { AccountNavRegistration } from '@pravahaone/core/plugin'
+import { canSeeAccountNavEntry } from '@pravahaone/core/react'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
+import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@pravahaone/ui/components/ui/collapsible'
 
 import { NamedIcon } from '../named-icon'
 
 /**
  * The account section's navigation, rendered from the entries modules
- * registered for the `account` placement: a sidebar at `xl` and wider, a
- * disclosure drawer below it. The drawer is not a dialog: no focus trap,
- * no `aria-modal`, Escape closes it and returns focus to the trigger; it
- * sits in page flow, so opening it pushes the content down. Every link
- * closes it, because this component stays mounted across `/account/*`
- * routes. Plain links with `aria-current="page"`, not an ARIA tab widget:
- * these are distinct, bookmarkable routes.
+ * registered for the `account` placement, without those whose `capability`
+ * the member lacks: a sidebar at `xl` and wider, the generated
+ * `Collapsible` below it. The collapsible sits in page flow, so opening it
+ * pushes the content down. Following a link closes it, because this
+ * component stays mounted across `/account/*` routes. Plain links with
+ * `aria-current="page"`, not tabs: these are distinct, bookmarkable routes.
  */
-
 export const AccountSettingsNav = ({
-  entries,
+  entries: registered,
   locale,
 }: {
+  /** The registered `account` navigation entries, in display order. */
   entries: readonly AccountNavRegistration[]
   locale: string
 }) => {
+  // The layout is static, so who is reading is known here, in the browser.
+  const { user } = useCurrentUser()
+  const entries = registered.filter((entry) =>
+    canSeeAccountNavEntry(user, entry),
+  )
   const pathname = usePathname() || ''
   const base = `/${locale}/account`
   const t = useTranslations()
@@ -37,9 +48,8 @@ export const AccountSettingsNav = ({
     t(entry.label as Parameters<typeof t>[0])
 
   const [open, setOpen] = useState(false)
-  const triggerRef = useRef<HTMLButtonElement>(null)
 
-  // Closes the drawer on every navigation by adjusting state during render,
+  // Closes the collapsible on every navigation by adjusting state during render,
   // React's pattern for resetting state when a value it does not own
   // changes; comparing to `pathname` also covers back and forward, which
   // fire no click handler.
@@ -57,19 +67,6 @@ export const AccountSettingsNav = ({
       : pathname.startsWith(`/${locale}${href}`)
 
   const currentTab = entries.find((tab) => isActive(tab.href)) ?? entries[0]
-
-  useEffect(() => {
-    if (!open) return
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      setOpen(false)
-      triggerRef.current?.focus()
-    }
-
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [open])
 
   const handleSignOut = async () => {
     await signOut()
@@ -121,19 +118,12 @@ export const AccountSettingsNav = ({
       </nav>
 
       {/*
-        Disclosure drawer, below `xl`. A horizontal scrollable tab strip
-        does not fit this many entries in one row without the active one
-        sometimes scrolling out of view on arrival.
+        Below `xl`. A horizontal scrollable tab strip does not fit this many
+        entries in one row without the active one sometimes scrolling out of
+        view on arrival.
       */}
-      <div className="xl:hidden">
-        <button
-          aria-controls="account-settings-nav-drawer"
-          aria-expanded={open}
-          className="flex w-full items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium"
-          onClick={() => setOpen((value) => !value)}
-          ref={triggerRef}
-          type="button"
-        >
+      <Collapsible className="xl:hidden" onOpenChange={setOpen} open={open}>
+        <CollapsibleTrigger className="flex w-full items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
           <span className="flex items-center gap-2">
             <NamedIcon name={currentTab?.icon} />
             {currentTab ? getNavLabel(currentTab) : null}
@@ -143,18 +133,12 @@ export const AccountSettingsNav = ({
           ) : (
             <Menu aria-hidden className="size-4" />
           )}
-        </button>
+        </CollapsibleTrigger>
 
-        {/*
-          `hidden`, not conditional rendering: the panel and its links stay
-          in the DOM rather than mounting and unmounting on every toggle,
-          so `aria-controls` above always points at a real element.
-        */}
-        <nav
+        <CollapsibleContent
           aria-label={t('profile.settingsNav.label')}
           className="mt-1 flex flex-col gap-1 rounded-md border border-border p-1"
-          hidden={!open}
-          id="account-settings-nav-drawer"
+          render={<nav />}
         >
           {entries.map((entry) => {
             const active = isActive(entry.href)
@@ -185,8 +169,8 @@ export const AccountSettingsNav = ({
               {t('profile.menu.signOut')}
             </button>
           </div>
-        </nav>
-      </div>
+        </CollapsibleContent>
+      </Collapsible>
     </>
   )
 }

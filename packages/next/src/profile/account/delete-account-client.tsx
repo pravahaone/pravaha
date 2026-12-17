@@ -43,7 +43,7 @@ type DeleteAccountProps = {
 /**
  * `/account/delete-account`: closing the account takes the password (and a
  * second-factor code when enrolled) here, then an emailed link
- * (`/account/delete-account/confirm`). While a request is pending
+ * (`/auth/delete-account/confirm`). While a request is pending
  * (`user.deletionRequestedAt` is set, or one was just made) the page says
  * to check the email and offers to cancel; otherwise it shows the impact
  * summary and the form.

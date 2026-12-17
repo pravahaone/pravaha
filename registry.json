@@ -5136,7 +5136,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 390
+        "lines": 432
       }
     },
     {
@@ -5180,7 +5180,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 680
+        "lines": 717
       }
     },
     {
@@ -5190,7 +5190,8 @@
       "description": "One reading of what is outstanding on the signed-in member's account, for everything that shows it: the number on the header's avatar, the box on the account pages and the reminder outside them, so the three agree.",
       "dependencies": [
         "@pravahaone/core",
-        "@pravahaone/payload-profile"
+        "@pravahaone/payload-profile",
+        "next-intl"
       ],
       "registryDependencies": [],
       "files": [
@@ -5207,22 +5208,25 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 242
+        "lines": 279
       }
     },
     {
       "name": "profile-account-account-settings-nav",
       "type": "registry:block",
       "title": "AccountSettingsNav",
-      "description": "The account section's navigation, rendered from the entries modules registered for the account placement: a sidebar at xl and wider, a disclosure drawer below it.",
+      "description": "The account section's navigation, rendered from the entries modules registered for the account placement, without those whose capability the member lacks: a sidebar at xl and wider, the generated Collapsible below it.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-profile",
         "cn",
         "lucide-react",
         "next",
         "next-intl"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "collapsible"
+      ],
       "files": [
         {
           "path": "packages/next/src/profile/account/account-settings-nav.tsx",
@@ -5237,7 +5241,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 188
+        "lines": 176
       }
     },
     {
@@ -5246,13 +5250,16 @@
       "title": "AccountShell",
       "description": "The chrome around every /account/* page: heading, the nudges (mounted once here so they fire per visit, not per tab), the settings navigation built from the registered account entries, and the page.",
       "dependencies": [
+        "@pravahaone/core",
         "@pravahaone/payload-profile",
         "cn",
         "lucide-react",
         "next",
         "next-intl"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "collapsible"
+      ],
       "files": [
         {
           "path": "packages/next/src/profile/account/account-shell.tsx",
@@ -5272,7 +5279,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 219
+        "lines": 207
       }
     },
     {
@@ -5305,7 +5312,7 @@
       "name": "profile-account-add-email-dialog",
       "type": "registry:block",
       "title": "AddEmailDialog",
-      "description": "The \"Add another\" dialog for a new secondary email address, with no password: it posts to /api/users/request-add-email, and the emailed link redeems it at /account/add-email.",
+      "description": "The \"Add another\" dialog for a new secondary email address, with no password: it posts to /api/users/request-add-email, and the emailed link redeems it at /auth/add-email.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
@@ -5329,7 +5336,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 128
+        "lines": 132
       }
     },
     {
@@ -5625,7 +5632,7 @@
       "name": "profile-account-delete-account-client",
       "type": "registry:block",
       "title": "DeleteAccountClient",
-      "description": "/account/delete-account: closing the account takes the password (and a second-factor code when enrolled) here, then an emailed link (/account/delete-account/confirm).",
+      "description": "/account/delete-account: closing the account takes the password (and a second-factor code when enrolled) here, then an emailed link (/auth/delete-account/confirm).",
       "dependencies": [
         "@better-auth-ui/core",
         "@pravahaone/core",
@@ -5794,7 +5801,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 558
+        "lines": 562
       }
     },
     {
@@ -5864,9 +5871,9 @@
           "target": "components/pravaha/profile/account/role-badges.ts"
         },
         {
-          "path": "packages/next/src/profile/lib/identicon.tsx",
+          "path": "packages/next/src/profile/member-avatar.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/lib/identicon.tsx"
+          "target": "components/pravaha/profile/member-avatar.tsx"
         },
         {
           "path": "packages/next/src/profile/named-icon.tsx",
@@ -5876,7 +5883,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 619
+        "lines": 611
       }
     },
     {
@@ -6023,7 +6030,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 311
+        "lines": 348
       }
     },
     {
@@ -6174,9 +6181,9 @@
           "target": "components/pravaha/profile/better-auth-ui/components/auth/settings/account/change-avatar.tsx"
         },
         {
-          "path": "packages/next/src/profile/lib/identicon.tsx",
+          "path": "packages/next/src/profile/member-avatar.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/lib/identicon.tsx"
+          "target": "components/pravaha/profile/member-avatar.tsx"
         },
         {
           "path": "packages/next/src/profile/account/account-gate.tsx",
@@ -6281,7 +6288,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 5651,
+        "lines": 5663,
         "betterAuthUi": {
           "files": 12,
           "lines": 1530
@@ -6878,6 +6885,28 @@
       }
     },
     {
+      "name": "profile-auth-auth-frame",
+      "type": "registry:block",
+      "title": "AuthFrame",
+      "description": "The page frame of the sign-in pages: a muted page with one narrow, centered column that holds the site's mark as the link to the home page, the page, and the site's controls under it.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "next"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/profile/auth/auth-frame.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth/auth-frame.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 35
+      }
+    },
+    {
       "name": "profile-auth-link-error-toast",
       "type": "registry:block",
       "title": "LinkErrorToast",
@@ -7352,25 +7381,26 @@
       }
     },
     {
-      "name": "profile-lib-identicon",
+      "name": "profile-member-avatar",
       "type": "registry:block",
-      "title": "IdenticonAvatarFallback",
-      "description": "The child of AvatarFallback for a user with no image: their initials on a circle whose color follows their id.",
+      "title": "MemberAvatar",
+      "description": "A member's avatar, for every place one is shown.",
       "dependencies": [
-        "@pravahaone/payload-profile",
-        "cn"
+        "@pravahaone/payload-profile"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "avatar"
+      ],
       "files": [
         {
-          "path": "packages/next/src/profile/lib/identicon.tsx",
+          "path": "packages/next/src/profile/member-avatar.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/lib/identicon.tsx"
+          "target": "components/pravaha/profile/member-avatar.tsx"
         }
       ],
       "meta": {
         "files": 1,
-        "lines": 76
+        "lines": 59
       }
     },
     {

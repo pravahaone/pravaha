@@ -128,17 +128,8 @@ type ProtectedRoute = {
 }
 
 const PROTECTED_ROUTES: readonly ProtectedRoute[] = [
-  {
-    prefix: '/account',
-    publicSubpaths: [
-      '/account/add-email',
-      '/account/revert-email',
-      '/account/merge/confirm',
-      '/account/invitation',
-      '/account/which-address',
-      '/account/delete-account/confirm',
-    ],
-  },
+  // The pages a mailed link opens are under \`/auth\`, outside every area.
+  { prefix: '/account' },
 ${
   reservation
     ? `  // The event check-in desk and tickets: signing in first reveals nothing a

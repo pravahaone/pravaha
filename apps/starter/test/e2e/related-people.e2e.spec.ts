@@ -7,8 +7,9 @@ import {
 } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
+import { stubTurnstile } from './fixtures/turnstile'
 
-const INVITATION_LINK = /\/account\/invitation\?token=/
+const INVITATION_LINK = /\/auth\/invitation\?token=/
 const CAN_REGISTER = 'People related to you can register you for events.'
 
 /**
@@ -17,7 +18,7 @@ const CAN_REGISTER = 'People related to you can register you for events.'
  * second account opens, signed out first, and accepts; the relationship
  * then shows on both accounts and either can end it. An account made after
  * the invitation is stopped once. "Which address did I use?" answers the
- * same for an address with an account and one without.
+ * same for an address with an account and one without, and mails each.
  */
 test.describe('related people', () => {
   const auth = new AuthFixtures()
@@ -67,7 +68,7 @@ test.describe('related people', () => {
     const raviContext = await browser.newContext()
     const raviPage = await raviContext.newPage()
     await raviPage.goto(
-      `/en/account/invitation?token=${encodeURIComponent(token)}`,
+      `/en/auth/invitation?token=${encodeURIComponent(token)}`,
     )
     await expect(
       raviPage.getByText(/invites you to be recorded as/),
@@ -159,9 +160,11 @@ test.describe('related people', () => {
     page,
   }) => {
     const known = await auth.createUser()
+    const unknown = freshEmail()
+    await stubTurnstile(page)
     await page.goto('/en/login/sign-in')
     await page.getByRole('link', { name: 'Which address did I use?' }).click()
-    await expect(page).toHaveURL(/\/en\/account\/which-address$/)
+    await expect(page).toHaveURL(/\/en\/auth\/which-address$/)
 
     const answerFor = async (email: string) => {
       await page.getByLabel('Email address').fill(email)
@@ -173,8 +176,16 @@ test.describe('related people', () => {
       return answer?.replace(email, '<address>')
     }
     const before = mailSink.latestFor(known.email)?.file
-    expect(await answerFor(known.email)).toBe(await answerFor(freshEmail()))
+    expect(await answerFor(known.email)).toBe(await answerFor(unknown))
     const mail = await mailSink.waitFor(known.email, { after: before })
     expect(mail.subject).toBe('You have an account here')
+
+    // Only the inbox learns it: where the site has a bot check, the address
+    // with no account is told so, with a way to create one.
+    if (process.env.TURNSTILE_SECRET_KEY) {
+      const told = await mailSink.waitFor(unknown)
+      expect(told.subject).toBe('We did not find an account for this address')
+      expect(told.text).toContain('/en/login/sign-up')
+    }
   })
 })

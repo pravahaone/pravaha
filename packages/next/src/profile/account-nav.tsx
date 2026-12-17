@@ -15,7 +15,10 @@ import { useTranslations } from 'next-intl'
 import { formatAdminURL } from 'payload/shared'
 
 import type { AccountNavRegistration } from '@pravahaone/core/plugin'
-import { hasListedCapability } from '@pravahaone/core/react'
+import {
+  canSeeAccountNavEntry,
+  hasListedCapability,
+} from '@pravahaone/core/react'
 import { signOut } from '@pravahaone/payload-profile/auth/client'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { buildSignInPath } from '@pravahaone/payload-profile/lib'
@@ -203,13 +206,7 @@ export const AccountNav = ({
         <Separator />
 
         {entries
-          .filter(
-            (entry) =>
-              !entry.capability ||
-              [entry.capability]
-                .flat()
-                .some((capability) => hasListedCapability(user, capability)),
-          )
+          .filter((entry) => canSeeAccountNavEntry(user, entry))
           .map((entry) => (
             <Item
               key={entry.href}

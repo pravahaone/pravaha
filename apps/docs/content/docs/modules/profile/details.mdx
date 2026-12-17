@@ -210,7 +210,7 @@ affairs types. From there a member can:
 
 - end a relationship, which ends it on both people;
 - invite someone by email, or copy a link to send themselves. The link is
-  not tied to the address. Whoever opens it at `/account/invitation` signs
+  not tied to the address. Whoever opens it at `/auth/invitation` signs
   in, or creates an account, then accepts or declines;
 - withdraw an invitation that is still waiting.
 
@@ -223,9 +223,10 @@ To help a person who has more than one account:
 
 - the invitation page asks to sign in first, and an account made after the
   invitation was sent is stopped once before it accepts;
-- `/account/which-address`, linked from the sign-in screen, mails an
+- `/auth/which-address`, linked from the sign-in screen, mails an
   address that has an account and answers the same for every address,
-  through the captcha;
+  through the captcha; where the site has a bot check, an address with no
+  account is mailed that, with the other ways to sign in;
 - "I have another account" on the Profile tab starts a merge. See
   [Merge two accounts](/docs/modules/profile/records#merge-two-accounts).
 

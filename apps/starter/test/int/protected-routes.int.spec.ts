@@ -24,12 +24,12 @@ describe('needsSession', () => {
   })
 
   it('leaves the pages an email link lands on open', () => {
-    expect(needsSession('/account/add-email')).toBe(false)
-    expect(needsSession('/account/revert-email')).toBe(false)
-    expect(needsSession('/account/merge/confirm')).toBe(false)
-    expect(needsSession('/account/invitation')).toBe(false)
-    expect(needsSession('/account/which-address')).toBe(false)
-    expect(needsSession('/account/delete-account/confirm')).toBe(false)
+    expect(needsSession('/auth/add-email')).toBe(false)
+    expect(needsSession('/auth/revert-email')).toBe(false)
+    expect(needsSession('/auth/merge/confirm')).toBe(false)
+    expect(needsSession('/auth/invitation')).toBe(false)
+    expect(needsSession('/auth/which-address')).toBe(false)
+    expect(needsSession('/auth/delete-account/confirm')).toBe(false)
     expect(needsSession('/account/delete-account')).toBe(true)
     expect(needsSession('/account/merge')).toBe(true)
   })

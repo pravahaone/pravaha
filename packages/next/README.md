@@ -128,6 +128,12 @@ const Layout = ({ children, params }: Args) =>
   })
 ```
 
+The sign-in pages and the pages under `/auth/` have a second root layout,
+`src/app/(auth)/[locale]/layout.tsx`. It calls `SiteLayout` with no header
+or footer and draws each page in `AuthFrame` from
+`@pravahaone/next/profile`, with `reminders: false`: these pages show no
+account reminder and do not offer the device's time zone.
+
 Its `NextIntlClientProvider` sends the browser every message but the
 modules' namespaces that only server components read, which
 `SERVER_ONLY` in `src/views/site/omit-server-only-messages.ts` lists. A client

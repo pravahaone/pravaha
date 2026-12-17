@@ -268,16 +268,19 @@ const SITE_SOURCES = {
 }
 ```
 
-Two options of the platform need an origin added:
+Some options of the platform need an origin added:
 
 | Option                           | Add                                                                                                                                                                          |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `avatars.gravatar` on            | `'img-src': ['https://www.gravatar.com']`, in both `SITE_SOURCES` and `PANEL_SOURCES`                                                                                        |
+| `avatars.social` on              | `'img-src': ['https://*.googleusercontent.com']`, in `SITE_SOURCES`                                                                                                          |
 | Another listing map style        | The style's hosts, under `connect-src` and `img-src`                                                                                                                         |
 | Your own address search or check | Its service's hosts under `connect-src`, and `script-src` if it loads a script. In `PANEL_SOURCES` for the admin panel, and in `SITE_SOURCES` where the account page asks it |
 
 Gravatar's origin goes in both lists because a member's account pages and
 the admin panel both show Gravatar pictures when `avatars.gravatar` is on.
+A Google profile photo shows on the site's pages alone, so its origin
+goes in `SITE_SOURCES` only.
 
 A load the policy blocks shows in the browser console as "Refused to load"
 or "Refused to frame". The starter's browser tests fail on any such message.

@@ -26,6 +26,7 @@ import {
   hasAccountEnrichment,
   hasProviders,
   buildHeaderFile,
+  buildAuthLayoutFile,
   buildLayoutFile,
   buildProvidersFile,
   type Installed,
@@ -92,6 +93,7 @@ export const buildScaffoldFiles = (
           buildWellKnownRouteFile(),
       }
     : {}),
+  'src/app/(auth)/[locale]/layout.tsx': buildAuthLayoutFile(installed),
   'src/app/(frontend)/[locale]/account/delete-account/page.tsx':
     buildDeleteAccountPageFile(installed),
   'src/app/(frontend)/[locale]/layout.tsx': buildLayoutFile(installed),

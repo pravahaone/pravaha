@@ -48,7 +48,7 @@ export const RelationshipInvitationClient = ({
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const { isLoading, user } = useCurrentUser()
   const [goOn, setGoOn] = useState(false)
-  const here = `/${locale}/account/invitation?${new URLSearchParams({ token: token ?? '' })}`
+  const here = `/${locale}/auth/invitation?${new URLSearchParams({ token: token ?? '' })}`
 
   // Read again once the member resolves: whether it is their own, or new.
   const preview = useQuery({
@@ -166,7 +166,7 @@ export const RelationshipInvitationClient = ({
         </div>
         <Link
           className="text-sm underline"
-          href={`/${locale}/account/which-address`}
+          href={`/${locale}/auth/which-address`}
         >
           {t('whichAddress')}
         </Link>

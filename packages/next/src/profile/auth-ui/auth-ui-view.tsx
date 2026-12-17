@@ -107,7 +107,7 @@ export const AuthUIView = ({
         {path === 'sign-in' ? (
           <Link
             className="text-sm underline"
-            href={`/${locale}/account/which-address`}
+            href={`/${locale}/auth/which-address`}
           >
             {t('whichAddress')}
           </Link>

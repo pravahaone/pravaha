@@ -16,6 +16,7 @@ export {
   useAddressFormat,
   useAddressFormatsLoaded,
 } from '@pravahaone/payload-fields/address/react'
+export { canSeeAccountNavEntry } from './can-see-account-nav-entry'
 export { DirectionsLink } from './directions-link'
 export { FormRefusal, getFormErrorMessage } from '@pravahaone/shared'
 export { validateAddress, type AddressInput } from './google-address-validation'

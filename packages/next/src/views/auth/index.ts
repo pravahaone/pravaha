@@ -1,6 +1,7 @@
 /**
- * The sign-in screens, the page a failed sign-in lands on, and the pages a
- * verification mail and a reset of two-step verification open.
+ * The sign-in screens, the page a failed sign-in lands on, the pages a mailed
+ * link opens, and the page that finds which address an account uses. A
+ * visitor with no session reaches every one.
  *
  * @packageDocumentation
  */
@@ -12,6 +13,20 @@ export {
   LoginViewPage,
   generateLoginViewParams,
 } from './auth'
+export {
+  AddEmailPage,
+  generateAddEmailMetadata,
+  DeleteAccountConfirmPage,
+  generateDeleteAccountConfirmMetadata,
+  InvitationPage,
+  generateInvitationMetadata,
+  MergeConfirmPage,
+  generateMergeConfirmMetadata,
+  RevertEmailPage,
+  generateRevertEmailMetadata,
+  WhichAddressPage,
+  generateWhichAddressMetadata,
+} from './links'
 export {
   generateTwoFactorResetMetadata,
   TwoFactorResetPage,

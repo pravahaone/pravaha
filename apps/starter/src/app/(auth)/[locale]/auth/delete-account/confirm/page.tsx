@@ -2,14 +2,14 @@ import config from '@payload-config'
 
 import type { RouteArgs } from '@pravahaone/next/views'
 import {
-  AccountWhichAddressPage,
-  generateAccountWhichAddressMetadata,
-} from '@pravahaone/next/views/account'
+  DeleteAccountConfirmPage,
+  generateDeleteAccountConfirmMetadata,
+} from '@pravahaone/next/views/auth'
 
 export const generateMetadata = ({ params }: RouteArgs) =>
-  generateAccountWhichAddressMetadata({ config, params })
+  generateDeleteAccountConfirmMetadata({ config, params })
 
 const Page = ({ params, searchParams }: RouteArgs) =>
-  AccountWhichAddressPage({ config, params, searchParams })
+  DeleteAccountConfirmPage({ config, params, searchParams })
 
 export default Page

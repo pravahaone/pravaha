@@ -25,7 +25,8 @@ provider, which sending email needs.
 | OpenFreeMap | The visitor's IP address and the area of the map | A page with a map |
 | Cloudflare Turnstile | The visitor's IP address and browser details, from the widget; the token, from the server | Sign-up, the newsletter form, a form a visitor sends without signing in |
 | Google Cloud Translation | The localized text of the listed collections, which can include names and biographies | When a document is saved, or published where it has drafts, and a translation provider is set |
-| Gravatar | A SHA-256 hash of the member's email, and the viewer's IP address | Each avatar without a photo, where `avatars.gravatar` is on (off by default) |
+| Gravatar | A SHA-256 hash of the member's email, and the viewer's IP address | Each avatar with no uploaded or social picture shown, where `avatars.gravatar` is on (off by default) |
+| Google, for a profile photo | The viewer's IP address | Each avatar of a member who signed in with Google, where `avatars.social` is on (off by default) |
 | Google Maps and Address Validation | The typed address, and what Google's scripts read in the browser | An address form, where `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` is set |
 | Google and Apple sign-in | The sign-in exchange. They return a name, an email and, from Google, a photo | When a member chooses them |
 | Google Wallet and Apple Wallet | The holder's name, the number in the party, the event and the venue | When a member adds a ticket to a wallet |

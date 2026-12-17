@@ -83,7 +83,14 @@ const borrow = (target: string) => {
 const STEPS: readonly (readonly [string, readonly string[]])[] = [
   ['payload', ['generate:types']],
   ['payload', ['access:check', '--prune']],
-  ['payload', ['routes:check']],
+  [
+    'payload',
+    [
+      'routes:check',
+      '--dir',
+      'src/app/(frontend)/[locale],src/app/(auth)/[locale]',
+    ],
+  ],
   ['next', ['typegen']],
   ['tsc', ['--noEmit']],
 ]

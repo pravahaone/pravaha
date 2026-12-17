@@ -23,6 +23,7 @@ sign-in pages are built from:
 | Component                                           | What it is                                                                                                                                                           |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AuthUIProvider`, `AuthUIView`                      | The sign-in screens, better-auth-ui's views at `/<locale>/login/<view>`                                                                                              |
+| `AuthFrame`                                         | The page frame of the sign-in pages and of the pages under `/<locale>/auth/` (below)                                                                                 |
 | `AccountShell`, `AccountSettingsNav`                | The account area's layout and its tabs                                                                                                                               |
 | `ProfileClient`, `SecurityClient`                   | The Profile and Security tabs                                                                                                                                        |
 | The sections                                        | `EmailManagementSection`, `PhoneSection`, `AddressSection`, `BirthdateSection`, `TwoFactorChannelSection`, `DeleteAccountSection`, `UserDocumentsSection`, `RelatedPeopleSection`, `MergeAccountsSection` and others |
@@ -34,6 +35,51 @@ The Security tab is better-auth-ui's cards (active sessions, change
 password, two-step verification with backup codes, passkeys, and linked
 accounts where a provider is set up), beside the code channel and closing
 the account.
+
+## The frame of the sign-in pages
+
+The pages under `/<locale>/login/` and `/<locale>/auth/` have a root layout
+of their own, `src/app/(auth)/[locale]/layout.tsx`. It calls `SiteLayout`
+with no header and no footer and draws each page in `AuthFrame`: a muted
+page with one narrow, centered column, after shadcn's `login-03` block. The
+column holds the site's mark and name as the link to the home page, then the
+page, then the site's controls, which in the starter are `LanguageMenu` and
+`SchemeMenu`. Nothing in the frame is fixed to the screen, so a long form
+scrolls as a page.
+
+```tsx
+SiteLayout({
+  children: (
+    <AuthFrame
+      locale={locale}
+      logo={<Mark locale={locale} />}
+      utilities={
+        <>
+          <LanguageMenu locales={pravaha.site.locales} />
+          <SchemeMenu />
+        </>
+      }
+    >
+      {children}
+    </AuthFrame>
+  ),
+  className: fontVariables,
+  config,
+  params,
+  reminders: false,
+})
+```
+
+That layout file is where a site changes the frame. To use another shadcn
+block, such as one with a picture beside the form, replace `AuthFrame` in
+it with the block's layout; the sign-in forms stay as they are. With
+`reminders: false`, these pages show no reminder of open account steps and
+do not offer the device's time zone; a member sees both on the next page
+of the site.
+
+Because the two route groups have different root layouts, the browser loads
+a full page when a visitor moves between a sign-in page and the rest of the
+site.
 
 ## Build your own account pages
 
@@ -48,9 +94,12 @@ account UI"):
 | `./types`        | The types                                                                                                                                                                                                                                                                                                                        |
 
 `./auth/client` is the Better Auth React client with every plugin
-registered. `./lib` has `getAvatarImageSrc` and `buildGravatarUrl`. With
-`avatars.gravatar` on, `/api/users/me` carries the member's Gravatar as
-`gravatar`, which `getAvatarImageSrc` reads. `./client` holds the admin panel's
+registered. `./lib` has `getAvatarImageSrc`, `getAvatarFallback` and
+`buildGravatarUrl`. `/api/users/me` carries the picture a member's avatar
+shows as `avatar`: what `getAvatarImageSrc` picks under the `avatars`
+option, or null. `MemberAvatar` from `@pravahaone/next/profile` draws it,
+and for null the generated avatar `getAvatarFallback` describes: the
+member's initials on a color. `./client` holds the admin panel's
 components.
 
 ## The signed-in user
@@ -86,11 +135,12 @@ A page that needs an account is checked twice:
    `RouteAuthGate` then says so in the area's own words, with a way back to
    sign in. `AccountGate` does this for the account area.
 
-The pages an email link opens stay open, since that browser may not be
-signed in. They are each area's `publicSubpaths` (under `/account`:
-`add-email`, `revert-email`, `merge/confirm`, `delete-account/confirm`,
-`invitation`), and each checks its link's token. `which-address` is open
-too: it takes an address from someone who cannot sign in.
+The pages an email link opens are outside every area, since that browser
+may not be signed in. They stand under `/auth`, beside the sign-in pages:
+`add-email`, `revert-email`, `merge/confirm`, `delete-account/confirm` and
+`invitation`, and each checks its link's token. `which-address` is there
+too: it takes an address from someone who cannot sign in. An area of your
+own can leave a path beneath it open with `publicSubpaths`.
 
 To add an area, add one entry to the list and one `RouteAuthGate`. The
 donate page and the store's checkout are not areas: a guest can donate or
@@ -123,16 +173,25 @@ language that lacks one.
 
 Two things can be required of a member: accepting terms that changed, and
 choosing a language when their saved one is no longer offered. There is
-also a checklist of optional steps: a name, a passkey, two-step
-verification, and whatever other modules add.
+also a checklist of optional steps, in one order everywhere: another email
+address (open while the account has one), a passkey, two-step verification,
+a stronger second step, a name, and then whatever other modules add.
+
+The server reads the plugin's steps: `GET /api/users/optional-steps`
+answers the signed-in member's rows in order (an id, done or not, message
+keys for the text, and where to act), the first open row, and the facts
+they were read from. `?locale=` names the language the links are written
+for. `getOptionalSteps` from `@pravahaone/payload-profile/account` is the
+same reading for code on the server, such as a mail. A page, a mail and an
+app read this one answer, so each names the same first open step.
 
 `AccountNudgesProvider` reads all of it once, and three components show it:
 
 | Component            | What it shows                                                                                                                                                                                                    |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `AccountNudges`      | Above every account page, in `AccountShell`'s `nudges` slot: the required notices with their actions, and the checklist as one card. Open on the Profile tab, folded on the others, gone once every step is done |
-| `AccountNav`         | A number on the header's avatar: the required notices plus the open steps. Its menu names each                                                                                                                   |
-| `AccountNudgeToasts` | Outside the account area, once per browser session: a toast for each required notice, and one for the open steps with "Remind me later" (a week) and "Do not remind me"                                          |
+| `AccountNav`         | A number on the header's avatar: the required notices plus the open steps. Its menu names each required notice and the first open step                                                                           |
+| `AccountNudgeToasts` | Outside the account area, once per browser session: a toast for each required notice, and one that names the first open step and goes to it, with "Remind me later" (a week) and "Do not remind me"              |
 
 A toast always points at the page where the member can act. "Don't remind
 me" silences the steps' toast and their count, never what is required. The
@@ -153,12 +212,15 @@ Mount the provider once around the header and the pages:
 </AccountNudgesProvider>
 ```
 
-The checklist costs three requests for a signed-in visitor: Better Auth's
-linked accounts, passkeys, and each `useModules` fact. They are made once per
-page load, after the browser is idle. A module adds a step as a
-`ProfileEnrichmentItem`: message keys for its `title`, `description` and
-`actionLabel`, and `isEligible` and `isComplete` worked out from live data.
-Nothing about completion is stored.
+The checklist costs a signed-in visitor one request for the server's
+answer and one for each `useModules` fact. They are made once per page
+load, after the browser is idle, and the answer is read again when the
+member's document, linked sign-ins or passkeys change. A module adds a step
+as a `ProfileEnrichmentItem`: message keys for its `title`, `description`
+and `actionLabel`, and `isEligible` and `isComplete` worked out from live
+data. A module's steps are worked out in the browser and follow the
+server's rows, so a mail does not see them. Nothing about completion is
+stored.
 
 ## Profile badges
 
