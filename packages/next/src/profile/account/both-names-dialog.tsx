@@ -88,7 +88,7 @@ export const BothNamesDialog = ({
         <span className="sr-only">{t('title')}</span>
       </DialogTrigger>
       <DialogBody closeLabel={tDialog('close')} className="sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+        <form method="post" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>{t('title')}</DialogTitle>
             <DialogDescription>{t('description')}</DialogDescription>

@@ -202,6 +202,7 @@ const DeleteAccountContent = ({
       </div>
 
       <form
+        method="post"
         className="flex flex-col gap-4 border-t pt-4"
         onSubmit={handleSubmit}
       >

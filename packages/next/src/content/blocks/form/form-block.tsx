@@ -180,6 +180,9 @@ export function FormBlock({
           {!hasSubmitted && (
             <form
               id={formID}
+              // Sent by the browser before the page hydrates, the answers
+              // go to the page itself, which answers with the same page.
+              method="post"
               // Built at submit, not while rendering: `onSubmit` reads the
               // captcha and honeypot refs.
               onSubmit={(event) => handleSubmit(onSubmit)(event)}

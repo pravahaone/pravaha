@@ -55,7 +55,11 @@ export function SearchForm() {
 
   return (
     <div>
+      {/* Sent by the browser before the page hydrates, it asks the
+          search page itself. */}
       <form
+        action={`/${locale}/search`}
+        method="get"
         onSubmit={(e) => {
           e.preventDefault()
         }}
@@ -65,6 +69,7 @@ export function SearchForm() {
         </Label>
         <Input
           id="search"
+          name="q"
           onChange={(event) => {
             setValue(event.target.value)
             pusher.maybeExecute(event.target.value)

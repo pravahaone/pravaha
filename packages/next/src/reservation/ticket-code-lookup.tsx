@@ -23,6 +23,7 @@ export const TicketCodeLookup = ({
   const [code, setCode] = useState('')
   return (
     <form
+      method="post"
       className="flex flex-wrap items-end gap-3 text-sm"
       onSubmit={(event) => {
         event.preventDefault()

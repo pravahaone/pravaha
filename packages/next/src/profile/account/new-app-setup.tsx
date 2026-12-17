@@ -44,6 +44,7 @@ export const NewAppSetup = () => {
   return (
     <>
       <form
+        method="post"
         className="flex flex-col gap-3 rounded-lg border p-4"
         onSubmit={(event) => {
           event.preventDefault()

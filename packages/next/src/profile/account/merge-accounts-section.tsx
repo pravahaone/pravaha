@@ -46,6 +46,7 @@ export const MergeAccountsSection = () => {
       title={t('title')}
     >
       <form
+        method="post"
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()

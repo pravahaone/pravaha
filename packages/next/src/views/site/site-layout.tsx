@@ -41,7 +41,9 @@ import {
   loadPayload,
   loadPravahaConfig,
 } from '../shared/site'
+import { HOLD_FORMS_WITHOUT_METHOD } from './hold-forms-without-method'
 import { omitServerOnlyMessages } from './omit-server-only-messages'
+import { ReleaseFormHold } from './release-form-hold'
 
 /** The part of the site's frame its modules decide. */
 type SiteChrome = {
@@ -147,6 +149,10 @@ export async function SiteLayout({
       <body suppressHydrationWarning>
         {/* Its no-flash script is the first child of `<body>`. */}
         <ColorSchemeProvider>
+          <script
+            dangerouslySetInnerHTML={{ __html: HOLD_FORMS_WITHOUT_METHOD }}
+          />
+          <ReleaseFormHold />
           <RequestDefaults
             apiRoute={resolved.routes?.api}
             language={matchPayloadLanguage(

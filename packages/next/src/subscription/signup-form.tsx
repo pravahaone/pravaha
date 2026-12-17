@@ -101,7 +101,7 @@ export const NewsletterSignupForm = ({
   }
 
   return (
-    <form className="flex flex-col gap-4" onSubmit={submit}>
+    <form method="post" className="flex flex-col gap-4" onSubmit={submit}>
       <div className="flex flex-col gap-2">
         <Label htmlFor="newsletter-email">{t('email')}</Label>
         <Input

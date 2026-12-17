@@ -194,7 +194,11 @@ export const EditRegistrationPartyDialog = ({
         closeLabel={tDialog('close')}
         className="max-h-[85vh] overflow-y-auto sm:max-w-lg"
       >
-        <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <form
+          method="post"
+          className="flex flex-col gap-4"
+          onSubmit={handleSubmit}
+        >
           <DialogHeader>
             <DialogTitle>
               {choosesSessions ? t('title.registration') : t('title.guests')}

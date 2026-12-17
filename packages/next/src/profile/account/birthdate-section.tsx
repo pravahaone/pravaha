@@ -206,7 +206,7 @@ export const BirthdateSection = ({
   }
 
   return (
-    <form onSubmit={submit}>
+    <form method="post" onSubmit={submit}>
       <SettingsCard
         {...cardProps}
         footer={

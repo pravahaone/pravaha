@@ -121,7 +121,7 @@ export const NewsletterPreferencesSection = ({
   const unchanged = selected.slice().sort().join(',') === activeSlugsKey
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form method="post" onSubmit={handleSubmit}>
       <SettingsCard
         id="account-newsletter"
         title={t('title')}

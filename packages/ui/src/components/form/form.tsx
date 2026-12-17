@@ -238,7 +238,8 @@ const SubmitButton = ({
  * `required`, `type` and range stop the submit there. Then a submit clears
  * what the server refused last time, calls `beforeSubmit` (a notice from
  * the last submit goes), and runs the form's validators, then its
- * `onSubmit`.
+ * `onSubmit`. It posts unless told otherwise: sent by the browser before
+ * the page hydrates, its values stay out of the address.
  */
 const FormRoot = ({
   beforeSubmit,
@@ -249,6 +250,7 @@ const FormRoot = ({
   const form = useFormContext()
   return (
     <form
+      method="post"
       {...props}
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault()

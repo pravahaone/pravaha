@@ -298,6 +298,7 @@ export function CheckInList({
 
       <Section as="div" className="print:hidden">
         <form
+          method="post"
           className="flex flex-wrap items-end gap-3 text-sm"
           onSubmit={(event) => {
             event.preventDefault()

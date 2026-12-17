@@ -100,6 +100,7 @@ const PromoteEmailDialog = ({
     >
       <DialogBody closeLabel={tDialog('close')} className="sm:max-w-md">
         <form
+          method="post"
           onSubmit={(event) => {
             event.preventDefault()
             if (address && (password || !hasPassword)) promote.mutate(address)

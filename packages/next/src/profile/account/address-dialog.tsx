@@ -266,7 +266,7 @@ export const AddressDialog = ({
         </DialogTrigger>
       )}
       <DialogBody closeLabel={tDialog('close')} className="sm:max-w-md">
-        <form onSubmit={handleSubmit}>
+        <form method="post" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
               {editing ? t('editDialog.title') : t('add.title')}

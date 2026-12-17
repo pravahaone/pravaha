@@ -495,6 +495,7 @@ export function CheckInScreen({
             ) : null}
           </div>
           <form
+            method="post"
             className="mt-4 flex flex-wrap items-end gap-3 text-sm"
             onSubmit={(event) => {
               event.preventDefault()

@@ -209,6 +209,7 @@ const Invitations = () => {
       ) : null}
 
       <form
+        method="post"
         className="flex flex-col gap-3"
         onSubmit={(event) => {
           event.preventDefault()
