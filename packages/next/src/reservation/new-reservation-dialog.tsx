@@ -234,6 +234,10 @@ export const NewReservationDialog = ({
                   <field.SelectField
                     id="reservation-location"
                     label={t('location')}
+                    // Another house asks its own waiver.
+                    onValueChange={() =>
+                      form.setFieldValue('waiverAccepted', false)
+                    }
                     options={(locations ?? []).map((location) => ({
                       label: location.name,
                       value: String(location.id),
@@ -311,6 +315,7 @@ export const NewReservationDialog = ({
                       ? countNights(
                           parseDateTimeLocalInTimezone(values.checkIn, zone),
                           parseDateTimeLocalInTimezone(values.checkOut, zone),
+                          zone,
                         )
                       : 1
                   }

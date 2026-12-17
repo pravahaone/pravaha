@@ -38,7 +38,9 @@ export async function EventList({
           event.location && typeof event.location === 'object'
             ? event.location
             : null
-        const first = event.sessions?.[0]
+        // The earliest session's start, which the event keeps on every save;
+        // its sessions are in the order they were entered.
+        const start = event.startTime ?? event.sessions?.[0]?.startTime
         const { heldAt } = getEventVenue(event)
         return (
           <li className="flex flex-col gap-1" key={event.id}>
@@ -49,10 +51,10 @@ export async function EventList({
               {event.title}
             </Link>
             <span className="text-sm text-muted-foreground">
-              {first
+              {start
                 ? // On the venue's clock, named, wherever the page is rendered.
                   format.dateTime(
-                    new Date(first.startTime),
+                    new Date(start),
                     buildDateTimeFormatOptions(
                       {
                         dateStyle: 'medium',

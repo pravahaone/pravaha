@@ -432,7 +432,10 @@ export function CheckInList({
                     </Badge>
                   </td>
                   <td className="py-2 pe-3">
-                    {tt(`payment_${row.paymentStatus}` as never)}
+                    {/* A waitlisted guest owes nothing until a place is theirs. */}
+                    {row.status === 'waitlisted' && row.paymentStatus === 'due'
+                      ? null
+                      : tt(`payment_${row.paymentStatus}` as never)}
                     {row.owing > 0 ? (
                       <div className="text-muted-foreground">
                         {formatAmount(row.owing, row.currency, formatAs)}

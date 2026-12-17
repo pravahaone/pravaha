@@ -455,7 +455,11 @@ const RegistrationsContent = ({
                     // none.
                     key={events ? 'loaded' : 'loading'}
                     label={t('form.event')}
-                    onValueChange={() => form.setFieldValue('sessionIds', [])}
+                    // Another event asks its own sessions and its own waiver.
+                    onValueChange={() => {
+                      form.setFieldValue('sessionIds', [])
+                      form.setFieldValue('waiverAccepted', false)
+                    }}
                     options={(events ?? []).map((eventOption) => ({
                       label: `${eventOption.title}${
                         eventOption.location

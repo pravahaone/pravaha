@@ -61,6 +61,7 @@ const partyFromRegistration = (
     gender: member.gender ?? '',
     id: member.id ?? null,
     name: member.name ?? '',
+    needsBed: Boolean(member.needsBed),
   }))
 
 const sessionsFromRegistration = (
@@ -118,6 +119,9 @@ export const EditRegistrationPartyDialog = ({
     event?.attendance === 'any-sessions' && event.sessions.length > 1
   const names = event ? shouldAskPartyNames(event) : true
   const lodging = (event?.lodging?.offer ?? 'none') !== 'none'
+  // Only an event in hand can say it has no lodging; without one, each
+  // guest's bed and gender go back as the registration holds them.
+  const bedsKept = lodging || !event
 
   const addPartyMember = () => {
     setParty((current) => [...current, { ageGroup: '', gender: '', name: '' }])
@@ -150,9 +154,11 @@ export const EditRegistrationPartyDialog = ({
         party: party.map((member) => ({
           account: getId(member.account) ?? null,
           ageGroup: member.ageGroup,
-          gender: (lodging && member.gender) || undefined,
+          gender: (bedsKept && member.gender) || undefined,
           id: member.id ?? undefined,
           name: names ? member.name : undefined,
+          // Not asked here: each guest keeps the bed the registration holds.
+          needsBed: bedsKept && Boolean(member.needsBed),
         })),
         ...(choosesSessions ? { sessionIds: sessions } : {}),
       })

@@ -121,8 +121,12 @@ export async function Ticket({
   const holds =
     registration.status === 'confirmed' || registration.status === 'attended'
   const payment = registration.payment
+  // A waitlisted guest owes nothing until a place is theirs: the price is
+  // not shown as due, nor at all while nothing of it was paid.
+  const owesNothingYet =
+    registration.status === 'waitlisted' && !(payment?.amountPaid ?? 0)
   const amount =
-    payment?.amountAgreed && payment.amountAgreed > 0
+    payment?.amountAgreed && payment.amountAgreed > 0 && !owesNothingYet
       ? formatAmount(
           payment.amountAgreed,
           payment.currency ?? currency,

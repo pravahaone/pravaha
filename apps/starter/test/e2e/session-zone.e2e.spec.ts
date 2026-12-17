@@ -107,4 +107,79 @@ test.describe('a session in the panel', () => {
     expect(saved.sessions[0]!.startTime).toBe('2027-11-02T00:00:00.000Z')
     expect(saved.sessions[0]!.startTime_tz).toBe('America/Chicago')
   })
+
+  test("a session added in the panel keeps the clock time typed, on its place's clock", async ({
+    context,
+    page,
+  }) => {
+    payload = await getPayloadClient()
+    const stamp = Date.now()
+    const location = await payload.create({
+      collection: 'locations',
+      data: {
+        name: `Lake Hall ${stamp}`,
+        slug: `lake-hall-${stamp}`,
+        timezone: 'America/Chicago',
+      } as never,
+      overrideAccess: true,
+    })
+    made.push({ collection: 'locations', id: location.id })
+    const event = await payload.create({
+      collection: 'events',
+      data: {
+        _status: 'published',
+        attendance: 'any-sessions',
+        location: location.id,
+        sessions: [
+          {
+            capacity: 5,
+            endTime: '2027-12-01T02:00:00.000Z',
+            startTime: '2027-12-01T00:00:00.000Z',
+          },
+        ],
+        slug: `lake-${stamp}`,
+        title: `Lake ${stamp}`,
+      } as never,
+      overrideAccess: true,
+    })
+    made.push({ collection: 'events', id: event.id })
+
+    await auth.signInAsAdmin(context)
+    await page.goto(`/admin/collections/events/${event.id}`)
+    const sessionsTab = page.getByRole('tab', { name: 'Sessions' })
+    const add = page.getByRole('button', { name: 'Add Session' }).first()
+    await expect(async () => {
+      if ((await sessionsTab.getAttribute('aria-selected')) !== 'true') {
+        await sessionsTab.click()
+      }
+      await expect(add).toBeVisible({ timeout: 2_000 })
+    }).toPass({ timeout: 30_000 })
+    await add.click()
+    for (const [id, typed] of [
+      ['date-input-sessions__1__startTime', 'December 2, 2027 10:00 AM'],
+      ['date-input-sessions__1__endTime', 'December 2, 2027 11:00 AM'],
+    ] as const) {
+      const input = page.locator(`#${id}`)
+      await input.click()
+      await input.fill(typed)
+      await page.keyboard.press('Enter')
+    }
+    await page.locator('#field-sessions__1__capacity').fill('5')
+    await page.locator('#action-save').click()
+    await expect(page.locator('.payload-toast-container')).toContainText(
+      /success/i,
+    )
+
+    const saved = (await payload.findByID({
+      collection: 'events',
+      depth: 0,
+      id: event.id,
+      overrideAccess: true,
+    })) as unknown as {
+      sessions: { startTime: string; startTime_tz: string }[]
+    }
+    // 10:00 in Chicago, not on the London browser's clock.
+    expect(saved.sessions[1]!.startTime).toBe('2027-12-02T16:00:00.000Z')
+    expect(saved.sessions[1]!.startTime_tz).toBe('America/Chicago')
+  })
 })

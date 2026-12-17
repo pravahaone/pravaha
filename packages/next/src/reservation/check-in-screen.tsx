@@ -616,8 +616,11 @@ export function CheckInScreen({
                 registration.payment.paid,
                 registration.payment.currency,
                 formatAs,
-              )}{' '}
-              · {tt(`payment_${registration.payment.status}` as never)}
+              )}
+              {registration.status === 'waitlisted' &&
+              registration.payment.status === 'due'
+                ? null
+                : ` · ${tt(`payment_${registration.payment.status}` as never)}`}
             </dd>
             {registration.payment.entries.length > 0 ? (
               <>
