@@ -5,9 +5,10 @@ import { expect, test } from './fixtures/test'
 /**
  * What is outstanding on an account, told one way in three places: the box
  * above every account page, the number on the header's avatar, and the
- * reminder outside the account area. A fresh member has three optional steps
- * open (a name, a passkey, two-factor sign-in) and nothing required of
- * them.
+ * reminder outside the account area. A fresh member has four optional steps
+ * open (another address, a passkey, two-factor sign-in, a name) and nothing
+ * required of them. The server reads the steps once, so every surface names
+ * the same first open one.
  */
 test.describe('account nudges', () => {
   const auth = new AuthFixtures()
@@ -26,11 +27,11 @@ test.describe('account nudges', () => {
     // Another tab's page: the card is there, folded to its heading.
     await page.goto('/en/account/orders')
     const card = page.locator('#account-checklist')
-    await expect(card.getByText('0 of 3 done')).toBeVisible()
+    await expect(card.getByText('0 of 4 done')).toBeVisible()
     await expect(card.getByText('Add a passkey')).toBeHidden()
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('3')
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('4')
     await expect(
-      page.getByRole('button', { name: /^Your account, 3 things to do/ }),
+      page.getByRole('button', { name: /^Your account, 4 things to do/ }),
     ).toBeVisible()
 
     // The box is the reminder here; no toast repeats it.
@@ -39,7 +40,7 @@ test.describe('account nudges', () => {
     // Unfolded, every step is listed, and an action on another tab's target
     // is a link there.
     await card.getByRole('button', { name: 'Show steps' }).click()
-    await expect(card.getByRole('listitem')).toHaveCount(3)
+    await expect(card.getByRole('listitem')).toHaveCount(4)
     // (`Button` rendering a link keeps the button role.)
     await expect(
       card.locator('a', { hasText: 'Add your name' }),
@@ -63,12 +64,12 @@ test.describe('account nudges', () => {
     await profile.getByLabel(/^Last name/).fill('Lovelace')
     await profile.getByRole('button', { name: 'Save changes' }).click()
 
-    await expect(card.getByText('1 of 3 done')).toBeVisible()
+    await expect(card.getByText('1 of 4 done')).toBeVisible()
     await expect(
       card.getByRole('img', { exact: true, name: 'Done' }),
     ).toHaveCount(1)
-    await expect(card.getByRole('listitem')).toHaveCount(3)
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('2')
+    await expect(card.getByRole('listitem')).toHaveCount(4)
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('3')
   })
 
   test('the name step goes to the profile card, where the name parts and the name shown are saved', async ({
@@ -96,7 +97,7 @@ test.describe('account nudges', () => {
     const details = page.locator('#account-details')
     await expect(details.getByText('E2E fixture user')).toBeVisible()
     await expect(details.getByText('(she/her)')).toBeVisible()
-    await expect(card.getByText('1 of 3 done')).toBeVisible()
+    await expect(card.getByText('1 of 4 done')).toBeVisible()
 
     // The name shown is the member's own, family name first if they write it
     // so.
@@ -111,6 +112,98 @@ test.describe('account nudges', () => {
     await expect(details.getByText('(she/her)')).toHaveCount(0)
   })
 
+  test('every surface names the same first open step, and moves on when it is done', async ({
+    context,
+    page,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    // What each surface shows for the step the server answers first: the
+    // reminder outside the account area, the avatar menu's row, and the
+    // first open row of the box on the account pages.
+    const expectEverySurfaceNames = async (step: {
+      action: string
+      href: string
+      id: string
+      title: string
+    }) => {
+      const answer = await page.request.get(
+        '/api/users/optional-steps?locale=en',
+      )
+      expect(
+        ((await answer.json()) as { firstOpen: { href: string; id: string } })
+          .firstOpen,
+      ).toMatchObject({ href: step.href, id: step.id })
+
+      // A new browser session, so the reminder speaks again.
+      await page.goto('/en')
+      await page.evaluate(() => sessionStorage.clear())
+      await page.goto('/en')
+      const toast = page
+        .locator('[data-sonner-toast]')
+        .filter({ hasText: step.title })
+      await expect(toast).toBeVisible()
+      await expect(
+        toast.getByRole('button', { exact: true, name: step.action }),
+      ).toBeVisible()
+
+      await page.getByRole('button', { name: /^Your account/ }).click()
+      await expect(
+        page.getByRole('menuitem', { name: new RegExp(`^${step.title}`) }),
+      ).toHaveAttribute('href', step.href)
+      await page.keyboard.press('Escape')
+
+      // The reminder's button goes to the step itself.
+      await toast
+        .getByRole('button', { exact: true, name: step.action })
+        .click()
+      await expect(page).toHaveURL(new RegExp(`${step.href.split('#')[0]}`))
+
+      await page.goto('/en/account')
+      const card = page.locator('#account-checklist')
+      const firstOpen = card
+        .getByRole('listitem')
+        .filter({ has: page.getByRole('img', { name: 'Not done yet' }) })
+        .first()
+      await expect(firstOpen).toContainText(step.title)
+    }
+
+    await expectEverySurfaceNames({
+      action: 'Add an address',
+      href: '/en/account#account-emails-add',
+      id: 'another-address',
+      title: 'Add another address of yours',
+    })
+
+    // The step done: the account holds a second address.
+    const payload = await getPayloadClient()
+    const member = await payload.findByID({
+      collection: 'users',
+      depth: 0,
+      id: user.id,
+      overrideAccess: true,
+    })
+    await payload.update({
+      collection: 'users',
+      data: {
+        emails: [
+          ...(member.emails ?? []),
+          { address: `second-${user.email}`, isPrimary: false },
+        ],
+      },
+      id: user.id,
+      overrideAccess: true,
+    })
+
+    await expectEverySurfaceNames({
+      action: 'Add a passkey',
+      href: '/en/account/security#account-passkeys',
+      id: 'passkey',
+      title: 'Add a passkey',
+    })
+  })
+
   test('outside the account area one toast reminds, and can be told to stop', async ({
     context,
     page,
@@ -121,10 +214,10 @@ test.describe('account nudges', () => {
     await page.goto('/en')
     const toast = page
       .locator('[data-sonner-toast]')
-      .filter({ hasText: 'Finish setting up your profile' })
+      .filter({ hasText: 'Add another address of yours' })
     await expect(toast).toBeVisible()
-    await expect(toast.getByText('3 optional steps left')).toBeVisible()
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('3')
+    await expect(toast.getByText('4 optional steps left')).toBeVisible()
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('4')
 
     await toast.getByRole('button', { name: 'Do not remind me' }).click()
     await expect(toast).toBeHidden()
@@ -138,7 +231,30 @@ test.describe('account nudges', () => {
       card.getByText('Reminders about these steps are off.'),
     ).toBeVisible()
     await card.getByRole('button', { name: 'Remind me again' }).click()
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('3')
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('4')
+  })
+
+  test('a page in the sign-in frame shows no reminder; the next page does', async ({
+    context,
+    page,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+
+    await page.goto('/en/auth/which-address')
+    await expect(
+      page.getByRole('heading', { name: 'Which address did I use?' }),
+    ).toBeVisible()
+    // Longer than the reminder waits before it shows.
+    await page.waitForTimeout(4000)
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+
+    await page.goto('/en')
+    await expect(
+      page
+        .locator('[data-sonner-toast]')
+        .filter({ hasText: 'Add another address of yours' }),
+    ).toBeVisible()
   })
 
   test('changed terms are asked for on every account page and always count', async ({
@@ -160,7 +276,7 @@ test.describe('account nudges', () => {
       .getByRole('alert')
       .filter({ hasText: 'Our terms have changed' })
     await expect(notice).toBeVisible()
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('4')
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('5')
 
     // Turning the optional reminders off leaves what is required counted.
     const card = page.locator('#account-checklist')
@@ -192,6 +308,6 @@ test.describe('account nudges', () => {
     await expect(badges.getByRole('listitem')).toHaveCount(1)
 
     // The header's avatar counts things to do and carries nothing else.
-    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('3')
+    await expect(page.locator('[data-slot=avatar-badge]')).toHaveText('4')
   })
 })

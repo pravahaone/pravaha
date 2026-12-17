@@ -9,22 +9,23 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useLocale } from 'next-intl'
 
 import { readStored, writeStored } from '@pravahaone/core/api'
 import {
   useCurrentUser,
-  useEnrollmentEligibility,
+  useOptionalSteps,
 } from '@pravahaone/payload-profile/client/react'
 import {
+  buildOptionalSteps,
   countOutstandingNudges,
   getEarnedProfileBadges,
-  getProfileEnrichmentChecklist,
   needsTermsAcceptance,
   buildNudgeRemindersKey,
   parseNudgeReminders,
   PROFILE_BADGES,
-  PROFILE_ENRICHMENT_ITEMS,
   type NudgeReminders,
+  type OptionalStep,
   type ProfileBadge,
   type ProfileBadgeContext,
   type ProfileEnrichmentContext,
@@ -39,8 +40,16 @@ type AccountNudges = {
    * The badges the member has earned, each with its messages' arguments.
    */
   badges: { badge: ProfileBadge; values: Record<string, number | string> }[]
-  /** The optional steps this member is eligible for, done and not. */
+  /**
+   * The optional steps this member is eligible for, done and not, in the
+   * one order every surface shows.
+   */
   checklist: { complete: boolean; item: ProfileEnrichmentItem }[]
+  /**
+   * The first step still open, which the avatar menu, the reminder and the
+   * welcome mail all name; null once every step is done.
+   */
+  firstOpen: null | OptionalStep
   /** The language their preference was reset from, when it was. */
   localeResetFrom: null | string
   /** Whether the published terms are a version they have not accepted. */
@@ -61,19 +70,32 @@ type AccountNudges = {
 
 const NudgesContext = createContext<AccountNudges | null>(null)
 
+/** A step as the checklist's rows carry it, its answers already given. */
+const toItem = (step: OptionalStep): ProfileEnrichmentItem => ({
+  id: step.id,
+  title: step.title,
+  description: step.description,
+  actionLabel: step.actionLabel,
+  ...(step.targetId ? { targetId: step.targetId } : { href: () => step.href }),
+  isComplete: () => step.complete,
+  isEligible: () => true,
+})
+
 /**
  * One reading of what is outstanding on the signed-in member's account, for
  * everything that shows it: the number on the header's avatar, the box on
  * the account pages and the reminder outside them, so the three agree.
  * Mount it once around the site header and the pages.
  *
- * Other modules add checklist items and the facts they depend on:
- * `useModules` runs as a hook with the signed-in member (null while
- * loading) and returns facts keyed by module (`{ donation: { hasDonated }
- * }`), which an item's `isEligible` and a `ProfileBadge` read from
- * `ctx.modules`. The facts cost requests and this is mounted on every page,
- * so they wait for the browser to be idle and are made once per page load,
- * not per navigation.
+ * The optional steps are the server's answer (`useOptionalSteps`), the one
+ * a mail and an app read too, so every surface names the same first open
+ * step. Other modules add checklist items and the facts they depend on,
+ * which follow the server's rows in the order given: `useModules` runs as a
+ * hook with the signed-in member (null while loading) and returns facts
+ * keyed by module (`{ donation: { hasDonated } }`), which an item's
+ * `isEligible` and a `ProfileBadge` read from `ctx.modules`. The reads cost
+ * requests and this is mounted on every page, so they wait for the browser
+ * to be idle and are made once per page load, not per navigation.
  */
 export const AccountNudgesProvider = ({
   badges = [],
@@ -90,9 +112,11 @@ export const AccountNudgesProvider = ({
   useModules?: (user: null | User) => ProfileEnrichmentContext['modules']
 }) => {
   const { user } = useCurrentUser()
+  const locale = useLocale()
   const idle = useIdle()
   const asked = idle ? user : null
-  const { eligibility } = useEnrollmentEligibility(asked)
+  const { steps: answer } = useOptionalSteps(asked, locale)
+  const eligibility = answer?.eligibility ?? null
   const modules = useModules?.(asked)
   const [reminders, setRemindersState] = useState<NudgeReminders>({
     mode: 'on',
@@ -126,12 +150,23 @@ export const AccountNudgesProvider = ({
   )
 
   const value = useMemo<AccountNudges>(() => {
-    const checklist = user
-      ? getProfileEnrichmentChecklist(
-          { eligibility, modules: modules ?? {}, user },
-          [...PROFILE_ENRICHMENT_ITEMS, ...items],
-        )
-      : []
+    // Nothing until the server has answered: a list that grew a moment
+    // later would name one first step and then another.
+    const steps =
+      user && answer
+        ? [
+            ...answer.steps,
+            ...buildOptionalSteps(
+              { eligibility, modules: modules ?? {}, user },
+              locale,
+              items,
+            ).steps,
+          ]
+        : []
+    const checklist = steps.map((step) => ({
+      complete: step.complete,
+      item: toItem(step),
+    }))
     const openOptional = checklist.filter((row) => !row.complete).length
     const badgeContext: null | ProfileBadgeContext = user
       ? {
@@ -158,6 +193,7 @@ export const AccountNudgesProvider = ({
           }))
         : [],
       checklist,
+      firstOpen: steps.find((step) => !step.complete) ?? null,
       localeResetFrom,
       needsTerms,
       openOptional,
@@ -168,14 +204,16 @@ export const AccountNudgesProvider = ({
       }),
       reminders,
       setReminders,
-      settled: Boolean(user) && eligibility !== null,
+      settled: Boolean(user) && answer !== undefined,
       user,
     }
   }, [
+    answer,
     badges,
     currentTermsVersion,
     eligibility,
     items,
+    locale,
     modules,
     reminders,
     setReminders,

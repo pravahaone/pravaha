@@ -29,7 +29,8 @@ const STEPS_TOAST = 'account-nudges-steps'
  * avatar's number points at it.
  *
  * What is required (changed terms, a reset language) is always said. The
- * optional steps share one toast with two ways out: "remind me later" for a
+ * optional steps share one toast, which names the first open one and goes
+ * to it, with two ways out: "remind me later" for a
  * week, "don't remind me" for good (`NudgeReminders`); closing it means
  * "not now", until the next session.
  *
@@ -47,7 +48,9 @@ export const AccountNudgeToasts = ({
   locales: readonly SiteLocale[]
 }) => {
   const t = useTranslations('profile.nudges.reminder')
+  const tStep = useTranslations()
   const {
+    firstOpen,
     localeResetFrom,
     needsTerms,
     openOptional,
@@ -96,11 +99,13 @@ export const AccountNudgeToasts = ({
       })
     }
 
-    if (openOptional > 0 && shouldShowReminder(reminders, Date.now())) {
-      toast(t('steps.title'), {
+    // The first open step by its own name and action, as the avatar menu
+    // and the welcome mail name it; its button goes to it.
+    if (firstOpen && shouldShowReminder(reminders, Date.now())) {
+      toast(tStep(firstOpen.title as Parameters<typeof tStep>[0]), {
         action: {
-          label: t('steps.action'),
-          onClick: goTo(accountArea),
+          label: tStep(firstOpen.actionLabel as Parameters<typeof tStep>[0]),
+          onClick: goTo(firstOpen.href),
         },
         description: (
           <>

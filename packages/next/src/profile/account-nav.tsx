@@ -66,7 +66,7 @@ export const AccountNav = ({
   const { isLoading, user } = useCurrentUser()
 
   // The same reading the account pages show, so the counts agree.
-  const { localeResetFrom, needsTerms, openOptional, outstanding } =
+  const { firstOpen, localeResetFrom, needsTerms, openOptional, outstanding } =
     useAccountNudges()
 
   if (isLoading) {
@@ -185,14 +185,14 @@ export const AccountNav = ({
           </>
         )}
 
-        {openOptional > 0 && (
+        {firstOpen && (
           <>
             <Separator />
             <Item
-              href={`/${locale}/account#account-checklist`}
+              href={firstOpen.href}
               icon={<ListChecks className="size-4" />}
             >
-              {t('profile.menu.finishProfile')}
+              {t(firstOpen.title as Parameters<typeof t>[0])}
               <Badge className="ms-auto tabular-nums" variant="secondary">
                 {openOptional}
               </Badge>

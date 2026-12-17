@@ -81,6 +81,7 @@
   "collections.user-merge-requests POST /:id/execute": "profile.mergeUsers",
   "collections.users GET /account-deletion-impact": "signed-in",
   "collections.users GET /export-data": "signed-in",
+  "collections.users GET /optional-steps": "signed-in",
   "collections.users GET /related-people": "signed-in",
   "collections.users POST /:id/erase": "profile.eraseUsers",
   "collections.users POST /:id/memorialize": "profile.memorializeUsers",
