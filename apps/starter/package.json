@@ -18,7 +18,7 @@
     "check:types": "rm -rf .next/types .next/dev/types && cross-env NODE_OPTIONS=--no-deprecation next typegen && tsc --noEmit",
     "check:types:generated": "pnpm run payload types:check",
     "clean": "rm -rf .next node_modules/.cache tsconfig.tsbuildinfo test-results playwright-report coverage",
-    "dev": "node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "dev": "node scripts/copy-maplibre-worker.mjs && cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "dev:logged": "node scripts/copy-maplibre-worker.mjs && mkdir -p logs && cross-env NODE_OPTIONS=--no-deprecation next dev 2>&1 | tee logs/dev-server.log",
     "dev:prod": "pnpm clean && pnpm build && pnpm start",
     "generate:db-schema": "cross-env NODE_OPTIONS=--no-deprecation payload generate:db-schema",

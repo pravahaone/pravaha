@@ -89,7 +89,7 @@
   "collections.users POST /:id/resend-verification": "profile.writeUserRecords",
   "collections.users POST /accept-terms": "signed-in",
   "collections.users POST /answer-relationship-invitation": "signed-in",
-  "collections.users POST /cancel-account-deletion": "token",
+  "collections.users POST /cancel-account-deletion": "signed-in",
   "collections.users POST /cancel-add-email": "signed-in",
   "collections.users POST /cancel-relationship-invitation": "signed-in",
   "collections.users POST /confirm-account-deletion": "token",

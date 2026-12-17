@@ -1,7 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
 import type {
-  BasePayload,
   CollectionSlug,
   File,
   Payload,
@@ -11,11 +10,11 @@ import type {
 
 import { getPravahaConfig } from '@pravahaone/core/plugin'
 import { getMainLocation } from '@pravahaone/payload-location'
-import { getAuth } from '@pravahaone/payload-profile/auth'
 
 import { buildContactForm as contactFormData } from './build-contact-form'
 import { buildHomePage } from './build-home-page'
 import { buildContactPage as contactPageData } from './contact-page'
+import { seedDemoDonor } from './demo-donor'
 import { image1 } from './image-1'
 import { image2 } from './image-2'
 import { imageHero1 } from './image-hero-1'
@@ -196,95 +195,7 @@ export const seed = async ({
 
   payload.logger.info(`Seeding donor account and donations...`)
 
-  // Through Better Auth's sign-up, since `payload.create` cannot write
-  // `accounts`; `example.com` is reserved, so no mail goes out.
-  await payload.delete({
-    collection: 'users',
-    depth: 0,
-    where: { email: { equals: 'demo-donor@example.com' } },
-    overrideAccess: true,
-  })
-
-  const auth = getAuth(payload as BasePayload)
-
-  await auth.api.signUpEmail({
-    body: {
-      email: 'demo-donor@example.com',
-      name: 'Demo Donor',
-      // Not a secret, nor shaped like one: it lives only in a seed database.
-      password: 'seed-fixture-password-not-real',
-    },
-  })
-
-  const demoDonor = await payload.findOne({
-    collection: 'users',
-    depth: 0,
-    overrideAccess: true,
-    where: { email: { equals: 'demo-donor@example.com' } },
-  })
-
-  if (!demoDonor) {
-    throw new Error('Seed: signUpEmail did not create demo-donor@example.com.')
-  }
-
-  // Verified directly: a data fixture, not a test of the verification flow.
-  await payload.update({
-    collection: 'users',
-    id: demoDonor.id,
-    data: { emailVerified: true },
-    depth: 0,
-    overrideAccess: true,
-    req,
-  })
-
-  // Two donations this calendar year, so the annual letter lists more than
-  // one; `externalReference` is the fixture's idempotency key.
-  await payload.delete({
-    collection: 'donations',
-    depth: 0,
-    where: {
-      externalReference: {
-        in: ['seed-fixture-donation-1', 'seed-fixture-donation-2'],
-      },
-    },
-    overrideAccess: true,
-  })
-
-  await payload.create({
-    collection: 'donations',
-    data: {
-      amount: 5000,
-      currency: 'usd',
-      donatedAt: new Date().toISOString(),
-      donor: demoDonor.id,
-      email: demoDonor.email,
-      externalReference: 'seed-fixture-donation-1',
-      location: mainLocation.id,
-      method: 'check',
-      status: 'completed',
-    },
-    depth: 0,
-    req,
-    overrideAccess: true,
-  })
-
-  await payload.create({
-    collection: 'donations',
-    data: {
-      amount: 2500,
-      currency: 'usd',
-      donatedAt: new Date().toISOString(),
-      donor: demoDonor.id,
-      email: demoDonor.email,
-      externalReference: 'seed-fixture-donation-2',
-      location: mainLocation.id,
-      method: 'zelle',
-      status: 'completed',
-    },
-    depth: 0,
-    req,
-    overrideAccess: true,
-  })
+  await seedDemoDonor(payload, req, mainLocation.id)
 
   payload.logger.info(`Seeding tags...`)
 
@@ -587,11 +498,15 @@ export const seed = async ({
 
   payload.logger.info('Seeded database successfully!')
 
-  payload.logger.warn(
-    '⚠ Restart the dev server and clear its cache, or the site will render ' +
-      'STALE data: `rm -rf .next && pnpm dev`. Seed writes cannot revalidate ' +
-      '(no request context), so nothing purged the cache.',
-  )
+  // A development run's advice: a new site's first load in production, with
+  // the seed switch set, has no dev server to restart.
+  if (process.env.NODE_ENV !== 'production') {
+    payload.logger.warn(
+      '⚠ Restart the dev server and clear its cache, or the site will render ' +
+        'STALE data: `rm -rf .next && pnpm dev`. Seed writes cannot ' +
+        'revalidate (no request context), so nothing purged the cache.',
+    )
+  }
 }
 
 /** Reads an image committed beside the seed, so seeding needs no network. */
