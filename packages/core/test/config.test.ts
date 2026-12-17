@@ -62,6 +62,16 @@ describe('defineConfig', () => {
     expect(code).toBe('en')
   })
 
+  it('restricts the color scheme as Payload’s `admin.theme` does, every one allowed unless the site names one', () => {
+    expect(defineConfig({ site }).theme.scheme).toBeUndefined()
+    expect(defineConfig({ site, theme: { scheme: 'dark' } }).theme.scheme).toBe(
+      'dark',
+    )
+    expect(() =>
+      defineConfig({ site, theme: { scheme: 'system' as never } }),
+    ).toThrow(/theme\.scheme/)
+  })
+
   it('rejects a defaultLocale that is not configured', () => {
     expect(() =>
       defineConfig({ site: { ...site, defaultLocale: 'fr' } }),

@@ -126,8 +126,7 @@ export const recordGrantChanges: CollectionAfterChangeHook<
 
 /**
  * Ends every grant of an account being erased or memorialized, so it keeps
- * no staff access; `recordGrantChanges` then records it. An erased account
- * also loses the color scheme the platform keeps for it.
+ * no staff access; `recordGrantChanges` then records it.
  */
 export const endGrantsOnClosure: CollectionBeforeChangeHook<TypeWithID> = ({
   data,
@@ -141,6 +140,7 @@ export const endGrantsOnClosure: CollectionBeforeChangeHook<TypeWithID> = ({
   if (closing('erasedAt')) {
     ;((req.context.erasedAlso ??= []) as string[]).push('every role ended')
   }
-  if (closing('erasedAt')) return { ...data, grants: [], theme: null }
-  return closing('memorializedAt') ? { ...data, grants: [] } : data
+  return closing('erasedAt') || closing('memorializedAt')
+    ? { ...data, grants: [] }
+    : data
 }

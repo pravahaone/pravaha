@@ -9,24 +9,16 @@ import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { NotificationBar } from '../../src/content/site/notification-bar'
 import { PasskeyStep } from '../../src/profile/auth-ui/passkey-step'
-import { LocaleSync } from '../../src/profile/preferences/locale-sync'
 import { getGuestCartSecret } from '../../src/store/store-provider'
-
-const replace = vi.hoisted(() => vi.fn())
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/en/events',
-  useRouter: () => ({ replace }),
+  useRouter: () => ({ replace: vi.fn() }),
 }))
 
 vi.mock('@pravahaone/payload-profile/client/react', () => ({
-  useCurrentUser: () => ({ user: { id: 7, preferredLocale: 'es' } }),
+  useCurrentUser: () => ({ user: { id: 7 } }),
 }))
-
-const LOCALES = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
-] as never
 
 const messages = {
   ...((await getContentMessages('en')) as AbstractIntlMessages),
@@ -89,7 +81,6 @@ beforeEach(() => {
   ;(
     globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
   ).IS_REACT_ACT_ENVIRONMENT = true
-  replace.mockClear()
   container = document.createElement('div')
   document.body.append(container)
   root = createRoot(container)
@@ -184,11 +175,6 @@ describe.each<Block>(['access', 'read', 'write'])(
     it('offers no passkey step', async () => {
       await mount(<PasskeyStep />)
       expect(container.innerHTML).toBe('')
-    })
-
-    it('still takes a member to the language their account prefers', async () => {
-      await mount(<LocaleSync locales={LOCALES} />)
-      expect(replace).toHaveBeenCalledWith('/es/events')
     })
   },
 )

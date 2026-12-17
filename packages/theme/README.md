@@ -48,8 +48,9 @@ result on `<html>`, and the CSS reads only these attributes:
 ></html>
 ```
 
-`data-theme` is the visitor's choice. `ColorSchemeProvider` writes it
-before the first paint and keeps it in `localStorage`, and
+`data-theme` is the visitor's choice, or the one scheme the site allows
+(its `scheme`, `all` by default). `ColorSchemeProvider` writes it before
+the first paint and keeps the choice in `localStorage`, and
 `useColorScheme()` drives the switch. Without it, the palette's CSS follows
 `prefers-color-scheme`. A section with the `dark` or `light` class takes
 that scheme whatever the page's, as shadcn does.

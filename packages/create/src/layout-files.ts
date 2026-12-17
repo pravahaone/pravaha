@@ -162,11 +162,15 @@ import payloadConfig from '@payload-config'
 
 import { getAccountNav } from '@pravahaone/core/plugin'
 import { SiteHeader } from '@pravahaone/next/content'
-import { AccountNav, PreferencesMenu } from '@pravahaone/next/profile'
+import {
+  AccountNav,
+  LanguageMenu,
+  SchemeMenu,
+} from '@pravahaone/next/profile'
 ${store ? "import { StoreLink } from '@pravahaone/next/store'\n" : ''}
 import { Logo } from './logo'
 
-${formatDocComment(`The site header: the content module's shell, with this site's mark and controls in its slots. Preferences${store ? ' and the store link render' : ' render'} twice, in the bar at \`xl\` and up and in the drawer below, so each slot carries its own instance.`)}
+${formatDocComment(`The site header: the content module's shell, with this site's mark and controls in its slots. The language and light or dark controls${store ? ' and the store link' : ''} render twice, in the bar at \`xl\` and up and in the drawer below, so each slot carries its own instance.`)}
 export async function Header({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'content.nav' })
   const [headerData, metaData, config] = await Promise.all([
@@ -187,7 +191,8 @@ export async function Header({ locale }: { locale: Locale }) {
       data={headerData}
       drawerUtilities={
         <>
-          <PreferencesMenu locales={pravaha.site.locales} />
+          <LanguageMenu locales={pravaha.site.locales} />
+          <SchemeMenu />
 ${store ? '          <StoreLink locale={locale} />\n' : ''}        </>
       }
       locale={locale}
@@ -201,10 +206,11 @@ ${store ? '          <StoreLink locale={locale} />\n' : ''}        </>
       }
       utilities={
         <>
-          <PreferencesMenu
+          <LanguageMenu
             className="hidden xl:flex"
             locales={pravaha.site.locales}
           />
+          <SchemeMenu className="hidden xl:flex" />
 ${store ? '          <StoreLink className="hidden xl:flex" locale={locale} />\n' : ''}        </>
       }
     />

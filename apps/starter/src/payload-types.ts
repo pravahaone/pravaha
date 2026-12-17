@@ -1036,9 +1036,6 @@ export interface User {
    * The name shown for this person. It is built from the name parts until the person sets their own on their account page. Better Auth requires this field and writes it directly on social sign-up, which is why it is stored rather than virtual.
    */
   name?: string | null;
-  /**
-   * Which language they prefer to browse the site in. Unset means auto-detect from the browser.
-   */
   preferredLocale?: string | null;
   /**
    * IANA timezone identifier, e.g. "Asia/Tokyo". Unset means auto-detect from the browser. Used for date and time display.
@@ -1478,10 +1475,6 @@ export interface User {
    * Where one-time codes for the second factor are sent. SMS is weaker than an authenticator app (SIM swap); offered so a member with no authenticator still has a second factor.
    */
   twoFactorOtpChannel?: ('email' | 'sms') | null;
-  /**
-   * Which theme they prefer: system, light or dark. Never a signup default.
-   */
-  theme?: ('system' | 'light' | 'dark') | null;
   email: string;
   /**
    * Set by Better Auth when the address is confirmed, or by the provider on social sign-in.
@@ -10632,7 +10625,6 @@ export interface UsersSelect<T extends boolean = true> {
   deviceTimezone?: T;
   localeResetFrom?: T;
   twoFactorOtpChannel?: T;
-  theme?: T;
   email?: T;
   emailVerified?: T;
   twoFactorEnabled?: T;

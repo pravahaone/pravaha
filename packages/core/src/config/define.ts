@@ -1,7 +1,7 @@
 import * as z from 'zod/mini'
 
 import { isZoneName } from '@pravahaone/shared'
-import { IDENTITIES, PALETTES } from '@pravahaone/theme'
+import { COLOR_SCHEME_SETTINGS, IDENTITIES, PALETTES } from '@pravahaone/theme'
 
 import { COUNTRY_CODES } from '../lib/countries'
 
@@ -145,6 +145,13 @@ const declaredIdentitySchema = z.strictObject({
 
 const themeSchema = z
   .strictObject({
+    /**
+     * The color schemes the site allows, as Payload's `admin.theme` sets them
+     * for the admin panel. With `'all'` the visitor chooses; with `'light'` or
+     * `'dark'` the site shows only that scheme.
+     * @default 'all'
+     */
+    scheme: z.optional(z.enum(COLOR_SCHEME_SETTINGS)),
     /**
      * The identity (type, shape and rhythm), a shipped one or a declared one.
      * Unset, the platform default.

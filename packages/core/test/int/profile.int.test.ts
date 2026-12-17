@@ -361,7 +361,9 @@ describe('who changes a person’s record, and keeps records about them', () => 
   })
 
   it('lets a registrar correct what is on the edit list, and nothing that proves who the person is', async () => {
-    const person = await account('corrected', { theme: 'light' })
+    const person = await account('corrected', {
+      deviceTimezone: 'Europe/London',
+    })
     const registrar = await account('registrar', {}, ['profile:registrar'])
     await payload.update({
       collection: 'users',
@@ -372,7 +374,7 @@ describe('who changes a person’s record, and keeps records about them', () => 
         // Not on it: identity, and a field nobody listed. Payload drops a
         // field the writer may not write, so the save goes through without.
         emailVerified: true,
-        theme: 'dark',
+        deviceTimezone: 'Asia/Tokyo',
       } as never,
       overrideAccess: false,
       user: registrar as never,
@@ -380,7 +382,7 @@ describe('who changes a person’s record, and keeps records about them', () => 
     const after = await stored(person.id)
     expect(after.timezone).toBe('America/Chicago')
     expect(after.emailVerified).toBeFalsy()
-    expect(after.theme).toBe('light')
+    expect(after.deviceTimezone).toBe('Europe/London')
   })
 
   it('leaves everyone else their own record to change, and nobody else’s', async () => {
@@ -401,12 +403,12 @@ describe('who changes a person’s record, and keeps records about them', () => 
     await payload.update({
       collection: 'users',
       id: person.id,
-      data: { theme: 'dark', timezone: 'Europe/Paris' } as never,
+      data: { deviceTimezone: 'Asia/Tokyo', timezone: 'Europe/Paris' } as never,
       overrideAccess: false,
       user: person as never,
     })
     const after = await stored(person.id)
-    expect(after.theme).toBe('dark')
+    expect(after.deviceTimezone).toBe('Asia/Tokyo')
     expect(after.timezone).toBe('Europe/Paris')
   })
 

@@ -1,12 +1,6 @@
-import type {
-  CollectionAfterMeHook,
-  CollectionConfig,
-  Config,
-  Field,
-} from 'payload'
+import type { CollectionAfterMeHook, CollectionConfig, Config } from 'payload'
 
 import { createSetPublicIdHook } from '@pravahaone/shared/payload'
-import { COLOR_SCHEMES } from '@pravahaone/theme'
 
 import {
   getAccessRegistry,
@@ -25,17 +19,6 @@ import {
 import { USERS_SLUG } from '../slugs'
 import { createTranslatedLabel } from '../translations/labels'
 import { grantsField } from './grants'
-
-/** Marks the users collection's preferences group, as in the profile module. */
-const PREFERENCES_GROUP = 'pravahaPreferences'
-
-/** The color scheme a person prefers, among their preferences. */
-const themeField: Field = {
-  name: 'theme',
-  type: 'select',
-  options: [...COLOR_SCHEMES],
-  admin: { description: createTranslatedLabel('core:users.themeDescription') },
-}
 
 /**
  * Returns the users collection of a site without the profile module, which
@@ -71,10 +54,8 @@ export const createFallbackUsersCollection = (): CollectionConfig => ({
 
 /**
  * Adds what the signed-in person may do to the `/users/me` answer, for the
- * browser: the roles are declared on the server, so a client component cannot
- * work it out from `grants` and reads this list (`hasListedCapability` in
- * `@pravahaone/core/react`). It says nothing the person's own grants do not,
- * and no server check reads it.
+ * browser, which cannot work it out from `grants` (`hasListedCapability` in
+ * `@pravahaone/core/react`). No server check reads it.
  */
 const addCapabilities: CollectionAfterMeHook = ({ req, response }) => {
   // From `req.user`, the document the session was read into, not from the
@@ -93,9 +74,8 @@ const addCapabilities: CollectionAfterMeHook = ({ req, response }) => {
 
 /**
  * Adds the platform's part of the users collection once every plugin has
- * run: the grants; who may open the admin panel and make, read, change and
- * remove an account; the capabilities `/users/me` answers with, unless
- * `pravaha()` is disabled; and the color scheme among the preferences.
+ * run: the grants, the access rules, and unless `pravaha()` is disabled the
+ * capabilities `/users/me` answers with.
  */
 export const extendUsersCollection = (
   config: Config,
@@ -110,9 +90,8 @@ export const extendUsersCollection = (
     // Opening the admin panel is a capability the roles that need it carry,
     // and no others: `reservation:check-in` works the desk from a site page.
     admin: combineAccessRules(site.admin, can(PANEL_CAPABILITY)),
-    // The superuser, or whoever creates accounts for people; what a creator
-    // may fill in is a named list of fields. People make their own through
-    // the sign-up flows, which do not come this way.
+    // The superuser, or whoever creates accounts for people, from a named
+    // list of fields; sign-up does not come this way.
     create: combineAccessRules(site.create, canCreateUsers),
     // In the admin panel, `core.removeAccounts`, the superuser's alone; a
     // person closes their own account through the profile module.
@@ -124,28 +103,12 @@ export const extendUsersCollection = (
     // someone else's record is a named list of fields.
     update: combineAccessRules(site.update, canUpdateUsers),
   } as NonNullable<CollectionConfig['access']>
-  // The location module's collection, named rather than imported: core
-  // composes without it.
+  // Named, not imported: core composes without the location module.
   const locations = config.collections?.some(({ slug }) => slug === 'locations')
   users.fields = [
     grantsField({ config, locations: locations ? 'locations' : undefined }),
     ...users.fields,
   ]
-  const preferences = users.fields.find(
-    (field): field is Extract<Field, { type: 'collapsible' }> =>
-      field.type === 'collapsible' &&
-      Boolean(field.custom?.[PREFERENCES_GROUP]),
-  )
-  if (preferences) preferences.fields.push(themeField)
-  else {
-    users.fields.push({
-      type: 'collapsible',
-      label: createTranslatedLabel('core:users.preferences'),
-      custom: { [PREFERENCES_GROUP]: true },
-      admin: { initCollapsed: true },
-      fields: [themeField],
-    })
-  }
   if (disabled) return
   users.hooks = {
     ...users.hooks,

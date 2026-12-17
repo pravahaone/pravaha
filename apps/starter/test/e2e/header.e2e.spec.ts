@@ -1,4 +1,6 @@
 import pravaha from '@/pravaha.config'
+import { AuthFixtures } from './fixtures/auth'
+import { getPayloadClient } from './fixtures/content'
 import { expect, test, type Locator, type Page } from './fixtures/test'
 
 /**
@@ -367,48 +369,168 @@ test.describe('mobile drawer', () => {
   })
 })
 
-test.describe('preferences', () => {
-  test('language rows are real links, one marked current; the scheme is a radio group', async ({
+/**
+ * Opens a menu from its trigger, tolerating a click lost to hydration (see
+ * `openDrawer`): clicked again only while the menu is closed, so a retry
+ * never closes it.
+ */
+const openMenu = async (trigger: Locator) => {
+  const menu = trigger.page().getByRole('menu')
+  await expect(async () => {
+    if ((await trigger.getAttribute('aria-expanded')) !== 'true') {
+      await trigger.click()
+    }
+    await expect(menu).toBeVisible({ timeout: 1_000 })
+  }).toPass({ timeout: 15_000 })
+  return menu
+}
+
+test.describe('the language and light or dark controls', () => {
+  test('the language menu offers each language as a real link in its own name, one marked current', async ({
     page,
   }) => {
     /*
-      Two requirements that pull against each other, asserted together. The
-      language rows must stay real links, so ⌘-click opens a locale in a new
-      tab and the URL is shareable; and exactly one must announce as the
-      current one, which `aria-current` does on a link. ⌘-click is not
-      scripted: a real `href` is the same fact without modifier-key plumbing.
+      The rows stay real links, so a press with a modifier opens a language
+      in a new tab and the address is shareable; exactly one announces as
+      the current one, which `aria-current` does on a link.
     */
     await page.setViewportSize(DESKTOP)
     await page.goto('/en')
 
-    // A click delivered before hydration is dropped (see `openDrawer`);
-    // clicked again only while no panel is open, so a retry never closes one.
-    const trigger = page.getByRole('button', { name: 'Preferences' }).first()
-    const panel = page.getByRole('dialog')
-    await expect(async () => {
-      if (!(await panel.isVisible())) await trigger.click()
-      await expect(panel).toBeVisible({ timeout: 1_000 })
-    }).toPass({ timeout: 15_000 })
+    const trigger = page.getByRole('button', { name: /^Language/ }).first()
+    await expect(trigger).toHaveAccessibleName('Language English')
+    const menu = await openMenu(trigger)
 
-    const rows = panel.getByRole('link')
-    expect(await rows.count(), 'one row per locale').toBe(
-      pravaha.site.locales.length,
-    )
-    for (const row of await rows.all()) {
-      expect(await row.getAttribute('href'), 'a real link').toMatch(/^\//)
-      expect(
-        await row.getAttribute('hreflang'),
-        'names its language',
-      ).toBeTruthy()
+    const rows = menu.getByRole('menuitem')
+    await expect(rows).toHaveCount(pravaha.site.locales.length)
+    for (const [index, locale] of pravaha.site.locales.entries()) {
+      const row = rows.nth(index)
+      await expect(row).toHaveText(locale.label)
+      await expect(row).toHaveAttribute('href', `/${locale.code}`)
+      await expect(row).toHaveAttribute('hreflang', locale.code)
+      await expect(row).toHaveAttribute('lang', locale.code)
     }
-    expect(
-      await panel.locator('a[aria-current="true"]').count(),
-      'exactly one row is the current language',
-    ).toBe(1)
+    await expect(menu.locator('a[aria-current="true"]')).toHaveCount(1)
 
-    const schemes = panel.getByRole('radiogroup', { name: 'Theme' })
-    await expect(schemes).toBeVisible()
-    expect(await schemes.getByRole('radio').count()).toBe(3)
+    // Escape closes it and gives focus back to the trigger.
+    await page.keyboard.press('Escape')
+    await expect(menu).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
+  test('following a language changes the address alone: nothing is saved and no cookie is set', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    await page.goto('/en')
+
+    const writes: string[] = []
+    page.on('request', (request) => {
+      if (request.method() !== 'GET') writes.push(request.url())
+    })
+
+    const menu = await openMenu(
+      page.getByRole('button', { name: /^Language/ }).first(),
+    )
+    await menu.locator('a[lang="es"]').click()
+
+    await expect(page).toHaveURL(/\/es$/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.getByRole('menu')).toBeHidden()
+    expect(writes.filter((url) => url.includes('/api/'))).toEqual([])
+    expect(
+      (await page.context().cookies()).map(({ name }) => name),
+    ).not.toContain('NEXT_LOCALE')
+  })
+
+  test('a signed-in member who follows a language keeps the account’s language', async ({
+    context,
+    page,
+  }) => {
+    /*
+      The account's language is the language of its mail, changed on the
+      account page alone: the header's switch moves the page and nothing
+      else, with no toast offering to save it.
+    */
+    const auth = new AuthFixtures()
+    try {
+      const user = await auth.createUser()
+      const payload = await getPayloadClient()
+      await payload.update({
+        collection: 'users',
+        id: user.id,
+        data: { preferredLocale: 'en' } as never,
+        overrideAccess: true,
+      })
+      await auth.signIn(context, user)
+      await page.setViewportSize(DESKTOP)
+      await page.goto('/en')
+
+      const menu = await openMenu(
+        page.getByRole('button', { name: /^Language/ }).first(),
+      )
+      await menu.locator('a[lang="es"]').click()
+      await expect(page).toHaveURL(/\/es$/)
+
+      await page.waitForTimeout(1_000)
+      await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+      const stored = await payload.findByID({
+        collection: 'users',
+        depth: 0,
+        id: user.id,
+        overrideAccess: true,
+      })
+      expect((stored as { preferredLocale?: string }).preferredLocale).toBe(
+        'en',
+      )
+    } finally {
+      await auth.cleanup()
+    }
+  })
+
+  test('the light or dark menu checks one of system, light and dark, and a choice applies at once and stays on the device', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    await page.goto('/en')
+
+    const menu = await openMenu(
+      page.getByRole('button', { name: 'Theme' }).first(),
+    )
+    const rows = menu.getByRole('menuitemradio')
+    await expect(rows).toHaveText(['System', 'Light', 'Dark'])
+    await expect(menu.locator('[aria-checked="true"]')).toHaveCount(1)
+
+    await rows.filter({ hasText: 'Dark' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+
+    await page.reload()
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  })
+
+  test('at 390 wide, the language menu in the drawer stays on the screen and scrolls inside itself', async ({
+    page,
+  }) => {
+    await page.setViewportSize(MOBILE)
+    await page.goto('/en')
+    await openDrawer(page)
+
+    const trigger = page
+      .locator('#mobile-nav')
+      .getByRole('button', { name: /^Language/ })
+    const menu = await openMenu(trigger)
+
+    const box = await menu.boundingBox()
+    expect(box, 'the menu is drawn').not.toBeNull()
+    expect(box!.y).toBeGreaterThanOrEqual(0)
+    expect(box!.y + box!.height).toBeLessThanOrEqual(MOBILE.height)
+    expect(box!.x).toBeGreaterThanOrEqual(0)
+    expect(box!.x + box!.width).toBeLessThanOrEqual(MOBILE.width)
+    // A list longer than the room left scrolls inside the menu.
+    expect(
+      await menu.evaluate((element) => getComputedStyle(element).overflowY),
+    ).toBe('auto')
+    expect(await hasHorizontalOverflow(page)).toBe(false)
   })
 })
 

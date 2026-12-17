@@ -2391,13 +2391,6 @@
           "notNull": false,
           "default": "'email'"
         },
-        "theme": {
-          "name": "theme",
-          "type": "enum_users_theme",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
         "email": {
           "name": "email",
           "type": "varchar",
@@ -63801,15 +63794,6 @@
         "sms"
       ]
     },
-    "public.enum_users_theme": {
-      "name": "enum_users_theme",
-      "schema": "public",
-      "values": [
-        "system",
-        "light",
-        "dark"
-      ]
-    },
     "public.enum_users_honorific_prefix": {
       "name": "enum_users_honorific_prefix",
       "schema": "public",
@@ -70147,6 +70131,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c171fbef-070a-44f5-8d6f-58d482999532",
+  "id": "aec0d5d9-ff07-4ba8-aa3e-d58b0163e1a5",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

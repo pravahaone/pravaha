@@ -9,12 +9,15 @@ import {
   COLOR_SCHEMES,
   type ColorScheme,
   type ColorSchemeChoice,
+  type ColorSchemeSetting,
 } from '../scheme'
 
 /** What {@link useColorScheme} returns. */
 export type ColorSchemeState = {
-  /** What the visitor chose; may be `system`. */
+  /** What the visitor chose, or the site's one scheme; may be `system`. */
   choice: ColorSchemeChoice
+  /** The one scheme the site allows, where it allows one. */
+  forced?: ColorScheme
   /** What the choice resolves to right now; never `system`. */
   resolved: ColorScheme
   /** What `system` resolves to right now, whatever the choice. */
@@ -32,16 +35,26 @@ export const isColorSchemeChoice = (
   value === 'system' || value === 'light' || value === 'dark'
 
 /**
- * The provider of the visitor's light or dark choice, through `next-themes`:
- * kept in local storage, followed across tabs, and written to the root
- * element by an inline script before first paint, resolved when the choice
- * is `system`. The script also sets the root's `color-scheme`, so native
- * controls and scrollbars follow it from the first paint.
+ * The provider of the visitor's color scheme, through `next-themes`: kept in
+ * local storage and set on the root element, with its `color-scheme`, by an
+ * inline script before first paint. A site's one allowed scheme is passed
+ * as `forcedTheme`.
  */
-export const ColorSchemeProvider = ({ children }: { children: ReactNode }) => (
+export const ColorSchemeProvider = ({
+  children,
+  scheme = 'all',
+}: {
+  children: ReactNode
+  /**
+   * The schemes the site allows: its `theme.scheme`.
+   * @default 'all'
+   */
+  scheme?: ColorSchemeSetting
+}) => (
   <ThemeProvider
     attribute={COLOR_SCHEME_ATTRIBUTE}
     enableColorScheme
+    forcedTheme={scheme === 'all' ? undefined : scheme}
     storageKey={COLOR_SCHEME_STORAGE_KEY}
   >
     {children}
@@ -54,19 +67,24 @@ const subscribeNothing = () => () => undefined
  * Returns the visitor's choice, for a control that switches it. The server's
  * render and the first in the browser report `system` resolved to `light`:
  * `next-themes` reads storage in its first client render, and a first client
- * render that differs from the server's is a hydration error.
+ * render that differs from the server's is a hydration error. A forced
+ * scheme takes precedence over the stored choice.
  */
 export const useColorScheme = (): ColorSchemeState => {
-  const { setTheme, systemTheme, theme } = useTheme()
+  const { forcedTheme, setTheme, systemTheme, theme } = useTheme()
   const hydrated = useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
   )
-  const choice = hydrated && isColorSchemeChoice(theme) ? theme : 'system'
+  const forced =
+    forcedTheme === 'dark' || forcedTheme === 'light' ? forcedTheme : undefined
+  const stored = hydrated && isColorSchemeChoice(theme) ? theme : 'system'
+  const choice = forced ?? stored
   const system = hydrated && systemTheme === 'dark' ? 'dark' : 'light'
   return {
     choice,
+    forced,
     resolved: choice === 'system' ? system : choice,
     system,
     setChoice: setTheme,

@@ -108,6 +108,16 @@ A ticket code is signed over `registration:` and the registration's id, so
 a code issued before the upgrade no longer verifies. Send the tickets of
 upcoming events again after upgrading.
 
+## The account's light or dark choice
+
+Light or dark belongs to the device, so an account no longer keeps it. The
+users' `theme` field is gone, with its column `theme` and its enum type
+`enum_users_theme`, and with the admin panel's keys
+`core:users.themeDescription` and `core:users.preferences`. A member's
+saved choice is not carried to a new device: each device keeps its own.
+The next migration the site generates from the new config
+(`payload migrate:create`) drops the column and the type.
+
 ## Titles the SEO tab generated
 
 The SEO tab's generate button now stores a page's own title alone, and the
@@ -870,6 +880,21 @@ types, which needs the rows to hold only the new names. See
   `canReconcilePayments`, exported from `@pravahaone/payload-payment`, which
   takes `{ req }`: call `canReconcilePayments({ req })`. The permission
   `reconcilePayments` keeps its name.
+
+### Draw the language and light or dark controls
+
+`PreferencesMenu` from `@pravahaone/next/profile` is gone. Two controls take
+its place: `LanguageMenu`, which takes the site's `locales`, and
+`SchemeMenu`. Put both where the site's header had `PreferencesMenu`, in
+the bar and in the drawer. A language switch no longer saves the account's
+language: a member changes it on the account page.
+
+`LocaleSync` from `@pravahaone/next/profile` is gone too. Signing in no
+longer takes a member to the account's language: the address decides the
+page's language.
+
+`ColorSchemeSync` and `AppearanceSection` are gone as well: light or dark
+belongs to the device, and the account no longer keeps it.
 
 ### Move the seed folder, where a site kept the starter's seed
 

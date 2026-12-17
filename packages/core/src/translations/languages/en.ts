@@ -297,11 +297,8 @@ export const enTranslations = {
     'subscription.roles.list-manager.description':
       'Reads what was sent and to whom, manages the do-not-mail list, previews a second send and withdraws a scheduled issue. Does not send anything again.',
     'subscription.roles.list-manager.label': 'List manager',
-    'users.preferences': 'Preferences',
     'users.publicIdDescription':
       'System-derived external reference. Not guaranteed unique. Never editable.',
-    'users.themeDescription':
-      'Which theme they prefer: system, light or dark. Never a signup default.',
     'profile.capabilities.create':
       'Create an account for a person who has none, after looking for them: a check from a new donor, a guest who booked by phone. The email address given is unverified until its owner signs in with it, and one that any account already holds is refused. A second account for one person is hard to undo, which is why few hold this.',
     'profile.capabilities.updateUsers':

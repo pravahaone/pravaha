@@ -1,7 +1,6 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
@@ -9,7 +8,6 @@ import {
   AUTO_LOCALE,
   isLocaleCode,
   getLocaleLabel,
-  swapLocaleInPath,
   type SiteLocale,
 } from '@pravahaone/core'
 import { getBrowserZone } from '@pravahaone/core/api'
@@ -49,8 +47,9 @@ import {
 /**
  * The account card for `preferredLocale` and `timezone`. Changes apply on
  * pick, with no Save button; a failed save is shown, since this card is
- * where someone comes to fix these settings. A `preferredLocale` that
- * differs from the page's locale navigates there at once.
+ * where someone comes to fix these settings. `preferredLocale` is the
+ * language of the account's emails; saving it does not change the page's
+ * locale.
  *
  * `AUTO_LOCALE` and `AUTO_TIMEZONE` stand for "Auto-detect" in the UI only:
  * Base UI's `Select` and `Combobox` render a blank trigger for a falsy
@@ -100,8 +99,6 @@ export const RegionalSection = ({
     timezoneLabel(user.timezone ?? AUTO_TIMEZONE),
   )
   const idPrefix = useId()
-  const pathname = usePathname() || '/'
-  const router = useRouter()
 
   // Seeded again only when the user changes, so an edit in progress is never
   // overwritten by an unrelated save elsewhere on the page. Adjusted during
@@ -151,19 +148,7 @@ export const RegionalSection = ({
         throw new FormRefusal(refusal(outcome.refused, t('errors.saveFailed')))
       }
     },
-    onSuccess: async (_, next) => {
-      await onChanged()
-      const segments = pathname.split('/')
-      const current = isLocale(segments[1]) ? segments[1] : null
-      if (
-        next.preferredLocale &&
-        isLocale(next.preferredLocale) &&
-        current &&
-        current !== next.preferredLocale
-      ) {
-        router.push(swapLocaleInPath(locales, pathname, next.preferredLocale))
-      }
-    },
+    onSuccess: () => onChanged(),
   })
 
   const changeLocale = (value: null | string) => {

@@ -11,11 +11,9 @@ import { EditBar, RequestDefaults } from '@pravahaone/next/content'
 import {
   AccountNudgesProvider,
   AccountNudgeToasts,
-  ColorSchemeSync,
   DeviceTimezonePrompt,
   HonorificsProvider,
   LinkErrorToast,
-  LocaleSync,
 } from '@pravahaone/next/profile'
 import {
   EditTargetProvider,
@@ -78,7 +76,7 @@ const Bare = ({ children }: { children: ReactNode }) => children
  * The site's root layout under `[locale]`: the document in the page's
  * language with the theme's identity and palette, the messages, the one
  * query client, the site and its titles for the modules' client components,
- * the visitor's color scheme and its syncs, the account's reminders, the
+ * the visitor's color scheme, the account's reminders, the
  * staff's edit bar and the one toast region, around the site's header, page
  * and footer. Content and profile are the frame's own; what other modules
  * add comes in from the route file.
@@ -150,7 +148,7 @@ export async function SiteLayout({
           flag covers this element's own attributes, not its tree. */}
       <body suppressHydrationWarning>
         {/* Its no-flash script is the first child of `<body>`. */}
-        <ColorSchemeProvider>
+        <ColorSchemeProvider scheme={theme.scheme}>
           <script
             dangerouslySetInnerHTML={{ __html: HOLD_FORMS_WITHOUT_METHOD }}
           />
@@ -175,8 +173,6 @@ export async function SiteLayout({
                   honorifics={getDeclaredHonorifics(resolved)}
                   suffixes={getDeclaredHonorificSuffixes(resolved)}
                 >
-                  <LocaleSync locales={site.locales} />
-                  <ColorSchemeSync />
                   <Providers>
                     {Account ? (
                       <Account currentTermsVersion={terms}>{page}</Account>

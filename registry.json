@@ -5450,37 +5450,6 @@
       }
     },
     {
-      "name": "profile-account-appearance-section",
-      "type": "registry:block",
-      "title": "AppearanceSection",
-      "description": "The account page's color-scheme picker: three states, saved before they are applied.",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/payload-profile",
-        "@pravahaone/theme",
-        "@tanstack/react-query",
-        "lucide-react",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "label",
-        "radio-group",
-        "ui-feedback-form-status",
-        "ui-layout-settings-card"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/profile/account/appearance-section.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/account/appearance-section.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 120
-      }
-    },
-    {
       "name": "profile-account-birthdate-section",
       "type": "registry:block",
       "title": "BirthdateSection",
@@ -6328,7 +6297,6 @@
         "@pravahaone/core",
         "@pravahaone/payload-profile",
         "@tanstack/react-query",
-        "next",
         "next-intl"
       ],
       "registryDependencies": [
@@ -6347,7 +6315,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 293
+        "lines": 278
       }
     },
     {
@@ -7428,81 +7396,59 @@
       }
     },
     {
-      "name": "profile-preferences-color-scheme-sync",
+      "name": "profile-preferences-language-menu",
       "type": "registry:block",
-      "title": "ColorSchemeSync",
-      "description": "A component that applies a signed-in member's saved color scheme once per browser tab per sign-in.",
+      "title": "LanguageMenu",
+      "description": "The language menu: a DropdownMenu of links to the current page in each of the site's locales, each named in its own language.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/payload-profile",
-        "@pravahaone/theme"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/profile/preferences/color-scheme-sync.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/preferences/color-scheme-sync.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 26
-      }
-    },
-    {
-      "name": "profile-preferences-locale-sync",
-      "type": "registry:block",
-      "title": "LocaleSync",
-      "description": "A component that takes a signed-in member to the language their account prefers, once per browser tab per sign-in.",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/payload-profile",
-        "next"
-      ],
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/next/src/profile/preferences/locale-sync.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/preferences/locale-sync.tsx"
-        }
-      ],
-      "meta": {
-        "files": 1,
-        "lines": 37
-      }
-    },
-    {
-      "name": "profile-preferences-preferences-menu",
-      "type": "registry:block",
-      "title": "PreferencesMenu",
-      "description": "The header's one preferences control: color scheme and language under a single trigger, in the bar at every width.",
-      "dependencies": [
-        "@pravahaone/core",
-        "@pravahaone/payload-profile",
-        "@pravahaone/theme",
         "cn",
         "lucide-react",
         "next",
         "next-intl"
       ],
       "registryDependencies": [
-        "label",
-        "popover",
-        "radio-group",
-        "ui-feedback-toast-region"
+        "button",
+        "dropdown-menu"
       ],
       "files": [
         {
-          "path": "packages/next/src/profile/preferences/preferences-menu.tsx",
+          "path": "packages/next/src/profile/preferences/language-menu.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/preferences/preferences-menu.tsx"
+          "target": "components/pravaha/profile/preferences/language-menu.tsx"
         }
       ],
       "meta": {
         "files": 1,
-        "lines": 263
+        "lines": 84
+      }
+    },
+    {
+      "name": "profile-preferences-scheme-menu",
+      "type": "registry:block",
+      "title": "SchemeMenu",
+      "description": "The color scheme menu: a DropdownMenu of radio items for system, light and dark, stored in this browser by next-themes.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "@pravahaone/theme",
+        "lucide-react",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/preferences/scheme-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/preferences/scheme-menu.tsx"
+        }
+      ],
+      "meta": {
+        "files": 1,
+        "lines": 61
       }
     },
     {
@@ -9191,6 +9137,7 @@
       "title": "ToastRegion",
       "description": "The site's one toast region: the generated sonner Toaster, named and drawn for this site.",
       "dependencies": [
+        "next-themes",
         "sonner"
       ],
       "registryDependencies": [
@@ -9205,7 +9152,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 33
+        "lines": 41
       }
     },
     {

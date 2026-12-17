@@ -22,6 +22,7 @@ export {
 } from './resolve'
 export {
   COLOR_SCHEME_ATTRIBUTE,
+  COLOR_SCHEME_SETTINGS,
   COLOR_SCHEME_STORAGE_KEY,
   COLOR_SCHEMES,
   type ColorSchemeChoice,

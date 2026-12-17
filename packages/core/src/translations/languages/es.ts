@@ -302,11 +302,8 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'subscription.roles.list-manager.description':
       'Lee qué se envió y a quién, gestiona la lista de exclusión de envíos, previsualiza un segundo envío y retira una edición programada. No vuelve a enviar nada.',
     'subscription.roles.list-manager.label': 'Gestor de listas',
-    'users.preferences': 'Preferencias',
     'users.publicIdDescription':
       'Referencia externa derivada por el sistema. No se garantiza que sea única. Nunca es editable.',
-    'users.themeDescription':
-      'Qué tema prefiere: sistema, claro u oscuro. Nunca se establece por defecto al registrarse.',
     'profile.capabilities.create':
       'Crear una cuenta para una persona que no tiene, después de buscarla: un cheque de un donante nuevo, un huésped que reservó por teléfono. La dirección de correo indicada queda sin verificar hasta que su titular inicie sesión con ella, y se rechaza una que ya tenga cualquier cuenta. Una segunda cuenta para una misma persona es difícil de deshacer; por eso pocos tienen esta capacidad.',
     'profile.capabilities.updateUsers':

@@ -1,5 +1,7 @@
 'use client'
 
+import { useTheme } from 'next-themes'
+
 import { Toaster } from '@pravahaone/ui/components/ui/sonner'
 
 export { toast } from 'sonner'
@@ -10,7 +12,8 @@ export { toast } from 'sonner'
  * exported here, reaches it from anywhere, better-auth-ui's screens
  * included. Both accessible names come from the caller in the visitor's
  * language (sonner's own are English); the color scheme is the visitor's,
- * read from `next-themes`, and the type is the site's body face.
+ * read from `next-themes`, or the site's where it forces one, and the type is
+ * the site's body face.
  * `check-ui-strings` reports a `Toaster` rendered anywhere else.
  */
 export const ToastRegion = ({
@@ -22,8 +25,14 @@ export const ToastRegion = ({
   /** The region's accessible name. */
   label: string
 }) => {
+  // The generated `Toaster` reads `theme`, the stored choice, which
+  // `forcedTheme` does not replace.
+  const { forcedTheme } = useTheme()
   return (
     <Toaster
+      {...(forcedTheme === 'dark' || forcedTheme === 'light'
+        ? { theme: forcedTheme }
+        : {})}
       closeButton
       containerAriaLabel={label}
       toastOptions={{

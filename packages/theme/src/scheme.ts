@@ -8,6 +8,15 @@ export type ColorSchemeChoice = (typeof COLOR_SCHEMES)[number]
 export type ColorScheme = 'dark' | 'light'
 
 /**
+ * The values of `theme.scheme`, the color schemes a site allows. With `'all'`
+ * the visitor chooses; with `'light'` or `'dark'` the site shows only that one.
+ */
+export const COLOR_SCHEME_SETTINGS = ['all', 'light', 'dark'] as const
+
+/** One of {@link COLOR_SCHEME_SETTINGS}. */
+export type ColorSchemeSetting = (typeof COLOR_SCHEME_SETTINGS)[number]
+
+/**
  * The local-storage key that holds the visitor's choice. `next-themes`'
  * inline script reads it before first paint and `ColorSchemeProvider`
  * writes it, both from this one definition: two keys would apply a scheme

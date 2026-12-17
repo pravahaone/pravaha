@@ -190,7 +190,13 @@ and code blocks `--muted`. They are the same in light and dark, so
 
 ## Light and dark
 
-Your site picks the identity and palette. The visitor picks light or dark.
+Your site picks the identity and palette. The visitor picks light or dark,
+unless your site allows only one.
+
+`theme.scheme` in `pravaha.config.ts` says which schemes your site allows,
+as Payload's `admin.theme` does for the admin panel. `'all'`, the default,
+lets the visitor choose. `'light'` or `'dark'` is the only scheme shown,
+whatever the visitor chose before.
 
 - The choice is the `data-theme` attribute on `<html>`
   (`COLOR_SCHEME_ATTRIBUTE`): `light` or `dark`, and under `system` the one
@@ -211,12 +217,15 @@ Your site picks the identity and palette. The visitor picks light or dark.
 - `ColorSchemeProvider` wraps the app. It is `next-themes`' `ThemeProvider`
   set to this attribute and key. Its inline script, the first child of
   `<body>`, applies the choice before the first paint, and tabs stay in step
-  through the `storage` event.
+  through the `storage` event. Its `scheme` is the site's `theme.scheme`;
+  a single scheme is `next-themes`' `forcedTheme`.
 - `useColorScheme()` returns `choice`, `resolved`, `system`, `setChoice`
-  and `choices`, for the control that offers the switch.
+  and `choices`, for the control that offers the switch, and `forced`, the
+  one scheme the site allows, where it allows one.
 
-A signed-in member's saved choice (`users.theme`) is applied once per tab
-by `ColorSchemeSync` from `@pravahaone/next/profile`.
+The choice belongs to the device: the account does not keep it. The
+header's `SchemeMenu` from `@pravahaone/next/profile` offers it, and draws
+nothing where the site allows one scheme.
 
 ## Style a frame from another origin
 
