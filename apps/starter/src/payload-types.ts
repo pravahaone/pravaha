@@ -842,13 +842,6 @@ export interface Media {
   blurDataURL?: string | null;
   caption?: LexicalRichText<LexicalNodes_7AC5CF22> | null;
   folder?: (string | null) | MediaFolder;
-  alt?: string | null;
-  /**
-   * Keywords which describe the image. Used when searching for the image.
-   */
-  keywords?: string[] | null;
-  prefix?: string | null;
-  _objectKey?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -857,6 +850,13 @@ export interface Media {
     relationTo: 'users';
     value: string | User;
   } | null;
+  alt?: string | null;
+  /**
+   * Keywords which describe the image. Used when searching for the image.
+   */
+  keywords?: string[] | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -10466,12 +10466,12 @@ export interface MediaSelect<T extends boolean = true> {
   blurDataURL?: T;
   caption?: T;
   folder?: T;
+  createdBy?: T;
+  updatedBy?: T;
   alt?: T;
   keywords?: T;
   prefix?: T;
   _objectKey?: T;
-  createdBy?: T;
-  updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;

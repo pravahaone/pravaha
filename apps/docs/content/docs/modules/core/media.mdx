@@ -46,6 +46,10 @@ account, has no `createdBy`, so only `media.manage` may change it. A file
 is shared by every page that shows it, which is why changing the file
 itself is `media.manage`'s.
 
+Anyone reads a file and its alt text, caption and keywords. Who added a file
+and who last changed it (`createdBy`, `updatedBy`) are read only by whoever
+may change that file, so a visitor cannot list one account's uploads.
+
 ## Write alt text
 
 Core installs `@jhb.software/payload-alt-text-plugin` after every other

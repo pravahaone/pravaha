@@ -210,7 +210,8 @@ export const grantRole = defineCLICommand({
     const user = await payload.findOne({
       collection: 'users',
       depth: 0,
-      where: { email: { equals: args.email } },
+      // Stored in lower case, as Payload saves an account's address.
+      where: { email: { equals: args.email.trim().toLowerCase() } },
       overrideAccess: true,
     })
     if (!user) {
@@ -334,7 +335,8 @@ export const revokeRole = defineCLICommand({
     const user = await payload.findOne({
       collection: 'users',
       depth: 0,
-      where: { email: { equals: args.email } },
+      // Stored in lower case, as Payload saves an account's address.
+      where: { email: { equals: args.email.trim().toLowerCase() } },
       overrideAccess: true,
     })
     if (!user) {

@@ -2,6 +2,8 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { SharpCollectionConfig } from '@payloadcms/transformer-sharp'
 import { createFolderField, type CollectionConfig } from 'payload'
 
+import { restrictAuthorshipToStaff } from '@pravahaone/shared/payload'
+
 import {
   anyone,
   can,
@@ -104,66 +106,69 @@ export const createMediaCollection = ({
    * as a site's `public/media`.
    */
   staticDir: string
-}): CollectionConfig => ({
-  slug: MEDIA_SLUG,
-  access: {
-    // Whoever attaches an image adds one (`media.upload`: an author, a
-    // merchandiser, whoever keeps locations or events). A file is shared by
-    // every page that shows it, so replacing or removing one is
-    // `media.manage`'s, whoever added it; whoever added it may describe it
-    // better (`canUpdateMedia`, `canManageMediaField`, `assertCanChangeFile`).
-    create: can(MEDIA_UPLOAD_CAPABILITY, MEDIA_MANAGE_CAPABILITY),
-    delete: can(MEDIA_MANAGE_CAPABILITY),
-    read: anyone,
-    update: canUpdateMedia,
-  },
-  hooks: {
-    beforeOperation: [assertCanChangeFile],
-    beforeChange: [setLuminance, setBlurDataURL],
-  },
-  fields: [
-    {
-      // Derived on upload by `setLuminance`; one JSON blob rather than
-      // nine columns because it is never queried. Absent for non-images and
-      // for images that could not be measured, which the readers treat as the
-      // fallback scrim.
-      name: 'luminance',
-      type: 'json',
-      access: { update: canManageMediaField },
-      admin: {
-        description: createTranslatedLabel('core:media.luminanceDescription'),
-        readOnly: true,
+}): CollectionConfig =>
+  // Who added or last changed a file is staff's to read; the file is
+  // everyone's.
+  restrictAuthorshipToStaff({
+    slug: MEDIA_SLUG,
+    access: {
+      // Whoever attaches an image adds one (`media.upload`: an author, a
+      // merchandiser, whoever keeps locations or events). A file is shared by
+      // every page that shows it, so replacing or removing one is
+      // `media.manage`'s, whoever added it; whoever added it may describe it
+      // better (`canUpdateMedia`, `canManageMediaField`, `assertCanChangeFile`).
+      create: can(MEDIA_UPLOAD_CAPABILITY, MEDIA_MANAGE_CAPABILITY),
+      delete: can(MEDIA_MANAGE_CAPABILITY),
+      read: anyone,
+      update: canUpdateMedia,
+    },
+    hooks: {
+      beforeOperation: [assertCanChangeFile],
+      beforeChange: [setLuminance, setBlurDataURL],
+    },
+    fields: [
+      {
+        // Derived on upload by `setLuminance`; one JSON blob rather than
+        // nine columns because it is never queried. Absent for non-images and
+        // for images that could not be measured, which the readers treat as the
+        // fallback scrim.
+        name: 'luminance',
+        type: 'json',
+        access: { update: canManageMediaField },
+        admin: {
+          description: createTranslatedLabel('core:media.luminanceDescription'),
+          readOnly: true,
+        },
       },
+      {
+        // Made on upload by `setBlurDataURL`: the image at sixteen pixels,
+        // drawn blurred while the real one loads. Never edited, so never shown.
+        name: 'blurDataURL',
+        type: 'text',
+        access: { update: canManageMediaField },
+        admin: { hidden: true },
+      },
+      {
+        name: 'caption',
+        type: 'richText',
+        editor: lexicalEditor({
+          features: ({ rootFeatures }) => [...rootFeatures],
+        }),
+        localized: true,
+      },
+      // Filing: one folder, chosen from the header of the document; moving a
+      // file later is the library's.
+      {
+        ...createFolderField({ relationTo: MEDIA_FOLDERS_SLUG }),
+        access: { update: canManageMediaField },
+      },
+      ...managerOnlyUploadFields(),
+    ],
+    upload: {
+      staticDir,
+      adminThumbnail: 'thumbnail',
+      focalPoint: true,
+      mimeTypes: MEDIA_MIME_TYPES,
     },
-    {
-      // Made on upload by `setBlurDataURL`: the image at sixteen pixels,
-      // drawn blurred while the real one loads. Never edited, so never shown.
-      name: 'blurDataURL',
-      type: 'text',
-      access: { update: canManageMediaField },
-      admin: { hidden: true },
-    },
-    {
-      name: 'caption',
-      type: 'richText',
-      editor: lexicalEditor({
-        features: ({ rootFeatures }) => [...rootFeatures],
-      }),
-      localized: true,
-    },
-    // Filing: one folder, chosen from the header of the document; moving a
-    // file later is the library's.
-    {
-      ...createFolderField({ relationTo: MEDIA_FOLDERS_SLUG }),
-      access: { update: canManageMediaField },
-    },
-    ...managerOnlyUploadFields(),
-  ],
-  upload: {
-    staticDir,
-    adminThumbnail: 'thumbnail',
-    focalPoint: true,
-    mimeTypes: MEDIA_MIME_TYPES,
-  },
-  versions: false,
-})
+    versions: false,
+  })

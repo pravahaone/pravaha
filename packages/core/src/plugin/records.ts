@@ -12,6 +12,7 @@ export const PRAVAHA_RECORDS = [
   { collection: 'registrations', email: 'guest.email', link: 'customer' },
   { collection: 'reservations', email: 'guest.email', link: 'customer' },
   { collection: 'orders', email: 'customerEmail', link: 'customer' },
+  { collection: 'transactions', email: 'customerEmail', link: 'customer' },
   { collection: 'subscribers', email: 'email', link: 'account' },
 ] as const
 

@@ -102,6 +102,16 @@ const cleanUpload =
     if (operation !== 'create' && operation !== 'update') return
     const file = req.file
     if (!file) return
+    // A video or a sound file sent straight to the bucket arrives without
+    // its bytes: Payload reads its type from a few byte ranges and nothing
+    // else, and what its camera recorded stays, as for any video.
+    if (
+      /^(?:audio|video)\//.test(file.mimetype) &&
+      !file.tempFilePath &&
+      file.data.length !== file.size
+    ) {
+      return
+    }
     const contents = await readUploadContents(file)
     // By the bytes, as Payload decides later: a browser may send a photo as
     // `application/octet-stream`, and Payload then keeps it as the image it is.

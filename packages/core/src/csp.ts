@@ -87,16 +87,31 @@ const getGoogleSources = (env: Env): PolicySources =>
       }
     : {}
 
-/** Returns what Payload's admin panel loads beyond the pages' services. */
-const getPanelServiceSources = (env: Env): PolicySources[] => {
+/**
+ * Returns the origins of the S3 endpoint, path-style and virtual-hosted, where
+ * the site stores its files on S3.
+ */
+const getBucketOrigins = (env: Env): string[] => {
   const endpoint =
     parseStorageProvider(env.STORAGE_PROVIDER) === 's3' &&
     URL.canParse(env.S3_ENDPOINT ?? '')
       ? new URL(env.S3_ENDPOINT!).host
       : undefined
-  const bucket = endpoint
-    ? [`https://${endpoint}`, `https://*.${endpoint}`]
-    : []
+  return endpoint ? [`https://${endpoint}`, `https://*.${endpoint}`] : []
+}
+
+/**
+ * Returns what the pages load from the bucket: a private file's route
+ * redirects to a signed URL there, and the browser checks the page's policy
+ * again after the redirect.
+ */
+const getBucketSources = (env: Env): PolicySources => ({
+  'img-src': getBucketOrigins(env),
+})
+
+/** Returns what Payload's admin panel loads beyond the pages' services. */
+const getPanelServiceSources = (env: Env): PolicySources[] => {
+  const bucket = getBucketOrigins(env)
   return [
     {
       // Payload's code editor: Monaco from jsDelivr (`@monaco-editor/loader`'s
@@ -170,6 +185,7 @@ export const contentSecurityPolicy = ({
     site,
     getTurnstileSources(env),
     getGoogleSources(env),
+    getBucketSources(env),
   )
   const staff = merge(
     base,

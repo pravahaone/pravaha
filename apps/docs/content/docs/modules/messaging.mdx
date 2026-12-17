@@ -100,7 +100,7 @@ log would hold every one-time code sent.
 | `mail.sink`          | `string`                                            | A folder every message is also written to, one JSON file each, for tests. Development only                                                           |
 | `mail.failedJobDays` | `number \| false`                                   | Days a mail job that failed for good is kept, holding only its recipient and subject. Default 30. `false` keeps it                                   |
 | `messages`           | `AppMessages`                                       | Your own strings for email and text messages, by locale and plugin. A missing key reads the plugin's, then English. See [Languages](/docs/languages) |
-| `site.identity`      | `(payload, locale) => Promise<{ name?, address? }>` | Your site's name and contact address, read at send time. `mailSite(config)` reads the name from the `meta` global and the address from `site.contactEmail` |
+| `site.identity`      | `(payload, locale, req?) => Promise<{ name?, address? }>` | Your site's name and contact address, read at send time, with the sending request's `req` where there is one. `mailSite(config)` reads the name from the `meta` global and the address from `site.contactEmail` |
 | `site.name`          | `string`                                            | What a message calls your site, over `site.identity`'s name. Default: the host of `serverURL`                                                        |
 | `site.theme`         | `MailTheme \| ((now: Date) => MailTheme)`           | The look of your email. `mailSite(config)` gives your theme at the moment of sending, seasons included. Default `NEUTRAL_THEME`                      |
 | `disabled`           | `boolean`                                           | Turns the plugin off but keeps its two job tasks, so the schema stays the same. Mail then goes at once through `config.email`. Default `false`       |
@@ -327,7 +327,9 @@ export const sendStayConfirmed = async (
 theme }`: the site's `name`, absolute `url` and the message's `locale`,
 and the theme from `site.theme`. It is passed as a prop, not through React
 context, because messages render in Next.js's server layer, where React
-has no `createContext`.
+has no `createContext`. A message sent within a request, such as a
+hook's, passes its `req` third, `buildSiteEmailContext(payload, locale, req)`,
+so the site's name is read inside that request's transaction.
 
 `createEmailKit(context)` binds the components to one message's context:
 
