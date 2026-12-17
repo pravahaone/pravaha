@@ -42,6 +42,7 @@ import {
   loadPravahaConfig,
 } from '../shared/site'
 import { HOLD_FORMS_WITHOUT_METHOD } from './hold-forms-without-method'
+import { getLocaleDirection } from './locale-direction'
 import { omitServerOnlyMessages } from './omit-server-only-messages'
 import { ReleaseFormHold } from './release-form-hold'
 
@@ -141,6 +142,7 @@ export async function SiteLayout({
       // The visitor's light or dark is the theme provider's `data-theme`.
       data-identity={identity}
       data-palette={palette}
+      dir={getLocaleDirection(resolved, locale)}
       lang={locale}
       suppressHydrationWarning
     >

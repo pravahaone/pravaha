@@ -22,6 +22,12 @@ const localeSchema = z.strictObject({
   label: z.string().check(z.minLength(1)),
   /** A one- or two-character badge for compact switchers. */
   badge: z.optional(z.string().check(z.minLength(1), z.maxLength(3))),
+  /**
+   * Whether the language is written right to left, as Payload's own locale
+   * `rtl`: the page's `dir` and the admin panel follow it.
+   * @default false
+   */
+  rtl: z.optional(z.boolean()),
 })
 
 const siteSchema = z

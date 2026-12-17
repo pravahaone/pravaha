@@ -241,6 +241,10 @@ interrupted and a view transition cannot.
 
 ## Right to left
 
+Every page states its direction on `<html>`: `dir="rtl"` for a language
+whose locale Payload's `localization` marks `rtl: true`, `dir="ltr"` for
+every other. The `rtl:` variants apply under it.
+
 The primitives are generated with `rtl: true`, so their spacing and
 alignment use logical utilities and their directional icons carry
 `rtl:rotate-180`. Everything written in the package and the apps follows

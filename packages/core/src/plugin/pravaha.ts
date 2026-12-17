@@ -408,7 +408,11 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
     }
 
     payloadConfig.localization ??= {
-      locales: locales.map(({ code, label }) => ({ code, label })),
+      locales: locales.map(({ code, label, rtl }) => ({
+        code,
+        label,
+        ...(rtl ? { rtl } : {}),
+      })),
       defaultLocale,
       fallback: true,
     }

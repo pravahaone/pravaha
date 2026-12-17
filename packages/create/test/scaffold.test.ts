@@ -201,6 +201,24 @@ describe('the scaffold', () => {
     expect(config).not.toContain("badge: 'ZH'")
   })
 
+  it('marks a language written right to left, and no other', () => {
+    const config = buildPravahaConfigFile(
+      { ...SITE, locales: ['en', 'ar', 'he', 'ur', 'pa-Arab', 'zh-Hant'] },
+      DECLARED,
+    )
+    expect(config).toContain(
+      "{ code: 'ar', label: 'العربية', badge: 'AR', rtl: true }",
+    )
+    expect(config).toContain(
+      "{ code: 'he', label: 'עברית', badge: 'HE', rtl: true }",
+    )
+    expect(config).toContain(
+      "{ code: 'ur', label: 'اردو', badge: 'UR', rtl: true }",
+    )
+    expect(config).toMatch(/\{ code: 'pa-Arab', [^}]*, rtl: true \}/)
+    expect(config.match(/rtl: true/g)).toHaveLength(4)
+  })
+
   it('writes .env.local with generated secrets and every other setting off', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
     const env = buildEnvFile(example, {

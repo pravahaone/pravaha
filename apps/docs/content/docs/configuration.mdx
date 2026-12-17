@@ -55,6 +55,12 @@ schema `defineConfig` checks, so it matches the code.
 `site.locales` lists every language content can be written in, in display
 order. `site.defaultLocale` is the fallback, and must be one of them.
 
+Each entry has a `code`, its own name as `label`, and an optional `badge`.
+A language written right to left also has `rtl: true`, as in
+`{ code: 'ar', label: 'العربية', rtl: true }`. It is passed to Payload's
+localization, and the page's `dir` follows it. The scaffold writes it for
+each such language you name.
+
 The platform's own strings ship in English and Spanish. A site locale
 outside these shows the platform's interface in English until your site
 adds its own strings.

@@ -127,7 +127,7 @@ export function CommandPalette({
               aria-busy={isPending || undefined}
               aria-label={t('dialog')}
               className={cn(
-                'fixed inset-s-1/2 top-[12vh] z-50 w-[min(36rem,calc(100vw-(--spacing(8))))] -translate-x-1/2',
+                'fixed inset-s-1/2 top-[12vh] z-50 w-[min(36rem,calc(100vw-(--spacing(8))))] -translate-x-1/2 rtl:translate-x-1/2',
                 'overflow-hidden rounded-lg border border-border bg-card shadow-lg',
                 'data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
                 'data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95',

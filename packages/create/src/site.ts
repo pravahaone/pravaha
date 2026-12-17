@@ -51,6 +51,17 @@ const getModuleBadge = (
 const label = (code: string) =>
   new Intl.DisplayNames([code], { type: 'language' }).of(code) ?? code
 
+/**
+ * Whether a language is written right to left, as the runtime knows it.
+ * TypeScript's library does not declare `getTextInfo`.
+ */
+const isRightToLeft = (code: string) =>
+  (
+    new Intl.Locale(code) as Intl.Locale & {
+      getTextInfo: () => { direction: string }
+    }
+  ).getTextInfo().direction === 'rtl'
+
 /** Returns the site's palette entry, as `theme.palettes` lists it. */
 const paletteEntry = ({ colors, label, value }: OwnPalette['declared']) =>
   `      {
@@ -115,7 +126,7 @@ export default defineConfig({
 ${site.locales
   .map((code) => {
     const badge = getModuleBadge(code, site.locales)
-    return `      { code: ${quoted(code)}, label: ${quoted(label(code))}${badge ? `, badge: ${quoted(badge)}` : ''} },`
+    return `      { code: ${quoted(code)}, label: ${quoted(label(code))}${badge ? `, badge: ${quoted(badge)}` : ''}${isRightToLeft(code) ? ', rtl: true' : ''} },`
   })
   .join('\n')}
     ],
