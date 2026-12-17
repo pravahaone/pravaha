@@ -4,6 +4,7 @@ import { useMemo } from 'react'
 import { useTranslations } from 'next-intl'
 
 import {
+  formatPostalAddressLines,
   getAddressRules,
   getCountryLabel,
   getCountryOptions,
@@ -120,26 +121,25 @@ export const resolvePostalAddressSubdivision = (
 })
 
 /**
- * Returns an address on one line, as a list shows it: the country is named
- * only when it is not the site's default, and a listed region by its name.
+ * Returns an address on one line, as a list shows it: its lines in the
+ * country's order, as `formatPostalAddressLines` prints them, the country
+ * named only when it is not the site's default, and a listed region by its
+ * name.
  */
 export const formatOneLinePostalAddress = (
-  value: Partial<PostalAddressValue>,
+  value: { [part in keyof PostalAddressValue]?: null | string },
   { defaultCountry, locale }: { defaultCountry: string; locale: string },
 ): string => {
   const country = value.country || defaultCountry
   const state = value.region
     ? getSubdivisionLabel(country, value.region, locale)
     : ''
-  const parts = [
-    value.streetAddress,
-    value.extendedAddress,
-    value.dependentLocality,
-    [value.locality, state].filter(Boolean).join(', '),
-    value.postalCode,
+  return [
+    ...formatPostalAddressLines({ ...value, country, region: state }),
     country !== defaultCountry ? getCountryLabel(country, locale) : '',
   ]
-  return parts.filter(Boolean).join(', ')
+    .filter(Boolean)
+    .join(', ')
 }
 
 // Four parts (a line below the locality, the locality, a region and a

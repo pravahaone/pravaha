@@ -92,7 +92,7 @@ test.describe('an address form that follows the country', () => {
     await expect(dialog).toBeHidden()
 
     await expect(page.locator('#account-addresses')).toContainText(
-      '1 Main Street, Springfield, Illinois, 62701',
+      '1 Main Street, Springfield, Illinois 62701',
     )
     // The label the store's checkout lists the address by.
     await expect(page.locator('#account-addresses')).toContainText('Home')

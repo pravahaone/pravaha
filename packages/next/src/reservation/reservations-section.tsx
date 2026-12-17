@@ -6,7 +6,6 @@ import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
 import {
-  getCountryLabel,
   formatPhoneDisplay,
   buildDateTimeFormatOptions,
   type CountryCode,
@@ -21,6 +20,7 @@ import {
   AccountGate,
   AddressDialog,
   BothNamesDialog,
+  formatOneLinePostalAddress,
   PhoneDialog,
   useAccountUser,
 } from '@pravahaone/next/profile'
@@ -206,19 +206,9 @@ const ReservationsContent = ({
   const guestDetailsComplete =
     nameOnFile && Boolean(primaryAddress) && Boolean(primaryPhone)
 
-  const formatAddress = (row: NonNullable<User['addresses']>[number]) => {
-    const cityState = [row.locality, row.region].filter(Boolean).join(', ')
-    const country = row.country || defaultCountry
-    const parts = [
-      row.streetAddress,
-      row.extendedAddress,
-      row.dependentLocality,
-      cityState,
-      row.postalCode,
-    ]
-    if (country !== defaultCountry) parts.push(getCountryLabel(country, locale))
-    return parts.filter(Boolean).join(', ') || t('details.addressOnFile')
-  }
+  const formatAddress = (row: NonNullable<User['addresses']>[number]) =>
+    formatOneLinePostalAddress(row, { defaultCountry, locale }) ||
+    t('details.addressOnFile')
 
   const handleProfileSaved = async (description: string) => {
     await refresh()
