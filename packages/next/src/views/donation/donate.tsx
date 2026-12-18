@@ -48,11 +48,14 @@ export const generateDonateMetadata = createMetadataGenerator(
 export async function DonatePage({ config, params }: ViewArgs) {
   const locale = await requireLocale(config, (await params).locale)
   const t = await getTranslations({ locale, namespace: 'donation.pages' })
-  const { currency, presetAmounts } = getDonationOptions(await config)
+  const { accountPath, currency, presetAmounts } = getDonationOptions(
+    await config,
+  )
 
   return (
     <Suspense fallback={<p className="text-sm opacity-70">{t('loading')}</p>}>
       <DonateClient
+        accountPath={accountPath}
         currency={currency}
         locale={locale}
         presetAmounts={presetAmounts}

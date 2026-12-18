@@ -21,7 +21,7 @@ const draw = (data: undefined | { canceledAt?: string; status: string }[]) => {
   vi.mocked(useRecurringDonations).mockReturnValue({ data } as never)
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <RecurringDonationGate locale="en">
+      <RecurringDonationGate accountPath="/account/donations" locale="en">
         <form>closing</form>
       </RecurringDonationGate>
     </NextIntlClientProvider>,

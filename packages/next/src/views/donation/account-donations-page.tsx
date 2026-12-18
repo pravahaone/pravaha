@@ -1,3 +1,4 @@
+import { getServerUrl } from '@pravahaone/core/env'
 import {
   DonationsSection,
   RecurringDonationGate,
@@ -20,6 +21,7 @@ export async function AccountDonationsPage({ config, params }: ViewArgs) {
       <DonationsSection
         defaultLocale={site.defaultLocale}
         letterFonts={getDonationOptions(await config).letter.fonts}
+        siteUrl={getServerUrl()}
       />
     </div>
   )
@@ -36,7 +38,10 @@ export async function AccountDeleteAccountWithDonationsPage({
 }: ViewArgs) {
   const locale = await requireLocale(config, (await params).locale)
   return (
-    <RecurringDonationGate locale={locale}>
+    <RecurringDonationGate
+      accountPath={getDonationOptions(await config).accountPath}
+      locale={locale}
+    >
       <DeleteAccountClient
         eraseAfterWindow={
           getProfileOptions(await config).recovery.eraseAfterWindow

@@ -54,6 +54,7 @@ const downloadReceipt = (
 ) =>
   downloadDonationReceiptPdf({
     defaultLocale: 'en',
+    siteUrl: 'https://example.org',
     donatedAtLabel: 'December 14, 2026',
     donation: { amount: 123450, currency: 'eur' },
     donationId: '7',
@@ -71,6 +72,7 @@ const downloadReceipt = (
 const downloadAnnualLetter = (addressLine: string, fonts: LetterFont[]) =>
   downloadAnnualLetterPdf({
     defaultLocale: 'en',
+    siteUrl: 'https://example.org',
     donations: [
       {
         amount: 5000,

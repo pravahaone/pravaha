@@ -40,6 +40,7 @@ const draw = (currency: string, presetAmounts: readonly number[]) =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
       <DonateClient
+        accountPath="/account/donations"
         currency={currency}
         locale="en"
         presetAmounts={presetAmounts}

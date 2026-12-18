@@ -75,11 +75,15 @@ export const NewsletterSignupForm = ({
         source,
         tags: selected,
       })
-      // Captcha is the one failure the form surfaces: a rejected challenge
-      // means nothing was written and no mail was sent, and "check your
-      // email" would leave someone waiting for a message that does not
-      // exist.
+      // A rejected challenge means nothing was written and no mail was
+      // sent, and "check your email" would leave someone waiting for a
+      // message that does not exist.
       if (response.status === 403) throw new FormRefusal(t('captchaFailed'))
+      // Too many tries, or a server that failed, wrote nothing and sent no
+      // mail either: the form says to try again (`network`).
+      if (response.status === 429 || response.status >= 500) {
+        throw new Error(`subscribe answered ${response.status}`)
+      }
     },
     // Turnstile tokens are single-use, so the token just sent is spent
     // whether or not the request succeeded; a retry needs a fresh one.

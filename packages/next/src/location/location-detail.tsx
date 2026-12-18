@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 
+import { getPostalRegion } from '@pravahaone/core/lib'
 import { Media, RichText } from '@pravahaone/next/content'
 import { getAddress } from '@pravahaone/payload-location/lib'
 import type {
@@ -42,7 +43,7 @@ export async function LocationDetail({
       : null
   const address = getAddress(location)
   const addressLine = address
-    ? [address.locality, address.region].filter(Boolean).join(', ')
+    ? [address.locality, getPostalRegion(address)].filter(Boolean).join(', ')
     : undefined
   const hasContactDetails =
     Boolean(address) ||

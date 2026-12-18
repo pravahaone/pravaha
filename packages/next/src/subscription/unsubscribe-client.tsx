@@ -33,13 +33,23 @@ export const UnsubscribeClient = ({
   const t = useTranslations('subscription')
   const hydrated = useHydrated()
 
-  // The endpoint answers 200 for everything by design, and a network
-  // failure changes nothing the reader can act on: either way it is done.
+  // The endpoint answers 200 for every token, known or not, so a reader
+  // learns nothing about who is subscribed; only a failed request, or a
+  // link with no token, leaves the reader subscribed, and the page says so.
   const leave = useMutation({ mutationFn: unsubscribe })
 
-  // Someone arriving without a token cannot be helped by an error, and
-  // "something went wrong" on an unsubscribe page reads as a refusal.
-  if (token && (leave.isIdle || leave.isPending)) {
+  if (!token) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p>{t('unsubscribe.linkIncomplete')}</p>
+        <Link className="underline" href={`/${locale}`}>
+          {t('common.backToSite')}
+        </Link>
+      </div>
+    )
+  }
+
+  if (!leave.isSuccess) {
     return (
       <div className="flex flex-col gap-4">
         <div>
@@ -52,6 +62,7 @@ export const UnsubscribeClient = ({
           </Button>
         </div>
         <FormStatus
+          error={leave.isError ? t('unsubscribe.failed') : null}
           notice={leave.isPending ? t('unsubscribe.working') : null}
         />
       </div>

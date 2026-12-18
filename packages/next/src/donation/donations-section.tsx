@@ -73,11 +73,14 @@ const methodKey = (method: string): string =>
 export const DonationsSection = ({
   defaultLocale,
   letterFonts = [],
+  siteUrl,
 }: {
   /** The site's default locale, which the letters' verification links use. */
   defaultLocale: string
   /** The donation plugin's `letter.fonts`, which the letters are drawn in. */
   letterFonts?: readonly LetterFont[]
+  /** The site's origin (`getServerUrl`), which the verification links use. */
+  siteUrl: string
 }) => {
   const t = useTranslations('donation.history')
   const format = useSiteFormatter()
@@ -176,6 +179,7 @@ export const DonationsSection = ({
     (await letterPdfs()).downloadDonationReceiptPdf({
       defaultLocale,
       fonts: letterFonts,
+      siteUrl,
       locale: letterLocale,
       donatedAtLabel: new Intl.DateTimeFormat(letterLocale, {
         dateStyle: 'long',
@@ -213,6 +217,7 @@ export const DonationsSection = ({
     ).downloadAnnualLetterPdf({
       defaultLocale,
       fonts: letterFonts,
+      siteUrl,
       locale: letterLocale,
       donorAddressLines: donorAddress
         ? formatPostalAddressLines(donorAddress)

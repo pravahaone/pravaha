@@ -128,4 +128,24 @@ describe('the page an unsubscribe link opens', () => {
     expect(unsubscribe).not.toHaveBeenCalled()
     expect(container.querySelector('button')).toBeNull()
   })
+
+  it('does not say the reader is unsubscribed when the link has no token', async () => {
+    await open({ token: null })
+
+    expect(container.textContent).not.toContain('You have been unsubscribed')
+    expect(container.textContent).toContain('This link is not complete')
+    expect(container.querySelector('button')).toBeNull()
+  })
+
+  it('does not say the reader is unsubscribed when the request fails', async () => {
+    unsubscribe.mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    await open()
+    await press(button('Unsubscribe')!)
+
+    expect(container.textContent).not.toContain('You have been unsubscribed')
+    expect(container.textContent).toContain('you are still subscribed')
+    await press(button('Unsubscribe')!)
+    expect(unsubscribe).toHaveBeenCalledTimes(2)
+    expect(container.textContent).toContain('You have been unsubscribed')
+  })
 })

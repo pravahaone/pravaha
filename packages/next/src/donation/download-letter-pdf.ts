@@ -83,10 +83,12 @@ const buildFooter = async (
   signatoryName: null | string,
   signatoryTitle: null | string,
   verifyLocale: string,
+  siteUrl: string,
 ) => {
   // The verification page in the site's default language: a letter is
   // checked by whoever holds it, not only by the donor who chose a language.
-  const verifyUrl = `${window.location.origin}${buildDonationPath(verifyLocale, `verify/${code}`)}`
+  // At the site's own address, not the host the donor happened to open.
+  const verifyUrl = `${siteUrl}${buildDonationPath(verifyLocale, `verify/${code}`)}`
 
   const [stampDataUrl, qrDataUrl] = await Promise.all([
     fetchSignatureStamp(letter).catch(() => null),
@@ -114,6 +116,7 @@ export const downloadDonationReceiptPdf = async ({
   org,
   signatoryName,
   signatoryTitle,
+  siteUrl,
 }: {
   /** The site's default locale, for the verification link. */
   defaultLocale: string
@@ -130,6 +133,8 @@ export const downloadDonationReceiptPdf = async ({
   org: LetterOrg
   signatoryName: null | string
   signatoryTitle: null | string
+  /** The site's origin (`getServerUrl`), for the verification link. */
+  siteUrl: string
 }): Promise<void> => {
   const identity: LetterRequest = { donationId, type: 'donation' }
   const [code, logo] = await Promise.all([
@@ -142,6 +147,7 @@ export const downloadDonationReceiptPdf = async ({
     signatoryName,
     signatoryTitle,
     defaultLocale,
+    siteUrl,
   )
 
   const family = registerLetterFonts(fonts)
@@ -179,6 +185,7 @@ export const downloadAnnualLetterPdf = async ({
   org,
   signatoryName,
   signatoryTitle,
+  siteUrl,
   totals,
   year,
 }: {
@@ -198,6 +205,8 @@ export const downloadAnnualLetterPdf = async ({
   org: LetterOrg
   signatoryName: null | string
   signatoryTitle: null | string
+  /** The site's origin (`getServerUrl`), for the verification link. */
+  siteUrl: string
   totals: Array<{ amount: number; currency: string }>
   year: number
 }): Promise<void> => {
@@ -212,6 +221,7 @@ export const downloadAnnualLetterPdf = async ({
     signatoryName,
     signatoryTitle,
     defaultLocale,
+    siteUrl,
   )
 
   const family = registerLetterFonts(fonts)

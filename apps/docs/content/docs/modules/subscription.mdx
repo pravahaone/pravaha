@@ -153,6 +153,11 @@ mailbox provider's one-click unsubscribe (RFC 8058) also posts; it always
 succeeds and can be repeated. A `GET` on the same path only redirects to the
 page.
 
+The page says the reader is unsubscribed only once the request has
+succeeded. A link with no token says it is not complete and shows no button,
+and a request that does not reach the site says the reader is still
+subscribed and leaves the button to try again.
+
 The link's token is signed with `PAYLOAD_SECRET` and never stored, so a link
 in an old email still works.
 

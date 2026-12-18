@@ -4,6 +4,7 @@
  */
 export {
   formatPostalAddressLines,
+  getPostalRegion,
   buildAppleMapsUrl,
   buildGoogleMapsUrl,
   buildOpenStreetMapUrl,

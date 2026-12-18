@@ -25,6 +25,7 @@ import {
   getCoveredFee,
   DONATION_DONATIONS_TARGET,
   buildDonationPath,
+  isRecurringDonationRunning,
   type ProcessingFeeRates,
 } from '@pravahaone/payload-donation/lib'
 import { getOpenPaymentReportsKey } from '@pravahaone/payload-payment/client/react'
@@ -105,12 +106,15 @@ const isValidAmount = (amount: number, units: number) =>
  * out again and never takes it from the form.
  */
 const CardForm = ({
+  accountPath,
   currency,
   donationFor,
   feeRates,
   locale,
   presetAmounts,
 }: {
+  /** The path of the account page that lists the member's donations. */
+  accountPath: string
   /**
    * The currency the form asks in. A recurring donation in another currency
    * is changed in the processor's billing portal.
@@ -211,8 +215,8 @@ const CardForm = ({
   // Most donors have no recurring donation; a failed read leaves the form
   // as it is for everyone else.
   const { data: recurring } = useRecurringDonations(user?.id)
-  const activeRecurring =
-    recurring?.find((doc) => doc.status === 'active') ?? null
+  // A plan Stripe may still charge, a card that failed (`past_due`) too.
+  const activeRecurring = recurring?.find(isRecurringDonationRunning) ?? null
 
   const values = useFormValues(form)
   const { coverFee, customAmount, frequency } = values
@@ -275,7 +279,7 @@ const CardForm = ({
               <div className="mt-2 group-has-[>svg]/alert:col-start-2">
                 <Link
                   className={buttonVariants({ size: 'sm', variant: 'outline' })}
-                  href={`/${locale}/account/donations`}
+                  href={`/${locale}${accountPath}`}
                 >
                   {t('manage')}
                 </Link>
@@ -457,10 +461,16 @@ const ReportDonation = ({
  * follows the choice.
  */
 export const DonateClient = ({
+  accountPath,
   currency,
   locale,
   presetAmounts,
 }: {
+  /**
+   * The path of the account page that lists the member's donations (the
+   * plugin's `accountPath`).
+   */
+  accountPath: string
   /**
    * The plugin's currency (`getDonationOptions(payload).currency`), which
    * the form asks in.
@@ -535,6 +545,7 @@ export const DonateClient = ({
           {t('cardHeading')}
         </h2>
         <CardForm
+          accountPath={accountPath}
           currency={currency}
           donationFor={donationFor}
           key={hydrated ? 'live' : 'prerendered'}

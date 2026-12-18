@@ -18,9 +18,15 @@ import { buttonVariants } from '@pravahaone/ui/components/ui/button'
  * refused. A failed or unanswered read leaves the page as it is.
  */
 export const RecurringDonationGate = ({
+  accountPath,
   children,
   locale,
 }: {
+  /**
+   * The path of the account page that lists the member's donations (the
+   * plugin's `accountPath`).
+   */
+  accountPath: string
   children: ReactNode
   locale: string
 }) => {
@@ -39,7 +45,7 @@ export const RecurringDonationGate = ({
       <div>
         <Link
           className={buttonVariants({ variant: 'outline' })}
-          href={`/${locale}/account/donations`}
+          href={`/${locale}${accountPath}`}
         >
           {t('donate.manage')}
         </Link>

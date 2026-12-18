@@ -85,7 +85,7 @@ const draw = (
   rows.identities = identities
   return renderToStaticMarkup(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <DonationsSection defaultLocale="en" />
+      <DonationsSection defaultLocale="en" siteUrl="https://example.org" />
     </NextIntlClientProvider>,
   ).split(/<li|<\/ul>/)
 }

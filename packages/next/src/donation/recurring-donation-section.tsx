@@ -12,6 +12,7 @@ import {
 import { useFormattingLocale } from '@pravahaone/next/content'
 import { openPortal } from '@pravahaone/payload-donation/api'
 import { useRecurringDonations } from '@pravahaone/payload-donation/client/react'
+import { isRecurringDonationRunning } from '@pravahaone/payload-donation/lib'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
@@ -30,11 +31,12 @@ export const RecurringDonationSection = ({ locale }: { locale: string }) => {
   const refusal = useRefusalMessage(PROFILE_FIELD_REFUSALS)
   const { user } = useCurrentUser()
   const { data: docs } = useRecurringDonations(user?.id)
-  // A currently active plan, else the most recent one (a canceled one, say)
-  // so a donor can see what happened to it. A failed read renders nothing,
-  // as no plan does: most accounts have none, and a failed read here is not
-  // worth a banner on the rest of the account page.
-  const recurring = docs?.find((doc) => doc.status === 'active') ?? docs?.[0]
+  // A plan Stripe may still charge (one whose card failed too), else the
+  // most recent one (a canceled one, say) so a donor can see what happened to
+  // it. A failed read renders nothing, as no plan does: most accounts have
+  // none, and a failed read here is not worth a banner on the rest of the
+  // account page.
+  const recurring = docs?.find(isRecurringDonationRunning) ?? docs?.[0]
   // The browser is on its way to the portal: the button says so.
   const [leaving, setLeaving] = useState(false)
   const manage = useMutation({
