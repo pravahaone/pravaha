@@ -279,8 +279,7 @@ export function RichText(props: Props) {
           `cn` does not know the theme's named utilities, so the width is
           decided by this expression alone, never through a caller's className.
         */
-        enableProse &&
-          'md:prose-md prose max-w-measure prose-display dark:prose-invert',
+        enableProse && 'prose max-w-measure prose-display dark:prose-invert',
         className,
       )}
       {...rest}

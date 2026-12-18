@@ -176,4 +176,6 @@ export const STANDARD_CSS_NAMES = new Set([
   ),
   '--font-sans',
   '--font-mono',
+  // `@tailwindcss/typography`'s own class, its colors set to the tokens.
+  'prose',
 ])

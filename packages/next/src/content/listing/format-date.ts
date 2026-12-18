@@ -25,7 +25,8 @@ const PARTS: Record<
  * Returns a date as a listing shows it, with the page's formatter
  * (`getSiteFormatter`, `useSiteFormatter`): the day as stored, not shifted
  * to the viewer's zone, since a listing's date is a calendar date. A moment
- * on a clock (a session's start) is the day it falls on in `timeZone`.
+ * on a clock (a session's start, a post's publication) is the day it falls
+ * on in `timeZone`.
  * Where the item keeps how much is known, only that prints ("1957", "March
  * 1957"), and a span prints as one ("1938–1965"). Whether it is approximate
  * is the caller's to say.

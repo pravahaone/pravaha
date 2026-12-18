@@ -182,6 +182,12 @@ the visitor's (see [Light and dark](#light-and-dark)). Setting
 does this should also paint `--surface` and `--ink` on itself, so its
 background follows.
 
+Rich text (`prose`) takes its colors from the same tokens: running text,
+headings, links and quotes `--foreground`, the lead, captions and list
+numbers `--muted-foreground`, rules, bullets and table borders `--border`,
+and code blocks `--muted`. They are the same in light and dark, so
+`dark:prose-invert` changes nothing and dark comes from the palette.
+
 ## Light and dark
 
 Your site picks the identity and palette. The visitor picks light or dark.

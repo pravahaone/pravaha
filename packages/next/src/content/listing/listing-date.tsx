@@ -29,8 +29,8 @@ export async function ListingDate({
   dated?: ListingItem['dated']
   locale: string
   /**
-   * The zone of a moment on a clock, a session's start; a calendar date has
-   * none.
+   * The zone of a moment on a clock, a session's start or a post's
+   * publication, which the item carries; a calendar date has none.
    */
   timezone?: string
 }) {

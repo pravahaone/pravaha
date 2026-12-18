@@ -23,7 +23,7 @@ export function TimelineView({ country, items, locale }: ListingViewProps) {
               date={item.date}
               dated={item.dated}
               locale={locale}
-              timezone={item.schedule ? item.timezone : undefined}
+              timezone={item.timezone}
             />
           )}
           <h3 className="mt-1 text-lg font-medium">

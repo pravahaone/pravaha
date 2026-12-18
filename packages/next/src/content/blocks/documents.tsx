@@ -9,13 +9,22 @@ import { formatListingDate } from '../listing/format-date'
 import { useFormattingLocale, useSiteFormatter } from '../use-site-formatter'
 
 /**
- * Returns a file's size as a reader gauges it: KB under a megabyte, MB above.
+ * Returns a file's size as a reader gauges it: kB under a megabyte, MB above.
  */
 export const formatFileSize = (bytes: number, locale: string): string => {
   const mb = bytes / (1024 * 1024)
+  // The unit in the page's language too (`Mo` in French), as Intl words it.
   return mb >= 1
-    ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(mb)} MB`
-    : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB`
+    ? new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 1,
+        style: 'unit',
+        unit: 'megabyte',
+      }).format(mb)
+    : new Intl.NumberFormat(locale, {
+        maximumFractionDigits: 0,
+        style: 'unit',
+        unit: 'kilobyte',
+      }).format(bytes / 1024)
 }
 
 /**

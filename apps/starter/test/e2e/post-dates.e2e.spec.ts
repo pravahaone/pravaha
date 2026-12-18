@@ -10,21 +10,22 @@ import { expect, test } from './fixtures/test'
  */
 test.describe("a post's date", () => {
   let payload: Payload
-  let postId: number | string | undefined
+  const made: { collection: 'pages' | 'posts'; id: number | string }[] = []
 
   test.afterAll(async () => {
-    if (payload && postId) {
+    for (const { collection, id } of made.reverse()) {
       await payload
-        .delete({ collection: 'posts', id: postId, overrideAccess: true })
+        ?.delete({ collection, id, overrideAccess: true })
         .catch(() => undefined)
     }
   })
 
-  test('is the day it was published on the site’s clock', async ({ page }) => {
+  // 9 PM on 1 March in New York; 2 March in UTC.
+  const publishedAt = '2026-03-02T02:00:00.000Z'
+
+  const createEveningPost = async () => {
     payload = await getPayloadClient()
     const slug = uniqueSlug('post')
-    // 9 PM on 1 March in New York; 2 March in UTC.
-    const publishedAt = '2026-03-02T02:00:00.000Z'
     const post = await payload.create({
       collection: 'posts',
       data: {
@@ -38,7 +39,12 @@ test.describe("a post's date", () => {
       draft: false,
       overrideAccess: true,
     })
-    postId = post.id
+    made.push({ collection: 'posts', id: post.id })
+    return { id: post.id, slug }
+  }
+
+  test('is the day it was published on the site’s clock', async ({ page }) => {
+    const { slug } = await createEveningPost()
 
     await page.goto(`/en/articles/${slug}`)
     const date = page.locator(`time[datetime="${publishedAt}"]`).first()
@@ -46,5 +52,41 @@ test.describe("a post's date", () => {
     await expect(date).toContainText('Mar')
     await expect(date).toContainText(/\b1\b/)
     await expect(date).not.toContainText(/\b2\b/)
+  })
+
+  test('is the same day in a listing’s list, cards and timeline', async ({
+    page,
+  }) => {
+    const post = await createEveningPost()
+    const pageSlug = uniqueSlug('dates')
+    const listing = (view: string) => ({
+      blockType: 'listing',
+      selection: [{ relationTo: 'posts', value: post.id }],
+      source: 'selection',
+      view,
+    })
+    const built = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: ['list', 'cards', 'timeline'].map(listing),
+        slug: pageSlug,
+        title: `Dates ${pageSlug}`,
+      } as never,
+      draft: false,
+      overrideAccess: true,
+    })
+    made.push({ collection: 'pages', id: built.id })
+
+    const response = await page.goto(`/en/${pageSlug}`)
+    expect(response?.status()).toBe(200)
+    const dates = page.locator(`time[datetime="${publishedAt}"]`)
+    await expect(dates).toHaveCount(3)
+    for (const date of await dates.all()) {
+      await expect(date).toContainText('Mar')
+      await expect(date).toContainText(/\b1\b/)
+      await expect(date).not.toContainText(/\b2\b/)
+    }
   })
 })

@@ -168,9 +168,13 @@ export function FormBlock({
       )}
       <div className="rounded-[0.8rem] border border-border p-4 lg:p-6">
         <FormProvider {...formMethods}>
-          {!isLoading && hasSubmitted && confirmationType === 'message' && (
-            <RichText data={confirmationMessage} />
-          )}
+          {/* Rendered before the thank-you is, since a screen reader reads
+              out only a change to a region it already watches. */}
+          <div aria-live="polite" role="status">
+            {!isLoading && hasSubmitted && confirmationType === 'message' && (
+              <RichText data={confirmationMessage} />
+            )}
+          </div>
           {isLoading && !hasSubmitted && <p>{t('loading')}</p>}
           {error && (
             <p className="mb-4 text-sm text-destructive" role="alert">
