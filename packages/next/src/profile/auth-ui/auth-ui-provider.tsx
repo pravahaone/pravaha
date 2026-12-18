@@ -4,7 +4,6 @@ import { useCallback, useMemo, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { AdditionalFields, AuthSocialProvider } from '@better-auth-ui/core'
-import { captchaPlugin } from '@better-auth-ui/react/plugins/captcha'
 
 import { getSafeRedirect } from 'payload/shared'
 
@@ -22,21 +21,37 @@ import { passkeyPlugin } from '../better-auth-ui/lib/auth/passkey-plugin'
 import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
 import { useAuthLocale } from './auth-locale-provider'
 import { CurrentUserSync } from './current-user-sync'
-import { SignUpTurnstile } from './sign-up-turnstile'
+import type { ProfileAuthOptions } from './profile-auth-options'
+import { profileAuthPlugin } from './profile-auth-plugin'
+
+/** What a screen tells `buildAuthPlugins` about itself. */
+export type AuthScreen = ProfileAuthOptions & {
+  /** Whether the screen is the sign-up form. */
+  signUp: boolean
+}
 
 /**
  * Returns the plugins the library's screens run with, set as the server's
  * are: magic link and email code sign in only, email verification and
- * password reset stay links, two-factor may be enrolled without a password,
- * and the captcha is drawn on sign-up alone. On sign-up the passwordless
- * plugins run without their buttons: the sign-up by link is `LinkSignUp`,
- * which sends the terms tick, and the emailed code signs in only.
+ * password reset stay links, and two-factor may be enrolled without a
+ * password.
+ *
+ * - The project's own plugin comes first: the library draws the view of the
+ *   first plugin that has one, and the second-step page is the project's.
+ * - It carries the bot check on the screens the server asks one of, the
+ *   sign-up form and the sign-up by emailed link.
+ * - On the sign-up form the passwordless plugins run without their buttons:
+ *   their buttons do not look at the view they are drawn in, the emailed
+ *   code signs in only, and the sign-up by link is a screen of its own.
+ * - The challenge offers a backup code only to an account the server says
+ *   has had any.
  */
-const plugins = (signUp: boolean) => {
+export const buildAuthPlugins = ({ signUp, ...options }: AuthScreen) => {
   const passwordless = <T extends { authButtons?: unknown[] }>(plugin: T) =>
     signUp ? { ...plugin, authButtons: [] } : plugin
 
   return [
+    profileAuthPlugin(options),
     passwordless(magicLinkPlugin()),
     passwordless(
       emailOtpPlugin({
@@ -46,10 +61,14 @@ const plugins = (signUp: boolean) => {
         signIn: true,
       }),
     ),
-    twoFactorPlugin({ allowPasswordless: true }),
+    twoFactorPlugin({
+      allowPasswordless: true,
+      ...(options.secondSteps
+        ? { backupCodes: options.secondSteps.backupCodes }
+        : {}),
+    }),
     passkeyPlugin(),
     lastLoginMethodPlugin(),
-    captchaPlugin({ render: SignUpTurnstile }),
   ]
 }
 
@@ -68,37 +87,46 @@ const SETS_PASSWORD = {
 }
 const PROFILE = { name: true }
 const NO_SOCIAL_PROVIDERS: AuthSocialProvider[] = []
+// The account pages: no sign-in screen's part is drawn on them.
+const ACCOUNT_SCREEN: AuthScreen = {
+  botCheck: false,
+  links: { minimumAge: 0, privacyHref: null, termsHref: null },
+  secondSteps: undefined,
+  signUp: false,
+}
 
 /**
  * The provider every sign-in screen and account card renders inside: the
  * library's, given the site's router, links and paths, and the strings of
  * the `AuthLocaleProvider` above it. `redirectTo` is where a sign-in
  * without its own `?redirectTo=` lands; `additionalFields` are what the
- * sign-up form and the profile card carry; `signUp` and `signIn` say which
- * screen is rendered. What the library's cards change reaches the page
- * through `CurrentUserSync`; a refused sign-in or sign-up shows in its
- * form, and other errors are toasts in the site's one `ToastRegion`.
+ * sign-up form and the profile card carry; `signIn` says the sign-in screen
+ * is rendered, and `screen` what the plugins need to know of the screen.
+ * What the library's cards change reaches the page through
+ * `CurrentUserSync`; a refused sign-in or sign-up shows in its form, and
+ * other errors are toasts in the site's one `ToastRegion`.
  */
 export const AuthUIProvider = ({
   additionalFields,
   children,
   locale,
   redirectTo = '/account',
+  screen = ACCOUNT_SCREEN,
   signIn = false,
-  signUp = false,
   socialProviders = NO_SOCIAL_PROVIDERS,
 }: {
   additionalFields?: AdditionalFields
   children: ReactNode
   locale: string
   redirectTo?: string
+  /** Kept by the caller: a new object rebuilds the library's config. */
+  screen?: AuthScreen
   signIn?: boolean
-  signUp?: boolean
   socialProviders?: AuthSocialProvider[]
 }) => {
   const router = useRouter()
   const authLocale = useAuthLocale()
-  const pluginList = useMemo(() => plugins(signUp), [signUp])
+  const pluginList = useMemo(() => buildAuthPlugins(screen), [screen])
   const basePaths = useMemo(
     () => ({ auth: `/${locale}/login`, settings: `/${locale}/account` }),
     [locale],

@@ -115,6 +115,9 @@ test.describe('the sign-in frame on a phone', () => {
   test('the longest form scrolls as a page, with the mark and the button in reach', async ({
     page,
   }) => {
+    // A short phone: the sign-up form is taller than this and fits a tall
+    // one whole.
+    await page.setViewportSize({ height: 640, width: 390 })
     await page.goto('/en/login/sign-up')
     const submit = page.getByRole('button', { exact: true, name: 'Sign up' })
     await expect(submit).toBeVisible()

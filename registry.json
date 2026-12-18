@@ -5702,7 +5702,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 632
+        "lines": 643
       }
     },
     {
@@ -6146,19 +6146,74 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-options.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-options.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/use-name-fields.tsx",
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/use-name-fields.tsx"
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/profile-auth-plugin.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/profile-auth-plugin.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/link-sign-up-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/link-sign-up-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/second-step-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/second-step-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-form.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/auth-form.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/additional-field.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/better-auth-ui/components/auth/additional-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/otp-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/use-is-hydrated.ts"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/lib/auth/two-factor-methods.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-methods.ts"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/two-factor-reset-request.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/two-factor-reset-request.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/use-name-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/use-name-fields.tsx"
         },
         {
           "path": "packages/next/src/profile/honorifics.tsx",
@@ -6169,11 +6224,6 @@
           "path": "packages/next/src/profile/better-auth-ui/components/auth/settings/account/user-profile.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/better-auth-ui/components/auth/settings/account/user-profile.tsx"
-        },
-        {
-          "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-form.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/better-auth-ui/components/auth/auth-form.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/settings/account/change-avatar.tsx",
@@ -6287,11 +6337,11 @@
         }
       ],
       "meta": {
-        "files": 40,
-        "lines": 5663,
+        "files": 50,
+        "lines": 6826,
         "betterAuthUi": {
-          "files": 12,
-          "lines": 1530
+          "files": 17,
+          "lines": 2122
         }
       }
     },
@@ -6534,19 +6584,39 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-options.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-options.ts"
         },
         {
-          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkeys.tsx",
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkeys.tsx"
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
         },
         {
-          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/add-passkey-dialog.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-plugin.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/add-passkey-dialog.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-plugin.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/link-sign-up-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/link-sign-up-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/second-step-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/second-step-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-form.tsx",
@@ -6557,6 +6627,36 @@
           "path": "packages/next/src/profile/better-auth-ui/components/auth/additional-field.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/better-auth-ui/components/auth/additional-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/otp-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/use-is-hydrated.ts"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/lib/auth/two-factor-methods.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-methods.ts"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/two-factor-reset-request.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/two-factor-reset-request.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkeys.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkeys.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/add-passkey-dialog.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/add-passkey-dialog.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/reauthentication.tsx",
@@ -6644,11 +6744,6 @@
           "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/enable-two-factor-dialog.tsx"
         },
         {
-          "path": "packages/next/src/profile/better-auth-ui/components/auth/otp-field.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/better-auth-ui/components/auth/otp-field.tsx"
-        },
-        {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/two-factor/backup-codes.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/backup-codes.tsx"
@@ -6720,11 +6815,11 @@
         }
       ],
       "meta": {
-        "files": 49,
-        "lines": 5089,
+        "files": 58,
+        "lines": 6253,
         "betterAuthUi": {
-          "files": 32,
-          "lines": 4046
+          "files": 36,
+          "lines": 4548
         }
       }
     },
@@ -6986,12 +7081,35 @@
         "@pravahaone/core",
         "@pravahaone/next",
         "@pravahaone/payload-profile",
+        "@tanstack/react-form",
         "@tanstack/react-query",
+        "cn",
+        "date-fns",
+        "input-otp",
+        "lucide-react",
         "next",
+        "next-intl",
         "payload",
         "sonner"
       ],
-      "registryDependencies": [],
+      "registryDependencies": [
+        "button",
+        "calendar",
+        "card",
+        "checkbox",
+        "combobox",
+        "field",
+        "input",
+        "input-group",
+        "input-otp",
+        "popover",
+        "select",
+        "slider",
+        "spinner",
+        "switch",
+        "textarea",
+        "ui-feedback-form-status"
+      ],
       "files": [
         {
           "path": "packages/next/src/profile/auth-ui/auth-ui-provider.tsx",
@@ -7049,17 +7167,77 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-options.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-options.ts"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/profile-auth-plugin.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/profile-auth-plugin.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/link-sign-up-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/link-sign-up-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/second-step-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/second-step-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/auth-form.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/auth-form.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/additional-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/additional-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/otp-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/use-is-hydrated.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/use-is-hydrated.ts"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/lib/auth/two-factor-methods.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-methods.ts"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/two-factor-reset-request.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/two-factor-reset-request.tsx"
         }
       ],
       "meta": {
-        "files": 12,
-        "lines": 478,
+        "files": 24,
+        "lines": 2615,
         "betterAuthUi": {
-          "files": 8,
-          "lines": 265
+          "files": 15,
+          "lines": 1831
         }
       }
     },
@@ -7078,6 +7256,7 @@
         "@tanstack/react-query",
         "cn",
         "date-fns",
+        "input-otp",
         "lucide-react",
         "next",
         "next-intl",
@@ -7095,7 +7274,7 @@
         "field",
         "input",
         "input-group",
-        "label",
+        "input-otp",
         "popover",
         "select",
         "slider",
@@ -7262,19 +7441,29 @@
           "target": "components/pravaha/profile/auth-ui/current-user-sync.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/sign-up-turnstile.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-options.ts",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/sign-up-turnstile.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-options.ts"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/link-sign-up.tsx",
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/link-sign-up.tsx"
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/passkey-step.tsx",
+          "path": "packages/next/src/profile/auth-ui/profile-auth-plugin.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/passkey-step.tsx"
+          "target": "components/pravaha/profile/auth-ui/profile-auth-plugin.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/link-sign-up-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/link-sign-up-view.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/second-step-view.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/second-step-view.tsx"
         },
         {
           "path": "packages/next/src/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx",
@@ -7282,9 +7471,19 @@
           "target": "components/pravaha/profile/better-auth-ui/components/auth/passkey/passkey-button.tsx"
         },
         {
-          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/two-factor/two-factor-challenge.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/components/auth/otp-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/components/auth/otp-field.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/better-auth-ui/lib/auth/two-factor-methods.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/better-auth-ui/lib/auth/two-factor-methods.ts"
         },
         {
           "path": "packages/next/src/profile/auth-ui/two-factor-reset-request.tsx",
@@ -7303,11 +7502,11 @@
         }
       ],
       "meta": {
-        "files": 39,
-        "lines": 4482,
+        "files": 43,
+        "lines": 5256,
         "betterAuthUi": {
-          "files": 28,
-          "lines": 3642
+          "files": 31,
+          "lines": 4136
         }
       }
     },
@@ -7315,7 +7514,7 @@
       "name": "profile-auth-ui-terms-checkbox",
       "type": "registry:block",
       "title": "TermsCheckbox",
-      "description": "The terms tick outside the sign-up form, with the statement the caller chooses: a checkbox and its label, and error, when given and the box is not ticked, shown under it and tied to it.",
+      "description": "The terms tick outside the sign-up form, with the statement the caller chooses: a checkbox and its label, and error, when given and the box is not ticked, shown under the label and tied to the box.",
       "dependencies": [
         "@pravahaone/payload-profile",
         "next",

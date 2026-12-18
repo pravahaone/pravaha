@@ -105,7 +105,7 @@ test.describe('the Security tab', () => {
     expect(stored.twoFactorEnabled).toBe(true)
   })
 
-  test('a member whose only way in is the mailbox may turn on two-step and add a passkey', async ({
+  test('a member whose only way in is the mailbox may add a passkey, and is not offered the app', async ({
     context,
     page,
   }) => {
@@ -126,12 +126,19 @@ test.describe('the Security tab', () => {
       },
     })
 
+    // The app's code is asked after a password, which this account has
+    // not, so the tab offers the passkey and not the app.
     await page.goto('/en/account/security')
     await expect(
-      page.getByRole('button', { name: 'Enable two-factor' }),
+      page
+        .locator('#account-passkeys')
+        .getByRole('button', { name: 'Add passkey', exact: true }),
     ).toBeVisible({ timeout: 20_000 })
+    await expect(
+      page.getByRole('button', { name: 'Enable two-factor' }),
+    ).toHaveCount(0)
 
-    // The server agrees: a verified address is all it asks.
+    // The server agrees on the passkey: a verified address is all it asks.
     const register = await context.request.get(
       '/api/auth/passkey/generate-register-options',
       { failOnStatusCode: false, headers: { origin: AUTH_ORIGIN } },

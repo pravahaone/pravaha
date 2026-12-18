@@ -4,6 +4,7 @@ import { useAuthPlugin } from '@better-auth-ui/react'
 import { useTranslations } from 'next-intl'
 
 import { useEnrollmentEligibility } from '@pravahaone/payload-profile/client/react'
+import { needsSecondStepCode } from '@pravahaone/payload-profile/lib'
 
 import { AuthUIProvider } from '../auth-ui/auth-ui-provider'
 import { Passkeys } from '../better-auth-ui/components/auth/passkey/passkeys'
@@ -16,7 +17,13 @@ import { AccountGate, useAccountUser } from './account-gate'
 import { CurrentSessionLine } from './current-session-line'
 import { DataExportSection } from './data-export-section'
 import { DeleteAccountSection } from './delete-account-section'
-import { NewAppSetup, shouldOfferNewAppSetup } from './new-app-setup'
+import {
+  FirstAppSetup,
+  NewAppSetup,
+  shouldOfferFirstAppSetup,
+  shouldOfferNewAppSetup,
+  shouldShowTwoFactorCard,
+} from './new-app-setup'
 import { SecurityCard } from './security-card'
 import { TurnOffTwoFactorForm } from './turn-off-two-factor-form'
 import { TwoFactorChannelSection } from './two-factor-channel-section'
@@ -81,7 +88,8 @@ const SecurityContent = ({
  * takes a verified email. Until then, why not, in words the member can act
  * on; the server refuses the same enrollments (`enrollmentGuardPlugin`). An
  * account that already has either keeps its cards, so it can turn them
- * off.
+ * off. The authenticator app is offered only to an account with a password
+ * (`shouldShowTwoFactorCard`); one without is offered the passkey.
  */
 const SecondFactors = ({
   user,
@@ -108,18 +116,29 @@ const SecondFactors = ({
     )
   }
 
+  const steps = {
+    app: Boolean((user as { authenticatorApp?: boolean }).authenticatorApp),
+    passkey: eligibility.hasPasskey,
+    twoFactorEnabled: Boolean(user.twoFactorEnabled),
+  }
+
   // The ids are the anchors the profile checklist links to. Every card on
   // the tab has its one action beside its heading, so the second "Enable
   // two-factor" and "Add passkey", inside the cards' empty states, are
   // hidden from here: the copied cards stay as the registry ships them.
   return (
     <>
-      <div
-        className="**:data-[slot=empty-content]:hidden"
-        id="account-two-factor"
-      >
-        <TwoFactorSettings />
-      </div>
+      {shouldShowTwoFactorCard({
+        hasPassword: eligibility.hasPassword,
+        twoFactorEnabled: steps.twoFactorEnabled,
+      }) ? (
+        <div
+          className="**:data-[slot=empty-content]:hidden"
+          id="account-two-factor"
+        >
+          <TwoFactorSettings />
+        </div>
+      ) : null}
       {(user as { twoFactorMandatory?: boolean }).twoFactorMandatory ? (
         <>
           <p className="text-sm">{t('mandatory')}</p>
@@ -132,8 +151,17 @@ const SecondFactors = ({
             <NewAppSetup />
           ) : null}
         </>
-      ) : user.twoFactorEnabled ? (
+      ) : needsSecondStepCode(steps) ? (
         <TurnOffTwoFactorForm hasPassword={eligibility.hasPassword} />
+      ) : shouldOfferFirstAppSetup({
+          authenticatorApp: steps.app,
+          hasPasskey: steps.passkey,
+          hasPassword: eligibility.hasPassword,
+          twoFactorEnabled: steps.twoFactorEnabled,
+        }) ? (
+        // Two-step is on from the passkey, which keeps it on while it is
+        // held: the form does not show, and an app can still be added.
+        <FirstAppSetup />
       ) : null}
       <div
         className="**:data-[slot=empty-content]:hidden"

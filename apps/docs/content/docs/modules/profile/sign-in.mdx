@@ -167,11 +167,19 @@ the text. A code that no provider takes is answered with
 on the authenticator app, with a switch to the code or a backup code.
 
 To add a second factor or a passkey, a member needs a verified email
-address, and no password: an account made by a magic link may add a passkey
-or an authenticator app, and link Google or Apple. The Security tab says why
-in place of the card until the address is verified. `enrollmentGuardPlugin`
-refuses the enrollment endpoints before that with
-`ENROLLMENT_EMAIL_UNVERIFIED` (`403`).
+address, and no password: an account made by a magic link may add a
+passkey, and link Google or Apple. The Security tab says why in place of
+the card until the address is verified. `enrollmentGuardPlugin` refuses the
+enrollment endpoints before that with `ENROLLMENT_EMAIL_UNVERIFIED`
+(`403`).
+
+The Security tab offers the authenticator app only to an account that has a
+password. Better Auth asks for the app's code after a password and after no
+other sign-in, so on an account without one the code would never be asked;
+such a member is offered a passkey, which is a second step by itself. A
+site that turns passwords off never shows the app. The server is Better
+Auth's as it comes: `/two-factor/enable` still answers an account with no
+password, and one that already has an app keeps its card to turn it off.
 
 A password sign-in offers the account's passkey and its authenticator app,
 passkey first, and the code by email or text only to an account with
@@ -182,6 +190,22 @@ passkey or the password and app, in the language of the page they asked
 from (the link's `callbackURL`, the form's `Content-Language`), else the
 account's. Nothing is refused before the mailbox is
 proved, so the sign-in screen never reveals which accounts these are.
+
+The second-step page asks the server what to offer:
+`GET /api/auth/two-factor/methods` answers `{ methods, backupCodes }` for
+the sign-in pending in that browser, read from Better Auth's signed
+second-step cookie. `methods` lists `"passkey"`, `"totp"` and `"otp"` in
+the order to offer them, and `backupCodes` says whether the account has had
+any, which it has only with an app. With no sign-in pending the list is
+empty, so the answer tells a stranger nothing. A client that keeps no page
+state, such as a native app, reads the same list.
+
+An app is only a second step, so an account that has one and no other
+complete way in (no password, no passkey, no linked Google or Apple
+sign-in) keeps its emailed link and code, as it does in Better Auth alone:
+refusing them would leave it with no way in. No change to what an account
+has leaves it with none: `getWaysIn`, from `@pravahaone/payload-profile/lib`,
+names every complete way from what the account has.
 
 An account with a passkey is asked for it at a password sign-in even if
 its owner never turned two-step on: once the password is accepted, the
@@ -251,6 +275,16 @@ whether a reset is pending (`twoFactorResetAt`), and can cancel a reset by
 clearing that field. Nobody can turn two-step off for someone else or
 delete their app from the admin panel or the REST API, whatever their
 permissions.
+
+A passkey counts as a second step. `twoFactorEnabled` turns on when an
+account's first passkey is added, and when a passkey signs the account in.
+Removing a passkey never turns it off. With no passkey and no
+authenticator app left, the emailed code is the second step, and the
+owner turns two-step verification off on the Security tab. While a
+passkey is the account's only second step, `/two-factor/disable` is
+refused with `TOTP_NOT_ENABLED`, and the Security tab offers to add an
+app beside the passkey. Closing the account asks for a code only where
+the second step is an app or the emailed code.
 
 ### Make two-step verification mandatory
 

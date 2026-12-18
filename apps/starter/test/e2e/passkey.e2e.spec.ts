@@ -1,4 +1,5 @@
 import { AuthFixtures } from './fixtures/auth'
+import { getPayloadClient } from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
 /**
@@ -58,6 +59,51 @@ test.describe('a passkey', () => {
     await expect(dialog).toBeHidden({ timeout: 20_000 })
     await expect(page.getByText('E2E key')).toBeVisible()
 
+    // The passkey is the account's second step from this moment: the field
+    // a role that asks for two-step verification reads is on.
+    const payload = await getPayloadClient()
+    await expect
+      .poll(
+        async () =>
+          (
+            await payload.findByID({
+              collection: 'users',
+              id: user.id,
+              overrideAccess: true,
+            })
+          ).twoFactorEnabled,
+      )
+      .toBe(true)
+    // The tab says so, offers an app beside the passkey, and shows no form
+    // to turn two-step off: the passkey keeps it on while it is held.
+    await page.reload()
+    await expect(
+      page
+        .locator('#account-two-factor')
+        .getByText('Two-factor authentication is on'),
+    ).toBeVisible({ timeout: 20_000 })
+    await expect(
+      page.getByRole('button', { name: 'Authenticator app', exact: true }),
+    ).toBeVisible()
+    await expect(page.getByText('Turn off two-step verification')).toHaveCount(
+      0,
+    )
+    // Closing the account asks this member for no code: they have none.
+    await page.goto('/en/account/delete-account')
+    await expect(page.locator('#delete-account-password')).toBeVisible({
+      timeout: 20_000,
+    })
+    await expect(page.locator('#delete-account-code')).toHaveCount(0)
+
+    // An account whose passkey was stored without the mark is marked when
+    // the passkey signs it in.
+    await payload.db.updateOne({
+      collection: 'users',
+      data: { twoFactorEnabled: false },
+      returning: false,
+      where: { id: { equals: user.id } },
+    })
+
     // Signed out: the passkey alone signs back in.
     await context.clearCookies()
     await page.goto('/en/login/sign-in?redirectTo=%2Fen%2Faccount')
@@ -66,5 +112,14 @@ test.describe('a passkey', () => {
     await expect(
       page.locator('#account-emails').getByText(user.email),
     ).toBeVisible({ timeout: 20_000 })
+    expect(
+      (
+        await payload.findByID({
+          collection: 'users',
+          id: user.id,
+          overrideAccess: true,
+        })
+      ).twoFactorEnabled,
+    ).toBe(true)
   })
 })

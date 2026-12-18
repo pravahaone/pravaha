@@ -20,7 +20,10 @@ import {
   useDeletionImpact,
   useSignInMethods,
 } from '@pravahaone/payload-profile/client/react'
-import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
+import {
+  needsSecondStepCode,
+  PROFILE_FIELD_REFUSALS,
+} from '@pravahaone/payload-profile/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import { Button } from '@pravahaone/ui/components/ui/button'
@@ -65,9 +68,10 @@ const DeleteAccountContent = ({
   const tNav = useTranslations('profile.nav')
   const { refresh, user } = useAccountUser()
 
-  const twoFactorEnabled = Boolean(
-    (user as unknown as { twoFactorEnabled?: boolean }).twoFactorEnabled,
-  )
+  const { authenticatorApp, twoFactorEnabled } = user as unknown as {
+    authenticatorApp?: boolean
+    twoFactorEnabled?: boolean
+  }
 
   // A read that failed lists nothing rather than holding the form on
   // "checking".
@@ -75,9 +79,16 @@ const DeleteAccountContent = ({
   const impact = impactQuery.isError ? [] : (impactQuery.data ?? null)
   // An account with no password is asked for none; the server holds it to
   // a recent sign-in instead.
-  const { accounts } = useSignInMethods(user.id)
+  const { accounts, passkeys } = useSignInMethods(user.id)
   const hasPassword =
     accounts?.some((account) => account.providerId === 'credential') ?? true
+  // As the server asks it: an account whose second step is its passkey has
+  // no code to give.
+  const codeAsked = needsSecondStepCode({
+    app: Boolean(authenticatorApp),
+    passkey: Boolean(passkeys?.length),
+    twoFactorEnabled: Boolean(twoFactorEnabled),
+  })
   const [password, setPassword] = useState('')
   const [method, setMethod] = useState<SecondFactorMethod>('totp')
   const [code, setCode] = useState('')
@@ -87,12 +98,12 @@ const DeleteAccountContent = ({
       if (hasPassword && !password) {
         throw new FormRefusal(t('errors.passwordRequired'))
       }
-      if (twoFactorEnabled && !code) {
+      if (codeAsked && !code) {
         throw new FormRefusal(t('errors.codeRequired'))
       }
       const requested = await requestAccountDeletion({
         password,
-        ...(twoFactorEnabled ? { code, method } : {}),
+        ...(codeAsked ? { code, method } : {}),
       })
       if (!requested.ok) {
         throw new FormRefusal(
@@ -221,7 +232,7 @@ const DeleteAccountContent = ({
           </div>
         )}
 
-        {twoFactorEnabled && (
+        {codeAsked && (
           <div className="flex flex-col gap-1">
             <SecondFactorCode
               code={code}

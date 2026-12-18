@@ -8,7 +8,6 @@ import { getContentMessages } from '@pravahaone/payload-content/messages'
 import { getProfileMessages } from '@pravahaone/payload-profile/messages'
 
 import { NotificationBar } from '../../src/content/site/notification-bar'
-import { PasskeyStep } from '../../src/profile/auth-ui/passkey-step'
 import { getGuestCartSecret } from '../../src/store/store-provider'
 
 vi.mock('next/navigation', () => ({
@@ -170,11 +169,6 @@ describe.each<Block>(['access', 'read', 'write'])(
         container.querySelector<HTMLButtonElement>('button')?.click()
       })
       expect(container.textContent).not.toContain('The hall is closed today.')
-    })
-
-    it('offers no passkey step', async () => {
-      await mount(<PasskeyStep />)
-      expect(container.innerHTML).toBe('')
     })
   },
 )
