@@ -53,8 +53,12 @@ const confirmMerge = createTokenView(
 const invitation = createTokenView(
   'profile.pages',
   'invitation',
-  (locale, param) => (
-    <RelationshipInvitationClient locale={locale} token={param('token')} />
+  (locale, param, _site, config) => (
+    <RelationshipInvitationClient
+      locale={locale}
+      token={param('token')}
+      ways={getProfileOptions(config).signIn}
+    />
   ),
 )
 

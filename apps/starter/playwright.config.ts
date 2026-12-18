@@ -48,6 +48,10 @@ const provesStripe = Boolean(
 
 const STRIPE_SPECS = /(store|donation|booking)-checkout\.e2e\.spec\.ts$/
 
+// Left out unless the build has a way in off, so that nothing skips.
+const SIGN_IN_WAYS_SPECS = /sign-in-ways\.e2e\.spec\.ts$/
+const provesSignInWays = Boolean(process.env.E2E_SIGN_IN_OFF)
+
 /** See https://playwright.dev/docs/test-configuration. */
 export default defineConfig({
   testDir: './test/e2e',
@@ -92,7 +96,11 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['warm-up'],
       // `rate-limit` and the Stripe specs run in their own projects below.
-      testIgnore: [/rate-limit\.e2e\.spec\.ts$/, STRIPE_SPECS],
+      testIgnore: [
+        /rate-limit\.e2e\.spec\.ts$/,
+        STRIPE_SPECS,
+        ...(provesSignInWays ? [] : [SIGN_IN_WAYS_SPECS]),
+      ],
       use: {
         ...devices['Desktop Chrome'],
         ...(process.env.PLAYWRIGHT_EXECUTABLE_PATH

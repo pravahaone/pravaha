@@ -55,13 +55,15 @@ export async function AccountPreferencesPage(args: ViewArgs) {
 export async function AccountSecurityPage(args: ViewArgs) {
   const locale = await getViewLocale(args)
   const t = await getTranslations({ locale, namespace: 'profile.pages' })
+  const config = await args.config
   return (
     <Suspense
       fallback={<p className="text-sm opacity-70">{t('loadingAccount')}</p>}
     >
       <SecurityClient
         locale={locale}
-        socialProviders={getConfiguredSocialProviders(await args.config)}
+        socialProviders={getConfiguredSocialProviders(config)}
+        ways={getProfileOptions(config).signIn}
       />
     </Suspense>
   )

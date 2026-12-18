@@ -21,8 +21,12 @@ import { passkeyPlugin } from '../better-auth-ui/lib/auth/passkey-plugin'
 import { twoFactorPlugin } from '../better-auth-ui/lib/auth/two-factor-plugin'
 import { useAuthLocale } from './auth-locale-provider'
 import { CurrentUserSync } from './current-user-sync'
-import type { ProfileAuthOptions } from './profile-auth-options'
-import { profileAuthPlugin } from './profile-auth-plugin'
+import {
+  EVERY_WAY_IN,
+  type ProfileAuthOptions,
+  type SignInWays,
+} from './profile-auth-options'
+import { profileAuthPlugin, profileJoinLinePlugin } from './profile-auth-plugin'
 
 /** What a screen tells `buildAuthPlugins` about itself. */
 export type AuthScreen = ProfileAuthOptions & {
@@ -45,30 +49,39 @@ export type AuthScreen = ProfileAuthOptions & {
  *   code signs in only, and the sign-up by link is a screen of its own.
  * - The challenge offers a backup code only to an account the server says
  *   has had any.
+ * - A way in the site turned off (`ways`) has no plugin here, as it has
+ *   none, or no open route, on the server.
  */
 export const buildAuthPlugins = ({ signUp, ...options }: AuthScreen) => {
   const passwordless = <T extends { authButtons?: unknown[] }>(plugin: T) =>
     signUp ? { ...plugin, authButtons: [] } : plugin
 
+  const { ways } = options
   return [
     profileAuthPlugin(options),
-    passwordless(magicLinkPlugin()),
-    passwordless(
-      emailOtpPlugin({
-        disableSignUp: true,
-        emailVerification: false,
-        passwordReset: false,
-        signIn: true,
-      }),
-    ),
+    ...(ways.emailLink ? [passwordless(magicLinkPlugin())] : []),
+    ...(ways.emailCode
+      ? [
+          passwordless(
+            emailOtpPlugin({
+              disableSignUp: true,
+              emailVerification: false,
+              passwordReset: false,
+              signIn: true,
+            }),
+          ),
+        ]
+      : []),
     twoFactorPlugin({
       allowPasswordless: true,
       ...(options.secondSteps
         ? { backupCodes: options.secondSteps.backupCodes }
         : {}),
     }),
-    passkeyPlugin(),
+    ...(ways.passkey ? [passkeyPlugin()] : []),
     lastLoginMethodPlugin(),
+    // Joining by the emailed link, where there is no sign-up form to say it.
+    ...(!ways.password && ways.emailLink ? [profileJoinLinePlugin()] : []),
   ]
 }
 
@@ -85,6 +98,8 @@ const SETS_PASSWORD = {
   ...EMAIL_AND_PASSWORD,
   minPasswordLength: MIN_PASSWORD_LENGTH,
 }
+// A site with passwords off: the library then draws no password form.
+const NO_PASSWORD = { ...EMAIL_AND_PASSWORD, enabled: false }
 const PROFILE = { name: true }
 const NO_SOCIAL_PROVIDERS: AuthSocialProvider[] = []
 // The account pages: no sign-in screen's part is drawn on them.
@@ -93,6 +108,7 @@ const ACCOUNT_SCREEN: AuthScreen = {
   links: { minimumAge: 0, privacyHref: null, termsHref: null },
   secondSteps: undefined,
   signUp: false,
+  ways: EVERY_WAY_IN,
 }
 
 /**
@@ -101,7 +117,8 @@ const ACCOUNT_SCREEN: AuthScreen = {
  * the `AuthLocaleProvider` above it. `redirectTo` is where a sign-in
  * without its own `?redirectTo=` lands; `additionalFields` are what the
  * sign-up form and the profile card carry; `signIn` says the sign-in screen
- * is rendered, and `screen` what the plugins need to know of the screen.
+ * is rendered, and `screen` what the plugins need to know of the screen;
+ * an account page gives the site's `ways` in alone.
  * What the library's cards change reaches the page through
  * `CurrentUserSync`; a refused sign-in or sign-up shows in its form, and
  * other errors are toasts in the site's one `ToastRegion`.
@@ -111,9 +128,10 @@ export const AuthUIProvider = ({
   children,
   locale,
   redirectTo = '/account',
-  screen = ACCOUNT_SCREEN,
+  screen,
   signIn = false,
   socialProviders = NO_SOCIAL_PROVIDERS,
+  ways = EVERY_WAY_IN,
 }: {
   additionalFields?: AdditionalFields
   children: ReactNode
@@ -123,10 +141,22 @@ export const AuthUIProvider = ({
   screen?: AuthScreen
   signIn?: boolean
   socialProviders?: AuthSocialProvider[]
+  /** The site's ways in, for an account page; a `screen` carries its own. */
+  ways?: SignInWays
 }) => {
   const router = useRouter()
   const authLocale = useAuthLocale()
-  const pluginList = useMemo(() => buildAuthPlugins(screen), [screen])
+  const { emailCode, emailLink, passkey, password } = screen?.ways ?? ways
+  const pluginList = useMemo(
+    () =>
+      buildAuthPlugins(
+        screen ?? {
+          ...ACCOUNT_SCREEN,
+          ways: { emailCode, emailLink, passkey, password },
+        },
+      ),
+    [emailCode, emailLink, passkey, password, screen],
+  )
   const basePaths = useMemo(
     () => ({ auth: `/${locale}/login`, settings: `/${locale}/account` }),
     [locale],
@@ -148,7 +178,9 @@ export const AuthUIProvider = ({
       authClient={authClient}
       basePaths={basePaths}
       avatar={AVATAR}
-      emailAndPassword={signIn ? EMAIL_AND_PASSWORD : SETS_PASSWORD}
+      emailAndPassword={
+        password ? (signIn ? EMAIL_AND_PASSWORD : SETS_PASSWORD) : NO_PASSWORD
+      }
       profile={PROFILE}
       locale={authLocale}
       navigate={navigate}

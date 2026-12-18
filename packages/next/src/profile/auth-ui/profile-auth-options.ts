@@ -8,15 +8,28 @@ import type { LegalLinks } from './terms-checkbox'
 export const PROFILE_AUTH_PLUGIN_ID = 'pravahaProfile'
 
 /**
- * What the server says the sign-in pending in this browser may finish with
- * (`GET /two-factor/methods`): the steps in the order to offer them, and
- * whether the account has backup codes.
+ * What the server says the pending sign-in may finish with (`GET
+ * /two-factor/methods`): the steps in order, and whether it has backup codes.
  */
 export type SecondSteps = { backupCodes: boolean; methods: string[] }
 
+/** The site's `signIn` options, as the server resolved them; all on by default. */
+export type SignInWays = {
+  emailCode: boolean
+  emailLink: boolean
+  passkey: boolean
+  password: boolean
+}
+
+export const EVERY_WAY_IN: SignInWays = {
+  emailCode: true,
+  emailLink: true,
+  passkey: true,
+  password: true,
+}
+
 /** What the page gives the project's plugin for its views. */
 export type ProfileAuthOptions = {
-  /** Whether the screen is one the server asks a bot check of. */
   botCheck: boolean
   /** What the link sign-up's terms tick states and links to. */
   links: LegalLinks
@@ -25,9 +38,9 @@ export type ProfileAuthOptions = {
    * asked, `null` where it could not be.
    */
   secondSteps: null | SecondSteps | undefined
+  ways: SignInWays
 }
 
-/** Returns what the page gave the project's plugin. */
 export const useProfileAuthOptions = (): ProfileAuthOptions => {
   const plugin = useAuth().plugins.find(
     ({ id }) => id === PROFILE_AUTH_PLUGIN_ID,

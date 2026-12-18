@@ -9,6 +9,7 @@ import { LINK_SIGN_UP_PATH } from '@pravahaone/payload-profile/lib'
 
 import { Auth } from '../better-auth-ui/components/auth/auth'
 import { AuthUIProvider, type AuthScreen } from './auth-ui-provider'
+import { EVERY_WAY_IN, type SignInWays } from './profile-auth-options'
 import { useSecondSteps } from './second-step-view'
 import { useLegalLinks, useTermsStatement } from './terms-checkbox'
 import { useNameFields } from './use-name-fields'
@@ -44,6 +45,7 @@ export const AuthUIView = ({
   socialProviders,
   socialSignUpDisabled,
   termsHref,
+  ways = EVERY_WAY_IN,
 }: {
   locale: string
   /**
@@ -60,6 +62,8 @@ export const AuthUIView = ({
   socialSignUpDisabled: Partial<Record<SocialProvider, boolean>>
   /** The published terms of use; none until they are published. */
   termsHref: null | string
+  /** The site's `signIn` options, as the server resolved them. */
+  ways?: SignInWays
 }) => {
   const t = useTranslations('profile.auth')
   const isSignUp = path === 'sign-up'
@@ -95,8 +99,9 @@ export const AuthUIView = ({
       links: { minimumAge, privacyHref, termsHref },
       secondSteps,
       signUp: isSignUp,
+      ways,
     }),
-    [botCheck, isSignUp, minimumAge, privacyHref, secondSteps, termsHref],
+    [botCheck, isSignUp, minimumAge, privacyHref, secondSteps, termsHref, ways],
   )
 
   return (

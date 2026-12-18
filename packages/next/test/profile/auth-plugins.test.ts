@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
+import { getLibraryStrings } from '@pravahaone/payload-profile/lib'
+
 import {
   buildAuthPlugins,
   type AuthScreen,
 } from '../../src/profile/auth-ui/auth-ui-provider'
 import { LinkSignUpView } from '../../src/profile/auth-ui/link-sign-up-view'
+import { EVERY_WAY_IN } from '../../src/profile/auth-ui/profile-auth-options'
 import { SecondStepView } from '../../src/profile/auth-ui/second-step-view'
 
 const screen = (over: Partial<AuthScreen> = {}): AuthScreen => ({
@@ -12,6 +15,7 @@ const screen = (over: Partial<AuthScreen> = {}): AuthScreen => ({
   links: { minimumAge: 16, privacyHref: null, termsHref: null },
   secondSteps: undefined,
   signUp: false,
+  ways: EVERY_WAY_IN,
   ...over,
 })
 
@@ -104,5 +108,69 @@ describe('the backup code switch of the challenge', () => {
     expect(backupCodes({ secondSteps: undefined })).toBe(
       backupCodes({ secondSteps: null }),
     )
+  })
+})
+
+describe('the ways in the site turned on', () => {
+  const KEYS = ['password', 'emailLink', 'emailCode', 'passkey'] as const
+  const EVERY = Array.from(
+    { length: 16 },
+    (_, bits) =>
+      Object.fromEntries(
+        KEYS.map((key, at) => [key, Boolean(bits & (1 << at))]),
+      ) as AuthScreen['ways'],
+  )
+
+  it('are the only ones whose library plugin is loaded, in all sixteen settings', () => {
+    for (const ways of EVERY) {
+      const ids = plugins({ ways }).map(({ id }) => id)
+      const where = JSON.stringify(ways)
+      expect(ids.includes('magicLink'), where).toBe(ways.emailLink)
+      expect(ids.includes('emailOtp'), where).toBe(ways.emailCode)
+      expect(ids.includes('passkey'), where).toBe(ways.passkey)
+      // The project's plugin and the second step are on every site.
+      expect(ids.slice(0, 1), where).toEqual(['pravahaProfile'])
+      expect(ids.includes('twoFactor'), where).toBe(true)
+    }
+  })
+
+  it('put the line to joining last, only where passwords are off and the emailed link on', () => {
+    for (const ways of EVERY) {
+      const ids = plugins({ ways }).map(({ id }) => id)
+      const at = ids.indexOf('pravahaProfileJoinLine')
+      expect(at, JSON.stringify(ways)).toBe(
+        !ways.password && ways.emailLink ? ids.length - 1 : -1,
+      )
+    }
+  })
+
+  it('keep the sign-up by emailed link only while the emailed link is on', () => {
+    const off = plugins({ ways: { ...EVERY_WAY_IN, emailLink: false } })
+    expect(viewAt('link-sign-up', off)).toBe(undefined)
+    expect(viewAt('magic-link', off)).toBe(undefined)
+    expect(viewAt('two-factor', off)).toBe(SecondStepView)
+  })
+})
+
+describe("the library's strings the locale check asks for", () => {
+  it('cover every library plugin the screens load that has strings, in all sixteen settings', () => {
+    for (let bits = 0; bits < 16; bits += 1) {
+      const ways = {
+        emailCode: Boolean(bits & 1),
+        emailLink: Boolean(bits & 2),
+        passkey: Boolean(bits & 4),
+        password: Boolean(bits & 8),
+      }
+      const loaded = (
+        plugins({ ways }) as { id: string; localization?: object }[]
+      )
+        .filter(({ localization }) => Object.keys(localization ?? {}).length)
+        .map(({ id }) => id)
+        .sort()
+      expect(
+        Object.keys(getLibraryStrings(ways).plugins).sort(),
+        JSON.stringify(ways),
+      ).toEqual(loaded)
+    }
   })
 })

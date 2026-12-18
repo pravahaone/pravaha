@@ -7,6 +7,7 @@ import { useEnrollmentEligibility } from '@pravahaone/payload-profile/client/rea
 import { needsSecondStepCode } from '@pravahaone/payload-profile/lib'
 
 import { AuthUIProvider } from '../auth-ui/auth-ui-provider'
+import { EVERY_WAY_IN, type SignInWays } from '../auth-ui/profile-auth-options'
 import { Passkeys } from '../better-auth-ui/components/auth/passkey/passkeys'
 import { ActiveSessions } from '../better-auth-ui/components/auth/settings/security/active-sessions'
 import { ChangePassword } from '../better-auth-ui/components/auth/settings/security/change-password'
@@ -38,30 +39,30 @@ type SocialProvider = 'apple' | 'google'
  * profile module's provider; the code channel and closing the account are
  * the module's own.
  */
-export const SecurityClient = (props: {
-  locale: string
-  socialProviders: SocialProvider[]
-}) => (
+export const SecurityClient = (props: SecurityProps) => (
   <AccountGate locale={props.locale}>
     <AuthUIProvider
       locale={props.locale}
       socialProviders={props.socialProviders}
+      ways={props.ways}
     >
-      <SecurityContent
-        locale={props.locale}
-        socialProviders={props.socialProviders}
-      />
+      <SecurityContent {...props} />
     </AuthUIProvider>
   </AccountGate>
 )
 
+type SecurityProps = {
+  locale: string
+  socialProviders: SocialProvider[]
+  /** The site's `signIn` options; every way in when the page gives none. */
+  ways?: SignInWays
+}
+
 const SecurityContent = ({
   locale,
   socialProviders,
-}: {
-  locale: string
-  socialProviders: SocialProvider[]
-}) => {
+  ways = EVERY_WAY_IN,
+}: SecurityProps) => {
   const { refresh, user } = useAccountUser()
 
   return (
@@ -70,8 +71,9 @@ const SecurityContent = ({
         <ActiveSessions />
         <CurrentSessionLine />
       </div>
-      <ChangePassword />
-      <SecondFactors user={user} />
+      {/* No password card on a site with passwords off. */}
+      {ways.password ? <ChangePassword /> : null}
+      <SecondFactors user={user} ways={ways} />
       <TwoFactorChannelSection onChanged={refresh} user={user} />
       {/* Nothing to link without a provider configured. */}
       {socialProviders.length > 0 && <LinkedAccounts />}
@@ -89,18 +91,26 @@ const SecurityContent = ({
  * on; the server refuses the same enrollments (`enrollmentGuardPlugin`). An
  * account that already has either keeps its cards, so it can turn them
  * off. The authenticator app is offered only to an account with a password
- * (`shouldShowTwoFactorCard`); one without is offered the passkey.
+ * (`shouldShowTwoFactorCard`); one without is offered the passkey. A way
+ * the site turned off has no card: no app without passwords, no passkeys
+ * without passkeys.
  */
 const SecondFactors = ({
   user,
+  ways,
 }: {
   user: ReturnType<typeof useAccountUser>['user']
+  ways: SignInWays
 }) => {
   const t = useTranslations('profile.security.twoFactor')
   // The library's own name for the card, so the notice and the card that
   // replaces it once eligible are headed alike.
   const { localization } = useAuthPlugin(twoFactorPlugin)
-  const { eligibility } = useEnrollmentEligibility(user)
+  // A stored passkey is not counted where passkeys are off, as on the
+  // server. A stored password still is, for the forms that send it.
+  const { eligibility } = useEnrollmentEligibility(user, {
+    passkey: ways.passkey,
+  })
 
   if (!eligibility) return null
 
@@ -129,7 +139,7 @@ const SecondFactors = ({
   return (
     <>
       {shouldShowTwoFactorCard({
-        hasPassword: eligibility.hasPassword,
+        hasPassword: ways.password && eligibility.hasPassword,
         twoFactorEnabled: steps.twoFactorEnabled,
       }) ? (
         <div
@@ -156,19 +166,21 @@ const SecondFactors = ({
       ) : shouldOfferFirstAppSetup({
           authenticatorApp: steps.app,
           hasPasskey: steps.passkey,
-          hasPassword: eligibility.hasPassword,
+          hasPassword: ways.password && eligibility.hasPassword,
           twoFactorEnabled: steps.twoFactorEnabled,
         }) ? (
         // Two-step is on from the passkey, which keeps it on while it is
         // held: the form does not show, and an app can still be added.
         <FirstAppSetup />
       ) : null}
-      <div
-        className="**:data-[slot=empty-content]:hidden"
-        id="account-passkeys"
-      >
-        <Passkeys />
-      </div>
+      {ways.passkey ? (
+        <div
+          className="**:data-[slot=empty-content]:hidden"
+          id="account-passkeys"
+        >
+          <Passkeys />
+        </div>
+      ) : null}
     </>
   )
 }

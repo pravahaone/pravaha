@@ -17,6 +17,7 @@ import {
   getAuthViewPaths,
   buildSignInPath,
 } from '@pravahaone/payload-profile/lib'
+import { getProfileOptions } from '@pravahaone/payload-profile/options'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 
 import { resolveAuthLocale } from '../../profile/auth-ui/auth-locale'
@@ -75,20 +76,22 @@ export async function LoginPage({ config, params }: ViewArgs) {
 
 /**
  * Returns every sign-in view in every language, for the views' static
- * params.
+ * params: those of the ways in the site has on.
  */
-export const generateLoginViewParams = async (config: ConfigArg) =>
-  (await generateLocaleParams(config)).flatMap(({ locale }) =>
-    getAuthViewPaths().map((path) => ({ locale, path })),
+export const generateLoginViewParams = async (config: ConfigArg) => {
+  const paths = getAuthViewPaths(getProfileOptions(await config).signIn)
+  return (await generateLocaleParams(config)).flatMap(({ locale }) =>
+    paths.map((path) => ({ locale, path })),
   )
+}
 
 /**
  * One of the sign-in screens, static per language and view: the session,
  * the `?redirectTo=` target and every form live in the client. An unknown
  * view is refused here rather than by `dynamicParams`, which answers a
  * stale page's prefetch with a redirect to itself. The legal documents'
- * addresses, the providers configured and which may create an account are
- * the server's to say; none of it is secret.
+ * addresses, the providers configured, which may create an account and the
+ * ways in the site has on are the server's to say; none of it is secret.
  */
 export async function LoginViewPage({
   config,
@@ -96,7 +99,9 @@ export async function LoginViewPage({
 }: ViewArgs<{ locale: string; path: string }>) {
   const { locale: raw, path } = await params
   const locale = await requireLocale(config, raw)
-  if (!getAuthViewPaths().includes(path)) notFound()
+  // A screen of a way in the site turned off is not found.
+  const ways = getProfileOptions(await config).signIn
+  if (!getAuthViewPaths(ways).includes(path)) notFound()
 
   const content = getContentServer(config)
   const [termsSlug, privacySlug, resolved, authLocale] = await Promise.all([
@@ -118,6 +123,7 @@ export async function LoginViewPage({
         socialProviders={getConfiguredSocialProviders(resolved)}
         socialSignUpDisabled={getSocialProviderDisableSignUp()}
         termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
+        ways={ways}
       />
     </AuthLocaleProvider>
   )

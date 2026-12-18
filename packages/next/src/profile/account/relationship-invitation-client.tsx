@@ -37,10 +37,13 @@ import { Button, buttonVariants } from '@pravahaone/ui/components/ui/button'
 export const RelationshipInvitationClient = ({
   locale,
   token,
+  ways,
 }: {
   locale: string
   /** The link's `?token=`, read by the page on the server. */
   token: null | string
+  /** The site's `signIn` options: where a visitor creates an account. */
+  ways?: { emailLink?: boolean; password?: boolean }
 }) => {
   const hydrated = useHydrated()
   const t = useTranslations('profile.invitation')
@@ -159,7 +162,7 @@ export const RelationshipInvitationClient = ({
           </Link>
           <Link
             className={buttonVariants({ variant: 'outline' })}
-            href={buildSignUpPath(locale, here)}
+            href={buildSignUpPath(locale, here, ways)}
           >
             {t('signUp')}
           </Link>
