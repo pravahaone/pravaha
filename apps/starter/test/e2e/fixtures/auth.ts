@@ -408,7 +408,7 @@ export class AuthFixtures {
 
     if (!user) {
       throw new Error(
-        `Signup did not create ${email}. If this is a fresh database, run \`pnpm seed\` first.`,
+        `Signup did not create ${email}. If this is a fresh database, run \`pnpm starter payload seed\` first.`,
       )
     }
 

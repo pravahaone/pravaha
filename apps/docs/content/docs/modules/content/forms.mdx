@@ -22,7 +22,7 @@ says how many it has.
 
 ## Stop spam
 
-Every submission sent over the web passes three checks, in a
+Every submission sent over the web passes four checks, in a
 `beforeValidate` hook on `form-submissions`. The hook is on the collection,
 so a program that posts to `/api/form-submissions` directly meets it too.
 No form can turn it off.
@@ -30,6 +30,7 @@ No form can turn it off.
 | Check      | What it does                                                                                                                     | Refusal |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Honeypot   | The block renders a hidden field named `website`. A submission that fills it is refused                                          | 400     |
+| Email      | An answer to an email field, or to any field a form's email is addressed with (`{{name}}`), must be one address, since the form's emails may go to it | 400     |
 | Captcha    | For a visitor who is not signed in, the block shows Turnstile with the action `form` and sends its token in `x-captcha-response` | 403     |
 | Rate limit | One form accepts at most 30 submissions in ten minutes from one account, and 30 from all visitors who are not signed in together                                                              | 429     |
 

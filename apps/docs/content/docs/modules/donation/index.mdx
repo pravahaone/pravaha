@@ -89,7 +89,7 @@ them, a refunded or disputed donation is not updated.
 | Capability                 | What its holder may do                                                                                                                                                                         |
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `donation.readDonations`   | Read every donation and recurring donation, with the staff note, and download any completed donation's receipt                                                                                 |
-| `donation.manageDonations` | Enter a donation that arrived outside Stripe, correct one, delete a failed one, set its location, correct a recurring donation, confirm a donation from the payments inbox, and send a receipt |
+| `donation.manageDonations` | Enter a donation that arrived outside Stripe, correct one (on a donation Stripe's webhook recorded, not what Stripe reported: the amount, fee, currency, method, status, refund and date), delete a failed one, set its location, correct a recurring donation, confirm a donation from the payments inbox, and send a receipt |
 
 The preset roles are `donation:administrator` and `donation:recorder`.
 Both hold the two capabilities and `profile.find`, open the admin panel,

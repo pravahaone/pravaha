@@ -46,7 +46,10 @@ the dates, the party, the purpose and, when one is asked, the waiver.
    active room that offers an active stay type
    (`GET /api/reservations/houses`). The dates are read on the house's time
    zone, and the form says so.
-2. A stay may last up to 30 nights (`LONGEST_STAY_NIGHTS`).
+2. A stay's nights are the calendar days from check-in to check-out on the
+   house's clock, whatever the hours: 22:00 on Monday to 08:00 on Wednesday
+   is two nights (`countNights`). A stay may last up to 30 nights
+   (`LONGEST_STAY_NIGHTS`).
 3. The stay is priced from the house's stay type. With several types, the
    form shows each, the stay takes the first by name, and the coordinator
    settles which when confirming. A price the guest chooses is quoted at the

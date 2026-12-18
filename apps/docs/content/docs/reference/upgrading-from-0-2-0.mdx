@@ -7,8 +7,9 @@ Version 0.3.0 renames exported names, fields, options and a collection,
 four environment variables, eight stored job names and one command. A site
 that upgrades changes its imports, its config and its environment as this
 page lists.
-The upgrade's SQL, run with `psql -v ON_ERROR_STOP=1` in this order, moves
-an existing database in place to the 0.3.0 schema:
+The upgrade's SQL is not published yet. Once it is, run it with
+`psql -v ON_ERROR_STOP=1`; in this order, it moves an existing database in
+place to the 0.3.0 schema:
 
 1. Spells the time zone `timezone`: the locations' enum type, and the
    columns of locations, donations and recurring donations.
@@ -85,7 +86,7 @@ variables. See [Reservation](/docs/modules/reservation).
 ## Renamed collection, fields and options
 
 These change what a site's config, its queries and its stored data name.
-The SQL above moves the stored data.
+The upgrade's SQL, once published, moves the stored data.
 
 | 0.2.0                                                       | 0.3.0                                                                          |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -833,7 +834,7 @@ name stops with `unknown command`. See
 ### Rename the stored job names
 
 Eight job tasks have new names, and Payload stores a task's name in the
-database. Step 8 of the SQL above renames them in place: in the three enum
+database. Step 8 of the upgrade's SQL renames them in place: in the three enum
 types that hold a task's name, in the bank feed's concurrency key, and in
 the last scheduled run of each task.
 

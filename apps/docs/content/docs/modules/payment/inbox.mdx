@@ -49,6 +49,12 @@ nothing twice. Credits that are not payments are counted back to the
 person importing, and not recorded. So are rows whose amount or posting
 date cannot be read; a date needs a four-digit year.
 
+An amount is read when it is a plain number, with an optional sign or
+currency symbol and commas only between groups of three digits:
+`150.00`, `1,250.50`, `$75`, `-20`. An amount written with a decimal comma
+(`12,50`), in brackets (`(12.50)`) or in any other notation cannot be read,
+and its row is counted with the rows that cannot be read.
+
 A file with a quote that opens a field and never closes is refused whole
 with a 400 that names the line that row starts on, and nothing in it is
 recorded. The command prints the same sentence and exits with 1.

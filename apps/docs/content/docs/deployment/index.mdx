@@ -201,8 +201,11 @@ This is the reverse of Payload's website template, where
 and its branch URL. Links use the first, and sign-in works at both.
 
 A production build with no address set links to `http://localhost:3000`,
-and the boot report warns. A value that is not a URL stops the start with an
-error from `turnstileCaptcha`.
+and the boot report warns. A value that is not an http or https address is
+treated the same way: the site starts on `http://localhost:3000`, and the
+boot report warns that the value was not used. The start's checks that a
+production site has a captcha and writes no mail sink then stand down, as
+they do on this machine, so set the address before the first deployment.
 
 ## Turn on the bot check
 

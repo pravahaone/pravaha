@@ -88,6 +88,7 @@ The preset role is `location:administrator`, with the first three and
 
 Exactly one location is the **main** one: the first created, until another
 is marked. The mark moves to another location and is never just removed.
+A copy made with "Duplicate" is never main, so the original keeps the mark.
 A location with no legal entity belongs to the main location's.
 `getMainLocation`, `getLegalEntity` and `getLegalEntitiesByLocation` answer by
 these rules.
@@ -99,6 +100,8 @@ A location cannot be deleted while:
   donation, a room or a page's location header block
 - a global's row names it, such as the donation module's PayPal link per
   location
+- an event names it, with the reservation module, since the event's
+  next save would move its sessions to the site's time zone
 
 The refusal names each kind of record and how many.
 

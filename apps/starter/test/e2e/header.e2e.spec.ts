@@ -12,8 +12,8 @@ import { expect, test, type Locator, type Page } from './fixtures/test'
  *
  * The subject is editorial, the header global's nav, and a fixture cannot
  * build a three-level nav without becoming a second seed, so a spec that
- * finds no panels skips naming `pnpm seed`. A skip is not a pass: skipped in
- * CI, the header is not covered.
+ * finds no panels skips naming `pnpm starter payload seed`. A skip is not a
+ * pass: skipped in CI, the header is not covered.
  *
  * Hover opens a panel in these tests too, 120 ms after the pointer enters,
  * and closes it 220 ms after it leaves. Moving the mouse is not neutral
@@ -139,7 +139,7 @@ test.describe('mega-menu header', () => {
     const trigger = panelTriggers(page).first()
     test.skip(
       (await panelTriggers(page).count()) === 0,
-      '⚠️ No nav panels found: run `pnpm seed`. A skip is not a pass.',
+      '⚠️ No nav panels found: run `pnpm starter payload seed`. A skip is not a pass.',
     )
 
     for (const width of [1280, 1440, 1920]) {
@@ -162,7 +162,10 @@ test.describe('mega-menu header', () => {
     // A section that both navigates and opens is two controls, a link and a
     // trigger, which is why the header is disclosures, not an ARIA menu.
     const triggers = await panelTriggers(page).count()
-    test.skip(triggers === 0, '⚠️ No nav panels found: run `pnpm seed`.')
+    test.skip(
+      triggers === 0,
+      '⚠️ No nav panels found: run `pnpm starter payload seed`.',
+    )
 
     const trigger = panelTriggers(page).first()
 
@@ -212,7 +215,7 @@ test.describe('mega-menu header', () => {
     // document, and a mouse never shows that it is missing.
     test.skip(
       (await panelTriggers(page).count()) === 0,
-      '⚠️ No nav panels found: run `pnpm seed`.',
+      '⚠️ No nav panels found: run `pnpm starter payload seed`.',
     )
 
     const trigger = panelTriggers(page).first()
@@ -236,7 +239,7 @@ test.describe('mega-menu header', () => {
   test('clicking outside closes an open panel', async ({ page }) => {
     test.skip(
       (await panelTriggers(page).count()) === 0,
-      '⚠️ No nav panels found: run `pnpm seed`.',
+      '⚠️ No nav panels found: run `pnpm starter payload seed`.',
     )
 
     const trigger = panelTriggers(page).first()
@@ -250,7 +253,10 @@ test.describe('mega-menu header', () => {
 
   test('only ONE panel is open at a time', async ({ page }) => {
     const count = await panelTriggers(page).count()
-    test.skip(count < 2, '⚠️ Needs at least two nav panels: run `pnpm seed`.')
+    test.skip(
+      count < 2,
+      '⚠️ Needs at least two nav panels: run `pnpm starter payload seed`.',
+    )
 
     const first = panelTriggers(page).nth(0)
     const second = panelTriggers(page).nth(1)
@@ -325,7 +331,10 @@ test.describe('mobile drawer', () => {
 
     await openDrawer(page)
     const count = await sections.count()
-    test.skip(count < 2, '⚠️ Needs at least two drawer sections: `pnpm seed`.')
+    test.skip(
+      count < 2,
+      '⚠️ Needs at least two drawer sections: run `pnpm starter payload seed`.',
+    )
 
     await sections.nth(0).locator('summary').click()
     await expect(sections.nth(0)).toHaveAttribute('open', '')

@@ -148,8 +148,9 @@ kind. One job runs and one waits per publication and language.
    access, and deletes the previous file of that language once the new one
    exists.
 
-Between an entry change and the next generation, the publication is marked
-stale and the download is held back rather than served out of date. An
+Between an entry change and the next generation, a publication whose kind
+has an ePub is marked stale and the download is held back rather than
+served out of date. A kind with no ePub is never marked. An
 entry moved to another publication marks both publications stale. The
 Download tab shows the flag.
 
@@ -163,9 +164,9 @@ message.
 ## The reader's pages
 
 The reader's pages run as the request's user, so they are dynamic.
-`readerContext` in the app gets the user from the request, and the readers
-in `@pravahaone/payload-publication/server` pass it to Payload with access
-enforced:
+`getReader` in `@pravahaone/next` gets the user from the request, and the
+readers in `@pravahaone/payload-publication/server` pass it to Payload with
+access enforced:
 
 | Reader                                     | What it returns                                                                                           |
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |

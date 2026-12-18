@@ -88,9 +88,13 @@ same for a closed account whose window has ended. Erasing twice is safe.
 - `erasedAt` is set.
 
 Other modules act on `erasedAt` in the same write. The payment module
-deletes payer pairings and the Stripe customer, messaging suppresses the
-address, and core ends the roles. Each adds a line to
+deletes payer pairings and the Stripe customer, the store deletes the
+checkouts that never became an order, messaging suppresses the address,
+and core ends the roles. Each adds a line to
 `req.context.erasedAlso`, which the journal entry lists.
+
+A delete for good in the admin panel or by `DELETE /api/users/:id` runs
+none of those steps, so it is refused until the account is erased.
 
 <Callout type="warn">
   Erasure cannot be undone. An erased account releases its address at once.
@@ -138,6 +142,12 @@ To move records from one live account to another without touching either
 account, use `POST /api/users/:id/reassign-records`
 (`profile.reassignUserRecords`). The admin panel has no view for it: call
 the endpoint directly with a `reason`, which both accounts' journals record.
+
+In a collection with drafts, a reassignment and a merge change both the
+live document and its newest version, each written whole with its own
+text in every language. A published page stays published, and a waiting
+draft stays waiting. These writes run no hooks and add no version, so a
+cached page shows the old person until it is next revalidated.
 
 ## Merge two accounts
 

@@ -4,8 +4,8 @@ import { expect, test } from './fixtures/test'
  * The footer's legal row: a visitor reaches each legal document from the
  * footer, once. The row is rendered from the `legal-documents` collection
  * beside the `utilityLinks`, so it is checked on a rendered page. Needs
- * seeded legal documents, and skips naming `pnpm seed` without them; a skip
- * is not a pass.
+ * seeded legal documents, and skips naming `pnpm starter payload seed`
+ * without them; a skip is not a pass.
  */
 
 /** Anchors into the legal-documents route, in any locale. */
@@ -24,7 +24,7 @@ test.describe('footer legal row', () => {
 
     test.skip(
       count === 0,
-      '⚠️ No /legal/ links in the footer: run `pnpm seed`. A skip is not a pass.',
+      '⚠️ No /legal/ links in the footer: run `pnpm starter payload seed`. A skip is not a pass.',
     )
 
     // Followed, not matched: a link can look right and go nowhere.
@@ -47,7 +47,7 @@ test.describe('footer legal row', () => {
 
     test.skip(
       hrefs.length === 0,
-      '⚠️ No /legal/ links in the footer: run `pnpm seed`.',
+      '⚠️ No /legal/ links in the footer: run `pnpm starter payload seed`.',
     )
 
     expect(

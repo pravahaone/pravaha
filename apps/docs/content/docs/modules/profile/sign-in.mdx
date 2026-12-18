@@ -31,7 +31,7 @@ phone number belongs to one account across the whole site.
 | Apple                    | Signs in and links to an existing account, but never creates one. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set                                           |
 | Passkey | Signs in once registered, with its PIN or fingerprint; a security key without either is refused. Registering one has the same rules as a second factor |
 | Magic link | Signs in, and signs up with no password from the sign-up screen, which asks for the same terms tick as a sign-up by password and passes the captcha. Without the tick, an unknown address is mailed nothing. Every address gets the same answer |
-| Emailed code | Sign-in only. An unknown address gets the same answer as a known one. The email says what the code is for: signing in, confirming an address or resetting a password |
+| Emailed code | Sign-in only. An unknown address gets the same answer as a known one: after three wrong codes, or once the code has expired, the answer is still that the code is wrong, and a new code is needed. The email says what the code is for: signing in, confirming an address or resetting a password |
 
 A sign-up by password over HTTP is refused with `TERMS_NOT_ACCEPTED` unless
 it sends the terms tick (`acceptedTerms: true`); the acceptance is recorded
@@ -162,7 +162,9 @@ passkey first, and the code by email or text only to an account with
 neither. An
 account with a passkey or an app is never sent a code, and a magic link or
 an emailed code opens no session for it: the person is told to use the
-passkey or the password and app. Nothing is refused before the mailbox is
+passkey or the password and app, in the language of the page they asked
+from (the link's `callbackURL`, the form's `Content-Language`), else the
+account's. Nothing is refused before the mailbox is
 proved, so the sign-in screen never reveals which accounts these are.
 
 An account with a passkey is asked for it at a password sign-in even if
@@ -269,3 +271,13 @@ server instance counts against the same limit. A limit counts per IP
 address, and a window starts again after it has passed with no request.
 Behind a proxy, set where the address is read, or every visitor shares one
 count: see [Behind a proxy](/docs/deployment#behind-a-proxy).
+
+Each mail a visitor can have sent to an account goes at most once a minute
+for that account, whoever asks: a password reset link, a sign-in link, an
+emailed code of each kind, the notice that the address was used to sign up,
+and a new verification link. A request inside the minute is answered as one
+that sent the mail, and sends nothing, so the link or code mailed first still
+works. A code is held before it is made, since a new code replaces the one
+already mailed. A call from your own code through `auth.api`, such as the
+admin panel's resend of a verification email, is not limited, and neither is
+the password reset mailed when a change of address is undone.

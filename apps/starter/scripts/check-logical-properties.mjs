@@ -24,7 +24,7 @@ runLogicalPropertiesCheck({
     /\/better-auth-ui\//,
     // react-pdf documents. Their stylesheet has `textAlign: left | right`
     // only and a PDF page has no writing direction, so logical values do not
-    // exist there; an RTL letter chooses left/right per locale inside.
+    // exist there.
     /^\.\.\/\.\.\/packages\/next\/src\/donation\/pdf\//,
   ],
 })

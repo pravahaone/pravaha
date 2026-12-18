@@ -46,7 +46,10 @@ change events.
 
 Session times are always on the location's time zone, stored with Payload's
 companion fields (`startTime_tz`, `endTime_tz`). A time entered with another
-zone keeps its clock time in the location's zone. Every save keeps the span
+zone keeps its clock time in the location's zone. In the panel, a new
+session starts in the app's zone (`admin.timezones.defaultTimezone`), so the
+time typed is kept on the location's clock, wherever the staff member's
+computer is. Every save keeps the span
 of the sessions in the event's own `startTime` and `endTime`.
 
 A capacity cannot be cleared while a registration holds or waits for a
@@ -202,8 +205,10 @@ A draft save moves nothing until it is published. When a location's time zone is
 corrected, the `reservationSyncEventTimezones` job moves every session there to
 the same clock time in the new zone, without an email.
 
-A session removed from the event is not followed. Its registrations keep it
-with its old times until staff change or cancel them.
+A session cannot be removed while a registration that is not cancelled
+names it: change or cancel those registrations first, then publish. A
+session sent again without its row `id` counts as removed, since Payload
+gives it a new id.
 
 ## Call off an event
 
@@ -245,7 +250,10 @@ or the staff member acting for a hosted guest), the language it was read in
 and a hash of the wording.
 
 The wording is frozen the first time anyone registers, as a row of
-`waiver-snapshots`, and the event's `waiver` can no longer change. A later
+`waiver-snapshots`, and the event's `waiver` can no longer change. Until
+then, a registration is refused as not set up while the document has no
+published text in any language: a visitor hears it when they register, as
+a member does, before anything is sent. A later
 edit of the legal document applies to future events only. A stay type's
 waiver is frozen onto each stay when it is requested.
 
@@ -294,7 +302,8 @@ found. A calendar that subscribed is told when an event is called off.
 
 Each session is written on its location's time zone with `TZID`, so a
 subscribed calendar keeps the venue's hour across a clock change. A session
-with no zone is written in UTC.
+whose location has no zone is written in the site's default time zone, and
+in UTC only when the site sets none.
 
 `buildCalendarPath` and `buildEventCalendarPath` build these paths, and `getCalendar`
 in `@pravahaone/payload-reservation/server` builds the file.
