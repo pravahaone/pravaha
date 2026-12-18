@@ -47,6 +47,18 @@ test.describe('the shop’s catalog and product page', () => {
     await expect(page.getByText(`1 product for “${word}”`)).toBeVisible()
   })
 
+  test('a page number or a search that no catalog has answers the catalog', async ({
+    request,
+  }) => {
+    expect((await request.get('/en/store?page=2')).status()).toBe(200)
+    expect
+      .soft((await request.get('/en/store?page=1e20')).status(), '?page=1e20')
+      .toBe(200)
+    expect
+      .soft((await request.get('/en/store?q=%00')).status(), '?q=%00')
+      .toBe(200)
+  })
+
   test('an item that tracks stock and has none left says it is sold out, and cannot be added', async ({
     page,
   }) => {

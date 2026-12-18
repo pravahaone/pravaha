@@ -25,7 +25,11 @@ import { convertLexicalToPlaintext } from '@payloadcms/richtext-lexical/plaintex
 
 import { getBrowserZone } from '@pravahaone/core/api'
 import type { CountryCode } from '@pravahaone/core/lib'
-import { turnstileEnabled, useRefusalMessage } from '@pravahaone/core/react'
+import {
+  turnstileEnabled,
+  useHydrated,
+  useRefusalMessage,
+} from '@pravahaone/core/react'
 import { Media, useFormattingLocale } from '@pravahaone/next/content'
 import { TermsCheckbox, type LegalLinks } from '@pravahaone/next/profile'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
@@ -60,7 +64,7 @@ import {
 import { CheckoutSummary } from './checkout-summary'
 import { isPopulated } from './is-populated'
 import { prefillCheckoutAddress } from './prefill-checkout-address'
-import { getGuestCartSecret } from './store-provider'
+import { getGuestCartSecret, getStoredGuestCart } from './store-provider'
 
 type NonNullableImage = {
   media: MediaType | string
@@ -366,6 +370,13 @@ const CheckoutForm = ({
   // once.
   const confirmed = useRef<null | string>(null)
   const member = Boolean(user)
+  // A guest's order is recorded from the cart it was for. A browser that
+  // holds no such cart, such as another one the guest came back in, cannot
+  // record it; the payment's webhook records it instead, and the page says
+  // so rather than wait.
+  const hydrated = useHydrated()
+  const unrecordable =
+    hydrated && !member && returnedSession !== null && !getStoredGuestCart()
   useEffect(() => {
     if ((!member && cartId == null) || !returnedSession) return
     if (confirmed.current === returnedSession) return
@@ -375,11 +386,11 @@ const CheckoutForm = ({
   const placing =
     step === 'pickup' ||
     leaving ||
-    (returnedSession !== null && returnError === null)
+    (returnedSession !== null && returnError === null && !unrecordable)
   const starting = step === 'start' || toStripe
   const paymentError = pay.error
     ? getErrorReason(pay.error, t('startFailed'), refusal)
-    : returnError
+    : (returnError ?? (unrecordable ? t('recordFailed') : null))
 
   // What the price is made from. A quote belongs to the inputs it was made
   // for: anything that changes the price is a new object here, and the
@@ -614,7 +625,10 @@ const CheckoutForm = ({
                             <Minus aria-hidden className="size-3.5" />
                           </button>
 
-                          <span className="min-w-6 text-center text-sm text-muted-foreground">
+                          <span
+                            aria-live="polite"
+                            className="min-w-6 text-center text-sm text-muted-foreground"
+                          >
                             {item.quantity}
                           </span>
 

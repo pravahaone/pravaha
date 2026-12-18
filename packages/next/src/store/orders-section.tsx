@@ -810,8 +810,14 @@ const OrdersContent = ({
                     </Button>
                   </div>
                 ) : null}
-                {expanded ? (
-                  <div className="flex flex-col gap-4" id={detailsId}>
+                {/* On the page while closed too: the button's
+                    aria-controls names it either way. */}
+                <div
+                  className="flex flex-col gap-4"
+                  hidden={!expanded}
+                  id={detailsId}
+                >
+                  {expanded ? (
                     <OrderDetails
                       currency={order.currency ?? currency}
                       guest={Boolean(orderKey)}
@@ -820,8 +826,8 @@ const OrdersContent = ({
                       order={order}
                       ways={ways}
                     />
-                  </div>
-                ) : null}
+                  ) : null}
+                </div>
               </li>
             )
           })}

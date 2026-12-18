@@ -131,20 +131,27 @@ export const CheckoutSummary = ({
                   : t('unavailable')}
             </dd>
           </div>
-          <div className="mt-1 flex justify-between border-t border-border pt-2 font-medium">
+          {/* A changed coupon, quantity or address changes the total: a
+              screen reader hears the new one. */}
+          <div
+            aria-atomic="true"
+            aria-live="polite"
+            className="mt-1 flex justify-between border-t border-border pt-2 font-medium"
+          >
             <dt>{t('total')}</dt>
             <dd>
               {typeof quote.total === 'number' ? format(quote.total) : '-'}
             </dd>
           </div>
         </dl>
-      ) : refused && !loading ? (
-        <FormStatus error={refused} />
-      ) : (
+      ) : refused && !loading ? null : (
         <p className="text-sm text-muted-foreground">
           {loading ? t('pricing') : t('chooseFirst')}
         </p>
       )}
+      {/* On the page while the order is priced, so the reason it cannot be
+          is announced when it comes. */}
+      <FormStatus error={!quote && refused && !loading ? refused : null} />
     </div>
   )
 }
