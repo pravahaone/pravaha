@@ -195,7 +195,7 @@ Run each with `pnpm payload <command>` in your app. Most take `--json`.
 | `access:check`                                                                       | Checks that every collection and global declares every operation through registered capabilities                                       |
 | `routes:check [--dir <dirs>]`                                                        | Checks that the reserved paths and your app's routes agree. Fails on a mismatch                                                        |
 | `types:check`                                                                        | Checks that `payload-types.ts` is what the config generates                                                                            |
-| `locales:check`                                                                      | Checks your site's messages against the modules' English                                                                               |
+| `locales:check`                                                                      | Checks your site's messages against the modules' English, and against the sign-in library's strings for a language it does not translate                                                                              |
 | `migrate:regenerate`, `migrate:baseline`, `migrate:check`                            | See [Migrations](/docs/modules/core/migrations)                                                                                        |
 
 ## Email and payments

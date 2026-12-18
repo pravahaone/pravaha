@@ -2,13 +2,16 @@ import {
   deepmerge,
   defaultAuthLocale,
   defineAuthLocale,
-  matchAuthLocale,
   type AuthLocale,
   type DeepPartial,
   type Localization,
 } from '@better-auth-ui/core'
 import { getMessages } from 'next-intl/server'
 
+import {
+  matchLibraryPack,
+  type LIBRARY_LOCALE_PACKS,
+} from '@pravahaone/payload-profile/lib'
 import type { ProfileMessages } from '@pravahaone/payload-profile/messages'
 
 /**
@@ -19,32 +22,26 @@ import type { ProfileMessages } from '@pravahaone/payload-profile/messages'
 type AuthUIMessages = ProfileMessages['profile']['authUI']
 
 /** The library's translations of the screens by language tag, loaded lazily. */
-const PACKS: Record<string, () => Promise<AuthLocale>> = {
+const PACKS: Record<
+  (typeof LIBRARY_LOCALE_PACKS)[number],
+  () => Promise<AuthLocale>
+> = {
   'de-DE': () => import('@better-auth-ui/locales/de-DE').then((p) => p.deDE),
   'es-ES': () => import('@better-auth-ui/locales/es-ES').then((p) => p.esES),
   'fr-FR': () => import('@better-auth-ui/locales/fr-FR').then((p) => p.frFR),
   'pt-BR': () => import('@better-auth-ui/locales/pt-BR').then((p) => p.ptBR),
 }
 
-// The packs as the library's matcher takes them, before any is loaded.
-const TAGS = Object.keys(PACKS).map((languageTag) => ({
-  languageTag,
-  localization: defaultAuthLocale.localization,
-}))
-
 /**
  * Returns the library's strings for one of the site's languages: the
- * library's pack where its matcher finds one, else its English.
+ * library's pack where its matcher finds one, else its English. The locale
+ * check asks the same question of the same list (`matchLibraryPack`).
  */
 export const resolveLibraryAuthLocale = async (
   locale: string,
 ): Promise<AuthLocale> => {
-  const { languageTag } = matchAuthLocale({
-    fallback: defaultAuthLocale,
-    requested: locale,
-    supported: TAGS,
-  })
-  return PACKS[languageTag]?.() ?? defaultAuthLocale
+  const pack = matchLibraryPack(locale)
+  return pack ? PACKS[pack]() : defaultAuthLocale
 }
 
 /**

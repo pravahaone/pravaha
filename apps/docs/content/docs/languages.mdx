@@ -118,6 +118,14 @@ the library has no translation for, give the strings under `profile.authUI`
 in `messages/<locale>.json`: `core` for the library's own and `plugins` for
 each sign-in method's, as the library names them.
 
+`check:locales` holds such a language to all of them: it lists each library
+string your file leaves out as `missing profile.authUI.…`, read from the
+installed library, and fails until the file has them. It asks for the
+library's core strings, the second step's, and those of each way in your
+`signIn` options have on. A language the library translates, and English,
+are held to the modules' English alone. A language of your site that has no
+file yet is held to the library's strings too.
+
 ## Better Auth's error messages
 
 Better Auth words a refused sign-in in the page's language where it has a

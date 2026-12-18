@@ -3,8 +3,14 @@ import { join, resolve } from 'node:path'
 
 import { strictObject, z } from 'payload'
 import { defineCLICommand } from 'payload/cli'
+import { deepMergeSimple } from 'payload/shared'
 
 import { getMessagingOptions } from '@pravahaone/payload-messaging'
+import {
+  getLibraryStrings,
+  hasLibraryPack,
+} from '@pravahaone/payload-profile/lib'
+import { getProfileOptions } from '@pravahaone/payload-profile/options'
 
 import { checkMessages, readMessages } from './message-check'
 
@@ -87,6 +93,27 @@ export const checkMailMessages = (
 const OPEN = ['profile.authUI.']
 
 /**
+ * Returns the English a page file is held to. For a site language the
+ * sign-in library has no translation of, that is the modules' English with
+ * the library's own strings for the screens under `profile.authUI`: the
+ * site words them or they show in English. The strings follow the site's
+ * `signIn` options and are read from the installed library.
+ */
+export const addLibraryEnglish = (
+  english: object,
+  file: string,
+  signIn: Parameters<typeof getLibraryStrings>[0],
+): object => {
+  const locale = file.replace(/\.json$/, '')
+  if (locale.split('-')[0] === 'en' || hasLibraryPack(locale)) return english
+  // The modules' English over the library's: profile words a few itself.
+  return deepMergeSimple(
+    { profile: { authUI: getLibraryStrings(signIn) } },
+    english,
+  )
+}
+
+/**
  * Returns every module's file of one folder and language, merged, each under
  * its own namespace.
  */
@@ -104,7 +131,9 @@ const getPages = (plugins: Map<string, string>, file: string): object =>
  * (`messages/<locale>.json`), and its mail and text messages, the messaging
  * module's `messages` option. Each lists a key English has that
  * neither the site nor the plugins give in that language, a key English
- * lacks, and a message that does not compile or names other arguments.
+ * lacks, and a message that does not compile or names other arguments. A
+ * language the sign-in library does not translate is also held to the
+ * library's strings (`addLibraryEnglish`).
  */
 export const localesCheck = defineCLICommand({
   description:
@@ -132,16 +161,41 @@ export const localesCheck = defineCLICommand({
       ? readdirSync(dir).filter((file) => file.endsWith('.json'))
       : []
     const english = getPages(plugins, 'en.json')
+    const config = await getConfig()
+    const { signIn } = getProfileOptions(config)
     for (const file of pages) {
       findings.push(
-        ...checkMessages(english, readMessages(join(dir, file)), {
-          open: OPEN,
-          shipped: getPages(plugins, file),
-        }).map((finding) => `${args.dir}/${file}: ${finding}`),
+        ...checkMessages(
+          plugins.has('profile')
+            ? addLibraryEnglish(english, file, signIn)
+            : english,
+          readMessages(join(dir, file)),
+          {
+            open: OPEN,
+            shipped: getPages(plugins, file),
+          },
+        ).map((finding) => `${args.dir}/${file}: ${finding}`),
       )
     }
 
-    const { messages } = getMessagingOptions(await getConfig())
+    // A language of the site with no file words none of the library's
+    // strings; a module's own falls back to English, by design.
+    const { localization } = config
+    for (const code of localization ? localization.localeCodes : []) {
+      const file = `${code}.json`
+      if (pages.includes(file) || !plugins.has('profile')) continue
+      findings.push(
+        ...checkMessages(
+          addLibraryEnglish({}, file, signIn),
+          {},
+          {
+            shipped: getPages(plugins, file),
+          },
+        ).map((finding) => `${args.dir}/${file}: ${finding}`),
+      )
+    }
+
+    const { messages } = getMessagingOptions(config)
     findings.push(...checkMailMessages(messages, plugins))
 
     if (!isJSON) {
