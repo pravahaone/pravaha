@@ -89,4 +89,4 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | `footer` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `header` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `meta` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
-| `payload-jobs-stats` (global) | -- | -- | -- | -- | -- | RU | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| `payload-jobs-stats` (global) | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |

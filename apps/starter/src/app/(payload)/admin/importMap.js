@@ -86,6 +86,7 @@ import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@
 import { RolesNavLink as RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { AdminNudges as AdminNudges_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { QueryProvider as QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50 } from '@pravahaone/core/client'
+import { CollectionIcon as CollectionIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { HierarchySidebarTabServer as HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { RolesView as RolesView_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
 import { LoginViewWrapper as LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e } from '@delmaredigital/payload-better-auth/rsc'
@@ -191,6 +192,7 @@ export const importMap = {
   "@pravahaone/core/admin#RolesNavLink": RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52,
   "@pravahaone/core/admin#AdminNudges": AdminNudges_f448b322898e8bf25d64ce4bcfc69a52,
   "@pravahaone/core/client#QueryProvider": QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50,
+  "@payloadcms/ui#CollectionIcon": CollectionIcon_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#HierarchySidebarTabServer": HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a,
   "@pravahaone/core/admin#RolesView": RolesView_f448b322898e8bf25d64ce4bcfc69a52,
   "@delmaredigital/payload-better-auth/rsc#LoginViewWrapper": LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e,
