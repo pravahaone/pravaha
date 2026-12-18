@@ -1,5 +1,6 @@
 import { actionLinkIn, freshEmail, mailSink } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
+import { pressSignInLink } from './fixtures/link-member'
 import {
   dress,
   expectSound,
@@ -226,7 +227,7 @@ test.describe('the sign-up by emailed link', () => {
     })
   }
 
-  test('makes the account when its link is opened, and lands where the visitor was going', async ({
+  test('makes the account when its link is opened and pressed, and lands where the visitor was going', async ({
     page,
   }) => {
     test.skip(!mailSink.dir(), 'needs the mail sink')
@@ -243,7 +244,7 @@ test.describe('the sign-up by emailed link', () => {
     ).toHaveCount(1)
 
     const mail = await mailSink.waitFor(email)
-    await page.goto(actionLinkIn(mail.text))
+    await pressSignInLink(page, actionLinkIn(mail.text))
     await expect(page).toHaveURL(/\/en\/account\/security/)
     const answer = await page.request.get('/api/users/me')
     const { user } = (await answer.json()) as { user: { email?: string } }

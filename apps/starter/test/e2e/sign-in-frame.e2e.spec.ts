@@ -14,6 +14,7 @@ const SIZES = [
 const PATHS = [
   ...getAuthViewPaths().map((path) => `login/${path}`),
   'auth/error',
+  'auth/sign-in-link',
   'auth/verify-email',
   'auth/two-factor-reset',
   'auth/add-email',

@@ -9,6 +9,17 @@ import {
 } from './auth'
 
 /**
+ * Opens a mailed sign-in link and presses the button on its page, as a
+ * person does; the link alone signs nobody in.
+ */
+export const pressSignInLink = async (page: Page, link: string) => {
+  await page.goto(link)
+  await page
+    .getByRole('button', { name: 'Yes, sign me in', exact: true })
+    .click()
+}
+
+/**
  * Joins as `email` on the sign-up by emailed link's screen, so the account
  * never has a password, and leaves the page signed in.
  */
@@ -23,7 +34,8 @@ export const joinByLink = async (page: Page, email: string) => {
     .getByRole('button', { name: 'Email me a sign-up link', exact: true })
     .click()
   const joined = await mailSink.waitFor(email)
-  await page.goto(actionLinkIn(joined.text))
+  await pressSignInLink(page, actionLinkIn(joined.text))
+  await page.waitForURL((url) => !url.pathname.includes('/auth/sign-in-link'))
 }
 
 /**

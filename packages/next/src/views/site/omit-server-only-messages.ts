@@ -26,6 +26,7 @@ export const SERVER_ONLY: readonly string[] = [
   'location.taxStatus',
   // `AuthLocaleProvider` hands the account screens their own copy.
   'profile.authUI',
+  'profile.signInLink',
   'profile.verifyEmail',
   'publication.breadcrumb',
   'publication.by',

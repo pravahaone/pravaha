@@ -5,7 +5,11 @@ import {
   mailSink,
 } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
-import { addAppWithoutPassword, joinByLink } from './fixtures/link-member'
+import {
+  addAppWithoutPassword,
+  joinByLink,
+  pressSignInLink,
+} from './fixtures/link-member'
 import { expect, test, type Page } from './fixtures/test'
 
 /** Whoever the page is signed in as, as the server says. */
@@ -54,7 +58,7 @@ test.describe('a member who joined by an emailed link and turned on an app', () 
     await context.clearCookies()
     expect(await signedInAs(page)).toBeUndefined()
 
-    // Asks for an emailed link on the sign-in screens, and opens it.
+    // Asks for an emailed link on the sign-in screens, opens it and presses.
     await page.goto('/en/login/magic-link?redirectTo=%2Fen%2Faccount')
     await page.locator('#email').fill(email)
     // The welcome mail came since the account was made, so the link is the
@@ -64,7 +68,7 @@ test.describe('a member who joined by an emailed link and turned on an app', () 
     const linkMail = () =>
       mailSink.all(email, marker).find(({ text }) => text.includes('token='))
     await expect.poll(linkMail, { timeout: 15_000 }).toBeTruthy()
-    await page.goto(actionLinkIn(linkMail()?.text ?? ''))
+    await pressSignInLink(page, actionLinkIn(linkMail()?.text ?? ''))
 
     // The link is this account's one way in, so it opens the account.
     await expect(page).toHaveURL(/\/en\/account$/, { timeout: 20_000 })

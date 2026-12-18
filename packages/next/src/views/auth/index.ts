@@ -31,4 +31,5 @@ export {
   generateTwoFactorResetMetadata,
   TwoFactorResetPage,
 } from './two-factor-reset'
+export { generateSignInLinkMetadata, SignInLinkPage } from './sign-in-link'
 export { generateVerifyEmailMetadata, VerifyEmailPage } from './verify-email'

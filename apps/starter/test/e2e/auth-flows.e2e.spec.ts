@@ -5,6 +5,7 @@ import {
   mailSink,
 } from './fixtures/auth'
 import { getPayloadClient } from './fixtures/content'
+import { pressSignInLink } from './fixtures/link-member'
 import { expect, test } from './fixtures/test'
 import { stubTurnstile } from './fixtures/turnstile'
 
@@ -174,11 +175,10 @@ test.describe('email-borne auth flows', () => {
     const email = await mailSink.waitFor(user.email, { after: marker })
     const link = actionLinkIn(email.text)
 
-    // Navigated in the page, not fetched, as a person follows it from their
-    // mail: the link sets the session cookie and redirects.
-    await page.goto(link)
-
-    await page.goto('/en/account')
+    // Opened in the page and pressed, as a person does from their mail: the
+    // press sets the session cookie and redirects.
+    await pressSignInLink(page, link)
+    await expect(page).toHaveURL(/\/en\/account$/)
 
     await expect(
       page.locator('#account-emails').getByText(user.email),

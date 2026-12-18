@@ -67,6 +67,7 @@ export const PROFILE_PATHS = [
   '/auth/invitation',
   '/auth/merge/confirm',
   '/auth/revert-email',
+  '/auth/sign-in-link',
   '/auth/two-factor-reset',
   '/auth/verify-email',
   '/auth/which-address',

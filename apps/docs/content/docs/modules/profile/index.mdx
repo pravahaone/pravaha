@@ -176,8 +176,8 @@ The text-message gateway for phone codes (`SMS_PROVIDER`) belongs to the
 | `profileDeleteExpired`       | Daily at 03:40 UTC: deletes expired sessions, verifications, rate-limit counts and address links, and clears the hashes of expired closing, undo and merge links                                          |
 
 The module reserves `/account` and its pages, `/login` and its pages,
-`/auth/error`, `/auth/two-factor-reset` and `/auth/verify-email`. The
-account page gets Profile,
+`/auth/error`, `/auth/sign-in-link`, `/auth/two-factor-reset` and
+`/auth/verify-email`. The account page gets Profile,
 Security, Documents and Preferences entries, and the avatar menu an Account
 entry. Other modules add theirs between them by `order`. Every export is in
 the [API reference](/docs/reference/api/profile).
