@@ -100,7 +100,7 @@ test.describe('email-borne auth flows', () => {
     const email = freshEmail()
     await page.locator('#email').fill(email)
     await page.locator('#password').fill('a-long-enough-password-9')
-    await page.getByRole('checkbox').check()
+    await page.locator('form').getByRole('checkbox').check()
     await page.locator('form button[type="submit"]').click()
     // The form waits for the captcha's token, then shows where the mail went.
     await expect(page).toHaveURL(/\/es\/login\/verify-email/, {

@@ -1,10 +1,13 @@
+import { holdScripts } from './fixtures/hydration'
 import { expect, test, type Page } from './fixtures/test'
+import { stubTurnstile } from './fixtures/turnstile'
 
 /**
  * A form the browser sends before the page hydrates puts none of its fields
  * in the address. The forms the site draws post to their own page, which
  * answers with the same page. better-auth-ui's screens name no `method`, and
- * the site layout's first script stops the browser sending them.
+ * the site layout's first script stops the browser sending them. What a
+ * visitor typed into a form of ours before then is kept when the page runs.
  */
 
 const SECRET = 'not-in-the-address-1'
@@ -59,6 +62,26 @@ test.describe('before the page scripts load', () => {
 
     expect(await leaked).toBe(false)
     await expect(page).toHaveURL(/\/en\/login\/sign-in$/)
+  })
+})
+
+test.describe('filled before the page scripts ran', () => {
+  test('the sign-up by emailed link keeps the address', async ({ page }) => {
+    await stubTurnstile(page)
+    const release = await holdScripts(page)
+    await page.goto('/en/login/link-sign-up', { waitUntil: 'commit' })
+    const address = page.getByRole('textbox', { name: 'Email' })
+    await address.fill('early@example.com')
+    release()
+
+    // The button is held while the form knows of no address.
+    await expect(
+      page.getByRole('button', {
+        name: 'Email me a sign-up link',
+        exact: true,
+      }),
+    ).toBeEnabled()
+    await expect(address).toHaveValue('early@example.com')
   })
 })
 

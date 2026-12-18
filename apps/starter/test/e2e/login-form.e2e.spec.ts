@@ -135,7 +135,7 @@ test.describe('the sign-in screens', () => {
     // pulls it in); nothing installs it, so no sign-up asks for a handle.
     await expect(form.getByLabel('Username')).toHaveCount(0)
     // The library's magic link and email code buttons are not offered:
-    // sign-up by link is profile's own control, which holds no second tick.
+    // sign-up by link is a screen of its own, with a tick of its own.
     await expect(page.getByText('Continue with Magic Link')).toHaveCount(0)
     await expect(page.getByText('Continue with Email Code')).toHaveCount(0)
 
@@ -143,25 +143,6 @@ test.describe('the sign-in screens', () => {
     const email = freshEmail()
     await page.locator('#email').fill(email)
     await page.locator('#password').fill('a-long-enough-password-9')
-
-    // The link sign-up below the form reads the same tick: unticked, it
-    // sends nothing and says what is missing.
-    const linkRequests: string[] = []
-    page.on('request', (request) => {
-      if (request.url().includes('/sign-in/magic-link')) {
-        linkRequests.push(request.url())
-      }
-    })
-    await page.getByRole('textbox', { name: 'Email' }).last().fill(email)
-    await page
-      .getByRole('button', { name: 'Email me a sign-up link', exact: true })
-      .click()
-    await expect(
-      page.locator('[data-slot=field-error]', {
-        hasText: 'This field is required',
-      }),
-    ).toBeVisible()
-    expect(linkRequests).toHaveLength(0)
 
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()
     await expect(page).toHaveURL(/\/en\/login\/sign-up$/)
@@ -178,7 +159,7 @@ test.describe('the sign-in screens', () => {
     // local part as its name (`getSignUpNameFallback`).
     // By role: Base UI's checkbox is a `span` beside a hidden native input
     // that carries the same label.
-    await page
+    await form
       .getByRole('checkbox', { name: /I am at least 16 years old and accept/ })
       .check()
     await page.getByRole('button', { name: 'Sign up', exact: true }).click()

@@ -90,7 +90,7 @@ export const useTermsStatement = (
 /**
  * The terms tick outside the sign-up form, with the statement the caller
  * chooses: a checkbox and its label, and `error`, when given and the box
- * is not ticked, shown under it and tied to it.
+ * is not ticked, shown under the label and tied to the box.
  */
 export const TermsCheckbox = ({
   error,
@@ -127,10 +127,10 @@ export const TermsCheckbox = ({
       />
       <FieldContent>
         <FieldLabel htmlFor={id}>{label}</FieldLabel>
+        {shown ? (
+          <FieldError errors={[{ message: shown }]} id={`${id}-error`} />
+        ) : null}
       </FieldContent>
-      {shown ? (
-        <FieldError errors={[{ message: shown }]} id={`${id}-error`} />
-      ) : null}
     </Field>
   )
 }

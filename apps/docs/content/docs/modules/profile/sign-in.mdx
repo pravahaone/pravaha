@@ -30,7 +30,7 @@ phone number belongs to one account across the whole site.
 | Google                   | Signs up and signs in. Links to an existing account with the same verified address                                                                                        |
 | Apple                    | Signs in and links to an existing account, but never creates one. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set                                           |
 | Passkey | Signs in once registered, with its PIN or fingerprint; a security key without either is refused. Registering one has the same rules as a second factor |
-| Magic link | Signs in, and signs up with no password from the sign-up screen, which asks for the same terms tick as a sign-up by password and passes the captcha. Without the tick, an unknown address is mailed nothing. Every address gets the same answer |
+| Magic link | Signs in, and signs up with no password on a screen of its own, `/<locale>/login/link-sign-up`, which one line under the sign-up form leads to. The screen has its own terms tick, worded as the form's, says at that tick when it is not ticked, and passes the captcha. The tick goes in the request's `metadata`. Without the tick, an unknown address is mailed nothing. Every address gets the same answer |
 | Emailed code | Sign-in only. An unknown address gets the same answer as a known one: after three wrong codes, or once the code has expired, the answer is still that the code is wrong, and a new code is needed. The email says what the code is for: signing in, confirming an address or resetting a password |
 
 A sign-up by password over HTTP is refused with `TERMS_NOT_ACCEPTED` unless
