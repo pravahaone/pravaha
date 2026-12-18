@@ -186,7 +186,11 @@ them for an hour.
 
 Your app draws the layouts with `SiteHeader`'s `panelLayouts` prop. The
 defaults are `DescribedLayout`, `LinksLayout` and `TilesLayout` from
-`@pravahaone/next/content`.
+`@pravahaone/next/content`. A layout draws each link with `PanelLink`
+from the same entry, which takes `CMSLink`'s props. It is the menu's own
+link part, so following the link closes the panel, to another page or to
+the page already shown. A plain link leaves the panel open over the next
+page.
 
 ### Links and heros
 

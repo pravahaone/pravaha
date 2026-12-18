@@ -57,7 +57,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 453
+        "lines": 468
       }
     },
     {
@@ -162,7 +162,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 696
+        "lines": 712
       }
     },
     {
@@ -196,7 +196,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 303
+        "lines": 336
       }
     },
     {
@@ -366,7 +366,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1769
+        "lines": 1826
       }
     },
     {
@@ -688,7 +688,7 @@
       ],
       "meta": {
         "files": 56,
-        "lines": 3953
+        "lines": 4014
       }
     },
     {
@@ -753,7 +753,7 @@
       ],
       "meta": {
         "files": 8,
-        "lines": 708
+        "lines": 756
       }
     },
     {
@@ -824,7 +824,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 737
+        "lines": 785
       }
     },
     {
@@ -980,7 +980,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 536
+        "lines": 551
       }
     },
     {
@@ -1057,7 +1057,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 747
+        "lines": 763
       }
     },
     {
@@ -1247,7 +1247,7 @@
       ],
       "meta": {
         "files": 32,
-        "lines": 2001
+        "lines": 2060
       }
     },
     {
@@ -1275,7 +1275,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 214
+        "lines": 247
       }
     },
     {
@@ -1308,7 +1308,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 106
+        "lines": 107
       }
     },
     {
@@ -1395,7 +1395,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 812
+        "lines": 861
       }
     },
     {
@@ -1464,7 +1464,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 675
+        "lines": 723
       }
     },
     {
@@ -1519,7 +1519,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 369
+        "lines": 403
       }
     },
     {
@@ -1566,7 +1566,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 481
+        "lines": 514
       }
     },
     {
@@ -1616,7 +1616,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 405
+        "lines": 438
       }
     },
     {
@@ -1671,7 +1671,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 382
+        "lines": 416
       }
     },
     {
@@ -1701,7 +1701,7 @@
       "name": "content-media-media",
       "type": "registry:block",
       "title": "Media",
-      "description": "An upload as the site shows it: a picture through next/image with the sizes the collection generated, or a video where the file is one.",
+      "description": "An upload as the site shows it: a picture through next/image with the sizes the collection generated, a video where the file is one, a sound file in the browser's own player, and any other file (a PDF, a document) as a link to it, named by ",
       "dependencies": [
         "@pravahaone/payload-content",
         "cn",
@@ -1744,7 +1744,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 406
+        "lines": 421
       }
     },
     {
@@ -1959,7 +1959,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1677,
+        "lines": 1734,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2127,7 +2127,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1640,
+        "lines": 1697,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2175,7 +2175,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 164,
+        "lines": 174,
         "renderer": {
           "kind": "blocks",
           "key": "documents",
@@ -2420,7 +2420,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 2571,
+        "lines": 2632,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2486,7 +2486,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 441,
+        "lines": 456,
         "renderer": {
           "kind": "blocks",
           "key": "gallery",
@@ -2654,7 +2654,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1640,
+        "lines": 1697,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2718,7 +2718,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 475,
+        "lines": 490,
         "renderer": {
           "kind": "blocks",
           "key": "videoEmbed",
@@ -2902,7 +2902,7 @@
       ],
       "meta": {
         "files": 29,
-        "lines": 1878,
+        "lines": 1935,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3075,7 +3075,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1662,
+        "lines": 1719,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3248,7 +3248,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1708,
+        "lines": 1765,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3307,7 +3307,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 381,
+        "lines": 414,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3374,7 +3374,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 460,
+        "lines": 493,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3471,7 +3471,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 812,
+        "lines": 861,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3550,7 +3550,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 675,
+        "lines": 723,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -3615,7 +3615,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 369,
+        "lines": 403,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -3672,7 +3672,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 481,
+        "lines": 514,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3732,7 +3732,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 405,
+        "lines": 438,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -3797,7 +3797,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 382,
+        "lines": 416,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -3988,7 +3988,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1640
+        "lines": 1697
       }
     },
     {
@@ -4208,7 +4208,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1927
+        "lines": 1983
       }
     },
     {
@@ -4285,6 +4285,11 @@
           "target": "components/pravaha/content/use-site-formatter.ts"
         },
         {
+          "path": "packages/next/src/content/site/panel-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/panel-link.tsx"
+        },
+        {
           "path": "packages/next/src/content/site/nav-promo-card.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/nav-promo-card.tsx"
@@ -4346,8 +4351,8 @@
         }
       ],
       "meta": {
-        "files": 22,
-        "lines": 2479
+        "files": 23,
+        "lines": 2562
       }
     },
     {
@@ -4365,6 +4370,7 @@
       ],
       "registryDependencies": [
         "button",
+        "navigation-menu",
         "ui-on-media-button"
       ],
       "files": [
@@ -4372,11 +4378,6 @@
           "path": "packages/next/src/content/site/panel-layouts.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/panel-layouts.tsx"
-        },
-        {
-          "path": "packages/next/src/content/link.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/link.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -4412,11 +4413,55 @@
           "path": "packages/next/src/content/site/nav-icon.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/nav-icon.tsx"
+        },
+        {
+          "path": "packages/next/src/content/site/panel-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/panel-link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 1045
+        "files": 10,
+        "lines": 1118
+      }
+    },
+    {
+      "name": "content-site-panel-link",
+      "type": "registry:block",
+      "title": "PanelLink",
+      "description": "A link in a header panel: the menu's own link part, drawn as a CMSLink, so following it closes the panel, to another page or to the one shown.",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next"
+      ],
+      "registryDependencies": [
+        "button",
+        "navigation-menu",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/site/panel-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/panel-link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        }
+      ],
+      "meta": {
+        "files": 2,
+        "lines": 269
       }
     },
     {

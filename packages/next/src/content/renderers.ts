@@ -15,8 +15,8 @@ type BlockRendering = {
   space?: ComponentProps<typeof Section>['space']
 }
 
-/** How a hero is drawn: a component of the page's hero fields. */
-export type HeroRenderer = ComponentType<Page['hero']>
+/** How a hero is drawn: a component of its fields and its `page`, if given. */
+export type HeroRenderer = ComponentType<Page['hero'] & { page?: Page }>
 
 /**
  * The renderers a site names: a renderer named for a key the module draws

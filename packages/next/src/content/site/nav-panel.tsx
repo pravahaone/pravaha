@@ -6,7 +6,6 @@ import type {
   NavPromoBlock,
 } from '@pravahaone/payload-content/types'
 
-import { CMSLink } from '../link'
 import { NavListingCard } from './nav-listing-card'
 import { NavPromoCard } from './nav-promo-card'
 import {
@@ -15,6 +14,7 @@ import {
   type PanelGroups,
   type PanelLayoutComponent,
 } from './panel-layouts'
+import { PanelLink } from './panel-link'
 
 type Panel = NonNullable<NonNullable<HeaderType['navItems']>[number]['panel']>
 
@@ -121,13 +121,13 @@ export function NavPanel({
 
       {hasCta ? (
         <div className="mt-5 border-t border-border pt-4">
-          <CMSLink
+          <PanelLink
             appearance="inline"
             newTab={cta?.link?.newTab}
             reference={cta?.link?.reference}
             type={cta?.link?.type}
             url={cta?.link?.url}
-            className="inline-flex items-center gap-1.5 text-sm font-medium"
+            className="-m-2 inline-flex items-center gap-1.5 text-sm font-medium"
           >
             {cta?.link?.label}
             {/*
@@ -137,7 +137,7 @@ export function NavPanel({
               Enforced by `pnpm check:rtl`.
             */}
             <ArrowRight aria-hidden className="size-4 rtl:rotate-180" />
-          </CMSLink>
+          </PanelLink>
         </div>
       ) : null}
     </div>

@@ -75,7 +75,8 @@ export async function PublicationsPage({ config, params }: PublicationsArgs) {
   const { locale: raw, pageNumber } = await params
   const locale = await requireLocale(config, raw)
   const page = pageNumber === undefined ? 1 : Number(pageNumber)
-  if (!Number.isInteger(page) || page < 1) notFound()
+  // A page number past the safe integers (`1e21`) names no page either.
+  if (!Number.isSafeInteger(page) || page < 1) notFound()
   const t = await getTranslations({ locale, namespace: 'publication' })
   const reader = await getReader(config, locale)
   const publications = await getPublications(reader, { page })

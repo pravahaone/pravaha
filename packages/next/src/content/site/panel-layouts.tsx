@@ -3,9 +3,9 @@ import { cn } from 'cn'
 
 import type { Header as HeaderType } from '@pravahaone/payload-content/types'
 
-import { CMSLink } from '../link'
 import { Media } from '../media/media'
 import { NavIcon } from './nav-icon'
+import { PanelLink } from './panel-link'
 
 type Panel = NonNullable<NonNullable<HeaderType['navItems']>[number]['panel']>
 export type PanelGroups = NonNullable<Panel['groups']>
@@ -94,9 +94,9 @@ export function DescribedLayout({ groups, widget }: PanelLayoutProps) {
           <ul className="space-y-1">
             {group.items?.map((item, itemIndex) => (
               <li key={item.id ?? itemIndex}>
-                <CMSLink
+                <PanelLink
                   appearance="inline"
-                  className={cn(ROW, 'flex gap-3 p-2')}
+                  className={cn(ROW, 'flex items-start gap-3 p-2')}
                   newTab={item.link?.newTab}
                   reference={item.link?.reference}
                   type={item.link?.type}
@@ -117,7 +117,7 @@ export function DescribedLayout({ groups, widget }: PanelLayoutProps) {
                       </span>
                     ) : null}
                   </span>
-                </CMSLink>
+                </PanelLink>
               </li>
             ))}
           </ul>
@@ -137,7 +137,7 @@ export function LinksLayout({ groups, widget }: PanelLayoutProps) {
           <ul className="space-y-0.5">
             {group.items?.map((item, itemIndex) => (
               <li key={item.id ?? itemIndex}>
-                <CMSLink
+                <PanelLink
                   appearance="inline"
                   className={cn(ROW, 'block px-2 py-1.5 text-sm font-medium')}
                   newTab={item.link?.newTab}
@@ -146,7 +146,7 @@ export function LinksLayout({ groups, widget }: PanelLayoutProps) {
                   url={item.link?.url}
                 >
                   {item.link?.label}
-                </CMSLink>
+                </PanelLink>
               </li>
             ))}
           </ul>
@@ -179,9 +179,12 @@ export function TilesLayout({ groups, widget }: PanelLayoutProps) {
             >
               {tiles.map((item, itemIndex) => (
                 <li key={item.id ?? itemIndex}>
-                  <CMSLink
+                  <PanelLink
                     appearance="inline"
-                    className={cn(ROW, 'flex h-full flex-col gap-2 p-2')}
+                    className={cn(
+                      ROW,
+                      'flex h-full flex-col items-stretch gap-2 p-2',
+                    )}
                     newTab={item.link?.newTab}
                     reference={item.link?.reference}
                     type={item.link?.type}
@@ -210,7 +213,7 @@ export function TilesLayout({ groups, widget }: PanelLayoutProps) {
                         </span>
                       ) : null}
                     </span>
-                  </CMSLink>
+                  </PanelLink>
                 </li>
               ))}
             </ul>

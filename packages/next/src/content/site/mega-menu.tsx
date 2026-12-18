@@ -10,6 +10,7 @@ import type { Header as HeaderType } from '@pravahaone/payload-content/types'
 import {
   NavigationMenuContent,
   NavigationMenuItem,
+  NavigationMenuLink,
   NavigationMenuList,
   NavigationMenuTrigger,
   navigationMenuTriggerStyle,
@@ -24,9 +25,9 @@ type NavItem = NonNullable<HeaderType['navItems']>[number]
 /**
  * The desktop mega menu: a set of disclosures on Base UI's `NavigationMenu`,
  * not an application menu, so focus, Escape and outside-press are Base UI's.
- * A section that is both a page and a panel renders two controls, a `CMSLink`
- * and a `Trigger` beside it. The link is a plain sibling: `CMSLink` forwards
- * no ref, so `render={<CMSLink />}` would drop what Base UI merges onto it.
+ * A section that is both a page and a panel renders two controls, the menu's
+ * link part drawn as a `CMSLink`, and a `Trigger` beside it: the link leaves
+ * the bar for its page, and the panel beside it is the trigger's.
  * Hover opens after `delay`, and click is the contract. `Root` and `Popup`
  * render a `<div>`, since `HeaderNav` owns the one `<nav>` landmark; they come
  * from Base UI directly because the registry's wrappers take neither that
@@ -75,13 +76,21 @@ export function MegaMenu({
                   height and moves the drawer's anchor. */}
               <div className="flex shrink-0 items-center whitespace-nowrap">
                 {hasLink ? (
-                  // The trigger's style, so the link reads as the disclosure
-                  // beside it rather than a brand-colored `link` button.
-                  <CMSLink
-                    {...item.link}
-                    appearance="inline"
+                  // The menu's own link part, drawn as a `CMSLink`, so
+                  // following it closes a panel left open, as a link in a
+                  // panel does. The trigger's style, so the link reads as the
+                  // disclosure beside it rather than a brand-colored `link`
+                  // button.
+                  <NavigationMenuLink
                     className={cn(navigationMenuTriggerStyle(), 'no-underline')}
-                    label={item.label}
+                    closeOnClick
+                    render={
+                      <CMSLink
+                        {...item.link}
+                        appearance="inline"
+                        label={item.label}
+                      />
+                    }
                   />
                 ) : null}
 

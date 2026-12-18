@@ -89,7 +89,7 @@ export const sections = defineRenderers({
 ```
 
 ```tsx
-<RenderHero {...hero} registry={sections} />
+<RenderHero {...hero} page={page} registry={sections} />
 <RenderBlocks blocks={layout} locale={locale} payload={payload} registry={sections} />
 <RichText data={post.content} registry={sections} />
 <SiteFooter data={footer} locale={locale} registry={sections} />
@@ -106,7 +106,12 @@ the page's `locale` and the `document` it is on. Only the listing block
 receives `payload`, to query what it lists. A block with no renderer draws
 nothing, and the server logs it once per slug.
 
-Heros work the same way: `heros` in the registry, by the hero's type.
+Heros work the same way: `heros` in the registry, by the hero's type. A
+hero's renderer receives the hero's fields and the `page` it is the hero
+of, as the view loaded it, so it can show the page's title or a field your
+app added to pages. A renderer that takes the hero's fields alone still
+fits. `page` is optional on `RenderHero`: where your app renders it without
+one, the renderer receives none.
 
 ## Show a listing
 

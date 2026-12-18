@@ -20,6 +20,7 @@ import {
 } from '@pravahaone/payload-content/lib'
 import { resolveReaderLinks } from '@pravahaone/payload-content/registries'
 import type { Page } from '@pravahaone/payload-content/types'
+import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import {
@@ -170,7 +171,12 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
         label={t('edit')}
       />
 
-      <RenderHero {...hero} registry={sections} />
+      {/* A hero carries the page's heading; without one, the title does. */}
+      {!hero?.type || hero.type === 'none' ? (
+        <PageHeader title={page.title} />
+      ) : (
+        <RenderHero {...hero} page={page} registry={sections} />
+      )}
       <RenderBlocks
         blocks={layout}
         document={

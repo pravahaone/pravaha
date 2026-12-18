@@ -72,4 +72,5 @@ export {
   LinksLayout,
   TilesLayout,
 } from './site/panel-layouts'
+export { PanelLink } from './site/panel-link'
 export { FooterLinkList, SiteFooter } from './site/footer'

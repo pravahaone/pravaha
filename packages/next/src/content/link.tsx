@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ReactNode, Ref } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import {
@@ -21,6 +21,7 @@ import { Link2 as SocialFallbackIcon } from 'lucide-react'
 import { useSite } from '@pravahaone/payload-content/client/react'
 import {
   localizeHref,
+  buildAlbumPath,
   buildPagePath,
   socialTypeLabels,
   type SocialTypes,
@@ -69,7 +70,12 @@ type CMSLinkType = {
   type?: 'custom' | 'reference' | null
   url?: string | null
   network?: SocialTypes | null
-}
+  /** Passed to the anchor, as a part that draws itself as this link sets it. */
+  ref?: Ref<HTMLAnchorElement>
+} & Omit<
+  AnchorHTMLAttributes<HTMLAnchorElement>,
+  'children' | 'className' | 'href' | 'type'
+>
 
 // Brand marks come from simple-icons, as lucide ships none. LinkedIn has no
 // entry there (simple-icons/simple-icons#11372) and falls back to the generic
@@ -90,9 +96,20 @@ function getSocialIcon(network: SocialTypes): typeof SiGithub {
   return SOCIAL_ICONS[network] ?? SocialFallbackIcon
 }
 
+/** Returns whether an href is the admin panel's path or one under it. */
+const isPanelPath = (
+  href: null | string | undefined,
+  adminRoute: string,
+): href is string =>
+  typeof href === 'string' &&
+  href.startsWith(adminRoute) &&
+  /^(?:$|[/?#])/.test(href.slice(adminRoute.length))
+
 /**
  * A link as an editor set it up: to a document by reference or to an
- * address, in the page's locale, as text, a button or a social icon.
+ * address, in the page's locale, as text, a button or a social icon. Any
+ * other anchor attribute, and a ref, reach the anchor, so a component part
+ * can draw itself as this link.
  */
 export function CMSLink({
   type,
@@ -107,29 +124,42 @@ export function CMSLink({
   size: sizeFromProps,
   url,
   network,
+  ...anchor
 }: CMSLinkType) {
   // Every route is under `[locale]`, read here from the route, so no call
   // site threads a locale through.
   const params = useParams<{ locale?: string }>()
-  const { defaultLocale, isLocale, localeCodes, slugMap: slugs } = useSite()
+  const {
+    adminRoute,
+    defaultLocale,
+    isLocale,
+    localeCodes,
+    slugMap: slugs,
+  } = useSite()
   const locale = isLocale(params?.locale) ? params.locale : defaultLocale
 
   // A page answers at its stored path, the home page at
-  // the root, and a post at its stored path too; anything else at
+  // the root, a post at its stored path too, and an album under the albums
+  // route whatever its collection is named; anything else at
   // `/<collection slug>/<slug>`, since a registry's `href` is a server
   // function that does not reach this client component.
   const rawHref =
     type === 'reference' && typeof reference?.value === 'object'
       ? reference.relationTo === slugs.pages
         ? buildPagePath(reference.value as Page) || '/'
-        : reference.value.path
-          ? `/${reference.value.path}`
-          : reference.value.slug
-            ? `/${reference.relationTo}/${reference.value.slug}`
-            : url
+        : reference.relationTo === slugs.albums && reference.value.slug
+          ? buildAlbumPath(reference.value.slug)
+          : reference.value.path
+            ? `/${reference.value.path}`
+            : reference.value.slug
+              ? `/${reference.relationTo}/${reference.value.slug}`
+              : url
       : url
 
-  const href = localizeHref(localeCodes, rawHref, locale)
+  // The panel has no language: a path into it is kept as written.
+  const href = isPanelPath(rawHref, adminRoute)
+    ? rawHref
+    : localizeHref(localeCodes, rawHref, locale)
 
   // A target the reader may not open: its words stay, without a link.
   if (!href) return children ? <>{children}</> : null
@@ -154,6 +184,7 @@ export function CMSLink({
     // names it.
     return (
       <Link
+        {...anchor}
         aria-label={title || socialTypeLabels[network]}
         className={cn(
           buttonVariants({ size: 'icon', variant: 'outline' }),
@@ -173,6 +204,7 @@ export function CMSLink({
   if (appearance === 'navLink') {
     return (
       <Link
+        {...anchor}
         className={cn(className)}
         href={href}
         {...newTabProps}
@@ -195,6 +227,7 @@ export function CMSLink({
   if (appearance === 'inline') {
     return (
       <Link
+        {...anchor}
         className={cn(className)}
         href={href}
         title={title}
@@ -217,6 +250,7 @@ export function CMSLink({
   // social branch gives.
   return (
     <Link
+      {...anchor}
       className={cn(
         buttonVariants({ size, variant: appearance }),
         onMediaClass,

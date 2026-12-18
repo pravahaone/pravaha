@@ -262,9 +262,7 @@ export const buildPage = (
 ): RequiredDataFromCollectionSlug<'pages'> => {
   const heroTypes = ['lowImpact', 'mediumImpact', 'none'] as const
   const heroType = heroTypes[index % heroTypes.length]!
-  // The title heads the body where there is no hero to carry it.
   const body = [
-    ...(heroType === 'none' ? [`## ${spec.title}`] : []),
     spec.intro,
     ...(spec.points
       ? [spec.points.map((point) => `- ${point}`).join('\n')]
@@ -280,7 +278,7 @@ export const buildPage = (
         : {
             type: heroType,
             media: heroType === 'mediumImpact' ? image.id : undefined,
-            richText: markdown(`## ${spec.title}\n\n${spec.blurb}`),
+            richText: markdown(`# ${spec.title}\n\n${spec.blurb}`),
           },
     layout: [
       {

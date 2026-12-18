@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl'
 
 import type { ListingItem } from '@pravahaone/payload-content/lib'
 
-import { CMSLink } from '../link'
 import { formatListingDate } from '../listing/format-date'
 import { useSiteFormatter } from '../use-site-formatter'
+import { PanelLink } from './panel-link'
 
 /**
  * A listing in a panel's widget slot: what is current (the next events, the
@@ -42,13 +42,13 @@ export function NavListingCard({
         {items.map((item) => (
           <li className="min-w-0" key={`${item.collection}:${item.id}`}>
             {item.href ? (
-              <CMSLink
+              <PanelLink
                 appearance="inline"
-                className="block text-sm font-medium"
+                className="-m-2 block text-sm font-medium"
                 url={item.href}
               >
                 {item.title}
-              </CMSLink>
+              </PanelLink>
             ) : (
               <span className="block text-sm font-medium">{item.title}</span>
             )}

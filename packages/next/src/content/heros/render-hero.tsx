@@ -25,6 +25,8 @@ export function RenderHero({
   registry = NO_RENDERERS,
   ...props
 }: Page['hero'] & {
+  /** The page this is the hero of, handed on to the renderer. */
+  page?: Page
   /** The site's renderers, from `defineRenderers`. */
   registry?: RendererRegistry
 }) {

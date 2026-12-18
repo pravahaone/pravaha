@@ -2,8 +2,8 @@ import { ArrowRight } from 'lucide-react'
 
 import type { NavPromoBlock } from '@pravahaone/payload-content/types'
 
-import { CMSLink } from '../link'
 import { Media } from '../media/media'
+import { PanelLink } from './panel-link'
 
 /**
  * The promo card in a panel's widget slot. The card is not one link: an
@@ -50,9 +50,9 @@ export function NavPromoCard({ promo }: { promo: NavPromoBlock }) {
       ) : null}
 
       {hasLink ? (
-        <CMSLink
+        <PanelLink
           appearance="inline"
-          className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium"
+          className="-mx-2 mt-1 -mb-2 inline-flex items-center gap-1.5 text-xs font-medium"
           newTab={promo.link?.newTab}
           reference={promo.link?.reference}
           type={promo.link?.type}
@@ -61,7 +61,7 @@ export function NavPromoCard({ promo }: { promo: NavPromoBlock }) {
           {promo.link?.label}
           {/* `rtl:rotate-180`: a reading-direction arrow; see `NavPanel`. */}
           <ArrowRight aria-hidden className="size-3.5 rtl:rotate-180" />
-        </CMSLink>
+        </PanelLink>
       ) : null}
     </aside>
   )

@@ -111,7 +111,9 @@ const getCachedAlbum = cache(
  */
 const parsePageCount = async (searchParams: AlbumArgs['searchParams']) => {
   const pages = Number(getSearchParam((await searchParams)?.page))
-  return Number.isInteger(pages) && pages > 1 ? pages : 1
+  // Past the safe integers (`1e21`) the read's limit is no number the
+  // database takes.
+  return Number.isSafeInteger(pages) && pages > 1 ? pages : 1
 }
 
 /**

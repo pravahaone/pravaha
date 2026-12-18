@@ -123,16 +123,24 @@ describe('buildPage', () => {
     expect(first).toEqual(second)
   })
 
-  it('always renders the title once, as a hero heading or in the body', () => {
-    // The `none` hero has no heading of its own, so the content block adds
-    // one; inverted, a page gets two titles or none.
+  it('heads a hero with the title as its h1, and leaves it out of the body', () => {
+    // A page with no hero is headed by its title, which the page view draws;
+    // in the body as well, the title would show twice.
     for (const [index, spec] of PAGE_SPECS.entries()) {
       const page = buildPage(spec, index, media('1'), markdown)
       const serialized = JSON.stringify(page.layout)
 
-      const inBody = serialized.split(`"text":"${spec.title}"`).length - 1
+      expect(serialized.split(`"text":"${spec.title}"`).length - 1).toBe(0)
 
-      expect(inBody).toBe(page.hero?.type === 'none' ? 1 : 0)
+      if (page.hero?.type !== 'none') {
+        const first = page.hero?.richText?.root.children[0] as
+          | { children?: { text?: string }[]; tag?: string; type?: string }
+          | undefined
+
+        expect(first?.type).toBe('heading')
+        expect(first?.tag).toBe('h1')
+        expect(first?.children?.[0]?.text).toBe(spec.title)
+      }
     }
   })
 

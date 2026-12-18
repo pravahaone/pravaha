@@ -197,7 +197,6 @@ export function SiteFooter({
                 <CMSLink
                   newTab
                   appearance="social"
-                  aria-label={link.label}
                   className="text-muted-foreground transition-colors hover:text-foreground"
                   network={link.network}
                   url={link.url}

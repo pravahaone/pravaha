@@ -165,6 +165,7 @@ export async function SiteLayout({
               <SiteProvider
                 site={{
                   ...site,
+                  adminRoute: resolved.routes?.admin,
                   defaultCountry: getDefaultCountry(site.country),
                 }}
               >
