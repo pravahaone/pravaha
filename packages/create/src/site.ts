@@ -169,7 +169,7 @@ export const buildPayloadConfigFile = (
     '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',
     has('payment') &&
       `paymentPlugin({ access: createRolePermissions(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: getOrganizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
-    `profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS), address: { google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: parseEnvList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: parseEnvList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: parseEnvNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: parseEnvRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: parseEnvTimezone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: parseEnvBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: getDefaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: getTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
+    `profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS), address: { google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: parseEnvList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: parseEnvList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: parseEnvNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: parseEnvRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: parseEnvTimezone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: parseEnvBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: getDefaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET, { relayRegistered: parseEnvBoolean(process.env.APPLE_RELAY_REGISTERED) }), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: getTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
     `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: getPolicy }, reservedPathOwner: findReservedPathOwner, site: { identity: getSiteIdentity }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
     has('publication') &&
       `publicationPlugin({ access: createRolePermissions(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
@@ -275,8 +275,11 @@ const memberPolicy = {
 `
     : ''
 }/** A sign-in provider, on only with both of its values. */
-const oauth = (clientId?: string, clientSecret?: string) =>
-  clientId && clientSecret ? { clientId, clientSecret } : undefined
+const oauth = <More extends object>(
+  clientId?: string,
+  clientSecret?: string,
+  more?: More,
+) => (clientId && clientSecret ? { clientId, clientSecret, ...more } : undefined)
 
 export default buildConfig({
   admin: {

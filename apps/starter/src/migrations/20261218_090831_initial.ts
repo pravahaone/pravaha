@@ -463,6 +463,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"is_primary" boolean DEFAULT false,
   	"provider" "enum_users_emails_provider",
   	"linked_account_id" varchar,
+  	"is_private_relay" boolean DEFAULT false,
   	"revert_token_hash" varchar,
   	"revert_token_expires_at" timestamp(3) with time zone,
   	"_uuid" varchar
@@ -519,6 +520,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"email" varchar NOT NULL,
   	"email_verified" boolean DEFAULT false,
   	"two_factor_enabled" boolean DEFAULT false,
+  	"join_unfinished" boolean DEFAULT false,
   	"two_factor_reset_at" timestamp(3) with time zone,
   	"two_factor_reset_token_hash" varchar,
   	"phone_number" varchar,

@@ -159,9 +159,16 @@ const bank: BankProfile = {
   ],
 }
 
-/** Returns a sign-in provider's options, or undefined unless both are set. */
-const oauth = (clientId?: string, clientSecret?: string) =>
-  clientId && clientSecret ? { clientId, clientSecret } : undefined
+/**
+ * Returns a sign-in provider's options, with what else the provider takes,
+ * or undefined unless both are set.
+ */
+const oauth = <More extends object>(
+  clientId?: string,
+  clientSecret?: string,
+  more?: More,
+) =>
+  clientId && clientSecret ? { clientId, clientSecret, ...more } : undefined
 
 export default buildConfig({
   admin: {
@@ -318,6 +325,11 @@ export default buildConfig({
         apple: oauth(
           process.env.APPLE_CLIENT_ID,
           process.env.APPLE_CLIENT_SECRET,
+          {
+            relayRegistered: parseEnvBoolean(
+              process.env.APPLE_RELAY_REGISTERED,
+            ),
+          },
         ),
         google: oauth(
           process.env.GOOGLE_CLIENT_ID,

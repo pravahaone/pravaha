@@ -1,7 +1,8 @@
 /**
- * The sign-in screens, the page a failed sign-in lands on, the pages a mailed
- * link opens, and the page that finds which address an account uses. A
- * visitor with no session reaches every one.
+ * The sign-in screens, the page a failed sign-in lands on, the finish step of
+ * joining through a provider, the pages a mailed link opens, and the page
+ * that finds which address an account uses. A visitor with no session
+ * reaches every one.
  *
  * @packageDocumentation
  */
@@ -13,6 +14,10 @@ export {
   LoginViewPage,
   generateLoginViewParams,
 } from './auth'
+export {
+  FinishJoiningPage,
+  generateFinishJoiningMetadata,
+} from './finish-joining'
 export {
   AddEmailPage,
   generateAddEmailMetadata,

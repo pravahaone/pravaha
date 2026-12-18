@@ -1836,6 +1836,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "is_private_relay": {
+          "name": "is_private_relay",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
         "revert_token_hash": {
           "name": "revert_token_hash",
           "type": "varchar",
@@ -2406,6 +2413,13 @@
         },
         "two_factor_enabled": {
           "name": "two_factor_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "join_unfinished": {
+          "name": "join_unfinished",
           "type": "boolean",
           "primaryKey": false,
           "notNull": false,
@@ -70131,6 +70145,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "aec0d5d9-ff07-4ba8-aa3e-d58b0163e1a5",
+  "id": "7674ee23-f8f8-41e3-974f-077a7578b3f1",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

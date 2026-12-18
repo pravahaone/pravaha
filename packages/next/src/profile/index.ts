@@ -48,6 +48,7 @@ export {
 export { BothNamesDialog } from './account/both-names-dialog'
 export { ConfirmAccountDeletionClient } from './account/confirm-account-deletion-client'
 export { ConfirmMergeClient } from './account/confirm-merge-client'
+export { FinishJoiningClient } from './account/finish-joining-client'
 export { DeleteAccountClient } from './account/delete-account-client'
 export {
   DataExportLink,

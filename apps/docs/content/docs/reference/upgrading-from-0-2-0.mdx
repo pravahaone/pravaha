@@ -955,6 +955,27 @@ the modules the site does not install out of `layout.tsx`. In
 "check:routes": "pnpm run payload routes:check --dir \"src/app/(frontend)/[locale],src/app/(auth)/[locale]\""
 ```
 
+### Add the finish step of joining through Google or Apple
+
+A first press on Google or Apple now makes an account that is unfinished
+until the person accepts the terms, and Apple may make one as Google does.
+The auth server sends that press to `/<locale>/auth/finish-joining`, which
+the site must serve. Add the folder `finish-joining` under
+`src/app/(auth)/[locale]/auth` with the starter's `page.tsx`, which draws
+`FinishJoiningPage` from `@pravahaone/next/views/auth`. Without the page, a
+new member who presses Google or Apple lands on a page that is not there;
+`payload routes:check` names it.
+
+The users collection has two new fields: `joinUnfinished` on the account,
+and `isPrivateRelay` on each row of its addresses, for a member who keeps
+their address private with Apple. The next migration the site generates
+from the new config (`payload migrate:create`) adds both columns. Accounts
+made before the upgrade are finished: the new column is off for them.
+
+A site that has Apple on registers its sending domain with Apple and sets
+`APPLE_RELAY_REGISTERED=true`; the sign-in page of the profile module says
+why. Until then the site warns at start-up.
+
 ### Draw a member's picture with `MemberAvatar`
 
 `IdenticonAvatarFallback` is gone from `@pravahaone/next/profile`.

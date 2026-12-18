@@ -183,6 +183,7 @@ const describeSignIn: ConfigDescriber = (env) => {
     knownEnvVars: [
       'APPLE_CLIENT_ID',
       'APPLE_CLIENT_SECRET',
+      'APPLE_RELAY_REGISTERED',
       'GOOGLE_CLIENT_ID',
       'GOOGLE_CLIENT_SECRET',
       NO_CAPTCHA_VAR,

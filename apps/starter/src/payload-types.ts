@@ -1481,6 +1481,7 @@ export interface User {
    */
   emailVerified?: boolean | null;
   twoFactorEnabled?: boolean | null;
+  joinUnfinished?: boolean | null;
   /**
    * When a reset of a lost authenticator app was started. It is removed 7 days later unless the member signs in with it or cancels. Clear it to cancel the reset.
    */
@@ -1616,6 +1617,7 @@ export interface User {
          * The Better Auth `account` row (its own id, not the provider's accountId) that last verified this address - which email belongs to which connected account when several share one provider. Cleared alongside `provider` on disconnect.
          */
         linkedAccountId?: string | null;
+        isPrivateRelay?: boolean | null;
         revertTokenHash?: string | null;
         revertTokenExpiresAt?: string | null;
         id?: string | null;
@@ -10628,6 +10630,7 @@ export interface UsersSelect<T extends boolean = true> {
   email?: T;
   emailVerified?: T;
   twoFactorEnabled?: T;
+  joinUnfinished?: T;
   twoFactorResetAt?: T;
   twoFactorResetTokenHash?: T;
   phoneNumber?: T;
@@ -10680,6 +10683,7 @@ export interface UsersSelect<T extends boolean = true> {
         isPrimary?: T;
         provider?: T;
         linkedAccountId?: T;
+        isPrivateRelay?: T;
         revertTokenHash?: T;
         revertTokenExpiresAt?: T;
         id?: T;

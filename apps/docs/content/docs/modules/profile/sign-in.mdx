@@ -27,8 +27,8 @@ phone number belongs to one account across the whole site.
 | Method                   | What it does                                                                                                                                                              |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Email and password       | Signs up and signs in. The address must be verified first (`requireEmailVerification`). A new password needs at least 15 characters; an older, shorter one still signs in |
-| Google                   | Signs up and signs in. Links to an existing account with the same verified address                                                                                        |
-| Apple                    | Signs in and links to an existing account, but never creates one. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set                                           |
+| Google | Signs up and signs in. Links to an existing account with the same verified address. A new account passes the finish step first |
+| Apple | Signs up and signs in, as Google does. Off until `APPLE_CLIENT_ID` and `APPLE_CLIENT_SECRET` are set |
 | Passkey | Signs in once registered, with its PIN or fingerprint; a security key without either is refused. Registering one has the same rules as a second factor |
 | Magic link | Signs in, and signs up with no password on a screen of its own, `/<locale>/login/link-sign-up`, which one line under the sign-up form leads to. The screen has its own terms tick, worded as the form's, says at that tick when it is not ticked, and passes the captcha. The tick goes in the request's `metadata`. Without the tick, an unknown address is mailed nothing. Every address gets the same answer. The mail opens `/<locale>/auth/sign-in-link`, which says what the link does and signs in only on a press, so a mail scanner that fetches the link spends nothing |
 | Emailed code | Sign-in only. An unknown address gets the same answer as a known one: after three wrong codes, or once the code has expired, the answer is still that the code is wrong, and a new code is needed. The email says what the code is for: signing in, confirming an address or resetting a password |
@@ -95,8 +95,8 @@ profilePlugin({
 ```
 
 - With the password off, `/sign-up/email`, `/sign-in/email` and the reset
-  routes are closed. A person joins by the emailed link, or by Google. The
-  sign-up and reset screens send their visitor to sign-in.
+  routes are closed. A person joins by the emailed link, or by Google or
+  Apple. The sign-up and reset screens send their visitor to sign-in.
 - With the emailed link or the code off, its Better Auth plugin is not
   registered.
 - With the passkey off, the plugin stays, so the database keeps its table,
@@ -106,9 +106,55 @@ profilePlugin({
   it nor an old password closes the mailbox to its account.
 
 The plugin stops the start for a set-up nobody could join: no password, no
-emailed link and no Google (a passkey, the emailed code and Apple open an
-account and never make one); or no password with neither the emailed link
-nor the code, since an account's address is then its one way back in.
+emailed link, no Google and no Apple (a passkey and the emailed code open
+an account and never make one); or no password with neither the emailed
+link nor the code, since an account's address is then its one way back in.
+
+## Joining through Google or Apple
+
+A first press on Google or Apple makes an account that is unfinished until
+the person accepts the terms. The server decides this, so a press on the
+sign-in screen, a press on the sign-up screen and an app that sends the
+provider's ID token behave the same.
+
+The press lands on the finish step, `/<locale>/auth/finish-joining`. The
+page says which provider is in use, shows the sign-up form's terms tick
+with the minimum age, and has one button, "Create my account". It asks for
+no name and no address. Once the terms are accepted the member goes on to
+the page the press asked for, and the welcome email is sent.
+
+Until then the account reaches nothing:
+
+- No page, collection or endpoint sees a member for its session.
+- Every auth route answers 403 with `JOINING_UNFINISHED`, except reading
+  the session, signing out, finishing, discarding, and the routes that
+  start a sign-in or reset a password.
+- It gets no welcome email and no notice of a sign-in from a new browser.
+- The session's `user` has `joinUnfinished: true`, for an app to read. A
+  sign-in screen sends such a browser to the finish step.
+
+The finish step has one other way out, for a person who already has an
+account: "Sign in that way instead." It deletes the unfinished account and
+opens the sign-in screen. The line names the other provider the site has
+on. Where the site has one provider on, the line asks only about another
+address, and the way out reads "Sign in to that account instead."
+
+- A member who signs in to their own account and connects the provider on
+  the Security tab takes the unfinished account's place.
+- A sign-up with a password for the same address replaces the unfinished
+  account. A sign-in link or code sent to that address signs in to it, and
+  the person meets the finish step.
+- An account still unfinished after seven days is deleted by the daily
+  clean-up. The same press makes it again. Apple gives a name only the
+  first time, so an account made again has none.
+
+A member who signs in with Apple may keep their address private. The finish
+step says so, the account's address row records it (`isPrivateRelay`), and
+our mail to that address goes through Apple's relay. The relay refuses a
+sending domain that is not registered with Apple ("Sign in with Apple for
+Email Communication" in the Apple developer account). Register the domain
+of `EMAIL_FROM_ADDRESS` there, then set `APPLE_RELAY_REGISTERED=true`;
+until then the site warns at start-up.
 
 ## Email addresses
 

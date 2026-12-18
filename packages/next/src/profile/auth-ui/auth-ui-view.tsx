@@ -12,6 +12,7 @@ import { AuthUIProvider, type AuthScreen } from './auth-ui-provider'
 import { EVERY_WAY_IN, type SignInWays } from './profile-auth-options'
 import { useSecondSteps } from './second-step-view'
 import { useLegalLinks, useTermsStatement } from './terms-checkbox'
+import { UnfinishedJoiningRedirect } from './unfinished-joining-redirect'
 import { useNameFields } from './use-name-fields'
 
 type SocialProvider = 'apple' | 'google'
@@ -34,6 +35,8 @@ type SocialProvider = 'apple' | 'google'
  *   the sign-up screen; it stays on sign-in.
  * - The sign-in screens say what continuing accepts and states, since a
  *   first social sign-in creates an account.
+ * - A browser that holds an unfinished account's session is sent to the
+ *   finish step (`UnfinishedJoiningRedirect`).
  */
 export const AuthUIView = ({
   locale,
@@ -113,6 +116,7 @@ export const AuthUIView = ({
       signIn={path === 'sign-in'}
       socialProviders={providers}
     >
+      <UnfinishedJoiningRedirect locale={locale} />
       <div className="flex w-full flex-col items-center gap-4">
         <Auth className="w-full" path={path} />
         {path === 'sign-in' || path === 'magic-link' || path === 'email-otp' ? (

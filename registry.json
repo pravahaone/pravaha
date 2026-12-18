@@ -5805,6 +5805,42 @@
       }
     },
     {
+      "name": "profile-account-finish-joining-client",
+      "type": "registry:block",
+      "title": "FinishJoiningClient",
+      "description": "The finish step: where a person a provider signed in accepts the terms, which makes the account theirs, or leaves it to sign in to an account they already have.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-profile",
+        "@tanstack/react-query",
+        "next",
+        "next-intl",
+        "payload"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "field",
+        "ui-feedback-form-status"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/profile/account/finish-joining-client.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/finish-joining-client.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/auth-ui/terms-checkbox.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/terms-checkbox.tsx"
+        }
+      ],
+      "meta": {
+        "files": 2,
+        "lines": 282
+      }
+    },
+    {
       "name": "profile-account-merge-accounts-section",
       "type": "registry:block",
       "title": "MergeAccountsSection",
@@ -7491,6 +7527,11 @@
           "target": "components/pravaha/profile/auth-ui/two-factor-reset-request.tsx"
         },
         {
+          "path": "packages/next/src/profile/auth-ui/unfinished-joining-redirect.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/auth-ui/unfinished-joining-redirect.tsx"
+        },
+        {
           "path": "packages/next/src/profile/auth-ui/use-name-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/auth-ui/use-name-fields.tsx"
@@ -7502,8 +7543,8 @@
         }
       ],
       "meta": {
-        "files": 43,
-        "lines": 5344,
+        "files": 44,
+        "lines": 5377,
         "betterAuthUi": {
           "files": 31,
           "lines": 4136
