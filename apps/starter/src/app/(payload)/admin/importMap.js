@@ -21,7 +21,7 @@ import { AltTextField as AltTextField_0a0a871430f540863f89f94882312cf1 } from '@
 import { BulkGenerateAltTextsButton as BulkGenerateAltTextsButton_0a0a871430f540863f89f94882312cf1 } from '@jhb.software/payload-alt-text-plugin/client'
 import { HierarchyButton as HierarchyButton_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { FolderIcon as FolderIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
-import { GrantRoleField as GrantRoleField_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
+import { GrantRoleField as GrantRoleField_afb5b9b58d32342d2f3ea3eeb3d77db7 } from '@pravahaone/core/rsc'
 import { GrantRowLabel as GrantRowLabel_c8d1878e5f50c14b8ae30ddc96d01f50 } from '@pravahaone/core/client'
 import { ResendVerificationButton as ResendVerificationButton_ee744979e6a275ed069af5386ee39c1a } from '@pravahaone/payload-profile/client'
 import { StartMergeButton as StartMergeButton_ee744979e6a275ed069af5386ee39c1a } from '@pravahaone/payload-profile/client'
@@ -83,18 +83,18 @@ import { NavigationGroupsLabel as NavigationGroupsLabel_d7ab6669f3ebdc3493f71e9d
 import { UtilityLinksLabel as UtilityLinksLabel_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
 import { SocialLinksLabel as SocialLinksLabel_d7ab6669f3ebdc3493f71e9d795dd245 } from '@pravahaone/payload-content/client'
 import { LogoutButton as LogoutButton_aa8e4427b70b37c7820895ace344eb78 } from '@delmaredigital/payload-better-auth/components'
-import { RolesNavLink as RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
-import { AdminNudges as AdminNudges_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
+import { RolesNavLink as RolesNavLink_afb5b9b58d32342d2f3ea3eeb3d77db7 } from '@pravahaone/core/rsc'
+import { AdminNudges as AdminNudges_afb5b9b58d32342d2f3ea3eeb3d77db7 } from '@pravahaone/core/rsc'
 import { QueryProvider as QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50 } from '@pravahaone/core/client'
 import { CollectionIcon as CollectionIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { HierarchySidebarTabServer as HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
-import { RolesView as RolesView_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
+import { RolesView as RolesView_afb5b9b58d32342d2f3ea3eeb3d77db7 } from '@pravahaone/core/rsc'
 import { LoginViewWrapper as LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e } from '@delmaredigital/payload-better-auth/rsc'
 import { AvailabilityOverview as AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84 } from 'payload-reserve/client'
 import { MCPAuthorizeView as MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2 } from '@payloadcms/plugin-mcp/rsc'
 import { DashboardWidgetServer as DashboardWidgetServer_a3268819f203bc0d60b3365fc0e43e66 } from 'payload-reserve/rsc'
 import { AltTextHealthWidget as AltTextHealthWidget_a35949d21b38efe8500764b5b0b3638b } from '@jhb.software/payload-alt-text-plugin/server'
-import { RoleDashboard as RoleDashboard_f448b322898e8bf25d64ce4bcfc69a52 } from '@pravahaone/core/admin'
+import { RoleDashboard as RoleDashboard_afb5b9b58d32342d2f3ea3eeb3d77db7 } from '@pravahaone/core/rsc'
 import { WelcomeWidget as WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { CollectionCards as CollectionCards_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { CollectionQueryWidget as CollectionQueryWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
@@ -127,7 +127,7 @@ export const importMap = {
   "@jhb.software/payload-alt-text-plugin/client#BulkGenerateAltTextsButton": BulkGenerateAltTextsButton_0a0a871430f540863f89f94882312cf1,
   "@payloadcms/ui/rsc#HierarchyButton": HierarchyButton_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui#FolderIcon": FolderIcon_3817bf644402e67bfe6577f60ef982de,
-  "@pravahaone/core/admin#GrantRoleField": GrantRoleField_f448b322898e8bf25d64ce4bcfc69a52,
+  "@pravahaone/core/rsc#GrantRoleField": GrantRoleField_afb5b9b58d32342d2f3ea3eeb3d77db7,
   "@pravahaone/core/client#GrantRowLabel": GrantRowLabel_c8d1878e5f50c14b8ae30ddc96d01f50,
   "@pravahaone/payload-profile/client#ResendVerificationButton": ResendVerificationButton_ee744979e6a275ed069af5386ee39c1a,
   "@pravahaone/payload-profile/client#StartMergeButton": StartMergeButton_ee744979e6a275ed069af5386ee39c1a,
@@ -189,18 +189,18 @@ export const importMap = {
   "@pravahaone/payload-content/client#UtilityLinksLabel": UtilityLinksLabel_d7ab6669f3ebdc3493f71e9d795dd245,
   "@pravahaone/payload-content/client#SocialLinksLabel": SocialLinksLabel_d7ab6669f3ebdc3493f71e9d795dd245,
   "@delmaredigital/payload-better-auth/components#LogoutButton": LogoutButton_aa8e4427b70b37c7820895ace344eb78,
-  "@pravahaone/core/admin#RolesNavLink": RolesNavLink_f448b322898e8bf25d64ce4bcfc69a52,
-  "@pravahaone/core/admin#AdminNudges": AdminNudges_f448b322898e8bf25d64ce4bcfc69a52,
+  "@pravahaone/core/rsc#RolesNavLink": RolesNavLink_afb5b9b58d32342d2f3ea3eeb3d77db7,
+  "@pravahaone/core/rsc#AdminNudges": AdminNudges_afb5b9b58d32342d2f3ea3eeb3d77db7,
   "@pravahaone/core/client#QueryProvider": QueryProvider_c8d1878e5f50c14b8ae30ddc96d01f50,
   "@payloadcms/ui#CollectionIcon": CollectionIcon_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#HierarchySidebarTabServer": HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a,
-  "@pravahaone/core/admin#RolesView": RolesView_f448b322898e8bf25d64ce4bcfc69a52,
+  "@pravahaone/core/rsc#RolesView": RolesView_afb5b9b58d32342d2f3ea3eeb3d77db7,
   "@delmaredigital/payload-better-auth/rsc#LoginViewWrapper": LoginViewWrapper_76e4fd5e0c2ccc05732c17408c72107e,
   "payload-reserve/client#AvailabilityOverview": AvailabilityOverview_2383f7e0ea34913d1c55a06a593deb84,
   "@payloadcms/plugin-mcp/rsc#MCPAuthorizeView": MCPAuthorizeView_a5859e694d23fd11a46e2dcf78fce1a2,
   "payload-reserve/rsc#DashboardWidgetServer": DashboardWidgetServer_a3268819f203bc0d60b3365fc0e43e66,
   "@jhb.software/payload-alt-text-plugin/server#AltTextHealthWidget": AltTextHealthWidget_a35949d21b38efe8500764b5b0b3638b,
-  "@pravahaone/core/admin#RoleDashboard": RoleDashboard_f448b322898e8bf25d64ce4bcfc69a52,
+  "@pravahaone/core/rsc#RoleDashboard": RoleDashboard_afb5b9b58d32342d2f3ea3eeb3d77db7,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionCards": CollectionCards_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#CollectionQueryWidget": CollectionQueryWidget_ab83ff7e88da8d3530831f296ec4756a,

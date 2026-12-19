@@ -12,7 +12,7 @@ import {
   getPassedAccessValues,
 } from '../src/access'
 import { createTestUser } from '../src/access/testing'
-import { describeRole } from '../src/admin/describe'
+import { describeRole } from '../src/rsc/describe'
 
 /**
  * An audience is a capability declared with a label: granted by

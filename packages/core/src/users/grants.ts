@@ -171,7 +171,7 @@ export const grantsField = ({
           required: true,
           index: true,
           admin: {
-            components: { Field: '@pravahaone/core/admin#GrantRoleField' },
+            components: { Field: '@pravahaone/core/rsc#GrantRoleField' },
             description: createTranslatedLabel('core:grants.roleDescription'),
           },
         },

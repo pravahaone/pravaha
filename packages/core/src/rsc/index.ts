@@ -1,6 +1,6 @@
 /**
  * Server components for the admin panel, referenced from the config by
- * import map path (`@pravahaone/core/admin#Name`). Client components are in
+ * import map path (`@pravahaone/core/rsc#Name`). Client components are in
  * `@pravahaone/core/client`.
  *
  * @packageDocumentation

@@ -2,7 +2,7 @@ import { strictObject, z } from 'payload'
 import { defineCLICommand } from 'payload/cli'
 
 import { getAccessRegistry } from '../access'
-import { getDescribedRoles } from '../admin/describe'
+import { getDescribedRoles } from '../rsc/describe'
 
 /**
  * The `payload roles:describe` command, which prints the roles this site

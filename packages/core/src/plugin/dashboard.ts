@@ -12,7 +12,7 @@ const ROLES_WIDGET = 'pravaha-roles'
 
 /** The roles widget: what each role held is for, and where it works. */
 const rolesWidget: Widget = {
-  Component: '@pravahaone/core/admin#RoleDashboard',
+  Component: '@pravahaone/core/rsc#RoleDashboard',
   label: createTranslatedLabel('core:roles.dashboardHeading'),
   minWidth: 'medium',
   slug: ROLES_WIDGET,
@@ -39,7 +39,7 @@ export const withPravahaDashboard = (
       components: {
         ...config.admin?.components,
         beforeDashboard: [
-          '@pravahaone/core/admin#AdminNudges',
+          '@pravahaone/core/rsc#AdminNudges',
           ...(config.admin?.components?.beforeDashboard ?? []),
         ],
       },

@@ -368,12 +368,12 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
             // Neither offers an act that writes.
             afterNavLinks: [
               ...(payloadConfig.admin?.components?.afterNavLinks ?? []),
-              '@pravahaone/core/admin#RolesNavLink',
+              '@pravahaone/core/rsc#RolesNavLink',
             ],
             views: {
               ...payloadConfig.admin?.components?.views,
               roles: {
-                Component: '@pravahaone/core/admin#RolesView',
+                Component: '@pravahaone/core/rsc#RolesView',
                 meta: { title: 'Roles' },
                 path: '/roles',
               },

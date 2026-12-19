@@ -2,7 +2,7 @@
 
 import { SelectInput, useField, useTranslation } from '@payloadcms/ui'
 
-import type { DescribedRole } from '../admin/describe'
+import type { DescribedRole } from '../rsc/describe'
 import type { CoreTranslationKeys, CoreTranslations } from '../translations'
 
 /**
