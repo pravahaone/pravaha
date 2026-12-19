@@ -88,7 +88,8 @@ module's for the same slug.
 | `{ translate: false }`        | Sync tracking only. Editors see when a locale is behind, and nothing is machine-translated. Legal documents and the store's categories are listed so |
 | `{ requiresPublished: true }` | The job is queued when a document is published. Every module collection with drafts is listed so. The job sends only published text in any case |
 
-Globals have no drafts, so they queue on every save in the default locale.
+Globals have no drafts, so they queue on every save in the default locale,
+which is a global's source locale.
 
 The job reads what to translate from the field config each time it runs,
 the way Payload's copy-to-locale decides which values belong to a locale:
@@ -113,16 +114,25 @@ locale's value until a person types one.
 
 ## What it adds to a document
 
-`translationStatusFields()` adds four fields to the sidebar:
+`translationStatusFields()` adds five fields to the sidebar:
 
-| Field                | What it is                                                              |
-| -------------------- | ----------------------------------------------------------------------- |
-| `sourceUpdatedAt`    | When a translated text last changed in the default locale. Not localized |
-| `localeUpdatedAt`    | When this locale was last written, by a person or by the job. Localized |
-| `needsReviewNotice`  | A badge that compares the two for the locale the admin panel shows      |
-| `refreshTranslation` | The "Re-translate from …" button, shown when there is a provider        |
+| Field                | What it is                                                                 |
+| -------------------- | -------------------------------------------------------------------------- |
+| `sourceLocale`       | The locale the document was first written in: its source. Not localized    |
+| `sourceUpdatedAt`    | When a translated text last changed in the source locale. Not localized    |
+| `localeUpdatedAt`    | When this locale was last written, by a person or by the job. Localized    |
+| `needsReviewNotice`  | A badge that compares the two dates for the locale the admin panel shows   |
+| `refreshTranslation` | The "Re-translate from …" button, shown when there is a provider           |
 
-A save in the default locale that changes a translated text moves the
+A new document takes the locale of the save that creates it as its source
+locale. A document saved before it had the field, and a global, take the
+default locale. No later save changes it, so a document keeps its source
+when the site's default locale changes; a copy keeps its original's. A
+stored value that names a locale the site no longer has is read as the
+default locale, and the module warns at start-up with the number of such
+documents.
+
+A save in the source locale that changes a translated text moves the
 source time. A save in any other locale moves that locale's time, so a
 person's save or a re-translation clears the badge. The job's fill of empty
 fields in a locale already written does not: the rest of that locale is as
@@ -131,15 +141,15 @@ Whether a locale is behind is worked out from the two times, never stored.
 
 ## How the job translates
 
-A save in the default locale queues the `translateContent` task on Payload's
+A save in the source locale queues the `translateContent` task on Payload's
 [jobs queue](https://payloadcms.com/docs/jobs-queue/overview). A save in
 another locale is a person writing that locale, and is never translated
 over. A write with `disableSideEffects` or `disableAutoTranslate` in its
 request context, such as a seed or the job's own, queues nothing.
 
-For each locale other than the default, the job:
+For each locale other than the document's source locale, the job:
 
-1. Reads the document in the default locale, and does nothing when its
+1. Reads the document in its source locale, and does nothing when its
    latest version there is a draft: only published text is sent. Then it
    reads the target locale without fallback, to tell an empty value from
    one that falls back.
@@ -172,14 +182,15 @@ doubles or moves a marker, the pieces are asked for one by one instead.
 
 ## Re-translate a locale
 
-After a large edit in the default language, an editor viewing another locale
+After a large edit in the source locale, an editor viewing another locale
 can press "Re-translate from …" in the sidebar. It is shown when there is a
 provider, to whoever may save the document. It calls
 `POST /api/translate/refresh` with the document and the locale, which queues
-the job for that locale with `mode: 'refresh'`.
+the job for that locale with `mode: 'refresh'`. The endpoint refuses the
+document's source locale: the original is never translated over.
 
 A refresh translates every field the published source has, over what is
-there, so a draft in the default language does not hold it back. When the
+there, so a draft in the source locale does not hold it back. When the
 collection has drafts, the translation is saved as a draft of that locale,
 which the editor compares under Versions and publishes; publishing the
 default language alone leaves it a draft. Without drafts the write is

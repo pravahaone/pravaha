@@ -9,21 +9,25 @@ import configPromise from '@/payload.config'
 /**
  * The sitemap under this site's whole config, where the translate plugin
  * records which languages a document was written in: a page is listed in
- * the default language alone until it is saved in another.
+ * the language it was first written in alone until it is saved in another.
  */
 
 let payload: Payload
 let page: { id: number | string }
+const created: (number | string)[] = []
 const slug = `sitemap-languages-${Date.now().toString(36)}`
 
-/** The addresses the sitemap lists for the page. */
-const listed = async () => {
+/** The sitemap's entries for the page at `address`, by URL. */
+const entries = async (address = slug) => {
   const sitemap = await createContentServer(async () => payload).sitemap()
   return sitemap
-    .map(({ url }) => url)
-    .filter((url) => url.endsWith(`/${slug}`))
-    .sort()
+    .filter(({ url }) => url.endsWith(`/${address}`))
+    .sort((a, b) => a.url.localeCompare(b.url))
 }
+
+/** The addresses the sitemap lists for the page at `address`. */
+const listed = async (address = slug) =>
+  (await entries(address)).map(({ url }) => url)
 
 beforeAll(async () => {
   payload = await getPayload({ config: configPromise })
@@ -39,14 +43,13 @@ beforeAll(async () => {
     draft: false,
     overrideAccess: true,
   })
+  created.push(page.id)
 })
 
 afterAll(async () => {
-  await payload.delete({
-    collection: 'pages',
-    id: page.id,
-    overrideAccess: true,
-  })
+  for (const id of created) {
+    await payload.delete({ collection: 'pages', id, overrideAccess: true })
+  }
 })
 
 describe('the sitemap, with the translate plugin', () => {
@@ -65,5 +68,33 @@ describe('the sitemap, with the translate plugin', () => {
       `${origin}/en/${slug}`,
       `${origin}/es/${slug}`,
     ])
+  })
+
+  it('lists a page first written in another language there alone, and as the fallback', async () => {
+    const origin = payload.config.serverURL
+    const address = `${slug}-es`
+    const spanish = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: [{ blockType: 'content', columns: [] }],
+        slug: address,
+        title: 'Escrita primero en español',
+      },
+      draft: false,
+      locale: 'es',
+      overrideAccess: true,
+    })
+    created.push(spanish.id)
+    expect(spanish.sourceLocale).toBe('es')
+
+    const [entry, ...others] = await entries(address)
+    expect(others).toEqual([])
+    expect(entry?.url).toBe(`${origin}/es/${address}`)
+    expect(entry?.alternates?.languages).toEqual({
+      es: `${origin}/es/${address}`,
+      'x-default': `${origin}/es/${address}`,
+    })
   })
 })

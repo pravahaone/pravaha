@@ -715,8 +715,9 @@ export interface Page {
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
   location?: (string | null) | Location;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -805,8 +806,9 @@ export interface Post {
      */
     firstPublishedAt?: string | null;
   };
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -2404,8 +2406,9 @@ export interface Location {
    * Customers can choose to pick up store orders from this location instead of having them shipped. Enables it as a choice in per-product stock tracking and at checkout.
    */
   offersPickup?: boolean | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -2773,8 +2776,9 @@ export interface LegalDocument {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -4870,8 +4874,9 @@ export interface Event {
      */
     remindDaysBefore?: number | null;
   };
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -4916,8 +4921,9 @@ export interface Tag {
      */
     frequency?: ('immediate' | 'daily' | 'weekly') | null;
   };
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -5777,8 +5783,9 @@ export interface Product {
     image?: (string | null) | Media;
     description?: string | null;
   };
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -5807,8 +5814,9 @@ export interface Category {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -5844,8 +5852,9 @@ export interface ProductCollection {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -6038,8 +6047,9 @@ export interface Biography {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -6113,8 +6123,9 @@ export interface Album {
    * The event this is about, if any: a report of it, or a story ahead of it. It is listed on that event’s page.
    */
   event?: (string | null) | Event;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -6340,8 +6351,9 @@ export interface Publication {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -6541,8 +6553,9 @@ export interface Quote {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -7040,8 +7053,9 @@ export interface Place {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -7113,8 +7127,9 @@ export interface Facility {
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
   location?: (string | null) | Location;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -7182,8 +7197,9 @@ export interface TimelineEntry {
    * The physical location this is associated with, if any. Shown on that location's own landing page.
    */
   location?: (string | null) | Location;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -7239,8 +7255,9 @@ export interface Activity {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -8124,8 +8141,9 @@ export interface PublicationEntry {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -8157,8 +8175,9 @@ export interface Series {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -11079,6 +11098,7 @@ export interface PagesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   location?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11127,6 +11147,7 @@ export interface PostsSelect<T extends boolean = true> {
         visibility?: T;
         firstPublishedAt?: T;
       };
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedVia?: T;
@@ -11151,6 +11172,7 @@ export interface TagsSelect<T extends boolean = true> {
         description?: T;
         frequency?: T;
       };
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11177,6 +11199,7 @@ export interface LegalDocumentsSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11208,6 +11231,7 @@ export interface AlbumsSelect<T extends boolean = true> {
   updatedBy?: T;
   location?: T;
   event?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11390,6 +11414,7 @@ export interface BiographiesSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11423,6 +11448,7 @@ export interface PlacesSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11467,6 +11493,7 @@ export interface FacilitiesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   location?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11504,6 +11531,7 @@ export interface TimelineEntriesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   location?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11533,6 +11561,7 @@ export interface QuotesSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11762,6 +11791,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   access?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11790,6 +11820,7 @@ export interface PublicationEntriesSelect<T extends boolean = true> {
   access?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11808,6 +11839,7 @@ export interface SeriesSelect<T extends boolean = true> {
   description?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11924,6 +11956,7 @@ export interface LocationsSelect<T extends boolean = true> {
   waiverRule?: T;
   waiver?: T;
   offersPickup?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -11990,6 +12023,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -12154,6 +12188,7 @@ export interface EventsSelect<T extends boolean = true> {
         firstPublishedAt?: T;
         remindDaysBefore?: T;
       };
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -12539,6 +12574,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   slug?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -12557,6 +12593,7 @@ export interface ProductCollectionsSelect<T extends boolean = true> {
   slug?: T;
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -12709,6 +12746,7 @@ export interface ProductsSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -13157,8 +13195,9 @@ export interface SiteIdentity {
    * Fallback social-share (Open Graph) image for pages/posts that do not set their own.
    */
   defaultOgImage?: (string | null) | Media;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -13471,8 +13510,9 @@ export interface Header {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -13593,8 +13633,9 @@ export interface Footer {
     relationTo: 'users';
     value: string | User;
   } | null;
+  sourceLocale?: string | null;
   /**
-   * When this document was last saved in the default locale. Set automatically - not editable.
+   * When this document was last saved in its source locale. Set automatically - not editable.
    */
   sourceUpdatedAt?: string | null;
   /**
@@ -13632,6 +13673,7 @@ export interface SiteIdentitySelect<T extends boolean = true> {
   siteDescription?: T;
   siteTwitterHandle?: T;
   defaultOgImage?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   createdBy?: T;
@@ -13729,6 +13771,7 @@ export interface HeaderSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;
@@ -13795,6 +13838,7 @@ export interface FooterSelect<T extends boolean = true> {
       };
   createdBy?: T;
   updatedBy?: T;
+  sourceLocale?: T;
   sourceUpdatedAt?: T;
   localeUpdatedAt?: T;
   updatedAt?: T;

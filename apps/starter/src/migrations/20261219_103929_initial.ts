@@ -1160,6 +1160,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"path" varchar,
   	"location_id" uuid,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -1490,6 +1491,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_path" varchar,
   	"version_location_id" uuid,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -1561,6 +1563,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"newsletter_send_on_publish" boolean DEFAULT true,
   	"newsletter_visibility" "enum_posts_newsletter_visibility" DEFAULT 'both',
   	"newsletter_first_published_at" timestamp(3) with time zone,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_via" varchar,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -1618,6 +1621,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_newsletter_send_on_publish" boolean DEFAULT true,
   	"version_newsletter_visibility" "enum__posts_v_version_newsletter_visibility" DEFAULT 'both',
   	"version_newsletter_first_published_at" timestamp(3) with time zone,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_via" varchar,
   	"version_updated_at" timestamp(3) with time zone,
@@ -1659,6 +1663,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar NOT NULL,
   	"newsletter_subscribable" boolean DEFAULT false,
   	"newsletter_frequency" "enum_tags_newsletter_frequency" DEFAULT 'immediate',
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -1687,6 +1692,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"version" varchar DEFAULT '1.0',
   	"effective_date" timestamp(3) with time zone,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -1719,6 +1725,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_version" varchar DEFAULT '1.0',
   	"version_effective_date" timestamp(3) with time zone,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -1759,6 +1766,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"location_id" uuid,
   	"event_id" uuid,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -1795,6 +1803,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_location_id" uuid,
   	"version_event_id" uuid,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -1958,6 +1967,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"link_type" "enum_biographies_link_type" DEFAULT 'none',
   	"link_page_id" uuid,
   	"link_url" varchar,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2002,6 +2012,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_link_type" "enum__biographies_v_version_link_type" DEFAULT 'none',
   	"version_link_page_id" uuid,
   	"version_link_url" varchar,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2043,6 +2054,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"link_type" "enum_places_link_type" DEFAULT 'none',
   	"link_page_id" uuid,
   	"link_url" varchar,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2079,6 +2091,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_link_type" "enum__places_v_version_link_type" DEFAULT 'none',
   	"version_link_page_id" uuid,
   	"version_link_url" varchar,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2142,6 +2155,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"link_page_id" uuid,
   	"link_url" varchar,
   	"location_id" uuid,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2201,6 +2215,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_link_page_id" uuid,
   	"version_link_url" varchar,
   	"version_location_id" uuid,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2241,6 +2256,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"link_page_id" uuid,
   	"link_url" varchar,
   	"location_id" uuid,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2279,6 +2295,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_link_page_id" uuid,
   	"version_link_url" varchar,
   	"version_location_id" uuid,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2318,6 +2335,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"checked_against" varchar,
   	"checked_by" varchar,
   	"checked_on" timestamp(3) with time zone,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2354,6 +2372,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_checked_against" varchar,
   	"version_checked_by" varchar,
   	"version_checked_on" timestamp(3) with time zone,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2706,6 +2725,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"epub_changed_at" timestamp(3) with time zone,
   	"epub_generated_at" timestamp(3) with time zone,
   	"access" "enum_publications_access" DEFAULT 'member',
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2747,6 +2767,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_epub_changed_at" timestamp(3) with time zone,
   	"version_epub_generated_at" timestamp(3) with time zone,
   	"version_access" "enum__publications_v_version_access" DEFAULT 'member',
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2791,6 +2812,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"provenance" "enum_publication_entries_provenance" DEFAULT 'authored',
   	"page_range" varchar,
   	"access" "enum_publication_entries_access" DEFAULT 'member',
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2829,6 +2851,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_provenance" "enum__publication_entries_v_version_provenance" DEFAULT 'authored',
   	"version_page_range" varchar,
   	"version_access" "enum__publication_entries_v_version_access" DEFAULT 'member',
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -2861,6 +2884,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TABLE "series" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"slug" varchar NOT NULL,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -2993,6 +3017,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"waiver_rule" "enum_locations_waiver_rule",
   	"waiver_id" uuid,
   	"offers_pickup" boolean DEFAULT false,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -3078,6 +3103,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"repeats_every" "enum_activities_repeats_every" DEFAULT 'week',
   	"repeats_week" "enum_activities_repeats_week",
   	"repeats_day" "enum_activities_repeats_day",
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -3287,6 +3313,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"newsletter_visibility" "enum_events_newsletter_visibility" DEFAULT 'both',
   	"newsletter_first_published_at" timestamp(3) with time zone,
   	"newsletter_remind_days_before" numeric,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -3394,6 +3421,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_newsletter_visibility" "enum__events_v_version_newsletter_visibility" DEFAULT 'both',
   	"version_newsletter_first_published_at" timestamp(3) with time zone,
   	"version_newsletter_remind_days_before" numeric,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -3806,6 +3834,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"parent_id" uuid,
   	"slug" varchar NOT NULL,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -3831,6 +3860,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"image_id" uuid,
   	"slug" varchar NOT NULL,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
@@ -4075,6 +4105,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"price_in_u_s_d_enabled" boolean,
   	"price_in_u_s_d" numeric,
   	"compare_at_price" numeric,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
@@ -4156,6 +4187,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_price_in_u_s_d_enabled" boolean,
   	"version_price_in_u_s_d" numeric,
   	"version_compare_at_price" numeric,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -4663,6 +4695,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"site_twitter_handle" varchar,
   	"default_og_image_id" uuid,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
@@ -4690,6 +4723,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"version_site_twitter_handle" varchar,
   	"version_default_og_image_id" uuid,
+  	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
   	"version_updated_at" timestamp(3) with time zone,
   	"version_created_at" timestamp(3) with time zone,
@@ -4886,6 +4920,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "header" (
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
@@ -5001,6 +5036,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "footer" (
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
   	"updated_at" timestamp(3) with time zone,
   	"created_at" timestamp(3) with time zone
