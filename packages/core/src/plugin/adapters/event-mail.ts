@@ -14,7 +14,7 @@ import { fieldAffectsData } from 'payload/shared'
 import {
   buildEventMail,
   getEventRegistrants,
-} from '@pravahaone/payload-reservation/mail'
+} from '@pravahaone/payload-reservation/email'
 import { RESERVATION_PERMISSIONS } from '@pravahaone/payload-reservation/roles'
 import {
   SCHEDULE_ISSUE_TASK,
