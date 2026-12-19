@@ -10,6 +10,7 @@ import {
   HeroBackground,
   getHeroTextTreatment,
 } from './hero-background'
+import { HeroTitle } from './hero-title'
 
 /**
  * The full-bleed hero: copy centered over an image or a video, with a scrim
@@ -20,9 +21,10 @@ import {
 export function HighImpactHero({
   links,
   media,
+  page,
   posterImage,
   richText,
-}: Page['hero']) {
+}: Page['hero'] & { page?: Page }) {
   // The third the copy sits in, shared by the text treatment and the scrim;
   // moving the copy moves the region.
   const region = 'middle'
@@ -47,6 +49,7 @@ export function HighImpactHero({
           `<video>` background is not `next/image` and needs its own. */}
       <div className="relative z-20 container flex min-h-[70vh] items-center justify-center py-section">
         <div className="max-w-measure-tight md:text-center">
+          <HeroTitle page={page} richText={richText} />
           {richText && (
             // `prose` sets its own colors, so `proseClassName` is required.
             <RichText

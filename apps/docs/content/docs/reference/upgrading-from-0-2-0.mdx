@@ -1001,6 +1001,21 @@ answers `gravatar`. `getAvatarImageSrc` takes the resolved `avatars` option
 as its second argument; a page that has only the `/api/users/me` answer
 reads `avatar` and does not call it.
 
+### Check the main heading of each page
+
+A page whose hero text has no first-level heading (`h1`) now shows its title
+as its main heading. Where the hero's text holds the page's name as a
+second-level heading, the name shows twice until an editor raises that
+heading to the first level or removes it.
+
+A hero renderer of your own shows the title only if it draws it. Draw
+`page.title` where the hero's text has no `h1`; without it, such a page has
+no main heading.
+
+A call to action's text, a form's introduction and confirmation message, and
+a post's body no longer take a first-level heading. A script or a seed that
+writes an `h1` there is refused. Write an `h2`.
+
 ### Export targets
 
 Six files behind an `exports` entry were renamed: content's `./roles`,

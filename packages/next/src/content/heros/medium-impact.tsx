@@ -3,6 +3,7 @@ import type { Page } from '@pravahaone/payload-content/types'
 import { CMSLink } from '../link'
 import { Media } from '../media/media'
 import { RichText } from '../rich-text'
+import { HeroTitle } from './hero-title'
 
 /**
  * The hero where the media sits beside the text rather than behind it.
@@ -20,15 +21,17 @@ import { RichText } from '../rich-text'
 export function MediumImpactHero({
   links,
   media,
+  page,
   posterImage,
   richText,
-}: Page['hero']) {
+}: Page['hero'] & { page?: Page }) {
   const poster =
     posterImage && typeof posterImage === 'object' ? posterImage : null
 
   return (
     <div>
       <div className="container mb-8">
+        <HeroTitle page={page} richText={richText} />
         {richText && (
           <RichText className="mb-6" data={richText} enableGutter={false} />
         )}

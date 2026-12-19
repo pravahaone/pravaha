@@ -55,9 +55,9 @@ export const buildHomePage: (
       },
     ],
     media: heroImage.id,
-    richText: markdown(`# ${siteName}
-
-[Visit the admin dashboard](${ADMIN_ROUTE}) to begin managing this site's content. The code for this template is completely open-source and can be found [on our Github](https://github.com/payloadcms/payload/tree/main/templates/website).`),
+    richText: markdown(
+      `[Visit the admin dashboard](${ADMIN_ROUTE}) to begin managing this site's content. The code for this template is completely open-source and can be found [on our Github](https://github.com/payloadcms/payload/tree/main/templates/website).`,
+    ),
   },
   layout: [
     {
@@ -175,5 +175,5 @@ This is a custom layout building block [configured in the admin dashboard](${ADM
     image: heroImage.id,
     title: siteName,
   },
-  title: 'Home',
+  title: siteName,
 })

@@ -1235,6 +1235,11 @@
           "target": "components/pravaha/content/heros/hero-background.tsx"
         },
         {
+          "path": "packages/next/src/content/heros/hero-title.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/hero-title.tsx"
+        },
+        {
           "path": "packages/next/src/content/heros/low-impact.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/low-impact.tsx"
@@ -1246,8 +1251,8 @@
         }
       ],
       "meta": {
-        "files": 32,
-        "lines": 2060
+        "files": 33,
+        "lines": 2098
       }
     },
     {
@@ -2898,11 +2903,16 @@
           "path": "packages/next/src/content/heros/hero-background.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/hero-background.tsx"
+        },
+        {
+          "path": "packages/next/src/content/heros/hero-title.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/hero-title.tsx"
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 1935,
+        "files": 30,
+        "lines": 1967,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3071,11 +3081,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/heros/hero-title.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/hero-title.tsx"
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1719,
+        "files": 28,
+        "lines": 1751,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3244,11 +3259,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/heros/hero-title.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/heros/hero-title.tsx"
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1765,
+        "files": 28,
+        "lines": 1797,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
