@@ -272,15 +272,30 @@ carried by the root manifest and every package.
    plugins that are not at the tag. It sets the version, commits
    `chore(release): v0.3.0` and tags the commit `v0.3.0`. It pushes
    nothing.
-4. Push the commit and the tag: `git push origin main v0.3.0`.
-5. Run the `release` workflow with the tag, from the Actions tab or with
-   `gh workflow run release.yml -f tag=v0.3.0`. It runs every tier of the
-   test workflow on the tag, then builds and creates the GitHub release with
-   generated notes.
+4. Push the commit and the tag: `git push origin main v0.3.0`. The pushed
+   tag starts the `release` workflow. It runs every tier of the test
+   workflow on the tag, then builds, packs every package that is not
+   private, lists what each tarball holds and keeps the tarballs with the
+   run, stages on npm every package that npm already holds, and creates
+   the GitHub release as a draft with generated notes.
+5. Approve the staged packages on npmjs.com ("Staged Packages"), or one at
+   a time with `npm stage approve <stage-id>`. Either asks for your second
+   factor.
+6. Publish the draft release on GitHub.
 
-Nothing here is published to npm: every package is private. When one
-becomes public, it takes the plugins' staged flow, behind a protected
-`release` environment.
+The five packages under `packages/` are published to npm at the
+repository's one version, after the plugins. Each is packed with
+`pnpm pack` and staged, as the plugins are, behind a protected `release`
+environment. The apps and the tools are private.
+
+The workflow stages only where the repository's variable `NPM_PUBLISH` is
+`true`: without it the run is a dry run that names what it would stage. A
+package that is not on npm yet has no trusted publisher, so the workflow
+stages nothing for it and says so; a maintainer publishes its first
+version by hand, as the plugins' `CONTRIBUTING.md` says. To run a release
+again, start the workflow by hand on the tag
+(`gh workflow run release.yml --ref v0.3.0`). A run on a branch releases
+nothing.
 
 ## AI tools
 

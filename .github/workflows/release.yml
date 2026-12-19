@@ -1,19 +1,22 @@
-# A release, run by hand on a tag that `pnpm release` made and a maintainer
-# pushed (CONTRIBUTING.md, "Releasing"). It runs the test workflow on the
-# tag, then checks the tag out with the plugins it mounts, builds, and
-# creates the GitHub release with generated notes. Every package of this
-# repository is private, so nothing goes to npm; the plugins publish from
-# their own repository.
+# A release, started by the push of a tag that `pnpm release` made
+# (CONTRIBUTING.md, "Releasing"). It runs the test workflow on the tag, then
+# checks the tag out with the plugins it mounts, builds, packs every package
+# that is not `private` and lists what each tarball holds, stages those
+# packages on npm where the variable NPM_PUBLISH is `true`, and creates the
+# GitHub release as a draft with generated notes. The plugins publish from
+# their own repository, first.
+# Without the variable the run is a dry run: it names what it would stage.
+# A package's first version is not staged from here: npm takes a trusted
+# publisher only for a package it already holds, so a maintainer publishes
+# that version by hand (CONTRIBUTING.md).
 
 name: release
 
 on:
+  push:
+    tags: ['v*']
+  # By hand on a tag too, to run a release again.
   workflow_dispatch:
-    inputs:
-      tag:
-        description: An existing tag, such as v0.2.0
-        required: true
-        type: string
 
 # One release at a time, and none is cancelled half way.
 concurrency:
@@ -34,37 +37,124 @@ jobs:
   # Every tier of the test workflow, the browser suite included, on the tag
   # released.
   tests:
+    # A run started by hand on a branch releases nothing.
+    if: github.ref_type == 'tag'
     uses: ./.github/workflows/test.yml
     with:
-      ref: refs/tags/${{ inputs.tag }}
+      ref: ${{ github.ref }}
     secrets: inherit
 
   release:
     needs: tests
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Admits only a `v*` tag (repository settings), and is the environment
+    # each package names on npmjs.com, so a branch's own copy of this file
+    # cannot stage.
+    environment: release
     permissions:
       # The GitHub release.
       contents: write
+      # The workflow's OIDC token: npm's trusted publishing exchanges it for a
+      # short-lived token that may stage.
+      id-token: write
     env:
-      TAG: ${{ inputs.tag }}
+      TAG: ${{ github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          ref: refs/tags/${{ inputs.tag }}
+          ref: ${{ github.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: pnpm
           node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
       # The tag is a release commit's: it names the version the manifests carry.
       - run: test "v$(node -p "require('./package.json').version")" = "$TAG"
       - run: pnpm install --frozen-lockfile
       # Every package and the docs site. The app's production build reads a
       # database, so it stays with the test workflow's last tier.
       - run: pnpm exec turbo run build --filter='!@pravahaone/starter'
-      - run: gh release create "$TAG" --verify-tag --generate-notes
+      # Each public package as `pnpm pack` writes it, with the workspace's
+      # own version ranges resolved. A `private` package is left out.
+      - name: Pack every public package
+        run: |
+          mkdir release
+          for manifest in packages/*/package.json; do
+            if [ "$(node -p "require('./$manifest').private !== true")" = true ]; then
+              pnpm --filter "./$(dirname "$manifest")" pack --pack-destination "$PWD/release"
+            fi
+          done
+      # No tarball's manifest may keep a range only this workspace resolves.
+      - run: |
+          shopt -s nullglob
+          for tarball in release/*.tgz; do
+            if tar -xzOf "$tarball" package/package.json | grep -E '"(workspace|catalog|link|file):'; then
+              echo "::error::$(basename "$tarball") names a range npm cannot resolve"
+              exit 1
+            fi
+          done
+      # What each tarball holds: a line for each in the run's summary, and
+      # every file's path in `release/CONTENTS.txt`.
+      - name: List what each package ships
+        run: |
+          shopt -s nullglob
+          {
+            echo '| Tarball | Files | Packed |'
+            echo '| --- | --: | --: |'
+          } >> "$GITHUB_STEP_SUMMARY"
+          for tarball in release/*.tgz; do
+            name=$(basename "$tarball")
+            files=$(tar -tzf "$tarball" | sed 's#^package/##' | sort)
+            echo "| $name | $(echo "$files" | wc -l) | $(du -k "$tarball" | cut -f1) kB |" >> "$GITHUB_STEP_SUMMARY"
+            printf '== %s\n%s\n\n' "$name" "$files" >> release/CONTENTS.txt
+          done
+          touch release/CONTENTS.txt
+          cat release/CONTENTS.txt
+      # The tarballs as packed, kept with the run: what a dry run is read by.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: release/
+          retention-days: 14
+      # Staged, not published: each tarball waits on npm until a maintainer
+      # approves it (npmjs.com, "Staged Packages", or `npm stage approve`).
+      # Each package names this workflow and the `release` environment on
+      # npmjs.com as a trusted publisher that may stage, so no token is
+      # stored. The packed manifests name the plugins by version, so the
+      # plugins of this version must be on npm first.
+      # A package npm does not hold yet is left out, and named.
+      # A dry run unless the variable NPM_PUBLISH is `true`, and anywhere but
+      # the repository the packages name as their source.
+      - name: Stage the packages on npm, or name what would be staged
+        env:
+          PUBLISH: ${{ vars.NPM_PUBLISH == 'true' && github.repository == 'pravahaone/pravaha' }}
+        run: |
+          shopt -s nullglob
+          if [ "$PUBLISH" = true ]; then
+            test -n "$(npm view "@pravahaone/shared@${TAG#v}" version)"
+          fi
+          for tarball in release/*.tgz; do
+            name=$(tar -xzOf "$tarball" package/package.json | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).name")
+            if found=$(npm view "$name" name 2>&1); then
+              if [ "$PUBLISH" = true ]; then
+                npx --yes npm@12.2.3 stage publish "$tarball" --access public
+              else
+                echo "dry run: would stage $(basename "$tarball")"
+              fi
+            elif echo "$found" | grep -q E404; then
+              echo "::notice::$name is not on npm yet: its first version is published by hand"
+            else
+              echo "$found"
+              exit 1
+            fi
+          done
+      - run: gh release create "$TAG" --draft --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

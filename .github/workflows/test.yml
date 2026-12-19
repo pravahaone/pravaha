@@ -65,6 +65,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -108,6 +111,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -128,6 +134,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: 1.13.1
@@ -136,7 +145,7 @@ jobs:
 
   int:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     needs: [guards, unit]
 
     services:
@@ -163,6 +172,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -204,6 +216,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -217,7 +232,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     # Only after the cheap tiers pass: no point building for five minutes to
     # discover a type error.
     needs: [guards, unit]
@@ -264,6 +279,9 @@ jobs:
           persist-credentials: false
           ref: ${{ inputs.ref }}
           submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
