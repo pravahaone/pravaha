@@ -141,8 +141,8 @@ precision but not change what they gave, and staff can correct it.
 The calendar a member picks the date from reads in English until your site
 gives it its other languages. `src/components/account/calendar-locales.tsx`
 passes `CalendarLocalesProvider` one locale of `react-day-picker/locale` for
-each. A new site starts with the starter's file: add a language there when
-you add it to `pravaha.config.ts`.
+each, and `create` writes it for the languages you chose. Add a language
+there when you add it to `pravaha.config.ts`.
 
 A date under `minimumAge` is refused, whoever gives it, and the journal
 records `age-refused` for staff. Under `ageOfMajority`, the

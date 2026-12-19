@@ -39,15 +39,28 @@ import {
 } from './palette'
 import { NOTHING_OWNED, resolveOwnedRenderers } from './resolve-owned-renderers'
 import {
+  buildCalendarLocalesFile,
   buildImportMapFile,
   buildMigrationsFile,
   buildPackageJsonFile,
   buildPayloadConfigFile,
   buildPravahaConfigFile,
+  buildGlobalsFile,
   buildRenderersFile,
+  buildStandaloneTsconfigFile,
   buildTsconfigFile,
+  getSiteDependencies,
   type Site,
 } from './site'
+import {
+  readCalendarLocales,
+  LINT_SYNTAX,
+  listFiles,
+  readOwnVersion,
+  readTemplate,
+  STYLESHEET,
+  type Template,
+} from './template'
 
 /** The choices a scaffold is written from. */
 export type Plan = {
@@ -70,7 +83,11 @@ export type Plan = {
    * @default false
    */
   stays?: boolean
-  /** Whether the app sits two levels under a Pravaha workspace's root. */
+  /**
+   * Whether the app sits two levels under a Pravaha workspace's root. A site
+   * outside one is written from the template the package carries, and names
+   * every package by a version a registry has.
+   */
   workspace: boolean
 }
 
@@ -93,10 +110,14 @@ export const buildScaffoldFiles = (
           buildWellKnownRouteFile(),
       }
     : {}),
-  'src/app/(auth)/[locale]/layout.tsx': buildAuthLayoutFile(installed),
+  'src/app/(auth)/[locale]/layout.tsx': buildAuthLayoutFile(installed, {
+    workspace,
+  }),
   'src/app/(frontend)/[locale]/account/delete-account/page.tsx':
     buildDeleteAccountPageFile(installed),
-  'src/app/(frontend)/[locale]/layout.tsx': buildLayoutFile(installed),
+  'src/app/(frontend)/[locale]/layout.tsx': buildLayoutFile(installed, {
+    workspace,
+  }),
   ...(hasAccountEnrichment(installed)
     ? {
         'src/components/account/account-enrichment.tsx':
@@ -153,6 +174,26 @@ const readSpecifiers = (reference: string): Record<string, string> => {
   }
 }
 
+/** The workspace's config packages, which are not published. */
+const UNPUBLISHED = /^@pravahaone\/[a-z]+-config$/
+
+/**
+ * Returns the version ranges a site outside a workspace takes, from the
+ * template's: each package of the platform, a plugin too, at the scaffold's
+ * own version as a caret range, as the packages name each other. They are
+ * released together at one version. A package only the workspace has gets
+ * none.
+ */
+const resolveSpecifiers = (template: Template): Record<string, string> => {
+  const version = readOwnVersion()
+  return Object.fromEntries(
+    Object.entries(template.specifiers).flatMap(([name, specifier]) => {
+      if (!specifier.startsWith('workspace:')) return [[name, specifier]]
+      return UNPUBLISHED.test(name) ? [] : [[name, `^${version}`]]
+    }),
+  )
+}
+
 /**
  * Returns the site's `access-routes.json`: the reference app's entries for
  * the route handlers the site was given, moved under the site's path. The
@@ -196,14 +237,16 @@ export const scaffold = ({
   target: string
 }): string[] => {
   const installed: Installed = new Set(getClosure(plan.modules))
+  const root = resolve(reference, '../..')
+  const template = plan.workspace ? undefined : readTemplate(root)
   const palette = generateSitePalette({
     brand: plan.site.brand,
     label: plan.site.name,
     name: getPaletteName(plan.site.name),
-    root: resolve(reference, '../..'),
+    root,
   })
   const owned = plan.own?.length
-    ? resolveOwnedRenderers(plan.own, resolve(reference, '../..'))
+    ? resolveOwnedRenderers(plan.own, root)
     : NOTHING_OWNED
   const example = buildEnvExampleFile(
     readFileSync(join(reference, '.env.example'), 'utf8'),
@@ -224,12 +267,17 @@ export const scaffold = ({
     'package.json': buildPackageJsonFile(
       installed,
       plan.site,
-      readSpecifiers(reference),
+      template ? resolveSpecifiers(template) : readSpecifiers(reference),
       owned.dependencies.filter((name) => !name.startsWith('@pravahaone/')),
+      { workspace: plan.workspace },
     ),
     'src/app/(payload)/admin/importMap.js': buildImportMapFile(),
     'src/migrations/index.ts': buildMigrationsFile(),
     'src/app/(frontend)/palette.css': buildPaletteFile(palette),
+    'src/components/account/calendar-locales.tsx': buildCalendarLocalesFile(
+      plan.site.locales,
+      template ? template.calendarLocales : readCalendarLocales(reference),
+    ),
     'src/i18n/site-messages.ts': buildSiteMessagesFile(),
     'src/pravaha.config.ts': buildPravahaConfigFile(
       plan.site,
@@ -241,12 +289,28 @@ export const scaffold = ({
     }),
     'src/renderers.ts': buildRenderersFile(installed, owned.renderers),
     // The reference app's install links each workspace package to its folder.
-    'tsconfig.json': buildTsconfigFile(installed, (name) =>
-      relative(
-        realpathSync(reference),
-        realpathSync(join(reference, 'node_modules', name)),
-      ).replaceAll('\\', '/'),
-    ),
+    'tsconfig.json': template
+      ? buildStandaloneTsconfigFile(template.compilerOptions)
+      : buildTsconfigFile(installed, (name) =>
+          relative(
+            realpathSync(reference),
+            realpathSync(join(reference, 'node_modules', name)),
+          ).replaceAll('\\', '/'),
+        ),
+    // What the workspace's root gives an app, a site outside one holds itself:
+    // the install settings, the lint rules, and the kit's stylesheet with the
+    // installed packages named for Tailwind.
+    ...(template
+      ? {
+          'oxlint.config.ts': template.lintConfig,
+          'pnpm-workspace.yaml': template.workspaceFile,
+          [STYLESHEET]: buildGlobalsFile(
+            getSiteDependencies(installed, Boolean(plan.site.agents)).filter(
+              (name) => name.startsWith('@pravahaone/'),
+            ),
+          ),
+        }
+      : {}),
   }
   const written: string[] = []
   const write = (path: string, write: (to: string) => void) => {
@@ -255,12 +319,12 @@ export const scaffold = ({
     write(to)
     written.push(path)
   }
-  const tracked = execFileSync('git', ['ls-files'], {
-    cwd: reference,
-    encoding: 'utf8',
-  })
-    .split('\n')
-    .filter(Boolean)
+  // The template holds the reference app's tracked files that a site takes.
+  const tracked = template
+    ? listFiles(reference)
+    : execFileSync('git', ['ls-files'], { cwd: reference, encoding: 'utf8' })
+        .split('\n')
+        .filter(Boolean)
   for (const path of tracked) {
     const file = classifyAppFile(
       path,
@@ -277,10 +341,16 @@ export const scaffold = ({
   for (const [path, text] of Object.entries(files)) {
     write(path, (to) => writeFileSync(to, text))
   }
-  const root = resolve(reference, '../..')
   for (const { from, to } of owned.files) {
     write(to, (at) => copyFileSync(join(root, from), at))
   }
+  if (template) {
+    for (const path of [...template.patches, LINT_SYNTAX]) {
+      write(path, (to) => copyFileSync(join(root, path), to))
+    }
+    return written.sort()
+  }
+  // The workspace's access check reads it; outside one nothing does.
   const access = accessRoutesFor(reference, target, written)
   write('access-routes.json', (to) => writeFileSync(to, access))
   return written.sort()

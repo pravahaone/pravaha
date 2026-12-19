@@ -1,9 +1,24 @@
 {
   "name": "@pravahaone/core",
   "version": "0.3.0",
-  "private": true,
   "description": "Pravaha's composing layer: the deployment configuration (defineConfig), typed environment readers with the boot report, and the plugin that assembles the platform into a Payload config.",
+  "keywords": [
+    "cms",
+    "config",
+    "payload",
+    "pravaha"
+  ],
+  "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/core#readme",
+  "bugs": "https://github.com/pravahaone/pravaha/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pravahaone/pravaha.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "src"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -32,6 +47,9 @@
     "./translations/languages/all": "./src/translations/index.ts",
     "./translations/languages/*": "./src/translations/languages/*.ts"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "check": "pnpm run check:types",
     "check:types": "tsc --noEmit",
@@ -53,21 +71,21 @@
     "@payloadcms/transformer-sharp": "catalog:payload",
     "@payloadcms/translations": "catalog:payload",
     "@payloadcms/ui": "catalog:payload",
-    "@pravahaone/payload-content": "workspace:*",
-    "@pravahaone/payload-donation": "workspace:*",
-    "@pravahaone/payload-fields": "workspace:*",
-    "@pravahaone/payload-location": "workspace:*",
-    "@pravahaone/payload-messaging": "workspace:*",
-    "@pravahaone/payload-payment": "workspace:*",
-    "@pravahaone/payload-profile": "workspace:*",
-    "@pravahaone/payload-publication": "workspace:*",
-    "@pravahaone/payload-reservation": "workspace:*",
-    "@pravahaone/payload-store": "workspace:*",
-    "@pravahaone/payload-subscription": "workspace:*",
-    "@pravahaone/payload-translate": "workspace:*",
-    "@pravahaone/shared": "workspace:*",
-    "@pravahaone/theme": "workspace:*",
-    "@pravahaone/ui": "workspace:*",
+    "@pravahaone/payload-content": "workspace:^",
+    "@pravahaone/payload-donation": "workspace:^",
+    "@pravahaone/payload-fields": "workspace:^",
+    "@pravahaone/payload-location": "workspace:^",
+    "@pravahaone/payload-messaging": "workspace:^",
+    "@pravahaone/payload-payment": "workspace:^",
+    "@pravahaone/payload-profile": "workspace:^",
+    "@pravahaone/payload-publication": "workspace:^",
+    "@pravahaone/payload-reservation": "workspace:^",
+    "@pravahaone/payload-store": "workspace:^",
+    "@pravahaone/payload-subscription": "workspace:^",
+    "@pravahaone/payload-translate": "workspace:^",
+    "@pravahaone/shared": "workspace:^",
+    "@pravahaone/theme": "workspace:^",
+    "@pravahaone/ui": "workspace:^",
     "cn": "catalog:",
     "intl-messageformat": "catalog:",
     "lib-address": "catalog:",
@@ -110,5 +128,8 @@
     "next-intl": {
       "optional": true
     }
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
   }
 }

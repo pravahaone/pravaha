@@ -17,8 +17,13 @@ that installs what every site has.
 
 ## Install
 
-The package is private to the workspace and not published. A package lists
-it as `"@pravahaone/core": "workspace:*"`.
+```sh
+pnpm add @pravahaone/core
+```
+
+It ships its TypeScript source, which the app's bundler compiles: the
+scaffold lists it under `transpilePackages` in `next.config.ts`. The
+`dev/` apps and the tests are not published.
 
 - `payload` is a peer, in the range `peerDependencies` names.
 - `next` and `react` are optional peers, needed by the cache helpers and

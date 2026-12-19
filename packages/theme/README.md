@@ -17,8 +17,12 @@ vertical rhythm.
 
 ## Install
 
-The package is private to the workspace and not published. A package lists
-it as `"@pravahaone/theme": "workspace:*"`. It has no runtime dependency.
+```sh
+pnpm add @pravahaone/theme
+```
+
+It ships its TypeScript source, which the app's bundler compiles: the
+scaffold lists it under `transpilePackages` in `next.config.ts`.
 `tailwindcss` is an optional peer, needed only by the class check. `react`
 and `next` are optional peers, needed only by `@pravahaone/theme/react`.
 

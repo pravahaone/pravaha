@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 
-/* Tailwind scans the apps and packages that use it, relative to this file. */
+/* Tailwind scans the kit's own source, wherever this file lies. */
+@source '../**/*.{ts,tsx}';
+/* In the workspace it scans the apps and packages that use the kit, relative
+   to this file. An app outside it names its installed packages itself. */
 @source '../../../../apps/*/src/**/*.{ts,tsx}';
 @source '../../../../packages/*/src/**/*.{ts,tsx}';
 @source '../../../../plugins/packages/*/src/**/*.{ts,tsx}';

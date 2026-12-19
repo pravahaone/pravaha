@@ -1,9 +1,28 @@
 {
   "name": "@pravahaone/theme",
   "version": "0.3.0",
-  "private": true,
   "description": "Pravaha's design tokens: identities (type, shape, rhythm), palettes (color), the WCAG-checked palette generator, the dialect beyond shadcn's names, and the guards that keep consumers on the tokens.",
+  "keywords": [
+    "cms",
+    "design-tokens",
+    "payload",
+    "pravaha",
+    "tailwindcss",
+    "theme"
+  ],
+  "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/theme#readme",
+  "bugs": "https://github.com/pravahaone/pravaha/issues",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pravahaone/pravaha.git",
+    "directory": "packages/theme"
+  },
+  "files": [
+    "gallery",
+    "scripts",
+    "src"
+  ],
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -16,6 +35,9 @@
     "./css/*": "./src/css/*",
     "./dialect": "./src/custom-css-names.mjs",
     "./react": "./src/react/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "check": "pnpm run check:types && pnpm run check:colors && pnpm run check:plain-css && pnpm run check:dialect",
@@ -54,5 +76,8 @@
     "tailwindcss": {
       "optional": true
     }
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
   }
 }

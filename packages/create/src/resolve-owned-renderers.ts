@@ -41,6 +41,18 @@ export const readRenderers = (root: string): Item[] =>
     }
   ).items.filter((item) => item.meta?.renderer)
 
+/** An import of types alone, and the package it names. */
+const TYPE_ONLY =
+  /import type\s[^;'"]*?from\s+['"]((?:@[^/'"]+\/)?[^./'"@][^/'"]*)[^'"]*['"]/g
+
+/**
+ * Returns the packages the file at `path` imports for their types alone. The
+ * registry lists what a file runs with, and a copy type-checks only with
+ * these installed too.
+ */
+const readTypeOnlyPackages = (path: string): string[] =>
+  [...readFileSync(path, 'utf8').matchAll(TYPE_ONLY)].map(([, name]) => name!)
+
 /**
  * Returns the renderers named, from the workspace's `registry.json` at
  * `root`: each item's files, copied to their registry `target` under the
@@ -68,7 +80,12 @@ export const resolveOwnedRenderers = (
   }
   return {
     dependencies: [
-      ...new Set(chosen.flatMap((item) => item.dependencies ?? [])),
+      ...new Set([
+        ...chosen.flatMap((item) => item.dependencies ?? []),
+        ...[...files.values()].flatMap((path) =>
+          readTypeOnlyPackages(join(root, path)),
+        ),
+      ]),
     ].sort(),
     files: [...files].map(([to, from]) => ({ from, to })),
     renderers: chosen.map((item) => ({

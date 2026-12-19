@@ -14,8 +14,13 @@ stylesheet that binds both to the tokens in `@pravahaone/theme`.
 
 ## Install
 
-The package is private to the workspace and not published. A package lists
-it as `"@pravahaone/ui": "workspace:*"`. `react` and `react-dom` are peers.
+```sh
+pnpm add @pravahaone/ui
+```
+
+It ships its TypeScript source, which the app's bundler compiles: the
+scaffold lists it under `transpilePackages` in `next.config.ts`. `react` and
+`react-dom` are peers.
 It depends on `@pravahaone/theme` for the tokens, and on what the
 primitives are built from: `@base-ui/react`, `class-variance-authority`,
 `cn`, `lucide-react`, `sonner`, `react-day-picker`, `date-fns`, `input-otp`,
@@ -133,8 +138,12 @@ lowered after it, which should be `useMutation`'s `isPending` or the form's
   `max-w-measure` real classes
 - holds no literal color: each role color is a token, so a palette changes
   every component
-- scans `apps/*/src` and `packages/*/src`, so a new workspace needs no
-  configuration
+- scans its own source wherever it is installed, and in the workspace
+  `apps/*/src`, `packages/*/src` and `plugins/packages/*/src`, so a new
+  workspace needs no configuration
+- scans no other installed package: an app outside the workspace imports it
+  from a stylesheet of its own that names each one with `@source`, which the
+  scaffold writes
 - imports the theme's stylesheets in order: the tokens first, then the
   identities and palettes, which win by coming later
 

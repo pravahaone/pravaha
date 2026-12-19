@@ -10,6 +10,9 @@
 #               for the run (tools/scripts/test-int.mjs). Needs Postgres.
 #   4. e2e:     the app's own integration tests and Playwright on the
 #               migrated database. Needs Postgres and a production build.
+#      create: `pnpm check:create`, a site scaffolded outside the
+#               workspace from the packed packages, installed, built and
+#               run. Needs Postgres and the registry.
 #
 # Tiers 1 and 2 run anywhere and are never skipped; 3 and 4 need a runner.
 
@@ -170,6 +173,47 @@ jobs:
       # what a ledger adds up to. A fault of that kind shows in no type, no
       # unit test and often no page.
       - run: pnpm test:int:fresh
+
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: [guards, unit]
+
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: pravaha_create
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-retries 5
+          --health-timeout 5s
+        ports:
+          - 5432:5432
+
+    env:
+      # The scaffolded site's database, empty until the check migrates it.
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/pravaha_create
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+          submodules: true
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      # What a release must not break and no test inside the workspace sees:
+      # the packed packages, the scaffold started as a person starts it, and
+      # the site it writes, alone in a folder.
+      - run: pnpm check:create
 
   e2e:
     runs-on: ubuntu-latest

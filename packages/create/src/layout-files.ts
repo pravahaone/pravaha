@@ -42,8 +42,22 @@ export const hasAccountEnrichment = (installed: Installed) =>
 /** Returns whether the site's modules need a provider around every page. */
 export const hasProviders = (installed: Installed) => installed.has('store')
 
+/**
+ * Returns the import of the Tailwind entry stylesheet from a layout: the
+ * kit's inside a workspace, and outside one the site's own beside the
+ * frontend's routes, `toFrontend` away, which names the installed packages
+ * for Tailwind.
+ */
+const importGlobals = (workspace: boolean, toFrontend: string) =>
+  workspace
+    ? "import '@pravahaone/ui/globals.css'"
+    : `import '${toFrontend}/globals.css'`
+
 /** Returns the root layout's route file: the site's frame with its chrome. */
-export const buildLayoutFile = (installed: Installed): string => {
+export const buildLayoutFile = (
+  installed: Installed,
+  { workspace = true }: { workspace?: boolean } = {},
+): string => {
   const account = hasAccountEnrichment(installed)
   const providers = hasProviders(installed)
   const quiet = quietPaths(installed)
@@ -69,7 +83,7 @@ ${providers ? "import { Providers } from '@/providers/providers'\n" : ''}${accou
 import { Header } from '@/components/site/header'
 import { fontVariables } from '../fonts'
 
-import '@pravahaone/ui/globals.css'
+${importGlobals(workspace, '..')}
 import '../palette.css'
 import '../app.css'
 
@@ -151,7 +165,10 @@ export function Providers({ children }: { children: ReactNode }) {
  * Returns the root layout of the sign-in pages and of the pages a mailed
  * link opens: the site's frame with no header or footer, around `AuthFrame`.
  */
-export const buildAuthLayoutFile = (installed: Installed): string => {
+export const buildAuthLayoutFile = (
+  installed: Installed,
+  { workspace = true }: { workspace?: boolean } = {},
+): string => {
   const account = hasAccountEnrichment(installed)
   const providers = hasProviders(installed)
   return `import config from '@payload-config'
@@ -167,7 +184,7 @@ import { SiteLayout, generateSiteMetadata } from '@pravahaone/next/views/site'
 ${providers ? "import { Providers } from '@/providers/providers'\n" : ''}${account ? "import { AccountEnrichment } from '@/components/account/account-enrichment'\n" : ''}import { Logo } from '@/components/site/logo'
 import { fontVariables } from '../../(frontend)/fonts'
 
-import '@pravahaone/ui/globals.css'
+${importGlobals(workspace, '../../(frontend)')}
 import '../../(frontend)/palette.css'
 import '../../(frontend)/app.css'
 

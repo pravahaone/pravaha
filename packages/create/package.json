@@ -1,9 +1,17 @@
 {
   "name": "@pravahaone/create",
   "version": "0.3.0",
-  "private": true,
   "description": "Scaffolds a Pravaha deployment on @pravahaone/next: the route files, the Payload and Pravaha configs, and the chrome for the modules chosen.",
+  "keywords": [
+    "cms",
+    "create",
+    "nextjs",
+    "payload",
+    "pravaha",
+    "scaffold"
+  ],
   "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/create#readme",
+  "bugs": "https://github.com/pravahaone/pravaha/issues",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -11,6 +19,7 @@
     "directory": "packages/create"
   },
   "bin": {
+    "create": "./dist/cli.js",
     "create-pravahaone": "./dist/cli.js"
   },
   "files": [
@@ -18,9 +27,13 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
-    "build": "pnpm run clean && pnpm run build:types && pnpm run build:swc",
+    "build": "pnpm run clean && pnpm run build:types && pnpm run build:swc && pnpm run build:template",
     "build:swc": "swc ./src -d ./dist --config-file .swcrc --strip-leading-paths",
+    "build:template": "tsx scripts/build-template.ts",
     "build:types": "tsc -p tsconfig.build.json",
     "check": "pnpm run check:types && pnpm run check:scaffolds",
     "check:scaffolds": "tsx scripts/check-scaffolds.ts",
@@ -46,5 +59,8 @@
     "typescript": "catalog:",
     "typescript-6": "catalog:",
     "vitest": "catalog:"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
   }
 }

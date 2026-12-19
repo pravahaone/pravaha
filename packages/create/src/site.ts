@@ -2,6 +2,7 @@ import { APP_DEPENDENCIES, MODULE_NAMES, MODULES } from './catalog'
 import type { Installed } from './layout-files'
 import type { OwnPalette } from './palette'
 import type { OwnedRenderer } from './resolve-owned-renderers'
+import { LINT_PLUGIN, STYLESHEET } from './template'
 
 /** The settings a site is scaffolded with. */
 export type Site = {
@@ -322,6 +323,44 @@ ${plugins.map((plugin) => `    ${plugin}`).join('\n')}
 `
 }
 
+/**
+ * Returns `calendar-locales.tsx`: the birthdate calendar's locale for each
+ * of the site's languages that react-day-picker has one for, by the
+ * language's own code, else by the language without its region. `known` is
+ * each of its exports' names by its code. English is the calendar's own.
+ */
+export const buildCalendarLocalesFile = (
+  locales: readonly string[],
+  known: Readonly<Record<string, string>>,
+): string => {
+  const found = locales.flatMap((code) => {
+    const name = known[code] ?? known[code.split('-')[0] ?? '']
+    return name ? [{ code, name }] : []
+  })
+  const names = [...new Set(found.map(({ name }) => name))].sort()
+  const entries = found.map(({ code, name }) =>
+    code === name ? name : `${quoted(code)}: ${name}`,
+  )
+  return `'use client'
+
+import type { ReactNode } from 'react'
+${names.length > 0 ? `import { ${names.join(', ')} } from 'react-day-picker/locale'\n` : ''}
+import { CalendarLocalesProvider } from '@pravahaone/next/profile'
+
+/**
+ * The birthdate calendar's month names and labels in the site's languages.
+ * English is the calendar's own. A language added to \`pravaha.config.ts\` is
+ * added here too, from \`react-day-picker/locale\`, or its calendar reads in
+ * English.
+ */
+const locales = {${entries.length > 0 ? ` ${entries.join(', ')} ` : ''}}
+
+export const CalendarLocales = ({ children }: { children: ReactNode }) => (
+  <CalendarLocalesProvider locales={locales}>{children}</CalendarLocalesProvider>
+)
+`
+}
+
 /** Returns `renderers.ts`: how the site's blocks are drawn, by block slug. */
 export const buildRenderersFile = (
   installed: Installed,
@@ -420,6 +459,61 @@ export const buildTsconfigFile = (
   )}\n`
 }
 
+/**
+ * Returns `tsconfig.json` for a site outside a workspace: the workspace's
+ * compiler options written out, since the package that holds them is not
+ * published, and the site's own files alone.
+ */
+export const buildStandaloneTsconfigFile = (
+  compilerOptions: Readonly<Record<string, unknown>>,
+): string =>
+  `${JSON.stringify(
+    {
+      compilerOptions: {
+        ...compilerOptions,
+        paths: {
+          '@/*': ['./src/*'],
+          '@payload-config': ['./src/payload.config.ts'],
+        },
+      },
+      include: [
+        'next-env.d.ts',
+        '.next/types/**/*.ts',
+        '.next/dev/types/**/*.ts',
+        'src/**/*.ts',
+        'src/**/*.tsx',
+        '*.ts',
+      ],
+      exclude: ['node_modules'],
+    },
+    null,
+    2,
+  )}\n`
+
+/**
+ * Returns the entry stylesheet of a site outside a workspace: the kit's, and
+ * each other installed package of the platform as a source for Tailwind,
+ * which scans nothing under `node_modules` by itself. The kit's stylesheet
+ * scans the kit. A package that ships a build is scanned there, one that
+ * ships its source in `src`.
+ */
+export const buildGlobalsFile = (packages: readonly string[]): string => {
+  const up = '../'.repeat(STYLESHEET.split('/').length - 1)
+  const built = (name: string) =>
+    name.startsWith('@pravahaone/payload-') || name === '@pravahaone/next'
+  const sources = packages
+    .filter((name) => name !== '@pravahaone/ui')
+    .map(
+      (name) =>
+        `@source '${up}node_modules/${name}/${built(name) ? 'dist' : 'src'}';`,
+    )
+  return `@import '@pravahaone/ui/globals.css';
+
+/* The classes of the installed packages, which Tailwind does not scan itself. */
+${sources.join('\n')}
+`
+}
+
 /** Returns the empty import map, which `payload generate:importmap` fills. */
 export const buildImportMapFile = (): string => 'export const importMap = {}\n'
 
@@ -454,6 +548,15 @@ const SCRIPTS: Readonly<Record<string, string>> = {
   payload: 'cross-env NODE_OPTIONS=--no-deprecation payload',
   start: 'cross-env NODE_OPTIONS=--no-deprecation next start',
 }
+
+/**
+ * The development tools only an app inside a workspace lists: its config
+ * packages, which are not published.
+ */
+const WORKSPACE_ONLY: readonly string[] = [
+  '@pravahaone/oxlint-config',
+  '@pravahaone/typescript-config',
+]
 
 /** The development tools every app lists. */
 const DEV_DEPENDENCIES: readonly string[] = [
@@ -492,13 +595,16 @@ export const getSiteDependencies = (
 /**
  * Returns `package.json`, its ranges read from `specifiers` (the reference
  * app's inside the workspace), opted in to every workspace check
- * (`pravaha.guards: 'all'`). Throws for a package with no range.
+ * (`pravaha.guards: 'all'`). A site outside a workspace lists no config
+ * package of the workspace, and the lint plugin its own lint config names.
+ * Throws for a package with no range.
  */
 export const buildPackageJsonFile = (
   installed: Installed,
   site: Site,
   specifiers: Readonly<Record<string, string>>,
   owned: readonly string[] = [],
+  { workspace = true }: { workspace?: boolean } = {},
 ): string => {
   const range = (name: string) => {
     const specifier = specifiers[name]
@@ -523,7 +629,15 @@ export const buildPackageJsonFile = (
         .map((name) => [name, range(name)]),
     ),
     devDependencies: Object.fromEntries(
-      DEV_DEPENDENCIES.map((name) => [name, range(name)]),
+      (workspace
+        ? DEV_DEPENDENCIES
+        : [
+            ...DEV_DEPENDENCIES.filter(
+              (name) => !WORKSPACE_ONLY.includes(name),
+            ),
+            LINT_PLUGIN,
+          ].sort()
+      ).map((name) => [name, range(name)]),
     ),
     pravaha: { guards: 'all' },
   }

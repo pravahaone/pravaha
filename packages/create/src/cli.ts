@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, relative, resolve } from 'node:path'
 import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 
@@ -8,8 +8,11 @@ import { getClosure, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
 import { isBrandColor } from './palette'
 import { getDatabaseUrl, scaffold } from './scaffold'
 import { isTimeZone, type Site } from './site'
+import { TEMPLATE_ROOT } from './template'
 
-const USAGE = `Usage: create-pravahaone <directory> [options]
+// npm takes the scaffold's options after `--`. The others pass them on.
+const USAGE = `Usage: npm create @pravahaone <directory> -- [options]
+       pnpm create @pravahaone <directory> [options]
 
   --modules <a,b>        modules to install beside the base (${MODULE_NAMES.filter((name) => !MODULES[name].base).join(', ')})
   --locales <en,es>      the languages the site publishes in
@@ -123,25 +126,29 @@ const main = async () => {
   ) {
     fail(`${target} is not empty.`)
   }
+  // Outside a Pravaha workspace the site stands alone, in any empty folder,
+  // written from the template the package carries.
   const root = workspaceAbove(dirname(target))
-  if (!root) {
-    fail(
-      'it writes an app inside a Pravaha workspace, beside the reference app, until the platform’s packages are published.',
-    )
+  // Run from its source, the package has no template yet.
+  if (!root && !existsSync(TEMPLATE_ROOT)) {
+    fail('this copy has no template: build the package first.')
   }
   // An app sits in `apps/`, where the workspace's checks look for one; a
   // package under `packages/` would be held to a module's rules.
-  const [group, folder, ...deeper] = relative(root!, target).split(/[\\/]/)
-  if (group !== 'apps' || !folder || deeper.length > 0) {
+  const [group, inApps, ...deeper] = root
+    ? relative(root, target).split(/[\\/]/)
+    : []
+  if (root && (group !== 'apps' || !inApps || deeper.length > 0)) {
     fail(`write the app as apps/<name> under ${root}.`)
   }
-  const name = values.name ?? formatPackageName(folder!)
+  const folder = basename(target)
+  const name = values.name ?? formatPackageName(folder)
   if (!PACKAGE_NAME.test(name) || name.length > 214) {
     fail(
       `${name || folder} is not a package name: lowercase letters, digits, dots, hyphens and underscores (--name).`,
     )
   }
-  if (namesIn(root!).includes(name)) {
+  if (root && namesIn(root).includes(name)) {
     fail(`the workspace already has a package named ${name} (--name).`)
   }
 
@@ -255,16 +262,22 @@ const main = async () => {
         own: list(values.own ?? ''),
         site,
         stays,
-        workspace: true,
+        workspace: Boolean(root),
       },
-      reference: join(root!, 'apps/starter'),
+      reference: join(root ?? TEMPLATE_ROOT, 'apps/starter'),
       target,
     })
   } catch (error) {
     fail((error as Error).message)
   }
+  // Inside a workspace the commands run from its root and name the app; a
+  // site that stands alone runs them in its own folder.
+  const from = root ?? resolve(values.cwd ?? process.cwd())
+  const pnpm = root ? `pnpm --filter ${name}` : 'pnpm'
+  const enter =
+    root || target === from ? '' : `  cd ${relative(from, target)}\n`
   console.log(
-    `\nWrote ${written.length} files for ${getClosure(modules as ModuleName[]).join(', ')} into ${relative(root!, target)}.
+    `\nWrote ${written.length} files for ${getClosure(modules as ModuleName[]).join(', ')} into ${relative(from, target) || folder}.
 
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first
@@ -273,17 +286,17 @@ and .env.example says what each does. The two access files list every module's o
 endpoints until access:check --prune fits them to those installed.
 
 Next:
-  pnpm install
-  pnpm --filter ${name} payload access:check --prune
-  pnpm --filter ${name} payload generate:types
-  pnpm --filter ${name} payload migrate:regenerate
-  pnpm --filter ${name} payload migrate
-  pnpm --filter ${name} dev
+${enter}  pnpm install
+  ${pnpm} payload access:check --prune
+  ${pnpm} payload generate:types
+  ${pnpm} payload migrate:regenerate
+  ${pnpm} payload migrate
+  ${pnpm} dev
 
 Then uncomment MAIL_SINK_DIR in .env.local (or set up a mail provider),
 sign up on the site, open the verification link from the newest file in
 .mail-sink, and make that account the superuser:
-  pnpm --filter ${name} payload users:grant-role you@example.org core:superuser
+  ${pnpm} payload users:grant-role you@example.org core:superuser
 The staff panel (/admin) has no first-account form: accounts are the site's.
 A production build (build, then start) opens /admin to that account only
 once it has turned on two-step verification, from its security page on the

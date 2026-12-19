@@ -2,6 +2,24 @@
   "$schema": "https://turbo.build/schema.json",
   "extends": ["//"],
   "tasks": {
+    "build": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/apps/starter/**",
+        "!$TURBO_ROOT$/apps/starter/.next/**",
+        "!$TURBO_ROOT$/apps/starter/node_modules/**",
+        "$TURBO_ROOT$/packages/next/package.json",
+        "$TURBO_ROOT$/plugins/packages/*/package.json",
+        "$TURBO_ROOT$/packages/next/src/**",
+        "$TURBO_ROOT$/packages/theme/scripts/**",
+        "$TURBO_ROOT$/packages/theme/src/color/**",
+        "$TURBO_ROOT$/patches/**",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
+        "$TURBO_ROOT$/registry.json",
+        "$TURBO_ROOT$/plugins/tools/oxlint-config/**",
+        "$TURBO_ROOT$/plugins/tools/typescript-config/**"
+      ]
+    },
     "test:unit": {
       "inputs": [
         "$TURBO_DEFAULT$",
@@ -12,7 +30,12 @@
         "$TURBO_ROOT$/plugins/packages/*/package.json",
         "$TURBO_ROOT$/packages/next/src/**",
         "$TURBO_ROOT$/packages/theme/scripts/**",
+        "$TURBO_ROOT$/packages/theme/src/color/**",
+        "$TURBO_ROOT$/patches/**",
+        "$TURBO_ROOT$/pnpm-workspace.yaml",
         "$TURBO_ROOT$/registry.json",
+        "$TURBO_ROOT$/plugins/tools/oxlint-config/**",
+        "$TURBO_ROOT$/plugins/tools/typescript-config/**",
         "$TURBO_ROOT$/tools/scripts/lib/**"
       ]
     },

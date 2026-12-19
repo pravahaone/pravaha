@@ -15,6 +15,19 @@ choose.
 
 ## Use
 
+To make a site in a folder of its own, with the package manager you have:
+
+```sh
+pnpm create @pravahaone my-site --timezone America/New_York
+npm create @pravahaone my-site -- --timezone America/New_York
+yarn create @pravahaone my-site --timezone America/New_York
+bunx @pravahaone/create my-site --timezone America/New_York
+```
+
+npm takes the options after `--`. The site names the platform's packages
+at the scaffold's own version. The patch, the overrides and the
+release-age rule it carries are in its `pnpm-workspace.yaml`.
+
 Inside Pravaha's workspace, to make an app under `apps/` as the starter
 is:
 
@@ -45,7 +58,8 @@ for `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `PREVIEW_SECRET` and
 `CRON_SECRET`, as `create-payload-app` generates its own, and the
 database's connection string. Every other setting is commented out.
 
-It then prints what to run next:
+It then prints what to run next, in the site's folder (inside the
+workspace, from the root with `pnpm --filter <name>`):
 
 1. `pnpm install`
 2. `payload access:check --prune`, which fits the two access files to the
@@ -101,22 +115,41 @@ from then on: upstream's changes reach them only if you own them again.
 `src/files.ts` says what the scaffold does with each file `apps/starter`
 tracks:
 
-| Kind                    | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| packed                  | Copied as it stands for a site that installs its module: every route file (its module is the one whose view group it imports, else the one whose segment it sits under), the proxy, the adapters, `infra/`, the root module a site fills in, and the two access files, which `payload access:check --prune` fits to the modules installed                                                                                                                                                                             |
-| written, the scaffold's | Written from the catalog, and for every module exactly the reference app's file: the root layout, the header, footer, providers and account reminders, the messages, the protected routes, `next.config.ts`                                                                                                                                                                                                                                                                                                           |
-| written, the site's     | Written once and the site's to edit: `payload.config.ts`, `pravaha.config.ts`, `renderers.ts`, `src/app/(frontend)/palette.css` (its own palette, generated and declared in `theme.palettes`), `package.json` (whose `check` runs the reference app's four core checks and its type check), `tsconfig.json`, `.env.example` (the reference app's, with only the installed modules' sections), and `access-routes.json`, the reference app's list of who may call each route handler, written under the new app's path |
-| the reference app's own | Its tests, scripts, seed, blocks and schema                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Kind                    | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| packed                  | Copied as it stands for a site that installs its module: every route file (its module is the one whose view group it imports, else the one whose segment it sits under), the proxy, the adapters, `infra/`, the root module a site fills in, and the two access files, which `payload access:check --prune` fits to the modules installed                                                                                                                                                                                                                                                                 |
+| written, the scaffold's | Written from the catalog, and for every module exactly the reference app's file: the root layout, the header, footer, providers and account reminders, the messages, the protected routes, `next.config.ts`                                                                                                                                                                                                                                                                                                                                                                                               |
+| written, the site's     | Written once and the site's to edit: `payload.config.ts`, `pravaha.config.ts`, `renderers.ts`, `calendar-locales.tsx` (the birthdate calendar's locales for the languages chosen), `src/app/(frontend)/palette.css` (its own palette, generated and declared in `theme.palettes`), `package.json` (whose `check` runs the reference app's four core checks and its type check), `tsconfig.json`, `.env.example` (the reference app's, with only the installed modules' sections), and `access-routes.json`, the reference app's list of who may call each route handler, written under the new app's path |
+| the reference app's own | Its tests, scripts, seed, blocks and schema                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 A file the starter gains is refused until it is classified. A template the
 scaffold owns is changed in `src/`, and `pnpm write:reference` writes the
 result into the starter.
 
+## Outside the workspace
+
+`pnpm build` ends by writing `dist/template/` from the workspace: the
+starter's packed files, the palette generator, the renderers a site may
+own, the root's patch, and `template.json` with every version range
+written out. The published package carries it, so a site is made from the
+starter as it was at that version.
+
+A site outside the workspace differs from an app inside it in what the
+workspace's root would give it:
+
+| File                             | Outside the workspace                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `package.json`                   | Real ranges; the platform's packages at the scaffold's version; no config package of the workspace          |
+| `pnpm-workspace.yaml`, `patches` | The root's install settings, patch and overrides, with the platform's packages let through the one-day wait |
+| `tsconfig.json`                  | The workspace's compiler options, written out                                                               |
+| `oxlint.config.ts`, `lint/`      | The starter's lint rules, written out, and the workspace's own lint plugin                                  |
+| `next.config.ts`                 | No Turbopack root above the site                                                                            |
+| `src/app/(frontend)/globals.css` | The site's entry stylesheet: the kit's, and each installed package named for Tailwind                       |
+| `infra/`, `access-routes.json`   | Not written: the Terraform names the repository's modules, and only the workspace checks the routes' file   |
+
 ## Limits
 
-- Outside Pravaha's workspace it refuses to run. The platform's packages
-  do not install elsewhere yet, and the scaffold's version ranges are the
-  starter's (`workspace:*`, `catalog:`).
+- Such a site cannot remake its palette: the generator is the scaffold's.
 - The migration check needs a database, so the scaffold leaves it to the
   site.
 
@@ -132,6 +165,11 @@ result into the starter.
   fits and checks the access files, checks the routes against the
   reservations, and type-checks the app as the starter checks itself.
 - `pnpm lint`, as in every package.
+- `pnpm check:create`, from the workspace's root, packs every published
+  package, serves them from a registry on `127.0.0.1`, scaffolds a site
+  outside the workspace with `pnpm create` and `npm create`, and installs,
+  lints, migrates, builds, starts and visits it. It needs a database
+  (`DATABASE_URL`) and the public registry, so it is CI's.
 
 ## License
 

@@ -29,10 +29,12 @@ import {
   buildScaffoldFiles,
 } from '../src/scaffold'
 import {
+  buildCalendarLocalesFile,
   buildPravahaConfigFile,
   getSiteDependencies,
   isTimeZone,
 } from '../src/site'
+import { readCalendarLocales } from '../src/template'
 import { packagesReached, PLATFORM, ROOT, SCOPE } from './reach'
 
 const APP = join(ROOT, 'apps/starter')
@@ -219,6 +221,30 @@ describe('the scaffold', () => {
     expect(config.match(/rtl: true/g)).toHaveLength(4)
   })
 
+  it("writes the calendar's locales for the site's languages, as the reference app has them", async () => {
+    const path = 'src/components/account/calendar-locales.tsx'
+    const known = readCalendarLocales(APP)
+    expect(
+      await formatted(path, buildCalendarLocalesFile(SITE.locales, known)),
+    ).toBe(readFileSync(join(APP, path), 'utf8'))
+    // A region's own locale, a language's for a region without one, and
+    // none for English or for a language the calendar does not have.
+    const regional = buildCalendarLocalesFile(
+      ['en', 'pt-BR', 'fr-BE', 'zh-Hans'],
+      known,
+    )
+    expect(regional).toContain(
+      "import { fr, ptBR } from 'react-day-picker/locale'",
+    )
+    expect(regional).toContain("const locales = { 'pt-BR': ptBR, 'fr-BE': fr }")
+    expect(buildCalendarLocalesFile(['en'], known)).toContain(
+      'const locales = {}',
+    )
+    expect(buildCalendarLocalesFile(['en'], known)).not.toContain(
+      "from 'react-day-picker/locale'",
+    )
+  })
+
   it('writes .env.local with generated secrets and every other setting off', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
     const env = buildEnvFile(example, {
@@ -396,6 +422,16 @@ describe('the scaffold', () => {
     expect(() =>
       resolveOwnedRenderers(['content-renderer-nothing'], ROOT),
     ).toThrow(/not a renderer to own/)
+  })
+
+  it('lists the libraries an owned renderer imports for their types alone', () => {
+    // The registry lists what a file runs with: the content block's link
+    // takes only a type from this library, and its copy must still type-check.
+    const name = 'content-renderer-block-content'
+    const library = 'class-variance-authority'
+    const item = readRenderers(ROOT).find((each) => each.name === name)
+    expect(item?.dependencies).not.toContain(library)
+    expect(resolveOwnedRenderers([name], ROOT).dependencies).toContain(library)
   })
 
   it('fills the import map before the dev server starts, as the reference app does', () => {

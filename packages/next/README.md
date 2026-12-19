@@ -14,8 +14,9 @@ A module never imports this package. This package imports the modules.
 
 ## Install
 
-The package is private to the workspace and not published. An app lists
-it as `"@pravahaone/next": "workspace:*"`.
+```sh
+pnpm add @pravahaone/next
+```
 
 Peers, the app's own copies:
 
@@ -142,8 +143,6 @@ namespaces are sent whole.
 
 ## Limits
 
-- This package and `@pravahaone/ui` are private to the workspace, so the
-  sections cannot be mounted outside it yet.
 - better-auth-ui's screens are its shadcn registry items, copied into
   `src/profile/better-auth-ui/` by `tools/scripts/better-auth-ui.mjs` and
   locked by hash. Sync them again; never edit them.
