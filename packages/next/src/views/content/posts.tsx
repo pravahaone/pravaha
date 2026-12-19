@@ -254,13 +254,13 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
   const post = await getCachedPost(config, kind, slug, locale)
   if (!post) return <content.Redirects locale={locale} url={url} />
 
-  const [{ isEnabled: draft }, t, meta, payload] = await Promise.all([
+  const [{ isEnabled: draft }, t, siteIdentity, payload] = await Promise.all([
     draftMode(),
     getTranslations({ locale, namespace: 'content.posts' }),
-    content.getCachedGlobal('meta', locale, 0)(),
+    content.getCachedGlobal('site-identity', locale, 0)(),
     loadPayload(config),
   ])
-  const article = meta?.siteName
+  const article = siteIdentity?.siteName
     ? buildArticleJsonLd({
         authors: getBylineNames(post),
         dateModified: post.updatedAt,
@@ -269,7 +269,7 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
         image:
           getImageURL(payload, post.heroImage) ??
           getImageURL(payload, post.meta?.image),
-        publisher: meta.siteName,
+        publisher: siteIdentity.siteName,
         url: `${payload.config.serverURL}${url}`,
       })
     : null

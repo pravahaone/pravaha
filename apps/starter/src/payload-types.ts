@@ -474,13 +474,13 @@ export interface Config {
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'es') | ('en' | 'es')[];
   globals: {
-    meta: Meta;
+    'site-identity': SiteIdentity;
     header: Header;
     footer: Footer;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
-    meta: MetaSelect<false> | MetaSelect<true>;
+    'site-identity': SiteIdentitySelect<false> | SiteIdentitySelect<true>;
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
@@ -13133,9 +13133,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "meta".
+ * via the `definition` "site-identity".
  */
-export interface Meta {
+export interface SiteIdentity {
   id: string;
   /**
    * The organization's full name. Machine translation is deliberately skipped for this field - enter a locale-specific override yourself if you want a different name per locale, otherwise it falls back to this default-locale value everywhere.
@@ -13624,9 +13624,9 @@ export interface PayloadJobsStat {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "meta_select".
+ * via the `definition` "site-identity_select".
  */
-export interface MetaSelect<T extends boolean = true> {
+export interface SiteIdentitySelect<T extends boolean = true> {
   siteName?: T;
   siteNameShort?: T;
   siteDescription?: T;

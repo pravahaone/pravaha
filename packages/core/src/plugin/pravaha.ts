@@ -40,7 +40,7 @@ import {
   shouldEnforceTwoFactor,
   logEffectiveConfig,
 } from '../env'
-import { createMetaGlobal } from '../globals/globals'
+import { createSiteIdentityGlobal } from '../globals/globals'
 import { canRunJobs } from '../jobs/jobs'
 import {
   createMediaCollection,
@@ -49,7 +49,12 @@ import {
 } from '../media'
 import { withAltText, withAltTextFields } from '../media/alt-text'
 import { withPravahaImages } from '../media/images'
-import { MEDIA_FOLDERS_SLUG, MEDIA_SLUG, META_SLUG, USERS_SLUG } from '../slugs'
+import {
+  MEDIA_FOLDERS_SLUG,
+  MEDIA_SLUG,
+  SITE_IDENTITY_SLUG,
+  USERS_SLUG,
+} from '../slugs'
 import { withPravahaStorage, type PravahaStorage } from '../storage/storage'
 import { translations } from '../translations'
 import { createTranslatedLabel } from '../translations/labels'
@@ -300,7 +305,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
 
     payloadConfig.globals = [
       ...(payloadConfig.globals ?? []),
-      createMetaGlobal(),
+      createSiteIdentityGlobal(),
     ]
 
     // The site's media is public; modules register their own collections,
@@ -323,7 +328,7 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
         [USERS_SLUG]: 'account-owned',
         'payload-preferences': 'account-owned',
       },
-      globals: { [META_SLUG]: 'public-read' },
+      globals: { [SITE_IDENTITY_SLUG]: 'public-read' },
     })
     // Payload's own collections take no access from a config and would allow
     // any signed-in user, so they are refused whatever `access.denyByDefault`

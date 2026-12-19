@@ -19,24 +19,24 @@ import { sections } from '@/renderers'
  * Legal links come from the collection so a required policy link cannot be
  * removed in the editor; the locations list comes from its collection for
  * the same reason. It also renders the organization's structured data,
- * since every page has a footer: its name from `meta`, its profiles from
- * the social links, and nothing until it has a name.
+ * since every page has a footer: its name from `site-identity`, its
+ * profiles from the social links, and nothing until it has a name.
  */
 export async function Footer({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'location' })
   const tContent = await getTranslations({ locale, namespace: 'content' })
   const tFeeds = await getTranslations({ locale, namespace: 'content.feeds' })
-  const [footerData, metaData, legalDocuments, locations, payload] =
+  const [footerData, siteIdentity, legalDocuments, locations, payload] =
     await Promise.all([
       getCachedGlobal('footer', locale, 1)(),
-      getCachedGlobal('meta', locale, 0)(),
+      getCachedGlobal('site-identity', locale, 0)(),
       getCachedLegalDocuments(locale)(),
       getCachedLocations(locale)(),
       getPayload({ config: configPromise }),
     ])
   const kinds = getPostKinds(payload)
   const origin = payload.config.serverURL
-  const siteName = metaData?.siteName
+  const siteName = siteIdentity?.siteName
 
   return (
     <>
@@ -57,8 +57,9 @@ export async function Footer({ locale }: { locale: Locale }) {
           type="application/ld+json"
         />
       ) : null}
-      {/* Site name and description come from `meta`, the one place they are
-        edited, not from a content column that could disagree with it. */}
+      {/* Site name and description come from `site-identity`, the one place
+        they are edited, not from a content column that could disagree with
+        it. */}
       <SiteFooter
         data={footerData}
         legalDocuments={legalDocuments}
@@ -100,8 +101,8 @@ export async function Footer({ locale }: { locale: Locale }) {
             />
           </>
         }
-        siteDescription={metaData?.siteDescription || undefined}
-        siteName={metaData?.siteName || undefined}
+        siteDescription={siteIdentity?.siteDescription || undefined}
+        siteName={siteIdentity?.siteName || undefined}
       />
     </>
   )

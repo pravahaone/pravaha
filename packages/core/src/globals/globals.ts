@@ -1,1 +1,1 @@
-export { createMetaGlobal } from './create-meta-global'
+export { createSiteIdentityGlobal } from './create-site-identity-global'

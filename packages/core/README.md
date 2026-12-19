@@ -6,8 +6,9 @@ that installs what every site has.
 
 - `defineConfig`: the site's languages, time zone, country, currency,
   theme and access, checked at start-up
-- `pravaha()`: the media library, the `meta` global, localization, storage,
-  deny-by-default access, the job queue's access rule and the CLI commands
+- `pravaha()`: the media library, the `site-identity` global, localization,
+  storage, deny-by-default access, the job queue's access rule and the CLI
+  commands
 - Roles and capabilities that modules declare and sites switch on
 - The environment readers and the boot report
 - The registry each module records what it adds in

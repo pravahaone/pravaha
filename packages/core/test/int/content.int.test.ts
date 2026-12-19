@@ -225,9 +225,9 @@ describe('content() under pravaha()', () => {
     ).toEqual(['addressLookup', 'altText', 'formsKeptForever'])
   })
 
-  it('reads the site identity from the meta global, per language', async () => {
+  it('reads the site identity from the site-identity global, per language', async () => {
     await payload.updateGlobal({
-      slug: 'meta',
+      slug: 'site-identity',
       data: {
         siteDescription: 'A small community trust',
         siteName: 'Example Organization',

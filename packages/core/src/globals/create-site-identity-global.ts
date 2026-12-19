@@ -1,13 +1,18 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, can, SITE_IDENTITY_CAPABILITY } from '../access'
-import { MEDIA_SLUG, META_SLUG } from '../slugs'
+import { MEDIA_SLUG, SITE_IDENTITY_SLUG } from '../slugs'
 import { createTranslatedLabel } from '../translations/labels'
 
 /**
- * Returns the `meta` global: the site's identity, edited in the admin panel
- * rather than set as environment variables, and the only global that holds
- * the organization's display content.
+ * Returns the `site-identity` global: the site's name, description, social
+ * handle and default share image, edited in the admin panel rather than set
+ * as environment variables. It is the identity of the site, not of an
+ * account.
+ *
+ * No part of a page draws this global by itself. Page titles, the share
+ * card, the header, the footer, the sign-in layout and mail read their
+ * values from it.
  *
  * `siteName` and `siteNameShort` are localized but never machine-translated,
  * since an organization's name is a proper noun, so they fall back to the
@@ -15,8 +20,8 @@ import { createTranslatedLabel } from '../translations/labels'
  * translated like other content; the handle and the image are the same in
  * every locale. The contact address is `site.contactEmail`.
  */
-export const createMetaGlobal = (): GlobalConfig => ({
-  slug: META_SLUG,
+export const createSiteIdentityGlobal = (): GlobalConfig => ({
+  slug: SITE_IDENTITY_SLUG,
   access: {
     read: anyone,
     // Site identity drives every page's metadata and the outgoing email "from"
@@ -35,7 +40,9 @@ export const createMetaGlobal = (): GlobalConfig => ({
       // A proper noun: rendered in another locale by hand, never by the job.
       custom: { translate: false },
       admin: {
-        description: createTranslatedLabel('core:meta.siteNameDescription'),
+        description: createTranslatedLabel(
+          'core:siteIdentity.siteNameDescription',
+        ),
       },
     },
     {
@@ -45,7 +52,7 @@ export const createMetaGlobal = (): GlobalConfig => ({
       custom: { translate: false },
       admin: {
         description: createTranslatedLabel(
-          'core:meta.siteNameShortDescription',
+          'core:siteIdentity.siteNameShortDescription',
         ),
       },
     },
@@ -55,7 +62,7 @@ export const createMetaGlobal = (): GlobalConfig => ({
       localized: true,
       admin: {
         description: createTranslatedLabel(
-          'core:meta.siteDescriptionDescription',
+          'core:siteIdentity.siteDescriptionDescription',
         ),
       },
     },
@@ -64,7 +71,7 @@ export const createMetaGlobal = (): GlobalConfig => ({
       type: 'text',
       admin: {
         description: createTranslatedLabel(
-          'core:meta.siteTwitterHandleDescription',
+          'core:siteIdentity.siteTwitterHandleDescription',
         ),
       },
     },
@@ -74,7 +81,7 @@ export const createMetaGlobal = (): GlobalConfig => ({
       relationTo: MEDIA_SLUG,
       admin: {
         description: createTranslatedLabel(
-          'core:meta.defaultOgImageDescription',
+          'core:siteIdentity.defaultOgImageDescription',
         ),
       },
     },

@@ -34,7 +34,7 @@ const recordingEmailAdapter = (): EmailAdapter => () => ({
 
 /**
  * Core with the messaging module: the site `mailSite` hands it, its name
- * from the `meta` global and its address from the configuration, and the
+ * from the `site-identity` global and its address from the configuration, and the
  * report and policy the platform registers for it.
  * Its own Postgres schema in core's database, so it never pushes over
  * `payload.config.ts`.

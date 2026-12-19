@@ -19,7 +19,7 @@ const site = {
 }
 
 describe('the site mail is sent as', () => {
-  it("takes the name from the meta global and the address from the site's configuration", async () => {
+  it("takes the name from the site-identity global and the address from the site's configuration", async () => {
     const config = defineConfig({ site })
     const configured = {
       ...config,

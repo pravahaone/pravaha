@@ -58247,8 +58247,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.meta": {
-      "name": "meta",
+    "public.site_identity": {
+      "name": "site_identity",
       "schema": "",
       "columns": {
         "id": {
@@ -58289,8 +58289,8 @@
         }
       },
       "indexes": {
-        "meta_default_og_image_idx": {
-          "name": "meta_default_og_image_idx",
+        "site_identity_default_og_image_idx": {
+          "name": "site_identity_default_og_image_idx",
           "columns": [
             {
               "expression": "default_og_image_id",
@@ -58306,9 +58306,9 @@
         }
       },
       "foreignKeys": {
-        "meta_default_og_image_id_media_id_fk": {
-          "name": "meta_default_og_image_id_media_id_fk",
-          "tableFrom": "meta",
+        "site_identity_default_og_image_id_media_id_fk": {
+          "name": "site_identity_default_og_image_id_media_id_fk",
+          "tableFrom": "site_identity",
           "tableTo": "media",
           "columnsFrom": [
             "default_og_image_id"
@@ -58326,8 +58326,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.meta_locales": {
-      "name": "meta_locales",
+    "public.site_identity_locales": {
+      "name": "site_identity_locales",
       "schema": "",
       "columns": {
         "site_name": {
@@ -58375,8 +58375,8 @@
         }
       },
       "indexes": {
-        "meta_locales_parent_id_locale_unique": {
-          "name": "meta_locales_parent_id_locale_unique",
+        "site_identity_locales_parent_id_locale_unique": {
+          "name": "site_identity_locales_parent_id_locale_unique",
           "columns": [
             {
               "expression": "_parent_id",
@@ -58398,10 +58398,10 @@
         }
       },
       "foreignKeys": {
-        "meta_locales_parent_id_fk": {
-          "name": "meta_locales_parent_id_fk",
-          "tableFrom": "meta_locales",
-          "tableTo": "meta",
+        "site_identity_locales_parent_id_fk": {
+          "name": "site_identity_locales_parent_id_fk",
+          "tableFrom": "site_identity_locales",
+          "tableTo": "site_identity",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -58418,8 +58418,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.meta_rels": {
-      "name": "meta_rels",
+    "public.site_identity_rels": {
+      "name": "site_identity_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -58454,8 +58454,8 @@
         }
       },
       "indexes": {
-        "meta_rels_order_idx": {
-          "name": "meta_rels_order_idx",
+        "site_identity_rels_order_idx": {
+          "name": "site_identity_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -58469,8 +58469,8 @@
           "method": "btree",
           "with": {}
         },
-        "meta_rels_parent_idx": {
-          "name": "meta_rels_parent_idx",
+        "site_identity_rels_parent_idx": {
+          "name": "site_identity_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -58484,8 +58484,8 @@
           "method": "btree",
           "with": {}
         },
-        "meta_rels_path_idx": {
-          "name": "meta_rels_path_idx",
+        "site_identity_rels_path_idx": {
+          "name": "site_identity_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -58499,8 +58499,8 @@
           "method": "btree",
           "with": {}
         },
-        "meta_rels_users_id_idx": {
-          "name": "meta_rels_users_id_idx",
+        "site_identity_rels_users_id_idx": {
+          "name": "site_identity_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -58516,10 +58516,10 @@
         }
       },
       "foreignKeys": {
-        "meta_rels_parent_fk": {
-          "name": "meta_rels_parent_fk",
-          "tableFrom": "meta_rels",
-          "tableTo": "meta",
+        "site_identity_rels_parent_fk": {
+          "name": "site_identity_rels_parent_fk",
+          "tableFrom": "site_identity_rels",
+          "tableTo": "site_identity",
           "columnsFrom": [
             "parent_id"
           ],
@@ -58529,9 +58529,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "meta_rels_users_fk": {
-          "name": "meta_rels_users_fk",
-          "tableFrom": "meta_rels",
+        "site_identity_rels_users_fk": {
+          "name": "site_identity_rels_users_fk",
+          "tableFrom": "site_identity_rels",
           "tableTo": "users",
           "columnsFrom": [
             "users_id"
@@ -58549,8 +58549,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._meta_v": {
-      "name": "_meta_v",
+    "public._site_identity_v": {
+      "name": "_site_identity_v",
       "schema": "",
       "columns": {
         "id": {
@@ -58605,8 +58605,8 @@
         }
       },
       "indexes": {
-        "_meta_v_version_version_default_og_image_idx": {
-          "name": "_meta_v_version_version_default_og_image_idx",
+        "_site_identity_v_version_version_default_og_image_idx": {
+          "name": "_site_identity_v_version_version_default_og_image_idx",
           "columns": [
             {
               "expression": "version_default_og_image_id",
@@ -58620,8 +58620,8 @@
           "method": "btree",
           "with": {}
         },
-        "_meta_v_created_at_idx": {
-          "name": "_meta_v_created_at_idx",
+        "_site_identity_v_created_at_idx": {
+          "name": "_site_identity_v_created_at_idx",
           "columns": [
             {
               "expression": "created_at",
@@ -58635,8 +58635,8 @@
           "method": "btree",
           "with": {}
         },
-        "_meta_v_updated_at_idx": {
-          "name": "_meta_v_updated_at_idx",
+        "_site_identity_v_updated_at_idx": {
+          "name": "_site_identity_v_updated_at_idx",
           "columns": [
             {
               "expression": "updated_at",
@@ -58652,9 +58652,9 @@
         }
       },
       "foreignKeys": {
-        "_meta_v_version_default_og_image_id_media_id_fk": {
-          "name": "_meta_v_version_default_og_image_id_media_id_fk",
-          "tableFrom": "_meta_v",
+        "_site_identity_v_version_default_og_image_id_media_id_fk": {
+          "name": "_site_identity_v_version_default_og_image_id_media_id_fk",
+          "tableFrom": "_site_identity_v",
           "tableTo": "media",
           "columnsFrom": [
             "version_default_og_image_id"
@@ -58672,8 +58672,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._meta_v_locales": {
-      "name": "_meta_v_locales",
+    "public._site_identity_v_locales": {
+      "name": "_site_identity_v_locales",
       "schema": "",
       "columns": {
         "version_site_name": {
@@ -58721,8 +58721,8 @@
         }
       },
       "indexes": {
-        "_meta_v_locales_parent_id_locale_unique": {
-          "name": "_meta_v_locales_parent_id_locale_unique",
+        "_site_identity_v_locales_parent_id_locale_unique": {
+          "name": "_site_identity_v_locales_parent_id_locale_unique",
           "columns": [
             {
               "expression": "_parent_id",
@@ -58744,10 +58744,10 @@
         }
       },
       "foreignKeys": {
-        "_meta_v_locales_parent_id_fk": {
-          "name": "_meta_v_locales_parent_id_fk",
-          "tableFrom": "_meta_v_locales",
-          "tableTo": "_meta_v",
+        "_site_identity_v_locales_parent_id_fk": {
+          "name": "_site_identity_v_locales_parent_id_fk",
+          "tableFrom": "_site_identity_v_locales",
+          "tableTo": "_site_identity_v",
           "columnsFrom": [
             "_parent_id"
           ],
@@ -58764,8 +58764,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public._meta_v_rels": {
-      "name": "_meta_v_rels",
+    "public._site_identity_v_rels": {
+      "name": "_site_identity_v_rels",
       "schema": "",
       "columns": {
         "id": {
@@ -58800,8 +58800,8 @@
         }
       },
       "indexes": {
-        "_meta_v_rels_order_idx": {
-          "name": "_meta_v_rels_order_idx",
+        "_site_identity_v_rels_order_idx": {
+          "name": "_site_identity_v_rels_order_idx",
           "columns": [
             {
               "expression": "order",
@@ -58815,8 +58815,8 @@
           "method": "btree",
           "with": {}
         },
-        "_meta_v_rels_parent_idx": {
-          "name": "_meta_v_rels_parent_idx",
+        "_site_identity_v_rels_parent_idx": {
+          "name": "_site_identity_v_rels_parent_idx",
           "columns": [
             {
               "expression": "parent_id",
@@ -58830,8 +58830,8 @@
           "method": "btree",
           "with": {}
         },
-        "_meta_v_rels_path_idx": {
-          "name": "_meta_v_rels_path_idx",
+        "_site_identity_v_rels_path_idx": {
+          "name": "_site_identity_v_rels_path_idx",
           "columns": [
             {
               "expression": "path",
@@ -58845,8 +58845,8 @@
           "method": "btree",
           "with": {}
         },
-        "_meta_v_rels_users_id_idx": {
-          "name": "_meta_v_rels_users_id_idx",
+        "_site_identity_v_rels_users_id_idx": {
+          "name": "_site_identity_v_rels_users_id_idx",
           "columns": [
             {
               "expression": "users_id",
@@ -58862,10 +58862,10 @@
         }
       },
       "foreignKeys": {
-        "_meta_v_rels_parent_fk": {
-          "name": "_meta_v_rels_parent_fk",
-          "tableFrom": "_meta_v_rels",
-          "tableTo": "_meta_v",
+        "_site_identity_v_rels_parent_fk": {
+          "name": "_site_identity_v_rels_parent_fk",
+          "tableFrom": "_site_identity_v_rels",
+          "tableTo": "_site_identity_v",
           "columnsFrom": [
             "parent_id"
           ],
@@ -58875,9 +58875,9 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "_meta_v_rels_users_fk": {
-          "name": "_meta_v_rels_users_fk",
-          "tableFrom": "_meta_v_rels",
+        "_site_identity_v_rels_users_fk": {
+          "name": "_site_identity_v_rels_users_fk",
+          "tableFrom": "_site_identity_v_rels",
           "tableTo": "users",
           "columnsFrom": [
             "users_id"
@@ -70145,6 +70145,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "1b8e0d28-e55e-43cb-88ca-1a131a3f6fce",
+  "id": "f5426229-2bbb-490d-a8f4-3d8c69857307",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

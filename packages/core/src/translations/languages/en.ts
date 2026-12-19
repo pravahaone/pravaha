@@ -116,15 +116,15 @@ export const enTranslations = {
     'location.roles.administrator.label': 'Locations administrator',
     'media.luminanceDescription':
       'Measured automatically on upload. Drives the contrast scrim for text over this image.',
-    'meta.defaultOgImageDescription':
+    'siteIdentity.defaultOgImageDescription':
       'Fallback social-share (Open Graph) image for pages/posts that do not set their own.',
-    'meta.siteDescriptionDescription':
+    'siteIdentity.siteDescriptionDescription':
       'A short tagline/description used as a fallback for page metadata and the web app manifest. Auto-translated like ordinary content.',
-    'meta.siteNameDescription':
+    'siteIdentity.siteNameDescription':
       "The organization's full name. Machine translation is deliberately skipped for this field - enter a locale-specific override yourself if you want a different name per locale, otherwise it falls back to this default-locale value everywhere.",
-    'meta.siteNameShortDescription':
+    'siteIdentity.siteNameShortDescription':
       'A short name (e.g. for the browser tab / home-screen icon label). Same manual-only translation policy as siteName.',
-    'meta.siteTwitterHandleDescription':
+    'siteIdentity.siteTwitterHandleDescription':
       'e.g. @YourOrg - used as the Twitter/X card creator handle.',
     'nudges.done': 'Done',
     'nudges.progress': '{{done}} of {{total}} done',

@@ -4659,7 +4659,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "meta" (
+  CREATE TABLE "site_identity" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"site_twitter_handle" varchar,
   	"default_og_image_id" uuid,
@@ -4668,7 +4668,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"created_at" timestamp(3) with time zone
   );
   
-  CREATE TABLE "meta_locales" (
+  CREATE TABLE "site_identity_locales" (
   	"site_name" varchar NOT NULL,
   	"site_name_short" varchar,
   	"site_description" varchar,
@@ -4678,7 +4678,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" uuid NOT NULL
   );
   
-  CREATE TABLE "meta_rels" (
+  CREATE TABLE "site_identity_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -4686,7 +4686,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"users_id" uuid
   );
   
-  CREATE TABLE "_meta_v" (
+  CREATE TABLE "_site_identity_v" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"version_site_twitter_handle" varchar,
   	"version_default_og_image_id" uuid,
@@ -4697,7 +4697,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL
   );
   
-  CREATE TABLE "_meta_v_locales" (
+  CREATE TABLE "_site_identity_v_locales" (
   	"version_site_name" varchar NOT NULL,
   	"version_site_name_short" varchar,
   	"version_site_description" varchar,
@@ -4707,7 +4707,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" uuid NOT NULL
   );
   
-  CREATE TABLE "_meta_v_rels" (
+  CREATE TABLE "_site_identity_v_rels" (
   	"id" serial PRIMARY KEY NOT NULL,
   	"order" integer,
   	"parent_id" uuid NOT NULL,
@@ -5730,14 +5730,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_search_fk" FOREIGN KEY ("search_id") REFERENCES "public"."search"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."payload_preferences"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_preferences_rels" ADD CONSTRAINT "payload_preferences_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "meta" ADD CONSTRAINT "meta_default_og_image_id_media_id_fk" FOREIGN KEY ("default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "meta_locales" ADD CONSTRAINT "meta_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."meta"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "meta_rels" ADD CONSTRAINT "meta_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."meta"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "meta_rels" ADD CONSTRAINT "meta_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_meta_v" ADD CONSTRAINT "_meta_v_version_default_og_image_id_media_id_fk" FOREIGN KEY ("version_default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
-  ALTER TABLE "_meta_v_locales" ADD CONSTRAINT "_meta_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_meta_v"("id") ON DELETE cascade ON UPDATE no action;
-  ALTER TABLE "_meta_v_rels" ADD CONSTRAINT "_meta_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "site_identity" ADD CONSTRAINT "site_identity_default_og_image_id_media_id_fk" FOREIGN KEY ("default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "site_identity_locales" ADD CONSTRAINT "site_identity_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."site_identity"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "site_identity_rels" ADD CONSTRAINT "site_identity_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."site_identity"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "site_identity_rels" ADD CONSTRAINT "site_identity_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_site_identity_v" ADD CONSTRAINT "_site_identity_v_version_default_og_image_id_media_id_fk" FOREIGN KEY ("version_default_og_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_site_identity_v_locales" ADD CONSTRAINT "_site_identity_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_site_identity_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_site_identity_v_rels" ADD CONSTRAINT "_site_identity_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_site_identity_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_site_identity_v_rels" ADD CONSTRAINT "_site_identity_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items" ADD CONSTRAINT "header_nav_items_panel_groups_items_icon_media_id_media_id_fk" FOREIGN KEY ("icon_media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items" ADD CONSTRAINT "header_nav_items_panel_groups_items_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."header_nav_items_panel_groups"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "header_nav_items_panel_groups_items_locales" ADD CONSTRAINT "header_nav_items_panel_groups_items_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."header_nav_items_panel_groups_items"("id") ON DELETE cascade ON UPDATE no action;
@@ -7271,20 +7271,20 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_preferences_rels_users_id_idx" ON "payload_preferences_rels" USING btree ("users_id");
   CREATE INDEX "payload_migrations_updated_at_idx" ON "payload_migrations" USING btree ("updated_at");
   CREATE INDEX "payload_migrations_created_at_idx" ON "payload_migrations" USING btree ("created_at");
-  CREATE INDEX "meta_default_og_image_idx" ON "meta" USING btree ("default_og_image_id");
-  CREATE UNIQUE INDEX "meta_locales_parent_id_locale_unique" ON "meta_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "meta_rels_order_idx" ON "meta_rels" USING btree ("order");
-  CREATE INDEX "meta_rels_parent_idx" ON "meta_rels" USING btree ("parent_id");
-  CREATE INDEX "meta_rels_path_idx" ON "meta_rels" USING btree ("path");
-  CREATE INDEX "meta_rels_users_id_idx" ON "meta_rels" USING btree ("users_id");
-  CREATE INDEX "_meta_v_version_version_default_og_image_idx" ON "_meta_v" USING btree ("version_default_og_image_id");
-  CREATE INDEX "_meta_v_created_at_idx" ON "_meta_v" USING btree ("created_at");
-  CREATE INDEX "_meta_v_updated_at_idx" ON "_meta_v" USING btree ("updated_at");
-  CREATE UNIQUE INDEX "_meta_v_locales_parent_id_locale_unique" ON "_meta_v_locales" USING btree ("_parent_id","_locale");
-  CREATE INDEX "_meta_v_rels_order_idx" ON "_meta_v_rels" USING btree ("order");
-  CREATE INDEX "_meta_v_rels_parent_idx" ON "_meta_v_rels" USING btree ("parent_id");
-  CREATE INDEX "_meta_v_rels_path_idx" ON "_meta_v_rels" USING btree ("path");
-  CREATE INDEX "_meta_v_rels_users_id_idx" ON "_meta_v_rels" USING btree ("users_id");
+  CREATE INDEX "site_identity_default_og_image_idx" ON "site_identity" USING btree ("default_og_image_id");
+  CREATE UNIQUE INDEX "site_identity_locales_parent_id_locale_unique" ON "site_identity_locales" USING btree ("_parent_id","_locale");
+  CREATE INDEX "site_identity_rels_order_idx" ON "site_identity_rels" USING btree ("order");
+  CREATE INDEX "site_identity_rels_parent_idx" ON "site_identity_rels" USING btree ("parent_id");
+  CREATE INDEX "site_identity_rels_path_idx" ON "site_identity_rels" USING btree ("path");
+  CREATE INDEX "site_identity_rels_users_id_idx" ON "site_identity_rels" USING btree ("users_id");
+  CREATE INDEX "_site_identity_v_version_version_default_og_image_idx" ON "_site_identity_v" USING btree ("version_default_og_image_id");
+  CREATE INDEX "_site_identity_v_created_at_idx" ON "_site_identity_v" USING btree ("created_at");
+  CREATE INDEX "_site_identity_v_updated_at_idx" ON "_site_identity_v" USING btree ("updated_at");
+  CREATE UNIQUE INDEX "_site_identity_v_locales_parent_id_locale_unique" ON "_site_identity_v_locales" USING btree ("_parent_id","_locale");
+  CREATE INDEX "_site_identity_v_rels_order_idx" ON "_site_identity_v_rels" USING btree ("order");
+  CREATE INDEX "_site_identity_v_rels_parent_idx" ON "_site_identity_v_rels" USING btree ("parent_id");
+  CREATE INDEX "_site_identity_v_rels_path_idx" ON "_site_identity_v_rels" USING btree ("path");
+  CREATE INDEX "_site_identity_v_rels_users_id_idx" ON "_site_identity_v_rels" USING btree ("users_id");
   CREATE INDEX "header_nav_items_panel_groups_items_order_idx" ON "header_nav_items_panel_groups_items" USING btree ("_order");
   CREATE INDEX "header_nav_items_panel_groups_items_parent_id_idx" ON "header_nav_items_panel_groups_items" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "header_nav_items_panel_groups_items_parent_uuid_idx" ON "header_nav_items_panel_groups_items" USING btree ("_parent_id","_uuid");
@@ -7723,12 +7723,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "payload_preferences" CASCADE;
   DROP TABLE "payload_preferences_rels" CASCADE;
   DROP TABLE "payload_migrations" CASCADE;
-  DROP TABLE "meta" CASCADE;
-  DROP TABLE "meta_locales" CASCADE;
-  DROP TABLE "meta_rels" CASCADE;
-  DROP TABLE "_meta_v" CASCADE;
-  DROP TABLE "_meta_v_locales" CASCADE;
-  DROP TABLE "_meta_v_rels" CASCADE;
+  DROP TABLE "site_identity" CASCADE;
+  DROP TABLE "site_identity_locales" CASCADE;
+  DROP TABLE "site_identity_rels" CASCADE;
+  DROP TABLE "_site_identity_v" CASCADE;
+  DROP TABLE "_site_identity_v_locales" CASCADE;
+  DROP TABLE "_site_identity_v_rels" CASCADE;
   DROP TABLE "header_nav_items_panel_groups_items" CASCADE;
   DROP TABLE "header_nav_items_panel_groups_items_locales" CASCADE;
   DROP TABLE "header_nav_items_panel_groups" CASCADE;

@@ -88,5 +88,5 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | `waiver-snapshots` | ---- | ---- | ---- | ---- | ---- | -R-- | ---- | ---- | ---- | ---- | ---- | ---- | -R-- | -R-- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
 | `footer` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `header` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
-| `meta` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |
 | `payload-jobs-stats` (global) | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- | -- |
+| `site-identity` (global) | R- | R- | RU | R- | R- | RU | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | R- | -- |

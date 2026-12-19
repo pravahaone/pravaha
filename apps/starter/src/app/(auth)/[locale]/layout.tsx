@@ -31,11 +31,11 @@ export const generateMetadata = ({ params }: Args) =>
 
 /** The site's mark and, where the site has a name, the name beside it. */
 const Mark = async ({ locale }: { locale: Locale }) => {
-  const [t, meta] = await Promise.all([
+  const [t, siteIdentity] = await Promise.all([
     getTranslations({ locale, namespace: 'content.nav' }),
-    getCachedGlobal('meta', locale, 0)(),
+    getCachedGlobal('site-identity', locale, 0)(),
   ])
-  const name = meta?.siteName
+  const name = siteIdentity?.siteName
 
   return (
     <>

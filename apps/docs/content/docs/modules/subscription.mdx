@@ -88,7 +88,7 @@ plugin's `getOrganizationIdentity` as `postalAddress`.
 | `RESEND_API_KEY`                        | Delivery through Resend. Without it, and without `MAIL_SINK_DIR`, a send fails at once             |
 | `MAIL_SINK_DIR`                         | Writes each email to disk instead. Refused in a production build whose server URL is not localhost |
 | `RESEND_WEBHOOK_SECRET`                 | `webhook.secret`                                                                                   |
-| `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender. Unset, `site.contactEmail` and the `meta` global's site name. With neither, a send fails |
+| `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender. Unset, `site.contactEmail` and the `site-identity` global's site name. With neither, a send fails |
 | `EMAIL_REPLY_TO`                        | `replyTo`                                                                                          |
 | `CRON_SECRET`                           | Lets the scheduler run the job queue, which sends every issue                                      |
 

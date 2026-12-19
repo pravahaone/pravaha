@@ -112,15 +112,15 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'location.roles.administrator.label': 'Administrador de sedes',
     'media.luminanceDescription':
       'Se mide automáticamente al subir el archivo. Determina el velo de contraste del texto sobre esta imagen.',
-    'meta.defaultOgImageDescription':
+    'siteIdentity.defaultOgImageDescription':
       'Imagen de respaldo para compartir en redes sociales (Open Graph) en las páginas y entradas que no definen la suya.',
-    'meta.siteDescriptionDescription':
+    'siteIdentity.siteDescriptionDescription':
       'Un lema o descripción breve que se usa como respaldo para los metadatos de las páginas y el manifiesto de la aplicación web. Se traduce automáticamente como el contenido ordinario.',
-    'meta.siteNameDescription':
+    'siteIdentity.siteNameDescription':
       'El nombre completo de la organización. Este campo se excluye a propósito de la traducción automática: escriba usted mismo una variante por idioma si quiere un nombre distinto en cada uno; si no, se usa en todas partes este valor del idioma predeterminado.',
-    'meta.siteNameShortDescription':
+    'siteIdentity.siteNameShortDescription':
       'Un nombre corto (p. ej., para la pestaña del navegador o la etiqueta del icono en la pantalla de inicio). Como el nombre del sitio, solo se traduce a mano.',
-    'meta.siteTwitterHandleDescription':
+    'siteIdentity.siteTwitterHandleDescription':
       'P. ej., @SuOrg — se usa como usuario creador de la tarjeta de Twitter/X.',
     'nudges.done': 'Hecho',
     'nudges.progress': '{{done}} de {{total}} hechos',

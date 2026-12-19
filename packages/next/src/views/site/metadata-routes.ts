@@ -35,7 +35,7 @@ const MANIFEST_COLOR = '#fff' // color: a browser reads the manifest's colors as
 
 /**
  * Returns the site's `manifest.ts`, in the default language: the name,
- * short name and tagline from the meta global, read through its tag-cached
+ * short name and tagline from the `site-identity` global, read through its tag-cached
  * read so a save in the panel shows here as it does on the pages. The
  * icons are the site's own files at the root.
  */
@@ -43,15 +43,15 @@ export const createManifestRoute =
   (config: ConfigArg) => async (): Promise<MetadataRoute.Manifest> => {
     const { site } = await loadPravahaConfig(config)
     const content = getContentServer(config)
-    const [meta, siteName] = await Promise.all([
+    const [siteIdentity, siteName] = await Promise.all([
       content
-        .getCachedGlobal('meta', site.defaultLocale)()
+        .getCachedGlobal('site-identity', site.defaultLocale)()
         .catch(() => null),
       content.siteNameOf(site.defaultLocale),
     ])
     return {
       background_color: MANIFEST_COLOR,
-      description: meta?.siteDescription || siteName,
+      description: siteIdentity?.siteDescription || siteName,
       display: 'standalone',
       icons: [
         { sizes: '192x192', src: '/icon1.png', type: 'image/png' },
@@ -64,7 +64,7 @@ export const createManifestRoute =
         },
       ],
       name: siteName,
-      short_name: meta?.siteNameShort || siteName,
+      short_name: siteIdentity?.siteNameShort || siteName,
       start_url: '/',
       theme_color: MANIFEST_COLOR,
     }

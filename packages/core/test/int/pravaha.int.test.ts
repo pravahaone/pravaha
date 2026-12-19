@@ -42,7 +42,7 @@ describe('pravaha()', () => {
     expect(payload.collections.users).toBeDefined()
     expect(payload.collections.media).toBeDefined()
     expect(payload.globals.config.map((global) => global.slug)).toContain(
-      'meta',
+      'site-identity',
     )
     expect(payload.config.admin.user).toBe('users')
   })
@@ -53,7 +53,8 @@ describe('pravaha()', () => {
     expect(payload.collections.users!.config.versions).toBeFalsy()
     expect(payload.collections.media!.config.versions).toBeFalsy()
     expect(
-      payload.globals.config.find((global) => global.slug === 'meta')!.versions,
+      payload.globals.config.find((global) => global.slug === 'site-identity')!
+        .versions,
     ).toEqual({ drafts: false, max: 50 })
   })
 
@@ -291,14 +292,14 @@ describe('core’s own records, by capability', () => {
     // The site's identity is `core.siteIdentity`'s.
     await expect(
       payload.updateGlobal({
-        slug: 'meta',
+        slug: 'site-identity',
         data: { siteName: 'Renamed' } as never,
         overrideAccess: false,
         user: uploader as never,
       }),
     ).rejects.toThrow(/not allowed/)
     await payload.updateGlobal({
-      slug: 'meta',
+      slug: 'site-identity',
       data: { siteName: 'Renamed' } as never,
       overrideAccess: false,
       user: keeper as never,
@@ -312,20 +313,20 @@ describe('core’s own records, by capability', () => {
     const count = async () =>
       (
         await payload.findGlobalVersions({
-          slug: 'meta',
+          slug: 'site-identity',
           overrideAccess: true,
         })
       ).totalDocs
     const before = await count()
     await payload.updateGlobal({
-      slug: 'meta',
+      slug: 'site-identity',
       data: { siteName: 'Kept as a version' } as never,
       overrideAccess: false,
       user: keeper as never,
     })
     expect(await count()).toBe(before + 1)
     const { docs } = await payload.findGlobalVersions({
-      slug: 'meta',
+      slug: 'site-identity',
       overrideAccess: false,
       sort: '-updatedAt',
       user: keeper as never,
@@ -338,7 +339,7 @@ describe('core’s own records, by capability', () => {
     for (const user of [undefined, uploader]) {
       await expect(
         payload.findGlobalVersions({
-          slug: 'meta',
+          slug: 'site-identity',
           overrideAccess: false,
           user: user as never,
         }),
@@ -406,7 +407,7 @@ describe("Payload's on-demand validation", () => {
       const global = payload.validateGlobal({
         data: { siteName: 'Checked' } as never,
         overrideAccess: false,
-        slug: 'meta',
+        slug: 'site-identity',
         user: user as never,
       })
       if (allowed) {

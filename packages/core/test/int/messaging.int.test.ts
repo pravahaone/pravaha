@@ -9,11 +9,11 @@ import {
 
 import config, { sentMail } from '../../dev/messaging.config'
 import { getLivePolicyValues, requirePravahaRegistry } from '../../src/plugin'
-import { META_SLUG } from '../../src/slugs'
+import { SITE_IDENTITY_SLUG } from '../../src/slugs'
 
 /**
  * The messaging plugin under `pravaha()`: the site the platform hands it,
- * its name read from the `meta` global at send time in the message's
+ * its name read from the `site-identity` global at send time in the message's
  * locale and its address from the site's configuration, and its
  * report domains and policy feature, which the platform registers.
  */
@@ -26,13 +26,13 @@ beforeAll(async () => {
     data: { siteName: 'Example Organization' },
     locale: 'en',
     overrideAccess: true,
-    slug: META_SLUG,
+    slug: SITE_IDENTITY_SLUG,
   })
   await payload.updateGlobal({
     data: { siteName: 'Fundación de Ejemplo' },
     locale: 'es',
     overrideAccess: true,
-    slug: META_SLUG,
+    slug: SITE_IDENTITY_SLUG,
   })
 })
 
@@ -49,7 +49,7 @@ describe('messagingPlugin() under pravaha()', () => {
     expect(registry.policy.features.has('texts')).toBe(true)
   })
 
-  it('reads the sender’s name from the meta global in the default locale and its address from the configuration, and fills them in on every send', async () => {
+  it('reads the sender’s name from the site-identity global in the default locale and its address from the configuration, and fills them in on every send', async () => {
     expect(await resolveEmailSender(payload)).toEqual({
       address: 'hello@example.com',
       name: 'Example Organization',

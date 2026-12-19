@@ -18,4 +18,4 @@ export {
   type SiteLocale,
 } from './config'
 // From the slugs file, not the `./users` directory, which holds server code.
-export { MEDIA_SLUG, META_SLUG, USERS_SLUG } from './slugs'
+export { MEDIA_SLUG, SITE_IDENTITY_SLUG, USERS_SLUG } from './slugs'

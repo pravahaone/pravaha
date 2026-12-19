@@ -79,7 +79,7 @@ export const seed = async ({
 }): Promise<void> => {
   payload.logger.info('Seeding database...')
 
-  // Placeholder site identity, for the `meta` global and the seed's own copy;
+  // Placeholder site identity, for the `site-identity` global and the seed's own copy;
   // replaced in the panel.
   const siteName = 'Your Site Full Name'
   const siteNameShort = 'Your Site Short Name'
@@ -468,7 +468,7 @@ export const seed = async ({
 
   await Promise.all([
     payload.updateGlobal({
-      slug: 'meta',
+      slug: 'site-identity',
       data: {
         siteName,
         siteNameShort,

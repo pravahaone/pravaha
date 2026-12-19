@@ -20,9 +20,9 @@ import { Logo } from './logo'
  */
 export async function Header({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'content.nav' })
-  const [headerData, metaData, config] = await Promise.all([
+  const [headerData, siteIdentity, config] = await Promise.all([
     getCachedHeader(locale)(),
-    getCachedGlobal('meta', locale, 0)(),
+    getCachedGlobal('site-identity', locale, 0)(),
     payloadConfig,
   ])
 
@@ -49,7 +49,7 @@ export async function Header({ locale }: { locale: Locale }) {
           className="dark:invert"
           loading="eager"
           priority="high"
-          alt={metaData?.siteName || t('home')}
+          alt={siteIdentity?.siteName || t('home')}
         />
       }
       utilities={

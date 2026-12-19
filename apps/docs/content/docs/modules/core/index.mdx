@@ -10,7 +10,7 @@ checks `pravaha.config.ts`, reads the environment, and gives you
 - `pravaha.config.ts`, checked at start, with defaults for what you leave out
 - A report of every setting and where its value came from
 - Roles and capabilities declared in code, with access refused unless a rule allows it
-- The `users` and `media` collections, media folders and the `meta` global
+- The `users` and `media` collections, media folders and the `site-identity` global
 - Storage over every module's uploads, and alt text for images
 - CLI commands for roles, migrations and checks
 
@@ -64,7 +64,7 @@ picks S3 or Vercel Blob by `STORAGE_PROVIDER`. See
 | `users` collection         | The profile module's, with core's part added: `grants` (the roles held), the capabilities `/api/users/me` answers with, and `theme` among the preferences. Without the profile module, a minimal `users` with Payload's password sign-in |
 | `media` collection         | The public media library. See [Media](/docs/modules/core/media)                                                                                                                                                                          |
 | `media-folders` collection | The library's folders, through Payload's folders                                                                                                                                                                                         |
-| `meta` global              | The site's identity: `siteName`, `siteNameShort`, `siteDescription`, `siteTwitterHandle`, `defaultOgImage`, each change kept as a version. Page metadata and the email sender's name read it. See [Site identity](#site-identity)        |
+| `site-identity` global     | The site's identity: `siteName`, `siteNameShort`, `siteDescription`, `siteTwitterHandle`, `defaultOgImage`, each change kept as a version. Page metadata and the email sender's name read it. See [Site identity](#site-identity)        |
 | Localization               | `site.locales` and `site.defaultLocale`, with fallback on                                                                                                                                                                                |
 | Storage                    | Your adapters, over every upload collection the modules registered                                                                                                                                                                       |
 | Job queue access           | A scheduler sending `Authorization: Bearer <CRON_SECRET>`, or a user with `core.runJobs`, which only `core:superuser` has                                                                                                                |
@@ -72,13 +72,13 @@ picks S3 or Vercel Blob by `STORAGE_PROVIDER`. See
 | CLI commands               | The commands [below](#run-the-cli-commands)                                                                                                                                                                                              |
 
 The slugs are exported as `USERS_SLUG`, `MEDIA_SLUG`, `MEDIA_FOLDERS_SLUG`
-and `META_SLUG`.
+and `SITE_IDENTITY_SLUG`.
 
 ### Site identity
 
 The organization's name, its description and its share image are in the
-admin panel, in the `meta` global, because they are translated and staff
-own them. Each change is kept as a version, the last 50, and any can be
+admin panel, in the `site-identity` global, because they are translated and
+staff own them. Each change is kept as a version, the last 50, and any can be
 restored; only an account with `core.siteIdentity` changes them or reads
 the versions. The logo is a file your app ships. The contact address, the
 time zone, the country and the currency are in `pravaha.config.ts`.
@@ -201,7 +201,7 @@ Run each with `pnpm payload <command>` in your app. Most take `--json`.
 ## Email and payments
 
 Sending email and text messages is the
-[messaging](/docs/modules/messaging) module's. Core keeps the `meta`
-global that the sender's name is read from. Stripe, the payments inbox
-and the payment instructions are the [payment](/docs/modules/payment)
-module's.
+[messaging](/docs/modules/messaging) module's. Core keeps the
+`site-identity` global that the sender's name is read from. Stripe, the
+payments inbox and the payment instructions are the
+[payment](/docs/modules/payment) module's.

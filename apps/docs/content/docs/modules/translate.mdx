@@ -105,9 +105,9 @@ the way Payload's copy-to-locale decides which values belong to a locale:
 
 A field you do not want translated is one you did not localize. The one
 exception is a localized field a machine must not fill, such as a proper
-noun: mark it `custom: { translate: false }`, as the `meta` global's
-`siteName` and `siteNameShort` are. Such a field shows the default locale's
-value until a person types one.
+noun: mark it `custom: { translate: false }`, as the `site-identity`
+global's `siteName` and `siteNameShort` are. Such a field shows the default
+locale's value until a person types one.
 
 `buildTranslationSchema(fields, config)` shows what the job would walk.
 

@@ -213,7 +213,7 @@ export async function SiteLayout({
 /**
  * Returns the site's metadata every page starts from: the main feed,
  * discoverable everywhere (a page that names its own repeats it, since Next
- * replaces `alternates`), the description and name from the meta global,
+ * replaces `alternates`), the description and name from the `site-identity` global,
  * the URL everything resolves against, and the card's defaults.
  */
 export async function generateSiteMetadata({
@@ -222,10 +222,10 @@ export async function generateSiteMetadata({
 }: ViewArgs): Promise<Metadata> {
   const locale = await requireLocale(config, (await params).locale)
   const content = getContentServer(config)
-  const [payload, meta, t, site] = await Promise.all([
+  const [payload, siteIdentity, t, site] = await Promise.all([
     loadPayload(config),
     content
-      .getCachedGlobal('meta', locale)()
+      .getCachedGlobal('site-identity', locale)()
       .catch(() => null),
     getTranslations({ locale, namespace: 'content' }),
     content.siteNameOf(locale),
@@ -245,13 +245,15 @@ export async function generateSiteMetadata({
     // `title` and `description` are ordinary metadata, never
     // `mergeOpenGraph` defaults: Next copies a page's own into `openGraph`
     // only while those keys are empty.
-    description: meta?.siteDescription ?? undefined,
+    description: siteIdentity?.siteDescription ?? undefined,
     metadataBase: new URL(payload.config.serverURL),
-    openGraph: mergeOpenGraph({ siteName: meta?.siteName ?? undefined }),
-    title: meta?.siteName ?? undefined,
+    openGraph: mergeOpenGraph({
+      siteName: siteIdentity?.siteName ?? undefined,
+    }),
+    title: siteIdentity?.siteName ?? undefined,
     twitter: {
       card: 'summary_large_image',
-      creator: meta?.siteTwitterHandle ?? undefined,
+      creator: siteIdentity?.siteTwitterHandle ?? undefined,
     },
   }
 }

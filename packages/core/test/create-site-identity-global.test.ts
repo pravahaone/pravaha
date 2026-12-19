@@ -12,11 +12,14 @@ import {
   createTestRequest,
   createTestUser,
 } from '../src/access/testing'
-import { createMetaGlobal } from '../src/globals/create-meta-global'
+import { createSiteIdentityGlobal } from '../src/globals/create-site-identity-global'
 
-describe('the meta global', () => {
+describe('the site-identity global', () => {
   it('keeps each change as a version, the last fifty, with no drafts', () => {
-    expect(createMetaGlobal().versions).toEqual({ drafts: false, max: 50 })
+    expect(createSiteIdentityGlobal().versions).toEqual({
+      drafts: false,
+      max: 50,
+    })
   })
 
   it('lets only whoever keeps the site identity read its versions', async () => {
@@ -37,7 +40,7 @@ describe('the meta global', () => {
         requires: { twoFactor: false },
       },
     ])
-    const readVersions = createMetaGlobal().access?.readVersions
+    const readVersions = createSiteIdentityGlobal().access?.readVersions
     expect(readVersions).toBeDefined()
     const asked = (user: unknown) =>
       readVersions!({ req: createTestRequest(access, user) } as never)
@@ -47,7 +50,7 @@ describe('the meta global', () => {
   })
 
   it('holds no contact address, which the site configuration names', () => {
-    const names = createMetaGlobal()
+    const names = createSiteIdentityGlobal()
       .fields.filter(fieldAffectsData)
       .map((field) => field.name)
     expect(names).toEqual([

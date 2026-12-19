@@ -183,11 +183,11 @@ export const generateMetadata = ({ params }: Args) =>
 
 /** The site's mark and, where the site has a name, the name beside it. */
 const Mark = async ({ locale }: { locale: Locale }) => {
-  const [t, meta] = await Promise.all([
+  const [t, siteIdentity] = await Promise.all([
     getTranslations({ locale, namespace: 'content.nav' }),
-    getCachedGlobal('meta', locale, 0)(),
+    getCachedGlobal('site-identity', locale, 0)(),
   ])
-  const name = meta?.siteName
+  const name = siteIdentity?.siteName
 
   return (
     <>
@@ -263,9 +263,9 @@ import { Logo } from './logo'
 ${formatDocComment(`The site header: the content module's shell, with this site's mark and controls in its slots. The language and light or dark controls${store ? ' and the store link' : ''} render twice, in the bar at \`xl\` and up and in the drawer below, so each slot carries its own instance.`)}
 export async function Header({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: 'content.nav' })
-  const [headerData, metaData, config] = await Promise.all([
+  const [headerData, siteIdentity, config] = await Promise.all([
     getCachedHeader(locale)(),
-    getCachedGlobal('meta', locale, 0)(),
+    getCachedGlobal('site-identity', locale, 0)(),
     payloadConfig,
   ])
 
@@ -291,7 +291,7 @@ ${store ? '          <StoreLink locale={locale} />\n' : ''}        </>
           className="dark:invert"
           loading="eager"
           priority="high"
-          alt={metaData?.siteName || t('home')}
+          alt={siteIdentity?.siteName || t('home')}
         />
       }
       utilities={
@@ -326,20 +326,20 @@ import { buildFeedPath, getPostKinds } from '@pravahaone/payload-content/server'
 import { serializeJsonLd } from '@pravahaone/core/lib'
 ${location ? "import { buildLocationPath } from '@pravahaone/payload-location'\n" : ''}import { FooterLinkList, SiteFooter } from '@pravahaone/next/content'
 
-${formatDocComment(`The site footer: the content module's shell, with this site's lists. Legal links come from the collection so a required policy link cannot be removed in the editor${location ? '; the locations list comes from its collection for the same reason' : ''}. It also renders the organization's structured data, since every page has a footer: its name from \`meta\`, its profiles from the social links, and nothing until it has a name.`)}
+${formatDocComment(`The site footer: the content module's shell, with this site's lists. Legal links come from the collection so a required policy link cannot be removed in the editor${location ? '; the locations list comes from its collection for the same reason' : ''}. It also renders the organization's structured data, since every page has a footer: its name from \`site-identity\`, its profiles from the social links, and nothing until it has a name.`)}
 export async function Footer({ locale }: { locale: Locale }) {
 ${location ? "  const t = await getTranslations({ locale, namespace: 'location' })\n" : ''}  const tContent = await getTranslations({ locale, namespace: 'content' })
   const tFeeds = await getTranslations({ locale, namespace: 'content.feeds' })
-  const [footerData, metaData, legalDocuments, ${location ? 'locations, ' : ''}payload] =
+  const [footerData, siteIdentity, legalDocuments, ${location ? 'locations, ' : ''}payload] =
     await Promise.all([
       getCachedGlobal('footer', locale, 1)(),
-      getCachedGlobal('meta', locale, 0)(),
+      getCachedGlobal('site-identity', locale, 0)(),
       getCachedLegalDocuments(locale)(),
 ${location ? '      getCachedLocations(locale)(),\n' : ''}      getPayload({ config: configPromise }),
     ])
   const kinds = getPostKinds(payload)
   const origin = payload.config.serverURL
-  const siteName = metaData?.siteName
+  const siteName = siteIdentity?.siteName
 
   return (
     <>
@@ -360,8 +360,9 @@ ${location ? '      getCachedLocations(locale)(),\n' : ''}      getPayload({ con
           type="application/ld+json"
         />
       ) : null}
-      {/* Site name and description come from \`meta\`, the one place they are
-        edited, not from a content column that could disagree with it. */}
+      {/* Site name and description come from \`site-identity\`, the one place
+        they are edited, not from a content column that could disagree with
+        it. */}
       <SiteFooter
         data={footerData}
         legalDocuments={legalDocuments}
@@ -408,8 +409,8 @@ ${
             />
           </>
         }
-        siteDescription={metaData?.siteDescription || undefined}
-        siteName={metaData?.siteName || undefined}
+        siteDescription={siteIdentity?.siteDescription || undefined}
+        siteName={siteIdentity?.siteName || undefined}
       />
     </>
   )

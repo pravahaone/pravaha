@@ -100,7 +100,7 @@ log would hold every one-time code sent.
 | `mail.sink`          | `string`                                            | A folder every message is also written to, one JSON file each, for tests. Development only                                                           |
 | `mail.failedJobDays` | `number \| false`                                   | Days a mail job that failed for good is kept, holding only its recipient and subject. Default 30. `false` keeps it                                   |
 | `messages`           | `AppMessages`                                       | Your own strings for email and text messages, by locale and plugin. A missing key reads the plugin's, then English. See [Languages](/docs/languages) |
-| `site.identity`      | `(payload, locale, req?) => Promise<{ name?, address? }>` | Your site's name and contact address, read at send time, with the sending request's `req` where there is one. `mailSite(config)` reads the name from the `meta` global and the address from `site.contactEmail` |
+| `site.identity`      | `(payload, locale, req?) => Promise<{ name?, address? }>` | Your site's name and contact address, read at send time, with the sending request's `req` where there is one. `mailSite(config)` reads the name from the `site-identity` global and the address from `site.contactEmail` |
 | `site.name`          | `string`                                            | What a message calls your site, over `site.identity`'s name. Default: the host of `serverURL`                                                        |
 | `site.theme`         | `MailTheme \| ((now: Date) => MailTheme)`           | The look of your email. `mailSite(config)` gives your theme at the moment of sending, seasons included. Default `NEUTRAL_THEME`                      |
 | `disabled`           | `boolean`                                           | Turns the plugin off but keeps its two job tasks, so the schema stays the same. Mail then goes at once through `config.email`. A failed job's input is still kept out of the log. Default `false`       |
@@ -155,9 +155,9 @@ reserved recipients.
 
 A message that names no `from` gets `resolveEmailSender(payload)`:
 `mail.sender`, else `site.identity` in your default language (on a
-Pravaha site, the `meta` global's `siteName`, so a rename needs no deploy,
-and `site.contactEmail` from `pravaha.config.ts`), else the adapter's own
-default.
+Pravaha site, the `site-identity` global's `siteName`, so a rename needs no
+deploy, and `site.contactEmail` from `pravaha.config.ts`), else the adapter's
+own default.
 
 ## Mail written inside a write
 

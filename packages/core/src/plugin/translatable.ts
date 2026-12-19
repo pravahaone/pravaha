@@ -10,7 +10,7 @@
  */
 export const PRAVAHA_TRANSLATABLE = {
   // The site identity's localized fields.
-  core: { globals: { meta: {} } },
+  core: { globals: { 'site-identity': {} } },
   content: {
     collections: {
       albums: { requiresPublished: true },

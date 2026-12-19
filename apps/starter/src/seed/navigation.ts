@@ -234,14 +234,14 @@ export const buildSeedFooter = (
   }
 
   return {
-    // The site's name and description come from `meta`; a column holds what
-    // `meta` does not, beside the brand in the shared grid.
+    // The site's name and description come from `site-identity`; a column
+    // holds what that global does not, beside the brand in the shared grid.
     contentColumns: [
       {
         size: 'oneThird',
         richText: markdown(`### Opening times
 
-Tuesday to Sunday, 10am until 5pm. Closed on public holidays. Replace this column in the Footer global, or delete it. The site name and description above come from Meta and are not editable here.`),
+Tuesday to Sunday, 10am until 5pm. Closed on public holidays. Replace this column in the Footer global, or delete it. The site name and description above come from Site Identity and are not editable here.`),
       },
     ],
     navigationGroups: [
