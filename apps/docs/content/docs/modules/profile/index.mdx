@@ -145,7 +145,7 @@ how it read each, flagging a value it could not parse.
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_SERVER_URL`                   | `auth.baseUrl`. `NEXT_PUBLIC_BETTER_AUTH_URL` is not read, and the boot report warns when it is set |
 | `BETTER_AUTH_SECRET`                       | `auth.secret`. Required in production                                                               |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in with Google. Unset turns it off, and the boot report warns                                  |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Sign-in with Google. Unset turns it off. The boot report warns where one of a provider's two is set without the other. Set before the build: the sign-in screens are built ahead and offer the providers that were on then. After setting one later, build the site again |
 | `APPLE_CLIENT_ID`, `APPLE_CLIENT_SECRET`   | Sign-in with Apple. The secret is a short-lived ES256 JWT                                           |
 | `APPLE_RELAY_REGISTERED` | `social.apple.relayRegistered`. Set to `true` once the sending domain is registered with Apple; until then the site warns at start-up |
 | `AUTH_REQUIRE_FIRST_NAME`                  | `signup.requireFirstName`                                                                           |

@@ -5,6 +5,7 @@ import type { EmailAdapter } from 'payload'
 import type { ConfigDomain } from '@pravahaone/core/env'
 import { describeConfig } from '@pravahaone/core/env'
 import { requirePravahaRegistry } from '@pravahaone/core/plugin'
+import { getConfiguredSocialProviders } from '@pravahaone/payload-profile/auth'
 import { getProfileOptions } from '@pravahaone/payload-profile/options'
 import { getSubscriptionOptions } from '@pravahaone/payload-subscription/options'
 
@@ -52,6 +53,7 @@ const readWith = async (env: Record<string, string>) => {
   vi.resetModules()
   const config = await (await import('@/payload.config')).default
   return {
+    config,
     delivery: await import('@/adapters/delivery'),
     newsletter: getSubscriptionOptions(config),
     options: getProfileOptions(config),
@@ -140,4 +142,50 @@ describe('the environment, as the plugins and the report read it', () => {
     expect(crypto.encryptionKeys).toHaveLength(2)
     expect(Object.keys(social)).toEqual(['google'])
   }, 120_000)
+
+  const GOOGLE = { GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 's' }
+  const APPLE = {
+    APPLE_CLIENT_ID: 'apple-id',
+    APPLE_CLIENT_SECRET: 'a-jwt',
+    APPLE_RELAY_REGISTERED: 'true',
+  }
+
+  // Which providers a site has on is its choice. A row builds the config.
+  it.each([
+    ['Google only', GOOGLE, ['google']],
+    ['Apple only', APPLE, ['apple']],
+    ['both', { ...GOOGLE, ...APPLE }, ['google', 'apple']],
+    ['neither', {}, []],
+  ] as const)(
+    'offers the providers that are on, and warns of none left off: %s',
+    async (_, env, on) => {
+      const { config, options, report } = await readWith(env)
+
+      // The start-up report has no line about a provider.
+      expect(
+        report
+          .flatMap((domain) => domain.warnings)
+          .map((warning) => warning.envVar)
+          .filter((envVar) => /^(APPLE|GOOGLE)_CLIENT/.test(envVar ?? '')),
+      ).toEqual([])
+      for (const [id, label] of [
+        ['google', 'Google'],
+        ['apple', 'Apple'],
+      ] as const) {
+        expect(getFieldValue(report, `sign in with ${label}`)).toBe(
+          on.some((provider) => provider === id) ? 'on' : 'off',
+        )
+      }
+
+      // The one list the sign-in screens and the finish step draw from, and
+      // the admin panel's login with it.
+      expect(Object.keys(options.social).sort()).toEqual([...on].sort())
+      expect(getConfiguredSocialProviders(config)).toEqual(on)
+      expect(
+        (config.custom as { betterAuth: { login: { enableSocial: unknown } } })
+          .betterAuth.login.enableSocial,
+      ).toEqual(on)
+    },
+    120_000,
+  )
 })

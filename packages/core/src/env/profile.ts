@@ -152,28 +152,24 @@ const describeSignIn: ConfigDescriber = (env) => {
       message: `A captcha secret without a site key: pages show no challenge, so ${forms} are refused for want of a token. Set both or neither.`,
     })
   }
-  for (const [key, label, note] of [
-    ['google', 'Google', ''],
-    [
-      'apple',
-      'Apple',
-      ', as expected until a real HTTPS domain and Apple Developer credentials exist (scripts/generate-apple-client-secret.mjs)',
-    ],
-  ] as const) {
-    const envVar = `${key.toUpperCase()}_CLIENT_ID`
-    const on = Boolean(
-      env[envVar]?.trim() && env[`${key.toUpperCase()}_CLIENT_SECRET`]?.trim(),
-    )
+  for (const label of ['Google', 'Apple']) {
+    const envVar = `${label.toUpperCase()}_CLIENT_ID`
+    const secretVar = `${label.toUpperCase()}_CLIENT_SECRET`
+    const id = env[envVar]?.trim()
+    const secret = env[secretVar]?.trim()
+    const on = Boolean(id && secret)
     entries.push({
       envVar,
       name: `sign in with ${label}`,
       source: on ? 'env' : 'default',
       value: on ? 'on' : 'off',
     })
-    if (!on) {
+    // Which providers a site has on is its choice, none included, so one
+    // left unset is no gap. A pair half set is a mistake.
+    if (!on && (id || secret)) {
       warnings.push({
         envVar,
-        message: `No ${label} credentials (${envVar} and ${key.toUpperCase()}_CLIENT_SECRET): Sign in with ${label} is off${note}.`,
+        message: `No ${label} credentials (${envVar} and ${secretVar}): Sign in with ${label} is off.`,
       })
     }
   }

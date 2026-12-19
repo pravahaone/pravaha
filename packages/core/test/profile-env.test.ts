@@ -78,10 +78,10 @@ describe('the report on profile’s variables', () => {
     }
   })
 
-  it('warns of a missing captcha, Google or Apple sign-in, and prints none of their secrets', () => {
+  it('warns of a missing captcha, and prints no secret', () => {
     expect(
       domain('sign-in', {}).warnings.map((warning) => warning.envVar),
-    ).toEqual(['TURNSTILE_SECRET_KEY', 'GOOGLE_CLIENT_ID', 'APPLE_CLIENT_ID'])
+    ).toEqual(['TURNSTILE_SECRET_KEY'])
     const report = domain('sign-in', {
       GOOGLE_CLIENT_ID: 'google-id',
       GOOGLE_CLIENT_SECRET: 'google-secret-value',
@@ -102,6 +102,37 @@ describe('the report on profile’s variables', () => {
     const rendered = formatConfigReport([report]).join('\n')
     expect(rendered).not.toContain('turnstile-secret-value')
     expect(rendered).not.toContain('google-secret-value')
+  })
+
+  it('warns of no provider a site left off, and of each pair half set', () => {
+    const google = {
+      GOOGLE_CLIENT_ID: 'google-id',
+      GOOGLE_CLIENT_SECRET: 'google-secret-value',
+    }
+    const apple = { APPLE_CLIENT_ID: 'apple-id', APPLE_CLIENT_SECRET: 'a-jwt' }
+    const warned = (env: Record<string, string>) =>
+      domain('sign-in', env)
+        .warnings.filter((warning) => warning.envVar?.endsWith('_CLIENT_ID'))
+        .map((warning) => warning.message)
+
+    // Which providers a site has on is its choice: one, the other, both
+    // or neither.
+    for (const env of [google, apple, { ...google, ...apple }, {}]) {
+      expect(warned(env)).toEqual([])
+    }
+    // A pair half set is a mistake, whatever else is on.
+    const half: Record<string, string>[] = [
+      { ...google, APPLE_CLIENT_ID: 'apple-id' },
+      { APPLE_CLIENT_SECRET: 'a-jwt' },
+    ]
+    for (const env of half) {
+      expect(warned(env)).toEqual([
+        'No Apple credentials (APPLE_CLIENT_ID and APPLE_CLIENT_SECRET): Sign in with Apple is off.',
+      ])
+    }
+    expect(warned({ ...apple, GOOGLE_CLIENT_SECRET: 'a-secret' })).toEqual([
+      'No Google credentials (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET): Sign in with Google is off.',
+    ])
   })
 
   it('says a Cloudflare test secret lets every token through', () => {
