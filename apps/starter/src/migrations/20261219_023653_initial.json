@@ -10634,8 +10634,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -15250,8 +15250,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -16456,8 +16456,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -17407,8 +17407,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -17930,8 +17930,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -18285,8 +18285,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -18789,8 +18789,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -19318,8 +19318,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -20000,8 +20000,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -21771,8 +21771,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -22453,8 +22453,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -22932,8 +22932,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -23530,8 +23530,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -24309,8 +24309,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -25186,8 +25186,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -25715,8 +25715,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -26397,8 +26397,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -26837,8 +26837,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -27362,8 +27362,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -31596,8 +31596,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -32275,8 +32275,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -32895,8 +32895,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -33600,8 +33600,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -33971,8 +33971,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -35434,8 +35434,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -36372,8 +36372,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -38957,8 +38957,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -40276,8 +40276,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -45667,8 +45667,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -46010,8 +46010,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -49340,8 +49340,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -50551,8 +50551,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -58348,8 +58348,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -58694,8 +58694,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "version_locale_synced_at": {
-          "name": "version_locale_synced_at",
+        "version_locale_updated_at": {
+          "name": "version_locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -60987,8 +60987,8 @@
       "name": "header_locales",
       "schema": "",
       "columns": {
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -62651,8 +62651,8 @@
       "name": "footer_locales",
       "schema": "",
       "columns": {
-        "locale_synced_at": {
-          "name": "locale_synced_at",
+        "locale_updated_at": {
+          "name": "locale_updated_at",
           "type": "timestamp(3) with time zone",
           "primaryKey": false,
           "notNull": false
@@ -70145,6 +70145,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "033cc0f8-07f0-4894-b581-208891b3f3fb",
+  "id": "1b8e0d28-e55e-43cb-88ca-1a131a3f6fce",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

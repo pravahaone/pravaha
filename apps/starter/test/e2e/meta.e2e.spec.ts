@@ -48,6 +48,13 @@ test.describe('Open Graph metadata', () => {
       expect(await content(page, 'meta[property="og:url"]')).toBe(
         `${baseURL}/${locale}/${doc.slug}`,
       )
+      // A language the page is written in is its own canonical page.
+      expect(
+        await page
+          .locator('link[rel="canonical"]')
+          .first()
+          .getAttribute('href'),
+      ).toBe(`${baseURL}/${locale}/${doc.slug}`)
     }
   })
 

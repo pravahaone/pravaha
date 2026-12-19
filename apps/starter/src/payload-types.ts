@@ -722,7 +722,7 @@ export interface Page {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -812,7 +812,7 @@ export interface Post {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   /**
    * How the last save arrived: REST is the panel or the site, MCP an AI agent acting for the person in Updated by, local the server itself (a seed, an import, a job). Empty for a save from before it was recorded.
    */
@@ -2411,7 +2411,7 @@ export interface Location {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -2780,7 +2780,7 @@ export interface LegalDocument {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4877,7 +4877,7 @@ export interface Event {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -4923,7 +4923,7 @@ export interface Tag {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
@@ -5784,7 +5784,7 @@ export interface Product {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -5814,7 +5814,7 @@ export interface Category {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _h_slugPath?: string | null;
@@ -5851,7 +5851,7 @@ export interface ProductCollection {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -6045,7 +6045,7 @@ export interface Biography {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6120,7 +6120,7 @@ export interface Album {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6347,7 +6347,7 @@ export interface Publication {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -6548,7 +6548,7 @@ export interface Quote {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7047,7 +7047,7 @@ export interface Place {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7120,7 +7120,7 @@ export interface Facility {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7189,7 +7189,7 @@ export interface TimelineEntry {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -7246,7 +7246,7 @@ export interface Activity {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -8131,7 +8131,7 @@ export interface PublicationEntry {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -8164,7 +8164,7 @@ export interface Series {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -11080,7 +11080,7 @@ export interface PagesSelect<T extends boolean = true> {
   updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11128,7 +11128,7 @@ export interface PostsSelect<T extends boolean = true> {
         firstPublishedAt?: T;
       };
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedVia?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -11152,7 +11152,7 @@ export interface TagsSelect<T extends boolean = true> {
         frequency?: T;
       };
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _h_slugPath?: T;
@@ -11178,7 +11178,7 @@ export interface LegalDocumentsSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11209,7 +11209,7 @@ export interface AlbumsSelect<T extends boolean = true> {
   location?: T;
   event?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11391,7 +11391,7 @@ export interface BiographiesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11424,7 +11424,7 @@ export interface PlacesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11468,7 +11468,7 @@ export interface FacilitiesSelect<T extends boolean = true> {
   updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11505,7 +11505,7 @@ export interface TimelineEntriesSelect<T extends boolean = true> {
   updatedBy?: T;
   location?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11534,7 +11534,7 @@ export interface QuotesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11763,7 +11763,7 @@ export interface PublicationsSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11791,7 +11791,7 @@ export interface PublicationEntriesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -11809,7 +11809,7 @@ export interface SeriesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11925,7 +11925,7 @@ export interface LocationsSelect<T extends boolean = true> {
   waiver?: T;
   offersPickup?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -11991,7 +11991,7 @@ export interface ActivitiesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -12155,7 +12155,7 @@ export interface EventsSelect<T extends boolean = true> {
         remindDaysBefore?: T;
       };
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -12540,7 +12540,7 @@ export interface CategoriesSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   _h_slugPath?: T;
@@ -12558,7 +12558,7 @@ export interface ProductCollectionsSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -12710,7 +12710,7 @@ export interface ProductsSelect<T extends boolean = true> {
         description?: T;
       };
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -13164,7 +13164,7 @@ export interface Meta {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -13478,7 +13478,7 @@ export interface Header {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -13600,7 +13600,7 @@ export interface Footer {
   /**
    * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
    */
-  localeSyncedAt?: string | null;
+  localeUpdatedAt?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -13633,7 +13633,7 @@ export interface MetaSelect<T extends boolean = true> {
   siteTwitterHandle?: T;
   defaultOgImage?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -13730,7 +13730,7 @@ export interface HeaderSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
@@ -13796,7 +13796,7 @@ export interface FooterSelect<T extends boolean = true> {
   createdBy?: T;
   updatedBy?: T;
   sourceUpdatedAt?: T;
-  localeSyncedAt?: T;
+  localeUpdatedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
