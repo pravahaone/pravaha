@@ -84,7 +84,7 @@ const list = (value: string) =>
     .filter(Boolean)
 
 const fail = (message: string): never => {
-  console.error(`create-pravahaone: ${message}`)
+  console.error(`@pravahaone/create: ${message}`)
   process.exit(1)
 }
 

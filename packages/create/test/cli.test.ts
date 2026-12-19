@@ -67,6 +67,20 @@ describe('the command line outside a workspace', () => {
     expect(printed).not.toContain('create-pravahaone')
   })
 
+  it('names the package where it refuses, and not its own file', () => {
+    let printed = ''
+    try {
+      execFileSync(
+        process.execPath,
+        [join(INSTALLED, 'dist/cli.js'), 'refused', '--timezone', 'Nowhere'],
+        { cwd: OUTSIDE, encoding: 'utf8', stdio: 'pipe' },
+      )
+    } catch (error) {
+      printed = (error as { stderr: string }).stderr
+    }
+    expect(printed).toBe('@pravahaone/create: Nowhere is not a time zone.\n')
+  })
+
   it('writes a site into the folder named, at its own version', () => {
     const output = run('first')
     expect(output).toMatch(/Wrote \d+ files for .+ into first\.\n/)
