@@ -39,7 +39,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_pages_blocks_listing_filters_posts_kind" AS ENUM('article', 'announcement', 'report');
   CREATE TYPE "public"."enum_pages_blocks_listing_filters_places_kind" AS ENUM('building', 'campus', 'town', 'city');
   CREATE TYPE "public"."enum_pages_blocks_listing_filters_facilities_kind" AS ENUM('hall', 'building', 'room', 'shop');
-  CREATE TYPE "public"."enum_pages_blocks_listing_source" AS ENUM('collection', 'selection', 'children');
+  CREATE TYPE "public"."enum_pages_blocks_listing_populate_by" AS ENUM('collection', 'selection', 'children');
   CREATE TYPE "public"."enum_pages_blocks_listing_sort" AS ENUM('default', 'newest', 'oldest', 'title');
   CREATE TYPE "public"."enum_pages_hero_type" AS ENUM('none', 'highImpact', 'mediumImpact', 'lowImpact');
   CREATE TYPE "public"."enum_pages_status" AS ENUM('draft', 'published');
@@ -54,7 +54,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__pages_v_blocks_listing_filters_posts_kind" AS ENUM('article', 'announcement', 'report');
   CREATE TYPE "public"."enum__pages_v_blocks_listing_filters_places_kind" AS ENUM('building', 'campus', 'town', 'city');
   CREATE TYPE "public"."enum__pages_v_blocks_listing_filters_facilities_kind" AS ENUM('hall', 'building', 'room', 'shop');
-  CREATE TYPE "public"."enum__pages_v_blocks_listing_source" AS ENUM('collection', 'selection', 'children');
+  CREATE TYPE "public"."enum__pages_v_blocks_listing_populate_by" AS ENUM('collection', 'selection', 'children');
   CREATE TYPE "public"."enum__pages_v_blocks_listing_sort" AS ENUM('default', 'newest', 'oldest', 'title');
   CREATE TYPE "public"."enum__pages_v_version_hero_type" AS ENUM('none', 'highImpact', 'mediumImpact', 'lowImpact');
   CREATE TYPE "public"."enum__pages_v_published_locale" AS ENUM('en', 'es');
@@ -275,7 +275,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_header_blocks_listing_filters_posts_kind" AS ENUM('article', 'announcement', 'report');
   CREATE TYPE "public"."enum_header_blocks_listing_filters_places_kind" AS ENUM('building', 'campus', 'town', 'city');
   CREATE TYPE "public"."enum_header_blocks_listing_filters_facilities_kind" AS ENUM('hall', 'building', 'room', 'shop');
-  CREATE TYPE "public"."enum_header_blocks_listing_source" AS ENUM('collection', 'selection', 'children');
+  CREATE TYPE "public"."enum_header_blocks_listing_populate_by" AS ENUM('collection', 'selection', 'children');
   CREATE TYPE "public"."enum_header_blocks_listing_sort" AS ENUM('default', 'newest', 'oldest', 'title');
   CREATE TYPE "public"."enum_header_nav_items_link_type" AS ENUM('reference', 'custom');
   CREATE TYPE "public"."enum_header_nav_items_panel_cta_link_type" AS ENUM('reference', 'custom');
@@ -1112,7 +1112,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" uuid NOT NULL,
   	"_path" text NOT NULL,
   	"id" uuid PRIMARY KEY NOT NULL,
-  	"source" "enum_pages_blocks_listing_source" DEFAULT 'collection',
+  	"populate_by" "enum_pages_blocks_listing_populate_by" DEFAULT 'collection',
   	"collection" varchar,
   	"sort" "enum_pages_blocks_listing_sort" DEFAULT 'default',
   	"filters_pages_parent_id" uuid,
@@ -1441,7 +1441,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" uuid NOT NULL,
   	"_path" text NOT NULL,
   	"id" uuid PRIMARY KEY NOT NULL,
-  	"source" "enum__pages_v_blocks_listing_source" DEFAULT 'collection',
+  	"populate_by" "enum__pages_v_blocks_listing_populate_by" DEFAULT 'collection',
   	"collection" varchar,
   	"sort" "enum__pages_v_blocks_listing_sort" DEFAULT 'default',
   	"filters_pages_parent_id" uuid,
@@ -4798,7 +4798,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_parent_id" uuid NOT NULL,
   	"_path" text NOT NULL,
   	"id" uuid PRIMARY KEY NOT NULL,
-  	"source" "enum_header_blocks_listing_source" DEFAULT 'collection',
+  	"populate_by" "enum_header_blocks_listing_populate_by" DEFAULT 'collection',
   	"collection" varchar,
   	"sort" "enum_header_blocks_listing_sort" DEFAULT 'default',
   	"filters_pages_parent_id" uuid,
@@ -7800,7 +7800,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_pages_blocks_listing_filters_posts_kind";
   DROP TYPE "public"."enum_pages_blocks_listing_filters_places_kind";
   DROP TYPE "public"."enum_pages_blocks_listing_filters_facilities_kind";
-  DROP TYPE "public"."enum_pages_blocks_listing_source";
+  DROP TYPE "public"."enum_pages_blocks_listing_populate_by";
   DROP TYPE "public"."enum_pages_blocks_listing_sort";
   DROP TYPE "public"."enum_pages_hero_type";
   DROP TYPE "public"."enum_pages_status";
@@ -7815,7 +7815,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__pages_v_blocks_listing_filters_posts_kind";
   DROP TYPE "public"."enum__pages_v_blocks_listing_filters_places_kind";
   DROP TYPE "public"."enum__pages_v_blocks_listing_filters_facilities_kind";
-  DROP TYPE "public"."enum__pages_v_blocks_listing_source";
+  DROP TYPE "public"."enum__pages_v_blocks_listing_populate_by";
   DROP TYPE "public"."enum__pages_v_blocks_listing_sort";
   DROP TYPE "public"."enum__pages_v_version_hero_type";
   DROP TYPE "public"."enum__pages_v_published_locale";
@@ -8036,7 +8036,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_header_blocks_listing_filters_posts_kind";
   DROP TYPE "public"."enum_header_blocks_listing_filters_places_kind";
   DROP TYPE "public"."enum_header_blocks_listing_filters_facilities_kind";
-  DROP TYPE "public"."enum_header_blocks_listing_source";
+  DROP TYPE "public"."enum_header_blocks_listing_populate_by";
   DROP TYPE "public"."enum_header_blocks_listing_sort";
   DROP TYPE "public"."enum_header_nav_items_link_type";
   DROP TYPE "public"."enum_header_nav_items_panel_cta_link_type";

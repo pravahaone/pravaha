@@ -61,8 +61,8 @@ test.describe("a post's date", () => {
     const pageSlug = uniqueSlug('dates')
     const listing = (view: string) => ({
       blockType: 'listing',
-      selection: [{ relationTo: 'posts', value: post.id }],
-      source: 'selection',
+      selectedDocs: [{ relationTo: 'posts', value: post.id }],
+      populateBy: 'selection',
       view,
     })
     const built = await payload.create({

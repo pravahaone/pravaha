@@ -116,7 +116,7 @@ Users will experience this site in their preferred color scheme and each block c
       introContent: markdown(`### Recent posts
 
 The posts below are shown by a "Listing" block, which shows any collection a module registers: a collection narrowed by a filter, a hand-picked selection, or the pages beneath this one, in the view and look an editor picks.`),
-      source: 'collection',
+      populateBy: 'collection',
       collection: 'posts',
       filters: { posts: { tags: [listingTagId] } },
       limit: 6,

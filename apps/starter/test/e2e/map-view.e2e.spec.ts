@@ -46,8 +46,8 @@ test.describe('a map of places', () => {
         layout: [
           {
             blockType: 'listing',
-            selection: ids.map((value) => ({ relationTo: 'places', value })),
-            source: 'selection',
+            selectedDocs: ids.map((value) => ({ relationTo: 'places', value })),
+            populateBy: 'selection',
             view: 'map',
           },
         ],

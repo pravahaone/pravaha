@@ -74,7 +74,7 @@ test.describe('a location’s schedule', () => {
             collection: 'activities',
             filters: { activities: { location: [hall.id] } },
             limit: 20,
-            source: 'collection',
+            populateBy: 'collection',
             view: 'schedule',
           },
         ],

@@ -228,13 +228,13 @@ export type LexicalNodes_37FC8F43 =
   | SerializedLinkNode<LexicalNodes_37FC8F43, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_47CB319F".
+ * via the `definition` "LexicalNodes_D3A16BE2".
  */
-export type LexicalNodes_47CB319F =
+export type LexicalNodes_D3A16BE2 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_47CB319F>
+  | SerializedParagraphNode<LexicalNodes_D3A16BE2>
   | SerializedBlockNode<
       | BannerBlock
       | CodeBlock
@@ -249,12 +249,12 @@ export type LexicalNodes_47CB319F =
   | SerializedUploadNode<'album-photos'>
   | SerializedUploadNode<'publication-files'>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_47CB319F>
-  | SerializedListNode<LexicalNodes_47CB319F>
-  | SerializedListItemNode<LexicalNodes_47CB319F>
-  | SerializedHeadingNode<LexicalNodes_47CB319F, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_47CB319F, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_47CB319F, LexicalLinkFields>;
+  | SerializedQuoteNode<LexicalNodes_D3A16BE2>
+  | SerializedListNode<LexicalNodes_D3A16BE2>
+  | SerializedListItemNode<LexicalNodes_D3A16BE2>
+  | SerializedHeadingNode<LexicalNodes_D3A16BE2, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_D3A16BE2, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_D3A16BE2, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_2DF92351".
@@ -575,7 +575,7 @@ export interface UserAuthOperations {
  * via the `definition` "CallToActionBlock".
  */
 export interface CallToActionBlock {
-  richText?: LexicalRichText<LexicalNodes_CB1B467E> | null;
+  richText?: LexicalRichText<LexicalNodes_E70EADCF> | null;
   links?:
     | {
         link: {
@@ -741,7 +741,7 @@ export interface Post {
    */
   kind: string;
   heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_47CB319F>;
+  content: LexicalRichText<LexicalNodes_D3A16BE2>;
   relatedPosts?: (string | Post)[] | null;
   tags?: (string | Tag)[] | null;
   meta?: {
@@ -6635,7 +6635,7 @@ export interface DocumentsBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_CB1B467E> | null;
+  introContent?: LexicalRichText<LexicalNodes_E70EADCF> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -6653,7 +6653,7 @@ export interface Form {
    * Choose whether to display an on-page message or redirect to a different page after they submit the form.
    */
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_CB1B467E>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_E70EADCF>;
   redirect?: {
     url: string;
   };
@@ -6872,7 +6872,7 @@ export interface Textarea {
  */
 export interface ListingBlock {
   introContent?: LexicalRichText<LexicalNodes_E70EADCF> | null;
-  source?: ('collection' | 'selection' | 'children') | null;
+  populateBy?: ('collection' | 'selection' | 'children') | null;
   collection?: string | null;
   sort?: ('default' | 'newest' | 'oldest' | 'title') | null;
   filters?: {
@@ -6931,7 +6931,7 @@ export interface ListingBlock {
   /**
    * Hand-picked, in this order. A document nobody may read yet is left out when the page is drawn.
    */
-  selection?:
+  selectedDocs?:
     | (
         | {
             relationTo: 'pages';

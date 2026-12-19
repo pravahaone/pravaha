@@ -75,7 +75,7 @@ test.describe('a person’s page', () => {
             blockType: 'listing',
             collection: 'timeline-entries',
             filters: { timelineEntries: { biographies: [person.id] } },
-            source: 'collection',
+            populateBy: 'collection',
             view: 'timeline',
           },
         ],

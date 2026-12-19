@@ -27,7 +27,7 @@ describe('a listing block on a page', () => {
       collection: 'posts',
       locale: 'en',
       payload: { config: {} } as never,
-      source: 'collection',
+      populateBy: 'collection',
       view: 'list',
     } as never)
     expect(cached.calls).toHaveLength(1)

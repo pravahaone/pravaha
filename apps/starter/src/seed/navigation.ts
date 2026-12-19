@@ -109,7 +109,7 @@ export const buildSeedHeader = (
           widget: [
             {
               blockType: 'listing',
-              source: 'collection',
+              populateBy: 'collection',
               collection: 'posts',
               filters: { posts: { kind: ['announcement'] } },
               limit: 3,

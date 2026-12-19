@@ -62,7 +62,7 @@ test.describe('the month view', () => {
             collection: 'activities',
             filters: { activities: { location: [center.id] } },
             limit: 20,
-            source: 'collection',
+            populateBy: 'collection',
             variant: 'month',
             view: 'calendar',
           },
