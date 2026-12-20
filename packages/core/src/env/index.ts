@@ -26,6 +26,7 @@ export {
   formatPanelUrl,
   getPayloadServerUrl,
   getSiteOrigins,
+  getSiteUrl,
 } from './platform'
 export {
   parseEnvBoolean,

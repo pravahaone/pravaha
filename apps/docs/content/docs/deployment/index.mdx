@@ -198,7 +198,11 @@ On Vercel, Vercel's own variables come first:
 
 This is the reverse of Payload's website template, where
 `NEXT_PUBLIC_SERVER_URL` comes first. A preview answers at its deployment URL
-and its branch URL. Links use the first, and sign-in works at both.
+and its branch URL, and sign-in works at both. Payload is given no
+`serverURL` there, so that the admin panel calls the address it was opened
+at. A page's metadata and the mail about an account use the deployment URL.
+The other mail, the feeds and the sitemap of a preview carry no address yet,
+so check those on a site that answers at one address.
 
 A production build with no address set links to `http://localhost:3000`,
 and the boot report warns. A value that is not an http or https address is

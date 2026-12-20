@@ -7,12 +7,14 @@ import {
   createTestRequest,
 } from '../src/access/testing'
 import {
+  getAbsoluteUrl,
   getBootstrapAdminEmails,
   getCronSecret,
   describePlatform,
   formatPanelUrl,
   getPayloadServerUrl,
   getSiteOrigins,
+  getSiteUrl,
 } from '../src/env'
 import { canRunJobs } from '../src/jobs/jobs'
 import { requirePravahaRegistry, registerDescribers } from '../src/plugin'
@@ -116,6 +118,24 @@ describe('the site’s origin', () => {
     const production = { ...preview, VERCEL_ENV: 'production' }
     expect(getSiteOrigins(production)).toEqual(['https://example.org'])
     expect(getPayloadServerUrl(production)).toBe('https://example.org')
+  })
+
+  it('is the deployment’s own address for a link where Payload holds none', () => {
+    const preview = {
+      VERCEL_BRANCH_URL: 'example-git-branch.vercel.app',
+      VERCEL_ENV: 'preview',
+      VERCEL_URL: 'example-abc123.vercel.app',
+    }
+    const held = { config: { serverURL: 'https://example.org' } }
+    const none = { config: { serverURL: getPayloadServerUrl(preview) ?? '' } }
+    expect(getSiteUrl(held, preview)).toBe('https://example.org')
+    expect(getSiteUrl(none, preview)).toBe('https://example-abc123.vercel.app')
+    expect(getAbsoluteUrl(none, '/api/media/file/a.png', preview)).toBe(
+      'https://example-abc123.vercel.app/api/media/file/a.png',
+    )
+    expect(
+      getAbsoluteUrl(none, 'https://assets.example.org/a.png', preview),
+    ).toBe('https://assets.example.org/a.png')
   })
 
   it('warns when a production build would link to the local dev server', () => {

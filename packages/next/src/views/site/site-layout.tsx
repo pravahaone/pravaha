@@ -5,6 +5,7 @@ import { cn } from 'cn'
 import { NextIntlClientProvider } from 'next-intl'
 import { getMessages, getTranslations } from 'next-intl/server'
 
+import { getSiteUrl } from '@pravahaone/core/env'
 import { getDefaultCountry } from '@pravahaone/core/lib'
 import { QueryProvider } from '@pravahaone/core/react'
 import { EditBar, RequestDefaults } from '@pravahaone/next/content'
@@ -247,7 +248,7 @@ export async function generateSiteMetadata({
     // `mergeOpenGraph` defaults: Next copies a page's own into `openGraph`
     // only while those keys are empty.
     description: siteIdentity?.siteDescription ?? undefined,
-    metadataBase: new URL(payload.config.serverURL),
+    metadataBase: new URL(getSiteUrl(payload)),
     openGraph: mergeOpenGraph({
       siteName: siteIdentity?.siteName ?? undefined,
     }),

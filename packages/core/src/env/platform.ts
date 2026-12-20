@@ -96,15 +96,26 @@ export const formatPanelUrl = (
   })
 
 /**
+ * Returns the site's address for a link written on the server: Payload's
+ * `serverURL`, or, on a preview that answers at two addresses and so gives
+ * Payload none, the address of that deployment.
+ */
+export const getSiteUrl = (
+  payload: { config: { serverURL?: string } },
+  env: Env = process.env,
+): string => payload.config.serverURL || getServerUrlFrom(env)
+
+/**
  * Returns a URL a server-side fetch or an email can use, against the site's
- * origin as Payload holds it: an upload's `url` is a bare path when the file is
+ * address (`getSiteUrl`): an upload's `url` is a bare path when the file is
  * served through the application and absolute when a bucket serves it, and this
  * is the one place that difference is resolved.
  */
 export const getAbsoluteUrl = (
   payload: { config: { serverURL?: string } },
   target: string,
-): string => new URL(target, payload.config.serverURL).toString()
+  env: Env = process.env,
+): string => new URL(target, getSiteUrl(payload, env)).toString()
 
 /**
  * The length under which the boot report warns that the cron secret can be
