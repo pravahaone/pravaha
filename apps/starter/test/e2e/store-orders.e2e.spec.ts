@@ -100,4 +100,50 @@ test.describe('store orders and checkout', () => {
     for (const cart of carts.docs) fixtures.track('carts', cart.id)
     expect(carts.totalDocs).toBe(2)
   })
+
+  test('a member whose session the cart reads late adds to their own cart', async ({
+    context,
+    page,
+  }) => {
+    const user = await auth.createUser()
+    const payload = await getPayloadClient()
+    const product = await fixtures.product({
+      price: 500,
+      title: 'E2E late read',
+    })
+    await auth.signIn(context, user)
+
+    // The cart reads the session by itself, apart from the page. Hold its
+    // read back, so the page knows the member first.
+    await page.route(
+      (url) =>
+        url.pathname.endsWith('/api/users/me') &&
+        url.searchParams.has('select[cart]'),
+      async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, 2000))
+        await route.continue()
+      },
+    )
+    await page.goto(`/en/store/products/${product.slug}`)
+    await page.getByRole('button', { exact: true, name: 'Add to cart' }).click()
+    await expect(
+      page.locator('[data-slot=alert-description]', {
+        hasText: 'Added to your cart.',
+      }),
+    ).toBeVisible()
+
+    // The cart is the member's from its first item: no guest's secret is
+    // kept, and the account has the cart at once.
+    expect(
+      await page.evaluate(() => localStorage.getItem('store:cart_secret')),
+    ).toBeNull()
+    const carts = await payload.find({
+      collection: 'carts',
+      depth: 0,
+      overrideAccess: true,
+      where: { customer: { equals: user.id } },
+    })
+    for (const cart of carts.docs) fixtures.track('carts', cart.id)
+    expect(carts.totalDocs).toBe(1)
+  })
 })

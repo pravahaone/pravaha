@@ -5,7 +5,11 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
-import { useCart, useCurrency } from '@payloadcms/plugin-ecommerce/client/react'
+import {
+  useCart,
+  useCurrency,
+  useEcommerce,
+} from '@payloadcms/plugin-ecommerce/client/react'
 
 import { useFormattingLocale } from '@pravahaone/next/content'
 import { useCurrentUser } from '@pravahaone/payload-profile/client/react'
@@ -28,8 +32,9 @@ type ResolvedVariant = Omit<Variant, 'options'> & { options: VariantOption[] }
 /**
  * The variant picker and "add to cart" of a product's page, for a member
  * or a guest, whose cart the ecommerce plugin opens with a secret. It waits
- * for the session to be read, so a member's first item goes in their own
- * cart. The picker is built from the product's variants, grouped by type,
+ * for the session to be read, by the page and, for a member, by the cart's
+ * provider, which reads it apart and makes the cart for the account it
+ * read: so a member's first item goes in their own cart. The picker is built from the product's variants, grouped by type,
  * so it offers only combinations that exist. `?variant=<id>` preselects
  * one, read in the browser so the page stays static; the page wraps this
  * in a Suspense boundary for that reason.
@@ -40,7 +45,8 @@ export function AddToCartSection({
   locale: string
   product: Product
 }) {
-  const { isLoading: userLoading } = useCurrentUser()
+  const { isLoading: userLoading, user: member } = useCurrentUser()
+  const { user: cartUser } = useEcommerce()
   const { addItem, cart, isLoading: cartLoading } = useCart()
   const { currency, formatCurrency } = useCurrency()
   const formatAs = useFormattingLocale()
@@ -145,7 +151,7 @@ export function AddToCartSection({
   })
   const added = add.isSuccess && cart !== cartBeforeAdd
 
-  if (userLoading) {
+  if (userLoading || (member && !cartUser)) {
     return <p className="text-sm text-muted-foreground">{t('loading')}</p>
   }
 
