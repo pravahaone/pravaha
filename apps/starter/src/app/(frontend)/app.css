@@ -9,8 +9,9 @@
 */
 @supports selector(:has(a)) {
   /*
-    `--header-height` is the header's measured height, `0px` before
-    hydration; the padding starts the hero's content below the bar.
+    `--header-height` is the header's measured height, which a script
+    beside the header sets before the first paint; the padding starts the
+    hero's content below the bar.
   */
   [data-header-overlay] {
     margin-top: calc(-1 * var(--header-height, 0px));

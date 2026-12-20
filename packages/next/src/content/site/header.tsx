@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import Link from 'next/link'
 
+import { useHydrated } from '@pravahaone/core/react'
 import type { Header } from '@pravahaone/payload-content/types'
 
 import { HeaderNav } from './header-nav'
@@ -28,6 +29,13 @@ interface SiteHeaderProps {
 }
 
 /**
+ * An inline script that measures the notices and the bar before the first
+ * paint, as the component does once it hydrates, so that an overlay hero is
+ * under the bar from the start. It follows the `<header>` in the markup.
+ */
+export const MEASURE_HEADER = `(function(){var s=document.currentScript,h=s&&s.previousElementSibling,n=h&&h.previousElementSibling;if(!h)return;var b=h.getBoundingClientRect().height,t=document.documentElement.style;t.setProperty('--header-height',(n?n.getBoundingClientRect().height:0)+b+'px');t.setProperty('--header-bar-height',b+'px')})()`
+
+/**
  * The sticky site header: notification strip, logo, navigation and the
  * site's utility controls. It reads no hero state: a hero rendering
  * `data-header-overlay` gets a transparent header from the app's
@@ -47,6 +55,7 @@ export function SiteHeader({
   // summed, before paint.
   const notifRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
+  const hydrated = useHydrated()
 
   useLayoutEffect(() => {
     const headerNode = headerRef.current
@@ -120,6 +129,10 @@ export function SiteHeader({
           </div>
         </div>
       </header>
+      {/* Only in the server's markup: React runs no script it adds. */}
+      {hydrated ? null : (
+        <script dangerouslySetInnerHTML={{ __html: MEASURE_HEADER }} />
+      )}
     </>
   )
 }

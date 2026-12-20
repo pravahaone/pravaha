@@ -169,6 +169,9 @@ The header and footer are globals, read by anyone and edited by holders of
 | `header` | Up to six bar items, each with an optional link and a panel. Up to two calls to action. Notices above the bar that a visitor can close |
 | `footer` | Columns of rich text, up to three groups of navigation links, up to four utility links and up to six social links                      |
 
+`SiteLayout` draws the header, then the page inside a `<main>` element, then
+the footer. A page of yours does not add a `<main>` of its own.
+
 A bar item's panel has a **layout**:
 
 | Layout      | What it shows                                                          |

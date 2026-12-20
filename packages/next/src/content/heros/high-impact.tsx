@@ -59,7 +59,7 @@ export function HighImpactHero({
             />
           )}
           {Array.isArray(links) && links.length > 0 && (
-            <ul className="flex gap-4 md:justify-center">
+            <ul className="flex flex-wrap gap-4 md:justify-center">
               {links.map(({ link }, i) => (
                 <li key={i}>
                   {/* `onMedia` keeps an outline button from painting

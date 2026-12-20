@@ -40,6 +40,13 @@ const noticeKey = (notice: Notification, index: number): string => {
 }
 
 /**
+ * An inline script that hides the notices this browser has dismissed, before
+ * the first paint. It follows the rows in the markup and reads each row's
+ * key from `data-notice`.
+ */
+export const HIDE_DISMISSED_NOTICES = `(function(){var s=document.currentScript,p=s&&s.parentElement,r=p?p.querySelectorAll('[data-notice]'):[];for(var i=0;i<r.length;i++){try{if(localStorage.getItem(r[i].getAttribute('data-notice'))!==null)r[i].hidden=true}catch(e){}}})()`
+
+/**
  * The strips above the header (a closure, an appeal, an event), each
  * dismissible on its own. A dismissal is keyed on the row's id and a hash of
  * the message's text, so a reworded notice shows again and a reformatted one
@@ -56,8 +63,9 @@ export function NotificationBar({
     Boolean(plainText(notice)),
   )
 
-  // The server cannot read `localStorage`, so no dismissible row shows until
-  // hydration, and a dismissed one never flashes.
+  // The server cannot read `localStorage`, so it draws every row and the
+  // page never moves when it hydrates. The script below hides a dismissed
+  // row before the first paint, and it is taken out once this code runs.
   const hydrated = useHydrated()
   const [dismissedHere, setDismissedHere] = useState<ReadonlySet<string>>(
     () => new Set(),
@@ -79,12 +87,10 @@ export function NotificationBar({
         const key = noticeKey(notice, index)
         const dismissible = notice.dismissible !== false
 
-        // A row that cannot be dismissed renders at once.
         if (
           dismissible &&
-          (!hydrated ||
-            dismissedHere.has(key) ||
-            readStored('local', key) !== null)
+          (dismissedHere.has(key) ||
+            (hydrated && readStored('local', key) !== null))
         ) {
           return null
         }
@@ -102,8 +108,11 @@ export function NotificationBar({
                 ? 'border-primary bg-card font-medium'
                 : 'border-border bg-card',
             )}
+            data-notice={dismissible ? key : undefined}
             key={key}
             role="region"
+            // The script below may have hidden this row.
+            suppressHydrationWarning
           >
             <div className="container flex items-center gap-3 py-2">
               {/* No paragraph margins inside a one-row strip. */}
@@ -138,6 +147,10 @@ export function NotificationBar({
           </div>
         )
       })}
+      {/* Only in the server's markup: React runs no script it adds. */}
+      {hydrated ? null : (
+        <script dangerouslySetInnerHTML={{ __html: HIDE_DISMISSED_NOTICES }} />
+      )}
     </div>
   )
 }

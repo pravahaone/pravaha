@@ -37,7 +37,7 @@ export function MediumImpactHero({
         )}
 
         {Array.isArray(links) && links.length > 0 && (
-          <ul className="flex gap-4">
+          <ul className="flex flex-wrap gap-4">
             {links.map(({ link }, i) => (
               <li key={i}>
                 <CMSLink {...link} />

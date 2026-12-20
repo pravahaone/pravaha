@@ -186,8 +186,13 @@
     @apply border-border outline-ring/50;
   }
 
+  /*
+    `wrap-break-word`: a word longer than its line is broken, so a title in
+    a language that joins its nouns does not run out of its box. It does not
+    change the width a table column or a flex child asks for.
+  */
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background wrap-break-word text-foreground;
   }
 }
 

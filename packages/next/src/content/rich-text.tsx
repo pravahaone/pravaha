@@ -116,7 +116,7 @@ const quoteConverter = (registry: RendererRegistry, reading?: Reading) =>
     if (reading) {
       return (
         <QuoteRecordBlock
-          className="col-start-2"
+          className="not-prose col-start-2"
           {...node.fields}
           locale={reading.locale}
           payload={reading.payload}
@@ -125,7 +125,9 @@ const quoteConverter = (registry: RendererRegistry, reading?: Reading) =>
       )
     }
     const saying = getSaying(node.fields)
-    return saying ? <View className="col-start-2" saying={saying} /> : null
+    return saying ? (
+      <View className="not-prose col-start-2" saying={saying} />
+    ) : null
   }
 
 /**
@@ -169,10 +171,13 @@ const jsxConverters =
       cta: ({ node }: { node: SerializedBlockNode<CTABlockProps> }) => (
         <CallToActionBlock {...node.fields} />
       ),
+      // `not-prose` on a quote, a gallery and a list of files keeps the
+      // text's typography to what was typed: it would give the quote a
+      // second bar, and the other two the markers and indent of a typed list.
       quote: quoteConverter(registry, reading),
       gallery: ({ node }: { node: SerializedBlockNode<GalleryBlockProps> }) => (
         <GalleryBlock
-          className="col-span-3 col-start-1 my-8"
+          className="not-prose col-span-3 col-start-1 my-8"
           {...node.fields}
         />
       ),
@@ -185,7 +190,12 @@ const jsxConverters =
         node,
       }: {
         node: SerializedBlockNode<DocumentsBlockProps>
-      }) => <DocumentsBlock className="col-start-2 my-8" {...node.fields} />,
+      }) => (
+        <DocumentsBlock
+          className="not-prose col-start-2 my-8"
+          {...node.fields}
+        />
+      ),
       // A legal document's starting text never publishes with one; a
       // draft's preview shows its note where it stands.
       legalPlaceholder: ({

@@ -139,7 +139,8 @@ export async function SiteLayout({
       <EditTargetProvider>
         <EditBar adminPath={resolved.routes?.admin} preview={preview} />
         {header?.(locale)}
-        {children}
+        {/* The page's own part, the landmark a screen reader jumps to. */}
+        <main>{children}</main>
         {/* What a desk page and a printed page set aside. */}
         <div className="print:hidden" data-site-footer>
           {footer?.(locale)}

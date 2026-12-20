@@ -233,8 +233,10 @@ export function SiteFooter({
           </ul>
         )}
 
+        {/* The year alone until the site has a name. */}
         <p>
-          &copy; {currentYear} {siteName}.
+          &copy; {currentYear}
+          {siteName ? ` ${siteName}.` : null}
         </p>
       </div>
     </Section>
