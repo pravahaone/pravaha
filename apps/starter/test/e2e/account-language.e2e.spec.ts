@@ -83,10 +83,16 @@ test.describe('the account’s language', () => {
     await auth.signIn(context, user)
     await page.goto('/en/account/preferences')
 
+    // The page also reports the device's time zone by itself, with a save
+    // to the same address: wait for the answer to the language's own.
     const saved = page.waitForResponse(
       (response) =>
         response.request().method() === 'PATCH' &&
-        /\/api\/users\//.test(response.url()),
+        /\/api\/users\//.test(response.url()) &&
+        Object.hasOwn(
+          response.request().postDataJSON() ?? {},
+          'preferredLocale',
+        ),
     )
     await page.getByLabel('Preferred language').click()
     await page.getByRole('option', { name: 'Español' }).click()
@@ -102,5 +108,64 @@ test.describe('the account’s language', () => {
       overrideAccess: true,
     })
     expect((stored as { preferredLocale?: string }).preferredLocale).toBe('es')
+  })
+
+  test('is sent once the page’s own save of the device’s zone has answered, and both are kept', async ({
+    context,
+    page,
+  }) => {
+    const user = await preferring('en')
+    await auth.signIn(context, user)
+
+    // On a member's first page the site saves the device's time zone by
+    // itself. That save is held back here, as a slow server would hold it.
+    const order: string[] = []
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route(/\/api\/users\//, async (route) => {
+      const request = route.request()
+      if (request.method() !== 'PATCH') return route.continue()
+      if (!Object.hasOwn(request.postDataJSON() ?? {}, 'deviceTimezone')) {
+        order.push('language sent')
+        return route.continue()
+      }
+      order.push('zone sent')
+      await held
+      const response = await route.fetch()
+      order.push('zone answered')
+      return route.fulfill({ response })
+    })
+    await page.goto('/en/account/preferences')
+    await expect.poll(() => order).toEqual(['zone sent'])
+
+    await page.getByLabel('Preferred language').click()
+    await page.getByRole('option', { name: 'Español' }).click()
+    // Time enough for a save that did not wait to go out.
+    await page.waitForTimeout(1_000)
+    expect(order).toEqual(['zone sent'])
+
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'PATCH' &&
+        Object.hasOwn(
+          response.request().postDataJSON() ?? {},
+          'preferredLocale',
+        ),
+    )
+    release()
+    expect((await saved).ok()).toBe(true)
+    expect(order).toEqual(['zone sent', 'zone answered', 'language sent'])
+
+    const payload = await getPayloadClient()
+    const stored = (await payload.findByID({
+      collection: 'users',
+      depth: 0,
+      id: user.id,
+      overrideAccess: true,
+    })) as { deviceTimezone?: null | string; preferredLocale?: string }
+    expect(stored.preferredLocale).toBe('es')
+    expect(stored.deviceTimezone).toBeTruthy()
   })
 })

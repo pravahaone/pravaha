@@ -497,6 +497,7 @@ describe('pravaha({ disabled: true })', () => {
       'beforeDelete deleteAuthRecords',
       'beforeDelete deleteMemberReports',
       'beforeDelete deletePayerRecordsWithMember',
+      'beforeOperation lockOwnRow',
       'afterDelete deleteCustomerWithMember',
     ])
   })
