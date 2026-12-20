@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
   getAppleWalletSettings,
+  getBulkEmailSettings,
   getEmailSettings,
   getGoogleWalletSettings,
   postgresArgs,
@@ -31,6 +32,29 @@ describe("a site's adapters, from its environment", () => {
     expect(() => getEmailSettings()).toThrow(/SMTP_HOST/)
     env({ EMAIL_ADAPTER: undefined, RESEND_API_KEY: undefined })
     expect(getEmailSettings()).toBeUndefined()
+  })
+
+  it('names the bulk mailer by its own variables alone, and refuses one named without its key', () => {
+    // Nothing is read from the single-message mailer's settings.
+    env({
+      BULK_EMAIL_ADAPTER: undefined,
+      BULK_EMAIL_RESEND_API_KEY: undefined,
+      EMAIL_ADAPTER: 'resend',
+      RESEND_API_KEY: 're_key',
+    })
+    expect(getBulkEmailSettings()).toBeUndefined()
+    env({ BULK_EMAIL_RESEND_API_KEY: ' re_bulk ' })
+    expect(getBulkEmailSettings()).toEqual({
+      adapter: 'resend',
+      options: { apiKey: 're_bulk' },
+    })
+    // A provider it does not know is ignored, as the report says.
+    env({ BULK_EMAIL_ADAPTER: 'mailgun' })
+    expect(getBulkEmailSettings()?.adapter).toBe('resend')
+    env({ BULK_EMAIL_ADAPTER: 'resend', BULK_EMAIL_RESEND_API_KEY: undefined })
+    expect(() => getBulkEmailSettings()).toThrow(
+      'BULK_EMAIL_ADAPTER names resend but BULK_EMAIL_RESEND_API_KEY is not set.',
+    )
   })
 
   it('names the text-message gateway, and refuses Twilio without a sender', () => {

@@ -12,6 +12,7 @@ import {
 import {
   describeEmail,
   describeSms,
+  assertBulkMailerInProduction,
   assertNoMailSinkInProduction,
   assertNoSmsSinkInProduction,
 } from '../src/env/messaging'
@@ -33,7 +34,10 @@ describe('the boot report on messaging', () => {
     expect(
       sms.warnings.map((warning) => warning.message).join(' '),
     ).not.toMatch(/is not one of/)
-    const email = describeEmail(await resolvedFrom(), { given: false })({
+    const email = describeEmail(await resolvedFrom(), {
+      given: false,
+      mailings: false,
+    })({
       EMAIL_ADAPTER: ' ',
     })
     expect(email.entries[0]).toMatchObject({ source: 'default' })
@@ -68,7 +72,7 @@ describe('the boot report on messaging', () => {
     const resolved = await resolvedFrom({
       mail: { bulk: resendBulk({ apiKey: 're_1' }), sink: '.mail-sink' },
     })
-    const email = describeEmail(resolved, { given: true })(env)
+    const email = describeEmail(resolved, { given: true, mailings: false })(env)
     expect(email.domain).toBe('email')
     expect(email.entries.find((entry) => entry.name === 'adapter')?.value).toBe(
       'resend',
@@ -92,7 +96,7 @@ describe('the boot report on messaging', () => {
     expect(noTexts.entries[0]).toMatchObject({ source: 'env', value: 'none' })
     expect(noTexts.warnings).toHaveLength(1)
     const bare = await resolvedFrom()
-    const none = describeEmail(bare, { given: false })({})
+    const none = describeEmail(bare, { given: false, mailings: false })({})
     expect(none.entries.find((entry) => entry.name === 'adapter')?.value).toBe(
       '(none: email is logged, not sent)',
     )
@@ -102,7 +106,10 @@ describe('the boot report on messaging', () => {
 
 describe('a name the site does not know', () => {
   it('is reported as ignored, with a warning, for the email adapter and the SMS gateway', async () => {
-    const email = describeEmail(await resolvedFrom(), { given: false })({
+    const email = describeEmail(await resolvedFrom(), {
+      given: false,
+      mailings: false,
+    })({
       EMAIL_ADAPTER: 'mailgun',
     })
     expect(email.entries[0]).toMatchObject({
@@ -163,6 +170,88 @@ describe('the mail sink', () => {
     expect(() =>
       assertNoMailSinkInProduction('.mail-sink', 'https://example.com'),
     ).not.toThrow()
+  })
+})
+
+describe('a site that sends mailings', () => {
+  it('is refused by a production build without a bulk mailer, unless it runs on localhost', () => {
+    const bulk = resendBulk({ apiKey: 're_bulk' })
+    vi.stubEnv('NODE_ENV', 'production')
+    try {
+      expect(() =>
+        assertBulkMailerInProduction(undefined, 'https://example.com'),
+      ).toThrow(
+        "BULK_EMAIL_RESEND_API_KEY (the messaging plugin's mail.bulk) is unset in a production build whose serverURL (https://example.com) is not localhost, and the subscription module sends mailings, so no newsletter issue could be sent. Set it; it may hold the same key as RESEND_API_KEY.",
+      )
+      expect(() => assertBulkMailerInProduction(undefined, '')).toThrow(
+        /BULK_EMAIL_RESEND_API_KEY/,
+      )
+      expect(() =>
+        assertBulkMailerInProduction(undefined, 'http://localhost:3000'),
+      ).not.toThrow()
+      expect(() =>
+        assertBulkMailerInProduction(bulk, 'https://example.com'),
+      ).not.toThrow()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    expect(() =>
+      assertBulkMailerInProduction(undefined, 'https://example.com'),
+    ).not.toThrow()
+  })
+
+  it('is warned in the report where it has neither a bulk mailer nor a sink', async () => {
+    const bare = await resolvedFrom()
+    const warned = describeEmail(bare, { given: true, mailings: true })({
+      RESEND_API_KEY: 're_1',
+    })
+    expect(warned.warnings).toEqual([
+      {
+        envVar: 'BULK_EMAIL_RESEND_API_KEY',
+        message:
+          'No bulk mailer is set, so newsletter mailings cannot be sent. Set BULK_EMAIL_RESEND_API_KEY; it may hold the same key as RESEND_API_KEY.',
+      },
+    ])
+    expect(
+      warned.entries.find((entry) => entry.name === 'bulk mailer')?.value,
+    ).toBe('(none: mailings cannot be sent)')
+    expect(warned.knownEnvVars).toEqual(
+      expect.arrayContaining([
+        'BULK_EMAIL_ADAPTER',
+        'BULK_EMAIL_RESEND_API_KEY',
+      ]),
+    )
+    // A site that sends no mailings is told nothing.
+    expect(
+      describeEmail(bare, { given: true, mailings: false })({}).warnings,
+    ).toEqual([])
+    // The sink stands in, and so does a bulk mailer.
+    const sunk = await resolvedFrom({ mail: { sink: '.mail-sink' } })
+    expect(
+      describeEmail(sunk, { given: true, mailings: true })({}).warnings.map(
+        (warning) => warning.envVar,
+      ),
+    ).toEqual(['MAIL_SINK_DIR'])
+    const set = await resolvedFrom({
+      mail: { bulk: resendBulk({ apiKey: 're_bulk' }) },
+    })
+    expect(
+      describeEmail(set, { given: true, mailings: true })({}).warnings,
+    ).toEqual([])
+  })
+
+  it('is told of a bulk provider the site does not know', async () => {
+    const email = describeEmail(await resolvedFrom(), {
+      given: false,
+      mailings: false,
+    })({ BULK_EMAIL_ADAPTER: 'mailgun' })
+    expect(email.warnings).toEqual([
+      {
+        envVar: 'BULK_EMAIL_ADAPTER',
+        message:
+          'BULK_EMAIL_ADAPTER="mailgun" is not resend, so it is ignored.',
+      },
+    ])
   })
 })
 

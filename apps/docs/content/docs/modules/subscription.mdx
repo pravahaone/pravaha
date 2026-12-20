@@ -85,7 +85,7 @@ plugin's `getOrganizationIdentity` as `postalAddress`.
 
 | Variable                                | What it sets                                                                                       |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `RESEND_API_KEY`                        | Delivery through Resend. Without it, and without `MAIL_SINK_DIR`, a send fails at once             |
+| `BULK_EMAIL_RESEND_API_KEY`             | The bulk mailer, which sends every issue. Without it a production build refuses to start. In development issues go to `MAIL_SINK_DIR`; with neither, every send fails |
 | `MAIL_SINK_DIR`                         | Writes each email to disk instead. Refused in a production build whose server URL is not localhost |
 | `RESEND_WEBHOOK_SECRET`                 | `webhook.secret`                                                                                   |
 | `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender. Unset, `site.contactEmail` and the `site-identity` global's site name. With neither, a send fails |
@@ -307,7 +307,9 @@ The `subscriptionSendIssue` job sends in runs of sixty seconds and pauses
 between batches to stay under Resend's rate limit. It keeps a cursor, so an
 interrupted send resumes where it stopped and emails nobody twice. It does
 not retry by itself: a failure leaves the issue `failed` for a person to
-resume. With no way to send bulk email, the job refuses to start.
+resume. With no way to send bulk email, the job sends nothing and fails the
+issue. A production site does not come to that: it does not start without a
+bulk mailer.
 
 <Callout type="info">
   Every issue waits in Payload's [jobs

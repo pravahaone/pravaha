@@ -41,8 +41,8 @@ Setting up email and text messages for production is on
 The email adapter is Payload's own
 [`email`](https://payloadcms.com/docs/email/overview) key, not a plugin
 option. The starter builds it, the bulk mailer and the SMS gateway in
-`src/adapters/delivery.ts`, from what core's `getEmailSettings()` and
-`getSmsSettings()` read of its environment:
+`src/adapters/delivery.ts`, from what core's `getEmailSettings()`,
+`getBulkEmailSettings()` and `getSmsSettings()` read of its environment:
 
 ```ts
 import { after } from 'next/server'
@@ -111,11 +111,13 @@ once at start when it is not set.
 ## Set the environment
 
 Your site's email adapter, sender, mail sink and SMS gateway come from
-environment variables, read by core (`getEmailSettings()`, `getSmsSettings()`)
+environment variables, read by core (`getEmailSettings()`,
+`getBulkEmailSettings()`, `getSmsSettings()`)
 for `src/adapters/delivery.ts`. They are
 listed on [Email and text messages](/docs/deployment/email).
-`EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` become `mail.sender`, and
-`MAIL_SINK_DIR` becomes `mail.sink`.
+`EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` become `mail.sender`,
+`MAIL_SINK_DIR` becomes `mail.sink`, and `BULK_EMAIL_RESEND_API_KEY`
+becomes `mail.bulk`.
 
 The boot report's `email` and `sms` sections say what was read, never a
 key.
@@ -128,8 +130,10 @@ key.
   production.
 </Callout>
 
-Nothing batches over SMTP. With `nodemailer`, a mailing needs the sink or
-waits.
+Nothing batches over SMTP, so the bulk mailer is set apart from the email
+adapter. Without one, a mailing goes only to the sink. A production build of
+a site that sends mailings refuses to start without a bulk mailer, unless
+`serverURL` is `localhost`.
 
 ## Send an email
 

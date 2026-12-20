@@ -16,7 +16,10 @@ import { getSubscriptionOptions } from '@pravahaone/payload-subscription/options
  * renamed in one and not the other, or parsed apart, fails here.
  */
 const VARIABLES = [
+  'BULK_EMAIL_ADAPTER',
+  'BULK_EMAIL_RESEND_API_KEY',
   'EMAIL_ADAPTER',
+  'MAIL_SINK_DIR',
   'RESEND_API_KEY',
   'AUTH_DEFAULT_POST_LOGIN_PATH',
   'AUTH_DEFAULT_TIMEZONE',
@@ -69,6 +72,10 @@ const expectAgreement = async (env: Record<string, string>) => {
     getFieldValue(report, 'adapter', 'email') === 'resend'
       ? 'resend-rest'
       : undefined,
+  )
+  // The bulk mailer is its own key's, whatever the adapter is.
+  expect(delivery.bulkMailer?.name ?? '(none: mailings cannot be sent)').toBe(
+    getFieldValue(report, 'bulk mailer', 'email'),
   )
   const { auth, crypto, recovery, signup, social } = options
   expect(String(recovery.windowDays)).toBe(

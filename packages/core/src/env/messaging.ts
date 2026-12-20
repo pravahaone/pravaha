@@ -18,6 +18,8 @@ const SMTP_SECURE_VAR = 'SMTP_SECURE'
 const EMAIL_FROM_ADDRESS_VAR = 'EMAIL_FROM_ADDRESS'
 const EMAIL_FROM_NAME_VAR = 'EMAIL_FROM_NAME'
 const MAIL_SINK_VAR = 'MAIL_SINK_DIR'
+const BULK_EMAIL_ADAPTER_VAR = 'BULK_EMAIL_ADAPTER'
+const BULK_EMAIL_RESEND_API_KEY_VAR = 'BULK_EMAIL_RESEND_API_KEY'
 const SMS_PROVIDER_VAR = 'SMS_PROVIDER'
 const SMS_SINK_VAR = 'SMS_SINK_DIR'
 const TWILIO_ACCOUNT_SID_VAR = 'TWILIO_ACCOUNT_SID'
@@ -89,7 +91,7 @@ const emailAdapterId = (
 export const describeEmail =
   (
     { disabled, mail, site }: ResolvedMessagingOptions,
-    { given }: { given: boolean },
+    { given, mailings }: { given: boolean; mailings: boolean },
   ): ConfigDescriber =>
   (env): ConfigDomain => {
     const entries: ConfigEntry[] = []
@@ -173,6 +175,19 @@ export const describeEmail =
           : '(none: mailings cannot be sent)',
     })
 
+    const bulkRaw = trimmed(env[BULK_EMAIL_ADAPTER_VAR])
+    if (bulkRaw !== undefined && bulkRaw.toLowerCase() !== 'resend') {
+      warnings.push({
+        envVar: BULK_EMAIL_ADAPTER_VAR,
+        message: `${BULK_EMAIL_ADAPTER_VAR}="${bulkRaw}" is not resend, so it is ignored.`,
+      })
+    }
+    if (mailings && !mail.bulk && !mail.sink) {
+      warnings.push({
+        envVar: BULK_EMAIL_RESEND_API_KEY_VAR,
+        message: `No bulk mailer is set, so newsletter mailings cannot be sent. Set ${BULK_EMAIL_RESEND_API_KEY_VAR}; it may hold the same key as ${RESEND_API_KEY_VAR}.`,
+      })
+    }
     if (mail.sink) {
       warnings.push({
         envVar: MAIL_SINK_VAR,
@@ -195,6 +210,8 @@ export const describeEmail =
         EMAIL_FROM_ADDRESS_VAR,
         EMAIL_FROM_NAME_VAR,
         MAIL_SINK_VAR,
+        BULK_EMAIL_ADAPTER_VAR,
+        BULK_EMAIL_RESEND_API_KEY_VAR,
       ],
       warnings,
     }
@@ -282,11 +299,12 @@ export const describeSms: ConfigDescriber = (env): ConfigDomain => {
 }
 
 /**
- * Returns whether a sink must be refused: a production build or start whose
- * site is not this machine's. A local address is allowed, since end-to-end
- * tests run against a production build.
+ * Returns whether this is a deployed site, which refuses a sink and needs
+ * what it sends with: a production build or start whose site is not this
+ * machine's. A local address is allowed, since end-to-end tests run against
+ * a production build.
  */
-const sinkRefused = (serverURL: string | undefined): boolean => {
+const isDeployedBuild = (serverURL: string | undefined): boolean => {
   if (process.env.NODE_ENV !== 'production') return false
   return !isThisMachine(serverURL)
 }
@@ -299,9 +317,24 @@ export const assertNoMailSinkInProduction = (
   sink: string | undefined,
   serverURL: string | undefined,
 ): void => {
-  if (!sink || !sinkRefused(serverURL)) return
+  if (!sink || !isDeployedBuild(serverURL)) return
   throw new Error(
     `${MAIL_SINK_VAR} (the messaging plugin's mail.sink) is set in a production build whose serverURL (${serverURL || 'unset'}) is not localhost. It writes every sign-in link and code to disk; unset it.`,
+  )
+}
+
+/**
+ * Stops a production build or start of a site that sends mailings and has no
+ * bulk mailer: it would take an issue and then fail it. A local address is
+ * allowed, where the sink stands in or the report warns.
+ */
+export const assertBulkMailerInProduction = (
+  bulk: ResolvedMessagingOptions['mail']['bulk'],
+  serverURL: string | undefined,
+): void => {
+  if (bulk || !isDeployedBuild(serverURL)) return
+  throw new Error(
+    `${BULK_EMAIL_RESEND_API_KEY_VAR} (the messaging plugin's mail.bulk) is unset in a production build whose serverURL (${serverURL || 'unset'}) is not localhost, and the subscription module sends mailings, so no newsletter issue could be sent. Set it; it may hold the same key as ${RESEND_API_KEY_VAR}.`,
   )
 }
 
@@ -315,7 +348,7 @@ export const assertNoSmsSinkInProduction = (
 ): void => {
   if (
     parseSmsProviderId(env[SMS_PROVIDER_VAR]) !== 'sink' ||
-    !sinkRefused(serverURL)
+    !isDeployedBuild(serverURL)
   ) {
     return
   }

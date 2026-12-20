@@ -296,9 +296,14 @@ describe('the scaffold', () => {
     expect(base).not.toContain('GOOGLE_TRANSLATE_PROJECT_ID')
     expect(base).not.toContain('RESEND_WEBHOOK_SECRET')
     expect(base).not.toContain('EMAIL_REPLY_TO')
-    expect(
-      buildEnvExampleFile(example, new Set(getClosure(['subscription']))),
-    ).toContain('RESEND_WEBHOOK_SECRET=')
+    // The bulk mailer's settings come with what sends mailings.
+    expect(base).not.toContain('BULK_EMAIL_')
+    const mailing = buildEnvExampleFile(
+      example,
+      new Set(getClosure(['subscription'])),
+    )
+    expect(mailing).toContain('RESEND_WEBHOOK_SECRET=')
+    expect(mailing).toContain('# BULK_EMAIL_RESEND_API_KEY=')
     expect(
       buildEnvExampleFile(example, new Set(getClosure(['store']))),
     ).toContain('STRIPE_SECRET_KEY')

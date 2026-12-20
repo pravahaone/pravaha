@@ -6,9 +6,11 @@ description: 'Sending email and text messages in production: the email adapter, 
 This page sets up how your site sends email and text messages. The
 [messaging](/docs/modules/messaging) plugin does the sending. Your site's
 `src/adapters/delivery.ts` builds the adapters from the variables below,
-which core's `getEmailSettings()` and `getSmsSettings()` read and check.
+which core's `getEmailSettings()`, `getBulkEmailSettings()` and
+`getSmsSettings()` read and check.
 
 - [Choose an email adapter](#choose-an-email-adapter)
+- [Set up the bulk mailer](#set-up-the-bulk-mailer)
 - [Set the sender](#set-the-sender)
 - [Record bounces and complaints](#record-bounces-and-complaints)
 - [Send queued mail](#send-queued-mail)
@@ -34,8 +36,21 @@ which core's `getEmailSettings()` and `getSmsSettings()` read and check.
 stops the start. With no adapter, Payload logs each email instead of sending
 it, and the boot report says so.
 
-Only Resend sends newsletter issues, through its batch endpoint. Over SMTP,
-your site sends its other email, but newsletter issues wait.
+## Set up the bulk mailer
+
+Newsletter issues leave through a bulk mailer, Resend's batch endpoint. It
+has settings of its own, and nothing is read from the adapter above.
+
+| Variable                    | What it is                                                                              |
+| --------------------------- | --------------------------------------------------------------------------------------- |
+| `BULK_EMAIL_ADAPTER`        | `resend`, the only bulk mailer. Unset: `resend` when `BULK_EMAIL_RESEND_API_KEY` is set |
+| `BULK_EMAIL_RESEND_API_KEY` | Resend's API key for mailings. It may be the same key as `RESEND_API_KEY`               |
+
+`resend` without `BULK_EMAIL_RESEND_API_KEY` stops the start. A site with
+the subscription module and no bulk mailer cannot send an issue, so a
+production build refuses to start, unless the site's address is `localhost`,
+as in the end-to-end tests. In development the mail sink stands in. A site
+that sends its other email over SMTP sets the bulk mailer to Resend.
 
 ## Set the sender
 

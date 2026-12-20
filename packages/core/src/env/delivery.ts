@@ -86,6 +86,31 @@ export const getEmailSettings = (): EmailSettings | undefined => {
   }
 }
 
+/** What the site's bulk mailer is built from, by `BULK_EMAIL_ADAPTER`. */
+export type BulkEmailSettings = {
+  adapter: 'resend'
+  options: { apiKey: string }
+}
+
+/**
+ * Returns the bulk mailer `BULK_EMAIL_ADAPTER` names, or Resend where
+ * `BULK_EMAIL_RESEND_API_KEY` is set, with its options; undefined with
+ * neither, and a mailing goes only to the sink. Its settings are its own:
+ * nothing is read from the email adapter's, though both may hold one key.
+ * Resend named without its key is refused, naming the variable.
+ */
+export const getBulkEmailSettings = (): BulkEmailSettings | undefined => {
+  const named = process.env.BULK_EMAIL_ADAPTER?.trim().toLowerCase()
+  const apiKey = trimmed(process.env.BULK_EMAIL_RESEND_API_KEY)
+  if (named !== 'resend' && !apiKey) return undefined
+  if (!apiKey) {
+    throw new Error(
+      'BULK_EMAIL_ADAPTER names resend but BULK_EMAIL_RESEND_API_KEY is not set.',
+    )
+  }
+  return { adapter: 'resend', options: { apiKey } }
+}
+
 /** What the site's text-message gateway is built from, by `SMS_PROVIDER`. */
 export type SmsSettings =
   | { dir: string | undefined; provider: 'sink' }

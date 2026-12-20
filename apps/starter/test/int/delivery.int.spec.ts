@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
  * variable.
  */
 const VARIABLES = [
+  'BULK_EMAIL_ADAPTER',
+  'BULK_EMAIL_RESEND_API_KEY',
   'EMAIL_ADAPTER',
   'EMAIL_FROM_ADDRESS',
   'MAIL_SINK_DIR',
@@ -41,18 +43,30 @@ describe('the delivery adapters', () => {
     expect(delivery.smsAdapter).toBeUndefined()
   })
 
-  it('takes Resend from its key, with the bulk mailer beside it, and refuses it named without one', async () => {
+  it('takes Resend from its key, with no bulk mailer beside it, and refuses it named without one', async () => {
     const delivery = await deliveryWith({ RESEND_API_KEY: 're_1' })
     expect(typeof delivery.emailAdapter).toBe('function')
-    expect(delivery.bulkMailer?.name).toBe('resend')
+    // The bulk mailer has a key of its own, and takes nothing from this one.
+    expect(delivery.bulkMailer).toBeUndefined()
     // An adapter it does not know is ignored, as the report says.
     const unknown = await deliveryWith({
       EMAIL_ADAPTER: 'mailgun',
       RESEND_API_KEY: 're_1',
     })
-    expect(unknown.bulkMailer?.name).toBe('resend')
+    expect(typeof unknown.emailAdapter).toBe('function')
     await expect(deliveryWith({ EMAIL_ADAPTER: 'resend' })).rejects.toThrow(
       'RESEND_API_KEY',
+    )
+  })
+
+  it('builds the bulk mailer from its own key, whatever sends the other mail, and refuses it named without one', async () => {
+    const alone = await deliveryWith({ BULK_EMAIL_RESEND_API_KEY: 're_bulk' })
+    expect(alone.bulkMailer?.name).toBe('resend')
+    expect(alone.emailAdapter).toBeUndefined()
+    await expect(
+      deliveryWith({ BULK_EMAIL_ADAPTER: 'resend', RESEND_API_KEY: 're_1' }),
+    ).rejects.toThrow(
+      'BULK_EMAIL_ADAPTER names resend but BULK_EMAIL_RESEND_API_KEY is not set.',
     )
   })
 
@@ -83,7 +97,7 @@ describe('the delivery adapters', () => {
       secure: true,
       socketTimeout: 15_000,
     })
-    // Nothing batches over SMTP: a mailing needs the sink, or waits.
+    // Nothing batches over SMTP: the bulk mailer is set apart.
     expect(delivery.bulkMailer).toBeUndefined()
     // A port that is not one keeps 587; secure is what is set, else 465's.
     const typo = await deliveryWith({

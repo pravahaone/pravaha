@@ -6,6 +6,7 @@ import { isSmsConfigured } from '@pravahaone/payload-messaging/server'
 import {
   describeEmail,
   describeSms,
+  assertBulkMailerInProduction,
   assertNoMailSinkInProduction,
   assertNoSmsSinkInProduction,
 } from '../../env/messaging'
@@ -18,15 +19,22 @@ import { requirePravahaRegistry } from '../registry'
  * of the boot report, read from the options it resolved and the environment,
  * and the text messages a privacy policy covers where the site's SMS plugin
  * sends them; it throws on a mail or text-message sink in a production
- * build. `pravaha()` calls it once every plugin has
+ * build, and on a site that sends mailings (`mailings`) with no bulk mailer
+ * there. `pravaha()` calls it once every plugin has
  * run, so `config.email` is the site's adapter or none.
  */
-export const registerMessaging = (config: Config): void => {
+export const registerMessaging = (
+  config: Config,
+  { mailings }: { mailings: boolean },
+): void => {
   const resolved = getMessagingOptions(config)
   assertNoMailSinkInProduction(resolved.mail.sink, config.serverURL)
   assertNoSmsSinkInProduction(config.serverURL)
+  if (mailings) {
+    assertBulkMailerInProduction(resolved.mail.bulk, config.serverURL)
+  }
   requirePravahaRegistry(config).describers.push(
-    describeEmail(resolved, { given: Boolean(config.email) }),
+    describeEmail(resolved, { given: Boolean(config.email), mailings }),
     describeSms,
   )
   registerPolicy(config, {

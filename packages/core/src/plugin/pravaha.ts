@@ -571,7 +571,13 @@ const pravahaClosePlugin = definePlugin({
     if (plugins[TRANSLATE_PLUGIN_SLUG]) {
       registerTranslate(initial, off(TRANSLATE_PLUGIN_SLUG))
     }
-    if (plugins[MESSAGING_PLUGIN_SLUG]) registerMessaging(initial)
+    if (plugins[MESSAGING_PLUGIN_SLUG]) {
+      // The subscription module is what sends mailings, unless it is off.
+      const mailings =
+        Boolean(plugins[SUBSCRIPTION_PLUGIN_SLUG]) &&
+        !off(SUBSCRIPTION_PLUGIN_SLUG)
+      registerMessaging(initial, { mailings })
+    }
     // The modules' uploads before the storage is built over them, and content's
     // feature tags once translate and messaging have declared theirs.
     if (plugins[CONTENT_PLUGIN_SLUG]) finalizeContent(initial)

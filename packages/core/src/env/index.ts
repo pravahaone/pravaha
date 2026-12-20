@@ -46,8 +46,10 @@ export {
 } from './storage'
 export { isDatabaseOnThisMachine, postgresArgs } from './database'
 export {
+  getBulkEmailSettings,
   getEmailSettings,
   getSmsSettings,
+  type BulkEmailSettings,
   type EmailSettings,
   type SmsSettings,
 } from './delivery'
