@@ -132,7 +132,10 @@ removes its camera data (EXIF, XMP, IPTC) and writes it over the file the
 browser sent. A document is stored once.
 
 Every upload collection has the storage fields (`prefix` and `_objectKey`)
-whatever the provider. Changing provider needs no schema change.
+whatever the provider. Every site also has the table where Payload records
+an upload under way (`payload_upload_sessions`), which only a bucket that
+takes uploads from the browser writes to. Changing provider needs no schema
+change.
 
 What each collection accepts:
 

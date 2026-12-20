@@ -371,6 +371,7 @@ export interface Config {
     subscribers: Subscriber;
     suppressions: Suppression;
     search: Search;
+    'payload-upload-sessions': PayloadUploadSession;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -463,6 +464,7 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     suppressions: SuppressionsSelect<false> | SuppressionsSelect<true>;
     search: SearchSelect<false> | SearchSelect<true>;
+    'payload-upload-sessions': PayloadUploadSessionsSelect<false> | PayloadUploadSessionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -9954,6 +9956,80 @@ export interface Search {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-upload-sessions".
+ */
+export interface PayloadUploadSession {
+  id: string;
+  status: 'pending' | 'active' | 'completed' | 'failed' | 'cancelled';
+  ownerCollection: string;
+  ownerID: string;
+  collectionSlug: string;
+  operation: 'create' | 'update';
+  targetID?: string | null;
+  reservedFilename?: string | null;
+  reservationKey: string;
+  file:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  storage:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  transfer:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  intent?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  cancelReason?: ('user' | 'expired') | null;
+  documentID?: string | null;
+  expiresAt: string;
+  lastActivityAt: string;
+  finalizingUntil?: string | null;
+  fileReferencesValidUntil?: string | null;
+  storageCompletedAt?: string | null;
+  completedAt?: string | null;
+  cancelledAt?: string | null;
+  cleanupCompletedAt?: string | null;
+  stagingCleanupDueAt?: string | null;
+  stagingCleanupAttempts?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -13086,6 +13162,39 @@ export interface SearchSelect<T extends boolean = true> {
         id?: T;
       };
   authorNames?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-upload-sessions_select".
+ */
+export interface PayloadUploadSessionsSelect<T extends boolean = true> {
+  status?: T;
+  ownerCollection?: T;
+  ownerID?: T;
+  collectionSlug?: T;
+  operation?: T;
+  targetID?: T;
+  reservedFilename?: T;
+  reservationKey?: T;
+  file?: T;
+  storage?: T;
+  transfer?: T;
+  error?: T;
+  intent?: T;
+  cancelReason?: T;
+  documentID?: T;
+  expiresAt?: T;
+  lastActivityAt?: T;
+  finalizingUntil?: T;
+  fileReferencesValidUntil?: T;
+  storageCompletedAt?: T;
+  completedAt?: T;
+  cancelledAt?: T;
+  cleanupCompletedAt?: T;
+  stagingCleanupDueAt?: T;
+  stagingCleanupAttempts?: T;
   updatedAt?: T;
   createdAt?: T;
 }

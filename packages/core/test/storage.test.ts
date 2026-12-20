@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { s3Storage } from '@payloadcms/storage-s3'
 import type { Config } from 'payload'
+import { uploadSessionsCollectionSlug } from 'payload/internal'
 import { fieldAffectsData } from 'payload/shared'
 
 import { getAbsoluteUrl, describeStorage, getStorageSettings } from '../src/env'
@@ -161,11 +162,14 @@ describe('the storage adapter', () => {
     registerUploads(config, { public: ['media'], private: ['user-documents'] })
     const handedOver = withPravahaStorage(config, registry.uploads)
     // One adapter that is off: the fields, so the schema is a bucket's.
+    // The last entry stores nothing: it sees to the upload sessions table.
     expect(handedOver.storage?.map((adapter) => adapter.collections)).toEqual([
       ['media', 'user-documents'],
+      [],
     ])
     const out = await initialized(handedOver)
     for (const collection of out.collections ?? []) {
+      if (!collection.upload) continue
       const names = collection.fields.map((field) =>
         fieldAffectsData(field) ? field.name : '',
       )
@@ -221,6 +225,49 @@ describe('the storage adapter', () => {
     expect(upload('media').modifyResponseHeaders).toBeUndefined()
   })
 
+  it('gives a site on disk the upload sessions collection a bucket brings, closed to everyone', async () => {
+    clearStorageEnv()
+    const config = {
+      collections: [
+        { slug: 'media', fields: [], upload: { staticDir: '/tmp/m' } },
+      ],
+    } as unknown as Config
+    const registry = createRegistry(config, {} as never)
+    registerUploads(config, { public: ['media'] })
+    const out = await initialized(withPravahaStorage(config, registry.uploads))
+    const sessions = out.collections?.filter(
+      ({ slug }) => slug === uploadSessionsCollectionSlug,
+    )
+    expect(sessions).toHaveLength(1)
+    const { access, admin, endpoints, lockDocuments } = sessions![0]!
+    for (const operation of ['create', 'delete', 'read', 'update'] as const) {
+      expect(access?.[operation]?.({} as never), operation).toBe(false)
+    }
+    expect(admin?.hidden).toBe(true)
+    expect(endpoints ?? []).toEqual([])
+    expect(lockDocuments).toBe(false)
+  })
+
+  it('leaves that collection to Payload where a bucket takes segmented uploads', async () => {
+    clearStorageEnv()
+    const config = {
+      collections: [
+        { slug: 'media', fields: [], upload: { staticDir: '/tmp/m' } },
+        { slug: 'user-documents', fields: [], upload: { staticDir: '/tmp/d' } },
+      ],
+    } as unknown as Config
+    const registry = createRegistry(config, {} as never)
+    registerUploads(config, { public: ['media'], private: ['user-documents'] })
+    // The private files stay on disk: one bucket is enough for Payload.
+    const out = await initialized(
+      withPravahaStorage(config, registry.uploads, buckets(true)),
+    )
+    expect(out.collections?.map(({ slug }) => slug)).toEqual([
+      'media',
+      'user-documents',
+    ])
+  })
+
   it("with the site's adapters, cleans each image before the adapter's hook and marks private answers", async () => {
     clearStorageEnv()
     const config = {
@@ -236,6 +283,7 @@ describe('the storage adapter', () => {
     expect(handedOver.storage?.map((adapter) => adapter.collections)).toEqual([
       ['media'],
       ['user-documents'],
+      [],
     ])
     const out = await initialized(handedOver)
     // Both buckets take direct uploads, and each cleans an image before

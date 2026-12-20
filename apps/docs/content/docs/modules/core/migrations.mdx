@@ -26,7 +26,9 @@ It writes nothing when the config still matches. When it does write, the
 migration gets a new timestamped name and the old file is removed, as
 Payload does for its own templates. `pnpm payload migrate:check`, run by
 `pnpm starter check`, fails while a schema change has not been followed by
-a regenerate.
+a regenerate. The starter runs it a second time with a bucket's variables
+set (`check:migrations:bucket`): the one migration has to fit a site that
+keeps its files on disk and a site that keeps them in a bucket.
 
 A database that already ran the earlier file has its tables, so
 `payload migrate` fails on the new one. Rebuild it:

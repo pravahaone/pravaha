@@ -8,6 +8,7 @@ import {
   type RemoveObject,
   type WriteObject,
 } from './clean-uploads'
+import { uploadSessionsEverywhere } from './upload-sessions'
 
 /**
  * A site's file storage: Payload's storage adapters, made
@@ -188,8 +189,9 @@ const markPrivateAnswers = (config: Config, slugs: Set<string>): Config => ({
  * Returns the config with the site's adapters (`storage`) added to Payload's
  * `storage` over every registered upload collection, every private
  * collection's answers kept private, every image cleaned before Payload keeps
- * it, and the storage fields on the collections that stay on disk; throws
- * where that disk is lost at the next deploy.
+ * it, the storage fields on the collections that stay on disk, and the upload
+ * sessions table whichever storage the site has; throws where that disk is
+ * lost at the next deploy.
  *
  * `pravaha()`'s closing plugin calls it once every module has registered its
  * collections. Payload initializes the adapters after every plugin and the
@@ -230,6 +232,7 @@ export const withPravahaStorage = (
           : adapter,
       ),
       ...fieldsOnlyFor(onDisk),
+      uploadSessionsEverywhere,
     ],
   }
 }

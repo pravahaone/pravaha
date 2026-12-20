@@ -43,6 +43,7 @@ const setUp = (drift = false) => {
       },
       migrationDir: dir,
     },
+    config: { typescript: { autoGenerate: true } },
     logger: { error: () => undefined, info: () => undefined },
   } as unknown as Payload
   const run = (command: typeof migrateCheck, args = {}) =>
@@ -55,6 +56,28 @@ const setUp = (drift = false) => {
     } as never)
   return { add, dir, payload, run }
 }
+
+describe('the check of the migrations', () => {
+  it('boots Payload so that it writes no types file', async () => {
+    const { payload, run } = setUp()
+    const written: unknown[] = []
+    await migrateCheck.handler({
+      args: {},
+      getConfig: async () => payload.config,
+      getPayload: async () => {
+        written.push(payload.config.typescript.autoGenerate)
+        return payload
+      },
+      help: () => undefined,
+      isJSON: true,
+    } as never)
+    expect(written).toEqual([false])
+    // Making the migration again is no check: it boots as before.
+    payload.config.typescript.autoGenerate = true
+    await run(migrateRegenerate)
+    expect(payload.config.typescript.autoGenerate).toBe(true)
+  })
+})
 
 describe('the migration baseline', () => {
   it('is cut from the one migration, and regenerating is refused after', async () => {

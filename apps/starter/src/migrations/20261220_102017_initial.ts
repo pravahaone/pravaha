@@ -265,6 +265,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_issues_status" AS ENUM('scheduled', 'sending', 'sent', 'failed');
   CREATE TYPE "public"."enum_subscribers_subscriptions_status" AS ENUM('pending', 'subscribed', 'unsubscribed');
   CREATE TYPE "public"."enum_suppressions_reason" AS ENUM('unsubscribed', 'bounced', 'complained', 'erased', 'manual');
+  CREATE TYPE "public"."enum_payload_upload_sessions_status" AS ENUM('pending', 'active', 'completed', 'failed', 'cancelled');
+  CREATE TYPE "public"."enum_payload_upload_sessions_operation" AS ENUM('create', 'update');
+  CREATE TYPE "public"."enum_payload_upload_sessions_cancel_reason" AS ENUM('user', 'expired');
   CREATE TYPE "public"."enum_payload_jobs_log_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
   CREATE TYPE "public"."enum_payload_jobs_log_state" AS ENUM('failed', 'succeeded');
   CREATE TYPE "public"."enum_payload_jobs_log_parent_task_slug" AS ENUM('inline', 'messagingDeliverEmail', 'messagingDeleteFailedMail', 'profileEraseClosedAccounts', 'profileDeleteExpired', 'profileClaimRecords', 'profileClaimNewRecords', 'paymentSettlePaidReport', 'contentRefreshLegalDocuments', 'contentDeleteExpiredSubmissions', 'publicationGenerateEpub', 'reservationCancelWithEvent', 'reservationClearGuestContact', 'reservationSyncEventTimezones', 'reservationExpireCheckout', 'reservationBookLinkedStay', 'reservationRemindRegistration', 'reservationRemindPayment', 'reservationCancelLapsedStay', 'storeCaptureHold', 'storeRemindStaff', 'storeCancelLapsedOrder', 'storeDeleteAbandonedCheckouts', 'subscriptionSendIssue', 'subscriptionCollectDigests', 'subscriptionScheduleIssue', 'subscriptionDeleteUnconfirmed', 'contentSyncIndexedNames', 'translateContent', 'remindEventSubscribers', 'schedulePublish');
@@ -4551,6 +4554,37 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"locations_id" uuid
   );
   
+  CREATE TABLE "payload_upload_sessions" (
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"status" "enum_payload_upload_sessions_status" NOT NULL,
+  	"owner_collection" varchar NOT NULL,
+  	"owner_i_d" varchar NOT NULL,
+  	"collection_slug" varchar NOT NULL,
+  	"operation" "enum_payload_upload_sessions_operation" NOT NULL,
+  	"target_i_d" varchar,
+  	"reserved_filename" varchar,
+  	"reservation_key" varchar NOT NULL,
+  	"file" jsonb NOT NULL,
+  	"storage" jsonb NOT NULL,
+  	"transfer" jsonb NOT NULL,
+  	"error" jsonb,
+  	"intent" jsonb,
+  	"cancel_reason" "enum_payload_upload_sessions_cancel_reason",
+  	"document_i_d" varchar,
+  	"expires_at" timestamp(3) with time zone NOT NULL,
+  	"last_activity_at" timestamp(3) with time zone NOT NULL,
+  	"finalizing_until" timestamp(3) with time zone,
+  	"file_references_valid_until" timestamp(3) with time zone,
+  	"storage_completed_at" timestamp(3) with time zone,
+  	"completed_at" timestamp(3) with time zone,
+  	"cancelled_at" timestamp(3) with time zone,
+  	"cleanup_completed_at" timestamp(3) with time zone,
+  	"staging_cleanup_due_at" timestamp(3) with time zone,
+  	"staging_cleanup_attempts" numeric,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
   CREATE TABLE "payload_kv" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"key" varchar NOT NULL,
@@ -7217,6 +7251,16 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "search_rels_publications_id_idx" ON "search_rels" USING btree ("publications_id");
   CREATE INDEX "search_rels_publication_entries_id_idx" ON "search_rels" USING btree ("publication_entries_id");
   CREATE INDEX "search_rels_locations_id_idx" ON "search_rels" USING btree ("locations_id");
+  CREATE INDEX "payload_upload_sessions_status_idx" ON "payload_upload_sessions" USING btree ("status");
+  CREATE INDEX "payload_upload_sessions_owner_collection_idx" ON "payload_upload_sessions" USING btree ("owner_collection");
+  CREATE INDEX "payload_upload_sessions_owner_i_d_idx" ON "payload_upload_sessions" USING btree ("owner_i_d");
+  CREATE INDEX "payload_upload_sessions_reserved_filename_idx" ON "payload_upload_sessions" USING btree ("reserved_filename");
+  CREATE UNIQUE INDEX "payload_upload_sessions_reservation_key_idx" ON "payload_upload_sessions" USING btree ("reservation_key");
+  CREATE INDEX "payload_upload_sessions_expires_at_idx" ON "payload_upload_sessions" USING btree ("expires_at");
+  CREATE INDEX "payload_upload_sessions_cleanup_completed_at_idx" ON "payload_upload_sessions" USING btree ("cleanup_completed_at");
+  CREATE INDEX "payload_upload_sessions_staging_cleanup_due_at_idx" ON "payload_upload_sessions" USING btree ("staging_cleanup_due_at");
+  CREATE INDEX "payload_upload_sessions_updated_at_idx" ON "payload_upload_sessions" USING btree ("updated_at");
+  CREATE INDEX "payload_upload_sessions_created_at_idx" ON "payload_upload_sessions" USING btree ("created_at");
   CREATE UNIQUE INDEX "payload_kv_key_idx" ON "payload_kv" USING btree ("key");
   CREATE INDEX "payload_jobs_log_order_idx" ON "payload_jobs_log" USING btree ("_order");
   CREATE INDEX "payload_jobs_log_parent_id_idx" ON "payload_jobs_log" USING btree ("_parent_id");
@@ -7751,6 +7795,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "search" CASCADE;
   DROP TABLE "search_locales" CASCADE;
   DROP TABLE "search_rels" CASCADE;
+  DROP TABLE "payload_upload_sessions" CASCADE;
   DROP TABLE "payload_kv" CASCADE;
   DROP TABLE "payload_jobs_log" CASCADE;
   DROP TABLE "payload_jobs" CASCADE;
@@ -8062,6 +8107,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_issues_status";
   DROP TYPE "public"."enum_subscribers_subscriptions_status";
   DROP TYPE "public"."enum_suppressions_reason";
+  DROP TYPE "public"."enum_payload_upload_sessions_status";
+  DROP TYPE "public"."enum_payload_upload_sessions_operation";
+  DROP TYPE "public"."enum_payload_upload_sessions_cancel_reason";
   DROP TYPE "public"."enum_payload_jobs_log_task_slug";
   DROP TYPE "public"."enum_payload_jobs_log_state";
   DROP TYPE "public"."enum_payload_jobs_log_parent_task_slug";

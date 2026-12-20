@@ -88,6 +88,21 @@ const DRIFT_PROBE = /^\d{8}_\d{6}_drift_\d+\.(json|ts)$/
 const startPayload = (getPayload: CLIRuntime['getPayload']) =>
   getPayload({ disableDBConnect: true, disableOnInit: true })
 
+/**
+ * Boots Payload for a check, which writes nothing. Outside production
+ * Payload writes the types file again as it boots, a moment after the
+ * command has ended; with a bucket's variables that file is not the one
+ * committed, which is generated on disk.
+ */
+const startPayloadForCheck = async ({
+  getConfig,
+  getPayload,
+}: Pick<CLIRuntime, 'getConfig' | 'getPayload'>) => {
+  const config = await getConfig()
+  config.typescript.autoGenerate = false
+  return startPayload(getPayload)
+}
+
 const readBaseline = (dir: string): Baseline | undefined => {
   const file = join(dir, BASELINE)
   if (!existsSync(file)) return undefined
@@ -336,8 +351,8 @@ export const migrateCheck = defineCLICommand({
     'Verify that the migrations match the config; before the baseline, that there is one; after it, that the baseline is unchanged.',
   examples: ['payload migrate:check'],
   input: strictObject({}),
-  handler: async ({ getPayload, isJSON }) => {
-    const payload = await startPayload(getPayload)
+  handler: async ({ getConfig, getPayload, isJSON }) => {
+    const payload = await startPayloadForCheck({ getConfig, getPayload })
     const dir = payload.db.migrationDir
     const migrations = migrationsIn(dir)
     const baseline = readBaseline(dir)

@@ -49,6 +49,7 @@ Deny-by-default access is in `enforce` mode. Roles shipped and off, which grant 
 | `payload-locked-documents` | ---- | ---- | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | CRUD | ---- | CRUD | ---- | CRUD | CRUD | CRUD | CRUD | CRUD | ---- |
 | `payload-migrations` | ---- | ---- | ---- | ---- | ---- | CRUD | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
 | `payload-preferences` | ---- | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | Crud | ---- |
+| `payload-upload-sessions` | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- | ---- |
 | `payment-reports` | ---- | -r-- | -r-- | -r-- | -r-- | -R-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `pending-email-links` | ---- | -r-- | -r-- | -r-- | -r-- | -R-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |
 | `places` | -r-- | -r-- | CRUD | CRud | -r-- | CRUD | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | -r-- | ---- |

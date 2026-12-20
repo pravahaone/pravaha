@@ -8,11 +8,12 @@
   "scripts": {
     "apple:client-secret": "node scripts/generate-apple-client-secret.mjs",
     "build": "node scripts/copy-maplibre-worker.mjs && rm -rf .next/cache/fetch-cache && cross-env NODE_OPTIONS=--no-deprecation payload build",
-    "check": "pnpm run check:types && pnpm run check:types:generated && pnpm run check:fonts && pnpm run check:rtl && pnpm run check:locales && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations",
+    "check": "pnpm run check:types && pnpm run check:types:generated && pnpm run check:fonts && pnpm run check:rtl && pnpm run check:locales && pnpm run check:routes && pnpm run check:access && pnpm run check:migrations && pnpm run check:migrations:bucket",
     "check:access": "pnpm run payload access:check",
     "check:fonts": "node scripts/check-font-literals.mjs",
     "check:locales": "pnpm run payload locales:check",
     "check:migrations": "pnpm run payload migrate:check",
+    "check:migrations:bucket": "cross-env STORAGE_PROVIDER=s3 S3_ENDPOINT=http://127.0.0.1:9 S3_ACCESS_KEY_ID=stand-in S3_SECRET_ACCESS_KEY=stand-in S3_PUBLIC_BUCKET=stand-in-assets S3_PRIVATE_BUCKET=stand-in-private pnpm run payload migrate:check",
     "check:routes": "pnpm run payload routes:check --dir \"src/app/(frontend)/[locale],src/app/(auth)/[locale]\"",
     "check:rtl": "node scripts/check-logical-properties.mjs",
     "check:types": "rm -rf .next/types .next/dev/types && cross-env NODE_OPTIONS=--no-deprecation next typegen && tsc --noEmit",

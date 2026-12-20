@@ -345,6 +345,8 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
         'payload-jobs': { always: true, kind: 'staff' },
         'payload-kv': { always: true, kind: 'staff' },
         'payload-migrations': { always: true, kind: 'staff' },
+        // Closed by Payload to everyone; its upload endpoints write past it.
+        'payload-upload-sessions': { always: true, kind: 'staff' },
       },
       globals: { 'payload-jobs-stats': { always: true, kind: 'staff' } },
     })
