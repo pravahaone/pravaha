@@ -96,12 +96,12 @@ once.
 
 ## Turn off the mail sink
 
-`MAIL_SINK_DIR` writes a copy of every email to disk, sign-in links and codes
+`EMAIL_SINK_DIR` writes a copy of every email to disk, sign-in links and codes
 included. It is for development: `.env.example` has it commented out, and
 the boot report warns whenever it is set.
 
 <Callout type="warn">
-  A production build refuses to start with `MAIL_SINK_DIR` set, unless the
+  A production build refuses to start with `EMAIL_SINK_DIR` set, unless the
   site's address is `localhost`, as in the end-to-end tests. Leave it out of
   every deployed environment.
 </Callout>

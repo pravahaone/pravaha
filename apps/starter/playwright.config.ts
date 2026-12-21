@@ -13,7 +13,7 @@ loadEnv()
 // The app writes every auth email to this directory for the specs to read;
 // defaulted so a run needs no setup. A reused server keeps the environment
 // it started with, so a spec that finds no sink skips and names the fix.
-process.env.MAIL_SINK_DIR ??= '.mail-sink'
+process.env.EMAIL_SINK_DIR ??= '.email-sink'
 // `sink` selects the SMS gateway that writes every text to `SMS_SINK_DIR`; unset, the app has none and the phone specs skip.
 process.env.SMS_PROVIDER ??= 'sink'
 process.env.SMS_SINK_DIR ??= '.sms-sink'
@@ -181,7 +181,7 @@ export default defineConfig({
       // entity's signature can be saved; the run's database is made fresh.
       FIELD_ENCRYPTION_KEYS:
         process.env.FIELD_ENCRYPTION_KEYS || randomBytes(32).toString('hex'),
-      MAIL_SINK_DIR: process.env.MAIL_SINK_DIR ?? '.mail-sink',
+      EMAIL_SINK_DIR: process.env.EMAIL_SINK_DIR ?? '.email-sink',
       SMS_PROVIDER: process.env.SMS_PROVIDER ?? 'sink',
       SMS_SINK_DIR: process.env.SMS_SINK_DIR ?? '.sms-sink',
       // Cloudflare's always-passing test secret, so the endpoints behind the

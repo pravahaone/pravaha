@@ -51,7 +51,7 @@ const unsubscribeAllIn = (text: string): string =>
  * records none, the issue reaches the subscriber as a rendered message
  * with a working unsubscribe link, sending again is a staff action with a
  * reason that no author is offered, and the unsubscribe link ends it.
- * Without `MAIL_SINK_DIR` there is no bulk transport to observe, so the
+ * Without `EMAIL_SINK_DIR` there is no bulk transport to observe, so the
  * suite skips rather than asserting on nothing.
  */
 
@@ -80,7 +80,7 @@ test.describe('newsletter', () => {
   test.beforeAll(async () => {
     test.skip(
       !mailSink.dir(),
-      'MAIL_SINK_DIR is unset: set it and restart the server. A skip is not a pass.',
+      'EMAIL_SINK_DIR is unset: set it and restart the server. A skip is not a pass.',
     )
     payload = await getPayloadClient()
 

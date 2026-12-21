@@ -269,7 +269,7 @@ describe('the scaffold', () => {
       'postgres://postgres:<password>@127.0.0.1:5432/scaffolded',
     )
     // The mail sink is the developer's to turn on.
-    expect(env).toContain('# MAIL_SINK_DIR=.mail-sink')
+    expect(env).toContain('# EMAIL_SINK_DIR=.email-sink')
     const secrets = [
       'BETTER_AUTH_SECRET',
       'CRON_SECRET',
@@ -520,6 +520,16 @@ describe('the scaffold', () => {
       'utf8',
     )
     expect(located).toContain('postalAddress: getOrganizationIdentity')
+  })
+
+  it("keeps the development sinks' files out of git", () => {
+    const ignored = readFileSync(
+      join(scaffolded([]).target, '.gitignore'),
+      'utf8',
+    ).split('\n')
+    expect(ignored).toContain('.email-sink/')
+    expect(ignored).toContain('.sms-sink/')
+    expect(ignored).not.toContain('.mail-sink/')
   })
 
   it("keeps uploads, the infra's local state and build info out of git", () => {

@@ -490,7 +490,7 @@ const visit = async (site) => {
     200,
     post({ acceptedTerms: true, email, name: 'First Owner', password }),
   )
-  const link = await readMailedLink(join(site, '.mail-sink'), email)
+  const link = await readMailedLink(join(site, '.email-sink'), email)
   await expectStatus(visitor, `${link.pathname}${link.search}`, 200)
   await expectStatus(
     visitor,
@@ -561,7 +561,7 @@ try {
 
   const env = {
     ...OUTSIDE,
-    MAIL_SINK_DIR: join(site, '.mail-sink'),
+    EMAIL_SINK_DIR: join(site, '.email-sink'),
     NEXT_PUBLIC_SERVER_URL: SITE,
   }
   const [install, ...steps] = NEXT_STEPS

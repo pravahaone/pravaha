@@ -4,7 +4,7 @@ description: "What a site changes to move from 0.2.0 to 0.3.0: built-in kinds, t
 ---
 
 Version 0.3.0 renames exported names, fields, options and a collection,
-four environment variables, eight stored job names and one command. A site
+five environment variables, eight stored job names and one command. A site
 that upgrades changes its imports, its config and its environment as this
 page lists.
 The upgrade's SQL is not published yet. Once it is, run it with
@@ -82,6 +82,11 @@ variables. See [Reservation](/docs/modules/reservation).
 | `BOOKING_REMINDER_HOURS_BEFORE`            | `RESERVATION_REMINDER_HOURS_BEFORE`         |
 | `BOOKING_LARGEST_PARTY`                    | `RESERVATION_LARGEST_PARTY`                 |
 | `BOOKING_CHECK_IN_OPENS_MINUTES_BEFORE`    | `RESERVATION_CHECK_IN_OPENS_MINUTES_BEFORE` |
+
+The development mail sink's variable is renamed from `MAIL_SINK_DIR` to
+`EMAIL_SINK_DIR`, and its usual folder from `.mail-sink` to `.email-sink`.
+A site that sets the old name on its own machine sets the new one, and
+deletes the old folder: no ignore list names it now.
 
 ## Renamed collection, fields and options
 

@@ -682,14 +682,14 @@ export class AuthFixtures {
 }
 
 /**
- * Read auth emails out of the mail sink: with `MAIL_SINK_DIR` set the app
+ * Read auth emails out of the mail sink: with `EMAIL_SINK_DIR` set the app
  * writes every auth email to disk, so a link or code sent by mail is a
  * directory read.
  */
 export const mailSink = {
   /** Where the app is writing, or `undefined` when the sink is off. */
   dir(): string | undefined {
-    const raw = process.env.MAIL_SINK_DIR?.trim()
+    const raw = process.env.EMAIL_SINK_DIR?.trim()
     return raw ? raw : undefined
   },
 
@@ -708,7 +708,7 @@ export const mailSink = {
 
     if (!dir) {
       throw new Error(
-        'MAIL_SINK_DIR is not set in this process: the sink reader cannot run.',
+        'EMAIL_SINK_DIR is not set in this process: the sink reader cannot run.',
       )
     }
 
@@ -727,7 +727,7 @@ export const mailSink = {
     throw new Error(
       `No auth email for ${to}${after ? ` newer than ${after}` : ''} appeared in ${dir} within ${timeoutMs}ms.\n` +
         '⚠️ If the dev server was ALREADY RUNNING when the suite started, it was ' +
-        'reused (reuseExistingServer) and does not have MAIL_SINK_DIR set. Restart it ' +
+        'reused (reuseExistingServer) and does not have EMAIL_SINK_DIR set. Restart it ' +
         'with the variable, or let Playwright start it.',
     )
   },

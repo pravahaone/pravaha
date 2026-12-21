@@ -43,9 +43,9 @@ pnpm starter dev
 The site runs at <http://localhost:3000> and the admin panel at `/admin`.
 To make yourself the superuser:
 
-1. Set `MAIL_SINK_DIR=.mail-sink` in `apps/starter/.env.local` and restart.
+1. Set `EMAIL_SINK_DIR=.email-sink` in `apps/starter/.env.local` and restart.
 2. Sign up on the site, and open the verification link from the newest
-   file in `apps/starter/.mail-sink`.
+   file in `apps/starter/.email-sink`.
 3. Grant the role:
 
    ```shell

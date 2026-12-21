@@ -17,7 +17,7 @@ const SMTP_PASS_VAR = 'SMTP_PASS'
 const SMTP_SECURE_VAR = 'SMTP_SECURE'
 const EMAIL_FROM_ADDRESS_VAR = 'EMAIL_FROM_ADDRESS'
 const EMAIL_FROM_NAME_VAR = 'EMAIL_FROM_NAME'
-const MAIL_SINK_VAR = 'MAIL_SINK_DIR'
+const EMAIL_SINK_VAR = 'EMAIL_SINK_DIR'
 const BULK_EMAIL_ADAPTER_VAR = 'BULK_EMAIL_ADAPTER'
 const BULK_EMAIL_RESEND_API_KEY_VAR = 'BULK_EMAIL_RESEND_API_KEY'
 const SMS_PROVIDER_VAR = 'SMS_PROVIDER'
@@ -151,7 +151,7 @@ export const describeEmail =
           (site.identity ? '(the site name)' : "(the adapter's default)")),
     })
     entries.push({
-      envVar: MAIL_SINK_VAR,
+      envVar: EMAIL_SINK_VAR,
       name: 'mail sink',
       source: mail.sink ? 'env' : 'default',
       value: mail.sink ?? 'off',
@@ -190,7 +190,7 @@ export const describeEmail =
     }
     if (mail.sink) {
       warnings.push({
-        envVar: MAIL_SINK_VAR,
+        envVar: EMAIL_SINK_VAR,
         message:
           'Outbound email is being WRITTEN TO DISK: verification links, magic-link URLs and OTP codes are live credentials. Development only.',
       })
@@ -209,7 +209,7 @@ export const describeEmail =
         SMTP_SECURE_VAR,
         EMAIL_FROM_ADDRESS_VAR,
         EMAIL_FROM_NAME_VAR,
-        MAIL_SINK_VAR,
+        EMAIL_SINK_VAR,
         BULK_EMAIL_ADAPTER_VAR,
         BULK_EMAIL_RESEND_API_KEY_VAR,
       ],
@@ -319,7 +319,7 @@ export const assertNoMailSinkInProduction = (
 ): void => {
   if (!sink || !isDeployedBuild(serverURL)) return
   throw new Error(
-    `${MAIL_SINK_VAR} (the messaging plugin's mail.sink) is set in a production build whose serverURL (${serverURL || 'unset'}) is not localhost. It writes every sign-in link and code to disk; unset it.`,
+    `${EMAIL_SINK_VAR} (the messaging plugin's mail.sink) is set in a production build whose serverURL (${serverURL || 'unset'}) is not localhost. It writes every sign-in link and code to disk; unset it.`,
   )
 }
 

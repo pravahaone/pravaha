@@ -65,12 +65,12 @@ describe('the boot report on messaging', () => {
 
   it('names the adapter, the sender’s source, the sink and the gateway, and warns of what writes to disk', async () => {
     const env = {
-      MAIL_SINK_DIR: '.mail-sink',
+      EMAIL_SINK_DIR: '.email-sink',
       RESEND_API_KEY: 're_1',
       SMS_PROVIDER: 'sink',
     }
     const resolved = await resolvedFrom({
-      mail: { bulk: resendBulk({ apiKey: 're_1' }), sink: '.mail-sink' },
+      mail: { bulk: resendBulk({ apiKey: 're_1' }), sink: '.email-sink' },
     })
     const email = describeEmail(resolved, { given: true, mailings: false })(env)
     expect(email.domain).toBe('email')
@@ -81,7 +81,7 @@ describe('the boot report on messaging', () => {
       email.entries.find((entry) => entry.name === 'bulk mailer')?.value,
     ).toBe('resend')
     expect(email.warnings.map((warning) => warning.envVar)).toEqual([
-      'MAIL_SINK_DIR',
+      'EMAIL_SINK_DIR',
     ])
     const sms = describeSms(env)
     expect(sms.entries.find((entry) => entry.name === 'provider')?.value).toBe(
@@ -153,13 +153,13 @@ describe('the mail sink', () => {
     vi.stubEnv('NODE_ENV', 'production')
     try {
       expect(() =>
-        assertNoMailSinkInProduction('.mail-sink', 'https://example.com'),
-      ).toThrow(/MAIL_SINK_DIR/)
-      expect(() => assertNoMailSinkInProduction('.mail-sink', '')).toThrow(
-        /MAIL_SINK_DIR/,
+        assertNoMailSinkInProduction('.email-sink', 'https://example.com'),
+      ).toThrow(/EMAIL_SINK_DIR/)
+      expect(() => assertNoMailSinkInProduction('.email-sink', '')).toThrow(
+        /EMAIL_SINK_DIR/,
       )
       expect(() =>
-        assertNoMailSinkInProduction('.mail-sink', 'http://localhost:3000'),
+        assertNoMailSinkInProduction('.email-sink', 'http://localhost:3000'),
       ).not.toThrow()
       expect(() =>
         assertNoMailSinkInProduction(undefined, 'https://example.com'),
@@ -168,7 +168,7 @@ describe('the mail sink', () => {
       vi.unstubAllEnvs()
     }
     expect(() =>
-      assertNoMailSinkInProduction('.mail-sink', 'https://example.com'),
+      assertNoMailSinkInProduction('.email-sink', 'https://example.com'),
     ).not.toThrow()
   })
 })
@@ -226,12 +226,12 @@ describe('a site that sends mailings', () => {
       describeEmail(bare, { given: true, mailings: false })({}).warnings,
     ).toEqual([])
     // The sink stands in, and so does a bulk mailer.
-    const sunk = await resolvedFrom({ mail: { sink: '.mail-sink' } })
+    const sunk = await resolvedFrom({ mail: { sink: '.email-sink' } })
     expect(
       describeEmail(sunk, { given: true, mailings: true })({}).warnings.map(
         (warning) => warning.envVar,
       ),
-    ).toEqual(['MAIL_SINK_DIR'])
+    ).toEqual(['EMAIL_SINK_DIR'])
     const set = await resolvedFrom({
       mail: { bulk: resendBulk({ apiKey: 're_bulk' }) },
     })

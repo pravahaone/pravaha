@@ -11,7 +11,7 @@ const VARIABLES = [
   'BULK_EMAIL_ADAPTER',
   'BULK_EMAIL_RESEND_API_KEY',
   'EMAIL_ADAPTER',
-  'MAIL_SINK_DIR',
+  'EMAIL_SINK_DIR',
   'RESEND_API_KEY',
   // What else a production build refuses, or reads the site's address from.
   'SMS_PROVIDER',

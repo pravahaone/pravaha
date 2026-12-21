@@ -246,7 +246,7 @@ export default buildConfig({
           address: process.env.EMAIL_FROM_ADDRESS,
           name: process.env.EMAIL_FROM_NAME,
         },
-        sink: process.env.MAIL_SINK_DIR,
+        sink: process.env.EMAIL_SINK_DIR,
       },
       site: mailSite(config),
     }),

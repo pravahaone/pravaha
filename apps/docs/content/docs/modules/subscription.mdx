@@ -85,8 +85,8 @@ plugin's `getOrganizationIdentity` as `postalAddress`.
 
 | Variable                                | What it sets                                                                                       |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `BULK_EMAIL_RESEND_API_KEY`             | The bulk mailer, which sends every issue. Without it a production build refuses to start. In development issues go to `MAIL_SINK_DIR`; with neither, every send fails |
-| `MAIL_SINK_DIR`                         | Writes each email to disk instead. Refused in a production build whose server URL is not localhost |
+| `BULK_EMAIL_RESEND_API_KEY`             | The bulk mailer, which sends every issue. Without it a production build refuses to start. In development issues go to `EMAIL_SINK_DIR`; with neither, every send fails |
+| `EMAIL_SINK_DIR`                        | Writes each email to disk instead. Refused in a production build whose server URL is not localhost |
 | `RESEND_WEBHOOK_SECRET`                 | `webhook.secret`                                                                                   |
 | `EMAIL_FROM_ADDRESS`, `EMAIL_FROM_NAME` | The sender. Unset, `site.contactEmail` and the `site-identity` global's site name. With neither, a send fails |
 | `EMAIL_REPLY_TO`                        | `replyTo`                                                                                          |

@@ -133,7 +133,7 @@ test.describe('email addresses on the account page', () => {
   test.beforeAll(() => {
     test.skip(
       !mailSink.dir(),
-      'MAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
+      'EMAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
     )
   })
 

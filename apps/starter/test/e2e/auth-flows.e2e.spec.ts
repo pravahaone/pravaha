@@ -11,7 +11,7 @@ import { stubTurnstile } from './fixtures/turnstile'
 
 /**
  * The email-borne auth flows: address verification, magic-link sign-in and
- * emailed OTP. With `MAIL_SINK_DIR` set the app writes every auth email to
+ * emailed OTP. With `EMAIL_SINK_DIR` set the app writes every auth email to
  * disk, so these read the real token out of the real message and follow it,
  * with none of the fixture's bypass.
  *
@@ -36,7 +36,7 @@ test.describe('email-borne auth flows', () => {
     // needs it to write.
     test.skip(
       !mailSink.dir(),
-      '⚠️ MAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
+      '⚠️ EMAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
     )
   })
 

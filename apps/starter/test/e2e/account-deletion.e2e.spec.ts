@@ -59,10 +59,10 @@ test.describe('self-service account closure', () => {
 
   test.beforeAll(() => {
     // As in `auth-flows.e2e.spec.ts`: a reused dev server may lack
-    // `MAIL_SINK_DIR`. A skip is not a pass.
+    // `EMAIL_SINK_DIR`. A skip is not a pass.
     test.skip(
       !mailSink.dir(),
-      '⚠️ MAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
+      '⚠️ EMAIL_SINK_DIR is unset: set it and restart the dev server. A skip is not a pass.',
     )
   })
 

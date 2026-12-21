@@ -293,9 +293,9 @@ ${enter}  pnpm install
   ${pnpm} payload migrate
   ${pnpm} dev
 
-Then uncomment MAIL_SINK_DIR in .env.local (or set up a mail provider),
+Then uncomment EMAIL_SINK_DIR in .env.local (or set up a mail provider),
 sign up on the site, open the verification link from the newest file in
-.mail-sink, and make that account the superuser:
+.email-sink, and make that account the superuser:
   ${pnpm} payload users:grant-role you@example.org core:superuser
 The staff panel (/admin) has no first-account form: accounts are the site's.
 A production build (build, then start) opens /admin to that account only

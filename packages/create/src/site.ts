@@ -164,7 +164,7 @@ export const buildPayloadConfigFile = (
   ).filter(has)
   const plugins = [
     `...pravaha(config, { media: { ${staticDir('public/media')} }, storage }),`,
-    `messagingPlugin({ mail: { afterResponse: after, bulk: bulkMailer, sender: { address: process.env.EMAIL_FROM_ADDRESS, name: process.env.EMAIL_FROM_NAME }, sink: process.env.MAIL_SINK_DIR }, site: mailSite(config) }),`,
+    `messagingPlugin({ mail: { afterResponse: after, bulk: bulkMailer, sender: { address: process.env.EMAIL_FROM_ADDRESS, name: process.env.EMAIL_FROM_NAME }, sink: process.env.EMAIL_SINK_DIR }, site: mailSite(config) }),`,
     // No SMS plugin without a gateway, so the account page says texts are off;
     // no log, which would hold every code sent.
     '...(smsAdapter ? [smsPlugin({ adapter: smsAdapter, collections: { logs: false }, widgets: false })] : []),',

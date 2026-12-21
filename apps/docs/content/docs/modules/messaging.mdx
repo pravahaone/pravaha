@@ -65,7 +65,7 @@ export default buildConfig({
           address: process.env.EMAIL_FROM_ADDRESS,
           name: process.env.EMAIL_FROM_NAME,
         },
-        sink: process.env.MAIL_SINK_DIR,
+        sink: process.env.EMAIL_SINK_DIR,
       },
       site: mailSite(config),
     }),
@@ -116,7 +116,7 @@ environment variables, read by core (`getEmailSettings()`,
 for `src/adapters/delivery.ts`. They are
 listed on [Email and text messages](/docs/deployment/email).
 `EMAIL_FROM_ADDRESS` and `EMAIL_FROM_NAME` become `mail.sender`,
-`MAIL_SINK_DIR` becomes `mail.sink`, and `BULK_EMAIL_RESEND_API_KEY`
+`EMAIL_SINK_DIR` becomes `mail.sink`, and `BULK_EMAIL_RESEND_API_KEY`
 becomes `mail.bulk`.
 
 The boot report's `email` and `sms` sections say what was read, never a
@@ -125,7 +125,7 @@ key.
 <Callout type="error">
   The mail sink writes every sign-in link and code to disk, and the
   text-message sink every code. A production build refuses to start with
-  `MAIL_SINK_DIR` set or `SMS_PROVIDER=sink`, unless `serverURL` is
+  `EMAIL_SINK_DIR` set or `SMS_PROVIDER=sink`, unless `serverURL` is
   `localhost`, as for an end-to-end test run. Leave both unset in
   production.
 </Callout>

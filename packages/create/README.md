@@ -68,8 +68,8 @@ workspace, from the root with `pnpm --filter <name>`):
 4. `payload migrate:regenerate`, then `payload migrate`. After each schema
    change until the baseline, run `migrate:regenerate` again and then
    `payload migrate:fresh`, which empties the database.
-5. Start the site, uncomment `MAIL_SINK_DIR` in `.env.local`, sign up, and
-   open the verification link from the newest file in `.mail-sink`.
+5. Start the site, uncomment `EMAIL_SINK_DIR` in `.env.local`, sign up, and
+   open the verification link from the newest file in `.email-sink`.
 6. `payload users:grant-role <you> core:superuser`. The admin panel has no
    first-account form, since accounts are the site's. In a production
    build, that account opens `/admin` only once it has turned on two-step

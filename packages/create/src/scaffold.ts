@@ -263,7 +263,7 @@ export const scaffold = ({
       databaseUrl: plan.databaseUrl ?? getDatabaseUrl(plan.site.name),
     }),
     '.gitignore':
-      '.next/\nnode_modules/\nnext-env.d.ts\n*.tsbuildinfo\npublic/maplibre/\npublic/media/\nalbum-photos/\npublication-files/\nprivate-uploads/\n.mail-sink/\n.sms-sink/\n.env\n.env*.local\n.terraform/\n*.tfstate\n*.tfstate.*\n*.tfplan\n',
+      '.next/\nnode_modules/\nnext-env.d.ts\n*.tsbuildinfo\npublic/maplibre/\npublic/media/\nalbum-photos/\npublication-files/\nprivate-uploads/\n.email-sink/\n.sms-sink/\n.env\n.env*.local\n.terraform/\n*.tfstate\n*.tfstate.*\n*.tfplan\n',
     'package.json': buildPackageJsonFile(
       installed,
       plan.site,

@@ -262,7 +262,7 @@ jobs:
       # the phone specs read them; without them those specs skip and the skip
       # guard fails the run. The files hold working sign-in links, so a sink is
       # never set in a site.
-      MAIL_SINK_DIR: .mail-sink
+      EMAIL_SINK_DIR: .email-sink
       SMS_PROVIDER: sink
       SMS_SINK_DIR: .sms-sink
       # The `stripe` e2e project runs where all three keys are: CI's own
