@@ -53,7 +53,9 @@ describe('the page a verification mail opens', () => {
       token: 'a.b.c',
     })
 
-    expect(html).toContain('An account was just created with pat@example.test.')
+    expect(html).toContain(
+      'The account with pat@example.test is waiting for this address to be confirmed.',
+    )
     expect(html).toContain(
       'Earlier donations, registrations and orders made with it will appear in that account.',
     )

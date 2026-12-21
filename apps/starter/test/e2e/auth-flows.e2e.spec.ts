@@ -134,7 +134,9 @@ test.describe('email-borne auth flows', () => {
     await page.goto(link)
     await expect(page).toHaveURL(/\/es\/auth\/verify-email\?token=/)
     await expect(
-      page.getByText(`Se acaba de crear una cuenta con ${email}.`),
+      page.getByText(
+        `La cuenta con ${email} espera a que se confirme esta dirección.`,
+      ),
     ).toBeVisible()
     // A press before the page hydrates is dropped: pressed until it leaves.
     await expect(async () => {

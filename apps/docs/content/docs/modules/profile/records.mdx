@@ -135,8 +135,10 @@ as a guest's booking, is not in the file.
 
 Staff with `profile.memorializeUsers` memorialize an account with
 `POST /api/users/:id/memorialize`. It sets `memorializedAt`, ends the
-person's roles, deletes their sessions and blocks sign-in. The history
-stays, and the journal records it.
+person's roles, deletes their sessions and blocks sign-in. A sign-in link,
+a code or a password reset asked for the address is answered as for any
+account, and nothing is mailed. The history stays, and the journal records
+it.
 
 To move records from one live account to another without touching either
 account, use `POST /api/users/:id/reassign-records`
