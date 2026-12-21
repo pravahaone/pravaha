@@ -30,8 +30,10 @@ its package.
 
 Three upload collections are private: a member's documents
 (`user-documents`), album photos (`album-photos`) and publication files
-(`publication-files`). A site with the profile, content or publication
-plugin therefore needs a private bucket, which only `s3` offers.
+(`publication-files`). Where a site has the store's spreadsheets, their
+files (`exports` and `imports`) are private too. A site with the profile,
+content or publication plugin therefore needs a private bucket, which only
+`s3` offers.
 
 A production build on Vercel refuses to build or start while any upload
 collection would keep its files on disk, since the next release would
