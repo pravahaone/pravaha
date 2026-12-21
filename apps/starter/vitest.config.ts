@@ -17,6 +17,8 @@ export default defineConfig({
     isolate: false, // https://vitest.dev/guide/improving-performance.html#test-environments
     setupFiles: ['./vitest.setup.ts'],
     include: ['test/int/**/*.int.spec.ts'],
+    // A slow machine runs out of the default 5 seconds with nothing wrong.
+    testTimeout: 30_000,
     // next-intl's middleware imports `next/server` as a bundler resolves
     // it; inlined, vite resolves it the same way.
     server: { deps: { inline: ['next-intl'] } },

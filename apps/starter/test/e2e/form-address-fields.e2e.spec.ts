@@ -7,7 +7,7 @@ import {
   uniqueSlug,
 } from './fixtures/content'
 import { expect, test } from './fixtures/test'
-import { stubTurnstile } from './fixtures/turnstile'
+import { stubTurnstile, turnstileIssued } from './fixtures/turnstile'
 
 /**
  * A form an editor builds with a country and a state: the countries are
@@ -87,6 +87,7 @@ test.describe('a form’s country and state', () => {
         status: 201,
       })
     })
+    await turnstileIssued(page)
     await page.getByRole('button', { name: 'Send' }).click()
     await expect.poll(() => body).not.toBe('')
     const { submissionData } = JSON.parse(body) as {

@@ -99,8 +99,14 @@ const payload = await getPayload({ config: configPromise })
 
 describe('a database that holds accounts the seed did not make', () => {
   const email = `someone-${Date.now()}@real.tld`
+  const slug = `seed-guard-${Date.now()}`
 
   afterAll(async () => {
+    await payload.delete({
+      collection: 'pages',
+      overrideAccess: true,
+      where: { slug: { equals: slug } },
+    })
     await payload.delete({
       collection: 'users',
       overrideAccess: true,
@@ -123,15 +129,33 @@ describe('a database that holds accounts the seed did not make', () => {
         },
         overrideAccess: true,
       })
+      // A page of this test's own, which a seed would clear. The number of
+      // pages is not held: other files make pages while this one runs.
+      const page = await payload.create({
+        collection: 'pages',
+        data: {
+          _status: 'published',
+          hero: { type: 'none' },
+          layout: [{ blockType: 'content', columns: [] }],
+          slug,
+          title: 'Seed guard',
+        },
+        draft: false,
+        overrideAccess: true,
+      })
       vi.stubEnv('PRAVAHA_ALLOW_SEED', '')
-      const before = await payload.count({ collection: 'pages' })
       await expect(
         seedCommand.handler({
           getPayload: async () => payload,
           input: {},
         } as never),
       ).rejects.toThrow(/PRAVAHA_ALLOW_SEED=wipe-and-seed/)
-      expect(await payload.count({ collection: 'pages' })).toEqual(before)
+      expect(
+        await payload.count({
+          collection: 'pages',
+          where: { id: { equals: page.id } },
+        }),
+      ).toEqual({ totalDocs: 1 })
       vi.unstubAllEnvs()
     },
   )

@@ -33,6 +33,9 @@ const endpoint = (path: string, method: string) =>
     (each) => each.path === path && each.method === method,
   )!.handler
 
+/** The site's address, as the config has it and the challenge names it. */
+const siteUrl = () => payload.config.serverURL
+
 /** A JSON-RPC call to `/api/mcp`, as an agent sends one. */
 const call = async (
   token: null | string,
@@ -45,7 +48,7 @@ const call = async (
     'mcp-protocol-version': '2025-06-18',
   }
   if (token) headers.authorization = `Bearer ${token}`
-  const request = new Request('http://localhost:3000/api/mcp', {
+  const request = new Request(`${siteUrl()}/api/mcp`, {
     body: JSON.stringify({ id: ++n, jsonrpc: '2.0', method, params }),
     headers,
     method: 'POST',
@@ -169,8 +172,8 @@ describe('an agent signed in as its person', () => {
   it('is challenged without a token, as OAuth clients expect', async () => {
     const { challenge, status } = await call(null, 'tools/list')
     expect(status).toBe(401)
-    expect(challenge).toMatch(
-      /resource_metadata="http:\/\/localhost:3000\/api\/mcp\/oauth-protected-resource"/,
+    expect(challenge).toContain(
+      `resource_metadata="${siteUrl()}/api/mcp/oauth-protected-resource"`,
     )
   })
 

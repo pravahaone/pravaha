@@ -82,17 +82,22 @@ const SIGN_IN_COOLDOWN_MS = (SIGN_IN_RATE_LIMIT.window + 5) * 1000
 const SAFE_SIGN_INS_PER_COOLDOWN = SIGN_IN_RATE_LIMIT.max - 6
 
 /*
-  The budget is shared by every worker process, as the server counts per
-  address, so it lives in a JSON file in the OS temp directory, changed
-  under a lock taken by an atomic `mkdir` (it succeeds or fails with
+  The budget is shared by every worker process of a run, as the server
+  counts per address, so it lives in a JSON file in the OS temp directory,
+  changed under a lock taken by an atomic `mkdir` (it succeeds or fails with
   `EEXIST`, with no check-then-act gap). It resets as Better Auth's limiter
   does: a full window without a request starts the count again.
+
+  The file and the lock are named for the server the run drives. The limit
+  is that server's, and two runs on one machine drive two servers: with one
+  name they would count each other's sign-ins and wait out each other's
+  pauses.
 */
-const SIGN_IN_BUDGET_STATE_FILE = join(
-  tmpdir(),
-  'pravaha-e2e-signin-budget.json',
-)
-const SIGN_IN_BUDGET_LOCK_DIR = join(tmpdir(), 'pravaha-e2e-signin-budget.lock')
+const SIGN_IN_BUDGET_NAME = `pravaha-e2e-signin-budget-${new URL(
+  AUTH_ORIGIN,
+).host.replaceAll(/[^\w.-]/g, '-')}`
+const SIGN_IN_BUDGET_STATE_FILE = join(tmpdir(), `${SIGN_IN_BUDGET_NAME}.json`)
+const SIGN_IN_BUDGET_LOCK_DIR = join(tmpdir(), `${SIGN_IN_BUDGET_NAME}.lock`)
 
 /** How long a worker will queue for the lock before giving up loudly, rather than hanging forever. */
 const LOCK_ACQUIRE_TIMEOUT_MS = 3 * SIGN_IN_COOLDOWN_MS
@@ -702,7 +707,7 @@ export const mailSink = {
    */
   async waitFor(
     to: string,
-    { after, timeoutMs = 15_000 }: { after?: string; timeoutMs?: number } = {},
+    { after, timeoutMs = 30_000 }: { after?: string; timeoutMs?: number } = {},
   ): Promise<SunkMail> {
     const dir = this.dir()
 

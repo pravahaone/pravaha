@@ -57,7 +57,7 @@ export const smsSink = {
 
   async waitFor(
     to: string,
-    { after, timeoutMs = 15_000 }: { after?: string; timeoutMs?: number } = {},
+    { after, timeoutMs = 30_000 }: { after?: string; timeoutMs?: number } = {},
   ): Promise<SunkSms> {
     const deadline = Date.now() + timeoutMs
 

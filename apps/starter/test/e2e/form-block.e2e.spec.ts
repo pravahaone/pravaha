@@ -5,7 +5,7 @@ import {
   uniqueSlug,
 } from './fixtures/content'
 import { expect, test } from './fixtures/test'
-import { stubTurnstile } from './fixtures/turnstile'
+import { stubTurnstile, turnstileIssued } from './fixtures/turnstile'
 
 /**
  * A form an editor builds is the one thing on the site a stranger writes
@@ -80,6 +80,7 @@ test.describe('a form on a page', () => {
     await page.goto(`/en/${slug}`)
     await page.getByLabel('Your name').fill('A Visitor')
     await page.getByLabel('Your message').fill('When are you open?')
+    await turnstileIssued(page)
     await page.getByRole('button', { name: 'Send' }).click()
 
     const thanks = page.getByText('Thank you, it has reached us.')
@@ -143,5 +144,27 @@ test.describe('a form on a page', () => {
       where: { form: { equals: formId } },
     })
     expect(after.totalDocs).toBe(before.totalDocs)
+  })
+
+  test('a visitor whose check finishes late sends it once it has', async ({
+    page,
+  }) => {
+    // The stand-in's script comes late, as on a slow connection.
+    await stubTurnstile(page, { delayMs: 2000 })
+    let sent = false
+    await page.route('**/api/form-submissions?*', async (route) => {
+      sent = true
+      await route.fulfill({
+        body: JSON.stringify({ doc: {} }),
+        contentType: 'application/json',
+        status: 201,
+      })
+    })
+    await page.goto(`/en/${slug}`)
+    await page.getByLabel('Your name').fill('A Visitor')
+    await page.getByLabel('Your message').fill('When are you open?')
+    await turnstileIssued(page)
+    await page.getByRole('button', { name: 'Send' }).click()
+    await expect.poll(() => sent).toBe(true)
   })
 })

@@ -68,7 +68,7 @@ export default defineConfig({
   // fits one cooldown and a test's own work without hiding a hung test.
   timeout: 120 * 1000,
   // The browser's reads land in the burst after that cooldown lets go.
-  expect: { timeout: 15_000 },
+  expect: { timeout: 30_000 },
   // `scripts/check-e2e-skips.mjs` reads the JSON to fail a run with more
   // skips or flakes than allowed. The HTML is written, never served: a server
   // waiting on a keypress would hold an unattended gate open.

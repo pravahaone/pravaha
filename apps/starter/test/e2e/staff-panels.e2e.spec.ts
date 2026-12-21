@@ -30,7 +30,10 @@ test.describe('the staff panels', () => {
     })
     const sent = page.getByText('Sent. It can take a few minutes to arrive.')
     await expect(async () => {
-      if (await resend.isEnabled()) await resend.click({ timeout: 2000 })
+      // A press that takes renames the button for good, and asking whether
+      // a button that is gone is enabled waits without end. `isVisible`
+      // answers at once.
+      if (await resend.isVisible()) await resend.click({ timeout: 2000 })
       await expect(sent).toBeVisible({ timeout: 2000 })
     }).toPass({ timeout: 20_000 })
   })

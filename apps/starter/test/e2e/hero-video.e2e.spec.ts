@@ -72,7 +72,9 @@ test.describe('hero video gating', () => {
 
     await page.goto(path)
     // `networkidle`, not `load`: an effect starts playback, so the request,
-    // if any, comes after load.
+    // if any, comes after load. On a busy machine it can come after the
+    // network has gone quiet too, so the list goes on filling, and a case
+    // that expects a request waits for it.
     await page.waitForLoadState('networkidle')
 
     return seen
@@ -83,7 +85,8 @@ test.describe('hero video gating', () => {
     // slug or a hero without video would satisfy.
     await page.setViewportSize({ height: 900, width: 1280 })
 
-    expect(await videoRequests(page, `/en/${slug}`)).not.toHaveLength(0)
+    const seen = await videoRequests(page, `/en/${slug}`)
+    await expect.poll(() => seen).not.toHaveLength(0)
   })
 
   test('⚠️ phone width does NOT fetch the video', async ({ page }) => {
@@ -132,7 +135,8 @@ test.describe('hero video gating', () => {
       })
     })
 
-    expect(await videoRequests(page, `/en/${slug}`)).not.toHaveLength(0)
+    const seen = await videoRequests(page, `/en/${slug}`)
+    await expect.poll(() => seen).not.toHaveLength(0)
   })
 
   test('the pause control appears only when the video can play', async ({
