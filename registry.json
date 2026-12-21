@@ -366,7 +366,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1841
+        "lines": 1864
       }
     },
     {
@@ -688,7 +688,7 @@
       ],
       "meta": {
         "files": 56,
-        "lines": 4029
+        "lines": 4052
       }
     },
     {
@@ -1252,7 +1252,7 @@
       ],
       "meta": {
         "files": 33,
-        "lines": 2113
+        "lines": 2136
       }
     },
     {
@@ -1964,7 +1964,7 @@
       ],
       "meta": {
         "files": 27,
-        "lines": 1749,
+        "lines": 1772,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2132,7 +2132,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1712,
+        "lines": 1735,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2425,7 +2425,7 @@
       ],
       "meta": {
         "files": 40,
-        "lines": 2647,
+        "lines": 2670,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2659,7 +2659,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1712,
+        "lines": 1735,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2912,7 +2912,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 1982,
+        "lines": 2005,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3090,7 +3090,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1766,
+        "lines": 1789,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3268,7 +3268,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1812,
+        "lines": 1835,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -4008,7 +4008,7 @@
       ],
       "meta": {
         "files": 26,
-        "lines": 1712
+        "lines": 1735
       }
     },
     {
@@ -4228,7 +4228,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 2000
+        "lines": 2023
       }
     },
     {
@@ -6394,7 +6394,7 @@
       ],
       "meta": {
         "files": 50,
-        "lines": 6918,
+        "lines": 6935,
         "betterAuthUi": {
           "files": 17,
           "lines": 2122

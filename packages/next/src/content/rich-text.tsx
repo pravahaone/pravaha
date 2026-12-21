@@ -42,6 +42,7 @@ import { QuoteView, type QuoteViewProps } from './blocks/quote'
 import { QuoteRecordBlock } from './blocks/quote-record'
 import { VideoEmbedBlock } from './blocks/video-embed'
 import { inlineConverters } from './inline-rich-text'
+import { Media } from './media/media'
 import { NO_RENDERERS, type RendererRegistry } from './renderers'
 
 type NodeTypes =
@@ -145,6 +146,28 @@ const jsxConverters =
   ({ defaultConverters }) => ({
     ...inlineConverters({ defaultConverters }),
     ...headingConverter(),
+    // A picture or a file set in the text, drawn by this module's `Media`
+    // with its caption under it. The library's own offers a narrow screen
+    // every size stored for a picture, a cropped one among them, and draws
+    // no caption.
+    upload: ({ node }) => {
+      const file = node.value as MediaBlockProps['media']
+      if (!file || typeof file !== 'object') return null
+      return (
+        <figure>
+          <Media htmlElement={null} resource={file} />
+          {file.caption && (
+            <figcaption>
+              <RichText
+                data={file.caption}
+                enableGutter={false}
+                enableProse={false}
+              />
+            </figcaption>
+          )}
+        </figure>
+      )
+    },
     blocks: {
       banner: ({ node }: { node: SerializedBlockNode<BannerBlockProps> }) => (
         <BannerBlock className="col-start-2 mb-4" {...node.fields} />
