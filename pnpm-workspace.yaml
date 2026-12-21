@@ -19,7 +19,7 @@ catalog:
   react-dom: 19.3.1
   react-email: 6.11.21
   # Exact: the version storage-s3 resolves to, so the workspace has one copy.
-  '@aws-sdk/client-s3': 3.1193.0
+  '@aws-sdk/client-s3': 3.1194.0
   '@base-ui/react': ^1.10.0
   '@google-cloud/translate': ^10.4.2
   '@icons-pack/react-simple-icons': ^13.16.0
@@ -56,7 +56,7 @@ catalog:
   lib-address: 0.7.0
   libphonenumber-js: ^1.13.19
   lucide-react: ^1.94.0
-  maplibre-gl: ^6.22.0
+  maplibre-gl: ^6.23.0
   next-intl: ^4.17.4
   # Exact: the version Payload's Postgres adapter pins, so core reads a
   # connection string as the pool does.
@@ -68,7 +68,7 @@ catalog:
   '@types/qrcode': 1.5.6
   # Exact: two workspaces share it.
   react-day-picker: 10.0.3
-  react-hook-form: ^7.93.0
+  react-hook-form: ^7.94.0
   rimraf: ^6.1.5
   sharp: ^0.35.6
   sonner: ^2.0.8
@@ -88,7 +88,7 @@ catalog:
   # Exact: patched, its Payload 3 peers overridden below; both go when it
   # supports Payload 4.
   '@jhb.software/payload-alt-text-plugin': 0.14.0
-  knip: 6.56.2
+  knip: 6.57.0
   # Exact: a 0.x formatter whose output a bump can change across the tree.
   oxfmt: 0.83.0
   eslint-plugin-boundaries: 7.4.5
@@ -206,7 +206,6 @@ minimumReleaseAgeExclude:
   - '@marsidev/react-turnstile@1.7.0'
   - 'eslint-plugin-better-tailwindcss@4.12.0'
   - 'jose@6.3.1'
-  - 'passkit-generator@3.7.1'
 
 # Payload 4 renamed a request helper the alt-text plugin calls; goes when
 # the plugin supports Payload 4.
