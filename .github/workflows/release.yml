@@ -3,7 +3,8 @@
 # checks the tag out with the plugins it mounts, builds, packs every package
 # that is not `private` and lists what each tarball holds, stages those
 # packages on npm where the variable NPM_PUBLISH is `true`, and creates the
-# GitHub release as a draft with generated notes. The plugins publish from
+# GitHub release as a draft with generated notes, then publishes the
+# documentation site as it stands at that tag. The plugins publish from
 # their own repository, first.
 # Without the variable the run is a dry run: it names what it would stage.
 # A package's first version is not staged from here: npm takes a trusted
@@ -158,3 +159,18 @@ jobs:
       - run: gh release create "$TAG" --draft --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # The guides for the version just released (docs.yml).
+  docs:
+    needs: release
+    # Only where the guides' links point; a copy of the repository under
+    # another name publishes no site.
+    if: github.repository == 'pravahaone/pravaha'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit

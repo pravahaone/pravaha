@@ -1,0 +1,72 @@
+# The documentation site (apps/docs), built as static files at a tag and
+# published to GitHub Pages. The `release` workflow calls it once a release
+# is made, so the site describes the version a site can install; it can
+# also be run by hand on a tag to publish that version's guides again.
+
+name: docs
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: An existing tag, such as v0.3.0
+        required: true
+        type: string
+
+# One deployment at a time, and none is cancelled half way.
+concurrency:
+  group: pages
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: refs/tags/${{ inputs.tag }}
+          # The API reference is generated from the plugins' source too.
+          submodules: true
+          # The workflow's own token reads the plugins only while their
+          # repository is public; the secret holds one that reads both.
+          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      # Where Pages serves the site: under the repository's name until the
+      # site has a domain of its own, then at its root.
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pravahaone/docs build
+        env:
+          DOCS_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: apps/docs/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # The deployment, and the identity Pages verifies it came from.
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

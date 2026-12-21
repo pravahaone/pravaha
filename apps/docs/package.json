@@ -12,7 +12,6 @@
     "clean": "rm -rf .next .source content/docs/reference/api content/docs/reference/configuration.mdx content/docs/reference/sections.mdx public/r",
     "dev": "pnpm run generate && next dev --port 3100",
     "generate": "tsx scripts/generate-configuration-reference.mts && node scripts/generate-api-reference.mjs && node scripts/generate-sections-gallery.mjs",
-    "start": "next start --port 3100",
     "test:unit": "node --test test/"
   },
   "dependencies": {

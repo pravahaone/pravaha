@@ -156,7 +156,7 @@ namespaces are sent whole.
 
 ## Documentation
 
-The [UI module page](../../apps/docs/content/docs/modules/ui.mdx) and each
+The [UI module page](https://pravahaone.github.io/pravaha/docs/modules/ui/) and each
 module's page in `apps/docs/content/docs/modules/`.
 
 ## Development
