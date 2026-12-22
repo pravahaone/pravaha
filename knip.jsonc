@@ -53,7 +53,7 @@
       // app's classes with the Tailwind it resolves from the app.
       "ignoreDependencies": ["@icons-pack/react-simple-icons", "tailwindcss"],
     },
-    "plugins/tools/typescript-config": {
+    "tools/typescript-config": {
       // `nextjs.json` names Next's TypeScript plugin, which the app that
       // extends it resolves.
       "ignoreUnresolved": ["next"],

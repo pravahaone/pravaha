@@ -66,7 +66,7 @@ describe('the template the package carries', () => {
     expect(specifiers[LINT_PLUGIN]).toMatch(/^\d/)
     expect(readFileSync(join(TEMPLATE, LINT_SYNTAX), 'utf8')).toBe(
       readFileSync(
-        join(ROOT, 'plugins/tools/oxlint-config/restricted-syntax.mjs'),
+        join(ROOT, 'tools/oxlint-config/restricted-syntax.mjs'),
         'utf8',
       ),
     )

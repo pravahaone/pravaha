@@ -555,7 +555,7 @@ importers:
         version: link:../../packages/core
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -772,10 +772,10 @@ importers:
         version: 1.66.1
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -932,10 +932,10 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@tanstack/react-query':
         specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
@@ -977,10 +977,10 @@ importers:
     devDependencies:
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1104,7 +1104,7 @@ importers:
         version: link:../core
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/payload-content':
         specifier: workspace:^
         version: link:../../plugins/packages/content
@@ -1137,7 +1137,7 @@ importers:
         version: link:../theme
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@pravahaone/ui':
         specifier: workspace:^
         version: link:../ui
@@ -1201,10 +1201,10 @@ importers:
     devDependencies:
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -1274,10 +1274,10 @@ importers:
     devDependencies:
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/oxlint-config
+        version: link:../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../plugins/tools/typescript-config
+        version: link:../../tools/typescript-config
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.4
@@ -1350,10 +1350,10 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1429,13 +1429,13 @@ importers:
         version: 4.0.0-beta.15
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-location':
         specifier: workspace:*
         version: link:../location
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1492,10 +1492,10 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1565,13 +1565,13 @@ importers:
         version: 4.0.0-beta.15
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-fields':
         specifier: workspace:*
         version: link:../fields
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1626,10 +1626,10 @@ importers:
         version: 4.0.0-beta.15(@faceless-ui/modal@3.0.2)(@faceless-ui/scroll-info@2.0.0)(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)(yjs@13.6.33)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1699,10 +1699,10 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1796,13 +1796,13 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-fields':
         specifier: workspace:*
         version: link:../fields
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1866,10 +1866,10 @@ importers:
         version: 4.0.0-beta.15
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -1957,7 +1957,7 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-content':
         specifier: workspace:*
         version: link:../content
@@ -1969,7 +1969,7 @@ importers:
         version: link:../profile
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -2029,10 +2029,10 @@ importers:
         version: 1.5.0
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -2108,7 +2108,7 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-content':
         specifier: workspace:*
         version: link:../content
@@ -2120,7 +2120,7 @@ importers:
         version: link:../profile
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -2193,7 +2193,7 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/payload-content':
         specifier: workspace:^
         version: link:../content
@@ -2202,7 +2202,7 @@ importers:
         version: link:../profile
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -2266,10 +2266,10 @@ importers:
         version: 4.0.0-beta.15(@types/react@19.3.4)(monaco-editor@0.57.0)(payload@4.0.0-beta.15)(react-dom@19.3.1)(react@19.3.1)(supports-color@7.2.0)(typescript@7.1.2)
       '@pravahaone/oxlint-config':
         specifier: workspace:*
-        version: link:../../tools/oxlint-config
+        version: link:../../../tools/oxlint-config
       '@pravahaone/typescript-config':
         specifier: workspace:*
-        version: link:../../tools/typescript-config
+        version: link:../../../tools/typescript-config
       '@swc/cli':
         specifier: 'catalog:'
         version: 0.8.2(@swc/core@1.16.31)(chokidar@5.0.0)(supports-color@7.2.0)
@@ -2298,7 +2298,7 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.4)
 
-  plugins/tools/oxlint-config:
+  tools/oxlint-config:
     dependencies:
       eslint-plugin-better-tailwindcss:
         specifier: 'catalog:'
@@ -2313,7 +2313,7 @@ importers:
         specifier: 'catalog:'
         version: 4.3.5
 
-  plugins/tools/typescript-config: {}
+  tools/typescript-config: {}
 
 packages:
 

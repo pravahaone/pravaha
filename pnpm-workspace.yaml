@@ -2,7 +2,7 @@ packages:
   - apps/*
   - packages/*
   - plugins/packages/*
-  - plugins/tools/*
+  - tools/*
 
 # The rules this file follows: "Dependencies" in CONTRIBUTING.md.
 catalog:

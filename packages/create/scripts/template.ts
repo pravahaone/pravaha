@@ -40,7 +40,7 @@ type Manifest = {
 const WORKSPACE_ONLY = ['infra/', 'oxlint.config.ts']
 
 /** The workspace's lint config package, which holds its own lint plugin. */
-const LINT_CONFIG = 'plugins/tools/oxlint-config'
+const LINT_CONFIG = 'tools/oxlint-config'
 
 /** Why a site lets the platform's own packages through the release-age wait. */
 const OWN_PACKAGES = `  # Pravaha's packages are released together, and a site made on the day of
@@ -293,7 +293,7 @@ export const writeTemplate = (workspace: string, to: string): void => {
   const template: Template = {
     calendarLocales: readCalendarLocales(app),
     compilerOptions: readCompilerOptions(
-      join(root, 'plugins/tools/typescript-config/nextjs.json'),
+      join(root, 'tools/typescript-config/nextjs.json'),
     ),
     lintConfig: buildLintConfigFile(root),
     patches,
