@@ -142,8 +142,8 @@ export default defineConfig({
       : []),
     // Better Auth's `/sign-in/email` limiter counts in the server's memory,
     // one budget for every spec and worker, and recovers only after an idle
-    // window (`plugins/packages/profile/src/auth/better-auth.config.ts`). Proving its
-    // 429 spends that budget, so this runs after every other project.
+    // window (the profile plugin's `src/auth/better-auth.config.ts`). Proving
+    // its 429 spends that budget, so this runs after every other project.
     {
       name: 'rate-limit',
       dependencies: [provesStripe ? 'stripe' : 'chromium'],

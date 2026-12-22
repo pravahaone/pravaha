@@ -7,7 +7,7 @@ import { expect, test } from './fixtures/test'
  * operations, and Payload answers the rest with "any signed-in user". Here
  * every account holder is a user, so a member could write redirects and
  * forms, and (the form plugin tells staff by `req.user.collection`) read
- * every form submission. `plugins/packages/content/src/plugins` names every
+ * every form submission. The content plugin's `src/plugins` names every
  * operation; these hold it through the REST API a member's session reaches.
  */
 test.describe('what an account holder cannot do to a plugin’s collections', () => {

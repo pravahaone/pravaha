@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * The integration suite of every package in `packages/` and
- * `plugins/packages/`, each against a database made for the run:
+ * The integration suite of every package in `packages/`, each against a
+ * database made for the run:
  * `node tools/scripts/test-int.mjs [package…] [--keep]`, a package named by
  * its folder.
  *
@@ -25,7 +25,7 @@
  * end-to-end run uses (`pnpm starter test:int`).
  */
 import { spawn } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { availableParallelism } from 'node:os'
 import path from 'node:path'
@@ -59,26 +59,13 @@ const suitesIn = (dir) =>
   readdirSync(path.join(root, dir)).filter((name) =>
     existsSync(path.join(root, dir, name, 'vitest.int.config.ts')),
   )
-// How each suite is started, from the root. A plugin goes by its exact
-// package name: pnpm run inside `plugins/` would treat it as its own
-// workspace and install there.
+// How each suite is started, from the root.
 const commands = new Map(
   suitesIn('packages').map((name) => [
     name,
     ['--dir', path.join('packages', name), 'test:int'],
   ]),
 )
-for (const name of suitesIn('plugins/packages')) {
-  const manifest = path.join(root, 'plugins/packages', name, 'package.json')
-  const packageName = existsSync(manifest)
-    ? JSON.parse(readFileSync(manifest, 'utf8')).name
-    : undefined
-  if (!packageName) {
-    console.error(`test-int: plugins/packages/${name} has no package name.`)
-    process.exit(2)
-  }
-  commands.set(name, ['--filter', packageName, 'run', 'test:int'])
-}
 const available = [...commands.keys()]
 const unknown = named.filter((name) => !available.includes(name))
 if (unknown.length > 0) {
@@ -87,6 +74,10 @@ if (unknown.length > 0) {
   )
   process.exit(2)
 }
+// The plugins are installed as builds; their suites are their repository's.
+console.log(
+  "test-int: runs the platform's suites; the plugins' suites are not here and are not run",
+)
 // Core first: what it breaks, every other suite would report as its own.
 const packages = (named.length > 0 ? named : available).sort(
   (a, b) => Number(b === 'core') - Number(a === 'core') || a.localeCompare(b),

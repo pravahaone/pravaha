@@ -4,13 +4,13 @@
 #
 #   canary:  Payload's newest canary at least a day old, for every
 #            `payload` and `@payloadcms/*` package, with the `peers`
-#            catalog opened to it (plugins/tools/scripts/upstream.mjs canary).
+#            catalog opened to it (tools/scripts/upstream.mjs canary).
 #   latest:  every other dependency at its newest release, within what
 #            Payload pins and peers, and vitest on its prerelease line
-#            (plugins/tools/scripts/upstream.mjs latest).
+#            (tools/scripts/upstream.mjs latest).
 #
-# The plugins come from the submodule, as in test.yml, and install from
-# this workspace's catalogs. The versions are taken in the runner's
+# The plugins come from npm as released, as in test.yml: only this
+# workspace's own catalogs move. The versions are taken in the runner's
 # checkout only; nothing is committed and no issue is opened. A failure
 # fails this run, and never blocks a merge: the workflow runs on no push
 # and no pull request.
@@ -49,15 +49,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: node tools/scripts/upstream.mjs ${{ matrix.leg }}
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm check
 
@@ -72,15 +68,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: node tools/scripts/upstream.mjs ${{ matrix.leg }}
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm test:unit
 
@@ -113,14 +105,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - run: node plugins/tools/scripts/upstream.mjs ${{ matrix.leg }}
+      - run: node tools/scripts/upstream.mjs ${{ matrix.leg }}
       - run: pnpm install --no-frozen-lockfile
       - run: pnpm test:int:fresh

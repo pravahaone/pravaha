@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { PACKED } from '../src/files'
@@ -24,11 +24,14 @@ describe('who may cancel an account deletion', () => {
     expect(PACKED['access-endpoints.json']).toBeDefined()
     const word = list[KEY]!.split(' ')[0]
 
-    // By a computed path, so that this package's type check does not
-    // compile the plugins' sources.
-    const handlerFile = new URL(
-      '../../../plugins/packages/profile/src/users/endpoints/cancel-account-deletion.ts',
-      import.meta.url,
+    // The handler as the registry ships it, where the reference app
+    // installs it. By its file's path: the package exports no entry for it.
+    const handlerFile = pathToFileURL(
+      join(
+        root,
+        'apps/starter/node_modules/@pravahaone/payload-profile',
+        'dist/users/endpoints/cancel-account-deletion.js',
+      ),
     ).href
     const { cancelAccountDeletionEndpoint } = (await import(
       /* @vite-ignore */ handlerFile

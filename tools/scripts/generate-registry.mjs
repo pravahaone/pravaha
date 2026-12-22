@@ -36,6 +36,18 @@ import { sourceFiles } from './lib/guarded.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = join(ROOT, 'registry.json')
+// The plugins `@pravahaone/next` depends on, as its install links them.
+const INSTALLED = join(ROOT, 'packages/next/node_modules/@pravahaone')
+// Before an install every module's sections would be left out without a word.
+if (
+  !existsSync(INSTALLED) ||
+  !readdirSync(INSTALLED).some((name) => name.startsWith('payload-'))
+) {
+  console.error(
+    'generate-registry: packages/next/node_modules/@pravahaone holds no plugin; run pnpm install first',
+  )
+  process.exit(1)
+}
 const SCHEMA = 'https://ui.shadcn.com/schema/registry.json'
 const ITEM_SCHEMA = 'https://ui.shadcn.com/schema/registry-item.json'
 const HOMEPAGE = 'https://github.com/pravahaone/pravaha'
@@ -217,12 +229,14 @@ const getOwnership = (files) => {
 
 /**
  * A package's folder: the platform's own under `packages/`, a plugin's
- * under `plugins/packages/`, where its repository is mounted.
+ * where `@pravahaone/next` installs it, as `payload-<folder>` or `<folder>`.
  */
 const getPackageDir = (folder) =>
-  [join(ROOT, 'packages', folder), join(ROOT, 'plugins/packages', folder)].find(
-    (dir) => existsSync(dir),
-  )
+  [
+    join(ROOT, 'packages', folder),
+    join(INSTALLED, `payload-${folder}`),
+    join(INSTALLED, folder),
+  ].find((dir) => existsSync(join(dir, 'package.json')))
 
 /** A package's name, from the manifest in its folder. */
 const getPackageName = (folder) =>

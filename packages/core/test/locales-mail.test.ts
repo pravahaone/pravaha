@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vitest'
 
 import { checkMailMessages } from '../src/cli/locales-check'
 
-const DONATION = join(__dirname, '../../../plugins/packages/donation')
+// The donation module as it is installed, where `pravaha locales check` finds it.
+const DONATION = join(__dirname, '../node_modules/@pravahaone/payload-donation')
 const plugins = new Map([['donation', DONATION]])
 const receipt = JSON.parse(
   readFileSync(join(DONATION, 'messages/receipt/en.json'), 'utf8'),

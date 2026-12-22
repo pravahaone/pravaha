@@ -11,10 +11,13 @@
 import { execFileSync } from 'node:child_process'
 import {
   existsSync,
+  globSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs'
 import path from 'node:path'
@@ -25,8 +28,17 @@ const ROOT = path.resolve(APP, '../..')
 const OUT = path.join(APP, 'content/docs/reference/api')
 const SOURCE_LINK =
   'https://github.com/pravahaone/pravaha/blob/main/{path}#L{line}'
-/** The plugins' repository, mounted here: its sources link to it, by their path in it. */
-const PLUGINS = path.join(ROOT, 'plugins')
+/** Where the plugins are installed: core depends on every one of them. */
+const INSTALLED = path.join(ROOT, 'packages/core/node_modules/@pravahaone')
+/**
+ * The plugins' source, laid out as in their repository: its sources link
+ * to it, by their path in it. A plugin is installed as a build, and a
+ * declaration file has no default value and no function declaration for
+ * TypeDoc to read. Each build's source maps carry its source whole, so the
+ * source is written here from them, and read as it was.
+ */
+const PLUGINS = path.join(APP, '.typedoc/plugins')
+const SHARED_CONFIGS = path.join(ROOT, 'tools/typescript-config')
 const PLUGINS_SOURCE_LINK =
   'https://github.com/pravahaone/payload-plugins/blob/main/{path}#L{line}'
 
@@ -49,10 +61,94 @@ const PACKAGES = [
   'next',
 ]
 
-/** A package's folder: the platform's under `packages/`, a plugin's under `plugins/packages/`. */
+/** Stops the run with a sentence: a listed package with no pages is an error, never a shorter reference. */
+const fail = (sentence) => {
+  console.error(`generate-api-reference: ${sentence}`)
+  process.exit(1)
+}
+
+/** A plugin's installed build, by its folder's name in the plugins' repository. */
+const getInstalled = (pkg) =>
+  [path.join(INSTALLED, `payload-${pkg}`), path.join(INSTALLED, pkg)].find(
+    (dir) => existsSync(path.join(dir, 'package.json')),
+  )
+
+/**
+ * Writes a plugin's source under `PLUGINS` from its installed build's
+ * source maps, with a manifest whose exports name the source, as the
+ * plugins' repository has it, and the build's own dependencies beside it.
+ * Returns the folder.
+ */
+const restoreSource = (pkg) => {
+  const installed = getInstalled(pkg)
+  if (!installed) {
+    fail(
+      `no folder packages/${pkg} and no installed plugin for "${pkg}" in ${path.relative(ROOT, INSTALLED)}, so its pages cannot be written.`,
+    )
+  }
+  const build = realpathSync(installed)
+  const dir = path.join(PLUGINS, 'packages', pkg)
+  rmSync(dir, { recursive: true, force: true })
+  let files = 0
+  for (const map of globSync('dist/**/*.js.map', { cwd: build })) {
+    const { sources = [], sourcesContent = [] } = JSON.parse(
+      readFileSync(path.join(build, map), 'utf8'),
+    )
+    for (const [index, source] of sources.entries()) {
+      const file = path.normalize(path.join(path.dirname(map), source))
+      const text = sourcesContent[index]
+      if (!file.startsWith(`src${path.sep}`) || typeof text !== 'string') {
+        fail(
+          `${path.join(path.relative(ROOT, installed), map)} does not carry the source of ${source}, so the pages of "${pkg}" cannot be written.`,
+        )
+      }
+      mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
+      writeFileSync(path.join(dir, file), text)
+      files += 1
+    }
+  }
+  if (files === 0) {
+    fail(
+      `${path.relative(ROOT, installed)} ships no source map, so the pages of "${pkg}" cannot be written.`,
+    )
+  }
+  const published = JSON.parse(
+    readFileSync(path.join(build, 'package.json'), 'utf8'),
+  )
+  // A published export names its declaration file, `./dist/<file>.d.ts`.
+  const exports = Object.fromEntries(
+    Object.entries(published.exports ?? {}).flatMap(([key, target]) => {
+      const stem = (target?.types ?? target)
+        ?.toString()
+        .match(/^\.\/dist\/(.+?)(?:\.d\.ts|\.js)$/)?.[1]
+      const file = ['ts', 'tsx']
+        .map((extension) => `./src/${stem}.${extension}`)
+        .find((each) => existsSync(path.join(dir, each)))
+      return file ? [[key, file]] : []
+    }),
+  )
+  writeFileSync(
+    path.join(dir, 'package.json'),
+    JSON.stringify({ name: published.name, exports }, null, 2) + '\n',
+  )
+  // What the source imports, found where the build finds it: its packages,
+  // and what it ships beside the build (its messages).
+  symlinkSync(
+    path.resolve(build, published.name.startsWith('@') ? '../..' : '..'),
+    path.join(dir, 'node_modules'),
+    'dir',
+  )
+  for (const entry of readdirSync(build, { withFileTypes: true })) {
+    if (entry.isDirectory() && !['dist', 'node_modules'].includes(entry.name))
+      symlinkSync(path.join(build, entry.name), path.join(dir, entry.name), 'dir')
+  }
+  return dir
+}
+
+/** A package's folder: the platform's under `packages/`, a plugin's under `PLUGINS`. */
 const getDir = (pkg) =>
   [path.join(ROOT, 'packages', pkg), path.join(PLUGINS, 'packages', pkg)].find(
-    (dir) => existsSync(dir),
+    (dir) => existsSync(path.join(dir, 'package.json')),
   )
 
 /** A package's manifest, by its folder's name. */
@@ -75,16 +171,75 @@ const getModuleName = (file, base) =>
     .replace(/\.tsx?$/, '')
     .replace(/\/index$/, '')
 
+// Every listed package is found, with its entry points, before the last run's pages are removed.
+rmSync(PLUGINS, { recursive: true, force: true })
+const listed = PACKAGES.map((pkg) => {
+  if (!existsSync(path.join(ROOT, 'packages', pkg))) restoreSource(pkg)
+  // The folder names the pages' paths; the manifest names the package.
+  const manifest = getManifest(pkg)
+  const entries = getEntryPoints(manifest)
+  if (entries.length === 0) {
+    fail(
+      `${manifest.name} exports no .ts or .tsx entry point, so its pages cannot be written.`,
+    )
+  }
+  return { pkg, manifest, entries }
+})
+
+// A plugin's name resolves to its source in every run, as it did when the
+// plugins were packages of this workspace: what core exports again from a
+// plugin is then documented from source too, not left out as external.
+const paths = Object.fromEntries(
+  listed
+    .filter(({ pkg }) => getDir(pkg).startsWith(PLUGINS))
+    .flatMap(({ pkg, manifest }) =>
+      Object.entries(manifest.exports).map(([key, file]) => [
+        path.posix.join(manifest.name, key),
+        [path.join(getDir(pkg), file)],
+      ]),
+    ),
+)
+
+/** Writes the tsconfig a package's run reads and returns its path. */
+const writeTsconfig = (pkg, dir) => {
+  const file = path.join(APP, '.typedoc', `tsconfig.${pkg}.json`)
+  const own = dir.startsWith(PLUGINS)
+    ? {
+        extends: path.join(SHARED_CONFIGS, 'react-library.json'),
+        compilerOptions: { paths, types: ['node'] },
+        include: [path.join(dir, 'src/**/*.ts'), path.join(dir, 'src/**/*.tsx')],
+      }
+    : {
+        extends: path.join(dir, 'tsconfig.json'),
+        compilerOptions: { paths },
+      }
+  writeFileSync(file, JSON.stringify(own, null, 2) + '\n')
+  return file
+}
+
+/** A link to a line of the plugins' source, by its path in their repository. */
+const getPluginsLink = (file, line) =>
+  `[${file}:${line}](${PLUGINS_SOURCE_LINK.replace('{path}', file).replace('{line}', line)})`
+const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+// TypeDoc roots the path of a link at the folder the run's files share, not
+// at the base, and gives a file outside a repository, as the plugins'
+// source is in the platform's runs, no link: both are written again from
+// the path shown.
+const LINKED = new RegExp(
+  `\\[(packages/[^\\]\\s]+):(\\d+)\\]\\(${escaped(PLUGINS_SOURCE_LINK.split('{path}')[0])}[^)\\s]*\\)`,
+  'g',
+)
+const UNLINKED = new RegExp(
+  `${escaped(path.relative(ROOT, PLUGINS))}/(packages/[^\\s:|)\\]]+):(\\d+)`,
+  'g',
+)
+
 rmSync(OUT, { recursive: true, force: true })
 mkdirSync(OUT, { recursive: true })
 
 const packagesWritten = []
 
-for (const pkg of PACKAGES) {
-  // The folder names the pages' paths; the manifest names the package.
-  const manifest = getManifest(pkg)
-  const entries = getEntryPoints(manifest)
-  if (entries.length === 0) continue
+for (const { pkg, manifest, entries } of listed) {
   const dir = getDir(pkg)
   const base = dir.startsWith(PLUGINS) ? PLUGINS : ROOT
   const tmp = path.join(APP, '.typedoc', pkg)
@@ -98,11 +253,14 @@ for (const pkg of PACKAGES) {
       '--plugin',
       'typedoc-plugin-markdown',
       '--tsconfig',
-      path.join(dir, 'tsconfig.json'),
+      writeTsconfig(pkg, dir),
       '--basePath',
       base,
       '--sourceLinkTemplate',
       base === PLUGINS ? PLUGINS_SOURCE_LINK : SOURCE_LINK,
+      // The source written here is in no repository: every file of the run
+      // is linked by the template, from its path under the base.
+      ...(base === PLUGINS ? ['--disableGit', '--gitRevision', 'main'] : []),
       '--out',
       tmp,
       '--entryPointStrategy',
@@ -172,6 +330,8 @@ for (const pkg of PACKAGES) {
         const page = slugOf.get(path.resolve(path.dirname(generated), href))
         return page ? `[${text}](./${page}.md${hash})` : text
       })
+      .replace(LINKED, (all, file, line) => getPluginsLink(file, line))
+      .replace(UNLINKED, (all, file, line) => getPluginsLink(file, line))
     writeFileSync(
       path.join(target, `${slug}.md`),
       `---\ntitle: "${exportName}"\ndescription: "Exports of ${exportName}."\n---\n${body}`,

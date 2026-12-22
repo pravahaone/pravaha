@@ -34,7 +34,7 @@ You need:
 - An empty database for the site.
 
 ```shell
-git clone --recurse-submodules https://github.com/pravahaone/pravaha.git
+git clone https://github.com/pravahaone/pravaha.git
 cd pravaha
 pnpm install
 ```
@@ -200,13 +200,14 @@ site, read the boot log.
 | `packages/theme`     | Tokens, palettes and style checks ([Theme](/docs/theme))                                                                                            |
 | `packages/ui`        | Generated shadcn components. Never edit them by hand                                                                                                |
 | `packages/create`    | The scaffold, `create-pravahaone`                                                                                                                   |
-| `plugins/packages/*` | The Payload plugins, each with its own `dev/` config, database and generated types. `fields` and `shared` are what the others share                 |
 | `tools/`             | The shared oxlint and TypeScript configs, and the workspace checks                                                                                  |
 
-`plugins/` is the `payload-plugins` repository, a git submodule. Its
-plugins are content, donation, location, messaging, payment, profile,
-publication, reservation, store, subscription and translate. Messaging
-sends the email and text messages the others write.
+The Payload plugins are not in this workspace. They are the packages of
+the `payload-plugins` repository (`@pravahaone/payload-*` and
+`@pravahaone/shared`), installed from npm. They are content, donation,
+location, messaging, payment, profile, publication, reservation, store,
+subscription and translate, with `fields` and `shared`, which the others
+share. Messaging sends the email and text messages the others write.
 
 ## Run the checks
 
@@ -217,7 +218,7 @@ pnpm check
 It runs `turbo run check lint`, then the workspace scripts.
 
 - **`lint`** is oxlint in every workspace with code, from the shared
-  configs in `plugins/tools/oxlint-config` (`next` for an app, `module` for a
+  configs in `tools/oxlint-config` (`next` for an app, `module` for a
   package). An error or a warning fails it.
 - **`check`** in each package runs `tsc --noEmit`. The two Next apps first
   regenerate Next's route types (`next typegen`), so the check never reads
@@ -270,8 +271,8 @@ better-auth-ui and shadcn files are unchanged.
 
 ```shell
 pnpm test:unit
-pnpm test:int:fresh            # every package's and plugin's integration suite
-pnpm test:int:fresh store      # one plugin's, by its folder name
+pnpm test:int:fresh            # this repository's integration suites
+pnpm test:int:fresh core       # one package's, by its folder name
 pnpm starter test:int          # the app's, on the migrated database
 pnpm starter test:e2e
 ```
@@ -286,8 +287,9 @@ push at it.
 
 `pnpm test:int:fresh` runs them:
 
-1. For each package in `packages/` and `plugins/packages/`, it drops and
-   creates `pravaha_int_<package>` and hands it to the suite.
+1. For each package in `packages/` that has a suite, it drops and creates
+   `pravaha_int_<package>` and hands it to the suite. The plugins' suites
+   run in their own repository.
 2. It runs core's suite first and alone, then the rest three at a time. Set
    `--jobs <n>` or `PRAVAHA_INT_JOBS` to change that. A machine with fewer
    than four cores runs one at a time.

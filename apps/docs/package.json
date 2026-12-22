@@ -24,6 +24,7 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@payloadcms/plugin-import-export": "catalog:payload",
     "@pravahaone/core": "workspace:*",
     "@pravahaone/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "catalog:",

@@ -3,11 +3,13 @@ import { existsSync, readdirSync } from 'node:fs'
 import { runLogicalPropertiesCheck } from '@pravahaone/theme/check/rtl'
 
 /*
-  The app's own source, and every module package's: the modules render most
-  of the site, and they have no check of their own. `@pravahaone/ui` runs its
-  own (`packages/ui/scripts`), with its generated primitives excluded.
+  The app's own source, and every package's of the platform: they render
+  most of the site, and they have no check of their own. `@pravahaone/ui`
+  runs its own (`packages/ui/scripts`), with its generated primitives
+  excluded. The plugins are installed as builds, which this check does not
+  read.
 */
-const modules = ['../../packages', '../../plugins/packages']
+const modules = ['../../packages']
   .flatMap((dir) => readdirSync(dir).map((name) => `${dir}/${name}`))
   .filter((dir) => !dir.endsWith('/ui'))
   .map((dir) => `${dir}/src`)

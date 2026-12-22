@@ -397,8 +397,9 @@ theme package's `resolveMailTheme` for your `theme`.
 pnpm --filter @pravahaone/payload-messaging dev
 ```
 
-This starts the `react-email` preview server on port 3030 over
-`plugins/packages/messaging/emails/`, where `account-notice.tsx` shows the
-layout with every component. `pnpm --filter @pravahaone/payload-messaging test`
+Run in a clone of the plugins, this starts the `react-email` preview
+server on port 3030 over `packages/messaging/emails/`, where
+`account-notice.tsx` shows the layout with every component. There,
+`pnpm --filter @pravahaone/payload-messaging test`
 refuses a template with an external stylesheet or without a table layout,
 and tests the Nodemailer adapter against an SMTP server the suite runs.

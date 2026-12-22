@@ -47,6 +47,13 @@ const OWN_PACKAGES = `  # Pravaha's packages are released together, and a site m
   # a release installs that release: the wait would refuse them for a day.
   - '@pravahaone/*'`
 
+/**
+ * The root's own entry for the platform's scope, with the comment above it.
+ * The root lets the plugins through for a reason of its own, and a site
+ * takes the entry once, under the comment written for a site.
+ */
+const ROOT_OWN_PACKAGES = /\n(?: {2}#.*\n)* {2}- '@pravahaone\/\*'(?=\n|$)/
+
 /** The root's settings a site installs by, grouped as the root writes them. */
 const SETTINGS = [
   ['permissions'],
@@ -129,7 +136,9 @@ const readSetting = (yaml: string, key: string): string => {
 const buildWorkspaceFile = (yaml: string, catalogs: Catalogs): string => {
   const write = (key: string) => {
     const text = readSetting(yaml, key)
-    if (key === 'minimumReleaseAgeExclude') return `${text}\n${OWN_PACKAGES}`
+    if (key === 'minimumReleaseAgeExclude') {
+      return `${text.replace(ROOT_OWN_PACKAGES, '')}\n${OWN_PACKAGES}`
+    }
     if (key !== 'overrides') return text
     return text.replace(
       /^(\s+'?[^'\n]*>([^'\n:]+)'?:\s+)'?(catalog:[\w-]*)'?$/gm,

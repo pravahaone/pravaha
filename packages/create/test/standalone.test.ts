@@ -9,7 +9,7 @@ import { readRenderers } from '../src/resolve-owned-renderers'
 import { scaffold } from '../src/scaffold'
 import { LINT_PLUGIN, LINT_SYNTAX, STYLESHEET } from '../src/template'
 import { ROOT } from './reach'
-import { folderOf, readManifest, type Manifest } from './workspace'
+import { folderOf, isPlugin, readManifest, type Manifest } from './workspace'
 
 const TEMPLATE = mkdtempSync(join(tmpdir(), 'pravaha-template-'))
 const targets: string[] = []
@@ -95,8 +95,9 @@ describe('a site outside a workspace', () => {
     }
   })
 
-  it("names every package of the platform, a plugin too, at the scaffold's own version", () => {
+  it("names every package of the workspace at the scaffold's own version, and a plugin by the reference app's range", () => {
     const own = readManifest('packages/create')
+    const reference = readManifest('apps/starter')
     const { manifest } = standalone(EVERY)
     const ours = Object.entries(manifest.dependencies).filter(([name]) =>
       name.startsWith('@pravahaone/'),
@@ -112,6 +113,13 @@ describe('a site outside a workspace', () => {
       ]),
     )
     for (const [name, range] of ours) {
+      if (isPlugin(name)) {
+        // Released from its own repository: a site names the range the
+        // reference app is tested with, which a registry reads.
+        expect(range, name).toBe(reference.dependencies?.[name])
+        expect(range, name).toMatch(/^\^\d/)
+        continue
+      }
       expect(range, name).toBe(`^${own.version}`)
       // One version for all: a site made by a version names that version.
       expect(readManifest(folderOf(name)).version, name).toBe(own.version)

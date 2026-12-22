@@ -18,8 +18,7 @@
     // tsx (the Payload CLI, Playwright) applies these compiler options only
     // to files this list matches; a workspace package's JSX compiled outside
     // it gets the classic transform and fails at runtime on `React`.
-    "../../packages/*/src/**/*.tsx",
-    "../../plugins/packages/*/src/**/*.tsx"
+    "../../packages/*/src/**/*.tsx"
   ],
   "exclude": ["node_modules"]
 }

@@ -13,7 +13,7 @@ import { stubTurnstile, turnstileIssued } from './fixtures/turnstile'
  * program posting to the API meets the same guard as the page. The challenge
  * is answered with Cloudflare's dummy token, which the always-pass secret the
  * Playwright-started server verifies with accepts; the verification itself
- * is `plugins/packages/content/test/assert-can-submit-form.test.ts`.
+ * is the content plugin's `test/assert-can-submit-form.test.ts`.
  */
 test.describe('a form on a page', () => {
   const fixtures = new Fixtures()

@@ -23,6 +23,23 @@ const sources = (dir: string): string[] =>
     return /\.tsx?$/.test(name) ? [path] : []
   })
 
+/**
+ * Every built file of the installed modules: npm ships each as `dist`, whose
+ * `.js` and `.d.ts` files keep the names its source gives.
+ */
+const built = (): string[] => {
+  const installed = `${root}packages/core/node_modules/@pravahaone`
+  const files = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = `${dir}/${name}`
+      if (statSync(path).isDirectory()) return files(path)
+      return /\.(js|d\.ts)$/.test(name) ? [path] : []
+    })
+  return readdirSync(installed)
+    .filter((name) => name === 'shared' || name.startsWith('payload-'))
+    .flatMap((name) => files(`${installed}/${name}/dist`))
+}
+
 describe('functions the docs name', () => {
   it('tickets.mdx: the names it gives in @pravahaone/core/lib are exported there', () => {
     const page = read('apps/docs/content/docs/modules/reservation/tickets.mdx')
@@ -52,9 +69,14 @@ describe('functions the docs name', () => {
         page,
       )?.[1]
     expect(name, 'the page names the function').toBeDefined()
+    const modules = built()
+    expect(
+      modules.length,
+      'the installed modules ship built files',
+    ).toBeGreaterThan(0)
     const files = [
       ...sources(`${root}packages`),
-      ...sources(`${root}plugins/packages`),
+      ...modules,
       ...sources(`${root}apps/starter/src`),
     ]
     const found = files.filter((file) =>

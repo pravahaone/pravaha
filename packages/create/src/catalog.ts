@@ -24,16 +24,13 @@ export type PravahaModule = {
   package: `@pravahaone/payload-${string}`
   /** One line for the prompt. */
   summary: string
-  /** Whether Next compiles its TypeScript source (`transpilePackages`). */
+  /** Whether Next compiles it (`transpilePackages`). */
   transpile: boolean
   /** The groups of `@pravahaone/next/views` that are its pages. */
   views: readonly string[]
 }
 
-/**
- * A module's name: its folder under `plugins/packages/`, and its package's
- * after `@pravahaone/payload-`.
- */
+/** A module's name: its package's after `@pravahaone/payload-`. */
 export type ModuleName =
   | 'content'
   | 'donation'

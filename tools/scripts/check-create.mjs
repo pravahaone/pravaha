@@ -1,13 +1,16 @@
 // A site is made outside the workspace as a person makes one on the day of
-// a release: every published package is built and packed with `pnpm pack`,
-// each packed file must hold the license, which no package folder does,
-// a registry on 127.0.0.1 serves the packed files under the platform's
-// scope with today as their release time, and the scaffold is started from
-// it with `pnpm create` and with `npm create`, in a temporary folder that
-// has nothing of the workspace. The site then installs, lints,
-// type-checks, writes its first migration, migrates, gets a home page,
-// builds and starts, and the home page, the sign-in page and an account
-// page (signed in, after a sign-up and the mailed link) are loaded.
+// a release: every package the workspace publishes is built and packed with
+// `pnpm pack`, each packed file must hold the license, which no package
+// folder does, a registry on 127.0.0.1 serves the packed files under the
+// platform's scope with today as their release time, and the scaffold is
+// started from it with `pnpm create` and with `npm create`, in a temporary
+// folder that has nothing of the workspace. The plugins have the same scope
+// and are released from their own repository, so the registry asks the one
+// they are published to for every name it does not hold. The site then
+// installs, lints, type-checks, writes its first migration, migrates, gets
+// a home page, builds and starts, and the home page, the sign-in page and
+// an account page (signed in, after a sign-up and the mailed link) are
+// loaded.
 //
 // It needs the public registry for every other package, and a PostgreSQL
 // database it may fill, so it is CI's and `pnpm check:create`, not part of
@@ -18,6 +21,8 @@
 //                                 (default: the system's)
 //        CHECK_CREATE_PORTS       two ports on 127.0.0.1, "registry,site"
 //                                 (default: 4873,3100)
+//        CHECK_CREATE_UPSTREAM    the registry the plugins are read from
+//                                 (default: https://registry.npmjs.org/)
 //        CHECK_CREATE_OPTIONS     more options for the scaffold, such as
 //                                 "--modules store,donation --stays"
 //                                 (default: none, the base alone)
@@ -60,6 +65,10 @@ const [registryPort, sitePort] = (process.env.CHECK_CREATE_PORTS ?? '4873,3100')
   .split(',')
   .map(Number)
 const REGISTRY = `http://${HOST}:${registryPort}/`
+/** The registry asked for a name of the scope this check does not pack. */
+const UPSTREAM = (
+  process.env.CHECK_CREATE_UPSTREAM ?? 'https://registry.npmjs.org/'
+).replace(/\/*$/, '/')
 const SITE = `http://${HOST}:${sitePort}`
 
 const fail = (message) => {
@@ -151,16 +160,13 @@ const readPacked = (file) =>
   )
 
 /**
- * Builds and packs every published package of the workspace. Returns each
+ * Builds and packs every package the workspace publishes. Returns each
  * packed file's manifest by file name, and throws when one lacks the
  * license, names a range only a workspace can read, or has a version of its
  * own.
  */
 const pack = async () => {
-  const filters = ['./packages/*', './plugins/packages/*'].flatMap((each) => [
-    '--filter',
-    each,
-  ])
+  const filters = ['--filter', './packages/*']
   await run('build', 'pnpm', ['exec', 'turbo', 'run', 'build', ...filters], {
     cwd: ROOT,
     env: process.env,
@@ -203,8 +209,32 @@ const pack = async () => {
 }
 
 /**
+ * Answers a request for a package this check does not hold with the
+ * upstream registry's answer, as it stands: the document names its files
+ * where the upstream serves them, and a file asked for here is fetched too.
+ */
+const forward = async (request, response) => {
+  try {
+    const { pathname } = new URL(request.url, REGISTRY)
+    const answer = await fetch(new URL(pathname.slice(1), UPSTREAM), {
+      headers: request.headers.accept ? { accept: request.headers.accept } : {},
+    })
+    const body = Buffer.from(await answer.arrayBuffer())
+    response.writeHead(answer.status, {
+      'content-type':
+        answer.headers.get('content-type') ?? 'application/octet-stream',
+    })
+    response.end(body)
+  } catch (error) {
+    response.writeHead(502, { 'content-type': 'application/json' })
+    response.end(JSON.stringify({ error: `${UPSTREAM}: ${error.message}` }))
+  }
+}
+
+/**
  * Serves the packed files as a registry that only reads: a package's
- * document, with now as the time of its one version, and its file.
+ * document, with now as the time of its one version, and its file. A
+ * package of the scope it does not hold, a plugin, is the upstream's.
  */
 const serve = (packed) => {
   const now = new Date().toISOString()
@@ -234,7 +264,9 @@ const serve = (packed) => {
     const [, name, file] =
       /^\/(@[^/]+\/[^/]+)(?:\/-\/([^/]+\.tgz))?$/.exec(path) ?? []
     const document = request.method === 'GET' && documents.get(name)
-    if (!document) {
+    if (!document && name && request.method === 'GET') {
+      void forward(request, response)
+    } else if (!document) {
       response.writeHead(404, { 'content-type': 'application/json' })
       response.end('{"error":"Not found"}')
     } else if (file && packed[file]) {
@@ -261,11 +293,11 @@ const walk = (folder) =>
 
 /**
  * Starts the scaffold with each package manager's own command and holds
- * what it writes: the same files from both, every package of the platform
- * at the packed version, and nothing only a workspace can read. Returns
- * the site `pnpm create` wrote.
+ * what it writes: the same files from both, every packed package at the
+ * packed version, every plugin at the range the reference app names, and
+ * nothing only a workspace can read. Returns the site `pnpm create` wrote.
  */
-const scaffold = async (version) => {
+const scaffold = async (version, packed) => {
   const flags = [
     '--yes',
     '--timezone',
@@ -313,12 +345,23 @@ const scaffold = async (version) => {
     ...manifest.dependencies,
     ...manifest.devDependencies,
   }).filter(([name]) => name.startsWith(SCOPE))
+  // A plugin is released from its own repository, at a version of its own:
+  // a site names it as the reference app does, which the workspace tests.
+  const held = new Set(Object.values(packed).map((each) => each.name))
+  const reference = readJson(join(ROOT, 'apps/starter/package.json'))
   for (const [name, range] of ours) {
-    if (range !== `^${version}`) {
-      fail(`The site names ${name} as ${range}, not ^${version}.`)
+    const expected = held.has(name)
+      ? `^${version}`
+      : reference.dependencies[name]
+    if (!expected) fail(`The site names ${name}, which nothing here names.`)
+    if (range !== expected) {
+      fail(`The site names ${name} as ${range}, not ${expected}.`)
     }
   }
-  say(`${inSite.length} files written; ${ours.length} packages at ^${version}`)
+  const own = ours.filter(([name]) => held.has(name)).length
+  say(
+    `${inSite.length} files written; ${own} packages at ^${version}, ${ours.length - own} plugins at the reference app's ranges`,
+  )
   return site
 }
 
@@ -556,7 +599,7 @@ try {
   const packed = await pack()
   const { version } = Object.values(packed)[0]
   registry = await serve(packed)
-  const site = await scaffold(version)
+  const site = await scaffold(version, packed)
   await refuseWithoutTheLine(site)
 
   const env = {

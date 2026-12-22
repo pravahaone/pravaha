@@ -6,7 +6,21 @@
    to this file. An app outside it names its installed packages itself. */
 @source '../../../../apps/*/src/**/*.{ts,tsx}';
 @source '../../../../packages/*/src/**/*.{ts,tsx}';
-@source '../../../../plugins/packages/*/src/**/*.{ts,tsx}';
+/* And the build of each plugin, where core installs it. Each is named:
+   Tailwind follows no pattern into node_modules, only a folder named
+   whole. Core's tests hold the list to what core installs. */
+@source '../../../core/node_modules/@pravahaone/payload-content/dist';
+@source '../../../core/node_modules/@pravahaone/payload-donation/dist';
+@source '../../../core/node_modules/@pravahaone/payload-fields/dist';
+@source '../../../core/node_modules/@pravahaone/payload-location/dist';
+@source '../../../core/node_modules/@pravahaone/payload-messaging/dist';
+@source '../../../core/node_modules/@pravahaone/payload-payment/dist';
+@source '../../../core/node_modules/@pravahaone/payload-profile/dist';
+@source '../../../core/node_modules/@pravahaone/payload-publication/dist';
+@source '../../../core/node_modules/@pravahaone/payload-reservation/dist';
+@source '../../../core/node_modules/@pravahaone/payload-store/dist';
+@source '../../../core/node_modules/@pravahaone/payload-subscription/dist';
+@source '../../../core/node_modules/@pravahaone/payload-translate/dist';
 
 @import 'tw-animate-css';
 

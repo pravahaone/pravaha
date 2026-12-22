@@ -4,11 +4,14 @@ import { describe, expect, it } from 'vitest'
 
 /**
  * Two docs pages quote the label of a button. The label quoted is the label
- * the button shows, from the module's English messages.
+ * the button shows, from the English messages the installed module ships.
  */
 
 const root = fileURLToPath(new URL('../../../', import.meta.url))
 const read = (path: string) => readFileSync(`${root}${path}`, 'utf8')
+/** A module's English messages file, in the package as it is installed. */
+const messagesOf = (module: string) =>
+  `packages/core/node_modules/@pravahaone/payload-${module}/messages/en.json`
 
 /** Every string value of a messages file. */
 const values = (path: string): string[] => {
@@ -32,7 +35,7 @@ describe('button labels quoted in the docs', () => {
     expect(row, 'the page has the AccountNudgeToasts row').toBeDefined()
     const quoted = [...row!.matchAll(/"([^"]+)"/g)].map(([, label]) => label!)
     expect(quoted.length).toBeGreaterThan(0)
-    const labels = values('plugins/packages/profile/messages/en.json')
+    const labels = values(messagesOf('profile'))
     for (const label of quoted) {
       expect
         .soft(
@@ -49,8 +52,8 @@ describe('button labels quoted in the docs', () => {
       .split('\n')
       .find((line) => line.includes('`HouseStaySheet`'))
     expect(row, 'the page has the HouseStaySheet row').toBeDefined()
-    const labels = values('plugins/packages/reservation/messages/en.json').map(
-      (label) => label.toLowerCase(),
+    const labels = values(messagesOf('reservation')).map((label) =>
+      label.toLowerCase(),
     )
     const listed =
       /check in, undo, check out, ([^,]+), and the payment form/.exec(row!)

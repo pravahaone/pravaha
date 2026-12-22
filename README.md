@@ -14,9 +14,8 @@ on PostgreSQL.
 - A theme of identities and palettes, with contrast checked
 
 The modules are Payload plugins in their own repository,
-[payload-plugins](https://github.com/pravahaone/payload-plugins), mounted
-here at `plugins/` as a git submodule. `apps/starter` is the starter site
-that puts them together.
+[payload-plugins](https://github.com/pravahaone/payload-plugins), installed
+here from npm. `apps/starter` is the starter site that puts them together.
 
 ## Quick start
 
@@ -24,7 +23,7 @@ You need Node 24.22.3 or later, pnpm 12 (the root `package.json` pins the
 version) and a PostgreSQL server.
 
 ```shell
-git clone --recurse-submodules https://github.com/pravahaone/pravaha.git
+git clone https://github.com/pravahaone/pravaha.git
 cd pravaha
 pnpm install
 cp apps/starter/.env.example apps/starter/.env.local

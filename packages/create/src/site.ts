@@ -413,24 +413,16 @@ ${map('blocks', blocks) || '  blocks: {},\n'}${map('heros', heros)}${map('listin
 /**
  * Returns `tsconfig.json` for an app two levels under the workspace's root. The
  * Payload command line runs through `tsx`, which applies these options
- * only to files the list matches, so the packages the config loads (the
- * platform's and the installed modules') are listed for their JSX; the
- * binding is not, since the config never loads it, and `tsc` reaches what
- * the app imports of it. `folderOf` gives a package's folder from the app,
- * wherever the workspace keeps it.
+ * only to files the list matches, so the workspace's packages the config
+ * loads from their source are listed for their JSX; the binding is not,
+ * since the config never loads it, and `tsc` reaches what the app imports of
+ * it. An installed module is a build, its JSX compiled already. `folderOf`
+ * gives a package's folder from the app, wherever the workspace keeps it.
  */
 export const buildTsconfigFile = (
-  installed: Installed,
   folderOf: (name: string) => string,
 ): string => {
-  const folders = [
-    '@pravahaone/core',
-    '@pravahaone/theme',
-    '@pravahaone/ui',
-    ...MODULE_NAMES.filter((name) => installed.has(name)).map(
-      (name) => MODULES[name].package,
-    ),
-  ]
+  const folders = ['@pravahaone/core', '@pravahaone/theme', '@pravahaone/ui']
     .map(folderOf)
     .sort()
   return `${JSON.stringify(

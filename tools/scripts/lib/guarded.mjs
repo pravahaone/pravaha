@@ -10,7 +10,7 @@ import {
   readFileSync,
   statSync,
 } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 
 // The guards an app opts in to by name.
 const GUARDS = ['form-state', 'literal-colors', 'server-strings', 'ui-strings']
@@ -22,11 +22,24 @@ const workspaces = (root, top) =>
         .filter((dir) => existsSync(join(dir, 'package.json')))
     : []
 
-/** Every package's directory: the platform's and, where they are mounted, the plugins'. */
-export const packageDirs = (root) => [
-  ...workspaces(root, 'packages'),
-  ...workspaces(root, 'plugins/packages'),
-]
+/** Every package's directory under `packages/`, for a guard that reads the plugins as installed. */
+export const ownPackageDirs = (root) => workspaces(root, 'packages')
+
+let said = false
+
+/**
+ * Every package's directory under `packages/`. The plugins are installed
+ * from the registry as builds, so no guard here reads their source, and
+ * each guard says so, once.
+ */
+export const packageDirs = (root) => {
+  if (!said)
+    console.log(
+      `${basename(process.argv[1] ?? 'guard', '.mjs')}: reads the platform's packages; the plugins' source is not here and is not checked`,
+    )
+  said = true
+  return ownPackageDirs(root)
+}
 
 /** Every package's directory under `root`: a guard binds them all. */
 export const guardedPackages = (root) => packageDirs(root)

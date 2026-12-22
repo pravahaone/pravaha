@@ -179,10 +179,11 @@ const UNPUBLISHED = /^@pravahaone\/[a-z]+-config$/
 
 /**
  * Returns the version ranges a site outside a workspace takes, from the
- * template's: each package of the platform, a plugin too, at the scaffold's
- * own version as a caret range, as the packages name each other. They are
- * released together at one version. A package only the workspace has gets
- * none.
+ * template's: each package of the workspace at the scaffold's own version as
+ * a caret range, as the packages name each other. They are released together
+ * at one version. A plugin, released from its own repository, keeps the
+ * range the reference app names, which the template holds written out. A
+ * package only the workspace has gets none.
  */
 const resolveSpecifiers = (template: Template): Record<string, string> => {
   const version = readOwnVersion()
@@ -291,7 +292,7 @@ export const scaffold = ({
     // The reference app's install links each workspace package to its folder.
     'tsconfig.json': template
       ? buildStandaloneTsconfigFile(template.compilerOptions)
-      : buildTsconfigFile(installed, (name) =>
+      : buildTsconfigFile((name) =>
           relative(
             realpathSync(reference),
             realpathSync(join(reference, 'node_modules', name)),

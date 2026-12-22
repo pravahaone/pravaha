@@ -6,8 +6,10 @@
 #   2. unit:    vitest over pure-logic modules. No database by design.
 #      infra:   `pnpm check:infra`: the OpenTofu modules validated and
 #               tested against stand-in providers. No credential.
-#   3. int:     every package's integration suite, each on a database made
-#               for the run (tools/scripts/test-int.mjs). Needs Postgres.
+#   3. int:     the integration suites of this repository's packages,
+#               each on a database made for the run
+#               (tools/scripts/test-int.mjs). Needs Postgres. The plugins'
+#               suites run in their own repository.
 #   4. e2e:     the app's own integration tests and Playwright on the
 #               migrated database. Needs Postgres and a production build.
 #      create: `pnpm check:create`, a site scaffolded outside the
@@ -15,6 +17,8 @@
 #               run. Needs Postgres and the registry.
 #
 # Tiers 1 and 2 run anywhere and are never skipped; 3 and 4 need a runner.
+# Every install takes the plugins from npm, at the versions the lockfile
+# holds.
 
 name: test
 
@@ -64,10 +68,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -110,10 +110,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -133,10 +129,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
           tofu_version: 1.13.1
@@ -171,10 +163,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -215,10 +203,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -278,10 +262,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ inputs.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:

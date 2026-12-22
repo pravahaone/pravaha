@@ -1,11 +1,11 @@
 # A release, started by the push of a tag that `pnpm release` made
 # (CONTRIBUTING.md, "Releasing"). It runs the test workflow on the tag, then
-# checks the tag out with the plugins it mounts, builds, packs every package
-# that is not `private` and lists what each tarball holds, stages those
-# packages on npm where the variable NPM_PUBLISH is `true`, and creates the
-# GitHub release as a draft with generated notes, then publishes the
-# documentation site as it stands at that tag. The plugins publish from
-# their own repository, first.
+# checks the tag out, builds, packs every package that is not `private` and
+# lists what each tarball holds, stages those packages on npm where the
+# variable NPM_PUBLISH is `true`, and creates the GitHub release as a draft
+# with generated notes, then publishes the documentation site as it stands
+# at that tag. The plugins publish from their own repository, first: every
+# install here takes them from npm, at the versions the lockfile holds.
 # Without the variable the run is a dry run: it names what it would stage.
 # A package's first version is not staged from here: npm takes a trusted
 # publisher only for a package it already holds, so a maintainer publishes
@@ -66,10 +66,6 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.ref }}
-          submodules: true
-          # The workflow's own token reads the plugins only while their
-          # repository is public; the secret holds one that reads both.
-          token: ${{ secrets.PLUGINS_READ_TOKEN || github.token }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -78,6 +74,8 @@ jobs:
           registry-url: https://registry.npmjs.org
       # The tag is a release commit's: it names the version the manifests carry.
       - run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      # The plugins come from npm: until they are published at the versions
+      # the lockfile holds, the install fails here.
       - run: pnpm install --frozen-lockfile
       # Every package and the docs site. The app's production build reads a
       # database, so it stays with the test workflow's last tier.

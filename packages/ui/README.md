@@ -139,8 +139,8 @@ lowered after it, which should be `useMutation`'s `isPending` or the form's
 - holds no literal color: each role color is a token, so a palette changes
   every component
 - scans its own source wherever it is installed, and in the workspace
-  `apps/*/src`, `packages/*/src` and `plugins/packages/*/src`, so a new
-  workspace needs no configuration
+  `apps/*/src`, `packages/*/src` and the builds of the plugins an app
+  installs, so a new workspace needs no configuration
 - scans no other installed package: an app outside the workspace imports it
   from a stylesheet of its own that names each one with `@source`, which the
   scaffold writes

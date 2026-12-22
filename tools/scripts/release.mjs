@@ -4,14 +4,22 @@
 // tags the commit `v<version>`. Nothing is pushed.
 //
 // It refuses a working tree with changes, a version that is not greater
-// than the current one, and a mounted repository (a git submodule) that
-// is not at the same tag.
+// than the current one, and plugins that are not taken at the same version:
+// each package's range for a plugin is `^<version>`, the lockfile installs
+// that plugin at exactly `<version>`, and it takes it from this repository's
+// registry.
 //
 // Usage: node tools/scripts/release.mjs <version>   (`pnpm release <version>`)
 
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
+
+import {
+  pluginRefusal,
+  registryOf,
+  treeRefusal,
+} from './lib/release-checks.mjs'
 
 const VERSION = /^( {2}"version": ")([^"]*)(")/m
 
@@ -45,20 +53,29 @@ const version = process.argv[2]
 const tag = `v${version}`
 const current = readFileSync('package.json', 'utf8').match(VERSION)?.[2]
 if (!version) fail('name the version: pnpm release <version>')
-if (git('status', '--porcelain')) fail('the working tree has changes')
+const tree = treeRefusal(git('status', '--porcelain'))
+if (tree) fail(tree)
 if (!isGreater(version, current))
   fail(`${version} is not an x.y.z version greater than ${current}`)
 if (git('tag', '--list', tag)) fail(`the tag ${tag} exists`)
 
-const mounted = git('ls-files', '--stage')
-  .split('\n')
-  .filter((line) => line.startsWith('160000 '))
-  .map((line) => line.split('\t')[1])
-for (const path of mounted) {
-  const tags = git('-C', path, 'tag', '--points-at', 'HEAD').split('\n')
-  if (!tags.includes(tag))
-    fail(`${path} is not at ${tag}: release it first, then commit it here`)
-}
+// The plugins are released first, from their repository, and taken here from
+// the registry this repository names in a tracked `.npmrc`, npm's when it
+// names none.
+const refusal = pluginRefusal({
+  lockfile: readFileSync('pnpm-lock.yaml', 'utf8'),
+  manifests: git('ls-files', 'package.json', '*/package.json')
+    .split('\n')
+    .map((path) => ({
+      manifest: JSON.parse(readFileSync(path, 'utf8')),
+      path,
+    })),
+  registry: registryOf(
+    git('ls-files', '.npmrc') ? readFileSync('.npmrc', 'utf8') : '',
+  ),
+  version,
+})
+if (refusal) fail(refusal)
 
 const manifests = git('ls-files', 'package.json', '*/package.json')
   .split('\n')

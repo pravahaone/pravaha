@@ -21,11 +21,21 @@ export type Manifest = {
 
 const PLUGIN = `${SCOPE}payload-`
 
-/** Returns a platform package's folder from the workspace's root. */
+/** Returns whether a package is a plugin, which the registry gives. */
+export const isPlugin = (name: string): boolean => name.startsWith(PLUGIN)
+
+/**
+ * Returns a platform package's folder from the workspace's root: a package
+ * of the workspace's own, or a plugin's where the reference app installs it.
+ */
 export const folderOf = (name: string): string =>
-  name.startsWith(PLUGIN)
-    ? join('plugins/packages', name.slice(PLUGIN.length))
+  isPlugin(name)
+    ? join('apps/starter/node_modules', name)
     : join('packages', name.slice(SCOPE.length))
+
+/** Returns a platform package's folder from its own repository's root. */
+export const repositoryFolderOf = (name: string): string =>
+  join('packages', name.slice((isPlugin(name) ? PLUGIN : SCOPE).length))
 
 /** Returns the manifest in `folder`, a path from the workspace's root. */
 export const readManifest = (folder: string): Manifest =>

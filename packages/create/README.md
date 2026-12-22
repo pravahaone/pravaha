@@ -25,8 +25,9 @@ bunx @pravahaone/create my-site --timezone America/New_York
 ```
 
 npm takes the options after `--`. The site names the platform's packages
-at the scaffold's own version. The patch, the overrides and the
-release-age rule it carries are in its `pnpm-workspace.yaml`.
+at the scaffold's own version, and each plugin by the range the starter
+names. The patch, the overrides and the release-age rule it carries are in
+its `pnpm-workspace.yaml`.
 
 Inside Pravaha's workspace, to make an app under `apps/` as the starter
 is:
@@ -139,7 +140,7 @@ workspace's root would give it:
 
 | File                             | Outside the workspace                                                                                       |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `package.json`                   | Real ranges; the platform's packages at the scaffold's version; no config package of the workspace          |
+| `package.json`                   | Real ranges; the workspace's packages at the scaffold's version; no config package of the workspace         |
 | `pnpm-workspace.yaml`, `patches` | The root's install settings, patch and overrides, with the platform's packages let through the one-day wait |
 | `tsconfig.json`                  | The workspace's compiler options, written out                                                               |
 | `oxlint.config.ts`, `lint/`      | The starter's lint rules, written out, and the workspace's own lint plugin                                  |
@@ -165,11 +166,13 @@ workspace's root would give it:
   fits and checks the access files, checks the routes against the
   reservations, and type-checks the app as the starter checks itself.
 - `pnpm lint`, as in every package.
-- `pnpm check:create`, from the workspace's root, packs every published
-  package, serves them from a registry on `127.0.0.1`, scaffolds a site
-  outside the workspace with `pnpm create` and `npm create`, and installs,
-  lints, migrates, builds, starts and visits it. It needs a database
-  (`DATABASE_URL`) and the public registry, so it is CI's.
+- `pnpm check:create`, from the workspace's root, packs every package the
+  workspace publishes, serves them from a registry on `127.0.0.1` that asks
+  the public one for the plugins (`CHECK_CREATE_UPSTREAM` names another),
+  scaffolds a site outside the workspace with `pnpm create` and
+  `npm create`, and installs, lints, migrates, builds, starts and visits it.
+  It needs a database (`DATABASE_URL`) and the public registry, so it is
+  CI's.
 
 ## License
 

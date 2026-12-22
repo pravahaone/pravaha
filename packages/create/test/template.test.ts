@@ -12,6 +12,7 @@ import {
   STYLESHEET,
 } from '../src/template'
 import { ROOT } from './reach'
+import { isPlugin, readManifest } from './workspace'
 
 const TEMPLATE = mkdtempSync(join(tmpdir(), 'pravaha-template-'))
 
@@ -39,13 +40,18 @@ describe('the template the package carries', () => {
 
   it('writes every range out, and leaves a workspace package to the scaffold', () => {
     const { specifiers } = readTemplate(TEMPLATE)
+    const reference = readManifest('apps/starter')
     expect(specifiers.next).toMatch(/^\d/)
     expect(specifiers['@payloadcms/next']).toMatch(/^\d/)
     // The binding's, for a renderer a site owns.
     expect(specifiers['lucide-react']).toBeDefined()
     for (const [name, specifier] of Object.entries(specifiers)) {
       expect(specifier, name).not.toContain('catalog:')
-      if (name.startsWith('@pravahaone/')) {
+      if (isPlugin(name)) {
+        // The registry's: the caret range the reference app names.
+        expect(specifier, name).toMatch(/^\^\d/)
+        expect(specifier, name).toBe(reference.dependencies?.[name])
+      } else if (name.startsWith('@pravahaone/')) {
         expect(specifier, name).toBe('workspace:*')
       } else expect(specifier, name).not.toContain('workspace:')
     }

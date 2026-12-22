@@ -64,6 +64,7 @@ describe('the sign-in screens’ strings', () => {
       ...getKeys(en.profile.authUI.core),
       ...getKeys(en.profile.authUI.plugins, 'plugins.'),
     ]
+    expect(own.length).toBeGreaterThan(0)
     expect(own.filter((key) => !LIBRARY.includes(key))).toEqual([])
     expect(getKeys(es.profile.authUI).sort()).toEqual(
       getKeys(en.profile.authUI).sort(),

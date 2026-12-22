@@ -1,7 +1,6 @@
 packages:
   - apps/*
   - packages/*
-  - plugins/packages/*
   - tools/*
 
 # The rules this file follows: "Dependencies" in CONTRIBUTING.md.
@@ -17,7 +16,6 @@ catalog:
   '@playwright/test': ^1.66.1
   react: 19.3.1
   react-dom: 19.3.1
-  react-email: 6.11.21
   # Exact: the version storage-s3 resolves to, so the workspace has one copy.
   '@aws-sdk/client-s3': 3.1194.0
   '@base-ui/react': ^1.10.0
@@ -36,17 +34,10 @@ catalog:
   bowser: ^2.15.1
   class-variance-authority: ^0.7.1
   cn: ^0.5.2
-  # Exact: the version Payload depends on, so the workspace has one copy.
-  croner: 10.0.1
-  # Exact: the version Payload's import-export plugin depends on (one copy).
-  csv-parse: 7.0.2
   date-fns: ^4.4.0
   # Exact: two workspaces share it.
   '@date-fns/tz': 1.5.0
-  # Exact: two workspaces share it.
-  '@noble/hashes': 2.5.1
   embla-carousel-react: ^8.6.0
-  fflate: ^0.8.4
   graphql: ^16.14.2
   happy-dom: ^21.0.4
   input-otp: ^1.5.0
@@ -73,10 +64,8 @@ catalog:
   sharp: ^0.35.6
   sonner: ^2.0.8
   stripe: ^23.4.0
-  '@stripe/stripe-js': ^10.5.1
   twilio: ^6.4.1
   tailwindcss: ^4.3.5
-  timezones-ical-library: ^3.2.0
   tsx: ^4.23.15
   vitest: ^5.1.2
   yet-another-react-lightbox: ^3.33.2
@@ -105,24 +94,13 @@ catalogs:
     typescript: 6.0.3
   # Payload's ranges stop below `canary`, which semver sorts above every beta.
   peers:
-    '@date-fns/tz': ^1.5.0
-    # Only a site that translates through Google installs it.
-    '@google-cloud/translate': ^10.4.0
     # Peers, not dependencies: Payload refuses to boot when its packages differ.
     '@payloadcms/live-preview-react': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/plugin-ecommerce': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/plugin-form-builder': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/plugin-import-export': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/plugin-redirects': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/plugin-search': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/plugin-seo': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/richtext-lexical': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/transformer-sharp': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
-    '@payloadcms/translations': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@payloadcms/ui': '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     '@tanstack/react-query': ^5.104.1
-    lib-address: ^0.7.0
-    libphonenumber-js: ^1.13.14
     # Types only, for the better-auth-ui copies; the profile module brings it.
     better-auth: ^1.7.7
     next: ^16.4.5
@@ -130,9 +108,6 @@ catalogs:
     payload: '>=4.0.0-beta.15 <4.0.0-canary || >=4.0.0-rc.0 <5'
     react: ^19.3.1
     react-dom: ^19.3.1
-    sharp: ^0.35.5
-    # Only a site that charges through Stripe installs it.
-    stripe: ^23.3.0
     tailwindcss: ^4.3.3
   payload:
     payload: 4.0.0-beta.15
@@ -160,7 +135,6 @@ catalogs:
   auth:
     better-auth: 1.7.31
     '@better-auth/passkey': 1.7.31
-    '@better-auth/i18n': 1.7.31
     '@delmaredigital/payload-better-auth': 0.40.0-next.7
     # Exact: `packages/next/src/profile/better-auth-ui/` is generated against
     # this version.
@@ -189,6 +163,8 @@ permissions:
 minimumReleaseAge: 1440
 minimumReleaseAgeExcludePrune: true
 minimumReleaseAgeExclude:
+  # The platform's own plugins, published from their repository first.
+  - '@pravahaone/*'
   - payload
   - '@payloadcms/*'
   - '@delmaredigital/payload-better-auth'
@@ -220,6 +196,9 @@ overrides:
   '@jhb.software/payload-alt-text-plugin>@payloadcms/translations': catalog:payload
   # One Sharp, the workspace's: transformer-sharp pins its own.
   '@payloadcms/transformer-sharp>sharp': 'catalog:'
+  # One Payload: as a peer of ts-essentials, the docs app's TypeScript 6
+  # would give Payload, and what the store plugin exports with, a second set.
+  'ts-essentials>typescript': '-'
 
 catalogMode: strict
 

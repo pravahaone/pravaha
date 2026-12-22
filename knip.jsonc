@@ -21,8 +21,6 @@
     // regenerated, never edited.
     "packages/ui/src/components/ui/**": ["exports", "types"],
     "packages/next/src/profile/better-auth-ui/**": ["exports", "types"],
-    // Read by the plugins' `tools/scripts/fallback-types.mjs`, by path.
-    "plugins/packages/*/scripts/fallback-types.config.mjs": ["exports"],
   },
   "ignoreWorkspaces": [],
   "workspaces": {
@@ -36,14 +34,11 @@
     "packages/*": {
       "entry": ["scripts/*.{mjs,ts}", "dev/*.config.ts", "test/**/*.ts"],
     },
-    "plugins/packages/*": {
-      "entry": ["scripts/*.{mjs,ts}", "dev/**/*.config.ts", "test/**/*.ts"],
-    },
-    "plugins/packages/subscription": {
-      "entry": ["scripts/*.{mjs,ts}", "dev/**/*.config.ts", "test/**/*.ts"],
-      // Its dev config imports content through a variable, which keeps
-      // content's sources out of this package's type check.
-      "ignoreDependencies": ["@pravahaone/payload-content"],
+    "apps/docs": {
+      // Imported by no file of the docs: the API reference reads the store
+      // plugin's source, and its import and export entry names the types
+      // of this optional peer, which no package here installs.
+      "ignoreDependencies": ["@payloadcms/plugin-import-export"],
     },
     "apps/starter": {
       "entry": ["src/cli/*.ts", "test/**/*.ts"],
