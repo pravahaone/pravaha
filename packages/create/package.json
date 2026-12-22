@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/create",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Scaffolds a Pravaha deployment on @pravahaone/next: the route files, the Payload and Pravaha configs, and the chrome for the modules chosen.",
   "keywords": [
     "cms",

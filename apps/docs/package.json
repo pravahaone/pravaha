@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/docs",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "The platform's documentation site: authored guides and the generated configuration and API reference.",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "pravaha",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "The web platform for non-profit organizations, built with Payload CMS and Next.js.",
   "homepage": "https://github.com/pravahaone/pravaha",

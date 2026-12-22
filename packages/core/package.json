@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Pravaha's composing layer: the deployment configuration (defineConfig), typed environment readers with the boot report, and the plugin that assembles the platform into a Payload config.",
   "keywords": [
     "cms",

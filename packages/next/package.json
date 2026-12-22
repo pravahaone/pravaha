@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/next",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Not a plugin: Pravaha's binding to Next.js, with every module's sections and the pages and blocks a deployment's app mounts or re-exports, on @pravahaone/ui and the theme.",
   "keywords": [
     "cms",
