@@ -15,11 +15,9 @@
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { basename, dirname, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
-// move to 7.1's `typescript/ast` once that API is final.
-import ts from 'typescript-6'
 
 import { ownPackageDirs } from './lib/guarded.mjs'
+import * as ts from './lib/typescript.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PAGES = join(ROOT, 'apps/docs/content/docs/modules')
@@ -119,7 +117,7 @@ const getOptions = (file, plugin) => {
 /** The type's keys, each with whether every shape of it requires the key. */
 const getKeys = (argument) => {
   const type = checker.getNonNullableType(checker.getTypeFromTypeNode(argument))
-  const shapes = type.isUnion() ? type.types : [type]
+  const shapes = type.isUnionType() ? type.getTypes() : [type]
   const keys = new Map()
   for (const shape of shapes) {
     for (const key of checker.getPropertiesOfType(shape)) {

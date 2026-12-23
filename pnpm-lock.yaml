@@ -386,9 +386,6 @@ catalogs:
     typescript:
       specifier: 7.1.2
       version: 7.1.2
-    typescript-6:
-      specifier: npm:typescript@6.0.3
-      version: 6.0.3
     vitest:
       specifier: ^5.1.2
       version: 5.1.2
@@ -499,9 +496,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      typescript-6:
-        specifier: 'catalog:'
-        version: typescript@6.0.3
 
   apps/docs:
     dependencies:
@@ -982,9 +976,6 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
-      typescript-6:
-        specifier: 'catalog:'
-        version: typescript@6.0.3
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(happy-dom@21.0.4)(vite@8.4.4)

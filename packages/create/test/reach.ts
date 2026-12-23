@@ -1,9 +1,17 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
-// move to 7.1's `typescript/ast` once that API is final.
-import ts from 'typescript-6'
+import {
+  isArrayLiteralExpression,
+  isCallExpression,
+  isIdentifier,
+  isNewExpression,
+  isPropertyAccessExpression,
+  isStringLiteralLikeNode,
+  type Node,
+  ScriptKind,
+} from 'typescript/ast'
+import { API } from 'typescript/sync'
 
 /** The workspace's root, two levels above this package. */
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
@@ -51,6 +59,76 @@ const bindingEntry = (specifier: string): string | undefined => {
 
 const PACKAGE = /^@pravahaone\/([a-z-]+)/
 
+/** TypeScript's parser, in its own process: started at the first file read. */
+let api: API | undefined
+
+/**
+ * The name a call or a `new` calls by: `require` for `require(…)`, and for
+ * `loader.require(…)` as well.
+ */
+const calledName = (node: Node): string | undefined => {
+  if (!isCallExpression(node) && !isNewExpression(node)) return undefined
+  const callee = node.expression
+  if (isIdentifier(callee)) return callee.text
+  return isPropertyAccessExpression(callee) && isIdentifier(callee.name)
+    ? callee.name.text
+    : undefined
+}
+
+/**
+ * Every module a file names: in an `import` or an `export … from`, a type
+ * import among them, in `import()`, and in a `declare module` that adds to
+ * a module. Also the first argument of a call named `require`, and every
+ * string in the dependency list of a call named `define`, on whatever
+ * object the call is made: TypeScript 6.0's scan of the text, which this
+ * replaces, counted each of these.
+ */
+export const specifiersOf = (path: string): string[] => {
+  api ??= new API()
+  const kept = api.createSourceFile(path, readFileSync(path, 'utf8'), {
+    scriptKind: path.endsWith('x') ? ScriptKind.TSX : ScriptKind.TS,
+  })
+  const { sourceFile } = kept
+  kept.dispose()
+  const named: Node[] = [
+    ...sourceFile.imports,
+    ...sourceFile.moduleAugmentations,
+  ]
+  const strings = (node: Node) => {
+    if (isStringLiteralLikeNode(node)) named.push(node)
+    node.forEachChild(strings)
+  }
+  const visit = (node: Node) => {
+    const name = calledName(node)
+    const [first, second] =
+      isCallExpression(node) || isNewExpression(node)
+        ? (node.arguments ?? [])
+        : []
+    if (name === 'require' && first) named.push(first)
+    if (name === 'define' && first) {
+      // `define([…], factory)`, or `define('name', […], factory)`.
+      const list = isStringLiteralLikeNode(first) ? second : first
+      if (list && isArrayLiteralExpression(list)) strings(list)
+    }
+    node.forEachChild(visit)
+  }
+  visit(sourceFile)
+  return [
+    ...new Set(named.filter(isStringLiteralLikeNode).map((node) => node.text)),
+  ]
+}
+
+/**
+ * What each file names, kept for the process: the starts share most of the
+ * binding's files, and each read is a round trip to the parser.
+ */
+const named = new Map<string, string[]>()
+const namedIn = (path: string): string[] => {
+  let found = named.get(path)
+  if (!found) named.set(path, (found = specifiersOf(path)))
+  return found
+}
+
 /**
  * Every `@pravahaone/*` package a file reaches through the binding: the ones
  * it imports, and the ones each binding file it reaches imports, followed
@@ -63,12 +141,7 @@ export const packagesReached = (file: string): Set<string> => {
   const visit = (path: string) => {
     if (seen.has(path)) return
     seen.add(path)
-    const { importedFiles } = ts.preProcessFile(
-      readFileSync(path, 'utf8'),
-      true,
-      true,
-    )
-    for (const { fileName: specifier } of importedFiles) {
+    for (const specifier of namedIn(path)) {
       if (specifier.startsWith('@pravahaone/next')) {
         const entry = bindingEntry(specifier)
         if (!entry) throw new Error(`${path}: no binding entry ${specifier}`)

@@ -38,3 +38,23 @@ describe("the guards' reach into a site's app", () => {
     expect(() => guardedApps(root, 'ui-strings')).toThrow(/ui-string/)
   })
 })
+
+describe("the guards' TypeScript adapter", async () => {
+  type Parsed = { statements: { getText: () => string }[] }
+  const { createSourceFile } = (await import(
+    join(ROOT, 'tools/scripts/lib/typescript.mjs')
+  )) as { createSourceFile: (fileName: string, text: string) => Parsed }
+
+  it('reads a statement as it is written', () => {
+    const [first] = createSourceFile('plain.ts', 'const a = 1\n').statements
+    expect(first!.getText()).toBe('const a = 1')
+  })
+
+  // With the mark, 7.1 gives every node's text one character late, and a
+  // guard that reads it would find nothing and pass.
+  it('refuses a file that begins with a byte order mark, by name', () => {
+    expect(() =>
+      createSourceFile('src/marked.tsx', '\uFEFFconst a = 1\n'),
+    ).toThrow('src/marked.tsx begins with a byte order mark')
+  })
+})

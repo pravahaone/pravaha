@@ -5,10 +5,7 @@ packages:
 
 # The rules this file follows: "Dependencies" in CONTRIBUTING.md.
 catalog:
-  # 7.1 exports no compiler API as `typescript`, so scripts that use it import
-  # 6.0 as `typescript-6`.
   typescript: 7.1.2
-  typescript-6: npm:typescript@6.0.3
   '@types/node': ^26.6.12
   '@types/react': 19.3.4
   '@types/react-dom': 19.3.0
@@ -88,7 +85,7 @@ catalog:
   oxlint-tsgolint: 7.0.2009
 
 catalogs:
-  # TypeDoc reads the compiler API, which TypeScript 7 does not export; this
+  # TypeDoc reads TypeScript 6.0's compiler API, which 7 does not ship; this
   # goes when TypeDoc runs on 7.
   typedoc:
     typescript: 6.0.3

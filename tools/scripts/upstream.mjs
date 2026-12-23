@@ -9,7 +9,7 @@
 //           it.
 //   latest  `pnpm update --latest` of everything but what Payload pins
 //           (croner, graphql, sharp through transformer-sharp), Payload
-//           itself, TypeScript (7.1.2, and the 6.0 some tools read, both
+//           itself, TypeScript (7.1.2, and the 6.0 TypeDoc reads, both
 //           set by hand) and the patched alt-text plugin; then vitest
 //           to its prerelease line where that is newer than its release.
 //
@@ -33,7 +33,6 @@ const HELD = [
   '@jhb.software/payload-alt-text-plugin',
   'vitest',
   'typescript',
-  'typescript-6',
 ]
 
 /** The prerelease line watched per catalog entry, as package and dist-tag. */

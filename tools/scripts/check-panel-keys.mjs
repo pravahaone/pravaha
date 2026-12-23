@@ -27,11 +27,9 @@ import {
 } from 'node:fs'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-// TypeScript 6.0's compiler API, which 7.1 does not export as `typescript`;
-// move to 7.1's `typescript/ast` once that API is final.
-import ts from 'typescript-6'
 
 import { packageDirs, sourceFiles } from './lib/guarded.mjs'
+import * as ts from './lib/typescript.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GENERATED = [
