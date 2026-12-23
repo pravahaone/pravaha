@@ -72,7 +72,7 @@ test.describe('the staff panels', () => {
 
     await page.goto(panel(`/collections/user-merge-requests/${request.id}`))
     const cancel = page.getByRole('button', { name: 'Cancel this request' })
-    const cancelled = page.getByText(/^Cancelled\. Reload this page/)
+    const cancelled = page.getByText(/^Canceled\. Reload this page/)
     await expect(async () => {
       if (await cancel.isEnabled()) await cancel.click({ timeout: 2000 })
       await expect(cancelled).toBeVisible({ timeout: 2000 })

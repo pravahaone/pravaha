@@ -30,15 +30,16 @@ describe('what a site outside the workspace installs', () => {
       )
       // From its own repository's root: the plugins have their own.
       expect(manifest.repository?.directory).toBe(repositoryFolderOf(name))
-      // An exact range would hold a site to one patch release of each. A
-      // package of the workspace is named `workspace:^`, and one a registry
-      // gives, as a plugin's own manifest names them all, by a caret range.
+      // Each of the platform's packages is named at one exact version: a
+      // package of the workspace as `workspace:*`, which a packed manifest
+      // holds as the version, and a plugin, which a registry gives, as its
+      // own manifest names the others. A range would let a site hold two.
       for (const ranges of [manifest.dependencies, manifest.peerDependencies]) {
         for (const [dependency, range] of Object.entries(ranges ?? {})) {
           if (range.startsWith('workspace:')) {
-            expect(range, dependency).toBe('workspace:^')
+            expect(range, dependency).toBe('workspace:*')
           } else if (dependency.startsWith(SCOPE)) {
-            expect(range, dependency).toMatch(/^\^\d/)
+            expect(range, dependency).toMatch(/^\d+\.\d+\.\d+$/)
           }
         }
       }

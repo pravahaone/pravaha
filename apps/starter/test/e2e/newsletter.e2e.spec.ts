@@ -420,7 +420,7 @@ test.describe('newsletter', () => {
       .getByRole('button', { name: 'Cancel', exact: true })
       .click()
     await expect(
-      page.getByText('Cancelled. Nothing will be sent.'),
+      page.getByText('Canceled. Nothing will be sent.'),
     ).toBeVisible()
     expect((await getIssues(postId)).totalDocs).toBe(1)
   })

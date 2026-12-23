@@ -93,9 +93,7 @@ describe('the command line outside a workspace', () => {
       }
     const site = read(join(OUTSIDE, 'first'))
     expect(site.name).toBe('first')
-    expect(site.dependencies['@pravahaone/core']).toBe(
-      `^${read(PACKAGE).version}`,
-    )
+    expect(site.dependencies['@pravahaone/core']).toBe(read(PACKAGE).version)
   })
 
   it('says how to go on in the site’s own folder, with no filter', () => {

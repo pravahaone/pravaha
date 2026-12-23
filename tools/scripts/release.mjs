@@ -5,9 +5,8 @@
 //
 // It refuses a working tree with changes, a version that is not greater
 // than the current one, and plugins that are not taken at the same version:
-// each package's range for a plugin is `^<version>`, the lockfile installs
-// that plugin at exactly `<version>`, and it takes it from this repository's
-// registry.
+// each package names a plugin at exactly `<version>`, the lockfile installs
+// that version, and it takes it from this repository's registry.
 //
 // Usage: node tools/scripts/release.mjs <version>   (`pnpm release <version>`)
 

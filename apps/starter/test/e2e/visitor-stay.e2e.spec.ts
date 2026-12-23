@@ -214,7 +214,7 @@ test.describe('a visitor’s stay by its link', () => {
 
     await page.getByRole('button', { name: 'Cancel' }).click()
     await page.getByRole('button', { name: 'Yes, cancel it' }).click()
-    await expect(page.getByText('Cancelled', { exact: true })).toBeVisible()
+    await expect(page.getByText('Canceled', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Cancel' })).toHaveCount(0)
     const payload = await getPayloadClient()
     const stored = await payload.findByID({

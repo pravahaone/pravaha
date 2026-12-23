@@ -48,8 +48,8 @@ describe('the template the package carries', () => {
     for (const [name, specifier] of Object.entries(specifiers)) {
       expect(specifier, name).not.toContain('catalog:')
       if (isPlugin(name)) {
-        // The registry's: the caret range the reference app names.
-        expect(specifier, name).toMatch(/^\^\d/)
+        // The registry's: the exact version the reference app names.
+        expect(specifier, name).toMatch(/^\d+\.\d+\.\d+$/)
         expect(specifier, name).toBe(reference.dependencies?.[name])
       } else if (name.startsWith('@pravahaone/')) {
         expect(specifier, name).toBe('workspace:*')

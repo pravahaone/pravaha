@@ -100,7 +100,7 @@ describe('a site outside a workspace', () => {
     }
   })
 
-  it("names every package of the workspace at the scaffold's own version, and a plugin by the reference app's range", () => {
+  it("names every package of the workspace at the scaffold's own version, and a plugin at the reference app's version", () => {
     const own = readManifest('packages/create')
     const reference = readManifest('apps/starter')
     const { manifest } = standalone(EVERY)
@@ -119,13 +119,13 @@ describe('a site outside a workspace', () => {
     )
     for (const [name, range] of ours) {
       if (isPlugin(name)) {
-        // Released from its own repository: a site names the range the
-        // reference app is tested with, which a registry reads.
+        // Released from its own repository: a site names the exact version
+        // the reference app is tested with, which a registry reads.
         expect(range, name).toBe(reference.dependencies?.[name])
-        expect(range, name).toMatch(/^\^\d/)
+        expect(range, name).toMatch(/^\d+\.\d+\.\d+$/)
         continue
       }
-      expect(range, name).toBe(`^${own.version}`)
+      expect(range, name).toBe(own.version)
       // One version for all: a site made by a version names that version.
       expect(readManifest(folderOf(name)).version, name).toBe(own.version)
     }

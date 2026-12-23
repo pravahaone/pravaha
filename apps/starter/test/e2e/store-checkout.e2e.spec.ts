@@ -245,7 +245,7 @@ test.describe('the store takes payment through Stripe', () => {
         .locator('[data-slot="alert-description"]')
         .filter({ hasText: /hold on your card has been released/ }),
     ).toBeVisible({ timeout: 30_000 })
-    await expect(page.getByText('Cancelled').first()).toBeVisible()
+    await expect(page.getByText('Canceled').first()).toBeVisible()
     expect((await stripe.paymentIntents.retrieve(intentId)).status).toBe(
       'canceled',
     )
@@ -258,7 +258,7 @@ test.describe('the store takes payment through Stripe', () => {
     expect(cancelled.status).toBe('cancelled')
     expect(cancelled.payment?.status).toBe('released')
     const released = await mailSink.waitFor(user.email, { after: cancelMarker })
-    expect(released.subject).toMatch(/cancelled/)
+    expect(released.subject).toMatch(/canceled/)
     expect(released.text).toContain('released')
   })
 

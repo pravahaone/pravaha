@@ -294,7 +294,7 @@ const walk = (folder) =>
 /**
  * Starts the scaffold with each package manager's own command and holds
  * what it writes: the same files from both, every packed package at the
- * packed version, every plugin at the range the reference app names, and
+ * packed version, every plugin at the version the reference app names, and
  * nothing only a workspace can read. Returns the site `pnpm create` wrote.
  */
 const scaffold = async (version, packed) => {
@@ -350,9 +350,7 @@ const scaffold = async (version, packed) => {
   const held = new Set(Object.values(packed).map((each) => each.name))
   const reference = readJson(join(ROOT, 'apps/starter/package.json'))
   for (const [name, range] of ours) {
-    const expected = held.has(name)
-      ? `^${version}`
-      : reference.dependencies[name]
+    const expected = held.has(name) ? version : reference.dependencies[name]
     if (!expected) fail(`The site names ${name}, which nothing here names.`)
     if (range !== expected) {
       fail(`The site names ${name} as ${range}, not ${expected}.`)
@@ -360,7 +358,7 @@ const scaffold = async (version, packed) => {
   }
   const own = ours.filter(([name]) => held.has(name)).length
   say(
-    `${inSite.length} files written; ${own} packages at ^${version}, ${ours.length - own} plugins at the reference app's ranges`,
+    `${inSite.length} files written; ${own} packages at ${version}, ${ours.length - own} plugins at the reference app's versions`,
   )
   return site
 }

@@ -49,11 +49,11 @@ const readLockfile = (text) => {
 /**
  * Why the plugins are not taken as a release at `version` needs. A plugin is
  * a package of the scope that is no package of this repository. Each list of
- * each manifest names it at `^<version>`, every project of the lockfile asks
- * that range and gets exactly `<version>`, and the lockfile takes it from
- * `registry`. pnpm writes a package's address only when it is not the one the
- * install's registry would give, so an address that is written and starts
- * elsewhere is another source.
+ * each manifest names it at exactly `<version>`, every project of the
+ * lockfile asks that and gets it, and the lockfile takes it from `registry`.
+ * pnpm writes a package's address only when it is not the one the install's
+ * registry would give, so an address that is written and starts elsewhere is
+ * another source.
  */
 export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
   const own = new Set(manifests.map(({ manifest }) => manifest.name))
@@ -74,8 +74,8 @@ export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
     for (const list of LISTS) {
       for (const [name, range] of Object.entries(manifest[list] ?? {})) {
         if (!name.startsWith(SCOPE) || own.has(name)) continue
-        if (range !== `^${version}`)
-          return `${path} takes ${name} at ${range}, not ^${version}: release the plugins first, then take them here`
+        if (range !== version)
+          return `${path} takes ${name} at ${range}, not ${version}: release the plugins first, then take them here`
         const importers = asked(name)
         const entry = packages[`${name}@${version}`]
         if (
@@ -83,8 +83,7 @@ export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
           entry === undefined ||
           importers.some(
             (importer) =>
-              importer.range !== `^${version}` ||
-              importer.installed !== version,
+              importer.range !== version || importer.installed !== version,
           )
         )
           return `pnpm-lock.yaml does not install ${name} at ${version}: run pnpm install, then commit the lockfile`

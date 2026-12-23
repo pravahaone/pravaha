@@ -198,18 +198,18 @@ const buildWorkspaceFile = (text: string, installed: Installed): string =>
 
 /**
  * Returns the version ranges a site outside a workspace takes, from the
- * template's: each package of the workspace at the scaffold's own version as
- * a caret range, as the packages name each other. They are released together
- * at one version. A plugin, released from its own repository, keeps the
- * range the reference app names, which the template holds written out. A
- * package only the workspace has gets none.
+ * template's: each package of the workspace at exactly the scaffold's own
+ * version, as the packages name each other. They are released together at
+ * one version. A plugin, released from its own repository, keeps the
+ * exact version the reference app names, which the template holds written
+ * out. A package only the workspace has gets none.
  */
 const resolveSpecifiers = (template: Template): Record<string, string> => {
   const version = readOwnVersion()
   return Object.fromEntries(
     Object.entries(template.specifiers).flatMap(([name, specifier]) => {
       if (!specifier.startsWith('workspace:')) return [[name, specifier]]
-      return UNPUBLISHED.test(name) ? [] : [[name, `^${version}`]]
+      return UNPUBLISHED.test(name) ? [] : [[name, version]]
     }),
   )
 }

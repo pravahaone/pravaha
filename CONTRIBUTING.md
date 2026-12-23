@@ -284,7 +284,9 @@ line differs from them.
   before it is taken: a 0.x package, a prerelease, the formatter and the
   linters (a bump changes what the tree is held to), a library Payload
   also depends on (at Payload's version, so the workspace has one copy),
-  and a library two workspaces share.
+  a library two workspaces share, and the platform's own packages and
+  plugins (each names the others at one exact version, `workspace:*`
+  inside the workspace, so a site holds one copy of each).
 - **Payload and Better Auth.** Payload and its packages are pinned to one
   prerelease build: a beta, or an `internal` build of `main` when one
   carries a fix needed before the next beta. Better Auth and its Payload
@@ -398,29 +400,29 @@ carried by the root manifest and every package.
 1. Release the plugins first, in their repository, at the same version,
    and wait until npm serves them. npm can answer 404 for some minutes
    after a first publish, so ask for the exact version until it answers:
-   `npm view @pravahaone/shared@0.3.0 version`.
+   `npm view @pravahaone/shared@<version> version`.
 2. Take them at that version and commit it. Set every range for a plugin
    (`@pravahaone/payload-*` and `@pravahaone/shared`) in `packages/core`,
-   `packages/next` and `apps/starter` to `^0.3.0`, then make the lockfile
-   against npm:
+   `packages/next` and `apps/starter` to exactly `<version>`, with no caret,
+   then make the lockfile against npm:
 
    ```shell
    pnpm install
-   git commit -m "build: take the plugins at v0.3.0" packages apps pnpm-lock.yaml
+   git commit -m "build: take the plugins at v<version>" packages apps pnpm-lock.yaml
    ```
 
    The lockfile holds what npm serves, so this step comes only after the
    plugins are published.
 
-3. Run `pnpm release 0.3.0`. The script refuses a working tree with
+3. Run `pnpm release <version>`. The script refuses a working tree with
    changes, a version that is not greater than the current one, and
    plugins that are not taken at that version: a range that is not
-   `^0.3.0`, or a lockfile that installs another or takes a plugin from
-   a registry other than npm. In a clone that had the plugins as a
+   exactly `<version>`, or a lockfile that installs another or takes a
+   plugin from a registry other than npm. In a clone that had the plugins as a
    submodule, delete the leftover `plugins/` folder first; the script
-   names it. It sets the version, commits `chore(release): v0.3.0` and
-   tags the commit `v0.3.0`. It pushes nothing.
-4. Push the commit and the tag: `git push origin main v0.3.0`. The pushed
+   names it. It sets the version, commits `chore(release): v<version>` and
+   tags the commit `v<version>`. It pushes nothing.
+4. Push the commit and the tag: `git push origin main v<version>`. The pushed
    tag starts the `release` workflow. It runs every tier of the test
    workflow on the tag, with the plugins from npm, then builds, packs
    every package that is not private, lists what each tarball holds and
@@ -445,7 +447,7 @@ package that is not on npm yet has no trusted publisher, so the workflow
 stages nothing for it and says so; a maintainer publishes its first
 version by hand, as the plugins' `CONTRIBUTING.md` says. To run a release
 again, start the workflow by hand on the tag
-(`gh workflow run release.yml --ref v0.3.0`). A run on a branch releases
+(`gh workflow run release.yml --ref v<version>`). A run on a branch releases
 nothing.
 
 npm does three things that a maintainer meets on the day of a release:

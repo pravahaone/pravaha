@@ -1606,11 +1606,11 @@ export interface User {
   emails?:
     | {
         /**
-         * Unique across every profile - see emailGroup.ts for why this is admin-only even though the whole array already is.
+         * An address the profile holds, unique across every profile. Members change their addresses on their account page.
          */
         address: string;
         /**
-         * Mirrors this profile's sign-in email. Exactly one true row - syncPrimaryEmail keeps this and users.email in step in the same write.
+         * Mirrors this profile's sign-in email. Exactly one row is true.
          */
         isPrimary?: boolean | null;
         /**
@@ -3438,7 +3438,7 @@ export interface Reservation {
    */
   waiverSnapshot?: (string | null) | WaiverSnapshot;
   /**
-   * The event registration this stay was booked with, when it was. Its self-service deadline is then the event’s; cancelling the registration cancels this stay, cancelling this stay alone leaves the registration as attendance without a bed.
+   * The event registration this stay was booked with, when it was. Its self-service deadline is then the event’s; canceling the registration cancels this stay, canceling this stay alone leaves the registration as attendance without a bed.
    */
   registration?: (string | null) | Registration;
   createdBy?: {
@@ -3678,7 +3678,7 @@ export interface StayType {
      */
     settlement?: ('now' | 'on-arrival') | null;
     /**
-     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever canceled for being unpaid.
      */
     paymentReminderDays?: number | null;
     /**
@@ -4632,7 +4632,7 @@ export interface Event {
        */
       settlement?: ('now' | 'on-arrival') | null;
       /**
-       * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+       * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever canceled for being unpaid.
        */
       paymentReminderDays?: number | null;
     };
@@ -4829,7 +4829,7 @@ export interface Event {
      */
     settlement?: ('now' | 'on-arrival') | null;
     /**
-     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever cancelled for being unpaid.
+     * Settled on arrival: how many days before the start a booking still owing is reminded, with how to pay. Empty sends no reminder. Nothing is ever canceled for being unpaid.
      */
     paymentReminderDays?: number | null;
     /**
@@ -5748,7 +5748,7 @@ export interface Product {
       }[]
     | null;
   /**
-   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A cancelled or lapsed order gives its items back. When not ticked, the counts are a record only.
+   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A canceled or lapsed order gives its items back. When not ticked, the counts are a record only.
    */
   trackStock?: boolean | null;
   /**
@@ -5965,7 +5965,7 @@ export interface Variant {
    */
   weight?: number | null;
   /**
-   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A cancelled or lapsed order gives its items back. When not ticked, the counts are a record only.
+   * When ticked, a checkout is refused for more than the locations below hold, and a placed order lowers their counts. A canceled or lapsed order gives its items back. When not ticked, the counts are a record only.
    */
   trackStock?: boolean | null;
   /**
@@ -7786,7 +7786,7 @@ export interface UserJournal {
   createdAt: string;
 }
 /**
- * Process record for one account-merge attempt. See mergeUsers.ts and this collection’s own header comment.
+ * The record of one attempt to merge two accounts: the account that is kept, the account that is absorbed, and the status of the attempt.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-merge-requests".
@@ -7798,7 +7798,7 @@ export interface UserMergeRequest {
    */
   survivor?: (string | null) | User;
   /**
-   * The account that is absorbed and then hard-deleted. Nulled automatically once that delete happens - see the collection header comment.
+   * The account that is absorbed and then hard-deleted. Nulled automatically once that delete happens.
    */
   loser?: (string | null) | User;
   /**
@@ -7806,7 +7806,7 @@ export interface UserMergeRequest {
    */
   survivorEmailSnapshot: string;
   /**
-   * The loser's primary address at request time - the one durable trace of that account's identity once it is deleted. See the collection header comment.
+   * The loser's primary address at request time.
    */
   loserEmailSnapshot: string;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'expired';
@@ -7822,7 +7822,7 @@ export interface UserMergeRequest {
     value: string | User;
   } | null;
   /**
-   * Optional staff context captured at request time (how the duplicate was noticed, etc). Free text - disclosable on a subject access request, same caution as UserJournal.detail.
+   * Optional staff context captured at request time (how the duplicate was noticed, etc). Free text - disclosable on a subject access request.
    */
   note?: string | null;
   survivorTokenHash?: string | null;
@@ -9264,7 +9264,7 @@ export interface Order {
     fulfilledAt?: string | null;
   };
   /**
-   * What this order took from stock when it was placed, by location. It is given back once if the order is cancelled or lapses.
+   * What this order took from stock when it was placed, by location. It is given back once if the order is canceled or lapses.
    */
   stock?: {
     taken?:
@@ -9730,7 +9730,7 @@ export interface Issue {
    */
   status: 'scheduled' | 'sending' | 'sent' | 'failed';
   /**
-   * When the job may start. Until then the issue can be cancelled from the document.
+   * When the job may start. Until then the issue can be canceled from the document.
    */
   sendAt?: string | null;
   /**
@@ -13601,7 +13601,7 @@ export interface Header {
     | {
         message: LexicalRichText<LexicalNodes_FD1CD0FA>;
         /**
-         * Info for news, urgent for a closure or a safety notice. Urgent is deliberately plain rather than red-on-white. See the design system notes on contrast.
+         * Info for news, urgent for a closure or a safety notice. Urgent is deliberately plain rather than red-on-white.
          */
         tone?: ('info' | 'urgent') | null;
         /**

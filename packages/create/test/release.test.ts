@@ -33,9 +33,9 @@ const manifests = (next: Record<string, unknown> = {}): Manifest[] => [
   {
     manifest: {
       dependencies: { '@pravahaone/core': 'workspace:*' },
-      devDependencies: { [STORE]: '^0.4.0' },
+      devDependencies: { [STORE]: '0.5.0' },
       name: '@pravahaone/next',
-      peerDependencies: { [STORE]: '^0.4.0' },
+      peerDependencies: { [STORE]: '0.5.0' },
       ...next,
     },
     path: 'packages/next/package.json',
@@ -56,7 +56,7 @@ const project = (path: string, range: string, installed: string) =>
 
 const entry = (resolution = '') =>
   [
-    `\t\t"${STORE}@0.4.0": {`,
+    `\t\t"${STORE}@0.5.0": {`,
     ...(resolution
       ? [`\t\t\t"resolution": {"tarball": "${resolution}"},`]
       : []),
@@ -69,8 +69,8 @@ const entry = (resolution = '') =>
 const lockfile = ({
   packages = [entry()],
   projects = [
-    project('apps/starter', '^0.4.0', '0.4.0'),
-    project('packages/next', '^0.4.0', '0.4.0'),
+    project('apps/starter', '0.5.0', '0.5.0'),
+    project('packages/next', '0.5.0', '0.5.0'),
   ],
 } = {}) =>
   [
@@ -94,7 +94,7 @@ const refusal = (read: { lockfile?: string; manifests?: Manifest[] } = {}) =>
     lockfile: lockfile(),
     manifests: manifests(),
     registry: NPM,
-    version: '0.4.0',
+    version: '0.5.0',
     ...read,
   })
 
@@ -104,26 +104,33 @@ describe('what a release asks of the plugins', () => {
   })
 
   it('reads each list of a manifest that names a plugin in two', () => {
-    const stale = manifests({ devDependencies: { [STORE]: '^0.3.0' } })
+    const stale = manifests({ devDependencies: { [STORE]: '0.4.0' } })
     expect(refusal({ manifests: stale })).toMatch(
-      /^packages\/next\/package\.json takes @pravahaone\/payload-store at \^0\.3\.0, not \^0\.4\.0/,
+      /^packages\/next\/package\.json takes @pravahaone\/payload-store at 0\.4\.0, not 0\.5\.0/,
     )
   })
 
-  it('refuses a lockfile in which one project asks another range', () => {
+  it('refuses a range that the version only satisfies', () => {
+    const loose = manifests({ peerDependencies: { [STORE]: '^0.5.0' } })
+    expect(refusal({ manifests: loose })).toMatch(
+      /^packages\/next\/package\.json takes @pravahaone\/payload-store at \^0\.5\.0, not 0\.5\.0/,
+    )
+  })
+
+  it('refuses a lockfile in which one project asks a range', () => {
     const projects = [
-      project('apps/starter', '^0.3.0', '0.4.0'),
-      project('packages/next', '^0.4.0', '0.4.0'),
+      project('apps/starter', '^0.5.0', '0.5.0'),
+      project('packages/next', '0.5.0', '0.5.0'),
     ]
     expect(refusal({ lockfile: lockfile({ projects }) })).toMatch(
-      /does not install @pravahaone\/payload-store at 0\.4\.0/,
+      /does not install @pravahaone\/payload-store at 0\.5\.0/,
     )
   })
 
   it('refuses a lockfile in which one project gets another version', () => {
     const projects = [
-      project('apps/starter', '^0.4.0', '0.4.0'),
-      project('packages/next', '^0.4.0', '0.4.1'),
+      project('apps/starter', '0.5.0', '0.5.0'),
+      project('packages/next', '0.5.1', '0.5.1'),
     ]
     expect(refusal({ lockfile: lockfile({ projects }) })).toMatch(
       /does not install/,
@@ -145,7 +152,7 @@ describe('what a release asks of the plugins', () => {
   })
 
   it('refuses a plugin that the lockfile takes from another registry', () => {
-    const address = `http://127.0.0.1:4873/${STORE}/-/store-0.4.0.tgz`
+    const address = `http://127.0.0.1:4873/${STORE}/-/store-0.5.0.tgz`
     expect(
       refusal({ lockfile: lockfile({ packages: [entry(address)] }) }),
     ).toBe(
@@ -154,7 +161,7 @@ describe('what a release asks of the plugins', () => {
   })
 
   it('passes an address that the registry itself gives', () => {
-    const address = `${NPM}${STORE}/-/payload-store-0.4.0.tgz`
+    const address = `${NPM}${STORE}/-/payload-store-0.5.0.tgz`
     expect(
       refusal({ lockfile: lockfile({ packages: [entry(address)] }) }),
     ).toBeUndefined()
