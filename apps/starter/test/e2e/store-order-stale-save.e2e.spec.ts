@@ -3,9 +3,9 @@ import { Fixtures, getPayloadClient } from './fixtures/content'
 import { expect, panel, test } from './fixtures/test'
 
 /**
- * An order open in the panel while it is cancelled elsewhere: the save
+ * An order open in the panel while it is canceled elsewhere: the save
  * from the form opened before is refused with a message to reload, and
- * the order stays cancelled.
+ * the order stays canceled.
  */
 test.describe('an order form opened before the order changed', () => {
   const auth = new AuthFixtures()
@@ -16,7 +16,7 @@ test.describe('an order form opened before the order changed', () => {
     await auth.cleanup()
   })
 
-  test('is refused on save, and the order stays cancelled', async ({
+  test('is refused on save, and the order stays canceled', async ({
     context,
     page,
   }) => {

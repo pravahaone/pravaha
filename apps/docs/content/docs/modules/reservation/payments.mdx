@@ -62,7 +62,7 @@ Stripe Checkout page. Your Stripe Dashboard settings decide which payment
 methods the guest sees. Card details never reach your site.
 
 - The page expires after 30 minutes. Paid, the webhook records the payment.
-  Expired unpaid, the registration is cancelled and its seat goes to the
+  Expired unpaid, the registration is canceled and its seat goes to the
   waitlist.
 - A registration promoted from the waitlist pays from the account page, with
   no expiry.
@@ -73,7 +73,7 @@ A payment method that settles later, such as a bank debit, marks the booking
 in the meantime. A page the guest has paid whose Stripe event has not
 arrived yet counts the same: no new page opens until the event records the
 payment. If it fails, a registration that had paid nothing gives
-its seat back and is cancelled. Any other booking is told to pay again.
+its seat back and is canceled. Any other booking is told to pay again.
 
 The Stripe events are listed in the
 [reference](/docs/modules/reservation/reference#stripe-events).
@@ -83,7 +83,7 @@ The account's one Stripe customer is kept on `users`.
 ## Take the money on arrival
 
 With `settlement: 'on-arrival'`, the guest pays outside Stripe: before they
-come or at the desk. Nothing is cancelled for being unpaid. The desk's list
+come or at the desk. Nothing is canceled for being unpaid. The desk's list
 can show only those who owe, with the amount and how they said they would
 pay. Releasing a seat is a person's decision.
 
@@ -174,10 +174,10 @@ beyond what is owed at the house desk: see
 ## Refunds
 
 A booking with a payment recorded cannot be deleted by a signed-in user. It
-is cancelled, and refunded where money is owed back. A write with no user,
+is canceled, and refunded where money is owed back. A write with no user,
 such as your own script on the Local API, may still delete it.
 
-Staff are told when money may be owed back. The email of a cancelled
+Staff are told when money may be owed back. The email of a canceled
 booking says what it had paid. A change that leaves a registration costing
 less than was paid emails `notify.bookings` with what was agreed before and
 after, what was paid, and what is owed back. Nothing is refunded by itself.
@@ -186,7 +186,7 @@ Staff refund a booking in Stripe, not on your site. The payment module reads
 each refund of a booking and raises it in the payments inbox for a person.
 The booking is not changed, since whether it stands is the organization's
 decision. A payment in another currency than the booking's, or for a
-booking already cancelled, is recorded nowhere and raised in the inbox
+booking already canceled, is recorded nowhere and raised in the inbox
 whole.
 
 A dispute of a booking's payment is raised in the inbox too, and emailed

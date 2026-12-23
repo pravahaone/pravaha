@@ -85,7 +85,7 @@ const WALLET_LABEL = {
  * desk will read back, the waiver as the guest accepted it, the event's
  * own links and the site's donate link. Rendered on the server for
  * its owner and for staff; printable. A registration that holds no place
- * (waitlisted, cancelled) shows its status instead of a code that would
+ * (waitlisted, canceled) shows its status instead of a code that would
  * be refused at the desk.
  */
 export async function Ticket({

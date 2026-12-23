@@ -7940,7 +7940,7 @@
       "name": "reservation-check-in-list",
       "type": "registry:block",
       "title": "CheckInList",
-      "description": "One event's desk list: every registration that is not cancelled, searched by name, party, email or desk code, each opening its desk screen; a desk code typed whole opens that screen at once.",
+      "description": "One event's desk list: every registration that is not canceled, searched by name, party, email or desk code, each opening its desk screen; a desk code typed whole opens that screen at once.",
       "dependencies": [
         "@pravahaone/core",
         "@pravahaone/next",

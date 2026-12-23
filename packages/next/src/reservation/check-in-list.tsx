@@ -100,7 +100,7 @@ export type CheckInListProps = {
 }
 
 /**
- * One event's desk list: every registration that is not cancelled,
+ * One event's desk list: every registration that is not canceled,
  * searched by name, party, email or desk code, each opening its desk
  * screen; a desk code typed whole opens that screen at once. A ticket's
  * code or URL typed into the search by a barcode scanner, or read by the

@@ -300,19 +300,19 @@ order.
 While an order is pending, the customer can cancel it from their orders.
 The hold is released, or the money refunded once charged, and both sides
 are emailed. A change of quantity or address is a cancel and a new order.
-An order cancelled, released or lapsed gives back the use of a coupon it
-redeemed. A cancelled order cannot be marked shipped or collected.
+An order canceled, released or lapsed gives back the use of a coupon it
+redeemed. A canceled order cannot be marked shipped or collected.
 
 Staff who set a pending order's status to `cancelled` in the admin panel do
 the same: the hold is released or the money refunded, and both sides are
 emailed. On a declined order they do what a lapse does: its pages to pay
 again are closed and its coupon use given back, and if the customer paid
-again meanwhile, the cancel is refused. An order whose money cancelling cannot give back, because it has
+again meanwhile, the cancel is refused. An order whose money canceling cannot give back, because it has
 shipped, been collected or been partly refunded, or has money taken at the
-counter on its ledger, is not cancelled until the money is given back: a
+counter on its ledger, is not canceled until the money is given back: a
 card payment from the **Refund** panel, money taken at the counter on the
 order's ledger. An order can be set to `completed` only once its money is
-taken, and to `refunded` only once its payment is refunded. A cancelled or
+taken, and to `refunded` only once its payment is refunded. A canceled or
 refunded order stays so: staff cannot set it back to `processing`. Goods
 are marked shipped or collected only against a payment held on the card or
 taken.
@@ -344,7 +344,7 @@ by Zelle or check, is matched to the order from the payments inbox. Once
 the payments cover the total, the order is paid. Until then it cannot be
 marked collected, though paying and handing over can be one save. The
 customer can cancel while nothing has been paid or reported sent. After
-that, cancelling is for staff. An order's payment status, method and dates
+that, canceling is for staff. An order's payment status, method and dates
 are set by the store alone: a save from the admin panel or the REST API
 leaves them as they are.
 
@@ -375,7 +375,7 @@ without the location module keeps no count.
 Tick `trackStock` on a product or variant to make orders draw on its
 counts. A checkout that wants more than the counts hold is refused. A
 placed order takes its items, from the pickup location, or for a shipment
-from the locations in their listed order. A cancelled order gives them
+from the locations in their listed order. A canceled order gives them
 back once, as does one refunded whole before it is handed over. The
 product page shows "Sold out" when nothing is left.
 

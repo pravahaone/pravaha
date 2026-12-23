@@ -153,7 +153,7 @@ test.describe('self-service account closure', () => {
     ).toBeFalsy()
   })
 
-  test('cancelling a pending request clears it and allows a fresh one', async ({
+  test('canceling a pending request clears it and allows a fresh one', async ({
     context,
   }) => {
     const payload = await getPayloadClient()
@@ -175,7 +175,7 @@ test.describe('self-service account closure', () => {
     })
     expect(
       armed.deletionRequestedAt,
-      'setup: a request must actually be armed before cancelling proves anything',
+      'setup: a request must actually be armed before canceling proves anything',
     ).toBeTruthy()
 
     const cancelled = await context.request.post(ROUTES.cancel)
@@ -195,13 +195,13 @@ test.describe('self-service account closure', () => {
     ).toBeFalsy()
     expect(clearedRow.deletionTokenHash).toBeFalsy()
 
-    // A fresh request still works, so cancelling left nothing half-set (a
+    // A fresh request still works, so canceling left nothing half-set (a
     // stale token, an expiry without one) to jam the next.
     const secondMarker = mailSink.latestFor(user.email)?.file
     const second = await context.request.post(ROUTES.request, {
       data: { password: user.password },
     })
-    await expectOk(second, 'request-account-deletion after cancelling')
+    await expectOk(second, 'request-account-deletion after canceling')
     await mailSink.waitFor(user.email, {
       after: secondMarker ?? firstEmail.file,
     })

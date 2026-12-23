@@ -583,7 +583,7 @@ const OrdersContent = ({
       : t('loadFailed')
     : null
 
-  // An order cancelled, or a payment opened again; the row it is for is
+  // An order canceled, or a payment opened again; the row it is for is
   // busy until it is done.
   const act = useMutation({
     mutationFn: async ({

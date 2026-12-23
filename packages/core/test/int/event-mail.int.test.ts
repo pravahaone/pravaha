@@ -378,7 +378,7 @@ describe('the reminder to subscribers who have not registered', () => {
     expect(await getIssues(camp.id)).toHaveLength(1)
   })
 
-  it('is not sent for a cancelled event', async () => {
+  it('is not sent for a canceled event', async () => {
     const topic = await tag('cancelled')
     await subscribe('cancelled', topic.id)
     const walk = await event('walk', topic.id, 2, {

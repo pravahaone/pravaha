@@ -280,13 +280,13 @@ an event a visitor cannot read.
 The event's newsletter group also has "Days before the event to remind
 subscribers". With a number set, the published event is sent again that many
 days before it starts, as an issue of kind `reminder`. It goes to the tag's
-subscribers less everyone with a registration that is not cancelled, by
+subscribers less everyone with a registration that is not canceled, by
 account and by email address for a guest. Its subject starts with
 "Reminder:".
 
 The reminder is sent once, at the next queue run with no cancel window, so
 someone who registers just before it goes is left out. It is not sent for
-an event that is cancelled,
+an event that is canceled,
 has started, is closed for registration, is no longer published or shows on
 the web only. Moving the event or changing the number moves the reminder.
 

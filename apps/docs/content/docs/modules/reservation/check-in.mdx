@@ -26,7 +26,7 @@ there. The account menu shows the desk to those who may work it.
 | Page                         | What it shows                                                                                                                                      |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/events/check-in`           | The events today or coming whose desk the reader works, each with its registrations counted, and a box for a code typed from a phone or a printout |
-| `/events/check-in/<eventId>` | One event's list: every registration but the cancelled, searched by name, party, email or desk code. A desk code typed whole opens its screen      |
+| `/events/check-in/<eventId>` | One event's list: every registration but the canceled, searched by name, party, email or desk code. A desk code typed whole opens its screen       |
 | `/events/check-in/<code>`    | One registration's desk screen, opened from its ticket's QR                                                                                        |
 
 A visitor who is not signed in is sent to sign in and back. So a desk whose
@@ -78,7 +78,7 @@ newcomers. `DELETE /api/registrations/:id/check-in/:checkInId` undoes a wrong ti
   goes back to `confirmed` when the last is undone. It is never set by hand.
 - Only the desk writes `checkIns`. A write to it through the API is refused,
   and a member's is dropped.
-- A registration that holds no seat (waitlisted, pending or cancelled) is
+- A registration that holds no seat (waitlisted, pending or canceled) is
   refused, with its status for the desk to explain.
 - Check-in for a session opens `checkInOpensMinutesBefore` its start, the
   event's or else the site's. Before then the endpoint refuses
@@ -107,11 +107,11 @@ The payment is added to the booking's `payment.entries`, and the amount paid
 and the status follow. The screen lists every entry, so a transfer sent
 ahead and a check at the door show as two payments. Nothing owed, or more
 than is owed, is refused: the donation page takes donations. Money for a
-registration that is cancelled or waitlisted is refused too.
+registration that is canceled or waitlisted is refused too.
 
 When a registration has no waiver acceptance, staff record it at the desk
 with `POST /api/registrations/:id/check-in-waiver`. It is stamped in the desk's
-language, with the staff member as the witness. A cancelled registration's
+language, with the staff member as the witness. A canceled registration's
 waiver is refused.
 
 ## Register a walk-in
@@ -121,7 +121,7 @@ list. It takes the event, its sessions, a party and a `guest` (a name, and an
 email or phone when they have one).
 
 - The registration is a hosted one: the guest is emailed when it is
-  confirmed and when it is cancelled.
+  confirmed and when it is canceled.
 - The waiver is accepted at the desk, with the staff member as acceptor.
 - It is confirmed when the party fits and waitlisted when the session is
   full. Whoever may approve can then confirm it over capacity with a reason.
@@ -174,7 +174,7 @@ house's clock, today when no day is given:
 - Leaving: in and due out, overstays included
 - Staying on: in and not due out
 
-A cancelled, completed or missed stay is on no list.
+A canceled, completed or missed stay is on no list.
 `GET /api/reservations/:id/house` answers the stay's sheet: the guest and
 how to reach them, the party, the room, the purpose, the travel notes, the
 waiver, the event it came with and its payments.
@@ -204,4 +204,4 @@ stay without an account, or a site without the donation module, takes nothing
 beyond what is owed.
 
 The answer is `{ donation, stay }`: the part recorded as a donation, and the
-sheet. Nothing is taken for a stay that is cancelled or missed.
+sheet. Nothing is taken for a stay that is canceled or missed.

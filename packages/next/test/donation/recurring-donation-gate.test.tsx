@@ -44,7 +44,7 @@ describe('the page that closes the account, on a site that takes donations', () 
     for (const data of [
       [],
       [{ status: 'canceled' }, { status: 'incomplete_expired' }],
-      // Cancelled by the donor, running to the end of its period.
+      // Canceled by the donor, running to the end of its period.
       [{ canceledAt: '2026-01-05T12:00:00.000Z', status: 'active' }],
       undefined,
     ]) {

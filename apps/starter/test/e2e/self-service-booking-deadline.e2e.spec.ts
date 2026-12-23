@@ -356,7 +356,7 @@ test.describe('self-service booking edit/cancel deadline', () => {
       `/api/reservations/${reservation.id}`,
       { data: { status: 'cancelled' } },
     )
-    await expectOk(staffAttempt, 'staff cancelling inside the notice window')
+    await expectOk(staffAttempt, 'staff canceling inside the notice window')
 
     const stored = await payload.findByID({
       collection: 'reservations',
@@ -367,7 +367,7 @@ test.describe('self-service booking edit/cancel deadline', () => {
     expect(stored.status).toBe('cancelled')
   })
 
-  test('a registration cannot be self-service cancelled inside the deadline, and can once outside it', async ({
+  test('a registration cannot be self-service canceled inside the deadline, and can once outside it', async ({
     context,
   }) => {
     const payload = await getPayloadClient()

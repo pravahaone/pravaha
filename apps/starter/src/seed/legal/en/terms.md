@@ -12,7 +12,7 @@ You must be at least <legalValue name="minimumAge"/> years old to hold an accoun
 
 ## Bookings
 
-A guest may change or cancel a booking themselves until <legalValue name="selfServiceHours"/> hours before it starts, unless the place or the event sets its own deadline. Describe what happens to a payment when a booking is cancelled.
+A guest may change or cancel a booking themselves until <legalValue name="selfServiceHours"/> hours before it starts, unless the place or the event sets its own deadline. Describe what happens to a payment when a booking is canceled.
 
 ## Changes to these terms
 

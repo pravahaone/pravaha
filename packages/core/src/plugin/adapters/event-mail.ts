@@ -116,8 +116,8 @@ const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
 /**
  * Runs the reminder job: queues the event's second send to its tags'
  * subscribers, less everyone who holds a registration that is not
- * cancelled. Skipped for an event that is no longer published, is
- * cancelled, has started, takes no registrations, shows on the web only or
+ * canceled. Skipped for an event that is no longer published, is
+ * canceled, has started, takes no registrations, shows on the web only or
  * asks for no reminder.
  */
 const remindSubscribers = async (
@@ -146,7 +146,7 @@ const remindSubscribers = async (
     return 'skipped'
   }
   // The subscription module sends it once: a reminder already made, or
-  // cancelled, is not made again.
+  // canceled, is not made again.
   await payload.jobs.queue({
     input: {
       collection: EVENTS,

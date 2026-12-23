@@ -12,7 +12,7 @@ import { RecurringDonationSection } from '../../src/donation/recurring-donation-
  * A monthly donation whose card failed (`past_due`) still runs
  * (`isRecurringDonationRunning` says so). The donate page tells such a donor
  * they already give monthly, and the account page shows that plan, not a
- * newer cancelled one.
+ * newer canceled one.
  */
 
 vi.mock('next/navigation', () => ({
@@ -87,7 +87,7 @@ describe('a monthly donation whose card failed', () => {
       .toContain('data-existing-recurring')
   })
 
-  it('is the plan the account page shows, not a newer cancelled one', () => {
+  it('is the plan the account page shows, not a newer canceled one', () => {
     // Newest first, as the hook answers.
     vi.mocked(useRecurringDonations).mockReturnValue({
       data: [plan('canceled', 1000), plan('past_due', 2500)],

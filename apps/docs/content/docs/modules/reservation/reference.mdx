@@ -113,7 +113,7 @@ must run the queue (see
 | `reservationRemindPayment`      | `paymentReminderDays` before the start               | Emails a booking that still owes, once                                                             |
 | `reservationCancelWithEvent`    | When an event is called off                          | Cancels its registrations                                                                          |
 | `reservationBookLinkedStay`     | When a registration is confirmed outside its request | Books its bed                                                                                      |
-| `reservationExpireCheckout`     | When a booking with an open Stripe page is cancelled | Closes the Stripe page                                                                             |
+| `reservationExpireCheckout`     | When a booking with an open Stripe page is canceled  | Closes the Stripe page                                                                             |
 | `reservationSyncEventTimezones` | When a location's time zone is corrected             | Moves its events' sessions to the same clock time in the new zone                                  |
 | `reservationCancelLapsedStay`   | `deadlines.pendingStayHours` after a stay request    | Cancels the request if still pending. With stays only                                              |
 | `reservationClearGuestContact`  | Daily at 04:10 UTC                                   | Clears hosted guests' contact details `retention.hostedGuestContactDays` after their booking ended |
@@ -126,7 +126,7 @@ The module registers these on the payment module's webhook route.
 | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
 | `checkout.session.completed`               | Records the payment on the booking, and the customer on the account. A delayed method marks it `processing`           |
 | `checkout.session.async_payment_succeeded` | Records a delayed payment once it clears                                                                              |
-| `checkout.session.async_payment_failed`    | Takes off the `processing` mark. A registration that paid nothing is cancelled; another booking is asked to pay again |
+| `checkout.session.async_payment_failed`    | Takes off the `processing` mark. A registration that paid nothing is canceled; another booking is asked to pay again  |
 | `checkout.session.expired`                 | Cancels a registration that still owes, which frees its seat                                                          |
 
 A payment in another currency than the booking's is not recorded and is

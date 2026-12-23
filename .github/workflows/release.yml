@@ -19,7 +19,7 @@ on:
   # By hand on a tag too, to run a release again.
   workflow_dispatch:
 
-# One release at a time, and none is cancelled half way.
+# One release at a time, and none is canceled half way.
 concurrency:
   group: ${{ github.workflow }}
 

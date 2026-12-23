@@ -75,11 +75,11 @@ other. A session's taken seats are the people of every `confirmed` or
   guest rows, a stay's included.
 
 A member holds one registration per event, enforced by a unique index. A
-new request after a cancellation reopens the cancelled one.
+new request after a cancellation reopens the canceled one.
 
 ### The waitlist
 
-When a registration that holds seats is cancelled, the waitlist is promoted
+When a registration that holds seats is canceled, the waitlist is promoted
 in the same transaction. Each promoted guest is emailed.
 
 - Waitlisted registrations are taken oldest first. A reopened registration
@@ -205,7 +205,7 @@ A draft save moves nothing until it is published. When a location's time zone is
 corrected, the `reservationSyncEventTimezones` job moves every session there to
 the same clock time in the new zone, without an email.
 
-A session cannot be removed while a registration that is not cancelled
+A session cannot be removed while a registration that is not canceled
 names it: change or cancel those registrations first, then publish. A
 session sent again without its row `id` counts as removed, since Payload
 gives it a new id.
@@ -217,12 +217,12 @@ so, registration closes, and the desk no longer lists it.
 
 A job (`reservationCancelWithEvent`) then cancels every registration that
 holds or waits for a place, so the save returns at once. Each guest is told
-the event is off, a linked stay is cancelled with it, and no reminder is
+the event is off, a linked stay is canceled with it, and no reminder is
 sent. Nobody is let in from the waitlist, and staff are not emailed once per
 registration. A registration already `attended` stays as it is.
 
 <Callout type="warn">
-  Setting `cancelled` back does not restore the registrations it cancelled.
+  Setting `cancelled` back does not restore the registrations it canceled.
 </Callout>
 
 ## Ask for a waiver

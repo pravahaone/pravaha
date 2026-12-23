@@ -71,7 +71,7 @@ The visitor's email links to the stay's page, `/stays/<id>?key=`, which the
 key opens without signing in. There they see the stay and its money, and can
 cancel before the self-service deadline.
 
-`payload-reserve`'s own routes for booking, cancelling and holding a slot
+`payload-reserve`'s own routes for booking, canceling and holding a slot
 (`/api/reserve/book`, `/cancel`, `/hold`) are not mounted. They would write
 a stay without the module's checks.
 
@@ -88,7 +88,7 @@ nights as a calendar file. A stay owes nothing until it is confirmed, so the
 confirmation also says what is owed and how to pay.
 
 When `deadlines.pendingStayHours` is set, a request still pending after that
-many hours is cancelled by the `reservationCancelLapsedStay` job. That frees its
+many hours is canceled by the `reservationCancelLapsedStay` job. That frees its
 room and tells the guest and staff. A stay booked with a registration never
 lapses.
 
@@ -106,7 +106,7 @@ payment recorded keep their amount.
 A cancellation emails the guest in their language, with the location and
 dates but never the room. Whom `notify.stays` names for the location gets a
 notice in the site's default language, with the room, the guest's contact,
-their travel notes and who cancelled. Whoever cancelled is not sent the
+their travel notes and who canceled. Whoever canceled is not sent the
 notice.
 
 An account cannot be deleted while one of its stays holds a room for nights
@@ -151,9 +151,9 @@ that write is saved. With no free room it stands without a bed, and whom
 
 The bed then follows the registration:
 
-- Cancelling the registration cancels its stay before the waitlist is
+- Canceling the registration cancels its stay before the waitlist is
   promoted, so the room is free for the next guest.
-- Cancelling the stay alone leaves the registration without a bed.
+- Canceling the stay alone leaves the registration without a bed.
 - A change to the party is copied to the stay.
 - When the sessions change or move, the nights are worked out again and the
   stay moves with them. A change that leaves no room is refused. A moved
@@ -173,7 +173,7 @@ asks for a bed gets a hosted stay. For a hosted stay, `waiverAcceptedBy`
 records the staff member who accepted the house terms for the guest.
 
 The guest is emailed in their language when the booking is confirmed (with
-a calendar file) and when it is cancelled. The emails have no account link
+a calendar file) and when it is canceled. The emails have no account link
 and say that staff handle every change.
 
 An account that holds the guest's email address, as its primary or any

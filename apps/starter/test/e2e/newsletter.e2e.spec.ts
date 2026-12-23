@@ -414,7 +414,7 @@ test.describe('newsletter', () => {
       status: 'scheduled',
     })
 
-    // Cancelled inside the window: no trace, and the job finds nothing.
+    // Canceled inside the window: no trace, and the job finds nothing.
     await page
       .getByText(/^Mails at /)
       .getByRole('button', { name: 'Cancel', exact: true })
