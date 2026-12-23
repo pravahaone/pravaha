@@ -169,11 +169,11 @@ passing check does not show that a page is right: open the page.
     plugin reads no environment: it takes values as options and warns
     through `payload.logger` about one it cannot use. Config lives in
     source, content in the CMS.
-11. **A package's modules sit in tiers.** The server plugin anywhere under
-    `src/`; admin components in `src/client` (and `src/rsc` for one the
-    panel renders on the server); the requests a page makes in `src/api`,
-    plain functions with no React; hooks and providers over them in
-    `src/client/react`. The pages themselves are `packages/next`'s. An
+11. **A package's modules sit in tiers.** In core, the server plugin sits
+    anywhere under `src/`; admin components in `src/client` (and `src/rsc`
+    for one the panel renders on the server); the requests a page makes in
+    `src/api`, plain functions with no React; hooks and providers over them
+    in `src/react`. The pages themselves are `packages/next`'s. An
     `index.ts` is an entry in the manifest's `exports` or does not exist.
     Do not import `server-only`: it stops the CLI and the tests.
 12. **Every locale is URL-prefixed** and the default language is the

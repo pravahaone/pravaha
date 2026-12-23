@@ -5,7 +5,10 @@ description: 'OpenTofu code for a site: the R2 buckets and their keys, the Verce
 
 What your site needs outside the application is made from code, never by
 hand in a dashboard. [OpenTofu](https://opentofu.org) applies it from your
-site's own `apps/<org>/infra`, with modules from upstream:
+site's own `apps/<org>/infra`, with modules from the platform's repository.
+So this page is for a site kept under `apps/` in a clone or fork of that
+repository; a site made by the scaffold outside it has no `infra` folder.
+OpenTofu makes:
 
 - the two R2 buckets and everything around them
 - the storage variables Vercel gives the application

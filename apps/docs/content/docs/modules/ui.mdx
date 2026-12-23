@@ -58,17 +58,17 @@ The `carousel` does not yet scroll or take arrow keys right to left.
 
 `packages/ui/components.json` is the package's shadcn config: style
 `base-nova`, `rtl: true`, `iconLibrary: lucide`, `cssVariables: true`, with
-the `ui` and `utils` aliases in the package. `apps/starter/components.json`
-points its aliases and its stylesheet at the package. So a component is
-added in one of two places:
+the `ui` and `utils` aliases in the package. A primitive every app shares
+is added by the sync, from the repository root:
 
 ```sh
-# a primitive every app shares: the sync, from the repository root
 node tools/scripts/shadcn-ui.mjs --sync <shadcn-ui/ui checkout> tabs
-
-# a component of one app (a block, a page section): run in the app
-cd apps/starter && pnpm dlx shadcn@latest add sidebar
 ```
+
+No app has a `components.json`: neither the starter nor a site made by the
+scaffold. An app that adds a component of its own with `shadcn add` writes
+one first, with its `ui` and `utils` aliases and its stylesheet pointed at
+the package.
 
 The sync builds shadcn's registry in a checkout of `shadcn-ui/ui`, at the tag
 of the CLI version `packages/ui` installs. It writes the primitives and

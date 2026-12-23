@@ -44,7 +44,10 @@ import { LocationDetail } from '@pravahaone/next/location'
 
 To own a section's renderer, copy it into your app with `shadcn add` from
 the registry, and point the route at the copy. The docs' Sections page
-lists every item.
+lists every item. A site made by `@pravahaone/create` has no
+`components.json` for `shadcn add` to read. When you make the site,
+`--own` copies a content renderer (a `content-renderer-*` item); it takes
+no other item.
 
 ## Entries
 

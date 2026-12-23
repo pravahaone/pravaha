@@ -32,6 +32,17 @@ Three more pages cover the services your site may use:
 Every variable is also described in `apps/starter/.env.example`, beside
 what happens when it is unset.
 
+This page names the starter's files and commands, as in a clone of the
+platform's repository. A site the scaffold makes inside the workspace is
+under `apps/`, as the starter is: its files are in its own folder there,
+and `pnpm starter …` is `pnpm --filter <name> …`, with the site's package
+name. In a site the scaffold makes outside the workspace, a file given as
+`apps/starter/…` is at the same path in the site's own folder, and
+`pnpm starter payload …` is `pnpm payload …`, run in that folder. Such a
+site is not under `apps/`, and its `package.json` has no `engines` and no
+`packageManager`, which the table under
+[Set up the Vercel project](#set-up-the-vercel-project) reads.
+
 ## Plan your environments
 
 A deployment can be to production, to staging or to a preview. Give each
@@ -141,7 +152,7 @@ address" line shows what is read. When it works, the server log has no
 ## Set the secrets
 
 Set each of these to its own random value. The scaffold
-(`create-pravahaone`) writes one for each into `.env.local`. To make one
+(`@pravahaone/create`) writes one for each into `.env.local`. To make one
 yourself:
 
 ```sh

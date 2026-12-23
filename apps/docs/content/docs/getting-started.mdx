@@ -1,7 +1,22 @@
 ---
 title: Getting started
-description: 'From a clone to a running site: prerequisites, environment, database, the first superuser, the checks and the tests'
+description: 'Make a site with the scaffold, or run the platform from a clone: prerequisites, environment, database, the first superuser, the checks and the tests'
 ---
+
+To make a site of your own, you do not need a clone. With Node 24.22.3 or a
+later 24 (or Node 26.13.1 or later), pnpm 12 and a PostgreSQL database:
+
+```shell
+pnpm create @pravahaone my-site
+```
+
+The scaffold asks for the modules, the languages, the time zone and a few
+more, writes the site into `my-site`, and prints what to run next. Its
+[README](https://github.com/pravahaone/pravaha/tree/main/packages/create#readme)
+has the options and what it writes.
+
+The rest of this page is for work on the platform itself, in a clone of
+its repository.
 
 Pravaha is one pnpm workspace. The starter site in `apps/starter` puts the
 platform's packages together, and this site is `apps/docs`. A local setup
@@ -25,7 +40,7 @@ Then, when you change code:
 
 You need:
 
-- Node 24.22.3 or later (or 26.13.1 or later), and pnpm 12. The root
+- Node 24.22.3 or a later 24, or Node 26.13.1 or later, and pnpm 12. The root
   `package.json` sets both, in `engines` and in `packageManager`, which
   pins one pnpm release.
 - A PostgreSQL server the app can reach. The starter and the tests run on
@@ -199,7 +214,7 @@ site, read the boot log.
 | `packages/next`      | The pages, and the binding to Next.js                                                                                                               |
 | `packages/theme`     | Tokens, palettes and style checks ([Theme](/docs/theme))                                                                                            |
 | `packages/ui`        | Generated shadcn components. Never edit them by hand                                                                                                |
-| `packages/create`    | The scaffold, `create-pravahaone`                                                                                                                   |
+| `packages/create`    | The scaffold, `@pravahaone/create`                                                                                                                  |
 | `tools/`             | The shared oxlint and TypeScript configs, and the workspace checks                                                                                  |
 
 The Payload plugins are not in this workspace. They are the packages of
@@ -232,7 +247,7 @@ Packages add their own:
 | `@pravahaone/ui`    | `check:css`    | A class or theme key is used that no stylesheet declares                                                  |
 | `@pravahaone/ui`    | `check:rtl`    | An inline style is physical where a logical one belongs, or a directional icon is not mirrored            |
 | `apps/starter`      | `check:fonts`  | A `next/font` option is not a literal the bundler can read                                                |
-| `apps/starter`      | `check:rtl`    | The same as ui's, over the app and every module package's `src`                                           |
+| `apps/starter`      | `check:rtl`    | The same as ui's, over the app and the `src` of the platform's other packages; the installed plugins are not read                                           |
 | `apps/starter`      | `check:routes` | A top-level route folder has no reservation, a page's path is not reserved, or a reservation has no route |
 
 [Run the checks in your app](/docs/theme#run-the-checks-in-your-app) lists
@@ -247,9 +262,9 @@ runs them:
 | `check-client-boundaries.mjs` | A `'use client'` module reaches Payload, a database or email adapter, or a Node built-in                         |
 | `check-file-names.mjs`        | A file or folder name is not kebab case                                                                          |
 | `check-locales.mjs`           | A language file lacks a key or argument the English one has, or a message does not compile                       |
-| `check-panel-keys.mjs`        | A plugin names an admin panel string that does not exist                                                         |
-| `check-option-tables.mjs`     | A plugin's options table in its README or docs page does not match its option types                              |
-| `check-payload-peers.mjs`     | A package takes `payload` or a `@payloadcms/*` package as a dependency instead of a peer                         |
+| `check-panel-keys.mjs`        | The platform's code names an admin panel string, its own or a plugin's, that does not exist                                                         |
+| `check-option-tables.mjs`     | A plugin's options table on its page of these guides does not match the option types of the installed plugin                              |
+| `check-payload-peers.mjs`     | `@pravahaone/next` takes `payload` or a `@payloadcms/*` package as a dependency instead of a peer                         |
 | `check-ui-strings.mjs`        | A component writes out text a visitor reads instead of using a message                                           |
 | `check-literal-colors.mjs`    | A color is written outside the theme                                                                             |
 | `check-form-state.mjs`        | A form of more than three inputs keeps its values in component state instead of a form library                   |
@@ -290,9 +305,10 @@ push at it.
 1. For each package in `packages/` that has a suite, it drops and creates
    `pravaha_int_<package>` and hands it to the suite. The plugins' suites
    run in their own repository.
-2. It runs core's suite first and alone, then the rest three at a time. Set
-   `--jobs <n>` or `PRAVAHA_INT_JOBS` to change that. A machine with fewer
-   than four cores runs one at a time.
+2. Only core has a suite today, so one suite runs. The runner would take
+   any other after core's, three at a time; `--jobs <n>` or
+   `PRAVAHA_INT_JOBS` changes that, and a machine with fewer than four
+   cores runs one at a time.
 3. It prints each suite's output whole when the suite ends, then drops the
    database. `--keep` keeps it.
 

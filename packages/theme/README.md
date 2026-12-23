@@ -85,6 +85,10 @@ A site adds its own look without changing the package:
    generator prints. For an identity, give what email keeps of it: `serif`
    or `sans` headings, and its radius and rule width in pixels.
 
+The generator runs in a clone of this repository, not from the installed
+package: it imports the package's TypeScript source, which Node does not
+load from `node_modules`.
+
 ```ts
 theme: {
   palette: 'brand-harbor',

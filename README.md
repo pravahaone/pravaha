@@ -2,7 +2,7 @@
 
 A web platform for organizations, built on
 [Payload CMS](https://payloadcms.com) 4 and [Next.js](https://nextjs.org) 16,
-on PostgreSQL.
+on PostgreSQL. Payload 4 is in beta.
 
 - Pages, posts, forms, search and legal documents
 - Member accounts, with consent and erasure built in
@@ -19,8 +19,13 @@ here from npm. `apps/starter` is the starter site that puts them together.
 
 ## Quick start
 
-You need Node 24.22.3 or later, pnpm 12 (the root `package.json` pins the
-version) and a PostgreSQL server.
+To make a site of your own without this source, use the scaffold:
+`pnpm create @pravahaone my-site`. [Its README](packages/create/README.md)
+says what it asks and what it writes. The steps below run the starter site
+in a clone of this repository.
+
+You need Node 24.22.3 or a later 24, or Node 26.13.1 or later; pnpm 12 (the
+root `package.json` pins the version); and a PostgreSQL server.
 
 ```shell
 git clone https://github.com/pravahaone/pravaha.git

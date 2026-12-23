@@ -25,7 +25,9 @@ It ships its TypeScript source, which the app's bundler compiles: the
 scaffold lists it under `transpilePackages` in `next.config.ts`. The
 `dev/` apps and the tests are not published.
 
-- `payload` is a peer, in the range `peerDependencies` names.
+- `payload` is a peer, in the range `peerDependencies` names. That is
+  Payload 4, which is in beta: install `payload@beta`. Payload 3 does not
+  fit.
 - `next` and `react` are optional peers, needed by the cache helpers and
   the React, client and RSC entries.
 - It depends on `@pravahaone/theme` (the identities, palettes and color

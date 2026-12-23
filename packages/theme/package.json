@@ -1,7 +1,7 @@
 {
   "name": "@pravahaone/theme",
   "version": "0.4.0",
-  "description": "Pravaha's design tokens: identities (type, shape, rhythm), palettes (color), the WCAG-checked palette generator, the dialect beyond shadcn's names, and the guards that keep consumers on the tokens.",
+  "description": "The design tokens of a Pravaha site: identities (type, shape, rhythm), color palettes in light and dark, and style checks that keep an app on the tokens.",
   "keywords": [
     "cms",
     "design-tokens",

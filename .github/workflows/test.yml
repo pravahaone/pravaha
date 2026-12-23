@@ -29,7 +29,7 @@ on:
   workflow_call:
     inputs:
       ref:
-        description: The ref to test, such as refs/tags/v0.2.0
+        description: The ref to test, such as refs/tags/v0.4.0
         required: false
         type: string
   pull_request:

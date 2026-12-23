@@ -78,8 +78,10 @@ node tools/scripts/shadcn-ui.mjs --sync <shadcn-ui/ui checkout> [item…]
 lock, a file the lock does not name, and a lock from another `shadcn`
 version. So a bump of `shadcn` means a sync.
 
-An app adds its own components in the app, whose `components.json` points
-its `ui` and `utils` aliases at this package.
+An app that adds components of its own with `shadcn add` needs its own
+`components.json`, with the `ui` and `utils` aliases pointed at this
+package. Neither the starter nor a site made by `@pravahaone/create` has
+one.
 
 Never run `shadcn init`. It writes literal colors where every role color
 here is a theme token, and a `dark` variant that ignores the device
