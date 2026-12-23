@@ -3,19 +3,12 @@
   "ignore": [
     "**/dist/**",
     "**/dev/payload-types.ts",
-    "**/src/types.fallback.ts",
     "apps/starter/src/payload-types.ts",
     "apps/starter/src/migrations/**",
     // The theme's gallery: stylesheets the registry hands to `shadcn add` by
     // path, which nothing in the workspace imports.
     "packages/theme/gallery/**",
   ],
-  // epubcheck is a Java jar; publication's ePub test runs it only where
-  // EPUBCHECK_JAR names one.
-  "ignoreBinaries": ["java"],
-  // react-email's `email dev` installs its preview server on first run,
-  // matched to its own version, so messaging does not pin it.
-  "ignoreDependencies": ["@react-email/ui"],
   "ignoreIssues": {
     // The registries' items keep the surface their CLI writes; they are
     // regenerated, never edited.

@@ -9,8 +9,8 @@
 //           it.
 //   latest  `pnpm update --latest` of everything but what Payload pins
 //           (croner, graphql, sharp through transformer-sharp), Payload
-//           itself, TypeScript (a release candidate already, and the 6.0
-//           some tools read) and the patched alt-text plugin; then vitest
+//           itself, TypeScript (7.1.2, and the 6.0 some tools read, both
+//           set by hand) and the patched alt-text plugin; then vitest
 //           to its prerelease line where that is newer than its release.
 //
 // Usage: node tools/scripts/upstream.mjs canary|latest

@@ -6,9 +6,10 @@
 // the workspace's own build, a `catalog:payload` dev dependency. A site
 // (the platform, the scaffolder) lists them as it likes.
 //
-// A plugin requires nothing of the platform: it names
-// no `@pravahaone/core`, and its oxlint config keeps the import refused
-// (`pravahaModule()`, never `onThePlatform`, which is core's own).
+// Of this repository's packages only `@pravahaone/next` is held to this:
+// the four below are exempt. What the script asks of a package named
+// `@pravahaone/payload-*` meets none here; the plugins are in their own
+// repository.
 //
 // Usage: node tools/scripts/check-payload-peers.mjs   (exit 1 on findings)
 
@@ -22,8 +23,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const isPayloads = (name) =>
   name === 'payload' || name.startsWith('@payloadcms/')
 // The sites: the platform and the scaffolder list Payload's packages as
-// they like. A plugin is held to the rule whether or not it is `private`,
-// since one not yet graduated is private too.
+// they like.
 const EXEMPT = new Set([
   '@pravahaone/core',
   '@pravahaone/create',

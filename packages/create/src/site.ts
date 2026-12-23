@@ -54,7 +54,9 @@ const label = (code: string) =>
 
 /**
  * Whether a language is written right to left, as the runtime knows it.
- * TypeScript's library does not declare `getTextInfo`.
+ * TypeScript declares `getTextInfo` in its `esnext.intl` library; this
+ * package compiles with `ES2022`, which leaves it out, so the cast names
+ * it.
  */
 const isRightToLeft = (code: string) =>
   (
