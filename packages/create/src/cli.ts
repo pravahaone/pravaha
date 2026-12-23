@@ -196,6 +196,10 @@ const main = async () => {
     }
   }
   const locales = canonical(given)
+  // The first is offered as the default language, so there must be one.
+  if (locales.length === 0) {
+    fail('the site needs at least one language (--locales).')
+  }
   // Core's `pravaha.config.ts` takes a code of two to eight characters.
   const long = locales.filter((code) => code.length < 2 || code.length > 8)
   if (long.length > 0) {
@@ -276,15 +280,25 @@ const main = async () => {
   const pnpm = root ? `pnpm --filter ${name}` : 'pnpm'
   const enter =
     root || target === from ? '' : `  cd ${relative(from, target)}\n`
+  // The address offered holds a placeholder, which signs in to no database.
+  const password = databaseUrl.includes('<password>')
+    ? `
+DATABASE_URL in .env.local still holds the placeholder <password>. Put the
+database's real password there before the next command: no command that
+reaches the database works until you do.
+`
+    : ''
   console.log(
     `\nWrote ${written.length} files for ${getClosure(modules as ModuleName[]).join(', ')} into ${relative(from, target) || folder}.
 
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first
-connects); every other setting is commented out,
-and .env.example says what each does. The two access files list every module's operations and
-endpoints until access:check --prune fits them to those installed.
-
+connects) and the site's address in development (NEXT_PUBLIC_SERVER_URL);
+every other setting is commented out, and .env.example says what each does.
+The two access files (access-check.json, access-endpoints.json) list every
+module's operations and endpoints until access:check --prune fits them to
+those installed.
+${password}
 Next:
 ${enter}  pnpm install
   ${pnpm} payload access:check --prune
@@ -303,7 +317,9 @@ once it has turned on two-step verification, from its security page on the
 site; dev does not ask for it.
 Then make a page whose slug is "home": until there is one, the site's root
 answers 404. Publish the terms of use before you invite anyone: until they
-are published, a sign-up records no acceptance.`,
+are published, a sign-up records no acceptance.
+
+The guides are at https://pravahaone.github.io/pravaha/.`,
   )
 }
 

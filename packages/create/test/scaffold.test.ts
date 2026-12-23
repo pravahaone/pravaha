@@ -268,6 +268,11 @@ describe('the scaffold', () => {
     expect(set.DATABASE_URL).toBe(
       'postgres://postgres:<password>@127.0.0.1:5432/scaffolded',
     )
+    // Its first lines name the three kinds of value that are set.
+    expect(env).toContain('# Written by @pravahaone/create: ')
+    expect(env).toContain(
+      "# database's connection string, the site's address in development\n# (NEXT_PUBLIC_SERVER_URL), and every other setting commented out",
+    )
     // The mail sink is the developer's to turn on.
     expect(env).toContain('# EMAIL_SINK_DIR=.email-sink')
     const secrets = [
@@ -286,9 +291,12 @@ describe('the scaffold', () => {
 
   it('writes the example with the installed modules’ sections only', () => {
     const example = readFileSync(join(APP, '.env.example'), 'utf8')
-    expect(
-      buildEnvExampleFile(example, new Set(getClosure(MODULE_NAMES))),
-    ).toBe(example)
+    const whole = buildEnvExampleFile(
+      example,
+      new Set(getClosure(MODULE_NAMES)),
+    )
+    const sections = (text: string) => text.match(/^# --- .+$/gm)
+    expect(sections(whole)).toEqual(sections(example))
     const base = buildEnvExampleFile(example, new Set(getClosure([])))
     expect(base).toContain('# --- Outbound email')
     expect(base).not.toContain('STRIPE_SECRET_KEY')
@@ -309,6 +317,25 @@ describe('the scaffold', () => {
     ).toContain('STRIPE_SECRET_KEY')
   })
 
+  it('leaves out what the example says of the reference app alone', () => {
+    const example = readFileSync(join(APP, '.env.example'), 'utf8')
+    const site = buildEnvExampleFile(example, new Set(getClosure(MODULE_NAMES)))
+    expect(example).toMatch(/pnpm starter apple:client-secret/)
+    expect(site).not.toMatch(/starter|e2e|PRAVAHA_ALLOW_SEED|payload seed/)
+    expect(site).toContain(
+      'for at most 180 days. Make a new one before then.\n# This site has no script that makes one.\n',
+    )
+    expect(site).toContain('# APPLE_CLIENT_ID=')
+    // `payload` is the one script the example names, and every site has it.
+    const named = [...site.matchAll(/`pnpm ([a-z:-]+)/g)].map(
+      ([, script]) => script,
+    )
+    expect([...new Set(named)]).toEqual(['payload'])
+    expect(() => buildEnvExampleFile('A=1', new Set())).toThrow(
+      /REFERENCE_ONLY/,
+    )
+  })
+
   it('stops on a section the table does not name', () => {
     expect(Object.keys(ENV_SECTIONS)).not.toContain('Fax')
     expect(() =>
@@ -324,6 +351,8 @@ describe('the scaffold', () => {
       'utf8',
     )
     expect(css).toContain("[data-palette='scaffolded']")
+    // A site outside the workspace cannot run the generator, and is told.
+    expect(css).toContain("runs in a clone of Pravaha's repository")
     const config = readFileSync(join(target, 'src/pravaha.config.ts'), 'utf8')
     expect(config).toContain("palette: 'scaffolded',")
     expect(config).toMatch(/palettes: \[\s+\{\s+value: 'scaffolded',/)

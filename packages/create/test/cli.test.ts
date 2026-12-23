@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -116,6 +117,116 @@ describe('the command line outside a workspace', () => {
       '  pnpm payload users:grant-role you@example.org core:superuser\n',
     )
     expect(output).not.toContain('--filter')
+  })
+
+  it('says to set the password while the address holds its placeholder', () => {
+    const placeholder = run('fourth')
+    expect(placeholder).toContain(
+      'DATABASE_URL in .env.local still holds the placeholder <password>.',
+    )
+    expect(placeholder.indexOf('placeholder <password>')).toBeLessThan(
+      placeholder.indexOf('Next:'),
+    )
+    const given = run(
+      'fifth',
+      '--db-connection-string',
+      'postgres://site:secret@127.0.0.1:5432/fifth',
+    )
+    expect(given).not.toContain('placeholder')
+    // What `.env.local` sets, the two access files by name, and the guides.
+    expect(given).toContain(
+      "the site's address in development (NEXT_PUBLIC_SERVER_URL);",
+    )
+    expect(given).toContain(
+      'The two access files (access-check.json, access-endpoints.json) list',
+    )
+    expect(given.trimEnd().split('\n').at(-1)).toBe(
+      'The guides are at https://pravahaone.github.io/pravaha/.',
+    )
+  })
+
+  it('takes piped answers in order, and ends on one it refuses', () => {
+    const cli = join(INSTALLED, 'dist/cli.js')
+    // Modules, languages, default language, time zone, currency, brand
+    // color, database, agents.
+    const output = execFileSync(process.execPath, [cli, 'sixth'], {
+      cwd: OUTSIDE,
+      encoding: 'utf8',
+      input: ['', 'en,es', 'es', 'UTC', 'eur', '', '', 'n', ''].join('\n'),
+      stdio: 'pipe',
+    })
+    expect(output).toMatch(/Wrote \d+ files for .+ into sixth\.\n/)
+    const config = readFileSync(
+      join(OUTSIDE, 'sixth/src/pravaha.config.ts'),
+      'utf8',
+    )
+    expect(config).toContain("defaultLocale: 'es'")
+    expect(config).toContain("timezone: 'UTC'")
+    expect(config).toContain("currency: 'EUR'")
+
+    const end = (args: string[], input: string) => {
+      try {
+        execFileSync(process.execPath, [cli, ...args], {
+          cwd: OUTSIDE,
+          encoding: 'utf8',
+          input,
+          stdio: 'pipe',
+        })
+        return 'no failure'
+      } catch (error) {
+        return (error as { stderr: string }).stderr
+      }
+    }
+    // A refused line is never asked for again: the lines after it are the
+    // answers to the questions after it, and no default stands in for it.
+    expect(
+      end(
+        ['seventh', '--timezone', 'UTC'],
+        ['', 'en_US', 'en', 'EUR', ''].join('\n'),
+      ),
+    ).toContain('@pravahaone/create: en_US are not language codes.')
+    expect(end(['seventh', '--timezone', 'UTC'], 'reservaton\n')).toContain(
+      '@pravahaone/create: no module named reservaton.',
+    )
+    expect(
+      end(
+        ['seventh', '--timezone', 'UTC'],
+        ['', 'en', 'en', 'dollars'].join('\n'),
+      ),
+    ).toContain('@pravahaone/create: DOLLARS is not a currency code.')
+    expect(end(['seventh', '--timezone', 'Mars/Olympus'], '')).toContain(
+      '@pravahaone/create: Mars/Olympus is not a time zone.',
+    )
+    expect(existsSync(join(OUTSIDE, 'seventh'))).toBe(false)
+  })
+
+  it('refuses an empty list of languages, as an answer and as a flag', () => {
+    const cli = join(INSTALLED, 'dist/cli.js')
+    const refused = [
+      // Modules, then the languages.
+      { args: ['eighth', '--timezone', 'UTC'], input: ['', ','].join('\n') },
+      ...[',', ''].map((empty) => ({
+        args: ['eighth', '--yes', '--timezone', 'UTC', '--locales', empty],
+        input: '',
+      })),
+    ]
+    for (const { args, input } of refused) {
+      let stderr = 'no failure'
+      try {
+        execFileSync(process.execPath, [cli, ...args], {
+          cwd: OUTSIDE,
+          encoding: 'utf8',
+          input,
+          stdio: 'pipe',
+        })
+      } catch (error) {
+        ;({ stderr } = error as { stderr: string })
+      }
+      expect(stderr).toContain(
+        '@pravahaone/create: the site needs at least one language (--locales).',
+      )
+    }
+    expect(existsSync(join(OUTSIDE, 'eighth'))).toBe(false)
   })
 
   it('writes into the folder it runs in when that is the one named', () => {

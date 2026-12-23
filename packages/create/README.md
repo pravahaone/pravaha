@@ -15,19 +15,21 @@ choose.
 
 ## Use
 
-To make a site in a folder of its own, with the package manager you have:
+A site needs Node 24.22.3 or a later 24, or Node 26.13.1 or later; pnpm
+12; and a PostgreSQL database. The site is installed and run with pnpm:
+the patch, the overrides and the release-age rule it carries are in its
+`pnpm-workspace.yaml`, which only pnpm reads.
+
+To make a site in a folder of its own:
 
 ```sh
 pnpm create @pravahaone my-site --timezone America/New_York
 npm create @pravahaone my-site -- --timezone America/New_York
-yarn create @pravahaone my-site --timezone America/New_York
-bunx @pravahaone/create my-site --timezone America/New_York
 ```
 
-npm takes the options after `--`. The site names the platform's packages
-at the scaffold's own version, and each plugin by the range the starter
-names. The patch, the overrides and the release-age rule it carries are in
-its `pnpm-workspace.yaml`.
+npm takes the options after `--`. Whichever makes the site, pnpm installs
+and runs it. The site names the platform's packages at the scaffold's own
+version, and each plugin by the range the starter names.
 
 Inside Pravaha's workspace, to make an app under `apps/` as the starter
 is:
@@ -54,20 +56,33 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
 | `--yes`                        | Take the defaults for whatever is not given, instead of asking                                                                                                                             |
 | `--cwd <path>`                 | Where a relative directory is read from. The `scaffold` script passes the folder you run it in                                                                                             |
 
+It asks for most of what no option gives; `--name`, `--own` and `--cwd`
+are never asked, and each has its default. An answer or an option it
+cannot use ends the run, and nothing is written. Answers piped in are read
+in order, one line for each question.
+
 It writes into an empty folder. The `.env.local` holds a generated value
-for `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `PREVIEW_SECRET` and
-`CRON_SECRET`, as `create-payload-app` generates its own, and the
-database's connection string. Every other setting is commented out.
+for `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `PREVIEW_SECRET`,
+`CRON_SECRET` and `FIELD_ENCRYPTION_KEYS`, as `create-payload-app`
+generates its own, the database's connection string, and the site's
+address in development (`NEXT_PUBLIC_SERVER_URL=http://localhost:3000`).
+Every other setting is commented out. The site's `.env.example` is the
+starter's,
+without the sections of modules the site does not install and without
+what the starter's says of its own scripts, test suites and seed.
 
 It then prints what to run next, in the site's folder (inside the
-workspace, from the root with `pnpm --filter <name>`):
+workspace, from the root with `pnpm --filter <name>`). While the
+connection string still holds the placeholder `<password>`, it first says
+to put the real password into `DATABASE_URL`:
 
 1. `pnpm install`
 2. `payload access:check --prune`, which fits the two access files to the
    modules installed
 3. `payload generate:types`
 4. `payload migrate:regenerate`, then `payload migrate`. After each schema
-   change until the baseline, run `migrate:regenerate` again and then
+   change until the baseline (`payload migrate:baseline`, cut before the
+   first release to production), run `migrate:regenerate` again and then
    `payload migrate:fresh`, which empties the database.
 5. Start the site, uncomment `EMAIL_SINK_DIR` in `.env.local`, sign up, and
    open the verification link from the newest file in `.email-sink`.
@@ -96,7 +111,8 @@ renderer, a hero, or a listing view and its variant. Each says in
 where `shadcn add` puts them (`src/components/pravaha/…`), keeping their
 imports of `@pravahaone/ui`. It adds the libraries they import to
 `package.json` and names each in `renderers.ts`. The copies are the site's
-from then on: upstream's changes reach them only if you own them again.
+from then on: a later version of the platform changes its own renderer and
+not the site's copy.
 
 ## The catalog
 

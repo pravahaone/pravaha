@@ -89,7 +89,9 @@ export const buildPaletteFile = (palette: OwnPalette): string => `/*
   This site's own palette, imported after @pravahaone/ui/globals.css by
   the root layout and declared in src/pravaha.config.ts (theme.palettes).
   To change it, run the theme's generator with new seeds and --declare,
-  and replace this file and the entry with what it prints.
+  and replace this file and the entry with what it prints. The generator
+  runs in a clone of Pravaha's repository (packages/theme), not from the
+  installed package.
 */
 
 ${palette.css}`
