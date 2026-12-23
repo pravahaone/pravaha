@@ -289,7 +289,7 @@ export const scaffold = ({
       plan.site,
       template ? resolveSpecifiers(template) : readSpecifiers(reference),
       owned.dependencies.filter((name) => !name.startsWith('@pravahaone/')),
-      { workspace: plan.workspace },
+      { tools: template?.tools, workspace: plan.workspace },
     ),
     'src/app/(payload)/admin/importMap.js': buildImportMapFile(),
     'src/migrations/index.ts': buildMigrationsFile(),

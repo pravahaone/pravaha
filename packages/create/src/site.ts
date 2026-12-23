@@ -2,7 +2,7 @@ import { APP_DEPENDENCIES, MODULE_NAMES, MODULES } from './catalog'
 import type { Installed } from './layout-files'
 import type { OwnPalette } from './palette'
 import type { OwnedRenderer } from './resolve-owned-renderers'
-import { LINT_PLUGIN, STYLESHEET } from './template'
+import { LINT_PLUGIN, STYLESHEET, type Tools } from './template'
 
 /** The settings a site is scaffolded with. */
 export type Site = {
@@ -591,14 +591,15 @@ export const getSiteDependencies = (
  * app's inside the workspace), opted in to every workspace check
  * (`pravaha.guards: 'all'`). A site outside a workspace lists no config
  * package of the workspace, and the lint plugin its own lint config names.
- * Throws for a package with no range.
+ * It also pins `tools`, which inside a workspace the root does. Throws for a
+ * package with no range.
  */
 export const buildPackageJsonFile = (
   installed: Installed,
   site: Site,
   specifiers: Readonly<Record<string, string>>,
   owned: readonly string[] = [],
-  { workspace = true }: { workspace?: boolean } = {},
+  { tools, workspace = true }: { tools?: Tools; workspace?: boolean } = {},
 ): string => {
   const range = (name: string) => {
     const specifier = specifiers[name]
@@ -633,6 +634,12 @@ export const buildPackageJsonFile = (
           ].sort()
       ).map((name) => [name, range(name)]),
     ),
+    ...(tools
+      ? {
+          engines: { node: tools.node },
+          packageManager: tools.packageManager,
+        }
+      : {}),
     pravaha: { guards: 'all' },
   }
   return `${JSON.stringify(manifest, null, 2)}\n`

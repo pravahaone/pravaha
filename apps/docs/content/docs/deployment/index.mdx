@@ -39,9 +39,10 @@ and `pnpm starter …` is `pnpm --filter <name> …`, with the site's package
 name. In a site the scaffold makes outside the workspace, a file given as
 `apps/starter/…` is at the same path in the site's own folder, and
 `pnpm starter payload …` is `pnpm payload …`, run in that folder. Such a
-site is not under `apps/`, and its `package.json` has no `engines` and no
-`packageManager`, which the table under
-[Set up the Vercel project](#set-up-the-vercel-project) reads.
+site is not under `apps/`. Its own `package.json` sets `engines.node` and
+`packageManager` to the root's values, and where the table under
+[Set up the Vercel project](#set-up-the-vercel-project) names the root's,
+it is that file.
 
 ## Plan your environments
 

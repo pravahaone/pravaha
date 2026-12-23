@@ -154,15 +154,15 @@ starter as it was at that version.
 A site outside the workspace differs from an app inside it in what the
 workspace's root would give it:
 
-| File                             | Outside the workspace                                                                                       |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `package.json`                   | Real ranges; the workspace's packages at the scaffold's version; no config package of the workspace         |
-| `pnpm-workspace.yaml`, `patches` | The root's install settings, patch and overrides, with the platform's packages let through the one-day wait |
-| `tsconfig.json`                  | The workspace's compiler options, written out                                                               |
-| `oxlint.config.ts`, `lint/`      | The starter's lint rules, written out, and the workspace's own lint plugin                                  |
-| `next.config.ts`                 | No Turbopack root above the site                                                                            |
-| `src/app/(frontend)/globals.css` | The site's entry stylesheet: the kit's, and each installed package named for Tailwind                       |
-| `infra/`, `access-routes.json`   | Not written: the Terraform names the repository's modules, and only the workspace checks the routes' file   |
+| File                             | Outside the workspace                                                                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `package.json`                   | Real ranges; the workspace's packages at the scaffold's version; `engines.node` and `packageManager` as the root's; no config package of the workspace |
+| `pnpm-workspace.yaml`, `patches` | The root's install settings, patch and overrides, with the platform's packages let through the one-day wait                                            |
+| `tsconfig.json`                  | The workspace's compiler options, written out                                                                                                          |
+| `oxlint.config.ts`, `lint/`      | The starter's lint rules, written out, and the workspace's own lint plugin                                                                             |
+| `next.config.ts`                 | No Turbopack root above the site                                                                                                                       |
+| `src/app/(frontend)/globals.css` | The site's entry stylesheet: the kit's, and each installed package named for Tailwind                                                                  |
+| `infra/`, `access-routes.json`   | Not written: the Terraform names the repository's modules, and only the workspace checks the routes' file                                              |
 
 ## Limits
 

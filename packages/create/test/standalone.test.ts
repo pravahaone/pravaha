@@ -212,6 +212,37 @@ describe('a site outside a workspace', () => {
     expect(readTemplate(TEMPLATE).workspaceFile).toMatch(entry)
   })
 
+  it('pins the Node range and the pnpm release itself, as the root does', () => {
+    const root = readManifest('.')
+    const site = JSON.parse(standalone().read('package.json')) as Manifest
+    expect(site.engines).toEqual({ node: root.engines?.node })
+    expect(site.packageManager).toBe(root.packageManager)
+    // Inside a workspace the root's manifest pins both for every app.
+    const inside = mkdtempSync(join(tmpdir(), 'pravaha-inside-'))
+    targets.push(inside)
+    scaffold({
+      plan: {
+        modules: [],
+        site: {
+          currency: 'USD',
+          defaultLocale: 'en',
+          locales: ['en', 'es'],
+          name: 'standalone',
+          timezone: 'America/Chicago',
+        },
+        stays: false,
+        workspace: true,
+      },
+      reference: join(ROOT, 'apps/starter'),
+      target: inside,
+    })
+    const app = JSON.parse(
+      readFileSync(join(inside, 'package.json'), 'utf8'),
+    ) as Manifest
+    expect(app.engines).toBeUndefined()
+    expect(app.packageManager).toBeUndefined()
+  })
+
   it('holds its compiler options itself and is its own Turbopack root', () => {
     const { read } = standalone()
     const tsconfig = readJson<{

@@ -11,6 +11,7 @@ export type Manifest = {
   engines?: { node?: string }
   files?: string[]
   keywords?: string[]
+  packageManager?: string
   peerDependencies?: Record<string, string>
   private?: boolean
   publishConfig?: { access?: string }

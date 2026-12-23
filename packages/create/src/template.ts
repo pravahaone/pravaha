@@ -17,9 +17,13 @@ export type Template = {
   patches: string[]
   /** Each package's range, written out; the workspace's stay `workspace:`. */
   specifiers: Record<string, string>
+  /** The Node range and the pnpm release, from the root's `package.json`. */
+  tools: { node: string; packageManager: string }
   /** The text of a site's `pnpm-workspace.yaml`. */
   workspaceFile: string
 }
+
+export type Tools = Template['tools']
 
 /** The lint plugin a site outside a workspace installs by name. */
 export const LINT_PLUGIN = 'eslint-plugin-better-tailwindcss'

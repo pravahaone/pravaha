@@ -30,6 +30,8 @@ type Catalogs = Record<string, Record<string, string>>
 type Manifest = {
   dependencies?: Record<string, string>
   devDependencies?: Record<string, string>
+  engines?: { node?: string }
+  packageManager?: string
 }
 
 /**
@@ -298,6 +300,12 @@ export const writeTemplate = (workspace: string, to: string): void => {
   )
 
   const starter = readJson<Manifest>(join(app, 'package.json'))
+  const { engines, packageManager } = readJson<Manifest>(
+    join(root, 'package.json'),
+  )
+  if (!engines?.node || !packageManager) {
+    throw new Error('The root package.json no longer names Node and pnpm.')
+  }
   const binding = readJson<Manifest>(join(root, 'packages/next/package.json'))
   const template: Template = {
     calendarLocales: readCalendarLocales(app),
@@ -316,6 +324,7 @@ export const writeTemplate = (workspace: string, to: string): void => {
         [LINT_PLUGIN]: 'catalog:',
       }).map(([name, specifier]) => [name, resolve(catalogs, name, specifier)]),
     ),
+    tools: { node: engines.node, packageManager },
     workspaceFile,
   }
   write('template.json', `${JSON.stringify(template, null, 2)}\n`)

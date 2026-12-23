@@ -106,6 +106,15 @@ describe('the template the package carries', () => {
     }
   })
 
+  it('holds the Node range and the pnpm release the root pins', () => {
+    const root = readManifest('.')
+    expect(root.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/)
+    expect(readTemplate(TEMPLATE).tools).toEqual({
+      node: root.engines?.node,
+      packageManager: root.packageManager,
+    })
+  })
+
   it('holds the compiler options a Next app takes from the workspace', () => {
     const { compilerOptions } = readTemplate(TEMPLATE)
     expect(compilerOptions).toMatchObject({
