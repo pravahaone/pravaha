@@ -202,7 +202,12 @@ catalogMode: strict
 # Settle on one version where one satisfies every range, so a bump rewrites
 # fewer lockfile lines.
 autoDedupe: true
-dedupePeers: true
+
+# The format pnpm names in place of `dedupePeers`, planned for pnpm 13: a
+# package's key carries no peers. A pnpm without the setting cannot read the
+# lockfile, hence `engines.pnpm` in package.json.
+lockfile:
+  format: v13
 
 # A package builds after those it depends on (`^build`), which a cycle stops.
 disallowWorkspaceCycles: true

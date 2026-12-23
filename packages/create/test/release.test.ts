@@ -42,28 +42,52 @@ const manifests = (next: Record<string, unknown> = {}): Manifest[] => [
   },
 ]
 
-const importer = (path: string, range: string, installed: string) =>
+// pnpm writes one string where the range is the version it installs.
+const project = (path: string, range: string, installed: string) =>
   [
-    `  ${path}:`,
-    '    dependencies:',
-    `      '${STORE}':`,
-    `        specifier: ${range}`,
-    `        version: ${installed}(react@19.3.1)`,
+    `\t\t"${path}": {`,
+    '\t\t\t"dependencies": {',
+    range === installed
+      ? `\t\t\t\t"${STORE}": "${installed}",`
+      : `\t\t\t\t"${STORE}": {\n\t\t\t\t\t"specifier": "${range}",\n\t\t\t\t\t"version": "${installed}",\n\t\t\t\t},`,
+    '\t\t\t},',
+    '\t\t},',
   ].join('\n')
 
+const entry = (resolution = '') =>
+  [
+    `\t\t"${STORE}@0.4.0": {`,
+    ...(resolution
+      ? [`\t\t\t"resolution": {"tarball": "${resolution}"},`]
+      : []),
+    '\t\t\t"integrity": "sha512-store",',
+    '\t\t},',
+  ].join('\n')
+
+// As pnpm writes it: its own document first, then format 13, which is JSON
+// with a comma after each last entry.
 const lockfile = ({
-  importers = [
-    importer('apps/starter', '^0.4.0', '0.4.0'),
-    importer('packages/next', '^0.4.0', '0.4.0'),
-  ],
-  packages = [
-    `  '${STORE}@0.4.0':`,
-    '    resolution: {integrity: sha512-store}',
+  packages = [entry()],
+  projects = [
+    project('apps/starter', '^0.4.0', '0.4.0'),
+    project('packages/next', '^0.4.0', '0.4.0'),
   ],
 } = {}) =>
-  ['importers:', '', ...importers, '', 'packages:', '', ...packages, ''].join(
-    '\n',
-  )
+  [
+    '---',
+    "lockfileVersion: '9.0'",
+    '---',
+    '{',
+    '\t"lockfileVersion": "13.0",',
+    '\t"projects": {',
+    ...projects,
+    '\t},',
+    '\t"packages": {',
+    ...packages,
+    '\t},',
+    '}',
+    '',
+  ].join('\n')
 
 const refusal = (read: { lockfile?: string; manifests?: Manifest[] } = {}) =>
   pluginRefusal({
@@ -75,7 +99,7 @@ const refusal = (read: { lockfile?: string; manifests?: Manifest[] } = {}) =>
   })
 
 describe('what a release asks of the plugins', () => {
-  it('passes plugins that every list and every importer take at the version', () => {
+  it('passes plugins that every list and every project take at the version', () => {
     expect(refusal()).toBeUndefined()
   })
 
@@ -86,28 +110,28 @@ describe('what a release asks of the plugins', () => {
     )
   })
 
-  it('refuses a lockfile in which one importer asks another range', () => {
-    const importers = [
-      importer('apps/starter', '^0.3.0', '0.4.0'),
-      importer('packages/next', '^0.4.0', '0.4.0'),
+  it('refuses a lockfile in which one project asks another range', () => {
+    const projects = [
+      project('apps/starter', '^0.3.0', '0.4.0'),
+      project('packages/next', '^0.4.0', '0.4.0'),
     ]
-    expect(refusal({ lockfile: lockfile({ importers }) })).toMatch(
+    expect(refusal({ lockfile: lockfile({ projects }) })).toMatch(
       /does not install @pravahaone\/payload-store at 0\.4\.0/,
     )
   })
 
-  it('refuses a lockfile in which one importer gets another version', () => {
-    const importers = [
-      importer('apps/starter', '^0.4.0', '0.4.0'),
-      importer('packages/next', '^0.4.0', '0.4.1'),
+  it('refuses a lockfile in which one project gets another version', () => {
+    const projects = [
+      project('apps/starter', '^0.4.0', '0.4.0'),
+      project('packages/next', '^0.4.0', '0.4.1'),
     ]
-    expect(refusal({ lockfile: lockfile({ importers }) })).toMatch(
+    expect(refusal({ lockfile: lockfile({ projects }) })).toMatch(
       /does not install/,
     )
   })
 
-  it('refuses a lockfile that has no importer or no entry for the plugin', () => {
-    expect(refusal({ lockfile: lockfile({ importers: [] }) })).toMatch(
+  it('refuses a lockfile that has no project or no entry for the plugin', () => {
+    expect(refusal({ lockfile: lockfile({ projects: [] }) })).toMatch(
       /does not install/,
     )
     expect(refusal({ lockfile: lockfile({ packages: [] }) })).toMatch(
@@ -115,23 +139,25 @@ describe('what a release asks of the plugins', () => {
     )
   })
 
+  it('refuses a lockfile that is not in format 13', () => {
+    const old = "lockfileVersion: '9.0'\n\nimporters:\n\n  .: {}\n"
+    expect(refusal({ lockfile: old })).toMatch(/does not install/)
+  })
+
   it('refuses a plugin that the lockfile takes from another registry', () => {
     const address = `http://127.0.0.1:4873/${STORE}/-/store-0.4.0.tgz`
-    const packages = [
-      `  '${STORE}@0.4.0':`,
-      `    resolution: {integrity: sha512-store, tarball: ${address}}`,
-    ]
-    expect(refusal({ lockfile: lockfile({ packages }) })).toBe(
+    expect(
+      refusal({ lockfile: lockfile({ packages: [entry(address)] }) }),
+    ).toBe(
       `pnpm-lock.yaml takes ${STORE} from ${address}, not from ${NPM}: run pnpm install against that registry, then commit the lockfile`,
     )
   })
 
   it('passes an address that the registry itself gives', () => {
-    const packages = [
-      `  '${STORE}@0.4.0':`,
-      `    resolution: {integrity: sha512-store, tarball: ${NPM}${STORE}/-/payload-store-0.4.0.tgz}`,
-    ]
-    expect(refusal({ lockfile: lockfile({ packages }) })).toBeUndefined()
+    const address = `${NPM}${STORE}/-/payload-store-0.4.0.tgz`
+    expect(
+      refusal({ lockfile: lockfile({ packages: [entry(address)] }) }),
+    ).toBeUndefined()
   })
 })
 

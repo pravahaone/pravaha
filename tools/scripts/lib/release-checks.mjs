@@ -29,9 +29,27 @@ export const treeRefusal = (changes) => {
 }
 
 /**
+ * The lockfile as data, or nothing when it is not pnpm's format 13: JSON
+ * with a comma after each last entry, in the file's last document.
+ */
+const readLockfile = (text) => {
+  const body = text.split(/^---$/m).at(-1)
+  try {
+    return JSON.parse(
+      // A string is kept whole; a comma before a closing bracket is dropped.
+      body.replaceAll(/"(?:[^"\\]|\\.)*"|,(?=\s*[}\]])/g, (found) =>
+        found === ',' ? '' : found,
+      ),
+    )
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Why the plugins are not taken as a release at `version` needs. A plugin is
  * a package of the scope that is no package of this repository. Each list of
- * each manifest names it at `^<version>`, every importer of the lockfile asks
+ * each manifest names it at `^<version>`, every project of the lockfile asks
  * that range and gets exactly `<version>`, and the lockfile takes it from
  * `registry`. pnpm writes a package's address only when it is not the one the
  * install's registry would give, so an address that is written and starts
@@ -39,22 +57,18 @@ export const treeRefusal = (changes) => {
  */
 export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
   const own = new Set(manifests.map(({ manifest }) => manifest.name))
+  const { packages = {}, projects = {} } = readLockfile(lockfile) ?? {}
+  // pnpm writes one string where the range is the version it installs.
   const asked = (name) =>
-    [
-      ...lockfile.matchAll(
-        new RegExp(
-          `^ {6}'${literal(name)}':\\n {8}specifier: (\\S+)\\n {8}version: ([^\\s(]+)`,
-          'gm',
-        ),
-      ),
-    ].map(([, range, installed]) => ({ installed, range }))
-  const source = (name) =>
-    lockfile.match(
-      new RegExp(
-        `^ {2}'${literal(`${name}@${version}`)}':\\n {4}resolution: \\{([^}]*)\\}`,
-        'm',
-      ),
-    )?.[1]
+    Object.values(projects).flatMap((project) =>
+      LISTS.flatMap((list) => {
+        const entry = project[list]?.[name]
+        if (entry === undefined) return []
+        return typeof entry === 'string'
+          ? [{ installed: entry, range: entry }]
+          : [{ installed: entry.version, range: entry.specifier }]
+      }),
+    )
   for (const { manifest, path } of manifests) {
     // Each list on its own: a package may name a plugin in two of them.
     for (const list of LISTS) {
@@ -63,10 +77,10 @@ export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
         if (range !== `^${version}`)
           return `${path} takes ${name} at ${range}, not ^${version}: release the plugins first, then take them here`
         const importers = asked(name)
-        const resolution = source(name)
+        const entry = packages[`${name}@${version}`]
         if (
           importers.length === 0 ||
-          resolution === undefined ||
+          entry === undefined ||
           importers.some(
             (importer) =>
               importer.range !== `^${version}` ||
@@ -74,7 +88,7 @@ export const pluginRefusal = ({ lockfile, manifests, registry, version }) => {
           )
         )
           return `pnpm-lock.yaml does not install ${name} at ${version}: run pnpm install, then commit the lockfile`
-        const address = resolution.match(/tarball: ([^\s,]+)/)?.[1]
+        const address = entry.resolution?.tarball
         if (address && !address.startsWith(registry))
           return `pnpm-lock.yaml takes ${name} from ${address}, not from ${registry}: run pnpm install against that registry, then commit the lockfile`
       }

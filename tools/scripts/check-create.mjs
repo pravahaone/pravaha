@@ -609,7 +609,13 @@ try {
   }
   const [install, ...steps] = NEXT_STEPS
   const inSite = (step, args) => run(step, 'pnpm', args, { cwd: site, env })
-  await inSite('install', install.split(' ').slice(1))
+  const installed = await inSite('install', install.split(' ').slice(1))
+  // An entry of the site's `pnpm-workspace.yaml` that does nothing in it.
+  const unused =
+    /^.*(?:matched no dependency|settings in pnpm-workspace\.yaml are deprecated).*$/m.exec(
+      installed,
+    )
+  if (unused) fail(`install: pnpm warns of the site's settings.\n${unused[0]}`)
   await inSite('lint', ['lint'])
   for (const step of steps) {
     const args = step.split(' ').slice(1)

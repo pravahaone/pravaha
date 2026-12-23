@@ -177,6 +177,25 @@ const readSpecifiers = (reference: string): Record<string, string> => {
 /** The workspace's config packages, which are not published. */
 const UNPUBLISHED = /^@pravahaone\/[a-z]+-config$/
 
+/** A permission for a package only one module's library brings. */
+const MODULE_PERMISSIONS: Readonly<Record<string, ModuleName>> = {
+  protobufjs: 'translate',
+}
+
+/**
+ * Returns a site's `pnpm-workspace.yaml` from the template's, without a
+ * permission for a package the site does not install: pnpm warns of an
+ * entry that matches no dependency.
+ */
+const buildWorkspaceFile = (text: string, installed: Installed): string =>
+  Object.entries(MODULE_PERMISSIONS).reduce(
+    (file, [name, module]) =>
+      installed.has(module)
+        ? file
+        : file.replace(new RegExp(`^ {2}${name}:\\n(?: {4}.*\\n)+`, 'm'), ''),
+    text,
+  )
+
 /**
  * Returns the version ranges a site outside a workspace takes, from the
  * template's: each package of the workspace at the scaffold's own version as
@@ -304,7 +323,10 @@ export const scaffold = ({
     ...(template
       ? {
           'oxlint.config.ts': template.lintConfig,
-          'pnpm-workspace.yaml': template.workspaceFile,
+          'pnpm-workspace.yaml': buildWorkspaceFile(
+            template.workspaceFile,
+            installed,
+          ),
           [STYLESHEET]: buildGlobalsFile(
             getSiteDependencies(installed, Boolean(plan.site.agents)).filter(
               (name) => name.startsWith('@pravahaone/'),

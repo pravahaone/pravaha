@@ -7,7 +7,12 @@ import { writeTemplate } from '../scripts/template'
 import { MODULE_NAMES, MODULES, type ModuleName } from '../src/catalog'
 import { readRenderers } from '../src/resolve-owned-renderers'
 import { scaffold } from '../src/scaffold'
-import { LINT_PLUGIN, LINT_SYNTAX, STYLESHEET } from '../src/template'
+import {
+  LINT_PLUGIN,
+  LINT_SYNTAX,
+  readTemplate,
+  STYLESHEET,
+} from '../src/template'
 import { ROOT } from './reach'
 import { folderOf, isPlugin, readManifest, type Manifest } from './workspace'
 
@@ -197,6 +202,14 @@ describe('a site outside a workspace', () => {
     const [, patch] = /:\s+(patches\/\S+)$/m.exec(settings) ?? []
     expect(patch).toBeDefined()
     expect(existsSync(join(target, patch!))).toBe(true)
+  })
+
+  it('permits a package only where the site installs it', () => {
+    // pnpm warns of a permission that matches no dependency.
+    const entry = /^ {2}protobufjs:\n {4}build: false/m
+    expect(standalone().read('pnpm-workspace.yaml')).not.toMatch(entry)
+    expect(standalone(['translate']).read('pnpm-workspace.yaml')).toMatch(entry)
+    expect(readTemplate(TEMPLATE).workspaceFile).toMatch(entry)
   })
 
   it('holds its compiler options itself and is its own Turbopack root', () => {
