@@ -91,7 +91,7 @@ const siteSchema = z
       (site) =>
         site.locales.some((locale) => locale.code === site.defaultLocale),
       {
-        message: 'defaultLocale must be one of the configured locales',
+        error: 'defaultLocale must be one of the configured locales',
         path: ['defaultLocale'],
       },
     ),

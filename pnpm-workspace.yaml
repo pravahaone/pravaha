@@ -14,13 +14,13 @@ catalog:
   react: 19.3.1
   react-dom: 19.3.1
   # Exact: the version storage-s3 resolves to, so the workspace has one copy.
-  '@aws-sdk/client-s3': 3.1194.0
+  '@aws-sdk/client-s3': 3.1196.0
   '@base-ui/react': ^1.10.0
   '@google-cloud/translate': ^10.4.2
   '@icons-pack/react-simple-icons': ^13.16.0
   '@marsidev/react-turnstile': ^1.7.0
   '@swc/cli': ^0.8.2
-  '@swc/core': ^1.16.31
+  '@swc/core': ^1.16.32
   '@tailwindcss/postcss': ^4.3.5
   '@tanstack/react-form': ^1.33.6
   '@tanstack/react-pacer': ^0.24.1
@@ -38,13 +38,13 @@ catalog:
   graphql: ^16.14.2
   happy-dom: ^21.0.4
   input-otp: ^1.5.0
-  intl-messageformat: ^12.2.1
+  intl-messageformat: ^13.0.0
   jose: ^6.3.1
   # Exact: a 0.x package with one maintainer, so a bump is read first.
   lib-address: 0.7.0
   libphonenumber-js: ^1.13.19
-  lucide-react: ^1.94.0
-  maplibre-gl: ^6.23.0
+  lucide-react: ^1.95.0
+  maplibre-gl: ^6.23.1
   next-intl: ^4.17.4
   # Exact: the version Payload's Postgres adapter pins, so core reads a
   # connection string as the pool does.
@@ -57,13 +57,14 @@ catalog:
   # Exact: two workspaces share it.
   react-day-picker: 10.0.3
   react-hook-form: ^7.94.0
-  rimraf: ^6.1.5
+  rimraf: ^6.1.6
   sharp: ^0.35.6
   sonner: ^2.0.8
   stripe: ^23.4.0
   twilio: ^6.4.1
   tailwindcss: ^4.3.5
-  tsx: ^4.23.15
+  # Exact: the version Payload depends on, so the workspace has one copy.
+  tsx: 4.23.15
   vitest: ^5.1.2
   yet-another-react-lightbox: ^3.33.2
   zod: ^4.6.7
@@ -76,19 +77,19 @@ catalog:
   '@jhb.software/payload-alt-text-plugin': 0.14.0
   knip: 6.57.0
   # Exact: a 0.x formatter whose output a bump can change across the tree.
-  oxfmt: 0.83.0
+  oxfmt: 0.84.0
   eslint-plugin-boundaries: 7.4.5
   # Exact: its rules read Tailwind's internals, so a bump is read first.
   eslint-plugin-better-tailwindcss: 4.12.0
   # Exact, as the formatter: a bump can change what the tree is held to.
-  oxlint: 1.98.0
-  oxlint-tsgolint: 7.0.2009
+  oxlint: 1.99.0
+  oxlint-tsgolint: 7.1.2000
 
 catalogs:
-  # TypeDoc reads TypeScript 6.0's compiler API, which 7 does not ship; this
-  # goes when TypeDoc runs on 7.
+  # TypeDoc has no release for TypeScript 7 yet (TypeStrong/typedoc#3163).
+  # Payload's own repository keeps TypeScript 6 beside 7 for the same reason.
   typedoc:
-    typescript: 6.0.3
+    typescript: npm:@typescript/typescript6@6.0.2
   # Payload's ranges stop below `canary`, which semver sorts above every beta.
   peers:
     # Peers, not dependencies: Payload refuses to boot when its packages differ.
@@ -217,9 +218,13 @@ trustPolicyIgnoreAfter: 43200
 trustPolicyExcludePrune: true
 
 update:
-  # graphql 17 waits on Payload, whose peer is ^16.8.1.
+  # graphql 17 waits on Payload, whose peer is ^16.8.1. pg and @types/pg
+  # stay at the versions Payload's Postgres adapter pins, tsx at Payload's.
   ignoreDeps:
     - graphql
+    - pg
+    - '@types/pg'
+    - tsx
   # `pnpm outdated` also reports a stale action the workflows pin.
   githubActions: true
 
