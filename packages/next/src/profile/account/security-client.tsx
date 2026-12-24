@@ -162,16 +162,24 @@ const SecondFactors = ({
           ) : null}
         </>
       ) : needsSecondStepCode(steps) ? (
-        <TurnOffTwoFactorForm hasPassword={eligibility.hasPassword} />
-      ) : shouldOfferFirstAppSetup({
-          authenticatorApp: steps.app,
-          hasPasskey: steps.passkey,
-          hasPassword: ways.password && eligibility.hasPassword,
-          twoFactorEnabled: steps.twoFactorEnabled,
-        }) ? (
+        <TurnOffTwoFactorForm
+          hasPasskey={steps.passkey}
+          hasPassword={eligibility.hasPassword}
+        />
+      ) : steps.twoFactorEnabled ? (
         // Two-step is on from the passkey, which keeps it on while it is
         // held: the form does not show, and an app can still be added.
-        <FirstAppSetup />
+        <>
+          <p className="text-sm">{t('passkeyKeepsOn')}</p>
+          {shouldOfferFirstAppSetup({
+            authenticatorApp: steps.app,
+            hasPasskey: steps.passkey,
+            hasPassword: ways.password && eligibility.hasPassword,
+            twoFactorEnabled: steps.twoFactorEnabled,
+          }) ? (
+            <FirstAppSetup />
+          ) : null}
+        </>
       ) : null}
       {ways.passkey ? (
         <div

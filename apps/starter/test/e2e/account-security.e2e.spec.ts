@@ -105,6 +105,46 @@ test.describe('the Security tab', () => {
     expect(stored.twoFactorEnabled).toBe(true)
   })
 
+  test('a member turns two-factor off with a code, and the page says so', async ({
+    context,
+    page,
+  }) => {
+    const user = await auth.createUser()
+    await auth.signIn(context, user)
+    const { secret } = await auth.enableTotp(context, user)
+
+    await page.goto('/en/account/security')
+    const form = page.locator('form', {
+      hasText: 'Turn off two-step verification',
+    })
+    await form.getByLabel('Password', { exact: true }).fill(user.password)
+    // As above: a refusal for the shared request budget is waited out.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const answered = page.waitForResponse((response) =>
+        response.url().includes('/two-factor/disable'),
+      )
+      await form
+        .getByLabel('Code', { exact: true })
+        .fill(await auth.totpCode(secret))
+      await form.getByRole('button', { name: 'Turn off' }).click()
+      if ((await answered).status() !== 429) break
+      await page.waitForTimeout(11_000)
+    }
+
+    // With no reload: a notice, the card's offer to turn it on, and neither
+    // the form nor the choice of where codes go.
+    await expect(
+      page
+        .getByRole('region', { name: 'Notifications' })
+        .getByText('Two-factor authentication is off'),
+    ).toBeVisible()
+    await expect(form).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: 'Enable two-factor' }),
+    ).toBeVisible()
+    await expect(page.locator('#account-two-factor-channel')).toHaveCount(0)
+  })
+
   test('a member whose only way in is the mailbox may add a passkey, and is not offered the app', async ({
     context,
     page,

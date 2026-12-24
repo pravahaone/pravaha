@@ -83,7 +83,10 @@ test.describe('a passkey', () => {
         .getByText('Two-factor authentication is on'),
     ).toBeVisible({ timeout: 20_000 })
     await expect(
-      page.getByRole('button', { name: 'Authenticator app', exact: true }),
+      page.getByRole('button', {
+        name: 'Add an authenticator app',
+        exact: true,
+      }),
     ).toBeVisible()
     await expect(page.getByText('Turn off two-step verification')).toHaveCount(
       0,

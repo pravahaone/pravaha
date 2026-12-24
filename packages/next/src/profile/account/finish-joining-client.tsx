@@ -109,9 +109,11 @@ export const FinishJoiningClient = ({
       {privateAddress ? (
         <>
           <p>{t('privateAddress')}</p>
-          {otherProviders.includes('google') ? (
-            <p>{t('privateAddressNote')}</p>
-          ) : null}
+          <p>
+            {otherProviders.includes('google')
+              ? t('privateAddressNote')
+              : t('privateAddressOnly')}
+          </p>
         </>
       ) : null}
       <TermsCheckbox

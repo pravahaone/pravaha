@@ -65,9 +65,10 @@ export const shouldOfferFirstAppSetup = ({
 /**
  * The button that adds an authenticator app to an account whose second step
  * is its passkey. It opens the library's own set-up screens (password, QR
- * code, first code) and is worded with the library's texts for that choice.
+ * code, first code) and is described with the library's text for that choice.
  */
 export const FirstAppSetup = () => {
+  const t = useTranslations('profile.security.twoFactor')
   const { localization } = useAuthPlugin(twoFactorPlugin)
   const [open, setOpen] = useState(false)
 
@@ -81,7 +82,7 @@ export const FirstAppSetup = () => {
         type="button"
         variant="outline"
       >
-        {localization.authenticatorApp}
+        {t('addApp')}
       </Button>
       <EnableTwoFactorDialog onOpenChange={setOpen} open={open} />
     </div>

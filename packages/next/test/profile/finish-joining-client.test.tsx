@@ -12,7 +12,11 @@ const en = (await getProfileMessages('en')) as AbstractIntlMessages
 
 const PRIVATE =
   'You chose to keep your email address private when you signed in with Apple, and that works here.'
-const KNOWN_BY = 'We know you by that private address.'
+const WITH_GOOGLE =
+  'This account uses the private address Apple gave us for you. If you sign in later with a different address, or with Google,'
+
+const NO_OTHER_WAY =
+  'This account uses the private address Apple gave us for you. If you sign in later with a different address, we have'
 
 const render = (
   props: Partial<ComponentProps<typeof FinishJoiningClient>> = {},
@@ -74,12 +78,13 @@ describe('the finish step of joining through a provider', () => {
       provider: 'apple',
     })
     expect(both).toContain(PRIVATE)
-    expect(both).toContain(KNOWN_BY)
-    expect(both).toContain('or with Google')
+    expect(both).toContain(WITH_GOOGLE)
+    expect(both).not.toContain(NO_OTHER_WAY)
 
     const alone = render({ privateAddress: true, provider: 'apple' })
     expect(alone).toContain(PRIVATE)
-    expect(alone).not.toContain(KNOWN_BY)
+    expect(alone).toContain(NO_OTHER_WAY)
+    expect(alone).not.toContain('Google')
   })
 
   it('holds both buttons in the HTML the server sends, where no press is answered yet', () => {

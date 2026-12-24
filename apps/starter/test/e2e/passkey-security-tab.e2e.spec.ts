@@ -40,6 +40,11 @@ test.describe("a passkey member's Security tab", () => {
         card.getByText('Two-factor authentication is on'),
       ).toBeVisible({ timeout: 20_000 })
       await expect(
+        page.getByText(
+          'Two-step verification is on because you have a passkey. To turn it off, remove the passkey, then turn it off here.',
+        ),
+      ).toBeVisible()
+      await expect(
         page.getByText('Turn off two-step verification'),
       ).toHaveCount(0)
       expect(
@@ -53,7 +58,7 @@ test.describe("a passkey member's Security tab", () => {
       // By keyboard: the button opens the app's set-up, and Escape gives
       // focus back to it.
       const app = page.getByRole('button', {
-        name: 'Authenticator app',
+        name: 'Add an authenticator app',
         exact: true,
       })
       await expect(app).toHaveCount(1)

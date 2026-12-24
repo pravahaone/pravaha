@@ -5167,7 +5167,7 @@
       "name": "profile-account-account-gate",
       "type": "registry:block",
       "title": "useAccountUser, AccountGate",
-      "description": "The signed-in gate for every /account tab, on the shared RouteAuthGate, returning to the account after sign-in.",
+      "description": "The signed-in gate for every /account tab, on the shared RouteAuthGate, returning to the tab it stands on after sign-in.",
       "dependencies": [
         "@better-auth-ui/core",
         "@pravahaone/payload-profile",
@@ -5204,7 +5204,7 @@
       ],
       "meta": {
         "files": 4,
-        "lines": 208
+        "lines": 207
       }
     },
     {
@@ -5807,7 +5807,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 643
+        "lines": 642
       }
     },
     {
@@ -5942,7 +5942,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 282
+        "lines": 284
       }
     },
     {
@@ -6479,7 +6479,7 @@
       ],
       "meta": {
         "files": 50,
-        "lines": 6950,
+        "lines": 6949,
         "betterAuthUi": {
           "files": 17,
           "lines": 2137
@@ -6957,7 +6957,7 @@
       ],
       "meta": {
         "files": 58,
-        "lines": 6376,
+        "lines": 6399,
         "betterAuthUi": {
           "files": 36,
           "lines": 4568

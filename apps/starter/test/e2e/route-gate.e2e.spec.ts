@@ -6,7 +6,8 @@ import { expect, test } from './fixtures/test'
  * going, query and all. The pages a link from an email lands on are under
  * `/auth`, open to a browser that is not signed in. A cookie that is present
  * but no longer a session passes the proxy, which reads no database, and
- * meets the page's own gate.
+ * meets the page's own gate, which sends them back to the page, without
+ * its query.
  */
 test.describe('the route gate', () => {
   test('sends a visitor with no session to sign in and back', async ({
@@ -61,5 +62,26 @@ test.describe('the route gate', () => {
     await expect(
       page.getByRole('link', { name: 'Sign in', exact: true }),
     ).toHaveAttribute('href', '/en/login/sign-in?redirectTo=%2Fen%2Faccount')
+  })
+
+  test('returns a lapsed session to the tab it asked for', async ({
+    baseURL,
+    context,
+    page,
+  }) => {
+    await context.addCookies([
+      {
+        name: 'better-auth.session_token',
+        url: baseURL!,
+        value: 'lapsed.session',
+      },
+    ])
+    await page.goto('/en/account/registrations?event=42')
+    await expect(
+      page.getByRole('link', { name: 'Sign in', exact: true }),
+    ).toHaveAttribute(
+      'href',
+      '/en/login/sign-in?redirectTo=%2Fen%2Faccount%2Fregistrations',
+    )
   })
 })

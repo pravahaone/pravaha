@@ -79,9 +79,9 @@ test.describe('the finish step of joining through a provider', () => {
 
     await tick(page).check()
     await page.getByRole('button', { name: 'Create my account' }).click()
-    // The account's gate asks to come back to the account, which now
-    // draws for a member.
-    await expect(page).toHaveURL(/\/en\/account$/)
+    // The account's gate asks to come back to the tab it stood on, which
+    // now draws for a member.
+    await expect(page).toHaveURL(/\/en\/account\/security$/)
     await expect(
       page
         .getByRole('navigation', { name: 'Account settings' })

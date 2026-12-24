@@ -12,7 +12,7 @@ const SIZES = [
 const enableApp = (page: Page) =>
   page.getByRole('button', { name: 'Enable two-factor' })
 const addApp = (page: Page) =>
-  page.getByRole('button', { name: 'Authenticator app', exact: true })
+  page.getByRole('button', { name: 'Add an authenticator app', exact: true })
 
 /**
  * An authenticator app is a code asked after a password, and nowhere else:

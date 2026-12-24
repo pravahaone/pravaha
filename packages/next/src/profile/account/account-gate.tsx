@@ -35,9 +35,9 @@ export const useAccountUser = () => {
 
 /**
  * The signed-in gate for every `/account` tab, on the shared `RouteAuthGate`,
- * returning to the account after sign-in. The member is read here, beside
- * the gate's own read, so both share one request and the tab renders the
- * moment the gate opens, with a checklist step's target already there.
+ * returning to the tab it stands on after sign-in. The member is read here,
+ * beside the gate's own read, so both share one request and the tab renders
+ * the moment the gate opens, with a checklist step's target already there.
  */
 export const AccountGate = ({
   children,
@@ -53,7 +53,6 @@ export const AccountGate = ({
       loading={t('pages.loadingAccount')}
       locale={locale}
       message={t('gate.signedOut')}
-      redirectTo={`/${locale}/account`}
     >
       {user ? (
         <AccountUserContext value={{ refresh, user }}>

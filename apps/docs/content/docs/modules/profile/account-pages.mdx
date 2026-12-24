@@ -133,7 +133,8 @@ A page that needs an account is checked twice:
    read, so the pages stay static.
 2. A cookie that is there but no longer a session reaches the page.
    `RouteAuthGate` then says so in the area's own words, with a way back to
-   sign in. `AccountGate` does this for the account area.
+   sign in and then to the same page, without its query. `AccountGate` does
+   this for the account area, so each tab returns to itself.
 
 The pages an email link opens are outside every area, since that browser
 may not be signed in. They stand under `/auth`, beside the sign-in pages:

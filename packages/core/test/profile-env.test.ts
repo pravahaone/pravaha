@@ -127,11 +127,11 @@ describe('the report on profile’s variables', () => {
     ]
     for (const env of half) {
       expect(warned(env)).toEqual([
-        'No Apple credentials (APPLE_CLIENT_ID and APPLE_CLIENT_SECRET): Sign in with Apple is off.',
+        'One of APPLE_CLIENT_ID and APPLE_CLIENT_SECRET is set without the other: Sign in with Apple is off.',
       ])
     }
     expect(warned({ ...apple, GOOGLE_CLIENT_SECRET: 'a-secret' })).toEqual([
-      'No Google credentials (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET): Sign in with Google is off.',
+      'One of GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET is set without the other: Sign in with Google is off.',
     ])
   })
 

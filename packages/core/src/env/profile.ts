@@ -169,7 +169,7 @@ const describeSignIn: ConfigDescriber = (env) => {
     if (!on && (id || secret)) {
       warnings.push({
         envVar,
-        message: `No ${label} credentials (${envVar} and ${secretVar}): Sign in with ${label} is off.`,
+        message: `One of ${envVar} and ${secretVar} is set without the other: Sign in with ${label} is off.`,
       })
     }
   }
