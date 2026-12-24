@@ -22,7 +22,7 @@ one set:
 | Set      | Where                              | The module's blocks                                                                                                  |
 | -------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | `page`   | A page's layout                    | `cta`, `content`, `mediaBlock`, `quote`, `personFacts`, `gallery`, `videoEmbed`, `documents`, `formBlock`, `listing` |
-| `post`   | Inside a post's rich text          | `banner`, `code`, `mediaBlock`, `quote`, `gallery`, `videoEmbed`, `documents`                                        |
+| `post`   | Inside a post's rich text          | `cta`, `banner`, `code`, `mediaBlock`, `quote`, `gallery`, `videoEmbed`, `documents`                                        |
 | `footer` | Inside a footer column's rich text | None. The starter adds its own address block here                                                                    |
 | `panel`  | A header panel's widget            | `navPromo`, and `listing`                                                                                            |
 
@@ -123,6 +123,11 @@ chooses:
    one.
 2. **How**: a view.
 3. **Which renderer**: a variant of that view, or blank for the default.
+
+A collection or the pages beneath show at most the block's `limit` (six
+unless the editor changes it). A selection shows every document chosen,
+so the panel hides `limit` for it. A listing in the header's menu panel
+shows at most four.
 
 | View       | Needs               | Drawn by the module                                                   |
 | ---------- | ------------------- | --------------------------------------------------------------------- |

@@ -130,3 +130,44 @@ test.describe('a permanent rule', () => {
     }
   })
 })
+
+test.describe('a rule back to its own path', () => {
+  const fixtures = new Fixtures()
+  const auth = new AuthFixtures()
+
+  test.afterAll(async () => {
+    await fixtures.cleanup()
+    await auth.cleanup()
+  })
+
+  test('leaves the page there shown, with a query or a last slash', async ({
+    context,
+    page,
+  }) => {
+    await auth.signInAs(context, 'content:administrator')
+    const fair = await fixtures.page({ bodyText: 'The fair is in the hall.' })
+
+    for (const [from, url] of [
+      [`/${fair.slug}`, `/${fair.slug}?ref=flyer`],
+      [`/${fair.slug}`, `/${fair.slug}/`],
+    ] as const) {
+      // Through the server, so its cached rules are refreshed.
+      const created = await context.request.post('/api/redirects', {
+        data: { from, to: { type: 'custom', url }, type: '307' },
+      })
+      expect(created.status(), `rule to ${url} created`).toBe(201)
+      const id = (await created.json()).doc.id
+      fixtures.track('redirects', id)
+
+      const response = await page.request.get(`/en${from}`, {
+        maxRedirects: 0,
+      })
+      expect(response.status(), `served with a rule to ${url}`).toBe(200)
+      await page.goto(`/en${from}`)
+      await expect(page.getByText('The fair is in the hall.')).toBeVisible()
+
+      const removed = await context.request.delete(`/api/redirects/${id}`)
+      expect(removed.status()).toBe(200)
+    }
+  })
+})

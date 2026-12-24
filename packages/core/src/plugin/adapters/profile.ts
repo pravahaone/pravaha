@@ -2,6 +2,7 @@ import type { Config, Payload } from 'payload'
 
 import {
   COOKIE_DAYS,
+  defaultUsersAccess,
   getProfileOptions,
 } from '@pravahaone/payload-profile/options'
 import { PROFILE_PERMISSIONS } from '@pravahaone/payload-profile/roles'
@@ -422,6 +423,14 @@ const PROFILE_ACCESS: AccessDeclarations = {
 export const finalizeProfile = (config: Config): void => {
   const users = config.collections?.find(({ slug }) => slug === 'users')
   if (users) {
+    // The platform has its own rule for each, and a site's rule narrows it:
+    // the plugin's defaults are not the site's.
+    const defaults: unknown[] = Object.values(defaultUsersAccess)
+    users.access = Object.fromEntries(
+      Object.entries(users.access ?? {}).filter(
+        ([, rule]) => !defaults.includes(rule),
+      ),
+    )
     users.hooks = {
       ...users.hooks,
       afterChange: [...(users.hooks?.afterChange ?? []), recordGrantChanges],

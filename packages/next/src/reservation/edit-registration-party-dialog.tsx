@@ -46,7 +46,7 @@ export type EditableRegistration = {
 export type EditableEvent = Partial<
   Pick<OpenEvent, 'askedWaiver' | 'lodging' | 'party'>
 > & {
-  attendance: 'any-sessions' | 'whole-event'
+  attendance: 'any-sessions' | 'one-session' | 'whole-event'
   /** The event's place, whose zone its sessions are read in. */
   location?: { timezone?: null | string }
   sessions: { endTime: string; id: string; label?: string; startTime: string }[]

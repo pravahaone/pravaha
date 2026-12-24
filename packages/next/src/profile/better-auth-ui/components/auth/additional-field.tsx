@@ -61,11 +61,11 @@ export type AdditionalFieldProps = {
   value: AdditionalFieldFormValue
   onBlur: () => void
   onChange: (value: AdditionalFieldFormValue) => void
-  isInvalid?: boolean
-  errors?: unknown[]
-  isPending?: boolean
+  isInvalid?: boolean | undefined
+  errors?: unknown[] | undefined
+  isPending?: boolean | undefined
   /** Complete suffix appended to labels for fields that are not required. */
-  optionalLabel?: string
+  optionalLabel?: string | undefined
 }
 
 function valueToString(value: AdditionalFieldFormValue) {
@@ -83,9 +83,10 @@ function toDate(value: unknown): Date | undefined {
   return undefined
 }
 
+const pad = (n: number) => n.toString().padStart(2, "0")
+
 /** Format a Date as `HH:mm:ss` for an `<input type="time">`. */
 function formatTime(date: Date) {
-  const pad = (n: number) => n.toString().padStart(2, "0")
   return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
 }
 
@@ -99,7 +100,7 @@ function CopyButton({
   isDisabled
 }: {
   getValue: () => string | undefined
-  isDisabled?: boolean
+  isDisabled?: boolean | undefined
 }) {
   const { localization } = useAuth()
   const { copied, copy } = useCopyToClipboard({
@@ -162,6 +163,8 @@ export function AdditionalField({
       : configuredField
   const inputType = resolveInputType(field)
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  // Radix props reject an explicit undefined, so omit `disabled` when unset.
+  const isFieldDisabled = isPending || field.readOnly
 
   if (field.render) {
     const FieldRenderer = field.render as ComponentType<AdditionalFieldProps>
@@ -295,8 +298,8 @@ export function AdditionalField({
           onCheckedChange={(checked) => {
             onChange(checked)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
           aria-invalid={isInvalid}
         />
 
@@ -316,12 +319,12 @@ export function AdditionalField({
         <Select
           items={field.options ?? []}
           name={name}
-          value={valueToString(value) || undefined}
+          {...(valueToString(value) && { value: valueToString(value) })}
           onValueChange={(nextValue) => {
             onChange(nextValue)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         >
           <SelectTrigger
             id={name}
@@ -364,8 +367,8 @@ export function AdditionalField({
           onValueChange={(option) => {
             onChange(option?.value ?? null)
           }}
-          required={field.required}
-          disabled={isPending || field.readOnly}
+          {...(field.required !== undefined && { required: field.required })}
+          {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         >
           <ComboboxInput
             placeholder={field.placeholder}
@@ -548,6 +551,7 @@ function SliderField({
     field.step ?? (maxFractionDigits ? 1 / 10 ** maxFractionDigits : 1)
   const numericValue = typeof value === "number" ? value : min
   const fieldErrors = getFormFieldErrors(errors ?? [])
+  const isFieldDisabled = isPending || field.readOnly
 
   const formatter = new Intl.NumberFormat(undefined, field.formatOptions)
 
@@ -573,7 +577,7 @@ function SliderField({
         min={min}
         max={max}
         step={step}
-        disabled={isPending || field.readOnly}
+        {...(isFieldDisabled !== undefined && { disabled: isFieldDisabled })}
         aria-invalid={isInvalid}
       />
 
@@ -635,7 +639,7 @@ function DateInput({
           <PopoverTrigger
             type="button"
             id={`${name}-date`}
-            data-empty={!date}
+            data-empty={date ? undefined : ""}
             aria-invalid={isInvalid}
             aria-required={field.required}
             onBlur={onBlur}
@@ -643,7 +647,7 @@ function DateInput({
             className={cn(
               buttonVariants({ variant: "outline" }),
               "flex-1 justify-between font-normal",
-              "data-[empty=true]:text-muted-foreground"
+              "data-empty:text-muted-foreground"
             )}
           >
             {date ? format(date, "PPP") : <span>{field.placeholder}</span>}
@@ -655,7 +659,7 @@ function DateInput({
             <Calendar
               mode="single"
               selected={date}
-              defaultMonth={date}
+              {...(date && { defaultMonth: date })}
               captionLayout="dropdown"
               startMonth={startMonth}
               endMonth={endMonth}
@@ -711,6 +715,7 @@ function DateInput({
                 onChange(nextValue)
               }}
               disabled={isPending || field.readOnly}
+              // oxlint-disable-next-line shadcn/no-restyle -- No Tailwind variant targets the native time picker icon, which this field hides.
               className="appearance-none bg-background [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
             />
           </Field>

@@ -225,16 +225,15 @@ test.describe('newsletter', () => {
       collection: 'posts',
       data: {
         _status: 'draft',
-        content: bodyWithBanner(
-          'Noticias del mes desde la sociedad.',
-          'La reunión es el domingo.',
+        content: richText<Post['content']>(
+          'News of the month from the Organization.',
         ),
         kind: 'article',
         slug: uniqueSlug('post'),
-        title: 'Carta de septiembre',
+        title: 'September letter',
         tags: [tagId],
       },
-      locale: 'es',
+      locale: 'en',
       overrideAccess: true,
     })
     postId = draft.id
@@ -242,13 +241,14 @@ test.describe('newsletter', () => {
       collection: 'posts',
       id: postId,
       data: {
-        content: richText<Post['content']>(
-          'News of the month from the Organization.',
+        content: bodyWithBanner(
+          'Noticias del mes desde la sociedad.',
+          'La reunión es el domingo.',
         ),
-        title: 'September letter',
+        title: 'Carta de septiembre',
       },
       draft: true,
-      locale: 'en',
+      locale: 'es',
       overrideAccess: true,
     })
     expect((await getIssues(postId)).totalDocs).toBe(0)

@@ -474,12 +474,14 @@ describe('pravaha({ disabled: true })', () => {
       'afterChange syncInverseRelationships',
       'afterChange recordRestore',
       'afterChange recordTermsAcceptance',
+      'afterChange recordSmsConsent',
       'afterChange deleteCustomerOfErased',
       'afterChange recordGrantChanges',
       'beforeValidate prepareCreatedAccount',
       'beforeValidate validateBirthdate',
       'beforeValidate assertNoStaffOnlyHonorific',
       'beforeValidate setPhoneVerification',
+      'beforeValidate setSmsConsent',
       'beforeValidate assertVerifiedPhoneForSms',
       'beforeValidate assertNameKept',
       'beforeChange assertCanRestoreAccount',
@@ -492,13 +494,18 @@ describe('pravaha({ disabled: true })', () => {
       'beforeChange deleteCheckoutsOnErasure',
       'beforeChange suppressMailOnAccountChange',
       'beforeChange endGrantsOnClosure',
+      'beforeDelete deleteMemberReports',
       'beforeDelete assertErasedBeforeDelete',
       'beforeDelete assertNoUserDocuments',
-      'beforeDelete deleteAuthRecords',
-      'beforeDelete deleteMemberReports',
+      'beforeDelete deleteUserRows',
+      // The auth adapter's own check of what still requires the user.
+      'beforeDelete hook',
       'beforeDelete deletePayerRecordsWithMember',
+      // From the profile and the payment plugin: a refused delete is undone.
+      'afterOperation assertNoDeleteRefused',
+      'afterOperation assertNoDeleteRefused',
+      'afterOperation deleteCustomersWithMembers',
       'beforeOperation lockOwnRow',
-      'afterDelete deleteCustomerWithMember',
     ])
   })
 
@@ -522,6 +529,24 @@ describe('pravaha({ disabled: true })', () => {
       delete process.env.ALT_TEXT_PROVIDER
       delete process.env.ALT_TEXT_API_KEY
     }
+  })
+})
+
+describe('pravaha() and the accounts', () => {
+  it('lets a role that finds people read them without `readUsers`', async () => {
+    const { createTestUser } = await import('../src/access/testing')
+    const { read } = findCollection(enabled, 'users').access!
+    const ask = (role: string) =>
+      read!({
+        req: {
+          payload: loadPayload(enabled),
+          user: { ...createTestUser(role), collection: 'users', id: 'asker' },
+        },
+      } as never)
+    // The profile plugin's default asks for `readUsers`; combined with the
+    // platform's rule it would leave this role its own account alone.
+    expect(await ask('donation:recorder')).toBe(true)
+    expect(await ask('no:such-role')).toEqual({ id: { equals: 'asker' } })
   })
 })
 

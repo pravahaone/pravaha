@@ -16,7 +16,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_users_pronouns" AS ENUM('he-him', 'she-her', 'they-them');
   CREATE TYPE "public"."enum_users_gender" AS ENUM('female', 'male', 'other', 'prefer-not-to-say');
   CREATE TYPE "public"."enum_user_documents_category" AS ENUM('general', 'tax-receipt');
-  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erasure-warned', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-restriction-lifted', 'age-refused', 'sar-answered', 'terms-accepted', 'tiers-changed', 'two-factor-reset', 'other');
+  CREATE TYPE "public"."enum_user_journal_event" AS ENUM('closure-requested', 'closed', 'restored', 'erasure-requested', 'erasure-warned', 'erased', 'email-changed', 'email-added', 'phone-verified', 'phone-changed', 'roles-changed', 'relationship-changed', 'memorialized', 'records-reassigned', 'age-restricted', 'age-restriction-lifted', 'age-refused', 'sar-answered', 'terms-accepted', 'sms-consent-given', 'sms-consent-ended', 'tiers-changed', 'two-factor-reset', 'other');
   CREATE TYPE "public"."enum_user_merge_requests_status" AS ENUM('pending', 'confirmed', 'completed', 'cancelled', 'expired');
   CREATE TYPE "public"."enum_incoming_payments_allocations_kind" AS ENUM('settle', 'create', 'attach');
   CREATE TYPE "public"."enum_incoming_payments_kind" AS ENUM('payment', 'refund');
@@ -75,6 +75,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum__albums_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_album_photos_people" AS ENUM('none', 'adults', 'minors');
   CREATE TYPE "public"."enum_album_photos_review_status" AS ENUM('pending', 'approved', 'withheld');
+  CREATE TYPE "public"."enum_glossary_status" AS ENUM('draft', 'published');
+  CREATE TYPE "public"."enum__glossary_v_published_locale" AS ENUM('en', 'es');
+  CREATE TYPE "public"."enum__glossary_v_version_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum_biographies_name_language" AS ENUM('fr', 'el', 'ar');
   CREATE TYPE "public"."enum_biographies_born_precision" AS ENUM('day', 'month', 'year');
   CREATE TYPE "public"."enum_biographies_died_precision" AS ENUM('day', 'month', 'year');
@@ -162,10 +165,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_recurring_donations_status" AS ENUM('active', 'trialing', 'past_due', 'unpaid', 'canceled', 'incomplete', 'incomplete_expired', 'paused');
   CREATE TYPE "public"."enum_events_sessions_starttime_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
   CREATE TYPE "public"."enum_events_sessions_endtime_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
-  CREATE TYPE "public"."enum_events_attendance" AS ENUM('whole-event', 'any-sessions');
+  CREATE TYPE "public"."enum_events_registrationopensat_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
+  CREATE TYPE "public"."enum_events_registrationclosesat_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
+  CREATE TYPE "public"."enum_events_attendance" AS ENUM('whole-event', 'any-sessions', 'one-session');
   CREATE TYPE "public"."enum_events_waiver_rule" AS ENUM('ask', 'none');
   CREATE TYPE "public"."enum_events_lodging_offer" AS ENUM('none', 'optional', 'required');
   CREATE TYPE "public"."enum_events_lodging_nights" AS ENUM('fixed', 'extendable');
+  CREATE TYPE "public"."enum_events_lodging_last_night" AS ENUM('after', 'before');
   CREATE TYPE "public"."enum_events_lodging_pricing_mode" AS ENUM('inherit', 'free', 'fixed', 'sliding');
   CREATE TYPE "public"."enum_events_lodging_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum_events_lodging_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
@@ -178,10 +184,13 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE TYPE "public"."enum_events_status" AS ENUM('draft', 'published');
   CREATE TYPE "public"."enum__events_v_version_sessions_starttime_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
   CREATE TYPE "public"."enum__events_v_version_sessions_endtime_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
-  CREATE TYPE "public"."enum__events_v_version_attendance" AS ENUM('whole-event', 'any-sessions');
+  CREATE TYPE "public"."enum__events_v_version_registrationopensat_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
+  CREATE TYPE "public"."enum__events_v_version_registrationclosesat_tz" AS ENUM('Pacific/Midway', 'Pacific/Niue', 'Pacific/Honolulu', 'Pacific/Rarotonga', 'America/Anchorage', 'Pacific/Gambier', 'America/Los_Angeles', 'America/Tijuana', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/Guatemala', 'America/New_York', 'America/Bogota', 'America/Caracas', 'America/Santiago', 'America/Buenos_Aires', 'America/Sao_Paulo', 'Atlantic/South_Georgia', 'Atlantic/Azores', 'Atlantic/Cape_Verde', 'Europe/London', 'Europe/Berlin', 'Africa/Lagos', 'Europe/Athens', 'Africa/Cairo', 'Europe/Moscow', 'Asia/Riyadh', 'Asia/Dubai', 'Asia/Baku', 'Asia/Karachi', 'Asia/Tashkent', 'Asia/Calcutta', 'Asia/Dhaka', 'Asia/Almaty', 'Asia/Jakarta', 'Asia/Bangkok', 'Asia/Shanghai', 'Asia/Singapore', 'Asia/Tokyo', 'Asia/Seoul', 'Australia/Brisbane', 'Australia/Sydney', 'Pacific/Guam', 'Pacific/Noumea', 'Pacific/Auckland', 'Pacific/Fiji');
+  CREATE TYPE "public"."enum__events_v_version_attendance" AS ENUM('whole-event', 'any-sessions', 'one-session');
   CREATE TYPE "public"."enum__events_v_version_waiver_rule" AS ENUM('ask', 'none');
   CREATE TYPE "public"."enum__events_v_version_lodging_offer" AS ENUM('none', 'optional', 'required');
   CREATE TYPE "public"."enum__events_v_version_lodging_nights" AS ENUM('fixed', 'extendable');
+  CREATE TYPE "public"."enum__events_v_version_lodging_last_night" AS ENUM('after', 'before');
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_mode" AS ENUM('inherit', 'free', 'fixed', 'sliding');
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_currency" AS ENUM('aed', 'afn', 'all', 'amd', 'ang', 'aoa', 'ars', 'aud', 'awg', 'azn', 'bam', 'bbd', 'bdt', 'bgn', 'bhd', 'bif', 'bmd', 'bnd', 'bob', 'brl', 'bsd', 'btn', 'bwp', 'byn', 'bzd', 'cad', 'cdf', 'chf', 'clp', 'cny', 'cop', 'crc', 'cuc', 'cup', 'cve', 'czk', 'djf', 'dkk', 'dop', 'dzd', 'egp', 'ern', 'etb', 'eur', 'fjd', 'fkp', 'gbp', 'gel', 'ghs', 'gip', 'gmd', 'gnf', 'gtq', 'gyd', 'hkd', 'hnl', 'hrk', 'htg', 'huf', 'idr', 'ils', 'inr', 'iqd', 'irr', 'isk', 'jmd', 'jod', 'jpy', 'kes', 'kgs', 'khr', 'kmf', 'kpw', 'krw', 'kwd', 'kyd', 'kzt', 'lak', 'lbp', 'lkr', 'lrd', 'lsl', 'lyd', 'mad', 'mdl', 'mga', 'mkd', 'mmk', 'mnt', 'mop', 'mru', 'mur', 'mvr', 'mwk', 'mxn', 'myr', 'mzn', 'nad', 'ngn', 'nio', 'nok', 'npr', 'nzd', 'omr', 'pab', 'pen', 'pgk', 'php', 'pkr', 'pln', 'pyg', 'qar', 'ron', 'rsd', 'rub', 'rwf', 'sar', 'sbd', 'scr', 'sdg', 'sek', 'sgd', 'shp', 'sle', 'sll', 'sos', 'srd', 'ssp', 'stn', 'svc', 'syp', 'szl', 'thb', 'tjs', 'tmt', 'tnd', 'top', 'try', 'ttd', 'twd', 'tzs', 'uah', 'ugx', 'usd', 'uyu', 'uzs', 'ves', 'vnd', 'vuv', 'wst', 'xaf', 'xcd', 'xcg', 'xdr', 'xof', 'xpf', 'xsu', 'yer', 'zar', 'zmw', 'zwg', 'zwl');
   CREATE TYPE "public"."enum__events_v_version_lodging_pricing_unit" AS ENUM('per-person', 'per-party', 'per-person-per-night', 'per-party-per-night');
@@ -508,6 +517,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"verified" boolean DEFAULT false,
   	"verified_at" timestamp(3) with time zone,
   	"verification_requested_at" timestamp(3) with time zone,
+  	"sms_consent_agreed" boolean DEFAULT false,
+  	"sms_consent_agreed_at" timestamp(3) with time zone,
+  	"sms_consent_locale" varchar,
+  	"sms_consent_words" varchar,
   	"_uuid" varchar
   );
   
@@ -1152,6 +1165,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "pages_blocks_newsletter_signup" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "pages" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"_order" varchar,
@@ -1162,6 +1184,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"published_at" timestamp(3) with time zone,
   	"slug" varchar,
   	"path" varchar,
+  	"note" varchar,
   	"location_id" uuid,
   	"source_locale" varchar,
   	"source_updated_at" timestamp(3) with time zone,
@@ -1482,6 +1505,15 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"block_name" varchar
   );
   
+  CREATE TABLE "_pages_v_blocks_newsletter_signup" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"_path" text NOT NULL,
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"_uuid" varchar,
+  	"block_name" varchar
+  );
+  
   CREATE TABLE "_pages_v" (
   	"id" uuid PRIMARY KEY NOT NULL,
   	"parent_id" uuid,
@@ -1493,6 +1525,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_published_at" timestamp(3) with time zone,
   	"version_slug" varchar,
   	"version_path" varchar,
+  	"version_note" varchar,
   	"version_location_id" uuid,
   	"version_source_locale" varchar,
   	"version_source_updated_at" timestamp(3) with time zone,
@@ -1561,6 +1594,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"published_at" timestamp(3) with time zone,
   	"slug" varchar,
   	"path" varchar,
+  	"note" varchar,
   	"location_id" uuid,
   	"event_id" uuid,
   	"newsletter_send_on_publish" boolean DEFAULT true,
@@ -1619,6 +1653,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_published_at" timestamp(3) with time zone,
   	"version_slug" varchar,
   	"version_path" varchar,
+  	"version_note" varchar,
   	"version_location_id" uuid,
   	"version_event_id" uuid,
   	"version_newsletter_send_on_publish" boolean DEFAULT true,
@@ -1950,6 +1985,71 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"parent_id" uuid NOT NULL,
   	"path" varchar NOT NULL,
   	"tags_id" uuid,
+  	"users_id" uuid
+  );
+  
+  CREATE TABLE "glossary" (
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"slug" varchar,
+  	"source_locale" varchar,
+  	"source_updated_at" timestamp(3) with time zone,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL
+  );
+  
+  CREATE TABLE "glossary_locales" (
+  	"term" varchar,
+  	"expansion" varchar,
+  	"meaning" varchar,
+  	"locale_updated_at" timestamp(3) with time zone,
+  	"_status" "enum_glossary_status" DEFAULT 'draft',
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" uuid NOT NULL
+  );
+  
+  CREATE TABLE "glossary_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" uuid NOT NULL,
+  	"path" varchar NOT NULL,
+  	"pages_id" uuid,
+  	"posts_id" uuid,
+  	"users_id" uuid
+  );
+  
+  CREATE TABLE "_glossary_v" (
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"parent_id" uuid,
+  	"version_slug" varchar,
+  	"version_source_locale" varchar,
+  	"version_source_updated_at" timestamp(3) with time zone,
+  	"version_updated_at" timestamp(3) with time zone,
+  	"version_created_at" timestamp(3) with time zone,
+  	"created_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"updated_at" timestamp(3) with time zone DEFAULT now() NOT NULL,
+  	"published_locale" "enum__glossary_v_published_locale",
+  	"latest" boolean
+  );
+  
+  CREATE TABLE "_glossary_v_locales" (
+  	"version_term" varchar,
+  	"version_expansion" varchar,
+  	"version_meaning" varchar,
+  	"version_locale_updated_at" timestamp(3) with time zone,
+  	"version__status" "enum__glossary_v_version_status" DEFAULT 'draft',
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" uuid NOT NULL
+  );
+  
+  CREATE TABLE "_glossary_v_rels" (
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"order" integer,
+  	"parent_id" uuid NOT NULL,
+  	"path" varchar NOT NULL,
+  	"pages_id" uuid,
+  	"posts_id" uuid,
   	"users_id" uuid
   );
   
@@ -2427,6 +2527,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"products_id" uuid,
   	"legal_documents_id" uuid,
   	"albums_id" uuid,
+  	"biographies_id" uuid,
   	"publications_id" uuid,
   	"publication_entries_id" uuid,
   	"locations_id" uuid,
@@ -3095,7 +3196,24 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"end" varchar,
   	"from" "enum_activities_times_from",
   	"until" "enum_activities_times_until",
+  	"first_day" timestamp(3) with time zone,
+  	"last_day" timestamp(3) with time zone,
   	"_uuid" varchar
+  );
+  
+  CREATE TABLE "activities_days_off" (
+  	"_order" integer NOT NULL,
+  	"_parent_id" uuid NOT NULL,
+  	"id" uuid PRIMARY KEY NOT NULL,
+  	"day" timestamp(3) with time zone NOT NULL,
+  	"_uuid" varchar
+  );
+  
+  CREATE TABLE "activities_days_off_locales" (
+  	"note" varchar,
+  	"id" serial PRIMARY KEY NOT NULL,
+  	"_locale" "_locales" NOT NULL,
+  	"_parent_id" uuid NOT NULL
   );
   
   CREATE TABLE "activities" (
@@ -3243,6 +3361,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_order" integer NOT NULL,
   	"_parent_id" uuid NOT NULL,
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"all_day" boolean DEFAULT false,
+  	"first_day" timestamp(3) with time zone,
+  	"last_day" timestamp(3) with time zone,
   	"start_time" timestamp(3) with time zone,
   	"starttime_tz" "enum_events_sessions_starttime_tz",
   	"end_time" timestamp(3) with time zone,
@@ -3279,9 +3400,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"slug" varchar,
   	"location_id" uuid,
   	"cancelled" boolean DEFAULT false,
+  	"all_day" boolean DEFAULT false,
   	"start_time" timestamp(3) with time zone,
   	"end_time" timestamp(3) with time zone,
   	"registration_open" boolean DEFAULT true,
+  	"registration_opens_at" timestamp(3) with time zone,
+  	"registrationopensat_tz" "enum_events_registrationopensat_tz",
+  	"registration_closes_at" timestamp(3) with time zone,
+  	"registrationclosesat_tz" "enum_events_registrationclosesat_tz",
   	"hero_image_id" uuid,
   	"attendance" "enum_events_attendance" DEFAULT 'whole-event',
   	"self_service_deadline_hours" numeric,
@@ -3294,6 +3420,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"waiver_id" uuid,
   	"lodging_offer" "enum_events_lodging_offer" DEFAULT 'none',
   	"lodging_nights" "enum_events_lodging_nights" DEFAULT 'fixed',
+  	"lodging_last_night" "enum_events_lodging_last_night" DEFAULT 'after',
   	"lodging_pricing_mode" "enum_events_lodging_pricing_mode" DEFAULT 'inherit',
   	"lodging_pricing_currency" "enum_events_lodging_pricing_currency" DEFAULT 'usd',
   	"lodging_pricing_unit" "enum_events_lodging_pricing_unit" DEFAULT 'per-person',
@@ -3350,6 +3477,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"_order" integer NOT NULL,
   	"_parent_id" uuid NOT NULL,
   	"id" uuid PRIMARY KEY NOT NULL,
+  	"all_day" boolean DEFAULT false,
+  	"first_day" timestamp(3) with time zone,
+  	"last_day" timestamp(3) with time zone,
   	"start_time" timestamp(3) with time zone,
   	"starttime_tz" "enum__events_v_version_sessions_starttime_tz",
   	"end_time" timestamp(3) with time zone,
@@ -3387,9 +3517,14 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_slug" varchar,
   	"version_location_id" uuid,
   	"version_cancelled" boolean DEFAULT false,
+  	"version_all_day" boolean DEFAULT false,
   	"version_start_time" timestamp(3) with time zone,
   	"version_end_time" timestamp(3) with time zone,
   	"version_registration_open" boolean DEFAULT true,
+  	"version_registration_opens_at" timestamp(3) with time zone,
+  	"version_registrationopensat_tz" "enum__events_v_version_registrationopensat_tz",
+  	"version_registration_closes_at" timestamp(3) with time zone,
+  	"version_registrationclosesat_tz" "enum__events_v_version_registrationclosesat_tz",
   	"version_hero_image_id" uuid,
   	"version_attendance" "enum__events_v_version_attendance" DEFAULT 'whole-event',
   	"version_self_service_deadline_hours" numeric,
@@ -3402,6 +3537,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"version_waiver_id" uuid,
   	"version_lodging_offer" "enum__events_v_version_lodging_offer" DEFAULT 'none',
   	"version_lodging_nights" "enum__events_v_version_lodging_nights" DEFAULT 'fixed',
+  	"version_lodging_last_night" "enum__events_v_version_lodging_last_night" DEFAULT 'after',
   	"version_lodging_pricing_mode" "enum__events_v_version_lodging_pricing_mode" DEFAULT 'inherit',
   	"version_lodging_pricing_currency" "enum__events_v_version_lodging_pricing_currency" DEFAULT 'usd',
   	"version_lodging_pricing_unit" "enum__events_v_version_lodging_pricing_unit" DEFAULT 'per-person',
@@ -3464,6 +3600,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"id" uuid PRIMARY KEY NOT NULL,
   	"session" varchar NOT NULL,
   	"label" varchar,
+  	"first_day" timestamp(3) with time zone,
+  	"last_day" timestamp(3) with time zone,
   	"start_time" timestamp(3) with time zone NOT NULL,
   	"end_time" timestamp(3) with time zone NOT NULL,
   	"_uuid" varchar
@@ -4549,6 +4687,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"posts_id" uuid,
   	"legal_documents_id" uuid,
   	"albums_id" uuid,
+  	"biographies_id" uuid,
   	"publications_id" uuid,
   	"publication_entries_id" uuid,
   	"locations_id" uuid
@@ -4661,6 +4800,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   	"legal_documents_id" uuid,
   	"albums_id" uuid,
   	"album_photos_id" uuid,
+  	"glossary_id" uuid,
   	"biographies_id" uuid,
   	"places_id" uuid,
   	"facilities_id" uuid,
@@ -5200,6 +5340,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "pages_blocks_listing_locales" ADD CONSTRAINT "pages_blocks_listing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages_blocks_listing"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages_blocks_location_header" ADD CONSTRAINT "pages_blocks_location_header_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages_blocks_location_header" ADD CONSTRAINT "pages_blocks_location_header_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "pages_blocks_newsletter_signup" ADD CONSTRAINT "pages_blocks_newsletter_signup_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "pages" ADD CONSTRAINT "pages_parent_id_pages_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages" ADD CONSTRAINT "pages_hero_media_id_media_id_fk" FOREIGN KEY ("hero_media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "pages" ADD CONSTRAINT "pages_hero_poster_image_id_media_id_fk" FOREIGN KEY ("hero_poster_image_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -5268,6 +5409,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "_pages_v_blocks_listing_locales" ADD CONSTRAINT "_pages_v_blocks_listing_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v_blocks_listing"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_location_header" ADD CONSTRAINT "_pages_v_blocks_location_header_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v_blocks_location_header" ADD CONSTRAINT "_pages_v_blocks_location_header_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_pages_v_blocks_newsletter_signup" ADD CONSTRAINT "_pages_v_blocks_newsletter_signup_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_pages_v"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "_pages_v" ADD CONSTRAINT "_pages_v_parent_id_pages_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v" ADD CONSTRAINT "_pages_v_version_parent_id_pages_id_fk" FOREIGN KEY ("version_parent_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "_pages_v" ADD CONSTRAINT "_pages_v_version_hero_media_id_media_id_fk" FOREIGN KEY ("version_hero_media_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
@@ -5351,6 +5493,17 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "album_photos_rels" ADD CONSTRAINT "album_photos_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."album_photos"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "album_photos_rels" ADD CONSTRAINT "album_photos_rels_tags_fk" FOREIGN KEY ("tags_id") REFERENCES "public"."tags"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "album_photos_rels" ADD CONSTRAINT "album_photos_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "glossary_locales" ADD CONSTRAINT "glossary_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."glossary"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "glossary_rels" ADD CONSTRAINT "glossary_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."glossary"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "glossary_rels" ADD CONSTRAINT "glossary_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "glossary_rels" ADD CONSTRAINT "glossary_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "glossary_rels" ADD CONSTRAINT "glossary_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_glossary_v" ADD CONSTRAINT "_glossary_v_parent_id_glossary_id_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."glossary"("id") ON DELETE set null ON UPDATE no action;
+  ALTER TABLE "_glossary_v_locales" ADD CONSTRAINT "_glossary_v_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."_glossary_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_glossary_v_rels" ADD CONSTRAINT "_glossary_v_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."_glossary_v"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_glossary_v_rels" ADD CONSTRAINT "_glossary_v_rels_pages_fk" FOREIGN KEY ("pages_id") REFERENCES "public"."pages"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_glossary_v_rels" ADD CONSTRAINT "_glossary_v_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "_glossary_v_rels" ADD CONSTRAINT "_glossary_v_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "biographies" ADD CONSTRAINT "biographies_portrait_id_media_id_fk" FOREIGN KEY ("portrait_id") REFERENCES "public"."media"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "biographies" ADD CONSTRAINT "biographies_link_page_id_pages_id_fk" FOREIGN KEY ("link_page_id") REFERENCES "public"."pages"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "biographies_locales" ADD CONSTRAINT "biographies_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."biographies"("id") ON DELETE cascade ON UPDATE no action;
@@ -5429,6 +5582,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_products_fk" FOREIGN KEY ("products_id") REFERENCES "public"."products"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_legal_documents_fk" FOREIGN KEY ("legal_documents_id") REFERENCES "public"."legal_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_albums_fk" FOREIGN KEY ("albums_id") REFERENCES "public"."albums"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_biographies_fk" FOREIGN KEY ("biographies_id") REFERENCES "public"."biographies"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_publications_fk" FOREIGN KEY ("publications_id") REFERENCES "public"."publications"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_publication_entries_fk" FOREIGN KEY ("publication_entries_id") REFERENCES "public"."publication_entries"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "redirects_rels" ADD CONSTRAINT "redirects_rels_locations_fk" FOREIGN KEY ("locations_id") REFERENCES "public"."locations"("id") ON DELETE cascade ON UPDATE no action;
@@ -5516,6 +5670,8 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "legal_entities_rels" ADD CONSTRAINT "legal_entities_rels_users_fk" FOREIGN KEY ("users_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "activities_repeats_days" ADD CONSTRAINT "activities_repeats_days_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "activities_times" ADD CONSTRAINT "activities_times_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "activities_days_off" ADD CONSTRAINT "activities_days_off_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "activities_days_off_locales" ADD CONSTRAINT "activities_days_off_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."activities_days_off"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "activities" ADD CONSTRAINT "activities_location_id_locations_id_fk" FOREIGN KEY ("location_id") REFERENCES "public"."locations"("id") ON DELETE set null ON UPDATE no action;
   ALTER TABLE "activities_locales" ADD CONSTRAINT "activities_locales_parent_id_fk" FOREIGN KEY ("_parent_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "activities_rels" ADD CONSTRAINT "activities_rels_parent_fk" FOREIGN KEY ("parent_id") REFERENCES "public"."activities"("id") ON DELETE cascade ON UPDATE no action;
@@ -5732,6 +5888,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_posts_fk" FOREIGN KEY ("posts_id") REFERENCES "public"."posts"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_legal_documents_fk" FOREIGN KEY ("legal_documents_id") REFERENCES "public"."legal_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_albums_fk" FOREIGN KEY ("albums_id") REFERENCES "public"."albums"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_biographies_fk" FOREIGN KEY ("biographies_id") REFERENCES "public"."biographies"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_publications_fk" FOREIGN KEY ("publications_id") REFERENCES "public"."publications"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_publication_entries_fk" FOREIGN KEY ("publication_entries_id") REFERENCES "public"."publication_entries"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "search_rels" ADD CONSTRAINT "search_rels_locations_fk" FOREIGN KEY ("locations_id") REFERENCES "public"."locations"("id") ON DELETE cascade ON UPDATE no action;
@@ -5760,6 +5917,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_legal_documents_fk" FOREIGN KEY ("legal_documents_id") REFERENCES "public"."legal_documents"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_albums_fk" FOREIGN KEY ("albums_id") REFERENCES "public"."albums"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_album_photos_fk" FOREIGN KEY ("album_photos_id") REFERENCES "public"."album_photos"("id") ON DELETE cascade ON UPDATE no action;
+  ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_glossary_fk" FOREIGN KEY ("glossary_id") REFERENCES "public"."glossary"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_biographies_fk" FOREIGN KEY ("biographies_id") REFERENCES "public"."biographies"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_places_fk" FOREIGN KEY ("places_id") REFERENCES "public"."places"("id") ON DELETE cascade ON UPDATE no action;
   ALTER TABLE "payload_locked_documents_rels" ADD CONSTRAINT "payload_locked_documents_rels_facilities_fk" FOREIGN KEY ("facilities_id") REFERENCES "public"."facilities"("id") ON DELETE cascade ON UPDATE no action;
@@ -6121,6 +6279,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "pages_blocks_location_header_parent_id_idx" ON "pages_blocks_location_header" USING btree ("_parent_id");
   CREATE INDEX "pages_blocks_location_header_path_idx" ON "pages_blocks_location_header" USING btree ("_path");
   CREATE INDEX "pages_blocks_location_header_location_idx" ON "pages_blocks_location_header" USING btree ("location_id");
+  CREATE INDEX "pages_blocks_newsletter_signup_order_idx" ON "pages_blocks_newsletter_signup" USING btree ("_order");
+  CREATE INDEX "pages_blocks_newsletter_signup_parent_id_idx" ON "pages_blocks_newsletter_signup" USING btree ("_parent_id");
+  CREATE INDEX "pages_blocks_newsletter_signup_path_idx" ON "pages_blocks_newsletter_signup" USING btree ("_path");
   CREATE INDEX "pages__order_idx" ON "pages" USING btree ("_order");
   CREATE INDEX "pages_parent_idx" ON "pages" USING btree ("parent_id");
   CREATE INDEX "pages_hero_hero_media_idx" ON "pages" USING btree ("hero_media_id");
@@ -6227,6 +6388,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "_pages_v_blocks_location_header_parent_id_idx" ON "_pages_v_blocks_location_header" USING btree ("_parent_id");
   CREATE INDEX "_pages_v_blocks_location_header_path_idx" ON "_pages_v_blocks_location_header" USING btree ("_path");
   CREATE INDEX "_pages_v_blocks_location_header_location_idx" ON "_pages_v_blocks_location_header" USING btree ("location_id");
+  CREATE INDEX "_pages_v_blocks_newsletter_signup_order_idx" ON "_pages_v_blocks_newsletter_signup" USING btree ("_order");
+  CREATE INDEX "_pages_v_blocks_newsletter_signup_parent_id_idx" ON "_pages_v_blocks_newsletter_signup" USING btree ("_parent_id");
+  CREATE INDEX "_pages_v_blocks_newsletter_signup_path_idx" ON "_pages_v_blocks_newsletter_signup" USING btree ("_path");
   CREATE INDEX "_pages_v_parent_idx" ON "_pages_v" USING btree ("parent_id");
   CREATE INDEX "_pages_v_version_version__order_idx" ON "_pages_v" USING btree ("version__order");
   CREATE INDEX "_pages_v_version_version_parent_idx" ON "_pages_v" USING btree ("version_parent_id");
@@ -6405,6 +6569,33 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "album_photos_rels_path_idx" ON "album_photos_rels" USING btree ("path");
   CREATE INDEX "album_photos_rels_tags_id_idx" ON "album_photos_rels" USING btree ("tags_id");
   CREATE INDEX "album_photos_rels_users_id_idx" ON "album_photos_rels" USING btree ("users_id");
+  CREATE UNIQUE INDEX "glossary_slug_idx" ON "glossary" USING btree ("slug");
+  CREATE INDEX "glossary_updated_at_idx" ON "glossary" USING btree ("updated_at");
+  CREATE INDEX "glossary_created_at_idx" ON "glossary" USING btree ("created_at");
+  CREATE INDEX "glossary__status_idx" ON "glossary_locales" USING btree ("_status","_locale");
+  CREATE UNIQUE INDEX "glossary_locales_parent_id_locale_unique" ON "glossary_locales" USING btree ("_parent_id","_locale");
+  CREATE INDEX "glossary_rels_order_idx" ON "glossary_rels" USING btree ("order");
+  CREATE INDEX "glossary_rels_parent_idx" ON "glossary_rels" USING btree ("parent_id");
+  CREATE INDEX "glossary_rels_path_idx" ON "glossary_rels" USING btree ("path");
+  CREATE INDEX "glossary_rels_pages_id_idx" ON "glossary_rels" USING btree ("pages_id");
+  CREATE INDEX "glossary_rels_posts_id_idx" ON "glossary_rels" USING btree ("posts_id");
+  CREATE INDEX "glossary_rels_users_id_idx" ON "glossary_rels" USING btree ("users_id");
+  CREATE INDEX "_glossary_v_parent_idx" ON "_glossary_v" USING btree ("parent_id");
+  CREATE INDEX "_glossary_v_version_version_slug_idx" ON "_glossary_v" USING btree ("version_slug");
+  CREATE INDEX "_glossary_v_version_version_updated_at_idx" ON "_glossary_v" USING btree ("version_updated_at");
+  CREATE INDEX "_glossary_v_version_version_created_at_idx" ON "_glossary_v" USING btree ("version_created_at");
+  CREATE INDEX "_glossary_v_created_at_idx" ON "_glossary_v" USING btree ("created_at");
+  CREATE INDEX "_glossary_v_updated_at_idx" ON "_glossary_v" USING btree ("updated_at");
+  CREATE INDEX "_glossary_v_published_locale_idx" ON "_glossary_v" USING btree ("published_locale");
+  CREATE INDEX "_glossary_v_latest_idx" ON "_glossary_v" USING btree ("latest");
+  CREATE INDEX "_glossary_v_version_version__status_idx" ON "_glossary_v_locales" USING btree ("version__status","_locale");
+  CREATE UNIQUE INDEX "_glossary_v_locales_parent_id_locale_unique" ON "_glossary_v_locales" USING btree ("_parent_id","_locale");
+  CREATE INDEX "_glossary_v_rels_order_idx" ON "_glossary_v_rels" USING btree ("order");
+  CREATE INDEX "_glossary_v_rels_parent_idx" ON "_glossary_v_rels" USING btree ("parent_id");
+  CREATE INDEX "_glossary_v_rels_path_idx" ON "_glossary_v_rels" USING btree ("path");
+  CREATE INDEX "_glossary_v_rels_pages_id_idx" ON "_glossary_v_rels" USING btree ("pages_id");
+  CREATE INDEX "_glossary_v_rels_posts_id_idx" ON "_glossary_v_rels" USING btree ("posts_id");
+  CREATE INDEX "_glossary_v_rels_users_id_idx" ON "_glossary_v_rels" USING btree ("users_id");
   CREATE UNIQUE INDEX "biographies_slug_idx" ON "biographies" USING btree ("slug");
   CREATE INDEX "biographies_portrait_idx" ON "biographies" USING btree ("portrait_id");
   CREATE INDEX "biographies_born_born_date_idx" ON "biographies" USING btree ("born_date");
@@ -6582,6 +6773,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "redirects_rels_products_id_idx" ON "redirects_rels" USING btree ("products_id");
   CREATE INDEX "redirects_rels_legal_documents_id_idx" ON "redirects_rels" USING btree ("legal_documents_id");
   CREATE INDEX "redirects_rels_albums_id_idx" ON "redirects_rels" USING btree ("albums_id");
+  CREATE INDEX "redirects_rels_biographies_id_idx" ON "redirects_rels" USING btree ("biographies_id");
   CREATE INDEX "redirects_rels_publications_id_idx" ON "redirects_rels" USING btree ("publications_id");
   CREATE INDEX "redirects_rels_publication_entries_id_idx" ON "redirects_rels" USING btree ("publication_entries_id");
   CREATE INDEX "redirects_rels_locations_id_idx" ON "redirects_rels" USING btree ("locations_id");
@@ -6778,6 +6970,10 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "activities_times_order_idx" ON "activities_times" USING btree ("_order");
   CREATE INDEX "activities_times_parent_id_idx" ON "activities_times" USING btree ("_parent_id");
   CREATE UNIQUE INDEX "activities_times_parent_uuid_idx" ON "activities_times" USING btree ("_parent_id","_uuid");
+  CREATE INDEX "activities_days_off_order_idx" ON "activities_days_off" USING btree ("_order");
+  CREATE INDEX "activities_days_off_parent_id_idx" ON "activities_days_off" USING btree ("_parent_id");
+  CREATE UNIQUE INDEX "activities_days_off_parent_uuid_idx" ON "activities_days_off" USING btree ("_parent_id","_uuid");
+  CREATE UNIQUE INDEX "activities_days_off_locales_parent_id_locale_unique" ON "activities_days_off_locales" USING btree ("_parent_id","_locale");
   CREATE INDEX "activities_location_idx" ON "activities" USING btree ("location_id");
   CREATE INDEX "activities_updated_at_idx" ON "activities" USING btree ("updated_at");
   CREATE INDEX "activities_created_at_idx" ON "activities" USING btree ("created_at");
@@ -7248,6 +7444,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "search_rels_posts_id_idx" ON "search_rels" USING btree ("posts_id");
   CREATE INDEX "search_rels_legal_documents_id_idx" ON "search_rels" USING btree ("legal_documents_id");
   CREATE INDEX "search_rels_albums_id_idx" ON "search_rels" USING btree ("albums_id");
+  CREATE INDEX "search_rels_biographies_id_idx" ON "search_rels" USING btree ("biographies_id");
   CREATE INDEX "search_rels_publications_id_idx" ON "search_rels" USING btree ("publications_id");
   CREATE INDEX "search_rels_publication_entries_id_idx" ON "search_rels" USING btree ("publication_entries_id");
   CREATE INDEX "search_rels_locations_id_idx" ON "search_rels" USING btree ("locations_id");
@@ -7304,6 +7501,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   CREATE INDEX "payload_locked_documents_rels_legal_documents_id_idx" ON "payload_locked_documents_rels" USING btree ("legal_documents_id");
   CREATE INDEX "payload_locked_documents_rels_albums_id_idx" ON "payload_locked_documents_rels" USING btree ("albums_id");
   CREATE INDEX "payload_locked_documents_rels_album_photos_id_idx" ON "payload_locked_documents_rels" USING btree ("album_photos_id");
+  CREATE INDEX "payload_locked_documents_rels_glossary_id_idx" ON "payload_locked_documents_rels" USING btree ("glossary_id");
   CREATE INDEX "payload_locked_documents_rels_biographies_id_idx" ON "payload_locked_documents_rels" USING btree ("biographies_id");
   CREATE INDEX "payload_locked_documents_rels_places_id_idx" ON "payload_locked_documents_rels" USING btree ("places_id");
   CREATE INDEX "payload_locked_documents_rels_facilities_id_idx" ON "payload_locked_documents_rels" USING btree ("facilities_id");
@@ -7528,6 +7726,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "pages_blocks_listing" CASCADE;
   DROP TABLE "pages_blocks_listing_locales" CASCADE;
   DROP TABLE "pages_blocks_location_header" CASCADE;
+  DROP TABLE "pages_blocks_newsletter_signup" CASCADE;
   DROP TABLE "pages" CASCADE;
   DROP TABLE "pages_locales" CASCADE;
   DROP TABLE "pages_rels" CASCADE;
@@ -7561,6 +7760,7 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_pages_v_blocks_listing" CASCADE;
   DROP TABLE "_pages_v_blocks_listing_locales" CASCADE;
   DROP TABLE "_pages_v_blocks_location_header" CASCADE;
+  DROP TABLE "_pages_v_blocks_newsletter_signup" CASCADE;
   DROP TABLE "_pages_v" CASCADE;
   DROP TABLE "_pages_v_locales" CASCADE;
   DROP TABLE "_pages_v_rels" CASCADE;
@@ -7593,6 +7793,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "album_photos_locales" CASCADE;
   DROP TABLE "album_photos_texts" CASCADE;
   DROP TABLE "album_photos_rels" CASCADE;
+  DROP TABLE "glossary" CASCADE;
+  DROP TABLE "glossary_locales" CASCADE;
+  DROP TABLE "glossary_rels" CASCADE;
+  DROP TABLE "_glossary_v" CASCADE;
+  DROP TABLE "_glossary_v_locales" CASCADE;
+  DROP TABLE "_glossary_v_rels" CASCADE;
   DROP TABLE "biographies" CASCADE;
   DROP TABLE "biographies_locales" CASCADE;
   DROP TABLE "biographies_rels" CASCADE;
@@ -7690,6 +7896,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "legal_entities_rels" CASCADE;
   DROP TABLE "activities_repeats_days" CASCADE;
   DROP TABLE "activities_times" CASCADE;
+  DROP TABLE "activities_days_off" CASCADE;
+  DROP TABLE "activities_days_off_locales" CASCADE;
   DROP TABLE "activities" CASCADE;
   DROP TABLE "activities_locales" CASCADE;
   DROP TABLE "activities_rels" CASCADE;
@@ -7917,6 +8125,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum__albums_v_version_status";
   DROP TYPE "public"."enum_album_photos_people";
   DROP TYPE "public"."enum_album_photos_review_status";
+  DROP TYPE "public"."enum_glossary_status";
+  DROP TYPE "public"."enum__glossary_v_published_locale";
+  DROP TYPE "public"."enum__glossary_v_version_status";
   DROP TYPE "public"."enum_biographies_name_language";
   DROP TYPE "public"."enum_biographies_born_precision";
   DROP TYPE "public"."enum_biographies_died_precision";
@@ -8004,10 +8215,13 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_recurring_donations_status";
   DROP TYPE "public"."enum_events_sessions_starttime_tz";
   DROP TYPE "public"."enum_events_sessions_endtime_tz";
+  DROP TYPE "public"."enum_events_registrationopensat_tz";
+  DROP TYPE "public"."enum_events_registrationclosesat_tz";
   DROP TYPE "public"."enum_events_attendance";
   DROP TYPE "public"."enum_events_waiver_rule";
   DROP TYPE "public"."enum_events_lodging_offer";
   DROP TYPE "public"."enum_events_lodging_nights";
+  DROP TYPE "public"."enum_events_lodging_last_night";
   DROP TYPE "public"."enum_events_lodging_pricing_mode";
   DROP TYPE "public"."enum_events_lodging_pricing_currency";
   DROP TYPE "public"."enum_events_lodging_pricing_unit";
@@ -8020,10 +8234,13 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TYPE "public"."enum_events_status";
   DROP TYPE "public"."enum__events_v_version_sessions_starttime_tz";
   DROP TYPE "public"."enum__events_v_version_sessions_endtime_tz";
+  DROP TYPE "public"."enum__events_v_version_registrationopensat_tz";
+  DROP TYPE "public"."enum__events_v_version_registrationclosesat_tz";
   DROP TYPE "public"."enum__events_v_version_attendance";
   DROP TYPE "public"."enum__events_v_version_waiver_rule";
   DROP TYPE "public"."enum__events_v_version_lodging_offer";
   DROP TYPE "public"."enum__events_v_version_lodging_nights";
+  DROP TYPE "public"."enum__events_v_version_lodging_last_night";
   DROP TYPE "public"."enum__events_v_version_lodging_pricing_mode";
   DROP TYPE "public"."enum__events_v_version_lodging_pricing_currency";
   DROP TYPE "public"."enum__events_v_version_lodging_pricing_unit";

@@ -14,7 +14,7 @@ catalog:
   react: 19.3.1
   react-dom: 19.3.1
   # Exact: the version storage-s3 resolves to, so the workspace has one copy.
-  '@aws-sdk/client-s3': 3.1196.0
+  '@aws-sdk/client-s3': 3.1197.0
   '@base-ui/react': ^1.10.0
   '@google-cloud/translate': ^10.4.2
   '@icons-pack/react-simple-icons': ^13.16.0
@@ -25,7 +25,7 @@ catalog:
   '@tanstack/react-form': ^1.33.6
   '@tanstack/react-pacer': ^0.24.1
   '@tanstack/react-query': ^5.108.9
-  '@vis.gl/react-maplibre': ^8.1.3
+  '@vis.gl/react-maplibre': ^8.2.0
   # Exact: what it compiles changes with each version, so a bump is read first.
   babel-plugin-react-compiler: 1.0.0
   bowser: ^2.15.1
@@ -43,9 +43,9 @@ catalog:
   # Exact: a 0.x package with one maintainer, so a bump is read first.
   lib-address: 0.7.0
   libphonenumber-js: ^1.13.19
-  lucide-react: ^1.95.0
+  lucide-react: ^1.96.0
   maplibre-gl: ^6.23.1
-  next-intl: ^4.17.4
+  next-intl: ^4.17.5
   # Exact: the version Payload's Postgres adapter pins, so core reads a
   # connection string as the pool does.
   pg: 8.20.0
@@ -75,7 +75,7 @@ catalog:
   # Exact: patched, its Payload 3 peers overridden below; both go when it
   # supports Payload 4.
   '@jhb.software/payload-alt-text-plugin': 0.14.0
-  knip: 6.57.0
+  knip: 6.58.0
   # Exact: a 0.x formatter whose output a bump can change across the tree.
   oxfmt: 0.84.0
   eslint-plugin-boundaries: 7.4.5
@@ -128,17 +128,16 @@ catalogs:
     '@payloadcms/transformer-sharp': 4.0.0-beta.15
     '@payloadcms/translations': 4.0.0-beta.15
     '@payloadcms/ui': 4.0.0-beta.15
-  # Exact and moved together, as the adapter peers a Better Auth range; its
-  # Payload 4 line is a prerelease on its `next` tag.
+  # Exact and moved together, as the adapter peers a Better Auth range.
   auth:
-    better-auth: 1.7.31
-    '@better-auth/passkey': 1.7.31
-    '@delmaredigital/payload-better-auth': 0.40.0-next.7
+    better-auth: 1.7.32
+    '@better-auth/passkey': 1.7.32
+    '@delmaredigital/payload-better-auth': 0.41.0
     # Exact: `packages/next/src/profile/better-auth-ui/` is generated against
     # this version.
-    '@better-auth-ui/core': 1.7.35
-    '@better-auth-ui/react': 1.7.35
-    '@better-auth-ui/locales': 1.7.35
+    '@better-auth-ui/core': 1.7.36
+    '@better-auth-ui/react': 1.7.36
+    '@better-auth-ui/locales': 1.7.36
 
 permissions:
   '@better-auth-ui/core':

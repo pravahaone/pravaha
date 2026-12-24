@@ -125,12 +125,13 @@ locale's value until a person types one.
 | `refreshTranslation` | The "Re-translate from …" button, shown when there is a provider           |
 
 A new document takes the locale of the save that creates it as its source
-locale. A document saved before it had the field, and a global, take the
-default locale. No later save changes it, so a document keeps its source
-when the site's default locale changes; a copy keeps its original's. A
-stored value that names a locale the site no longer has is read as the
-default locale, and the module warns at start-up with the number of such
-documents.
+locale. A document in a collection the search index covers is created in the
+default locale, so that is its source. A document saved before it had the
+field, and a global, take the default locale. No later save changes it, so a
+document keeps its source when the site's default locale changes; a copy
+keeps its original's. A stored value that names a locale the site no longer
+has is read as the default locale, and the module warns at start-up with the
+number of such documents.
 
 A save in the source locale that changes a translated text moves the
 source time. A save in any other locale moves that locale's time, so a
@@ -174,6 +175,12 @@ between the pieces.
 
 Each piece keeps its own formatting and spaces. When a translation loses,
 doubles or moves a marker, the pieces are asked for one by one instead.
+
+Inline code is left as it is, and ends the run. A piece that an editor
+marked as another language is also left as it is, but it does not end the
+run. The rest of the sentence is still sent as one text, with an empty
+marker in place of the marked piece. If words come back in that place, the
+other pieces are asked for one by one.
 
 <Callout type="info">
   Nothing is translated until the job queue runs. The starter's `vercel.json`

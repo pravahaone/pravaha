@@ -1,3 +1,4 @@
+import { AuthFixtures } from './fixtures/auth'
 import {
   Fixtures,
   getPayloadClient,
@@ -16,9 +17,11 @@ import { stubTurnstile, turnstileIssued } from './fixtures/turnstile'
  * is the content plugin's `test/assert-can-submit-form.test.ts`.
  */
 test.describe('a form on a page', () => {
+  const auth = new AuthFixtures()
   const fixtures = new Fixtures()
   let formId: number | string
   let slug: string
+  let unrecordedSlug: string
 
   test.beforeAll(async () => {
     const payload = await getPayloadClient()
@@ -63,6 +66,44 @@ test.describe('a form on a page', () => {
       overrideAccess: true,
     })
     fixtures.track('pages', page.id)
+
+    // The same form, set not to record who sent it.
+    const unrecorded = await payload.create({
+      collection: 'forms',
+      data: {
+        confirmationMessage: richText('Thank you, it has reached us.'),
+        confirmationType: 'message',
+        doNotRecordSender: true,
+        fields: [
+          {
+            blockType: 'textarea',
+            label: 'Your message',
+            name: 'message',
+            required: true,
+          },
+        ],
+        submitButtonLabel: 'Send',
+        title: uniqueSlug('form'),
+      },
+      overrideAccess: true,
+    })
+    fixtures.track('forms', unrecorded.id)
+    unrecordedSlug = uniqueSlug('form-page')
+    const unrecordedPage = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: [
+          { blockType: 'formBlock', enableIntro: false, form: unrecorded.id },
+        ],
+        slug: unrecordedSlug,
+        title: `E2E ${unrecordedSlug}`,
+      },
+      draft: false,
+      overrideAccess: true,
+    })
+    fixtures.track('pages', unrecordedPage.id)
   })
 
   test.afterAll(async () => {
@@ -73,6 +114,22 @@ test.describe('a form on a page', () => {
       where: { form: { equals: formId } },
     })
     await fixtures.cleanup()
+    await auth.cleanup()
+  })
+
+  test('a signed-in member reads whether the form records who sent it', async ({
+    context,
+    page,
+  }) => {
+    await auth.signInAs(context, null)
+    await page.goto(`/en/${slug}`)
+    await expect(page.getByText(/^Sending as .+\.$/)).toBeVisible()
+
+    await page.goto(`/en/${unrecordedSlug}`)
+    await expect(
+      page.getByText('This form does not record who sent it.'),
+    ).toBeVisible()
+    await expect(page.getByText(/^Sending as /)).toHaveCount(0)
   })
 
   test('a visitor sends it and is told so', async ({ page }) => {

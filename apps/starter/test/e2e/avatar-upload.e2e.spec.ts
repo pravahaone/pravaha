@@ -80,7 +80,7 @@ test.describe('the Profile tab of a site that takes an uploaded picture', () => 
     ).toHaveAttribute('src', stored)
   })
 
-  test('takes no chosen file that is not a picture', async ({
+  test('takes no file that is not a picture, chosen or sent by hand', async ({
     context,
     page,
   }) => {
@@ -101,6 +101,21 @@ test.describe('the Profile tab of a site that takes an uploaded picture', () => 
     await expect(
       page.getByText("Couldn't upload this image. Try another image."),
     ).toBeVisible()
+    expect(await getStored(user.id)).toBeNull()
+
+    // The same bytes sent without the control, named as a PNG.
+    const answer = await page.evaluate(
+      async (image) => {
+        const response = await fetch('/api/auth/update-user', {
+          body: JSON.stringify({ image }),
+          headers: { 'content-type': 'application/json' },
+          method: 'POST',
+        })
+        return response.ok
+      },
+      `data:image/png;base64,${Buffer.from('These are notes, not a picture.').toString('base64')}`,
+    )
+    expect(answer).toBe(false)
     expect(await getStored(user.id)).toBeNull()
 
     await page.reload()

@@ -8,6 +8,7 @@ and footer, and how a change is published.
 
 - [Build pages in a tree](#build-pages-in-a-tree)
 - [Write posts](#write-posts)
+- [Leave a note for other editors](#leave-a-note-for-other-editors)
 - [Credit the authors](#credit-the-authors)
 - [Publish](#publish)
 - [Redirect old addresses](#redirect-old-addresses)
@@ -74,6 +75,20 @@ links to a post reads its address with `buildPostPath` from
 The app mounts each kind's three routes as files that name the kind to
 `PostIndexPage` and `PostPage` from `@pravahaone/next/views/content`.
 
+## Leave a note for other editors
+
+Pages and posts have a **Note for editors** in the sidebar, for what the
+people who work on the document want to tell each other: who to ask, what to
+wait for. It is one text for all languages, and it is saved with the
+document's versions.
+
+Only those who may write that page or post see it, in the admin panel: on a
+page, whoever manages pages; on a post, whoever manages posts, and an author
+on their own. It is not on the site, in search, in a feed or in an email, and the API neither returns it to
+anyone else nor lets them filter by it. Code of yours that reads with
+`overrideAccess: true` does get it, so do not pass such a document on to a
+reader whole.
+
 ## Credit the authors
 
 `byline.posts` decides how a post credits its authors:
@@ -120,6 +135,11 @@ language. A rule sends visitors to a document in any collection with an
 address, or to a URL. A document is reached at its current address, so a
 page that moves again is still reached in one step.
 
+A rule that leads back to its own `from`, such as `/spring-fair` to
+`/spring-fair?ref=flyer`, is not followed: the page there is shown, or
+"not found" where there is none. To count a flyer's visits, print another
+address, such as `/flyer`, with a rule to `/spring-fair?ref=flyer`.
+
 When a published page moves or is renamed:
 
 1. The module adds an `automatic` 307 rule from the old address to the
@@ -132,6 +152,10 @@ A rule a person made is never deleted by the module. A page cannot take an
 address a hand-made rule stands on: the save is refused and names the
 rule. An automatic rule that a person edits becomes hand-made.
 
+A rule's `from` may not be a path a module serves, such as `/posts/news`.
+An automatic rule may stand there, for a post that changed kind, and a
+person can still save it while its `from` stays the same.
+
 `createMoveRedirectHooks` from `@pravahaone/payload-content` gives the same rules to
 any collection that stores a path.
 
@@ -143,6 +167,12 @@ and links to the collections your app names. Some fields set their own: a
 post's body adds lists, checklists, quotes, inline code, rules, uploads and
 its blocks. A header notice allows paragraphs, bold, italic and links only.
 A field that must not allow headings sets its own editor.
+
+The document's title is its first heading, so a text starts at Heading 2 and
+goes down one level at a time. While someone edits a page or a post, the
+sidebar lists under **Headings to look at** each one that skips a level, has
+no text or is below Heading 4. It is a notice: it refuses no save and changes
+nothing.
 
 To let editors mark a run of text as another language, pass the languages:
 

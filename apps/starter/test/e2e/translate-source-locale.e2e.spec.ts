@@ -37,13 +37,22 @@ test.describe('the needs-review notice in the panel', () => {
         hero: { type: 'none' },
         layout: [{ blockType: 'content', columns: [] }],
         slug: `fuente-${stamp}`,
+        // As a page has it that was created in Spanish, before every page
+        // was created in the default language.
+        sourceLocale: 'es',
         title: `Fuente ${stamp}`,
       },
       draft: false,
-      locale: 'es',
       overrideAccess: true,
     })
     made.push(created.id)
+    await payload.update({
+      collection: 'pages',
+      data: { title: `Fuente ${stamp}` },
+      id: created.id,
+      locale: 'es',
+      overrideAccess: true,
+    })
 
     await auth.signInAsAdmin(context)
     const notice = page.getByText(/Needs review: the Español content changed/)

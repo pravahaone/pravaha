@@ -32,6 +32,7 @@ describe('blocks, by the sets they are offered in', () => {
       // The promo card, and the listing as a query widget.
       panel: ['navPromo', 'listing'],
       post: [
+        'cta',
         'banner',
         'code',
         'mediaBlock',

@@ -228,14 +228,15 @@ export type LexicalNodes_37FC8F43 =
   | SerializedLinkNode<LexicalNodes_37FC8F43, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_D3A16BE2".
+ * via the `definition` "LexicalNodes_1E6AE308".
  */
-export type LexicalNodes_D3A16BE2 =
+export type LexicalNodes_1E6AE308 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_D3A16BE2>
+  | SerializedParagraphNode<LexicalNodes_1E6AE308>
   | SerializedBlockNode<
+      | CallToActionBlock_DB0613CD
       | BannerBlock
       | CodeBlock
       | MediaBlock_7426DDFC
@@ -249,12 +250,12 @@ export type LexicalNodes_D3A16BE2 =
   | SerializedUploadNode<'album-photos'>
   | SerializedUploadNode<'publication-files'>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_D3A16BE2>
-  | SerializedListNode<LexicalNodes_D3A16BE2>
-  | SerializedListItemNode<LexicalNodes_D3A16BE2>
-  | SerializedHeadingNode<LexicalNodes_D3A16BE2, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_D3A16BE2, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_D3A16BE2, LexicalLinkFields>;
+  | SerializedQuoteNode<LexicalNodes_1E6AE308>
+  | SerializedListNode<LexicalNodes_1E6AE308>
+  | SerializedListItemNode<LexicalNodes_1E6AE308>
+  | SerializedHeadingNode<LexicalNodes_1E6AE308, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_1E6AE308, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_1E6AE308, LexicalLinkFields>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_2DF92351".
@@ -308,6 +309,7 @@ export interface Config {
     listing: ListingBlock;
     address: AddressBlock_8B47EA2B;
     locationHeader: LocationHeaderBlock;
+    newsletterSignup: NewsletterSignupBlock;
   };
   collections: {
     media: Media;
@@ -333,6 +335,7 @@ export interface Config {
     'legal-documents': LegalDocument;
     albums: Album;
     'album-photos': AlbumPhoto;
+    glossary: Glossary;
     biographies: Biography;
     places: Place;
     facilities: Facility;
@@ -371,10 +374,10 @@ export interface Config {
     subscribers: Subscriber;
     suppressions: Suppression;
     search: Search;
-    'payload-upload-sessions': PayloadUploadSession;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
+    'payload-upload-sessions': PayloadUploadSession;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
@@ -426,6 +429,7 @@ export interface Config {
     'legal-documents': LegalDocumentsSelect<false> | LegalDocumentsSelect<true>;
     albums: AlbumsSelect<false> | AlbumsSelect<true>;
     'album-photos': AlbumPhotosSelect<false> | AlbumPhotosSelect<true>;
+    glossary: GlossarySelect<false> | GlossarySelect<true>;
     biographies: BiographiesSelect<false> | BiographiesSelect<true>;
     places: PlacesSelect<false> | PlacesSelect<true>;
     facilities: FacilitiesSelect<false> | FacilitiesSelect<true>;
@@ -464,10 +468,10 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     suppressions: SuppressionsSelect<false> | SuppressionsSelect<true>;
     search: SearchSelect<false> | SearchSelect<true>;
-    'payload-upload-sessions': PayloadUploadSessionsSelect<false> | PayloadUploadSessionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
+    'payload-upload-sessions': PayloadUploadSessionsSelect<false> | PayloadUploadSessionsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
   };
@@ -687,6 +691,7 @@ export interface Page {
     | FormBlock
     | ListingBlock
     | LocationHeaderBlock
+    | NewsletterSignupBlock
   )[];
   meta?: {
     title?: string | null;
@@ -705,6 +710,10 @@ export interface Page {
    * The page’s address on the site, from its parent’s and its own slug. Moving or renaming a page changes it, and the pages beneath follow.
    */
   path?: string | null;
+  /**
+   * For whoever works on this document. Only they see it, and only here: it is never on the site.
+   */
+  note?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -744,7 +753,7 @@ export interface Post {
    */
   kind: string;
   heroImage?: (string | null) | Media;
-  content: LexicalRichText<LexicalNodes_D3A16BE2>;
+  content: LexicalRichText<LexicalNodes_1E6AE308>;
   relatedPosts?: (string | Post)[] | null;
   tags?: (string | Tag)[] | null;
   meta?: {
@@ -778,6 +787,10 @@ export interface Post {
    * The post’s address on the site, from its kind and its slug. Changing either changes it, and the old address redirects.
    */
   path?: string | null;
+  /**
+   * For whoever works on this document. Only they see it, and only here: it is never on the site.
+   */
+  note?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -1930,6 +1943,15 @@ export interface User {
          * When a code was last requested - the request cooldown keys on this.
          */
         verificationRequestedAt?: string | null;
+        /**
+         * Only the member can give or end this consent. It records the time and the consent text in the member’s language. If the number changes, the consent is cleared.
+         */
+        smsConsent?: {
+          agreed?: boolean | null;
+          agreedAt?: string | null;
+          locale?: string | null;
+          words?: string | null;
+        };
         id?: string | null;
       }[]
     | null;
@@ -2805,6 +2827,9 @@ export interface Reservation {
    */
   guest?: {
     name?: string | null;
+    /**
+     * With no email address, this guest gets no email: no ticket, no reminder and no payment reminder.
+     */
     email?: string | null;
     phone?: string | null;
     /**
@@ -4341,21 +4366,29 @@ export interface Event {
    * The event is called off. Its page stays up and says so, calendars that subscribed are told, and no new registration is taken.
    */
   cancelled?: boolean | null;
+  allDay?: boolean | null;
   startTime?: string | null;
   endTime?: string | null;
   /**
-   * Whether members may register. Closed, the page stays up and no new registration is taken; existing ones stand.
+   * Tick to take registrations. When it is not ticked, the page stays up and no new registration is taken; existing ones stand.
    */
   registrationOpen?: boolean | null;
+  /**
+   * Use these to open or close registration at a set time. Leave one empty for no limit on that side. The box above must also be ticked.
+   */
+  registrationOpensAt?: string | null;
+  registrationOpensAt_tz?: SupportedTimezones;
+  registrationClosesAt?: string | null;
+  registrationClosesAt_tz?: SupportedTimezones;
   /**
    * Shown at the top of the event’s page.
    */
   heroImage?: (string | null) | Media;
   description?: LexicalRichText<LexicalNodes_A4B6C426> | null;
   /**
-   * Whether a registration must cover every session, or may pick any of them.
+   * Choose how many sessions one registration covers: all of them, as many as the guest likes, or only one.
    */
-  attendance: 'whole-event' | 'any-sessions';
+  attendance: 'whole-event' | 'any-sessions' | 'one-session';
   /**
    * One row per day or slot the event runs. A single-day event has one. Each has its own capacity, counted in people. Times are on the location’s clock: a new row’s time keeps its clock time in the location’s zone, and a zone chosen on a saved row reads the time in that zone.
    */
@@ -4368,6 +4401,15 @@ export interface Event {
      * Where this session happens when it is not where the rest of the event is: a hall, a room, another address. Shown with the session on the event’s page, in its messages and in calendars; empty means the event’s location.
      */
     place?: string | null;
+    /**
+     * A session of one or more whole days, with no hours.
+     */
+    allDay?: boolean | null;
+    firstDay?: string | null;
+    /**
+     * Leave empty for one day.
+     */
+    lastDay?: string | null;
     startTime: string;
     startTime_tz: SupportedTimezones;
     endTime: string;
@@ -4437,9 +4479,13 @@ export interface Event {
      */
     stayTypes?: (string | StayType)[] | null;
     /**
-     * The event’s nights run from the day of the first session attended to the day after the last. Extendable lets the guest arrive earlier or leave later.
+     * Choose whether guests may change the dates of their stay. The event’s nights run from the day of a guest’s first session to the check-out day below. A changed stay cannot end before the guest’s first session or start after their last one.
      */
     nights?: ('fixed' | 'extendable') | null;
+    /**
+     * Choose when a guest’s stay ends. A guest who attends on only one day always stays one night. A change here applies to new registrations only. If you move a session to another day, check the stays already booked yourself.
+     */
+    lastNight?: ('after' | 'before') | null;
     /**
      * What the bed costs with this event, overriding the stay type’s own price; inherit to charge the stay type’s.
      */
@@ -4955,6 +5001,9 @@ export interface Registration {
    */
   guest?: {
     name?: string | null;
+    /**
+     * With no email address, this guest gets no email: no ticket, no reminder and no payment reminder.
+     */
     email?: string | null;
     phone?: string | null;
     /**
@@ -5261,6 +5310,8 @@ export interface Registration {
      */
     session: string;
     label?: string | null;
+    firstDay?: string | null;
+    lastDay?: string | null;
     startTime: string;
     endTime: string;
     id?: string | null;
@@ -5301,7 +5352,7 @@ export interface Registration {
    */
   guestCount?: number | null;
   /**
-   * The bed asked for, when the event offers one. The nights are the event’s unless it lets the guest extend them. The linked stay is created when the registration is confirmed, under the event’s waiver.
+   * The bed asked for, when the event offers one. The nights are the event’s unless it lets the guest change the dates. The linked stay is created when the registration is confirmed, under the event’s waiver.
    */
   lodging?: {
     requested?: boolean | null;
@@ -5620,7 +5671,7 @@ export interface Registration {
     reason?: string | null;
   };
   /**
-   * Set when staff confirmed this registration over capacity or let its party past the event’s limit, or the waitlist promoted it; empty for an ordinary registration.
+   * Set when staff let this registration go over the event’s limit on capacity, party or sessions, or when the waitlist promoted it; empty for an ordinary registration.
    */
   overrideReason?: string | null;
   /**
@@ -7213,7 +7264,7 @@ export interface TimelineEntry {
   _status?: ('draft' | 'published') | null;
 }
 /**
- * What recurs at a location with no end: a daily class, a weekly meeting, a monthly program. A one-off is an event, and a closure a notice; neither changes an activity.
+ * What recurs at a location with no end: a daily class, a weekly meeting, a monthly program. A one-off is an event. For days the activity is not held, use “Days off”.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "activities".
@@ -7247,8 +7298,23 @@ export interface Activity {
     end?: string | null;
     from?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
     until?: ('1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | '11' | '12') | null;
+    /**
+     * Use these when a row begins or ends on an exact date, such as a class that ends on 14 August. Each date includes its year: after the last day, the schedule no longer shows the row until you change the date.
+     */
+    firstDay?: string | null;
+    lastDay?: string | null;
     id?: string | null;
   }[];
+  /**
+   * Add the days the activity is not held, such as a holiday. The schedule leaves them out.
+   */
+  daysOff?:
+    | {
+        day: string;
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -7281,6 +7347,15 @@ export interface LocationHeaderBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'locationHeader';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "NewsletterSignupBlock".
+ */
+export interface NewsletterSignupBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'newsletterSignup';
 }
 /**
  * Multiple blocks resolve to the `BannerBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
@@ -7760,6 +7835,8 @@ export interface UserJournal {
     | 'age-refused'
     | 'sar-answered'
     | 'terms-accepted'
+    | 'sms-consent-given'
+    | 'sms-consent-ended'
     | 'tiers-changed'
     | 'two-factor-reset'
     | 'other';
@@ -7881,7 +7958,7 @@ export interface UserNote {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (session)
+ * Where people are signed in. Deleting one signs that device out.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sessions".
@@ -7897,7 +7974,7 @@ export interface Session {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (account)
+ * The ways each person can sign in.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "accounts".
@@ -7918,7 +7995,7 @@ export interface Account {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (verification)
+ * Links and codes sent to people that they have not used yet.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "verifications".
@@ -7932,8 +8009,6 @@ export interface Verification {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (passkey)
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "passkeys".
  */
@@ -7952,7 +8027,7 @@ export interface Passkey {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (twoFactor)
+ * People who have set up two-factor authentication.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "twoFactors".
@@ -7969,8 +8044,6 @@ export interface TwoFactor {
   createdAt: string;
 }
 /**
- * Auto-generated from Better Auth schema (rateLimit)
- *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rateLimits".
  */
@@ -8018,6 +8091,63 @@ export interface PayerPairing {
   createdAt: string;
 }
 /**
+ * Terms a reader may not know, each with a short meaning. To mark one in a text, select the word, press Link and pick its entry here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "glossary".
+ */
+export interface Glossary {
+  id: string;
+  /**
+   * The word as a text uses it: “photosynthesis”, or “ICMP”.
+   */
+  term: string;
+  /**
+   * For an abbreviation: the words it stands for.
+   */
+  expansion?: string | null;
+  /**
+   * One or two sentences in plain words, 240 characters at most.
+   */
+  meaning: string;
+  /**
+   * A page or a post, linked under the meaning. Optional.
+   */
+  page?:
+    | ({
+        relationTo: 'pages';
+        value: string | Page;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null);
+  pagePath?: string | null;
+  slug: string;
+  language?: string | null;
+  path?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  sourceLocale?: string | null;
+  /**
+   * When this document was last saved in its source locale. Set automatically - not editable.
+   */
+  sourceUpdatedAt?: string | null;
+  /**
+   * When THIS locale was last saved - by a human edit or the auto-translate job. Compared against sourceUpdatedAt to flag a possibly-stale translation. Set automatically - not editable.
+   */
+  localeUpdatedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "redirects".
  */
@@ -8053,6 +8183,10 @@ export interface Redirect {
       | ({
           relationTo: 'albums';
           value: string | Album;
+        } | null)
+      | ({
+          relationTo: 'biographies';
+          value: string | Biography;
         } | null)
       | ({
           relationTo: 'publications';
@@ -9914,6 +10048,10 @@ export interface Search {
         value: string | Album;
       }
     | {
+        relationTo: 'biographies';
+        value: string | Biography;
+      }
+    | {
         relationTo: 'publications';
         value: string | Publication;
       }
@@ -9951,80 +10089,6 @@ export interface Search {
    * Flattened author names, for finding "the article by X". Generated on sync.
    */
   authorNames?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-upload-sessions".
- */
-export interface PayloadUploadSession {
-  id: string;
-  status: 'pending' | 'active' | 'completed' | 'failed' | 'cancelled';
-  ownerCollection: string;
-  ownerID: string;
-  collectionSlug: string;
-  operation: 'create' | 'update';
-  targetID?: string | null;
-  reservedFilename?: string | null;
-  reservationKey: string;
-  file:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  storage:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  transfer:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  error?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  intent?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  cancelReason?: ('user' | 'expired') | null;
-  documentID?: string | null;
-  expiresAt: string;
-  lastActivityAt: string;
-  finalizingUntil?: string | null;
-  fileReferencesValidUntil?: string | null;
-  storageCompletedAt?: string | null;
-  completedAt?: string | null;
-  cancelledAt?: string | null;
-  cleanupCompletedAt?: string | null;
-  stagingCleanupDueAt?: string | null;
-  stagingCleanupAttempts?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -10354,6 +10418,10 @@ export interface PayloadLockedDocument {
         value: string | AlbumPhoto;
       } | null)
     | ({
+        relationTo: 'glossary';
+        value: string | Glossary;
+      } | null)
+    | ({
         relationTo: 'biographies';
         value: string | Biography;
       } | null)
@@ -10510,6 +10578,80 @@ export interface PayloadLockedDocument {
     relationTo: 'users';
     value: string | User;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-upload-sessions".
+ */
+export interface PayloadUploadSession {
+  id: string;
+  status: 'pending' | 'active' | 'completed' | 'failed' | 'cancelled';
+  ownerCollection: string;
+  ownerID: string;
+  collectionSlug: string;
+  operation: 'create' | 'update';
+  targetID?: string | null;
+  reservedFilename?: string | null;
+  reservationKey: string;
+  file:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  storage:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  transfer:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  intent?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  cancelReason?: ('user' | 'expired') | null;
+  documentID?: string | null;
+  expiresAt: string;
+  lastActivityAt: string;
+  finalizingUntil?: string | null;
+  fileReferencesValidUntil?: string | null;
+  storageCompletedAt?: string | null;
+  completedAt?: string | null;
+  cancelledAt?: string | null;
+  cleanupCompletedAt?: string | null;
+  stagingCleanupDueAt?: string | null;
+  stagingCleanupAttempts?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -10816,6 +10958,14 @@ export interface UsersSelect<T extends boolean = true> {
         verified?: T;
         verifiedAt?: T;
         verificationRequestedAt?: T;
+        smsConsent?:
+          | T
+          | {
+              agreed?: T;
+              agreedAt?: T;
+              locale?: T;
+              words?: T;
+            };
         id?: T;
       };
   createdBy?: T;
@@ -11171,6 +11321,7 @@ export interface PagesSelect<T extends boolean = true> {
   publishedAt?: T;
   slug?: T;
   path?: T;
+  note?: T;
   createdBy?: T;
   updatedBy?: T;
   location?: T;
@@ -11212,6 +11363,7 @@ export interface PostsSelect<T extends boolean = true> {
       };
   slug?: T;
   path?: T;
+  note?: T;
   createdBy?: T;
   updatedBy?: T;
   location?: T;
@@ -11450,6 +11602,28 @@ export interface AlbumPhotosSelect<T extends boolean = true> {
               _stored?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "glossary_select".
+ */
+export interface GlossarySelect<T extends boolean = true> {
+  term?: T;
+  expansion?: T;
+  meaning?: T;
+  page?: T;
+  pagePath?: T;
+  slug?: T;
+  language?: T;
+  path?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  sourceLocale?: T;
+  sourceUpdatedAt?: T;
+  localeUpdatedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -12095,6 +12269,15 @@ export interface ActivitiesSelect<T extends boolean = true> {
         end?: T;
         from?: T;
         until?: T;
+        firstDay?: T;
+        lastDay?: T;
+        id?: T;
+      };
+  daysOff?:
+    | T
+    | {
+        day?: T;
+        note?: T;
         id?: T;
       };
   createdBy?: T;
@@ -12174,9 +12357,14 @@ export interface EventsSelect<T extends boolean = true> {
   location?: T;
   venue?: T;
   cancelled?: T;
+  allDay?: T;
   startTime?: T;
   endTime?: T;
   registrationOpen?: T;
+  registrationOpensAt?: T;
+  registrationOpensAt_tz?: T;
+  registrationClosesAt?: T;
+  registrationClosesAt_tz?: T;
   heroImage?: T;
   description?: T;
   attendance?: T;
@@ -12185,6 +12373,9 @@ export interface EventsSelect<T extends boolean = true> {
     | {
         label?: T;
         place?: T;
+        allDay?: T;
+        firstDay?: T;
+        lastDay?: T;
         startTime?: T;
         startTime_tz?: T;
         endTime?: T;
@@ -12219,6 +12410,7 @@ export interface EventsSelect<T extends boolean = true> {
         offer?: T;
         stayTypes?: T;
         nights?: T;
+        lastNight?: T;
         pricing?:
           | T
           | {
@@ -12309,6 +12501,8 @@ export interface RegistrationsSelect<T extends boolean = true> {
     | {
         session?: T;
         label?: T;
+        firstDay?: T;
+        lastDay?: T;
         startTime?: T;
         endTime?: T;
         id?: T;
@@ -13167,39 +13361,6 @@ export interface SearchSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "payload-upload-sessions_select".
- */
-export interface PayloadUploadSessionsSelect<T extends boolean = true> {
-  status?: T;
-  ownerCollection?: T;
-  ownerID?: T;
-  collectionSlug?: T;
-  operation?: T;
-  targetID?: T;
-  reservedFilename?: T;
-  reservationKey?: T;
-  file?: T;
-  storage?: T;
-  transfer?: T;
-  error?: T;
-  intent?: T;
-  cancelReason?: T;
-  documentID?: T;
-  expiresAt?: T;
-  lastActivityAt?: T;
-  finalizingUntil?: T;
-  fileReferencesValidUntil?: T;
-  storageCompletedAt?: T;
-  completedAt?: T;
-  cancelledAt?: T;
-  cleanupCompletedAt?: T;
-  stagingCleanupDueAt?: T;
-  stagingCleanupAttempts?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -13254,6 +13415,39 @@ export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
   document?: T;
   globalSlug?: T;
   user?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-upload-sessions_select".
+ */
+export interface PayloadUploadSessionsSelect<T extends boolean = true> {
+  status?: T;
+  ownerCollection?: T;
+  ownerID?: T;
+  collectionSlug?: T;
+  operation?: T;
+  targetID?: T;
+  reservedFilename?: T;
+  reservationKey?: T;
+  file?: T;
+  storage?: T;
+  transfer?: T;
+  error?: T;
+  intent?: T;
+  cancelReason?: T;
+  documentID?: T;
+  expiresAt?: T;
+  lastActivityAt?: T;
+  finalizingUntil?: T;
+  fileReferencesValidUntil?: T;
+  storageCompletedAt?: T;
+  completedAt?: T;
+  cancelledAt?: T;
+  cleanupCompletedAt?: T;
+  stagingCleanupDueAt?: T;
+  stagingCleanupAttempts?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -14045,6 +14239,7 @@ export interface CollectionQueryWidget {
       | 'legal-documents'
       | 'albums'
       | 'album-photos'
+      | 'glossary'
       | 'biographies'
       | 'places'
       | 'facilities'
@@ -14129,6 +14324,7 @@ export interface ActivityWidget {
           | 'legal-documents'
           | 'albums'
           | 'album-photos'
+          | 'glossary'
           | 'biographies'
           | 'places'
           | 'facilities'
@@ -14601,6 +14797,10 @@ export interface TaskSchedulePublish {
       | ({
           relationTo: 'posts';
           value: string | Post;
+        } | null)
+      | ({
+          relationTo: 'events';
+          value: string | Event;
         } | null);
     global?: string | null;
     user?: {
@@ -14887,6 +15087,51 @@ export interface AddressBlock {
         longitude?: number | null;
         addressValidationStatus?: string | null;
         addressValidationCheckedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  blockName?: string | null;
+}
+/**
+ * Multiple blocks resolve to the `CallToActionBlock` interface with different fields, so a content hash is appended to keep the generated types stable and unambiguous. Set a unique `interfaceName` on the block to choose the name yourself. See https://payloadcms.com/docs/typescript/generating-types#block-interface-name-collisions
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CallToActionBlock_DB0613CD".
+ */
+export interface CallToActionBlock_DB0613CD {
+  id: string;
+  blockType: 'cta';
+  richText?: LexicalRichText<LexicalNodes_E70EADCF> | null;
+  links?:
+    | {
+        link: {
+          type?: ('reference' | 'custom') | null;
+          newTab?: boolean | null;
+          reference?:
+            | ({
+                relationTo: 'pages';
+                value: string | Page;
+              } | null)
+            | ({
+                relationTo: 'posts';
+                value: string | Post;
+              } | null)
+            | ({
+                relationTo: 'albums';
+                value: string | Album;
+              } | null)
+            | ({
+                relationTo: 'publications';
+                value: string | Publication;
+              } | null)
+            | ({
+                relationTo: 'events';
+                value: string | Event;
+              } | null);
+          url?: string | null;
+          label: string;
+          appearance?: ('default' | 'outline') | null;
+        };
         id?: string | null;
       }[]
     | null;

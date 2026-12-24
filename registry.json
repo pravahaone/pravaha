@@ -6394,10 +6394,10 @@
       ],
       "meta": {
         "files": 50,
-        "lines": 6935,
+        "lines": 6950,
         "betterAuthUi": {
           "files": 17,
-          "lines": 2122
+          "lines": 2137
         }
       }
     },
@@ -6872,10 +6872,10 @@
       ],
       "meta": {
         "files": 58,
-        "lines": 6356,
+        "lines": 6376,
         "betterAuthUi": {
           "files": 36,
-          "lines": 4548
+          "lines": 4568
         }
       }
     },
@@ -7290,10 +7290,10 @@
       ],
       "meta": {
         "files": 24,
-        "lines": 2707,
+        "lines": 2722,
         "betterAuthUi": {
           "files": 15,
-          "lines": 1831
+          "lines": 1846
         }
       }
     },
@@ -7564,10 +7564,10 @@
       ],
       "meta": {
         "files": 44,
-        "lines": 5386,
+        "lines": 5392,
         "betterAuthUi": {
           "files": 31,
-          "lines": 4136
+          "lines": 4142
         }
       }
     },

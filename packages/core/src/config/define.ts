@@ -49,7 +49,8 @@ const siteSchema = z
      * The site's country, an ISO 3166-1 alpha-2 code (`GB`). With the page's
      * language it decides how dates, times, numbers and amounts are written, so
      * `en` with `GB` writes "10 December 2026". Unset, the language alone
-     * decides.
+     * decides. It is also the territory of a shared page's `og:locale`
+     * (`en_GB`), where the language's code names none.
      */
     country: z.optional(
       z.enum(COUNTRY_CODES, 'expected a two-letter country code, e.g. GB'),

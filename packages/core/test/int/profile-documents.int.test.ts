@@ -52,6 +52,12 @@ beforeAll(async () => {
 })
 
 afterAll(async () => {
+  // First, since an account is not deleted while it has a document kept.
+  await payload.delete({
+    collection: 'user-documents',
+    where: { owner: { equals: member.id } },
+    overrideAccess: true,
+  })
   await payload.delete({
     collection: 'users',
     where: { email: { like: `-${stamp}@example.test` } },

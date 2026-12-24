@@ -73,20 +73,32 @@ describe('the sitemap, with the translate plugin', () => {
   it('lists a page first written in another language there alone, and as the fallback', async () => {
     const origin = payload.config.serverURL
     const address = `${slug}-es`
-    const spanish = await payload.create({
+    // As a page is that was created in Spanish, before every page was
+    // created in the default language.
+    const { id } = await payload.create({
       collection: 'pages',
       data: {
-        _status: 'published',
         hero: { type: 'none' },
         layout: [{ blockType: 'content', columns: [] }],
         slug: address,
+        sourceLocale: 'es',
         title: 'Escrita primero en español',
       },
-      draft: false,
+      draft: true,
+      overrideAccess: true,
+    })
+    created.push(id)
+    const spanish = await payload.update({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        layout: [{ blockType: 'content', columns: [] }],
+        title: 'Escrita primero en español',
+      },
+      id,
       locale: 'es',
       overrideAccess: true,
     })
-    created.push(spanish.id)
     expect(spanish.sourceLocale).toBe('es')
 
     const [entry, ...others] = await entries(address)
