@@ -50,15 +50,17 @@ test.describe('email-borne auth flows', () => {
   }) => {
     const user = await auth.createUnverifiedUser()
 
+    // The sign-up's own mail, read before the refused sign-in below sends
+    // one of its own to the same address.
+    const email = await mailSink.waitFor(user.email)
+    expect(email.subject).toMatch(/verif/i)
+
     // The negative control: an unverified account is refused, or
     // "verification worked" could mean sign-in never checked.
     const before = await auth.attemptSignIn(request, user)
     expect(before.ok, 'an UNVERIFIED account must not be able to sign in').toBe(
       false,
     )
-
-    const email = await mailSink.waitFor(user.email)
-    expect(email.subject).toMatch(/verif/i)
 
     const link = actionLinkIn(email.text)
     expect(link, 'the verification link must carry a token').toContain('token=')

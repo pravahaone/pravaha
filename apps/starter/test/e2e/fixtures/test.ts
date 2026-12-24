@@ -43,6 +43,8 @@ const ACCEPTED: readonly RegExp[] = [
   // better-auth-ui logs each auth error it shows as a toast, which the
   // provoking spec asserts; any other line from the library still fails.
   /^\[Better Auth UI\] \w+: [A-Z_]+ {2}\(/,
+  // The same for a chosen file the library could not read as a picture.
+  /^\[Better Auth UI\] Image operation failed Error: Failed to load image {2}\(/,
   // The same toaster on a `/two-factor/*` 429, which the spec entering a
   // code in the browser waits out.
   /^\[Better Auth UI\] \w+: Too Many Requests {2}\(/,

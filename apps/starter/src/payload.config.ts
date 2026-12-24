@@ -295,6 +295,9 @@ export default buildConfig({
           uspsCass: isUspsCassEnabled(),
         },
       },
+      // For the browser tests of an uploaded picture alone
+      // (`test/e2e/avatar-upload.e2e.spec.ts`): the starter takes none.
+      avatars: { upload: process.env.E2E_AVATAR_UPLOAD === 'true' },
       auth: {
         baseUrl: siteUrl,
         secret: process.env.BETTER_AUTH_SECRET,

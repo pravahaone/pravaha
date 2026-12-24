@@ -52,6 +52,10 @@ const STRIPE_SPECS = /(store|donation|booking)-checkout\.e2e\.spec\.ts$/
 const SIGN_IN_WAYS_SPECS = /sign-in-ways\.e2e\.spec\.ts$/
 const provesSignInWays = Boolean(process.env.E2E_SIGN_IN_OFF)
 
+// Left out unless the server takes an uploaded picture, for the same reason.
+const AVATAR_UPLOAD_SPECS = /avatar-upload\.e2e\.spec\.ts$/
+const provesAvatarUpload = process.env.E2E_AVATAR_UPLOAD === 'true'
+
 /** See https://playwright.dev/docs/test-configuration. */
 export default defineConfig({
   testDir: './test/e2e',
@@ -100,6 +104,7 @@ export default defineConfig({
         /rate-limit\.e2e\.spec\.ts$/,
         STRIPE_SPECS,
         ...(provesSignInWays ? [] : [SIGN_IN_WAYS_SPECS]),
+        ...(provesAvatarUpload ? [] : [AVATAR_UPLOAD_SPECS]),
       ],
       use: {
         ...devices['Desktop Chrome'],
