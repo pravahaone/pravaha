@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/core",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The core of Pravaha: a site's configuration (defineConfig), typed environment readers with a boot report, roles and access, and the pravaha() plugin that builds the Payload config from the modules a site installs.",
   "keywords": [
     "cms",

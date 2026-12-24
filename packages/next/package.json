@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/next",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "The Next.js side of Pravaha: the pages, sections and blocks of every module, for a site's app to mount or re-export. Built on @pravahaone/ui and @pravahaone/theme.",
   "keywords": [
     "cms",
