@@ -188,7 +188,7 @@ install without the platform imports them from `shared`.
 
 ## Documentation
 
-The [core module page](https://pravahaone.github.io/pravaha/docs/modules/core/) in
+The [core module page](https://pravahaone.dev/pravaha/docs/modules/core/) in
 the docs, which `pnpm --filter @pravahaone/docs dev` serves on port 3100.
 
 ## Development

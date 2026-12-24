@@ -121,7 +121,7 @@ Every palette written passes these checks in light and dark: `ink` on
 generated: fix a wrong value in the seeds, never in the file.
 `pnpm colors:extract` writes `colors.generated.ts`, each shipped palette's
 light-mode colors as sRGB hex, for email. The
-[theme guide](https://pravahaone.github.io/pravaha/docs/theme/#add-your-own-palette)
+[theme guide](https://pravahaone.dev/pravaha/docs/theme/#add-your-own-palette)
 lists every flag.
 
 ## The dialect
@@ -176,7 +176,7 @@ list and a listed name nothing declares.
 
 ## Documentation
 
-The [theme guide](https://pravahaone.github.io/pravaha/docs/theme/) covers each task,
+The [theme guide](https://pravahaone.dev/pravaha/docs/theme/) covers each task,
 the style checks and the CSS files.
 
 ## Development

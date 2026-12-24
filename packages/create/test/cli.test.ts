@@ -139,7 +139,7 @@ describe('the command line outside a workspace', () => {
       'The two access files (access-check.json, access-endpoints.json) list',
     )
     expect(given.trimEnd().split('\n').at(-1)).toBe(
-      'The guides are at https://pravahaone.github.io/pravaha/.',
+      'The guides are at https://pravahaone.dev/pravaha/.',
     )
   })
 

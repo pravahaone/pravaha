@@ -319,7 +319,7 @@ Then make a page whose slug is "home": until there is one, the site's root
 answers 404. Publish the terms of use before you invite anyone: until they
 are published, a sign-up records no acceptance.
 
-The guides are at https://pravahaone.github.io/pravaha/.`,
+The guides are at https://pravahaone.dev/pravaha/.`,
   )
 }
 

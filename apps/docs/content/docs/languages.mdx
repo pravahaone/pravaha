@@ -42,6 +42,11 @@ Content is then authored in it, and every page has a `/de/` path. A new
 locale changes the schema: generate a migration, as for any change to
 `site.locales`.
 
+In the admin panel, the Publish button publishes only the language you are
+editing, such as "Publish in English". Nothing has to be set for this.
+"Publish all locales", in the menu beside the button, is refused until every
+required field, such as the title, is written in every language.
+
 Dates, times, numbers and amounts are written in the language in the site's
 country (`site.country`): with `AT` as the country, `de` writes a date and
 an amount as Austria does. A locale that names its own region (`pt-BR`)

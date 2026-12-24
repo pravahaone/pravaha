@@ -161,8 +161,8 @@ lowered after it, which should be `useMutation`'s `isPending` or the form's
 
 ## Documentation
 
-The [UI module page](https://pravahaone.github.io/pravaha/docs/modules/ui/) and the
-[theme guide](https://pravahaone.github.io/pravaha/docs/theme/).
+The [UI module page](https://pravahaone.dev/pravaha/docs/modules/ui/) and the
+[theme guide](https://pravahaone.dev/pravaha/docs/theme/).
 
 ## Development
 

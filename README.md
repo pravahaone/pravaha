@@ -58,7 +58,7 @@ To make yourself the superuser:
 
 ## Documentation
 
-The guides are published at <https://pravahaone.github.io/pravaha/> as of
+The guides are published at <https://pravahaone.dev/pravaha/> as of
 the latest release. Their source is in `apps/docs`;
 `pnpm --filter @pravahaone/docs dev` serves them on port 3100. Start with
 [Getting started](apps/docs/content/docs/getting-started.mdx) for a local

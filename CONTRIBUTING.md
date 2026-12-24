@@ -29,10 +29,10 @@ lockfile holds. `pnpm install` needs nothing else.
   site: the config that assembles them, the pages, the theme and the
   reference app.
 
-A change that needs both is two pull requests. The plugin's goes first,
-and is released. The one here then takes the released version, in the
+A change that needs both is two pull requests. The plugin's goes first.
+The one here takes the plugins at the version that holds it, in the
 manifests and the lockfile, in a commit of its own
-(`build: take the plugins at …`), and builds on it.
+(`build(deps): take the plugins at <version>`), and builds on it.
 
 ## Before a pull request
 
@@ -214,14 +214,11 @@ every commit of a pull request against it.
 - The scope is the bare name of the folder the commit changes. Give one
   whenever the commit is one folder's. A commit that spans folders has
   none.
-- The subject names the thing by its name in the code: the option, the
-  collection, the endpoint, the component or the function. Use the
-  ordinary verbs: add, remove, rename, fix, prevent, require, default to,
-  document.
-- The subject of a fix names the fault, or what it did to a person using
-  the software, not the repair.
+- The subject says what a site or its people can do, or what now happens,
+  in plain words. The name of an option or variable goes in the body.
 - The body is two to five plain lines on what was decided and why, wrapped
-  at 72. It does not list files, steps or what was tested.
+  at 72. It does not list files, steps or what was tested. A commit that
+  joins small changes of one package lists them, one line each.
 - A breaking change says what a site must do in a `BREAKING CHANGE:`
   footer.
 
@@ -251,13 +248,13 @@ A commit is one logical change.
   change, as if it had been made in one go. Do not keep the first
   commit's subject, list the steps, or tell the order the work went in.
 - A change that completes or corrects a commit that is not released yet
-  goes into that commit, and no commit takes back an earlier one. A fix
-  to something already released is a commit of its own.
+  goes into that commit, and no commit takes back an earlier one. Small
+  fixes to one package may share a commit when one header names them.
 - What belongs together lands together: a test with the code it tests; a
   generated file (types, import map, registry) with the change that makes
   it stale; the lockfile with the dependency change; in the platform, the
-  plugins' new version with the code that needs it. Docs that describe a
-  change are in that change's commit.
+  plugins' new version in a commit of its own, before the code that needs
+  it. Docs that describe a change are in that change's commit.
 - The last commit of a pull request passes the install, the type check,
   lint, the format check and the unit tests. Keep each commit before it
   passing too where you can.
@@ -384,7 +381,8 @@ Files of ours that steer a copied part:
   library's two-factor card is drawn. `new-app-setup.test.ts`, "is not
   drawn for an account with no password and two-step off".
 - `account/turn-off-two-factor-form.tsx` stands in for the library's
-  form, which asks the password alone. No test presses it.
+  form, which asks the password alone. `account-security.e2e.spec.ts`, "a
+  member turns two-factor off with a code, and the page says so".
 - `account/current-session-line.tsx` adds the sign-in time to the
   sessions card. `account-security.e2e.spec.ts`, "shows when the session
   signed in in the account's zone".
@@ -395,24 +393,27 @@ Files of ours that steer a copied part:
 ## Releasing
 
 A release is the maintainer's to cut. The repository has one version,
-carried by the root manifest and every package.
+carried by the root manifest and every package. The plugins are released
+first, at the same version, and their packed files are the ones that are
+tested here and then published.
 
-1. Release the plugins first, in their repository, at the same version,
-   and wait until npm serves them. npm can answer 404 for some minutes
-   after a first publish, so ask for the exact version until it answers:
-   `npm view @pravahaone/shared@<version> version`.
-2. Take them at that version and commit it. Set every range for a plugin
-   (`@pravahaone/payload-*` and `@pravahaone/shared`) in `packages/core`,
-   `packages/next` and `apps/starter` to exactly `<version>`, with no caret,
-   then make the lockfile against npm:
+1. In the plugins' repository, cut the release and pack every package once,
+   as its `CONTRIBUTING.md` says ("Releasing"). Keep the packed files.
+2. Take the plugins at that version, before npm serves them. Set every
+   range for a plugin (`@pravahaone/payload-*` and `@pravahaone/shared`) in
+   `packages/core`, `packages/next` and `apps/starter` to exactly
+   `<version>`, with no caret. Serve the packed files, unchanged, from a
+   registry on your own machine, and name it for this scope
+   (`@pravahaone:registry=<address>`) in an npmrc outside the repository.
+   Then make the lockfile:
 
    ```shell
-   pnpm install
-   git commit -m "build: take the plugins at v<version>" packages apps pnpm-lock.yaml
+   NPM_CONFIG_USERCONFIG=<that npmrc> pnpm install
+   git commit -m "build(deps): take the plugins at <version>" packages apps pnpm-lock.yaml
    ```
 
-   The lockfile holds what npm serves, so this step comes only after the
-   plugins are published.
+   The lockfile then holds the integrity of the very files that will be
+   published. Check that it holds no address of your machine.
 
 3. Run `pnpm release <version>`. The script refuses a working tree with
    changes, a version that is not greater than the current one, and
@@ -422,30 +423,27 @@ carried by the root manifest and every package.
    submodule, delete the leftover `plugins/` folder first; the script
    names it. It sets the version, commits `chore(release): v<version>` and
    tags the commit `v<version>`. It pushes nothing.
-4. Push the commit and the tag: `git push origin main v<version>`. The pushed
-   tag starts the `release` workflow. It runs every tier of the test
-   workflow on the tag, with the plugins from npm, then builds, packs
-   every package that is not private, lists what each tarball holds and
-   keeps the tarballs with the run, stages on npm every package that npm
-   already holds, and creates the GitHub release as a draft with generated
-   notes. It then builds the documentation site at that tag and publishes
-   it to GitHub Pages; the `docs` workflow publishes a tag's guides again
-   by hand.
-5. Approve the staged packages on npmjs.com ("Staged Packages"), or one at
-   a time with `npm stage approve <stage-id>`. Either asks for your second
-   factor.
+4. Build and pack every package under `packages/` once, at that commit,
+   and test the packed files. Check that the repository's variable
+   `NPM_PUBLISH` is not `true`. Publish the plugins by hand from their
+   packed files, then the platform's packages from theirs:
+   `npm publish <tarball> --access public`.
+5. Push each repository's commit and tag, the plugins' first:
+   `git push origin main v<version>`. The pushed tag starts the `release`
+   workflow. It runs every tier of the test workflow on the tag, with the
+   plugins from npm, creates the GitHub release as a draft with generated
+   notes, and publishes the documentation site at that tag to GitHub
+   Pages. The `docs` workflow publishes a tag's guides again by hand.
 6. Publish the draft release on GitHub.
 
-The five packages under `packages/` are published to npm at the
-repository's one version, after the plugins. Each is packed with
-`pnpm pack` and staged, as the plugins are, behind a protected `release`
-environment. The apps and the tools are private.
+The apps and the tools are private and are not published.
 
-The workflow stages only where the repository's variable `NPM_PUBLISH` is
-`true`: without it the run is a dry run that names what it would stage. A
-package that is not on npm yet has no trusted publisher, so the workflow
-stages nothing for it and says so; a maintainer publishes its first
-version by hand, as the plugins' `CONTRIBUTING.md` says. To run a release
+The workflow also builds and packs every package that is not private,
+lists what each tarball holds and keeps the tarballs with the run. It
+stages them on npm only where the repository's variable `NPM_PUBLISH` is
+`true`; without it the run names what it would stage. The variable must
+not be `true` for a version that is published by hand. The plugins'
+`CONTRIBUTING.md` says how staged packages are approved. To run a release
 again, start the workflow by hand on the tag
 (`gh workflow run release.yml --ref v<version>`). A run on a branch releases
 nothing.
@@ -457,8 +455,10 @@ npm does three things that a maintainer meets on the day of a release:
   matches it. To see that a version is published, ask for that exact
   version.
 - A first publish is not visible at once. The registry can answer 404
-  for some minutes after `npm publish` reports the version, so ask again
-  before you take it for failed.
+  for some minutes after `npm publish` reports the version, so ask for
+  the exact version (`npm view @pravahaone/shared@<version> version`) until
+  it answers, and only then push the tag: the workflow installs the
+  plugins from npm.
 - A sign-in (`npm login`) lasts two hours. Sign in again before you
   publish by hand.
 

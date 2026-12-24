@@ -131,7 +131,8 @@ On a container platform, `vercel.json` is ignored. Four things change:
 ### Behind a proxy
 
 The sign-in rate limits count per visitor address. By default it is read
-from `x-forwarded-for` when that header holds one address, as on Vercel.
+from `x-forwarded-for` when that header holds one address, as on Vercel with
+no proxy before it.
 Behind two proxies, such as Cloudflare in front of your own reverse proxy,
 the header holds two, and every visitor shares one count. Set one of these:
 
@@ -142,13 +143,49 @@ the header holds two, and every visitor shares one count. Set one of these:
 
 <Callout type="warn">
   Anyone can send a header. Name one only when your server accepts traffic from
-  that proxy alone, for example by allowing only Cloudflare's addresses in its
-  firewall.
+  that proxy alone.
 </Callout>
 
 An entry that cannot be used stops the start. The boot report's "visitor
 address" line shows what is read. When it works, the server log has no
 "could not determine a client IP" warning from Better Auth.
+
+#### Behind Cloudflare
+
+Cloudflare's address ranges are shared by all its customers, so letting only
+those addresses in does not prove that a request came through your own
+Cloudflare settings.
+
+On Vercel, the project's `vercel.app` address stays open to everyone. Do
+these in order:
+
+1. In Cloudflare, add a request header with a long random value to every
+   request to the site, with a Transform Rule. Name it, for example,
+   `x-origin-secret`.
+2. In Vercel's firewall, add a custom rule for the production environment.
+   It denies a request whose header is missing or has another value. Leave
+   out the path `/api/payload-jobs/run`: Vercel's crons call it without
+   passing Cloudflare, and it asks for `CRON_SECRET`. Set the rule to log
+   first, read what it matches, then set it to deny.
+3. Set `AUTH_IP_ADDRESS_HEADERS=cf-connecting-ip` for production only.
+   Without the rule, leave it unset. Visitors may then share one count.
+
+On a container, let requests in only through your own Cloudflare settings,
+for example with Cloudflare Tunnel or Authenticated Origin Pulls with your
+own certificate. Then set `AUTH_TRUSTED_PROXIES` to Cloudflare's address
+ranges.
+
+On both:
+
+- Set SSL to Full (strict).
+- Let `/.well-known/acme-challenge/*` and `/.well-known/vercel/*` through
+  with no redirect and no cache.
+- Keep Cloudflare's default, which caches no HTML. Do not turn on "Cache
+  Everything" for the site's host.
+
+Then check two things. Sign in through Cloudflare and read the address on
+the account's security page: it must be your own. Open the site past
+Cloudflare, on Vercel at its `vercel.app` address: it must be refused.
 
 ## Set the secrets
 

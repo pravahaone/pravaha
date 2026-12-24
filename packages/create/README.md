@@ -16,21 +16,26 @@ choose.
 ## Use
 
 A site needs Node 24.22.3 or a later 24, or Node 26.13.1 or later; pnpm
-12; and a PostgreSQL database. The site is installed and run with pnpm:
-the patch, the overrides and the release-age rule it carries are in its
-`pnpm-workspace.yaml`, which only pnpm reads.
+12; and a PostgreSQL database. The platform's tests run on PostgreSQL 19.
+The site is installed and run with pnpm: the patch, the overrides and the
+release-age rule it carries are in its `pnpm-workspace.yaml`, which only
+pnpm reads.
 
 To make a site in a folder of its own:
 
 ```sh
 pnpm create @pravahaone my-site --timezone America/New_York
+```
+
+Or, with npm, which takes the options after `--`:
+
+```sh
 npm create @pravahaone my-site -- --timezone America/New_York
 ```
 
-npm takes the options after `--`. Whichever makes the site, pnpm installs
-and runs it. The site names the platform's packages at exactly the
-scaffold's own version, and each plugin at the exact version the starter
-names.
+Whichever makes the site, pnpm installs and runs it. The site names the
+platform's packages at exactly the scaffold's own version, and each plugin
+at the exact version the starter names.
 
 Inside Pravaha's workspace, to make an app under `apps/` as the starter
 is:
@@ -77,26 +82,34 @@ workspace, from the root with `pnpm --filter <name>`). While the
 connection string still holds the placeholder `<password>`, it first says
 to put the real password into `DATABASE_URL`:
 
-1. `pnpm install`
-2. `payload access:check --prune`, which fits the two access files to the
-   modules installed
-3. `payload generate:types`
-4. `payload migrate:regenerate`, then `payload migrate`. After each schema
-   change until the baseline (`payload migrate:baseline`, cut before the
-   first release to production), run `migrate:regenerate` again and then
-   `payload migrate:fresh`, which empties the database.
-5. Start the site, uncomment `EMAIL_SINK_DIR` in `.env.local`, sign up, and
-   open the verification link from the newest file in `.email-sink`.
-6. `payload users:grant-role <you> core:superuser`. The admin panel has no
-   first-account form, since accounts are the site's. In a production
-   build, that account opens `/admin` only once it has turned on two-step
-   verification, from its security page on the site. `dev` does not ask for
-   it.
+1. `cd my-site`, then `pnpm install`
+2. `pnpm payload access:check --prune`, which fits the two access files to
+   the modules installed
+3. `pnpm payload generate:types`
+4. `pnpm payload migrate:regenerate`, then `pnpm payload migrate`. After
+   each schema change until the baseline (`pnpm payload migrate:baseline`,
+   cut before the first release to production), run `migrate:regenerate`
+   again and then `pnpm payload migrate:fresh`, which empties the database.
+5. Start the site with `pnpm dev`, uncomment `EMAIL_SINK_DIR` in
+   `.env.local`, sign up, and open the verification link from the newest
+   file in `.email-sink`.
+6. `pnpm payload users:grant-role <you> core:superuser`. The admin panel
+   has no first-account form, since accounts are the site's. In a
+   production build, that account opens `/admin` only once it has turned on
+   two-step verification, from its security page on the site. `dev` does
+   not ask for it.
 7. Make a page whose slug is `home`, with at least one block in its layout.
    Until there is one, the site's root answers 404.
 8. Publish the terms of use (a legal document of type `terms`) before you
    invite anyone. Until they are published, a sign-up records no
    acceptance, and the server log says so.
+
+`pnpm build` fetches the site's fonts from Google. The site then serves
+them itself.
+
+A production build refuses to start without the bot check's secret
+(`TURNSTILE_SECRET_KEY`), or with a test secret, unless the site's address
+is localhost. The site's `.env.example` says how to run without the check.
 
 Each language's badge is its language subtag where no other chosen
 language shares it. A badge in the language's own script is the site's to

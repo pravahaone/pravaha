@@ -122,6 +122,15 @@ serves the file and an absolute URL when a bucket does. Never build the path
 yourself. For a server-side fetch or an email, `getAbsoluteUrl()` from
 `@pravahaone/core/env` makes it absolute.
 
+### Cache the media host
+
+Cloudflare caches pictures from the public bucket's host for about two hours
+with no rule. To keep them longer, make one cache rule for that host:
+eligible for cache, edge TTL one day, browser TTL one hour. Do not use a
+longer time or `immutable`: a new crop of a picture is saved under the same
+address. After a new crop, purge that picture's addresses in Cloudflare.
+Private files are never served from this host.
+
 ## Know what an upload stores
 
 Both buckets take uploads straight from the browser. Sent through the app,
