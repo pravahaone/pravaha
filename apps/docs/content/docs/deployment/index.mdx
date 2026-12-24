@@ -235,18 +235,18 @@ link in emails, receipts, feeds and the sitemap. It must match the redirect
 URIs you register with each sign-in provider, such as
 `<server URL>/api/auth/callback/google`. Only the origin is read, so a
 trailing slash or a path is dropped; a value without `https://` or `http://`
-is not used, and the boot report says so.
+is not used, and the boot report says so. A production deployment on Vercel
+does not build or start with a localhost address.
 
-On Vercel, Vercel's own variables come first:
+On Vercel, a preview comes first, then the address you set:
 
-| Build         | Address used                                                    |
-| ------------- | --------------------------------------------------------------- |
-| Preview       | `VERCEL_URL`                                                    |
-| Production    | `VERCEL_PROJECT_PRODUCTION_URL`                                 |
-| Anywhere else | `NEXT_PUBLIC_SERVER_URL`, or `http://localhost:3000` when unset |
+| Build         | Address used                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------ |
+| Preview       | `VERCEL_URL`                                                                               |
+| Anywhere else | `NEXT_PUBLIC_SERVER_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000` |
 
-This is the reverse of Payload's website template, where
-`NEXT_PUBLIC_SERVER_URL` comes first. A preview answers at its deployment URL
+Payload's website template reads `NEXT_PUBLIC_SERVER_URL` first too, but
+gives a preview no address of its own. A preview answers at its deployment URL
 and its branch URL, and sign-in works at both. Payload is given no
 `serverURL` there, so that the admin panel calls the address it was opened
 at. A page's metadata and the mail about an account use the deployment URL.
@@ -255,10 +255,11 @@ so check those on a site that answers at one address.
 
 A production build with no address set links to `http://localhost:3000`,
 and the boot report warns. A value that is not an http or https address is
-treated the same way: the site starts on `http://localhost:3000`, and the
-boot report warns that the value was not used. The start's checks that a
-production site has a captcha and writes no mail sink then stand down, as
-they do on this machine, so set the address before the first deployment.
+not used, and the boot report warns of it: the site takes Vercel's
+production address where there is one, else `http://localhost:3000`. On
+localhost, the start's checks that a production site has a captcha and
+writes no mail sink stand down, as they do on this machine, so set the
+address before the first deployment.
 
 ## Turn on the bot check
 

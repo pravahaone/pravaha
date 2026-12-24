@@ -12,7 +12,7 @@ import {
 import { getServerUrlFrom, getServerUrlSource } from '../src/env/get-server-url'
 
 describe('the site’s origin in an environment', () => {
-  it('is a preview deployment’s own address, then production’s, then the configured one', () => {
+  it('is a preview deployment’s own address, then the configured one, then production’s', () => {
     const vercel = {
       VERCEL_PROJECT_PRODUCTION_URL: 'example.org',
       VERCEL_URL: 'example-git-branch.vercel.app',

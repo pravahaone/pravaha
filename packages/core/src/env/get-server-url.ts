@@ -36,8 +36,9 @@ const parseOrigin = (raw: string | undefined): string | undefined => {
 }
 
 /**
- * Returns where the site's origin comes from, and the origin; a value that is
- * not an http or https address is returned as `refused`, for the report.
+ * Returns the site's origin and its source. Throws in Vercel production for a
+ * `NEXT_PUBLIC_SERVER_URL` that is this machine's: sign-in and links in mail
+ * would point there, and the checks that spare a local build would not run.
  */
 export const getServerUrlSource = (
   env: Env,
@@ -46,19 +47,26 @@ export const getServerUrlSource = (
   const preview =
     env[VERCEL_ENV_VAR] === 'preview' ? env[VERCEL_URL_VAR]?.trim() : undefined
   if (preview) return { envVar: VERCEL_URL_VAR, url: `https://${preview}` }
-  const production = env[VERCEL_PRODUCTION_URL_VAR]?.trim()
-  if (production) {
-    return { envVar: VERCEL_PRODUCTION_URL_VAR, url: `https://${production}` }
-  }
   const configured = parseOrigin(env[SERVER_URL_VAR])
+  if (env[VERCEL_ENV_VAR] === 'production' && isThisMachine(configured)) {
+    throw new Error(
+      `${SERVER_URL_VAR} is "${configured}" in a Vercel production deployment. Set it to the site's address, or remove it to use Vercel's own.`,
+    )
+  }
   if (configured) return { envVar: SERVER_URL_VAR, url: configured }
   const refused = env[SERVER_URL_VAR]?.trim()
-  return { ...(refused ? { refused } : {}), url: 'http://localhost:3000' }
+  const production = env[VERCEL_PRODUCTION_URL_VAR]?.trim()
+  return {
+    ...(production ? { envVar: VERCEL_PRODUCTION_URL_VAR } : {}),
+    ...(refused ? { refused } : {}),
+    url: production ? `https://${production}` : 'http://localhost:3000',
+  }
 }
 
 /**
- * Returns the site's origin: a Vercel preview's own address, else Vercel's
- * production address, else `NEXT_PUBLIC_SERVER_URL`'s origin, else localhost.
+ * Returns the site's origin: a Vercel preview's own address, else
+ * `NEXT_PUBLIC_SERVER_URL`'s origin, else Vercel's production address, else
+ * localhost.
  */
 export const getServerUrlFrom = (env: Env): string =>
   getServerUrlSource(env).url
