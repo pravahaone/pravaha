@@ -71,6 +71,11 @@ One contact form with a "What is this about?" select and a route for each
 answer is usually easier to keep than a form per location: one page to
 translate, one set of routes.
 
+A select starts on the option whose value is set as its default, or on
+none. The server refuses an answer that is none of the select's option
+values, so a submission matches only the routes of answers the form
+offers.
+
 A submission records the language of the page it was sent from (`locale`).
 The form's own emails to the visitor are sent in that language. Keep the
 visitor's own words out of that email, so a form cannot be used to send a

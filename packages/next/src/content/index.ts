@@ -7,6 +7,7 @@
  * @packageDocumentation
  */
 export { RichText } from './rich-text'
+export { addHeadingAnchors } from './add-heading-anchors'
 export { CMSLink } from './link'
 export { Media } from './media/media'
 export { AlbumCard } from './albums/album-card'

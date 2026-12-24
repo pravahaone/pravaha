@@ -225,3 +225,65 @@ test.describe('a form on a page', () => {
     await expect.poll(() => sent).toBe(true)
   })
 })
+
+test.describe('a select field on a page', () => {
+  const fixtures = new Fixtures()
+  let slug: string
+
+  test.beforeAll(async () => {
+    const payload = await getPayloadClient()
+    const form = await payload.create({
+      collection: 'forms',
+      data: {
+        confirmationMessage: richText('Thank you.'),
+        confirmationType: 'message',
+        fields: [
+          {
+            blockType: 'select',
+            defaultValue: 'other',
+            label: 'What is this about?',
+            name: 'topic',
+            options: [
+              { label: 'A book', value: 'books' },
+              { label: 'Something else', value: 'other' },
+            ],
+          },
+        ],
+        submitButtonLabel: 'Send',
+        title: uniqueSlug('form'),
+      },
+      overrideAccess: true,
+    })
+    fixtures.track('forms', form.id)
+
+    slug = uniqueSlug('form-page')
+    const page = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: [{ blockType: 'formBlock', enableIntro: false, form: form.id }],
+        slug,
+        title: `E2E ${slug}`,
+      },
+      draft: false,
+      overrideAccess: true,
+    })
+    fixtures.track('pages', page.id)
+  })
+
+  test.afterAll(async () => {
+    await fixtures.cleanup()
+  })
+
+  test('starts on the editor’s default, by its label, and takes another', async ({
+    page,
+  }) => {
+    await page.goto(`/en/${slug}`)
+    const topic = page.getByRole('combobox', { name: 'What is this about?' })
+    await expect(topic).toContainText('Something else')
+    await topic.click()
+    await page.getByRole('option', { name: 'A book' }).click()
+    await expect(topic).toContainText('A book')
+  })
+})

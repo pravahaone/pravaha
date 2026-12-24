@@ -75,6 +75,7 @@ const ChosenAnswer = ({
 export function Select({
   name,
   control,
+  defaultValue,
   errors,
   label,
   options,
@@ -93,13 +94,20 @@ export function Select({
       </Label>
       <Controller
         control={control}
-        defaultValue=""
+        // Only an option's value: a default typed as a label, or left by an
+        // option since removed, would be sent and refused.
+        defaultValue={
+          options.find((option) => option.value === defaultValue)?.value ?? ''
+        }
         name={name}
         render={({ field: { onChange, value } }) => {
           const controlledValue = options.find((t) => t.value === value)
 
           return (
             <SelectComponent
+              // The labels, so a value chosen before the list opens, the
+              // editor's default, shows as its label.
+              items={options.map(({ label, value }) => ({ label, value }))}
               onValueChange={(val) => onChange(val)}
               value={controlledValue?.value ?? null}
             >

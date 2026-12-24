@@ -88,6 +88,8 @@ export function CommandPalette({
   return (
     <>
       <button
+        aria-expanded={open}
+        aria-haspopup="dialog"
         aria-keyshortcuts="Meta+K Control+K"
         className={cn(
           'flex size-10 shrink-0 items-center justify-center rounded-md',

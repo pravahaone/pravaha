@@ -1,21 +1,25 @@
 import type { MetadataRoute } from 'next'
 import { unstable_cache } from 'next/cache'
 
+import { getSiteUrl } from '@pravahaone/core/env'
 import { SITEMAP_TAG } from '@pravahaone/payload-content/lib'
 
 import type { ConfigArg } from '../shared/args'
-import { getContentServer } from '../shared/site'
+import { getContentServer, loadPayload } from '../shared/site'
 
 /**
  * Returns the site's `sitemap.ts`: every published document of every
  * collection with a path, in the languages it is written in, each entry
  * naming the set. Rebuilt at most once an hour, and when the content module
- * revalidates its tag.
+ * revalidates its tag. The cache entry is keyed by the site's address, which
+ * every entry of the sitemap holds: after the address changes, no entry
+ * written under the old one is read.
  */
-export const createSitemapRoute = (
-  config: ConfigArg,
-): (() => Promise<MetadataRoute.Sitemap>) =>
-  unstable_cache(async () => getContentServer(config).sitemap(), ['sitemap'], {
-    revalidate: 3600,
-    tags: [SITEMAP_TAG],
-  })
+export const createSitemapRoute =
+  (config: ConfigArg): (() => Promise<MetadataRoute.Sitemap>) =>
+  async () =>
+    unstable_cache(
+      async () => getContentServer(config).sitemap(),
+      ['sitemap', getSiteUrl(await loadPayload(config))],
+      { revalidate: 3600, tags: [SITEMAP_TAG] },
+    )()

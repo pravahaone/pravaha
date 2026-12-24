@@ -4,7 +4,8 @@ import { expect, test } from './fixtures/test'
 /**
  * Open Graph and canonical metadata: `og:url` names the page in its own
  * locale, `og:title` follows the page's title, and a page with no document
- * emits no `og:image` rather than a placeholder that does not exist.
+ * emits no `og:image`, on a site with no share image, rather than a
+ * placeholder that does not exist.
  *
  * Read through `page.goto`, not a raw fetch: Next resolves metadata by
  * merging layouts and routes, and a fetch of the HTML stops covering that
@@ -89,11 +90,13 @@ test.describe('Open Graph metadata', () => {
     expect(ogTitle).toBe(title)
   })
 
-  test('non-document pages emit NO og:image at all', async ({ page }) => {
+  test('non-document pages emit NO og:image where the site has none', async ({
+    page,
+  }) => {
     /*
-      Absent, not a placeholder: these pages get only the layout's
-      `mergeOpenGraph`, with no document to describe. A missing og:image lets a
-      platform use its own plain layout; a broken one shows a broken image.
+      Absent, not a placeholder: these pages share the site's image, and the
+      seed sets none. A missing og:image lets a platform use its own plain
+      layout; a broken one shows a broken image.
     */
     for (const path of ['/en/search', '/en/account']) {
       await page.goto(path)

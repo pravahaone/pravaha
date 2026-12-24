@@ -216,7 +216,8 @@ export async function SiteLayout({
  * Returns the site's metadata every page starts from: the main feed,
  * discoverable everywhere (a page that names its own repeats it, since Next
  * replaces `alternates`), the description and name from the `site-identity` global,
- * the URL everything resolves against, and the card's defaults.
+ * the URL everything resolves against, and the card's defaults with the
+ * site's share image.
  */
 export async function generateSiteMetadata({
   config,
@@ -224,13 +225,14 @@ export async function generateSiteMetadata({
 }: ViewArgs): Promise<Metadata> {
   const locale = await requireLocale(config, (await params).locale)
   const content = getContentServer(config)
-  const [payload, siteIdentity, t, site] = await Promise.all([
+  const [payload, siteIdentity, t, site, shared] = await Promise.all([
     loadPayload(config),
     content
       .getCachedGlobal('site-identity', locale)()
       .catch(() => null),
     getTranslations({ locale, namespace: 'content' }),
     content.siteNameOf(locale),
+    content.generateMeta({ doc: null, locale }),
   ])
 
   return {
@@ -250,6 +252,7 @@ export async function generateSiteMetadata({
     description: siteIdentity?.siteDescription ?? undefined,
     metadataBase: new URL(getSiteUrl(payload)),
     openGraph: mergeOpenGraph({
+      og: { images: shared.openGraph?.images },
       siteName: siteIdentity?.siteName ?? undefined,
     }),
     title: siteIdentity?.siteName ?? undefined,

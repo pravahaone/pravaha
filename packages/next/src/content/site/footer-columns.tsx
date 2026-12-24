@@ -2,6 +2,7 @@ import { cn } from 'cn'
 
 import type { Footer as FooterProps } from '@pravahaone/payload-content/types'
 
+import { addHeadingAnchors } from '../add-heading-anchors'
 import type { RendererRegistry } from '../renderers'
 import { RichText, type RichTextBlockComponents } from '../rich-text'
 
@@ -39,7 +40,7 @@ export function FooterColumns({
 
   return (
     <>
-      {contentColumns.map((col, index) => {
+      {addHeadingAnchors(contentColumns).map((col, index) => {
         const { richText, size } = col
 
         return (

@@ -189,6 +189,14 @@ is empty: add your site's languages to it.
 `RichText` from `@pravahaone/next/content` renders every rich-text field on
 the site. Internal links get the page's language prefix.
 
+Each heading gets an anchor derived from its text, so `/visit#opening-hours`
+leads to the heading "Opening hours". A second heading with the same text
+gets `opening-hours-2`, and a heading with no Latin letters or digits gets
+its position, such as `heading-3`. A page counts the headings of all its
+texts together, the hero's first. A view of your own that draws several texts
+passes them through `addHeadingAnchors` from the same entry, in the order
+of the page, before it renders them.
+
 ## Edit the header and footer
 
 The header and footer are globals, read by anyone and edited by holders of

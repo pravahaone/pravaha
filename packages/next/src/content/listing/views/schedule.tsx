@@ -3,7 +3,8 @@ import { getDayInZone } from '@pravahaone/core/lib'
 import { CMSLink } from '../../link'
 import { getSiteFormatter } from '../../site-formatter'
 import type { ListingViewProps } from '../listing-view-props'
-import { groupByDay, formatDay, formatTime } from '../schedule'
+import { groupByDay, formatDay } from '../schedule'
+import { ScheduleTimes } from '../schedule-times'
 
 /**
  * Returns "Today" or "Tomorrow" in the page's language, capitalized as a
@@ -64,21 +65,7 @@ export async function ScheduleView({
                 >
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
-                      <time dateTime={item.schedule.start}>
-                        {formatTime(item.schedule.start, format, item.timezone)}
-                      </time>
-                      {item.schedule.end && (
-                        <>
-                          {' – '}
-                          <time dateTime={item.schedule.end}>
-                            {formatTime(
-                              item.schedule.end,
-                              format,
-                              item.timezone,
-                            )}
-                          </time>
-                        </>
-                      )}
+                      <ScheduleTimes format={format} item={item} />
                     </span>
                   )}
                   <span className="flex flex-col">

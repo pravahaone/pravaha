@@ -19,9 +19,10 @@
   }
 
   /*
-    Transparent at rest, opaque on hover or focus within the bar: one gate on
-    the outer `[data-header]` sets background and tone together, and the
-    transitions run both ways.
+    Transparent at rest, opaque on hover, for the keyboard's focus and while a
+    menu is open: one gate on the outer `[data-header]` sets background and
+    tone together, and the transitions run both ways. Not `:focus-within`,
+    since a clicked link keeps the focus on the page it leads to.
   */
   body:has([data-header-overlay]) [data-header] {
     transition:
@@ -39,7 +40,9 @@
   }
 
   body:has([data-header-overlay-visible='true'])
-    [data-header]:not(:hover):not(:focus-within) {
+    [data-header]:not(:hover):not(
+      :has(:focus-visible, [aria-expanded='true'])
+    ) {
     background: transparent;
     backdrop-filter: none;
     border-color: transparent;
@@ -47,7 +50,7 @@
 
   /* Opaque on interaction: the translucent default is lost on a photograph. */
   body:has([data-header-overlay-visible='true'])
-    [data-header]:is(:hover, :focus-within) {
+    [data-header]:is(:hover, :has(:focus-visible, [aria-expanded='true'])) {
     background: var(--background);
   }
 
@@ -55,7 +58,7 @@
   body:has(
       [data-header-overlay-visible='true'][data-header-overlay-tone='light']
     )
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root] {
     color: var(--on-media-light);
   }
@@ -63,7 +66,7 @@
   body:has(
       [data-header-overlay-visible='true'][data-header-overlay-tone='dark']
     )
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root] {
     color: var(--on-media-dark);
   }
@@ -75,7 +78,7 @@
   body:has(
       [data-header-overlay-visible='true'][data-header-overlay-tone='light']
     )
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root]
     [data-logo]
     img {
@@ -85,7 +88,7 @@
   body:has(
       [data-header-overlay-visible='true'][data-header-overlay-tone='dark']
     )
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root]
     [data-logo]
     img {
@@ -93,18 +96,20 @@
   }
 
   /*
-    A control with a color utility of its own takes the tone too, all but the
-    filled CTA; the outline CTA is drawn in it, as `onMediaButton.outline` is.
+    A control with a color utility of its own takes the tone too, and loses the
+    ground it has while focused, all but the filled CTA; the outline CTA is
+    drawn in the tone, as `onMediaButton.outline` is.
   */
   body:has([data-header-overlay-visible='true'])
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root]
     :is(a, button):not([data-header-cta='default'] > *) {
     color: inherit;
+    background-color: transparent;
   }
 
   body:has([data-header-overlay-visible='true'])
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root]
     [data-header-cta='outline']
     > a {
@@ -113,7 +118,7 @@
   }
 
   body:has([data-header-overlay-visible='true'])
-    [data-header]:not(:hover):not(:focus-within)
+    [data-header]:not(:hover):not(:has(:focus-visible, [aria-expanded='true']))
     [data-nav-root]
     [data-header-cta='outline']
     > a:hover {

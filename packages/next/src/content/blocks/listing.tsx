@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache'
 
 import type { Payload } from 'payload'
 
+import { getSiteUrl } from '@pravahaone/core/env'
 import { getSiteCountry } from '@pravahaone/core/lib'
 import { LISTING_TAG } from '@pravahaone/payload-content/lib'
 import {
@@ -57,11 +58,14 @@ export async function ListingBlock({
     return null
   }
   // Read under the listing tag, which Next puts on the page's cache entry:
-  // a listed document published, changed or withdrawn purges the page.
+  // a listed document published, changed or withdrawn purges the page. The
+  // key names the site's address, as the sitemap's does: items written for
+  // one address are not read for another.
   const items = await unstable_cache(
     () => getListingItems(payload, query, { document, locale }),
     [
       'listing',
+      getSiteUrl(payload),
       JSON.stringify(query),
       document?.collection ?? '',
       document?.id ?? '',

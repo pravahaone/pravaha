@@ -15,11 +15,7 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 import type { Payload } from 'payload'
 
-import {
-  createHeadingAnchors,
-  getHeadingText,
-  getSaying,
-} from '@pravahaone/payload-content/lib'
+import { getSaying } from '@pravahaone/payload-content/lib'
 import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
@@ -32,6 +28,7 @@ import type {
   VideoEmbedBlock as VideoEmbedBlockProps,
 } from '@pravahaone/payload-content/types'
 
+import { addHeadingAnchors } from './add-heading-anchors'
 import { BannerBlock } from './blocks/banner'
 import { CallToActionBlock } from './blocks/call-to-action'
 import type { CodeBlockProps } from './blocks/code/code-block'
@@ -68,24 +65,19 @@ const CodeBlock = dynamic(() =>
 )
 
 /**
- * Returns the heading converter, which gives each heading an anchor derived
- * from its text (`createHeadingAnchors`), so an in-page table of contents
- * links to it by the same id; the library's default gives none. One
- * allocator per rendering, so a repeated heading is numbered.
+ * The heading converter, which gives each heading the anchor
+ * `addHeadingAnchors` derived from its text, so an in-page table of contents
+ * links to it by the same id; the library's default gives none.
  */
-const headingConverter = (): Pick<JSXConverters<NodeTypes>, 'heading'> => {
-  const anchorOf = createHeadingAnchors()
-  return {
-    heading: ({ node, nodesToJSX }) => {
-      const Tag = node.tag
-      const text = getHeadingText(node as SerializedHeadingNode)
-      return (
-        <Tag id={text ? anchorOf(text) : undefined}>
-          {nodesToJSX({ nodes: node.children })}
-        </Tag>
-      )
-    },
-  }
+const headingConverter: Pick<JSXConverters<NodeTypes>, 'heading'> = {
+  heading: ({ node, nodesToJSX }) => {
+    const Tag = node.tag
+    return (
+      <Tag id={(node as SerializedHeadingNode & { anchor?: string }).anchor}>
+        {nodesToJSX({ nodes: node.children })}
+      </Tag>
+    )
+  },
 }
 
 /**
@@ -145,7 +137,7 @@ const jsxConverters =
   ): JSXConvertersFunction<NodeTypes> =>
   ({ defaultConverters }) => ({
     ...inlineConverters({ defaultConverters }),
-    ...headingConverter(),
+    ...headingConverter,
     // A picture or a file set in the text, drawn by this module's `Media`
     // with its caption under it. The library's own offers a narrow screen
     // every size stored for a picture, a cropped one among them, and draws
@@ -292,6 +284,7 @@ export function RichText(props: Props) {
   const {
     blocks = {},
     className,
+    data,
     enableProse = true,
     enableGutter = true,
     reading,
@@ -315,6 +308,7 @@ export function RichText(props: Props) {
         enableProse && 'prose max-w-measure prose-display dark:prose-invert',
         className,
       )}
+      data={addHeadingAnchors(data)}
       {...rest}
     />
   )

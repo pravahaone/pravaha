@@ -53,3 +53,26 @@ export const formatTime = (
     timeZone,
     timeZoneName: 'short',
   })
+
+/**
+ * Returns the time something ends, as `formatTime` writes it, with the day
+ * before it where that is not the day it starts on: "Sun, Jan 10, 1:30 PM
+ * CST".
+ */
+export const formatEndTime = (
+  start: string,
+  end: string,
+  format: SiteFormatter,
+  timeZone = 'UTC',
+): string =>
+  getDayInZone(start, timeZone) === getDayInZone(end, timeZone)
+    ? formatTime(end, format, timeZone)
+    : format.dateTime(new Date(end), {
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        month: 'short',
+        timeZone,
+        timeZoneName: 'short',
+        weekday: 'short',
+      })

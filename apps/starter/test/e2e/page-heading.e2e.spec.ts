@@ -1,4 +1,10 @@
 import { AuthFixtures } from './fixtures/auth'
+import {
+  Fixtures,
+  getPayloadClient,
+  richText,
+  uniqueSlug,
+} from './fixtures/content'
 import { expect, test } from './fixtures/test'
 
 /** The seeded site's name, which its home page is titled with. */
@@ -61,5 +67,52 @@ test.describe('the main heading', () => {
     await auth.signIn(context, user)
     await page.goto('/en/account')
     await expect(page.locator('h1')).toHaveCount(1)
+  })
+})
+
+/** Rich text of one heading, as the editor stores it. */
+const headingText = (text: string, tag = 'h2') => {
+  const body = richText<{ root: { children: object[] } }>(text)
+  Object.assign(body.root.children[0]!, { tag, type: 'heading' })
+  return body
+}
+
+test.describe('the headings of a page', () => {
+  const fixtures = new Fixtures()
+
+  test.afterAll(async () => {
+    await fixtures.cleanup()
+  })
+
+  test('have an anchor each, where texts say the same or are not in Latin letters', async ({
+    page,
+  }) => {
+    const payload = await getPayloadClient()
+    const slug = uniqueSlug('anchors')
+    const column = (text: string) => ({
+      blockType: 'content',
+      columns: [{ richText: headingText(text), size: 'full' }],
+    })
+    const built = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { richText: headingText('স্বাগতম', 'h1'), type: 'lowImpact' },
+        layout: [column('সময়'), column('Notes'), column('Notes')],
+        slug,
+        title: `Anchors ${slug}`,
+      } as never,
+      draft: false,
+      overrideAccess: true,
+    })
+    fixtures.track('pages', built.id)
+
+    await page.goto(`/en/${slug}`)
+    const ids = await page
+      .getByRole('article')
+      .first()
+      .locator(':is(h1, h2)[id]')
+      .evaluateAll((headings) => headings.map(({ id }) => id))
+    expect(ids).toEqual(['heading-1', 'heading-2', 'notes', 'notes-2'])
   })
 })

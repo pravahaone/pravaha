@@ -7,6 +7,7 @@ import type { TypedLocale } from 'payload'
 
 import { serializeJsonLd } from '@pravahaone/core/lib'
 import {
+  addHeadingAnchors,
   EditTarget,
   LivePreviewListener,
   RenderBlocks,
@@ -145,11 +146,15 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
     loadPayload(config),
     getBreadcrumbs(config, page, locale),
   ])
+  // A hero carries the page's heading; without one, the title does.
+  const hasHero = Boolean(page.hero?.type && page.hero.type !== 'none')
   // Links to a module's documents, as a publication's entries, take their
-  // paths.
-  const { hero, layout } = await resolveReaderLinks(
-    { locale, payload, user: null },
-    { hero: page.hero, layout: page.layout },
+  // paths, and each heading its anchor among all the page draws.
+  const { hero, layout } = addHeadingAnchors(
+    await resolveReaderLinks(
+      { locale, payload, user: null },
+      { hero: hasHero ? page.hero : undefined, layout: page.layout },
+    ),
   )
 
   return (
@@ -171,11 +176,10 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
         label={t('edit')}
       />
 
-      {/* A hero carries the page's heading; without one, the title does. */}
-      {!hero?.type || hero.type === 'none' ? (
-        <PageHeader title={page.title} />
-      ) : (
+      {hero ? (
         <RenderHero {...hero} page={page} registry={sections} />
+      ) : (
+        <PageHeader title={page.title} />
       )}
       <RenderBlocks
         blocks={layout}

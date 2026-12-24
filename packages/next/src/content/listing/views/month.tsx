@@ -9,7 +9,8 @@ import { Calendar } from '@pravahaone/ui/components/ui/calendar'
 import { CMSLink } from '../../link'
 import { useFormattingLocale, useSiteFormatter } from '../../use-site-formatter'
 import type { ListingViewProps } from '../listing-view-props'
-import { groupByDay, formatDay, formatTime } from '../schedule'
+import { groupByDay, formatDay } from '../schedule'
+import { ScheduleTimes } from '../schedule-times'
 
 /**
  * Returns a day as the browser's local noon: the grid works in local dates,
@@ -84,15 +85,7 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
                       )}
                       {item.schedule && (
                         <span className="text-sm text-muted-foreground">
-                          <time dateTime={item.schedule.start}>
-                            {formatTime(
-                              item.schedule.start,
-                              formatter,
-                              item.timezone,
-                            )}
-                          </time>
-                          {item.schedule.end &&
-                            ` – ${formatTime(item.schedule.end, formatter, item.timezone)}`}
+                          <ScheduleTimes format={formatter} item={item} />
                         </span>
                       )}
                     </li>
@@ -116,13 +109,21 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
             </h3>
             <ul className="mt-2 flex flex-col divide-y">
               {items.map((item) => (
-                <li className="py-2" key={`${item.collection}:${item.id}`}>
+                <li
+                  className="flex flex-col gap-1 py-2"
+                  key={`${item.collection}:${item.id}`}
+                >
                   {item.href ? (
                     <CMSLink appearance="inline" url={item.href}>
                       {item.title}
                     </CMSLink>
                   ) : (
                     <span>{item.title}</span>
+                  )}
+                  {item.schedule && (
+                    <span className="text-sm text-muted-foreground">
+                      <ScheduleTimes format={formatter} item={item} />
+                    </span>
                   )}
                 </li>
               ))}

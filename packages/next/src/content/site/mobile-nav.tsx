@@ -12,12 +12,16 @@ import { NavIcon } from './nav-icon'
 
 type NavItem = NonNullable<HeaderType['navItems']>[number]
 
+/** Matches what Tab can reach; the ones hidden are left out where it is used. */
+const CONTROLS = 'a[href], button, input, select, summary, textarea, [tabindex]'
+
 /**
  * The small-screen navigation: a drawer with one `<details>` section per
  * top-level item, which brings keyboard operation, the expanded state and
  * find-in-page without JavaScript; a shared `name` keeps one section open. A
- * disclosure, not a modal dialog: no focus trap, and Escape closes it and
- * returns focus to the trigger.
+ * disclosure, not a modal dialog. While it covers the page, Tab goes round
+ * its controls and the trigger; Escape closes it and returns focus to the
+ * trigger.
  */
 export function MobileNav({
   ctas,
@@ -36,6 +40,7 @@ export function MobileNav({
 }) {
   const [open, setOpen] = useState(false)
   const t = useTranslations('content')
+  const rootRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   // Locks the body scroll while open and restores the previous value, which
@@ -55,6 +60,23 @@ export function MobileNav({
     if (!open) return
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        const controls = [
+          ...(rootRef.current?.querySelectorAll<HTMLElement>(CONTROLS) ?? []),
+        ].filter(
+          (control) =>
+            control.tabIndex >= 0 &&
+            !control.matches(':disabled') &&
+            control.checkVisibility(),
+        )
+        const [from, to] = event.shiftKey
+          ? [controls[0], controls.at(-1)]
+          : [controls.at(-1), controls[0]]
+        if (to && document.activeElement === from) {
+          event.preventDefault()
+          to.focus()
+        }
+      }
       if (event.key !== 'Escape') return
       setOpen(false)
       // Focus returns to the trigger, or the next Tab restarts from the top of
@@ -69,7 +91,7 @@ export function MobileNav({
   return (
     // `xl:hidden` mirrors `MegaMenu`'s `xl` switch; a mismatch renders both
     // navigations at some width, or neither.
-    <div className="xl:hidden">
+    <div className="xl:hidden" ref={rootRef}>
       <button
         aria-controls="mobile-nav"
         aria-expanded={open}

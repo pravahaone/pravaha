@@ -362,6 +362,46 @@ test.describe('mobile drawer', () => {
     await expect(toggle).toHaveAttribute('aria-expanded', 'false')
   })
 
+  test('Tab stays in the open drawer and its toggle, both ways', async ({
+    page,
+  }) => {
+    const toggle = drawerToggle(page)
+    await openDrawer(page)
+    // Opened by a pointer, so focus is set as a keyboard would have left it.
+    await toggle.focus()
+
+    // More presses than the closed drawer has controls, so it goes round.
+    const controls = await page
+      .locator('#mobile-nav :is(a[href], button, summary)')
+      .count()
+    const isHeld = () =>
+      page.evaluate(() =>
+        Boolean(
+          document.activeElement?.closest(
+            '#mobile-nav, [aria-controls="mobile-nav"]',
+          ),
+        ),
+      )
+    for (const key of ['Tab', 'Shift+Tab']) {
+      let returned = false
+      for (let press = 0; press <= controls + 1; press++) {
+        await page.keyboard.press(key)
+        expect(await isHeld(), `${key}, press ${press + 1}`).toBe(true)
+        returned ||= await toggle.evaluate(
+          (element) => element === document.activeElement,
+        )
+      }
+      expect(returned, `${key} comes back to the toggle`).toBe(true)
+      await toggle.focus()
+    }
+
+    // Closed, the page behind is reached again.
+    await page.keyboard.press('Escape')
+    await expect(toggle).toBeFocused()
+    await page.keyboard.press('Tab')
+    expect(await isHeld()).toBe(false)
+  })
+
   test('no horizontal overflow with the drawer open', async ({ page }) => {
     await openDrawer(page)
 
@@ -610,6 +650,88 @@ test.describe('the header over a hero', () => {
 
     await page.locator('[data-header]').hover()
     await expect.poll(() => barBackground(page)).not.toBe('rgba(0, 0, 0, 0)')
+  })
+
+  const CLEAR = 'rgba(0, 0, 0, 0)'
+
+  test('is transparent again once a click on the logo is over, and opaque for the keyboard', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP)
+    await page.goto('/en/search')
+    await page.locator('[data-logo]').click()
+    await expect(page).toHaveURL(/\/en$/)
+    await expect(page.locator('[data-header-overlay]').first()).toBeVisible()
+    await page.mouse.move(NEUTRAL.x, NEUTRAL.y)
+    // The bar outlives the page, so the logo still has the focus.
+    await expect(page.locator('[data-logo]')).toBeFocused()
+    await expect.poll(() => barBackground(page)).toBe(CLEAR)
+
+    await page.keyboard.press('Tab')
+    await expect(page.locator('[data-header] :focus-visible')).toHaveCount(1)
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR)
+  })
+
+  test('is opaque while a control of the bar is open, and transparent once it is closed', async ({
+    context,
+    page,
+  }) => {
+    const auth = new AuthFixtures()
+    try {
+      await auth.signIn(context, await auth.createUser())
+      await page.setViewportSize(DESKTOP)
+      await page.goto('/en')
+      const bar = page.locator('[data-header]')
+      for (const control of [
+        bar.locator('button[data-nav-control]').first(),
+        bar.getByRole('button', { name: 'Search', exact: true }),
+        bar.getByRole('button', { name: /^Language/ }),
+        bar.getByRole('button', { name: 'Theme' }),
+        bar.getByRole('button', { name: /^Your account/ }),
+      ]) {
+        const name = await control.innerText()
+        // By the attribute: an open palette hides the bar from the roles.
+        const button = (await control.elementHandle())!
+        const isOpen = async () =>
+          (await button.getAttribute('aria-expanded')) === 'true'
+        // Clicked again only while closed: see `openDrawer`.
+        await expect(async () => {
+          if (!(await isOpen())) await button.click({ timeout: 1_000 })
+          expect(await isOpen(), name).toBe(true)
+        }).toPass({ timeout: 15_000 })
+        await page.mouse.move(NEUTRAL.x, NEUTRAL.y)
+        await expect.poll(() => barBackground(page), name).not.toBe(CLEAR)
+
+        await page.mouse.click(NEUTRAL.x, NEUTRAL.y)
+        await expect.poll(isOpen, name).toBe(false)
+        await expect.poll(() => barBackground(page), name).toBe(CLEAR)
+      }
+
+      // Closed by its own button, which keeps the focus but not its ground.
+      const section = bar.locator('button[data-nav-control]').first()
+      await section.click()
+      await expect(section).toHaveAttribute('aria-expanded', 'true')
+      await section.click()
+      await expect(section).toHaveAttribute('aria-expanded', 'false')
+      await page.mouse.move(NEUTRAL.x, NEUTRAL.y)
+      await expect(section).toBeFocused()
+      await expect.poll(() => barBackground(page)).toBe(CLEAR)
+      await expect(section).toHaveCSS('background-color', CLEAR)
+    } finally {
+      await auth.cleanup()
+    }
+  })
+
+  test('is opaque on a phone while the drawer is open', async ({ page }) => {
+    await page.setViewportSize(MOBILE)
+    await page.goto('/en')
+    await openDrawer(page)
+    await page.mouse.move(NEUTRAL.x, NEUTRAL.y)
+    await expect.poll(() => barBackground(page)).not.toBe(CLEAR)
+
+    await drawerToggle(page).click()
+    await page.mouse.move(NEUTRAL.x, NEUTRAL.y)
+    await expect.poll(() => barBackground(page)).toBe(CLEAR)
   })
 
   test('is an ordinary bar over a page without one', async ({ page }) => {
