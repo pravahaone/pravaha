@@ -19,6 +19,7 @@ import { shouldAskPartyNames } from '@pravahaone/payload-reservation/api'
 import {
   buildEventCalendarPath,
   getEventVenue,
+  isWithinRegistrationWindow,
   REGISTRATIONS_PATH,
 } from '@pravahaone/payload-reservation/lib'
 import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
@@ -26,6 +27,8 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import { EventRegistration } from './event-registration'
+import { formatSessionSpan } from './format-session-time'
+import { ClosedRegistration } from './member-registration'
 
 /** The `reservation.event` translator, handed to the helper below. */
 type Translate = Awaited<
@@ -43,20 +46,25 @@ const UNIT_KEYS: Record<string, string> = {
   'per-person-per-session': 'personSession',
 }
 
-/** Returns the price in a line, or nothing for a free event. */
-const priceLine = (
+/**
+ * Returns an event's price as its page words it, or nothing for a free event.
+ * `currency` is the plugin's (`getReservationOptions(payload).currency`), for
+ * a price that names none, `locale` the one amounts are written in
+ * (`getFormattingLocale`), and `t` the `reservation.event` translator.
+ */
+export const formatEventPrice = (
   event: Pick<Event, 'pricing'>,
-  pluginCurrency: string,
+  currency: string,
   locale: string,
   t: Translate,
 ): null | string => {
   const pricing = event.pricing
-  const currency = pricing?.currency ?? pluginCurrency
+  const priceCurrency = pricing?.currency ?? currency
   const unit = UNIT_KEYS[pricing?.unit ?? 'per-person'] ?? 'other'
   switch (pricing?.mode) {
     case 'fixed':
       return t('price.fixed', {
-        amount: formatAmount(pricing.amount ?? 0, currency, locale),
+        amount: formatAmount(pricing.amount ?? 0, priceCurrency, locale),
         unit,
       })
     case 'sliding':
@@ -64,15 +72,15 @@ const priceLine = (
         // A sliding scale with no top is worded as a floor alone.
         maximum:
           typeof pricing.maximum === 'number'
-            ? formatAmount(pricing.maximum, currency, locale)
+            ? formatAmount(pricing.maximum, priceCurrency, locale)
             : 'none',
-        minimum: formatAmount(pricing.minimum ?? 0, currency, locale),
+        minimum: formatAmount(pricing.minimum ?? 0, priceCurrency, locale),
         unit,
       })
     case 'suggested':
       return pricing.amount
         ? t('price.suggested', {
-            amount: formatAmount(pricing.amount, currency, locale),
+            amount: formatAmount(pricing.amount, priceCurrency, locale),
             unit,
           })
         : t('price.chosen')
@@ -147,7 +155,18 @@ export async function EventDetail({
   const ahead = sessions.some(
     (session) => new Date(session.endTime).getTime() > now,
   )
-  const open = !event.cancelled && event.registrationOpen !== false && ahead
+  const open =
+    !event.cancelled && isWithinRegistrationWindow(event, now) && ahead
+  // Registration that opens later, while a session is still ahead.
+  const opensAt =
+    !open &&
+    !event.cancelled &&
+    ahead &&
+    event.registrationOpen !== false &&
+    event.registrationOpensAt &&
+    Date.parse(event.registrationOpensAt) > now
+      ? new Date(event.registrationOpensAt)
+      : null
   // Whether the event counts seats at all: one that never does takes no
   // registrations, so its page does not call it closed.
   const countsSeats = sessions.some(
@@ -158,7 +177,13 @@ export async function EventDetail({
   const ownLine = 'noRegistration' as Parameters<typeof t.has>[0]
   const noRegistration =
     !countsSeats && ahead && t.has(ownLine) ? t(ownLine) : null
-  const price = priceLine(
+  const closedLine = countsSeats ? t('closed') : noRegistration
+  const closed = closedLine ? (
+    <span className="text-sm text-muted-foreground">{closedLine}</span>
+  ) : null
+  const registrationsHref = `/${locale}${REGISTRATIONS_PATH}`
+  const accountHref = `${registrationsHref}?event=${encodeURIComponent(String(event.id))}`
+  const price = formatEventPrice(
     event,
     currency,
     getFormattingLocale(locale, country),
@@ -223,14 +248,7 @@ export async function EventDetail({
               >
                 <span>
                   {session.label ? `${session.label}: ` : ''}
-                  {format.dateTimeRange(
-                    new Date(session.startTime),
-                    new Date(session.endTime),
-                    buildDateTimeFormatOptions(
-                      { dateStyle: 'full', timeStyle: 'short' },
-                      timeZone,
-                    ),
-                  )}
+                  {formatSessionSpan(session, format, timeZone, 'full')}
                   {session.place ? ` · ${session.place}` : ''}
                 </span>
                 {left !== undefined && (
@@ -245,6 +263,11 @@ export async function EventDetail({
         {event.attendance === 'whole-event' && sessions.length > 1 && (
           <p className="mt-2 text-sm text-muted-foreground">
             {t('wholeEvent')}
+          </p>
+        )}
+        {event.attendance === 'one-session' && sessions.length > 1 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            {t('oneSession')}
           </p>
         )}
         {price && <p className="mt-2 text-sm text-muted-foreground">{price}</p>}
@@ -277,11 +300,12 @@ export async function EventDetail({
             </span>
           ) : open ? (
             <EventRegistration
-              accountHref={`/${locale}${REGISTRATIONS_PATH}?event=${encodeURIComponent(String(event.id))}`}
+              accountHref={accountHref}
               currency={currency}
               eventId={event.id}
               genders={genders}
               lodging={{
+                lastNight: event.lodging?.lastNight,
                 nights: event.lodging?.nights,
                 offer: event.lodging?.offer ?? 'none',
                 pricing: event.lodging?.pricing,
@@ -299,7 +323,7 @@ export async function EventDetail({
                 .map((session) => ({
                   endTime: session.endTime,
                   id: session.id ?? '',
-                  label: `${session.label ? `${session.label}: ` : ''}${format.dateTimeRange(new Date(session.startTime), new Date(session.endTime), buildDateTimeFormatOptions({ dateStyle: 'medium', timeStyle: 'short' }, timeZone))}`,
+                  label: `${session.label ? `${session.label}: ` : ''}${formatSessionSpan(session, format, timeZone)}`,
                   startTime: session.startTime,
                 }))}
               timezone={timeZone}
@@ -314,14 +338,32 @@ export async function EventDetail({
                   : null
               }
               wholeEvent={event.attendance === 'whole-event'}
+              oneSession={event.attendance === 'one-session'}
+              registrationsHref={registrationsHref}
             />
-          ) : countsSeats ? (
-            <span className="text-sm text-muted-foreground">{t('closed')}</span>
-          ) : noRegistration ? (
+          ) : opensAt ? (
             <span className="text-sm text-muted-foreground">
-              {noRegistration}
+              {t('opensOn', {
+                date: format.dateTime(
+                  opensAt,
+                  buildDateTimeFormatOptions(
+                    { dateStyle: 'long', timeStyle: 'short' },
+                    timeZone,
+                  ),
+                ),
+              })}
             </span>
-          ) : null}
+          ) : ahead ? (
+            <ClosedRegistration
+              accountHref={accountHref}
+              eventId={event.id}
+              registrationsHref={registrationsHref}
+            >
+              {closed}
+            </ClosedRegistration>
+          ) : (
+            closed
+          )}
         </div>
       </Section>
 

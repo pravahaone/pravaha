@@ -394,4 +394,27 @@ describe('the reminder to subscribers who have not registered', () => {
     await remind(job!.id)
     expect(await getIssues(walk.id)).toHaveLength(0)
   })
+
+  it('waits for registration to open, where that is later than its days before', async () => {
+    const topic = await tag('opens')
+    const opensAt = new Date(Date.now() + 8 * DAY_MS).toISOString()
+    const retreat = await event('retreat', topic.id, 10, {
+      newsletter: { remindDaysBefore: 3 },
+      registrationOpensAt: opensAt,
+    })
+    const [queued] = await getReminderJobs(retreat.id)
+    expect(new Date(queued!.waitUntil as string).toISOString()).toBe(opensAt)
+  })
+
+  it('is not sent once registration has closed', async () => {
+    const topic = await tag('closed')
+    await subscribe('closed', topic.id)
+    const talk = await event('closing-talk', topic.id, 2, {
+      newsletter: { remindDaysBefore: 3, sendOnPublish: false },
+      registrationClosesAt: new Date(Date.now() - 60_000).toISOString(),
+    })
+    const [job] = await getReminderJobs(talk.id)
+    await remind(job!.id)
+    expect(await getIssues(talk.id)).toHaveLength(0)
+  })
 })

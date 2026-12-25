@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server'
+
 import { getDayInZone } from '@pravahaone/core/lib'
 
 import { CMSLink } from '../../link'
@@ -39,6 +41,7 @@ export async function ScheduleView({
   locale,
 }: ListingViewProps) {
   const format = await getSiteFormatter(locale, country)
+  const words = await getTranslations({ locale, namespace: 'content.listing' })
   const now = new Date().toISOString()
   return (
     <ol className="flex flex-col gap-6">
@@ -65,7 +68,11 @@ export async function ScheduleView({
                 >
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
-                      <ScheduleTimes format={format} item={item} />
+                      <ScheduleTimes
+                        allDay={words('allDay')}
+                        format={format}
+                        item={item}
+                      />
                     </span>
                   )}
                   <span className="flex flex-col">

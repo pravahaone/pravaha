@@ -25,15 +25,17 @@ An event is one document in the `events`
 many days or slots it runs. Each day or slot is a row of `sessions`, with
 its own start, end and capacity in people. Events have
 [drafts](https://payloadcms.com/docs/versions/drafts), and the public reads
-only what is published. Staff with `reservation.manageEvents` create and
-change events.
+only what is published. A draft may be published on a day set ahead, as
+pages and posts are; Payload runs that publish as the person who set it.
+Staff with `reservation.manageEvents` create and change events.
 
 | Field                       | What it sets                                                                                                                                         |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `location`, `venue`         | Where it is held. With both, it is held at the venue and the location is named as its organizer                                                      |
-| `sessions`                  | One row per day or slot: `startTime`, `endTime`, `capacity`, and a `place` when it is held somewhere other than the event's location                 |
-| `attendance`                | `whole-event`: a registration takes every session. `any-sessions`: the guest picks                                                                   |
+| `sessions`                  | One row per day or slot: `startTime` and `endTime`, or `allDay` and its days, `capacity`, and a `place` when it is held somewhere other than the event's location                 |
+| `attendance`                | `whole-event`: a registration takes every session. `any-sessions`: the guest picks. `one-session`: the guest picks exactly one; a registration that already holds more keeps them until its sessions are changed. Staff who may go over capacity may give a registration more: in its change action they tick "Give more than one session" and give a reason |
 | `registrationOpen`                  | Whether the event takes registrations. On by default. Turning it on asks a capacity of every session                                                 |
+| `registrationOpensAt`, `registrationClosesAt` | Optional times between which registration is open, while `registrationOpen` is on. Before the first, the page says when registration opens |
 | `selfServiceDeadlineHours`  | The event's own self-service deadline                                                                                                                |
 | `reminderHoursBefore`       | The event's own reminder time, such as 24 for a day before                                                                                           |
 | `largestParty`              | The event's own party limit                                                                                                                          |
@@ -52,6 +54,18 @@ time typed is kept on the location's clock, wherever the staff member's
 computer is. Every save keeps the span
 of the sessions in the event's own `startTime` and `endTime`.
 
+To make a session one or more whole days, with no hours, such as a festival or
+a holiday, turn on **All day** (`allDay`) and give its **First day** and **Last
+day** (`firstDay`, `lastDay`). Without a last day it is one day. The days are
+calendar days with no time zone, so they stay the same wherever the event and
+the reader are, and the event's page, its emails and its calendar file show
+them without hours. A session entered as 00:00 to 23:59 stays as it is: turn on
+**All day** to change it.
+
+An all-day session begins with its first day and ends with its last on the
+location's clock, and the reminder, the deadline for changes and the check-in
+window count from there.
+
 A capacity cannot be cleared while a registration holds or waits for a
 place in that session. An event with registrations cannot be deleted. The
 refusal says how many there are: call it off instead.
@@ -59,7 +73,8 @@ refusal says how many there are: call it off instead.
 ## How a registration gets a place
 
 Registration is open while the event is published, `registrationOpen` is on, and
-the event is not over. The guest names the sessions and their party, and
+the event is not over, between `registrationOpensAt` and `registrationClosesAt`
+where they are set. The guest names the sessions and their party, and
 under `whole-event` attendance every session. While it is closed the page
 says so, and offers no bed with a registration. An event with
 `registrationOpen` off and no capacity on any session says nothing about
@@ -182,6 +197,10 @@ fits is confirmed. A member's change that does not fit is refused, rather
 than leaving part of the party waitlisted. A party already past the limit
 keeps its size, and only growth is checked.
 
+Once registration has closed, a guest can remove people or sessions, or put
+one person in the place of another, but adds none. A guest can no longer
+choose a session that is over. Staff are bound by neither.
+
 A session or a party row with a check-in cannot be removed until the
 check-in is undone.
 
@@ -279,6 +298,34 @@ to your editors as an ordinary page, as the location module does.
   per session.
 - `EventDetail` in `@pravahaone/next/reservation` is the event's page, with
   the registration form. `EventList` is a list of upcoming events.
+- `EventRegistration`, from the same entry, is the registration form alone,
+  for a site that draws its own event page. It takes
+  `EventRegistrationProps`, built as `EventDetail` builds them: the event's
+  id, its sessions, its lodging, price and waiver, the account page a member
+  is sent to, and the site's genders and age of majority. Give each session
+  its stored `startTime` and `endTime`, and in `label` the line a visitor
+  reads, with the time worded. Give every session of an event attended as a
+  whole, and otherwise only those yet to end. Pass `oneSession` for an event
+  whose `attendance` is `one-session`, so that the form offers one choice.
+  Draw the form only while the event is not canceled, its registration is
+  open and a session has yet to end; `isWithinRegistrationWindow`, from
+  `@pravahaone/payload-reservation/lib`, says whether it is open by its
+  switch and its two times. Pass the event's `lodging.lastNight` with its
+  lodging, so that the form shows the nights the server books. Render it
+  inside the app's providers, as the starter's layout has them.
+  A signed-in member gets a button to the account page, which takes your
+  `className`. One who holds a registration of the event reads "You are
+  registered", or the state it is in, with a link to their registrations,
+  where the ticket is: `registrationsHref`, or the account page you passed,
+  without its query.
+- `ClosedRegistration`, from the same entry, is for your own event page once
+  registration is closed. Give it the event's id, the account page's address
+  and, as children, your own line. A member who holds a registration reads its
+  state with a link to their registrations, where the ticket is. Everyone else
+  reads your line. Draw it inside the app's providers.
+- `getSeatsLeft`, from the same entry, gives the seats left per session id from
+  the event and `getHeldSeats`. `formatEventPrice` gives the line its page names
+  the price in.
 - The listing block lists events on an editor's page, and can narrow them to
   one location.
 

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import Link from 'next/link'
+import { cn } from 'cn'
 import { useLocale, useTranslations } from 'next-intl'
 
 import {
@@ -18,6 +19,7 @@ import {
 import { useStayPricing } from '@pravahaone/payload-reservation/client/react'
 import {
   getEventNights,
+  getStayDayBounds,
   countNights,
   type Pricing,
 } from '@pravahaone/payload-reservation/lib'
@@ -26,12 +28,20 @@ import {
   useFormValues,
   usePravahaForm,
 } from '@pravahaone/ui/components/form/form'
+import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
+import { formatNowInTimezone } from './datetime-local'
+import { MemberRegistration } from './member-registration'
 import { NightsFields } from './nights-fields'
+import { OneSessionChoice } from './one-session-choice'
 import { PartyFields } from './party-fields'
 import { PriceChooser } from './price-chooser'
 
-/** A session the page offers, its time already worded on the event's clock. */
+/**
+ * A session the page offers: its stored `startTime` and `endTime`, which the
+ * nights are counted from, and in `label` the line a visitor reads, with the
+ * time worded on the event's clock.
+ */
 type OfferedSession = {
   endTime: string
   id: string
@@ -41,6 +51,8 @@ type OfferedSession = {
 
 /** The bed an event offers with a registration, as its page has it. */
 type OfferedLodging = {
+  /** Whether the bed covers the night after the last day. */
+  lastNight?: 'after' | 'before' | null
   /** Whether the guest may move the event's own nights. */
   nights?: 'extendable' | 'fixed' | null
   offer: 'none' | 'optional' | 'required'
@@ -70,9 +82,18 @@ type VisitorForm = {
   waiverAccepted: boolean
 }
 
-type RegistrationProps = {
+/**
+ * What `EventRegistration` is given: the event as its page has it, as
+ * `EventDetail` builds them.
+ */
+export type EventRegistrationProps = {
   /** The account page with this event chosen. */
   accountHref: string
+  /**
+   * The page of the member's registrations, where their ticket is;
+   * `accountHref` without its query by default.
+   */
+  registrationsHref?: string
   currency: string
   eventId: number | string
   /** The site's genders in the page's language, asked where a bed is. */
@@ -86,7 +107,10 @@ type RegistrationProps = {
    */
   names: boolean
   pricing: null | Pricing | undefined
-  /** The sessions still open, on the event's clock. */
+  /**
+   * Every session of an event attended as a whole, since the form sends
+   * them all; otherwise only those yet to end.
+   */
   sessions: readonly OfferedSession[]
   /**
    * The zone the event's nights are counted in: its location's, else the
@@ -96,17 +120,22 @@ type RegistrationProps = {
   /** The event's waiver, by its page where it has one; none asks for none. */
   waiver: null | { slug?: null | string; title?: null | string }
   wholeEvent: boolean
+  /** Whether a registration names exactly one session. */
+  oneSession?: boolean
+  /** Added to the button that takes a member to their account page. */
+  className?: string
 }
 
 /**
- * The way to register on an event's page: a member
- * goes to their account page with the event chosen; a visitor registers
+ * The way to register on an event's page: a member goes to their account page
+ * with the event chosen, or reads that they are registered; a visitor
+ * registers
  * here by name and address with their party and a bed where the event
  * offers one, answers the page's challenge, and is sent their ticket. A
  * bed paid online is asked from an account, so an event whose every
  * registration books one sends a visitor to sign in.
  */
-export const EventRegistration = (props: RegistrationProps) => {
+export const EventRegistration = (props: EventRegistrationProps) => {
   const t = useTranslations('reservation.event')
   const { isLoading, user } = useCurrentUser()
   const { lodging } = props
@@ -123,13 +152,27 @@ export const EventRegistration = (props: RegistrationProps) => {
   const bedOnline =
     bedPricing?.mode !== 'free' && bedPricing?.settlement === 'now'
   if (isLoading) return null
-  if (user || (lodging.offer === 'required' && bedOnline)) {
+  const toAccount = (
+    <Link
+      className={cn(buttonVariants(), props.className)}
+      href={props.accountHref}
+    >
+      {t('register')}
+    </Link>
+  )
+  if (user) {
     return (
-      <Link className="text-sm underline" href={props.accountHref}>
-        {t('register')}
-      </Link>
+      <MemberRegistration
+        accountHref={props.accountHref}
+        eventId={props.eventId}
+        registrationsHref={props.registrationsHref}
+        userId={user.id}
+      >
+        {toAccount}
+      </MemberRegistration>
     )
   }
+  if (lodging.offer === 'required' && bedOnline) return toAccount
   return (
     <VisitorRegistration
       {...props}
@@ -153,7 +196,8 @@ const VisitorRegistration = ({
   timezone,
   waiver,
   wholeEvent,
-}: RegistrationProps & { bedPricing: null | Pricing }) => {
+  oneSession,
+}: EventRegistrationProps & { bedPricing: null | Pricing }) => {
   const t = useTranslations('reservation.event')
   const tForm = useTranslations('reservation.registrations.form')
   const tCommon = useTranslations('reservation.common')
@@ -259,10 +303,18 @@ const VisitorRegistration = ({
   })
   const values = useFormValues(form)
   const bed = staysOver(values)
-  const nights = getEventNights(
-    sessions.filter((session) => attended(values).includes(session.id)),
-    timezone,
+  const attendedSessions = sessions.filter((session) =>
+    attended(values).includes(session.id),
   )
+  const nights = getEventNights(attendedSessions, timezone, lodging.lastNight)
+  // The days the server takes for the guest's own dates, for the fields.
+  const bounds = getStayDayBounds({
+    checkIn: values.checkIn,
+    lastNight: lodging.lastNight,
+    sessions: attendedSessions,
+    timeZone: timezone,
+    today: formatNowInTimezone(timezone).slice(0, 10),
+  })
   // A night is a calendar day, shown as the day it names wherever it is read.
   const nightLabel = (day: string) =>
     format.dateTime(new Date(`${day}T00:00:00Z`), {
@@ -324,27 +376,36 @@ const VisitorRegistration = ({
             </legend>
             <form.Field name="sessionIds">
               {(field) =>
-                sessions.map((session) => (
-                  <label
-                    className="flex items-start gap-2 text-sm"
-                    key={session.id}
-                  >
-                    <input
-                      checked={field.state.value.includes(session.id)}
-                      onChange={() =>
-                        field.handleChange(
-                          field.state.value.includes(session.id)
-                            ? field.state.value.filter(
-                                (id) => id !== session.id,
-                              )
-                            : [...field.state.value, session.id],
-                        )
-                      }
-                      type="checkbox"
-                    />
-                    <span>{session.label}</span>
-                  </label>
-                ))
+                oneSession ? (
+                  <OneSessionChoice
+                    label={tForm('sessions')}
+                    onChange={field.handleChange}
+                    sessions={sessions}
+                    value={field.state.value}
+                  />
+                ) : (
+                  sessions.map((session) => (
+                    <label
+                      className="flex items-start gap-2 text-sm"
+                      key={session.id}
+                    >
+                      <input
+                        checked={field.state.value.includes(session.id)}
+                        onChange={() =>
+                          field.handleChange(
+                            field.state.value.includes(session.id)
+                              ? field.state.value.filter(
+                                  (id) => id !== session.id,
+                                )
+                              : [...field.state.value, session.id],
+                          )
+                        }
+                        type="checkbox"
+                      />
+                      <span>{session.label}</span>
+                    </label>
+                  ))
+                )
               }
             </form.Field>
           </fieldset>
@@ -368,6 +429,7 @@ const VisitorRegistration = ({
             )}
             {bed && lodging.nights === 'extendable' ? (
               <NightsFields
+                bounds={bounds}
                 checkIn={values.checkIn}
                 checkOut={values.checkOut}
                 idPrefix="visitor"

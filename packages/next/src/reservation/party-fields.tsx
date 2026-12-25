@@ -56,7 +56,8 @@ export const PartyFields = <Member extends PartyMember>({
   idPrefix: string
   /** The age an adult starts at; 0 where the site draws no line. */
   ageOfMajority: number
-  onAdd: () => void
+  /** Adds an empty row; none where the party may not grow. */
+  onAdd?: () => void
   /** Adds a row for a person the member picked; none offers no one. */
   onPick?: (person: GuestSuggestion) => void
   onRemove: (index: number) => void
@@ -78,9 +79,11 @@ export const PartyFields = <Member extends PartyMember>({
         <span className="text-sm font-medium">
           {t('count', { count: party.length + 1 })}
         </span>
-        <button className="text-sm underline" onClick={onAdd} type="button">
-          {t('add')}
-        </button>
+        {onAdd ? (
+          <button className="text-sm underline" onClick={onAdd} type="button">
+            {t('add')}
+          </button>
+        ) : null}
       </div>
       {hint ? (
         <p className="text-sm text-muted-foreground">{t('hint')}</p>

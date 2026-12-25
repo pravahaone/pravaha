@@ -1,7 +1,6 @@
 import Link from 'next/link'
 import { getTimeZone, getTranslations } from 'next-intl/server'
 
-import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { getSiteFormatter } from '@pravahaone/next/content'
 import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import {
@@ -9,6 +8,8 @@ import {
   getEventVenue,
 } from '@pravahaone/payload-reservation/lib'
 import type { Event } from '@pravahaone/payload-reservation/types'
+
+import { formatSessionStart } from './format-session-time'
 
 /** Upcoming events, soonest first, each linking to its page. */
 export async function EventList({
@@ -53,15 +54,12 @@ export async function EventList({
             <span className="text-sm text-muted-foreground">
               {start
                 ? // On the venue's clock, named, wherever the page is rendered.
-                  format.dateTime(
-                    new Date(start),
-                    buildDateTimeFormatOptions(
-                      {
-                        dateStyle: 'medium',
-                        timeStyle: 'short',
-                      },
-                      getLocationTimezone(location) ?? siteZone,
-                    ),
+                  formatSessionStart(
+                    event.sessions?.find(
+                      (session) => session.startTime === start,
+                    ) ?? { startTime: start },
+                    format,
+                    getLocationTimezone(location) ?? siteZone,
                   )
                 : ''}
               {heldAt ? ` · ${heldAt}` : ''}

@@ -43,6 +43,7 @@ import {
   type CheckInPayment,
 } from './check-in-payment-form'
 import { formatSessionName } from './format-session-name'
+import { formatSessionStart } from './format-session-time'
 
 // On the venue's clock (the event's location's zone), whatever the phone's.
 const timeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
@@ -299,11 +300,7 @@ export function CheckInScreen({
       >
         <legend className="px-1 text-sm font-medium">
           {session.label ? `${session.label}: ` : ''}
-          {dateTimeLabel(
-            session.startTime,
-            format,
-            registration.event.timezone,
-          )}
+          {formatSessionStart(session, format, registration.event.timezone)}
         </legend>
         <ul className="flex flex-col gap-2 text-sm">
           {registration.attendees.map((attendee) => {

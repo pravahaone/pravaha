@@ -29,4 +29,17 @@ describe("an event page's places left", () => {
       ).size,
     ).toBe(0)
   })
+
+  it('are not counted once registration has closed', () => {
+    const closesAt = '2026-12-31T00:00:00.000Z'
+    const event = {
+      registrationClosesAt: closesAt,
+      registrationOpen: true,
+      sessions: [session('a', 10)],
+    } as never
+    expect([
+      ...getSeatsLeft(event, new Map(), Date.parse(closesAt) - 1),
+    ]).toEqual([['a', 10]])
+    expect(getSeatsLeft(event, new Map(), Date.parse(closesAt)).size).toBe(0)
+  })
 })

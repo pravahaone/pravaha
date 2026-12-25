@@ -36,7 +36,11 @@ export async function AgendaView({
                 >
                   {item.schedule && (
                     <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
-                      <ScheduleTimes format={format} item={item} />
+                      <ScheduleTimes
+                        allDay={t('allDay')}
+                        format={format}
+                        item={item}
+                      />
                     </span>
                   )}
                   {item.href ? (

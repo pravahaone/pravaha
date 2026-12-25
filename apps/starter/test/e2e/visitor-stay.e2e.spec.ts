@@ -175,6 +175,112 @@ test.describe('a visitor’s stay by its link', () => {
       .toBe(true)
   })
 
+  test('is booked on the guest’s own dates, which the fields hold to the days a stay may take', async ({
+    page,
+  }) => {
+    await stubTurnstile(page)
+    const payload = await getPayloadClient()
+    const stamp = Date.now().toString(36)
+    // Well clear of the other cases' nights: the house has one room.
+    const start = new Date(Date.now() + 60 * 86_400_000)
+    start.setUTCHours(15, 0, 0, 0)
+    const session = (days: number) => ({
+      capacity: 10,
+      endTime: new Date(
+        start.getTime() + days * 86_400_000 + 3 * 3_600_000,
+      ).toISOString(),
+      startTime: new Date(start.getTime() + days * 86_400_000).toISOString(),
+    })
+    const event = await payload.create({
+      collection: 'events',
+      data: {
+        _status: 'published',
+        attendance: 'whole-event',
+        location: houseId,
+        lodging: {
+          nights: 'extendable',
+          offer: 'optional',
+          stayTypes: [stayTypeId],
+        },
+        sessions: [session(0), session(1)],
+        slug: `weekend-${stamp}`,
+        title: `Weekend ${stamp}`,
+        waiver: waiverId,
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('events', event.id)
+
+    const email = `own-dates-${stamp}@example.test`
+    await page.goto(`/en/events/weekend-${stamp}`)
+    await page.getByLabel('Your name').fill('Dana Dates')
+    await page.getByLabel('Email address').fill(email)
+    await page.getByRole('checkbox', { name: /^I need a bed/ }).check()
+    const checkIn = page.getByLabel('Check-in')
+    const checkOut = page.getByLabel('Check-out')
+    // The fields open on the event's own nights: its two days and the next.
+    const first = await checkIn.inputValue()
+    const day = (offset: number) =>
+      new Date(Date.parse(`${first}T00:00:00Z`) + offset * 86_400_000)
+        .toISOString()
+        .slice(0, 10)
+    await expect(checkOut).toHaveValue(day(2))
+    // Arrival: not after the day of the last session, and not in the past.
+    await expect(checkIn).toHaveAttribute('max', day(1))
+    expect(
+      Date.parse(`${(await checkIn.getAttribute('min')) ?? ''}T00:00:00Z`),
+    ).toBeLessThan(Date.parse(`${first}T00:00:00Z`))
+    // Departure: after the arrival, and no more than the longest stay on.
+    await expect(checkOut).toHaveAttribute('min', day(1))
+    await expect(checkOut).toHaveAttribute('max', day(30))
+
+    // Two days early, and gone before the second night.
+    await checkIn.fill(day(-2))
+    // The departure now only has to reach the first session's day.
+    await expect(checkOut).toHaveAttribute('min', day(0))
+    await checkOut.fill(day(1))
+    await page.getByRole('checkbox', { name: /^I accept/ }).check()
+    await page.getByRole('button', { name: 'Register' }).click()
+    await expect(
+      page.locator('[data-slot="alert-description"]').filter({
+        hasText: `We sent the details to ${email}`,
+      }),
+    ).toBeVisible()
+
+    const placed = await payload.find({
+      collection: 'registrations',
+      depth: 0,
+      overrideAccess: true,
+      where: { 'guest.email': { equals: email } },
+    })
+    const registration = placed.docs[0]!
+    fixtures.track('registrations', registration.id)
+    const stayId =
+      typeof registration.reservation === 'object'
+        ? registration.reservation?.id
+        : registration.reservation
+    expect(stayId).toBeTruthy()
+    fixtures.track('reservations', stayId!)
+    const snapshots = await payload.find({
+      collection: 'waiver-snapshots',
+      depth: 0,
+      limit: 5,
+      overrideAccess: true,
+      where: { event: { equals: event.id } },
+    })
+    for (const snapshot of snapshots.docs) {
+      fixtures.track('waiver-snapshots', snapshot.id)
+    }
+    // Three nights, at the stay type's price for the party by the night.
+    const stay = await payload.findByID({
+      collection: 'reservations',
+      depth: 0,
+      id: stayId!,
+      overrideAccess: true,
+    })
+    expect(stay.payment?.amountAgreed).toBe(3 * 4000)
+  })
+
   test('opens from its mail with no session, and cancels', async ({ page }) => {
     const email = `visitor-stay-${Date.now().toString(36)}@example.test`
     const start = new Date(Date.now() + 30 * 86_400_000)

@@ -15,6 +15,7 @@ import {
   buildEventMail,
   getEventRegistrants,
 } from '@pravahaone/payload-reservation/email'
+import { isWithinRegistrationWindow } from '@pravahaone/payload-reservation/lib'
 import { RESERVATION_PERMISSIONS } from '@pravahaone/payload-reservation/roles'
 import {
   SCHEDULE_ISSUE_TASK,
@@ -84,15 +85,18 @@ type EventDoc = {
     remindDaysBefore?: null | number
     visibility?: null | string
   } | null
+  registrationClosesAt?: null | string
   registrationOpen?: boolean | null
+  registrationOpensAt?: null | string
   startTime?: null | string
 }
 
 /**
  * Queues the reminder of a published event that asks for one, at its days
- * before the start, or now where that has passed. One job per event: a
- * later save supersedes the pending one, so a moved event or a changed
- * setting is reminded once, at the new time.
+ * before the start, or now where that has passed, and not before its
+ * `registrationOpensAt`. One job per event: a later save supersedes the
+ * pending one, so a moved event or a changed setting is reminded once, at
+ * the new time.
  */
 const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
   doc,
@@ -107,7 +111,11 @@ const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
     req,
     task: REMIND_SUBSCRIBERS_TASK,
     waitUntil: new Date(
-      Math.max(Date.now(), new Date(doc.startTime).getTime() - days * DAY_MS),
+      Math.max(
+        Date.now(),
+        new Date(doc.startTime).getTime() - days * DAY_MS,
+        doc.registrationOpensAt ? Date.parse(doc.registrationOpensAt) : 0,
+      ),
     ),
   } as never)
   return doc
@@ -117,8 +125,8 @@ const queueReminder: CollectionAfterChangeHook<EventDoc> = async ({
  * Runs the reminder job: queues the event's second send to its tags'
  * subscribers, less everyone who holds a registration that is not
  * canceled. Skipped for an event that is no longer published, is
- * canceled, has started, takes no registrations, shows on the web only or
- * asks for no reminder.
+ * canceled, has started, takes no registrations at that time, shows on the
+ * web only or asks for no reminder.
  */
 const remindSubscribers = async (
   payload: Payload,
@@ -137,7 +145,7 @@ const remindSubscribers = async (
   if (
     event?._status !== 'published' ||
     event.cancelled ||
-    event.registrationOpen === false ||
+    !isWithinRegistrationWindow(event, Date.now()) ||
     event.newsletter?.visibility === 'web' ||
     !event.newsletter?.remindDaysBefore ||
     !event.startTime ||

@@ -62,8 +62,8 @@ const draw = async (event: OpenEvent): Promise<string> => {
   return new Response(prelude).text()
 }
 
-/** The `min` or `max` of the date input `id`. */
-const bound = (html: string, id: string, attribute: 'max' | 'min') =>
+/** An attribute of the date input `id`. */
+const bound = (html: string, id: string, attribute: 'max' | 'min' | 'value') =>
   new RegExp(`<input[^>]*id="${id}"[^>]*>`)
     .exec(html)?.[0]
     .match(new RegExp(`${attribute}="([^"]*)"`))?.[1]
@@ -105,10 +105,10 @@ describe("the member's registration form", () => {
         {},
         zone,
       )
-      expect(bound(html, 'registration-check-in', 'max')).toBe(
+      expect(bound(html, 'registration-check-in', 'value')).toBe(
         getDayInZone(server.checkIn, zone),
       )
-      expect(bound(html, 'registration-check-out', 'min')).toBe(
+      expect(bound(html, 'registration-check-out', 'value')).toBe(
         getDayInZone(server.checkOut, zone),
       )
     },
@@ -117,7 +117,52 @@ describe("the member's registration form", () => {
   it('offers the night of an evening session’s own day', async () => {
     const html = await draw(retreat())
     expect(html).toContain('Jan 8, 2027')
+    expect(bound(html, 'registration-check-in', 'value')).toBe('2027-01-08')
+    expect(bound(html, 'registration-check-out', 'value')).toBe('2027-01-09')
+  })
+
+  it('offers no session that is over, except of an event attended as a whole', async () => {
+    const event = {
+      attendance: 'any-sessions',
+      id: 1,
+      sessions: [
+        {
+          capacity: null,
+          endTime: '2020-01-09T04:00:00.000Z',
+          id: 's1',
+          label: 'Over',
+          startTime: '2020-01-09T02:00:00.000Z',
+        },
+        {
+          capacity: null,
+          endTime: '2099-01-09T04:00:00.000Z',
+          id: 's2',
+          label: 'Ahead',
+          startTime: '2099-01-09T02:00:00.000Z',
+        },
+      ],
+      title: 'Talks',
+    } satisfies OpenEvent
+    const some = await draw(event)
+    expect(some).toContain('Ahead: ')
+    expect(some).not.toContain('Over: ')
+    expect(await draw({ ...event, attendance: 'one-session' })).not.toContain(
+      'Over: ',
+    )
+    expect(await draw({ ...event, attendance: 'whole-event' })).toContain(
+      'Over: ',
+    )
+  })
+
+  it('offers in each date field only the days the server takes', async () => {
+    const html = await draw(retreat())
+    // Arrival: from today to the day of the last session.
+    expect(bound(html, 'registration-check-in', 'min')).toBe(
+      getDayInZone(new Date().toISOString(), SITE_ZONE),
+    )
     expect(bound(html, 'registration-check-in', 'max')).toBe('2027-01-08')
+    // Departure: after the arrival, and no more than the longest stay on.
     expect(bound(html, 'registration-check-out', 'min')).toBe('2027-01-09')
+    expect(bound(html, 'registration-check-out', 'max')).toBe('2027-02-07')
   })
 })

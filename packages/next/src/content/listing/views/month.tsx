@@ -85,7 +85,11 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
                       )}
                       {item.schedule && (
                         <span className="text-sm text-muted-foreground">
-                          <ScheduleTimes format={formatter} item={item} />
+                          <ScheduleTimes
+                            allDay={t('allDay')}
+                            format={formatter}
+                            item={item}
+                          />
                         </span>
                       )}
                     </li>
@@ -122,7 +126,11 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
                   )}
                   {item.schedule && (
                     <span className="text-sm text-muted-foreground">
-                      <ScheduleTimes format={formatter} item={item} />
+                      <ScheduleTimes
+                        allDay={t('allDay')}
+                        format={formatter}
+                        item={item}
+                      />
                     </span>
                   )}
                 </li>

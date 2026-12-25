@@ -7,11 +7,7 @@ import { useTranslations } from 'next-intl'
 
 import { buildDateTimeFormatOptions } from '@pravahaone/core/lib'
 import { useRefusalMessage } from '@pravahaone/core/react'
-import {
-  useFormattingLocale,
-  useSiteFormatter,
-  type SiteFormatter,
-} from '@pravahaone/next/content'
+import { useFormattingLocale, useSiteFormatter } from '@pravahaone/next/content'
 import { formatAmount } from '@pravahaone/payload-payment/lib'
 import { PROFILE_FIELD_REFUSALS } from '@pravahaone/payload-profile/lib'
 import {
@@ -37,25 +33,13 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 import { Button } from '@pravahaone/ui/components/ui/button'
 
+import { formatSessionStart } from './format-session-time'
 import { PrintButton } from './print-button'
 import { TicketScanner } from './ticket-scanner'
 import { TicketSheet } from './ticket-sheet'
 
 const normalizeCode = (typed: string) =>
   typed.replace(/[\s-]/g, '').toUpperCase()
-
-/** Returns a session's start on the venue's clock, whatever the phone's. */
-const dateTimeLabel = (iso: string, format: SiteFormatter, timeZone: string) =>
-  format.dateTime(
-    new Date(iso),
-    buildDateTimeFormatOptions(
-      {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      },
-      timeZone,
-    ),
-  )
 
 type WalkInRow = { ageGroup: 'adult' | 'minor'; name: string }
 
@@ -287,7 +271,7 @@ export function CheckInList({
             <li key={session.id}>
               <span className="font-medium">
                 {session.label ||
-                  dateTimeLabel(session.startTime, format, event.timezone)}
+                  formatSessionStart(session, format, event.timezone)}
               </span>
               : {t('inOfExpected', { checkedIn, expected })} (
               {t('adultsAndMinors', { adults, minors })})
@@ -383,7 +367,7 @@ export function CheckInList({
                 {event.sessions.map((session) => (
                   <th className="py-1 pe-3 text-start" key={session.id}>
                     {session.label ||
-                      dateTimeLabel(session.startTime, format, event.timezone)}
+                      formatSessionStart(session, format, event.timezone)}
                   </th>
                 ))}
               </tr>
@@ -569,11 +553,7 @@ export function CheckInList({
                           type="checkbox"
                         />
                         {session.label ||
-                          dateTimeLabel(
-                            session.startTime,
-                            format,
-                            event.timezone,
-                          )}
+                          formatSessionStart(session, format, event.timezone)}
                       </label>
                     ))}
                   </fieldset>

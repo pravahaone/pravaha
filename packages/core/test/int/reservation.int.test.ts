@@ -306,6 +306,7 @@ describe('reservationPlugin() under pravaha()', () => {
     )
     const listed = getListableEntry(payload.config, 'events')
     expect(listed?.fields.schedule).toEqual({
+      allDay: 'allDay',
       end: 'endTime',
       start: 'startTime',
     })

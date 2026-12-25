@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation } from '@tanstack/react-query'
 import { useTimeZone, useTranslations } from 'next-intl'
 
-import { buildDateTimeFormatOptions, getId } from '@pravahaone/core/lib'
+import { getId } from '@pravahaone/core/lib'
 import {
   getFormErrorMessage,
   FormRefusal,
@@ -38,7 +38,9 @@ import {
   isAwaitingVouch,
   CANCELLABLE_STATUSES,
   getEventNights,
+  getStayDayBounds,
   hasNamesOnFile,
+  hasRegistrationClosed,
   countNights,
   getPaymentTiming,
   SEAT_HOLDING_STATUSES,
@@ -53,10 +55,14 @@ import {
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 
 import { CancelConfirm } from './cancel-confirm'
+import { formatNowInTimezone } from './datetime-local'
 import { EditRegistrationPartyDialog } from './edit-registration-party-dialog'
+import { formatRegistrationStatus } from './format-registration-status'
+import { formatSessionSpan, formatSessionStart } from './format-session-time'
 import { DeclaredMethodField, OfflinePayment } from './how-to-pay'
 import { LinkedBookings } from './linked-bookings'
 import { NightsFields } from './nights-fields'
+import { OneSessionChoice } from './one-session-choice'
 import { PartyFields, buildPartyMember } from './party-fields'
 import { PayNowButton } from './pay-now-button'
 import {
@@ -130,23 +136,6 @@ const stayLabel = (
     : t('stay.followsConfirmation')
 }
 
-const STATUS_KEYS = {
-  attended: 'status.attended',
-  cancelled: 'status.cancelled',
-  confirmed: 'status.confirmed',
-  pending: 'status.pending',
-  waitlisted: 'status.waitlisted',
-} as const satisfies Record<string, string>
-
-/**
- * Returns a registration's status in the visitor's language; a value the
- * list does not know is shown as stored.
- */
-const statusLabel = (status: string, t: Translate): string =>
-  status in STATUS_KEYS
-    ? t(STATUS_KEYS[status as keyof typeof STATUS_KEYS])
-    : status
-
 const CHECKOUT_NOTICE_KEYS = {
   cancelled: 'checkout.cancelled',
   paid: 'checkout.paid',
@@ -216,18 +205,11 @@ const RegistrationsContent = ({
   const formatAs = useFormattingLocale()
   // In the visitor's language, on the place's clock with its zone named:
   // the London traveler reads a Nairobi event in Nairobi's time.
-  const SHOWN = { dateStyle: 'medium', timeStyle: 'short' } as const
-  const dateLabel = (iso: string, place: unknown) =>
-    format.dateTime(
-      new Date(iso),
-      buildDateTimeFormatOptions(SHOWN, getLocationTimezone(place) ?? siteZone),
-    )
-  const spanLabel = (start: string, end: string, place: unknown) =>
-    format.dateTimeRange(
-      new Date(start),
-      new Date(end),
-      buildDateTimeFormatOptions(SHOWN, getLocationTimezone(place) ?? siteZone),
-    )
+  const spanLabel = (
+    session: Parameters<typeof formatSessionSpan>[0],
+    place: unknown,
+  ) =>
+    formatSessionSpan(session, format, getLocationTimezone(place) ?? siteZone)
   // A night is a calendar day, shown as the day it names wherever it is read.
   const nightLabel = (day: string) =>
     format.dateTime(new Date(`${day}T00:00:00Z`), {
@@ -252,6 +234,7 @@ const RegistrationsContent = ({
       : null,
   )
   const instructions = usePaymentInstructions({ locale, purpose: 'bookings' })
+  const [now] = useState(() => Date.now())
 
   /**
    * Returns what a registration's values come to: the event chosen; the
@@ -387,12 +370,30 @@ const RegistrationsContent = ({
   const waiverTitle = waiver?.title
   // The event's own nights, on the clock the server counts them on: the
   // location's, else the site's.
-  const nights = getEventNights(
-    (selectedEvent?.sessions ?? []).filter((session) =>
-      attendedSessionIds.includes(session.id),
-    ),
-    getLocationTimezone(selectedEvent?.location) ?? siteZone,
+  const attendedSessions = (selectedEvent?.sessions ?? []).filter((session) =>
+    attendedSessionIds.includes(session.id),
   )
+  // A session that is over is not offered; an event attended as a whole takes it
+  // with the rest.
+  const offeredSessions = (selectedEvent?.sessions ?? []).filter(
+    (session) =>
+      selectedEvent?.attendance === 'whole-event' ||
+      Date.parse(session.endTime) > now,
+  )
+  const nightsZone = getLocationTimezone(selectedEvent?.location) ?? siteZone
+  const nights = getEventNights(
+    attendedSessions,
+    nightsZone,
+    selectedEvent?.lodging?.lastNight,
+  )
+  // The days the server takes for the guest's own dates, for the fields.
+  const bounds = getStayDayBounds({
+    checkIn: values.checkIn,
+    lastNight: selectedEvent?.lodging?.lastNight,
+    sessions: attendedSessions,
+    timeZone: nightsZone,
+    today: formatNowInTimezone(nightsZone).slice(0, 10),
+  })
   const nightCount = nights.checkIn
     ? countNights(
         values.checkIn || nights.checkIn,
@@ -478,44 +479,54 @@ const RegistrationsContent = ({
                   <legend className="mb-2 text-sm font-medium">
                     {t('form.sessions')}
                   </legend>
-                  {selectedEvent.sessions.length === 0 ? (
+                  {offeredSessions.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
                       {t('form.noSessions')}
                     </p>
                   ) : (
                     <form.Field name="sessionIds">
                       {(field) =>
-                        selectedEvent.sessions.map((session) => (
-                          <label
-                            className="flex items-start gap-2 text-sm"
-                            key={session.id}
-                          >
-                            <input
-                              checked={attendedSessionIds.includes(session.id)}
-                              disabled={
-                                selectedEvent.attendance === 'whole-event'
-                              }
-                              onChange={() =>
-                                field.handleChange(
-                                  field.state.value.includes(session.id)
-                                    ? field.state.value.filter(
-                                        (id) => id !== session.id,
-                                      )
-                                    : [...field.state.value, session.id],
-                                )
-                              }
-                              type="checkbox"
-                            />
-                            <span>
-                              {session.label ? `${session.label}: ` : ''}
-                              {spanLabel(
-                                session.startTime,
-                                session.endTime,
-                                selectedEvent.location,
-                              )}
-                            </span>
-                          </label>
-                        ))
+                        selectedEvent.attendance === 'one-session' ? (
+                          <OneSessionChoice
+                            label={t('form.sessions')}
+                            onChange={field.handleChange}
+                            sessions={offeredSessions.map((session) => ({
+                              id: session.id,
+                              label: `${session.label ? `${session.label}: ` : ''}${spanLabel(session, selectedEvent.location)}`,
+                            }))}
+                            value={field.state.value}
+                          />
+                        ) : (
+                          offeredSessions.map((session) => (
+                            <label
+                              className="flex items-start gap-2 text-sm"
+                              key={session.id}
+                            >
+                              <input
+                                checked={attendedSessionIds.includes(
+                                  session.id,
+                                )}
+                                disabled={
+                                  selectedEvent.attendance === 'whole-event'
+                                }
+                                onChange={() =>
+                                  field.handleChange(
+                                    field.state.value.includes(session.id)
+                                      ? field.state.value.filter(
+                                          (id) => id !== session.id,
+                                        )
+                                      : [...field.state.value, session.id],
+                                  )
+                                }
+                                type="checkbox"
+                              />
+                              <span>
+                                {session.label ? `${session.label}: ` : ''}
+                                {spanLabel(session, selectedEvent.location)}
+                              </span>
+                            </label>
+                          ))
+                        )
                       }
                     </form.Field>
                   )}
@@ -543,6 +554,7 @@ const RegistrationsContent = ({
                   {lodgingAsked ? (
                     selectedEvent.lodging?.nights === 'extendable' ? (
                       <NightsFields
+                        bounds={bounds}
                         checkIn={values.checkIn}
                         checkOut={values.checkOut}
                         idPrefix="registration"
@@ -733,9 +745,14 @@ const RegistrationsContent = ({
                     </span>
                     <span className="text-muted-foreground">
                       {' · '}
-                      {dateLabel(
-                        registration.startTime,
-                        registration.event?.location,
+                      {formatSessionStart(
+                        registration.sessions?.find(
+                          (session) =>
+                            session.startTime === registration.startTime,
+                        ) ?? registration,
+                        format,
+                        getLocationTimezone(registration.event?.location) ??
+                          siteZone,
                       )}
                       {' · '}
                       {tCommon('guests', { count: registration.guestCount })}
@@ -743,7 +760,7 @@ const RegistrationsContent = ({
                   </span>
                   <span className="flex items-center gap-2">
                     <span className="text-muted-foreground">
-                      {statusLabel(registration.status, t)}
+                      {formatRegistrationStatus(registration.status, t)}
                       {stayLabel(registration, t)
                         ? ` · ${stayLabel(registration, t)}`
                         : ''}
@@ -785,6 +802,11 @@ const RegistrationsContent = ({
                     {cancellable && (
                       <>
                         <EditRegistrationPartyDialog
+                          closed={
+                            registration.event
+                              ? hasRegistrationClosed(registration.event, now)
+                              : false
+                          }
                           event={
                             events?.find(
                               (candidate) =>

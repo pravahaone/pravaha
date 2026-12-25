@@ -703,7 +703,7 @@
       ],
       "meta": {
         "files": 58,
-        "lines": 4134
+        "lines": 4167
       }
     },
     {
@@ -1646,7 +1646,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 478
+        "lines": 499
       }
     },
     {
@@ -3392,7 +3392,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 454,
+        "lines": 473,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3464,7 +3464,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 547,
+        "lines": 570,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3827,7 +3827,7 @@
       ],
       "meta": {
         "files": 6,
-        "lines": 478,
+        "lines": 499,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -8058,6 +8058,11 @@
           "target": "components/pravaha/reservation/check-in-list.tsx"
         },
         {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
+        },
+        {
           "path": "packages/next/src/reservation/print-button.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/print-button.tsx"
@@ -8079,8 +8084,8 @@
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 1226
+        "files": 6,
+        "lines": 1261
       }
     },
     {
@@ -8123,17 +8128,22 @@
           "path": "packages/next/src/reservation/format-session-name.ts",
           "type": "registry:component",
           "target": "components/pravaha/reservation/format-session-name.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 859
+        "files": 4,
+        "lines": 910
       }
     },
     {
       "name": "reservation-event-detail",
       "type": "registry:block",
-      "title": "EventDetail",
+      "title": "EventDetail, formatEventPrice",
       "description": "An event's page: the title with its location, the hero image, the description, the sessions with how many places each still has, and the way to register: the account page with this event preselected for a member, a form here for a visitor (",
       "dependencies": [
         "@pravahaone/core",
@@ -8142,12 +8152,15 @@
         "@pravahaone/payload-payment",
         "@pravahaone/payload-profile",
         "@pravahaone/payload-reservation",
+        "cn",
         "next",
         "next-intl"
       ],
       "registryDependencies": [
+        "button",
         "field",
         "input",
+        "radio-group",
         "ui-form-form",
         "ui-layout-page-header",
         "ui-layout-section"
@@ -8164,9 +8177,29 @@
           "target": "components/pravaha/reservation/event-registration.tsx"
         },
         {
+          "path": "packages/next/src/reservation/datetime-local.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/datetime-local.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/member-registration.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/member-registration.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-registration-status.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-registration-status.ts"
+        },
+        {
           "path": "packages/next/src/reservation/nights-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/nights-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/one-session-choice.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/one-session-choice.tsx"
         },
         {
           "path": "packages/next/src/reservation/party-fields.tsx",
@@ -8177,11 +8210,16 @@
           "path": "packages/next/src/reservation/price-chooser.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/price-chooser.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 1412
+        "files": 10,
+        "lines": 1754
       }
     },
     {
@@ -8203,11 +8241,85 @@
           "path": "packages/next/src/reservation/event-list.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/event-list.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 75
+        "files": 2,
+        "lines": 136
+      }
+    },
+    {
+      "name": "reservation-event-registration",
+      "type": "registry:block",
+      "title": "EventRegistration",
+      "description": "The way to register on an event's page: a member goes to their account page with the event chosen, or reads that they are registered; a visitor registers here by name and address with their party and a bed where the event offers one, answer",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/next",
+        "@pravahaone/payload-payment",
+        "@pravahaone/payload-profile",
+        "@pravahaone/payload-reservation",
+        "cn",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "field",
+        "input",
+        "radio-group",
+        "ui-form-form"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/reservation/event-registration.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/event-registration.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/datetime-local.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/datetime-local.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/member-registration.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/member-registration.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-registration-status.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-registration-status.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/nights-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/nights-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/one-session-choice.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/one-session-choice.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/party-fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/party-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/price-chooser.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/price-chooser.tsx"
+        }
+      ],
+      "meta": {
+        "files": 8,
+        "lines": 1284
       }
     },
     {
@@ -8284,6 +8396,35 @@
       }
     },
     {
+      "name": "reservation-member-registration",
+      "type": "registry:block",
+      "title": "ClosedRegistration",
+      "description": "Tells a member who is registered for an event so, on a page whose registration has closed.",
+      "dependencies": [
+        "@pravahaone/payload-profile",
+        "@pravahaone/payload-reservation",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/next/src/reservation/member-registration.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/member-registration.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-registration-status.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-registration-status.ts"
+        }
+      ],
+      "meta": {
+        "files": 2,
+        "lines": 101
+      }
+    },
+    {
       "name": "reservation-party-fields",
       "type": "registry:block",
       "title": "PartyFields",
@@ -8302,7 +8443,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 208
+        "lines": 211
       }
     },
     {
@@ -8384,6 +8525,7 @@
         "dialog",
         "field",
         "input",
+        "radio-group",
         "ui-feedback-dialog-body",
         "ui-feedback-form-status",
         "ui-form-form",
@@ -8401,14 +8543,34 @@
           "target": "components/pravaha/reservation/cancel-confirm.tsx"
         },
         {
+          "path": "packages/next/src/reservation/datetime-local.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/datetime-local.ts"
+        },
+        {
           "path": "packages/next/src/reservation/edit-registration-party-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/edit-registration-party-dialog.tsx"
         },
         {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/one-session-choice.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/one-session-choice.tsx"
+        },
+        {
           "path": "packages/next/src/reservation/party-fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/party-fields.tsx"
+        },
+        {
+          "path": "packages/next/src/reservation/format-registration-status.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-registration-status.ts"
         },
         {
           "path": "packages/next/src/reservation/how-to-pay.tsx",
@@ -8437,8 +8599,8 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 2078
+        "files": 13,
+        "lines": 2319
       }
     },
     {
@@ -8504,6 +8666,11 @@
           "target": "components/pravaha/reservation/linked-bookings.tsx"
         },
         {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
+        },
+        {
           "path": "packages/next/src/reservation/new-reservation-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
@@ -8525,8 +8692,8 @@
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 2079
+        "files": 12,
+        "lines": 2152
       }
     },
     {
@@ -8585,6 +8752,11 @@
           "target": "components/pravaha/reservation/ticket.tsx"
         },
         {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
+        },
+        {
           "path": "packages/next/src/reservation/print-button.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/print-button.tsx"
@@ -8616,8 +8788,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 858
+        "files": 8,
+        "lines": 914
       }
     },
     {
@@ -8681,11 +8853,16 @@
           "path": "packages/next/src/reservation/format-session-name.ts",
           "type": "registry:component",
           "target": "components/pravaha/reservation/format-session-name.ts"
+        },
+        {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 561
+        "files": 4,
+        "lines": 615
       }
     },
     {
@@ -8761,6 +8938,11 @@
           "target": "components/pravaha/reservation/linked-bookings.tsx"
         },
         {
+          "path": "packages/next/src/reservation/format-session-time.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/reservation/format-session-time.ts"
+        },
+        {
           "path": "packages/next/src/reservation/new-reservation-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/reservation/new-reservation-dialog.tsx"
@@ -8777,8 +8959,8 @@
         }
       ],
       "meta": {
-        "files": 12,
-        "lines": 2222
+        "files": 13,
+        "lines": 2295
       }
     },
     {

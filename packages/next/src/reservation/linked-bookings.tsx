@@ -16,9 +16,12 @@ import {
   reportIncorrectBooking,
   type LinkedBooking,
 } from '@pravahaone/payload-reservation/api'
+import { getSessionDays } from '@pravahaone/payload-reservation/lib'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { SettingsCard } from '@pravahaone/ui/components/layout/settings-card'
 import { Button } from '@pravahaone/ui/components/ui/button'
+
+import { formatSessionSpan } from './format-session-time'
 
 /**
  * The bookings a related person made with the member as a linked guest:
@@ -67,16 +70,20 @@ export const LinkedBookings = ({
             collection === 'registrations'
               ? booking.event?.location
               : booking.location
-          const span = format.dateTimeRange(
-            new Date(booking.startTime),
-            new Date(booking.endTime ?? booking.startTime),
-            buildDateTimeFormatOptions(
-              collection === 'registrations'
-                ? { dateStyle: 'medium', timeStyle: 'short' }
-                : { dateStyle: 'medium' },
-              getLocationTimezone(place) ?? siteZone,
-            ),
-          )
+          const timeZone = getLocationTimezone(place) ?? siteZone
+          const days = getSessionDays(booking.sessions ?? [])
+          const span =
+            collection === 'registrations'
+              ? formatSessionSpan(
+                  { ...booking, firstDay: days?.first, lastDay: days?.last },
+                  format,
+                  timeZone,
+                )
+              : format.dateTimeRange(
+                  new Date(booking.startTime),
+                  new Date(booking.endTime ?? booking.startTime),
+                  buildDateTimeFormatOptions({ dateStyle: 'medium' }, timeZone),
+                )
           const where =
             place && typeof place === 'object'
               ? ((place as { name?: string }).name ?? null)

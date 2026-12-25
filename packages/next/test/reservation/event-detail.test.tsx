@@ -14,6 +14,9 @@ const closed = (en as { reservation: { event: { closed: string } } })
 /** A site's own words, merged over the module's as the app merges them. */
 const site = vi.hoisted(() => ({ event: {} as Record<string, string> }))
 
+vi.mock('@pravahaone/payload-profile/client/react', () => ({
+  useCurrentUser: () => ({ isLoading: false, user: null }),
+}))
 vi.mock('next-intl/server', () => ({
   getNow: async () => new Date('2026-01-01T00:00:00Z'),
   getTimeZone: async () => 'UTC',
@@ -171,5 +174,28 @@ describe("an event's page", () => {
       } as Partial<Event>,
     )
     expect(html).not.toContain('can be requested with your registration')
+  })
+
+  it('says when registration opens, before its opening time', async () => {
+    const html = await renderEventDetail(
+      null as never,
+      {
+        location: { timezone: 'America/Chicago' },
+        registrationOpensAt: '2026-02-01T09:00:00.000Z',
+        sessions: [
+          {
+            capacity: 40,
+            endTime: '2026-03-21T12:00:00Z',
+            id: 's1',
+            startTime: '2026-03-21T10:00:00Z',
+          },
+        ],
+      } as Partial<Event>,
+    )
+    // Written long, on the clock of the event's place, with its zone named.
+    expect(html).toContain(
+      'Registration opens on February 1, 2026 at 3:00 AM CST.',
+    )
+    expect(html).not.toContain(closed)
   })
 })

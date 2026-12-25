@@ -19,6 +19,7 @@ import {
   buildEventJsonLd,
   buildEventPath,
   getEventVenue,
+  getSessionDays,
 } from '@pravahaone/payload-reservation/lib'
 import {
   createEventServer,
@@ -104,9 +105,11 @@ export async function EventPage({ config, params }: EventArgs) {
       ? `${origin}${buildLocationPath(locale, place.slug ?? '')}`
       : null
   const { heldAt, organizer } = getEventVenue(event)
+  // Plain dates where every session is all-day.
+  const days = getSessionDays(event.sessions ?? [])
   const structured = buildEventJsonLd({
     cancelled: event.cancelled,
-    endDate: event.endTime,
+    endDate: days?.last ?? event.endTime,
     // `Event` is the plugin's fallback type in an app with `stays` off, so
     // `heroImage` needs the cast; the document holds the site's media.
     image: getImageURL(payload, event.heroImage as never),
@@ -127,7 +130,7 @@ export async function EventPage({ config, params }: EventArgs) {
           ? { '@type': 'Place', name: heldAt }
           : null,
     name: event.title,
-    startDate: event.startTime,
+    startDate: days?.first ?? event.startTime,
     url: `${origin}${buildEventPath(locale, event.slug)}`,
   })
 

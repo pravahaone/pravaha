@@ -18,6 +18,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 import { Badge } from '@pravahaone/ui/components/ui/badge'
 
+import { formatSessionStart } from './format-session-time'
 import { PrintButton } from './print-button'
 import { TicketCancel } from './ticket-cancel'
 import { TicketPay } from './ticket-pay'
@@ -162,16 +163,7 @@ export async function Ticket({
               {sessions.map((session) => (
                 <li key={session.session}>
                   {session.label ? `${session.label}: ` : ''}
-                  {format.dateTime(
-                    new Date(session.startTime),
-                    buildDateTimeFormatOptions(
-                      {
-                        dateStyle: 'full',
-                        timeStyle: 'short',
-                      },
-                      timeZone,
-                    ),
-                  )}
+                  {formatSessionStart(session, format, timeZone, 'full')}
                 </li>
               ))}
             </ul>

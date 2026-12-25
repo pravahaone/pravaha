@@ -121,15 +121,29 @@ they attend.
 | ------------------- | -------------------------------------------------------------- |
 | `lodging.offer`     | `none`, `optional` or `required`                               |
 | `lodging.stayTypes` | The stay types offered                                         |
-| `lodging.nights`    | `fixed` to the event's own nights, or `extendable` either side |
+| `lodging.nights`    | `fixed` to the event's own nights, or `extendable`: see below  |
+| `lodging.lastNight` | `after`, the default, or `before`: see below                   |
 | `lodging.pricing`   | The bed's price. Unset, the stay type's price is used          |
 
 The event's own nights run from the day of the first session attended to
-the day after the last. The registration form then asks for the bed, the
-waiver for the stay, and who in the party needs one. With `extendable`
-nights it also asks check-in and check-out dates, which must include the
-event's nights. The bed is held from noon of the first day to noon of the
-day of departure, on the location's clock, or the site's for an event with no location.
+the day after the last. With `lastNight` set to `before`, they end on the
+last day instead, so an event from Friday evening to Sunday afternoon is
+two nights; an event held on one day keeps its night. The registration
+form then asks for the bed, the waiver for the stay, and who in the party
+needs one. With `extendable` nights it also asks check-in and check-out
+dates, filled in with the event's nights. The guest may arrive or leave
+earlier or later than those. The stay must be a night at least and share a
+day with the sessions attended. Each date field offers only the days the
+server takes: arrival from today to the day of the last session, departure
+after the arrival and within the longest stay. The bed is held from noon of the first day
+to noon of the day of departure, on the location's clock, or the site's for
+an event with no location.
+
+After booking, staff change a stay's dates on the stay itself. When a
+session moves, a stay still on the event's own nights follows it. A stay on
+other dates keeps them. Changing `lastNight` on an event moves no bed that
+is already booked, and such a bed then keeps its dates when a session
+moves.
 
 Attendance and the bed are decided separately:
 

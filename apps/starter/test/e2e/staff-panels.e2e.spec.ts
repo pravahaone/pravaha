@@ -173,4 +173,113 @@ test.describe('the staff panels', () => {
     })
     expect(stored.party?.map((row) => row.name)).toEqual(['Plus One'])
   })
+
+  test('swaps the session of a one-session event with a reason typed, and gives several only when asked', async ({
+    context,
+    page,
+  }) => {
+    const payload = await getPayloadClient()
+    const stamp = uniqueSlug('several')
+    const location = await payload.create({
+      collection: 'locations',
+      data: { active: true, name: `Hall ${stamp}`, slug: stamp } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('locations', location.id)
+    const session = (label: string, days: number) => {
+      const start = Date.now() + days * 24 * 60 * 60 * 1000
+      return {
+        capacity: 10,
+        endTime: new Date(start + 2 * 60 * 60 * 1000).toISOString(),
+        label,
+        startTime: new Date(start).toISOString(),
+      }
+    }
+    const event = await payload.create({
+      collection: 'events',
+      data: {
+        _status: 'published',
+        attendance: 'one-session',
+        location: location.id,
+        sessions: [session('First', 10), session('Second', 11)],
+        slug: `event-${stamp}`,
+        title: `Several event ${stamp}`,
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('events', event.id)
+    const [first] = event.sessions ?? []
+    const member = await auth.createUser()
+    const registration = await payload.create({
+      collection: 'registrations',
+      data: {
+        customer: member.id,
+        event: event.id,
+        party: [],
+        sessions: [
+          {
+            endTime: first!.endTime,
+            label: first!.label,
+            session: first!.id ?? '',
+            startTime: first!.startTime,
+          },
+        ],
+        status: 'confirmed',
+        waiver: { accepted: true, locale: 'en' },
+      } as never,
+      overrideAccess: true,
+    })
+    fixtures.track('registrations', registration.id)
+    const getSessions = async () =>
+      (
+        await payload.findByID({
+          collection: 'registrations',
+          depth: 0,
+          id: registration.id,
+          overrideAccess: true,
+        })
+      ).sessions?.map(({ label }) => label)
+    await auth.signIn(context, await auth.createAdmin())
+
+    await page.goto(panel(`/collections/registrations/${registration.id}`))
+    const one = page.getByRole('checkbox', { name: /^First:/ })
+    const two = page.getByRole('checkbox', { name: /^Second:/ })
+    const several = page.getByRole('checkbox', {
+      name: 'Give more than one session',
+    })
+    const reason = page.locator('#field-changeReason')
+    const save = page.getByRole('button', { name: 'Save changes' })
+    await expect(one).toBeChecked()
+    await expect(several).not.toBeChecked()
+
+    // A reason typed for something else: the session ticked still replaces.
+    await expect(async () => {
+      await reason.fill('Room for a larger party')
+      await two.check({ timeout: 2000 })
+      await expect(one).not.toBeChecked({ timeout: 2000 })
+    }).toPass({ timeout: 20_000 })
+    await save.click()
+    await expect(
+      page.getByText(/^Saved\. The registration is now/),
+    ).toBeVisible()
+    expect(await getSessions()).toEqual(['Second'])
+
+    // Several are given when asked for, and only with a reason.
+    await several.check()
+    await one.check()
+    await expect(two).toBeChecked()
+    await reason.fill('')
+    await save.click()
+    await expect(
+      page.getByText(/^This is more sessions than the event allows\./),
+    ).toBeVisible()
+    expect(await getSessions()).toEqual(['Second'])
+    await reason.fill('Helps at both')
+    await save.click()
+    await expect.poll(getSessions).toHaveLength(2)
+
+    // Holding two, the registration opens with the box ticked.
+    await page.reload()
+    await expect(several).toBeChecked()
+  })
 })

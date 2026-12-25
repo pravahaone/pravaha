@@ -104,7 +104,13 @@ test.describe('an event ticket', () => {
     const user = await auth.createUser({ named: true })
     await auth.signIn(context, user)
 
-    await page.goto(`/en/account/registrations?event=${eventId}`)
+    // The event's own page sends a member to the form with the event chosen.
+    const eventPage = `/en/events/${eventTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+    await page.goto(eventPage)
+    await page.getByRole('link', { name: 'Register', exact: true }).click()
+    await expect(page).toHaveURL(
+      new RegExp(`/en/account/registrations\\?event=${eventId}$`),
+    )
     const form = page.getByRole('button', { name: 'Register', exact: true })
     await expect(form).toBeVisible()
     // The event page's link preselects the event once the list has loaded,
@@ -172,6 +178,20 @@ test.describe('an event ticket', () => {
       `/api/registrations/ticket/${forged}/qr`,
     )
     expect(refused.status()).toBe(404)
+
+    // The event's page now says so, and leads back to the ticket.
+    await page.goto(eventPage)
+    await expect(page.getByText('You are registered')).toBeVisible()
+    await expect(
+      page.getByRole('link', { name: 'Register', exact: true }),
+    ).toHaveCount(0)
+    await page.getByRole('link', { name: 'See your ticket' }).click()
+    await expect(
+      page.getByRole('link', { name: 'Ticket', exact: true }),
+    ).toHaveAttribute('href', href!)
+    // The form above the ticket has no event chosen: they hold this one.
+    await expect(page).toHaveURL(/\/en\/account\/registrations$/)
+    await expect(page.locator('#registration-event')).toHaveValue('')
 
     // A visitor with the URL is asked to sign in and come back, and sees
     // nothing of the ticket; a forged code is answered the same way.

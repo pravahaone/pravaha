@@ -7,7 +7,13 @@
  *
  * @packageDocumentation
  */
-export { EventDetail } from './event-detail'
+export { EventDetail, formatEventPrice } from './event-detail'
+export { getSeatsLeft } from './seats-left'
+export {
+  EventRegistration,
+  type EventRegistrationProps,
+} from './event-registration'
+export { ClosedRegistration } from './member-registration'
 export { EventList } from './event-list'
 export { ReservationsSection } from './reservations-section'
 export { RegistrationsSection } from './registrations-section'
