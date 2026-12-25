@@ -60,6 +60,10 @@ const provesAvatarUpload = process.env.E2E_AVATAR_UPLOAD === 'true'
 const PHONE_CONSENT_SPECS = /phone-consent\.e2e\.spec\.ts$/
 const provesPhoneConsent = Boolean(process.env.E2E_SMS_CONSENT)
 
+// Left out unless the server offers footnotes, for the same reason.
+const FOOTNOTES_SPECS = /footnotes\.e2e\.spec\.ts$/
+const provesFootnotes = process.env.E2E_FOOTNOTES === 'true'
+
 // In CI `warm-up` alone, as a shard would run all of `project`; the one
 // worker there keeps the order of the projects below.
 const after = (project: string) => (process.env.CI ? 'warm-up' : project)
@@ -116,6 +120,7 @@ export default defineConfig({
         ...(provesSignInWays ? [] : [SIGN_IN_WAYS_SPECS]),
         ...(provesAvatarUpload ? [] : [AVATAR_UPLOAD_SPECS]),
         ...(provesPhoneConsent ? [] : [PHONE_CONSENT_SPECS]),
+        ...(provesFootnotes ? [] : [FOOTNOTES_SPECS]),
       ],
       use: {
         ...devices['Desktop Chrome'],

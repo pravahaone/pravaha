@@ -15,6 +15,7 @@ plugins for them.
 - Photo albums with private photos, a review and a consent step before publishing
 - Editorial records: biographies, places, facilities, timeline entries and quotes
 - A glossary, off unless you turn it on: a term's meaning, shown beside the word
+- Footnotes, off unless you turn them on: a source cited in a text, and its note at the end
 - Forms with spam protection, routing to staff and a retention period
 - Site search, a sitemap, RSS feeds, redirects and SEO fields
 
@@ -26,6 +27,8 @@ The module's other pages, by task:
   can use, adding your own, and the listing block
 - [Albums and records](/docs/modules/content/albums): photo albums and the
   editorial records
+- [Footnotes](/docs/modules/content/footnotes): cite a source in a text, with
+  the notes at the end of the page
 - [Glossary](/docs/modules/content/glossary): terms with a short meaning,
   shown beside the word in a text
 - [Forms](/docs/modules/content/forms): spam protection, routing and
@@ -96,6 +99,7 @@ answer each option from your site's roles and settings. See
 | `byline`            | `{ posts?: 'linked' \| 'printed' \| 'mixed' }`                  | How a post credits its authors. Default `linked`. Changing it needs a migration. [More](/docs/modules/content/pages-and-posts#credit-the-authors)                                                                                                                       |
 | `captcha`           | `{ verify?: (token, action) => Promise<{ ok: boolean }> }`      | The check on a form a signed-out visitor sends. None checks nothing                                                                                                                                                                                                     |
 | `disabled`          | `boolean`                                                       | `true` keeps the collections, globals and fields, so the schema stays the same, and adds nothing that runs: no endpoints, start-up check, form mail or hooks on other modules' collections. Its tasks stay; only expired form submissions are still deleted. Default `false`                              |
+| `footnotes` | `boolean` | Whether posts, the text blocks of a page and publication entries offer footnotes. Default `false`. It needs no migration. [More](/docs/modules/content/footnotes) |
 | `glossary` | `boolean \| { path?: string }` | Whether the module adds the `glossary` collection and takes the path of its page, `/glossary` unless `path` moves it. Default `false`. Turning it on needs a migration. [More](/docs/modules/content/glossary) |
 | `legal`             | `{ policy?: LegalPolicy }`                                      | What a legal text may state and must cover. A Pravaha site passes core's `getPolicy`. None leaves the legal documents unchecked                                                                                                                                          |
 | `map`               | `{ style?: string; darkStyle?: null \| string; ask?: boolean }` | The listing block's base map. Default: OpenFreeMap's Positron and its dark style. [More](/docs/modules/content/blocks#show-a-map)                                                                                                                                       |

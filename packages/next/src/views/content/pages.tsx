@@ -9,6 +9,7 @@ import { serializeJsonLd } from '@pravahaone/core/lib'
 import {
   addHeadingAnchors,
   EditTarget,
+  Footnotes,
   LivePreviewListener,
   RenderBlocks,
   RenderHero,
@@ -18,10 +19,12 @@ import { getContentSlugMap } from '@pravahaone/payload-content'
 import {
   buildBreadcrumbJsonLd,
   buildPagePath,
+  numberFootnotes,
 } from '@pravahaone/payload-content/lib'
 import { resolveReaderLinks } from '@pravahaone/payload-content/registries'
 import type { Page } from '@pravahaone/payload-content/types'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
+import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
 import { getRouteParams } from '../shared/route-params'
@@ -150,11 +153,17 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
   // A hero carries the page's heading; without one, the title does.
   const hasHero = Boolean(page.hero?.type && page.hero.type !== 'none')
   // Links to a module's documents, as a publication's entries, take their
-  // paths, and each heading its anchor among all the page draws.
-  const { hero, layout } = addHeadingAnchors(
-    await resolveReaderLinks(
-      { locale, payload, user: null },
-      { hero: hasHero ? page.hero : undefined, layout: page.layout },
+  // paths, and each heading its anchor and each footnote its number among
+  // all the page draws.
+  const {
+    footnotes,
+    value: { hero, layout },
+  } = numberFootnotes(
+    addHeadingAnchors(
+      await resolveReaderLinks(
+        { locale, payload, user: null },
+        { hero: hasHero ? page.hero : undefined, layout: page.layout },
+      ),
     ),
   )
 
@@ -196,6 +205,11 @@ export async function SitePage({ config, params, sections }: SitePageArgs) {
         payload={payload}
         registry={sections}
       />
+      {footnotes.length > 0 && (
+        <Section as="div" flush="top">
+          <Footnotes footnotes={footnotes} />
+        </Section>
+      )}
     </article>
   )
 }

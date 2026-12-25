@@ -1,0 +1,88 @@
+---
+title: "Footnotes"
+description: "Cite a source in a text: a number in the sentence, the note at the end of the page, and a link each way"
+---
+
+A text says where a fact comes from without breaking the sentence. The
+reader sees a small number, follows it to the note at the end of the page,
+and follows the note back to where they were.
+
+## Turn it on
+
+It is off unless you turn it on.
+
+1. Set the option:
+
+   ```ts
+   ...content({
+     // ...
+     footnotes: true,
+   }),
+   ```
+
+2. Generate the types and the import map: `payload generate:types`, then
+   `payload generate:importmap`.
+
+There is no migration, as a footnote is part of the text. Posts, the text
+blocks of a page and the entries of a publication then offer footnotes.
+
+Before you turn it off again, remove the footnotes from your texts. With the
+option off, a post that holds one cannot be published, by its schedule
+either, until the footnote is removed. The text of a page or of an entry that
+holds one does not open in the editor. Readers still see the notes, nothing
+is deleted, and turning the option on again brings everything back.
+
+## Write a footnote
+
+1. Put the cursor after the words that cite the source.
+2. Type `/footnote`, or choose Footnote from the toolbar's menu.
+3. Write the note, with bold or italic text and links as you need, and save
+   it.
+
+You never write a number. The page counts the footnotes in reading order, so
+moving a paragraph renumbers them. Each language of a document has its own
+text, so it has its own notes.
+
+In the editor a footnote is a raised asterisk in the color of a link. Rest the pointer on it to read
+the start of the note, press it to change the note, and delete it as you
+delete a letter. One with no words shows as `*…` and readers never see it.
+
+Put the cursor after the words you cite, without selecting them: a footnote
+replaces selected words. To cite a source twice, copy its footnote. A copy
+pasted into a text that takes no footnotes, such as a banner's, becomes the
+words "Block Field".
+
+## What a reader sees
+
+The notes stand under the heading "Notes" at the end of the text, or at the
+end of a page made of several blocks. Every number is a link to its note,
+and every note ends with a link back. Both work with the keyboard, and a
+screen reader announces them as a footnote's reference and its way back.
+
+In print the notes stay and the links back are left out. In an email the
+number is in brackets and the notes are at the end. In an ePub each chapter
+ends with its own notes.
+
+## On a page of your own
+
+`RichText` from `@pravahaone/next/content` lists the notes of its text by
+itself, so a page with one text needs nothing more.
+
+A page that draws several texts numbers them together and places the list:
+
+```tsx
+import { numberFootnotes } from '@pravahaone/payload-content/lib'
+import { Footnotes, RichText } from '@pravahaone/next/content'
+
+const { footnotes, value } = numberFootnotes({
+  intro: doc.intro,
+  body: doc.body,
+})
+
+<RichText data={value.intro} />
+<RichText data={value.body} />
+<Footnotes footnotes={footnotes} />
+```
+
+Without that, each text starts at 1 and two notes share one address. The same
+goes for one text drawn twice on a page.

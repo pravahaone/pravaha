@@ -374,6 +374,8 @@ export default buildConfig({
       // for a contributor who has none, or both.
       byline: { posts: 'mixed' },
       records: { languages: markedLanguages },
+      // For `test/e2e/footnotes.e2e.spec.ts`: the starter offers none.
+      footnotes: process.env.E2E_FOOTNOTES === 'true',
       // Terms with a short meaning, which an author marks in a text.
       glossary: true,
     }),

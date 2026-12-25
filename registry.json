@@ -251,6 +251,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -342,8 +352,8 @@
         }
       ],
       "meta": {
-        "files": 43,
-        "lines": 2984
+        "files": 45,
+        "lines": 3118
       }
     },
     {
@@ -613,6 +623,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -639,8 +659,8 @@
         }
       ],
       "meta": {
-        "files": 31,
-        "lines": 2141
+        "files": 33,
+        "lines": 2275
       }
     },
     {
@@ -827,6 +847,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -993,8 +1023,8 @@
         }
       ],
       "meta": {
-        "files": 62,
-        "lines": 4689
+        "files": 64,
+        "lines": 4823
       }
     },
     {
@@ -1222,6 +1252,57 @@
       "meta": {
         "files": 1,
         "lines": 31
+      }
+    },
+    {
+      "name": "content-footnotes",
+      "type": "registry:block",
+      "title": "Footnotes",
+      "description": "The notes of a text under their heading, each with a link back to its reference; nothing where there is none.",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@payloadcms/richtext-lexical",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "popover",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/inline-rich-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/inline-rich-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        }
+      ],
+      "meta": {
+        "files": 5,
+        "lines": 601
       }
     },
     {
@@ -1559,6 +1640,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -1590,8 +1681,8 @@
         }
       ],
       "meta": {
-        "files": 36,
-        "lines": 2413
+        "files": 38,
+        "lines": 2547
       }
     },
     {
@@ -2565,6 +2656,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -2591,8 +2692,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 2049,
+        "files": 32,
+        "lines": 2183,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2749,6 +2850,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -2775,8 +2886,8 @@
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 2012,
+        "files": 31,
+        "lines": 2146,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2993,6 +3104,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -3084,8 +3205,8 @@
         }
       ],
       "meta": {
-        "files": 43,
-        "lines": 2984,
+        "files": 45,
+        "lines": 3118,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -3308,6 +3429,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -3334,8 +3465,8 @@
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 2012,
+        "files": 31,
+        "lines": 2146,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -3562,6 +3693,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -3603,8 +3744,8 @@
         }
       ],
       "meta": {
-        "files": 33,
-        "lines": 2282,
+        "files": 35,
+        "lines": 2416,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3766,6 +3907,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -3797,8 +3948,8 @@
         }
       ],
       "meta": {
-        "files": 31,
-        "lines": 2066,
+        "files": 33,
+        "lines": 2200,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3960,6 +4111,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -3991,8 +4152,8 @@
         }
       ],
       "meta": {
-        "files": 31,
-        "lines": 2112,
+        "files": 33,
+        "lines": 2246,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -4848,6 +5009,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -4874,8 +5045,8 @@
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 2012
+        "files": 31,
+        "lines": 2146
       }
     },
     {
@@ -5099,6 +5270,16 @@
           "target": "components/pravaha/content/blocks/video-embed.tsx"
         },
         {
+          "path": "packages/next/src/content/footnotes.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes.tsx"
+        },
+        {
+          "path": "packages/next/src/content/footnotes-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/footnotes-text.tsx"
+        },
+        {
           "path": "packages/next/src/content/inline-rich-text.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/inline-rich-text.tsx"
@@ -5110,8 +5291,8 @@
         }
       ],
       "meta": {
-        "files": 31,
-        "lines": 2301
+        "files": 33,
+        "lines": 2435
       }
     },
     {

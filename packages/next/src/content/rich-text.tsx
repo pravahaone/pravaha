@@ -15,11 +15,12 @@ import {
 } from '@payloadcms/richtext-lexical/react'
 import type { Payload } from 'payload'
 
-import { getSaying } from '@pravahaone/payload-content/lib'
+import { getSaying, numberFootnotes } from '@pravahaone/payload-content/lib'
 import type {
   BannerBlock as BannerBlockProps,
   CallToActionBlock as CTABlockProps,
   DocumentsBlock as DocumentsBlockProps,
+  FootnoteBlock,
   GalleryBlock as GalleryBlockProps,
   LegalPlaceholderBlock as LegalPlaceholderBlockProps,
   LegalValueBlock as LegalValueBlockProps,
@@ -38,6 +39,7 @@ import { MediaBlock } from './blocks/media'
 import { QuoteView, type QuoteViewProps } from './blocks/quote'
 import { QuoteRecordBlock } from './blocks/quote-record'
 import { VideoEmbedBlock } from './blocks/video-embed'
+import { FootnoteReference, Footnotes } from './footnotes'
 import { inlineConverters } from './inline-rich-text'
 import { Media } from './media/media'
 import { NO_RENDERERS, type RendererRegistry } from './renderers'
@@ -51,7 +53,7 @@ type NodeTypes =
       | CodeBlockProps
       | (Record<string, unknown> & { blockType: string })
     >
-  | SerializedInlineBlockNode<LegalValueBlockProps>
+  | SerializedInlineBlockNode<FootnoteBlock | LegalValueBlockProps>
 
 /**
  * The code block's renderer, loaded with `next/dynamic` so that
@@ -247,6 +249,14 @@ const jsxConverters =
     // A value a legal document states, as it was stored when saved: the
     // published text never changes by itself. A feature tag prints nothing.
     inlineBlocks: {
+      footnote: ({
+        node,
+      }: {
+        node: SerializedInlineBlockNode<FootnoteBlock>
+      }) => {
+        const { number } = node as { number?: number }
+        return number ? <FootnoteReference number={number} /> : null
+      },
       legalFeature: () => null,
       legalValue: ({
         node,
@@ -278,7 +288,8 @@ type Props = {
 /**
  * A rich-text field rendered with the site's converters: headings, links
  * that resolve a document's site path, uploads, and the blocks an editor
- * embedded, drawn by the site's registry over this module's own.
+ * embedded, drawn by the site's registry over this module's own. The notes
+ * of its footnotes follow it, unless the page numbered them (`Footnotes`).
  */
 export function RichText(props: Props) {
   const {
@@ -291,13 +302,15 @@ export function RichText(props: Props) {
     registry = NO_RENDERERS,
     ...rest
   } = props
+  const { footnotes, value } = numberFootnotes(data)
   return (
-    <ConvertRichText
-      converters={jsxConverters(registry, blocks, reading)}
-      className={cn(
-        'payload-richtext',
-        enableGutter && 'container',
-        /*
+    <>
+      <ConvertRichText
+        converters={jsxConverters(registry, blocks, reading)}
+        className={cn(
+          'payload-richtext',
+          enableGutter && 'container',
+          /*
           `prose` sets its own values where the identity declares some: a 65ch
           cap where it declares `--measure`, the body face at weight 800 on
           headings where it declares a display face. `max-w-measure` and
@@ -305,11 +318,17 @@ export function RichText(props: Props) {
           `cn` does not know the theme's named utilities, so the width is
           decided by this expression alone, never through a caller's className.
         */
-        enableProse && 'prose max-w-measure prose-display dark:prose-invert',
-        className,
+          enableProse && 'prose max-w-measure prose-display dark:prose-invert',
+          className,
+        )}
+        data={addHeadingAnchors(value)}
+        {...rest}
+      />
+      {footnotes.length > 0 && (
+        <div className={cn(enableGutter && 'container')}>
+          <Footnotes footnotes={footnotes} />
+        </div>
       )}
-      data={addHeadingAnchors(data)}
-      {...rest}
-    />
+    </>
   )
 }
