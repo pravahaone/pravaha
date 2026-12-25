@@ -5,7 +5,8 @@ import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 
 import { getClosure, MODULE_NAMES, MODULES, type ModuleName } from './catalog'
-import { isBrandColor } from './palette'
+import { generateSitePalette, getPaletteName, isBrandColor } from './palette'
+import { resolveOwnedRenderers } from './resolve-owned-renderers'
 import { getDatabaseUrl, scaffold } from './scaffold'
 import { isTimeZone, type Site } from './site'
 import { TEMPLATE_ROOT } from './template'
@@ -30,8 +31,10 @@ const USAGE = `Usage: npm create @pravahaone <directory> -- [options]
                          posts as its person (--no-agents: off, the default)
   --agents-publish       let that agent also publish and delete posts where its
                          person may (--no-agents-publish: drafts only, the default)
-  --yes                  take the defaults for whatever is not given
-  --cwd <path>           where a relative <directory> is read from`
+  --cwd <path>           where a relative <directory> is read from
+  -y, --yes              ask no questions; use the default for each option you
+                         leave out (--timezone has no default)
+  -h, --help             print this text`
 
 /**
  * Returns the nearest folder at or above `from` that holds a workspace with
@@ -88,8 +91,8 @@ const fail = (message: string): never => {
   process.exit(1)
 }
 
-const main = async () => {
-  const { positionals, values } = parseArgs({
+const readArgs = () =>
+  parseArgs({
     allowNegative: true,
     allowPositionals: true,
     options: {
@@ -110,6 +113,59 @@ const main = async () => {
       yes: { short: 'y', type: 'boolean' },
     },
   })
+
+/** Returns what `read` returns, or ends the run with the reason it throws. */
+const orFail = <T>(read: () => T): T => {
+  try {
+    return read()
+  } catch (error) {
+    return fail((error as Error).message)
+  }
+}
+
+/** Returns language codes as BCP 47 writes them: `pt-br` is `pt-BR`. */
+const readCodes = (codes: string[]): string[] => {
+  const wrong = codes.filter((code) => {
+    try {
+      Intl.getCanonicalLocales(code)
+      return false
+    } catch {
+      return true
+    }
+  })
+  if (wrong.length > 0) {
+    throw new Error(
+      `${wrong.join(', ')}: not a language code. Use codes such as en or pt-BR.`,
+    )
+  }
+  return Intl.getCanonicalLocales(codes)
+}
+
+const readTimezone = (zone: string): string => {
+  // No default: the machine the site is made on may be in another zone.
+  if (!zone) throw new Error('the site needs its time zone (--timezone).')
+  if (!isTimeZone(zone)) throw new Error(`${zone} is not a time zone.`)
+  return zone
+}
+
+const readCurrency = (text: string): string => {
+  const currency = text.toUpperCase()
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    throw new Error(`${currency} is not a currency code.`)
+  }
+  return currency
+}
+
+const main = async () => {
+  let args: ReturnType<typeof readArgs>
+  try {
+    args = readArgs()
+  } catch (error) {
+    // The first sentence names the option. The rest is about `--`.
+    const [reason] = (error as Error).message.split(/\.\s/)
+    return fail(`${reason}. See --help.`)
+  }
+  const { positionals, values } = args
   if (values.help || positionals.length !== 1) {
     console.log(USAGE)
     process.exit(values.help ? 0 : 1)
@@ -152,85 +208,161 @@ const main = async () => {
     fail(`the workspace already has a package named ${name} (--name).`)
   }
 
+  const source = root ?? TEMPLATE_ROOT
+  const offered = MODULE_NAMES.filter((name) => !MODULES[name].base)
+  const readModules = (text: string) => {
+    const modules = list(text)
+    const unknown = modules.filter(
+      (name) => !offered.some((module) => module === name),
+    )
+    if (unknown.length > 0) {
+      throw new Error(`no module named ${unknown.join(', ')}.`)
+    }
+    const chosen = modules as ModuleName[]
+    if (values.stays && !getClosure(chosen).includes('reservation')) {
+      throw new Error('--stays needs the reservation module.')
+    }
+    return chosen
+  }
+  const readDefaultLocale = (text: string, locales: readonly string[]) => {
+    const [code = ''] = readCodes([text])
+    if (!locales.includes(code)) {
+      throw new Error(
+        `the default language (${code}) must be one of the site's languages: ${locales.join(', ')}.`,
+      )
+    }
+    return code
+  }
+  const readLocales = (text: string) => {
+    const locales = readCodes(list(text))
+    // The first is offered as the default language, so there must be one.
+    if (locales.length === 0) {
+      throw new Error('the site needs at least one language (--locales).')
+    }
+    // Core's `pravaha.config.ts` takes a code of two to eight characters.
+    const long = locales.filter((code) => code.length < 2 || code.length > 8)
+    if (long.length > 0) {
+      throw new Error(
+        `${long.join(', ')}: a language code is two to eight characters.`,
+      )
+    }
+    // `--default-locale` is not asked for, so the languages must hold it.
+    if (values['default-locale'] !== undefined) {
+      readDefaultLocale(values['default-locale'], locales)
+    }
+    return locales
+  }
+  const readBrand = (color: string) => {
+    if (color && !isBrandColor(color)) {
+      throw new Error(
+        `${color} is not a color: give #rrggbb, or OKLCH as L,C,H.`,
+      )
+    }
+    // The generator refuses a color that fails its contrast checks.
+    if (color) {
+      generateSitePalette({
+        brand: color,
+        label: name,
+        name: getPaletteName(name),
+        root: source,
+      })
+    }
+    return color
+  }
+  const readOwned = (text: string) => {
+    resolveOwnedRenderers(list(text), source)
+    return list(text)
+  }
+
+  // Every option is read before the first question, so one that cannot be
+  // used loses no answer.
+  const read = <T>(value: string | undefined, reader: (text: string) => T) =>
+    value === undefined ? undefined : orFail(() => reader(value))
+  read(values['default-locale'], (text) => readCodes([text]))
+  const given = {
+    brand: read(values.brand, readBrand),
+    currency: read(values.currency, readCurrency),
+    locales: read(values.locales, readLocales),
+    modules: read(values.modules, readModules),
+    own: read(values.own, readOwned),
+    timezone: read(values.timezone, readTimezone),
+  }
+
   // Read line by line rather than by `question`, so answers piped in ahead
   // of their questions are kept.
   const prompt = createInterface({ input: process.stdin })
   const lines = prompt[Symbol.asyncIterator]()
+  let ended = false
   const ask = async (question: string, fallback: string) => {
     if (values.yes) return fallback
     process.stdout.write(`${question} (${fallback}): `)
     const { done, value } = await lines.next()
+    if (done) ended = true
     const answer = done ? '' : String(value).trim()
     return answer || fallback
   }
+  /**
+   * Asks until `reader` takes the answer. Only a terminal is asked again:
+   * the next line piped in answers the next question.
+   */
+  const askFor = async <T>(
+    question: string,
+    fallback: string,
+    reader: (text: string) => T,
+  ): Promise<T> => {
+    for (;;) {
+      const answer = await ask(question, fallback)
+      if (values.yes || ended || !process.stdin.isTTY) {
+        return orFail(() => reader(answer))
+      }
+      try {
+        return reader(answer)
+      } catch (error) {
+        console.error((error as Error).message)
+      }
+    }
+  }
 
-  const offered = MODULE_NAMES.filter((name) => !MODULES[name].base)
-  if (values.modules === undefined && !values.yes) {
+  if (given.modules === undefined && !values.yes) {
     console.log('Modules beside the base (content, profile, messaging):')
     for (const name of offered) {
       console.log(`  ${name.padEnd(13)} ${MODULES[name].summary}`)
     }
   }
-  const modules = list(values.modules ?? (await ask('Modules', '')))
-  const unknown = modules.filter(
-    (name) => !offered.some((module) => module === name),
-  )
-  if (unknown.length > 0) fail(`no module named ${unknown.join(', ')}.`)
-
+  const modules = given.modules ?? (await askFor('Modules', '', readModules))
   // Stays are off unless asked for, and asked about only with reservation.
   const stays =
-    getClosure(modules as ModuleName[]).includes('reservation') &&
+    getClosure(modules).includes('reservation') &&
     (values.stays ??
       /^y(es)?$/i.test(
         await ask('Take stay requests (overnight bookings)? yes or no', 'no'),
       ))
-  if (values.stays && !stays) fail('--stays needs the reservation module.')
-
-  const given = list(values.locales ?? (await ask('Languages', 'en')))
-  // Written as BCP 47 writes them: `EN,pt-br` is `en, pt-BR`.
-  const canonical = (codes: string[]) => {
-    try {
-      return Intl.getCanonicalLocales(codes)
-    } catch {
-      return fail(`${codes.join(', ')} are not language codes.`)
-    }
-  }
-  const locales = canonical(given)
-  // The first is offered as the default language, so there must be one.
-  if (locales.length === 0) {
-    fail('the site needs at least one language (--locales).')
-  }
-  // Core's `pravaha.config.ts` takes a code of two to eight characters.
-  const long = locales.filter((code) => code.length < 2 || code.length > 8)
-  if (long.length > 0) {
-    fail(`${long.join(', ')}: a language code is two to eight characters.`)
-  }
-  const [defaultLocale = ''] = canonical([
-    values['default-locale'] ?? (await ask('Default language', locales[0]!)),
-  ])
-  if (!locales.includes(defaultLocale)) {
-    fail(
-      `the default language ${defaultLocale} is not among ${locales.join(', ')}.`,
-    )
-  }
+  const locales =
+    given.locales ?? (await askFor('Languages', 'en', readLocales))
+  const defaultLocale =
+    values['default-locale'] === undefined
+      ? await askFor('Default language', locales[0]!, (text) =>
+          readDefaultLocale(text, locales),
+        )
+      : readDefaultLocale(values['default-locale'], locales)
   const timezone =
-    values.timezone ??
-    (await ask('Time zone, as an IANA name like America/New_York', ''))
-  // No default: the machine the site is made on may be in another zone.
-  if (!timezone) fail('the site needs its time zone (--timezone).')
-  if (!isTimeZone(timezone)) fail(`${timezone} is not a time zone.`)
-  const currency = (
-    values.currency ?? (await ask('Currency', 'USD'))
-  ).toUpperCase()
-  if (!/^[A-Z]{3}$/.test(currency)) fail(`${currency} is not a currency code.`)
+    given.timezone ??
+    (await askFor(
+      'Time zone, as an IANA name like America/New_York',
+      '',
+      readTimezone,
+    ))
+  const currency =
+    given.currency ?? (await askFor('Currency', 'USD', readCurrency))
   // The palette is the site's own either way; with no color it
   // starts from the default theme's seeds.
   const brand =
-    values.brand ??
-    (await ask('Brand color, #rrggbb (none: the default theme)', ''))
-  if (brand && !isBrandColor(brand)) {
-    fail(`${brand} is not a color: give #rrggbb, or OKLCH as L,C,H.`)
-  }
+    given.brand ??
+    (await askFor(
+      'Brand color, #rrggbb (none: the default theme)',
+      '',
+      readBrand,
+    ))
   const databaseUrl =
     values['db-connection-string'] ??
     (await ask('PostgreSQL connection string', getDatabaseUrl(name)))
@@ -262,13 +394,13 @@ const main = async () => {
     written = scaffold({
       plan: {
         databaseUrl,
-        modules: modules as ModuleName[],
-        own: list(values.own ?? ''),
+        modules,
+        own: given.own,
         site,
         stays,
         workspace: Boolean(root),
       },
-      reference: join(root ?? TEMPLATE_ROOT, 'apps/starter'),
+      reference: join(source, 'apps/starter'),
       target,
     })
   } catch (error) {
@@ -289,7 +421,7 @@ reaches the database works until you do.
 `
     : ''
   console.log(
-    `\nWrote ${written.length} files for ${getClosure(modules as ModuleName[]).join(', ')} into ${relative(from, target) || folder}.
+    `\nWrote ${written.length} files for ${getClosure(modules).join(', ')} into ${relative(from, target) || folder}.
 
 Its .env.local holds a generated value for each secret, the database's
 connection string (DATABASE_URL; Payload creates the database when it first

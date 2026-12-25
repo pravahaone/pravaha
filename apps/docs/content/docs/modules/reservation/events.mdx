@@ -60,7 +60,13 @@ refusal says how many there are: call it off instead.
 
 Registration is open while the event is published, `registrationOpen` is on, and
 the event is not over. The guest names the sessions and their party, and
-under `whole-event` attendance every session.
+under `whole-event` attendance every session. While it is closed the page
+says so, and offers no bed with a registration. An event with
+`registrationOpen` off and no capacity on any session says nothing about
+registration, unless your site gives it a line of its own: add
+`reservation.event.noRegistration` to your site's `messages/<locale>.json`
+([Word the pages](/docs/languages#word-the-pages)), and the page shows it
+while the event is still to come.
 
 The request is placed inside one database transaction, under a lock on the
 event's row. Two requests for the last seats are counted one after the
@@ -295,7 +301,7 @@ collection:
 | ------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | `GET /api/events/calendar.ics?locale=<code>`                 | Every published event with a session to come, or one that ended within the month |
 | `GET /api/events/calendar.ics?locale=<code>&location=<slug>` | The same, for one location                                                       |
-| `GET /api/events/<slug>/calendar.ics?locale=<code>`          | One event. Its page links to it as "Add to calendar"                             |
+| `GET /api/events/<slug>/calendar.ics?locale=<code>`          | One event. Its page links to it as "Add to calendar" until the event is over                             |
 
 A file is at most ten minutes old, and an unpublished event's file is not
 found. A calendar that subscribed is told when an event is called off.

@@ -13,6 +13,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, LayoutArgs, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   bindModuleServer,
   getContentServer,
@@ -170,7 +171,7 @@ export async function generateProductParams(config: ConfigArg) {
  * outcome.
  */
 export async function ProductPage({ config, params }: ProductArgs) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const product = await getCachedProduct(config, slug, locale)
   if (!product) notFound()
@@ -183,15 +184,23 @@ export async function generateProductMetadata({
   config,
   params,
 }: ProductArgs): Promise<Metadata> {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const product = await getCachedProduct(config, slug, locale)
   if (!product) return {}
+  // The gallery's lead picture, as the catalog picks it; never a video.
+  const cover = [...(product.images ?? [])]
+    .sort((a, b) => Number(b.isPrimary ?? 0) - Number(a.isPrimary ?? 0))
+    .map(({ media }) => media as null | number | string | { mimeType?: string })
+    .find(
+      (media) =>
+        typeof media === 'object' && media?.mimeType?.startsWith('image/'),
+    )
 
   return {
     ...(await getContentServer(config).generateMeta({
       collection: 'products',
-      doc: product,
+      doc: { ...product, cover } as never,
       locale,
     })),
     robots: { follow: true, index: true },

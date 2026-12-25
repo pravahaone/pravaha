@@ -59,13 +59,14 @@ pnpm --filter @pravahaone/create scaffold apps/my-site \
 | `--own <a,b>`                  | Renderers the site owns: the registry's `content-renderer-*` items, copied under `src/components/pravaha/` and named in `renderers.ts`. See [Own a renderer](#own-a-renderer)              |
 | `--agents`                     | Let signed-in staff connect an AI agent (MCP), which drafts posts and reads tags and media as its person. Asked when not given; `--no-agents` answers no. Default: off                     |
 | `--agents-publish`             | With `--agents`, let the agent also publish and delete posts where its person may. Asked only after a yes to agents. Default: drafts only                                                  |
-| `--yes`                        | Take the defaults for whatever is not given, instead of asking                                                                                                                             |
+| `-y`, `--yes`                  | Ask nothing, and take the defaults for whatever is not given. `--timezone` has none and must be given                                                                                      |
 | `--cwd <path>`                 | Where a relative directory is read from. The `scaffold` script passes the folder you run it in                                                                                             |
 
 It asks for most of what no option gives; `--name`, `--own` and `--cwd`
-are never asked, and each has its default. An answer or an option it
-cannot use ends the run, and nothing is written. Answers piped in are read
-in order, one line for each question.
+are never asked, and each has its default. At a terminal, it asks
+again, with the reason, when it cannot use an answer. An option or a piped
+answer it cannot use ends the run, and nothing is written. Answers piped in
+are read in order, one line for each question.
 
 It writes into an empty folder. The `.env.local` holds a generated value
 for `PAYLOAD_SECRET`, `BETTER_AUTH_SECRET`, `PREVIEW_SECRET`,

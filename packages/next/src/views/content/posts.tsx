@@ -35,6 +35,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   getContentServer,
   requireLocale,
@@ -245,7 +246,7 @@ const getCachedPost = cache(
  * and as an article published by the site where the site has a name.
  */
 export async function PostPage({ config, kind, params, sections }: PostArgs) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const segment = await getSegment(config, kind)
   if (!segment) notFound()
@@ -324,7 +325,7 @@ export async function generatePostMetadata({
   kind,
   params,
 }: PostArgs): Promise<Metadata> {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const post = await getCachedPost(config, kind, slug, locale)
   return getContentServer(config).generateMeta({
@@ -359,7 +360,7 @@ export async function PostLinkPage({
   config,
   params,
 }: ViewArgs<{ locale: string; slug?: string }>) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const [payload, collection] = await Promise.all([
     loadPayload(config),

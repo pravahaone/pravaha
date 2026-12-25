@@ -52,7 +52,7 @@ describe('the headings of a page', () => {
             { richText: text(heading('Notes')) },
           ],
         },
-        { blockType: 'cta', richText: text(heading('যোগাযোগ')) },
+        { blockType: 'cta', richText: text(heading('* * *')) },
       ],
     })
     const [content, cta] = page.layout as unknown as [
@@ -65,12 +65,7 @@ describe('the headings of a page', () => {
         ...content.columns.map(({ richText }) => richText),
         cta.richText,
       ),
-    ).toEqual([
-      ['heading-1'],
-      ['heading-2', 'notes'],
-      ['notes-2'],
-      ['heading-5'],
-    ])
+    ).toEqual([['স্বাগতম'], ['সময়', 'notes'], ['notes-2'], ['heading-5']])
   })
 
   it('leave the document read as it was', () => {

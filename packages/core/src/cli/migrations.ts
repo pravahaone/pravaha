@@ -91,8 +91,7 @@ const startPayload = (getPayload: CLIRuntime['getPayload']) =>
 /**
  * Boots Payload for a check, which writes nothing. Outside production
  * Payload writes the types file again as it boots, a moment after the
- * command has ended; with a bucket's variables that file is not the one
- * committed, which is generated on disk.
+ * command has ended.
  */
 const startPayloadForCheck = async ({
   getConfig,

@@ -28,6 +28,7 @@ import type { Event, EventPost } from '@pravahaone/payload-reservation/types'
 
 import { getSeatsLeft } from '../../reservation/seats-left'
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   bindModuleServer,
   getContentServer,
@@ -77,7 +78,7 @@ const getEventPosts = async (
  * location, linked where the location has a page of its own.
  */
 export async function EventPage({ config, params }: EventArgs) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const event = await getCachedEvent(config, slug, locale)
   if (!event) notFound()
@@ -158,7 +159,7 @@ export async function generateEventMetadata({
   config,
   params,
 }: EventArgs): Promise<Metadata> {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const event = await getCachedEvent(config, slug, locale)
   if (!event) return {}

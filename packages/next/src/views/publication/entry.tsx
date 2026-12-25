@@ -35,6 +35,7 @@ import {
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import { getContentServer, requireLocale, getReader } from '../shared/site'
 import { getCachedPublication } from './publications'
 
@@ -52,7 +53,7 @@ const getCachedEntry = cache(
 )
 
 const getEntryPage = async ({ config, params }: EntryArgs) => {
-  const { locale: raw, path: segments, slug } = await params
+  const { locale: raw, path: segments, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const path = segments.join('/')
   const loaded = await getCachedEntry(config, locale, slug, path)
@@ -68,7 +69,11 @@ export async function EntryPage(args: EntryArgs) {
   const loaded = await getEntryPage(args)
   if (!loaded) {
     // An address no entry has goes to the redirect rules.
-    const { locale: raw, path: segments, slug } = await args.params
+    const {
+      locale: raw,
+      path: segments,
+      slug,
+    } = await getRouteParams(args.params)
     const locale = await requireLocale(args.config, raw)
     const { Redirects } = getContentServer(args.config)
     const payload = (await getReader(args.config, locale)).payload

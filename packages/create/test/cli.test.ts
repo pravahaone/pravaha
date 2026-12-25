@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
@@ -182,7 +182,9 @@ describe('the command line outside a workspace', () => {
         ['seventh', '--timezone', 'UTC'],
         ['', 'en_US', 'en', 'EUR', ''].join('\n'),
       ),
-    ).toContain('@pravahaone/create: en_US are not language codes.')
+    ).toContain(
+      '@pravahaone/create: en_US: not a language code. Use codes such as en or pt-BR.',
+    )
     expect(end(['seventh', '--timezone', 'UTC'], 'reservaton\n')).toContain(
       '@pravahaone/create: no module named reservaton.',
     )
@@ -225,6 +227,137 @@ describe('the command line outside a workspace', () => {
       )
     }
     expect(existsSync(join(OUTSIDE, 'eighth'))).toBe(false)
+  })
+
+  /** Runs the command line with `input`, at a terminal or with it piped in. */
+  const answer = (args: string[], input: string[], terminal = true) => {
+    const { status, stderr, stdout } = spawnSync(
+      process.execPath,
+      [
+        // Standard input is a pipe here: only what the terminal says of
+        // itself is put on.
+        ...(terminal
+          ? ['--import', 'data:text/javascript,process.stdin.isTTY=true']
+          : []),
+        join(INSTALLED, 'dist/cli.js'),
+        ...args,
+      ],
+      { cwd: OUTSIDE, encoding: 'utf8', input: input.join('\n') },
+    )
+    return { status, stderr, stdout }
+  }
+  const countOf = (text: string, part: string) => text.split(part).length - 1
+
+  it('asks a refused question again at a terminal, with the reason', () => {
+    const { status, stderr, stdout } = answer(
+      ['asked-again'],
+      [
+        ...['reservaton', ''],
+        ...[',', 'en_US', 'en,es'],
+        ...['fr', 'es'],
+        ...['', 'Mars/Olympus', 'UTC'],
+        ...['dollars', 'eur'],
+        ...['blue', '#ffff00', '#1d4ed8'],
+        ...['', 'n', ''],
+      ],
+    )
+    expect(stderr.split('\n').slice(0, 9)).toEqual([
+      'no module named reservaton.',
+      'the site needs at least one language (--locales).',
+      'en_US: not a language code. Use codes such as en or pt-BR.',
+      "the default language (fr) must be one of the site's languages: en, es.",
+      'the site needs its time zone (--timezone).',
+      'Mars/Olympus is not a time zone.',
+      'DOLLARS is not a currency code.',
+      'blue is not a color: give #rrggbb, or OKLCH as L,C,H.',
+      'Contrast failures in "asked-again":',
+    ])
+    expect(status).toBe(0)
+    expect(countOf(stdout, 'Modules (')).toBe(2)
+    expect(countOf(stdout, 'Brand color')).toBe(3)
+    expect(countOf(stdout, 'PostgreSQL connection string')).toBe(1)
+    const config = readFileSync(
+      join(OUTSIDE, 'asked-again/src/pravaha.config.ts'),
+      'utf8',
+    )
+    expect(config).toContain("defaultLocale: 'es'")
+    expect(config).toContain("currency: 'EUR'")
+  })
+
+  it('ends at a refused answer that is piped in, or the last of a terminal', () => {
+    const brand = ['', 'en', 'en', 'UTC', 'USD', '#ffff00', '', 'n', '']
+    const piped = answer(['refused'], brand, false)
+    expect(piped.status).toBe(1)
+    expect(piped.stderr).toMatch(/^@pravahaone\/create: Contrast failures/)
+    // It ends at that question, not after the last.
+    expect(piped.stdout).not.toContain('PostgreSQL connection string')
+
+    const ended = answer(['refused', '--modules', ''], ['en', 'en'])
+    expect(ended.status).toBe(1)
+    expect(ended.stderr).toBe(
+      '@pravahaone/create: the site needs its time zone (--timezone).\n',
+    )
+    expect(existsSync(join(OUTSIDE, 'refused'))).toBe(false)
+  })
+
+  it('refuses an option it cannot use before it asks anything', () => {
+    for (const [args, reason] of [
+      [['--own', 'content-renderer-nothing'], 'not a renderer to own'],
+      [['--brand', '#ffff00'], 'Contrast failures'],
+      [['--locales', ','], 'the site needs at least one language'],
+      [['--currency', 'dollars'], 'DOLLARS is not a currency code.'],
+      [['--timezone', 'Nowhere'], 'Nowhere is not a time zone.'],
+      [
+        ['--default-locale', 'e_n'],
+        'e_n: not a language code. Use codes such as en or pt-BR.',
+      ],
+      [
+        ['--locales', 'en,en_US,pt-br,e_n'],
+        'en_US, e_n: not a language code. Use codes such as en or pt-BR.',
+      ],
+      [
+        ['--locales', 'en', '--default-locale', 'es'],
+        "the default language (es) must be one of the site's languages: en.",
+      ],
+      [
+        ['--modules', 'store', '--stays'],
+        '--stays needs the reservation module.',
+      ],
+    ] as const) {
+      const { status, stderr, stdout } = answer(['refused', ...args], [])
+      expect(stderr).toContain(reason)
+      expect(stdout).toBe('')
+      expect(status).toBe(1)
+    }
+    expect(existsSync(join(OUTSIDE, 'refused'))).toBe(false)
+  })
+
+  it('names an option it does not know in one line, and points to --help', () => {
+    const unknown = answer(['refused', '--colour', 'red'], [])
+    expect(unknown.stderr).toBe(
+      "@pravahaone/create: Unknown option '--colour'. See --help.\n",
+    )
+    expect(unknown.status).toBe(1)
+    const bare = answer(['refused', '--timezone'], [])
+    expect(bare.stderr).toBe(
+      "@pravahaone/create: Option '--timezone <value>' argument missing. See --help.\n",
+    )
+    expect(bare.status).toBe(1)
+    expect(answer(['--help'], []).stdout).toContain('-h, --help')
+  })
+
+  it('asks nothing with --yes, at a terminal too', () => {
+    const { status, stdout } = answer(
+      ['all-defaults', '--yes', '--timezone', 'UTC'],
+      ['store'],
+    )
+    expect(status).toBe(0)
+    expect(stdout.trimStart()).toMatch(/^Wrote \d+ files/)
+    const config = readFileSync(
+      join(OUTSIDE, 'all-defaults/src/pravaha.config.ts'),
+      'utf8',
+    )
+    expect(config).toContain("currency: 'USD'")
   })
 
   it('writes into the folder it runs in when that is the one named', () => {

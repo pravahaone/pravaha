@@ -11,6 +11,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   getContentServer,
   getPageFormatter,
@@ -58,7 +59,7 @@ export async function generateLegalParams(config: ConfigArg) {
  * source.
  */
 export async function LegalPage({ config, params }: LegalArgs) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const document = await getCachedDocument(config, slug, locale)
   if (!document) notFound()
@@ -110,7 +111,7 @@ export async function generateLegalMetadata({
   config,
   params,
 }: LegalArgs): Promise<Metadata> {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const document = await getCachedDocument(config, slug, locale)
   if (!document) return {}

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { buildFeedPath } from '@pravahaone/payload-content/server'
 
 import type { ConfigArg } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import { getContentServer, requireLocale } from '../shared/site'
 
 /**
@@ -19,7 +20,7 @@ export const createFeedRoute =
     _request: Request,
     { params }: { params: Promise<{ feed: string[]; locale: string }> },
   ): Promise<Response> => {
-    const { feed: segments, locale: raw } = await params
+    const { feed: segments, locale: raw } = await getRouteParams(params)
     const locale = await requireLocale(config, raw)
     const content = getContentServer(config)
     const feed = await content.resolveFeed(segments, locale)

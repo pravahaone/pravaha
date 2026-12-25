@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 
 import { getLibraryStrings } from '@pravahaone/payload-profile/lib'
 
-import { addLibraryEnglish, localesCheck } from '../src/cli/locales-check'
+import { addLibraryEnglish, localesCheck, OPEN } from '../src/cli/locales-check'
 import { checkMessages } from '../src/cli/message-check'
 
 /**
@@ -169,5 +169,24 @@ describe('`payload locales:check` on a site', () => {
       ),
     ).toEqual([])
     expect(exitCode).toBe(1)
+  })
+})
+
+describe('a site’s own line for an event that takes no registrations', () => {
+  const modules = {
+    reservation: { event: { closed: 'Registration is closed.' } },
+  }
+  const check = (event: object) =>
+    checkMessages(
+      modules,
+      { reservation: { event } },
+      { open: OPEN, shipped: modules },
+    )
+
+  it('is a message the site may add, though English has none', () => {
+    expect(check({ noRegistration: 'Come as you are.' })).toEqual([])
+    expect(check({ welcome: 'Come as you are.' })).toEqual([
+      'reservation.event.welcome is not in English',
+    ])
   })
 })

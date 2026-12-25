@@ -38,6 +38,7 @@ export const SERVER_ONLY: readonly string[] = [
   'publication.extracted',
   'publication.inThisEntry',
   'publication.intro',
+  'publication.introWithoutDownloads',
   'publication.kind',
   'publication.next',
   'publication.pages',

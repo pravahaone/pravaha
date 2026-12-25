@@ -18,6 +18,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import { getContentServer, requireLocale, getReader } from '../shared/site'
 
 type SeriesArgs = ViewArgs<{ locale: string; slug: string }>
@@ -37,7 +38,7 @@ const getCachedSeries = cache(
  * reader may read them.
  */
 export async function SeriesPage({ config, params }: SeriesArgs) {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const loaded = await getCachedSeries(config, locale, slug)
   if (!loaded) {
@@ -94,7 +95,7 @@ export async function generateSeriesMetadata({
   config,
   params,
 }: SeriesArgs): Promise<Metadata> {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const loaded = await getCachedSeries(config, locale, slug)
   return loaded ? { title: loaded.series.title } : {}

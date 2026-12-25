@@ -12,6 +12,7 @@ import { DonateClient } from '../../src/donation/donate-client'
 const said = vi.hoisted(() => ({ data: undefined as unknown }))
 
 vi.mock('next/navigation', () => ({
+  useParams: () => ({ locale: 'en' }),
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('@tanstack/react-query', async (actual) => ({

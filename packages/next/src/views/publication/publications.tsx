@@ -25,6 +25,7 @@ import {
   getEntries,
   getPublication,
   getPublications,
+  hasDownloads,
 } from '@pravahaone/payload-publication/server'
 import type { Publication } from '@pravahaone/payload-publication/types'
 import { CardGrid } from '@pravahaone/ui/components/layout/card-grid'
@@ -32,6 +33,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import { getContentServer, requireLocale, getReader } from '../shared/site'
 
 type PublicationArgs = ViewArgs<{ locale: string; slug: string }>
@@ -83,10 +85,16 @@ export async function PublicationsPage({ config, params }: PublicationsArgs) {
   // Past the last page is not a page; the first stays one, empty or not.
   if (page > 1 && publications.docs.length === 0) notFound()
   const { basePath } = getPublicationOptions(reader.payload)
+  // The lede speaks of taking a publication along only where one of those
+  // listed has a file to download.
+  const downloads = await hasDownloads(reader, publications.docs)
 
   return (
     <>
-      <PageHeader lede={t('intro')} title={t('title')} />
+      <PageHeader
+        lede={t(downloads ? 'intro' : 'introWithoutDownloads')}
+        title={t('title')}
+      />
       <Section as="div">
         {publications.docs.length === 0 ? (
           <p className="text-muted-foreground">{t('empty')}</p>
@@ -139,7 +147,7 @@ export async function generatePublicationsMetadata({
 
 /** A publication's front page: its cover, summary, contents and download. */
 export async function PublicationPage({ config, params }: PublicationArgs) {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const publication = await getCachedPublication(config, locale, slug)
   const reader = await getReader(config, locale)
@@ -238,7 +246,7 @@ export async function generatePublicationMetadata({
   config,
   params,
 }: PublicationArgs): Promise<Metadata> {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const publication = await getCachedPublication(config, locale, slug)
   return getContentServer(config).generateMeta({

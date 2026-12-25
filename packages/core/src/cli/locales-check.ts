@@ -88,9 +88,10 @@ export const checkMailMessages = (
 
 /**
  * The key prefixes a site may word beyond English: the account screens read
- * their library's strings, of which the profile module words only a few.
+ * their library's strings, of which the profile module words only a few; and
+ * a site's own line on the page of an event that takes no registrations.
  */
-const OPEN = ['profile.authUI.']
+export const OPEN = ['profile.authUI.', 'reservation.event.noRegistration']
 
 /**
  * Returns the English a page file is held to. For a site language the

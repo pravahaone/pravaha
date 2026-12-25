@@ -144,10 +144,20 @@ export async function EventDetail({
   const siteZone = await getTimeZone({ locale })
   const timeZone = getLocationTimezone(location) ?? siteZone
   const sessions = event.sessions ?? []
-  const open =
-    !event.cancelled &&
-    event.registrationOpen !== false &&
-    sessions.some((session) => new Date(session.endTime).getTime() > now)
+  const ahead = sessions.some(
+    (session) => new Date(session.endTime).getTime() > now,
+  )
+  const open = !event.cancelled && event.registrationOpen !== false && ahead
+  // Whether the event counts seats at all: one that never does takes no
+  // registrations, so its page does not call it closed.
+  const countsSeats = sessions.some(
+    (session) => typeof session.capacity === 'number',
+  )
+  // What a site says of such an event while it is still to come: its own
+  // message, `reservation.event.noRegistration`. The module ships none.
+  const ownLine = 'noRegistration' as Parameters<typeof t.has>[0]
+  const noRegistration =
+    !countsSeats && ahead && t.has(ownLine) ? t(ownLine) : null
   const price = priceLine(
     event,
     currency,
@@ -238,7 +248,7 @@ export async function EventDetail({
           </p>
         )}
         {price && <p className="mt-2 text-sm text-muted-foreground">{price}</p>}
-        {event.lodging?.offer === 'optional' && (
+        {open && event.lodging?.offer === 'optional' && (
           <p className="mt-2 text-sm text-muted-foreground">
             {t('bedOptional', { venue })}
           </p>
@@ -248,16 +258,18 @@ export async function EventDetail({
             {t('stayRequired', { venue })}
           </p>
         )}
-        <p className="mt-2">
-          {/* One event's calendar file: the same rendering a subscription
-              gets. */}
-          <a
-            className="text-sm text-muted-foreground underline"
-            href={buildEventCalendarPath(locale, event.slug)}
-          >
-            {t('addToCalendar')}
-          </a>
-        </p>
+        {ahead && (
+          <p className="mt-2">
+            {/* One event's calendar file: the same rendering a subscription
+                gets. */}
+            <a
+              className="text-sm text-muted-foreground underline"
+              href={buildEventCalendarPath(locale, event.slug)}
+            >
+              {t('addToCalendar')}
+            </a>
+          </p>
+        )}
         <div className="mt-6">
           {event.cancelled ? (
             <span className="text-sm text-muted-foreground">
@@ -303,9 +315,13 @@ export async function EventDetail({
               }
               wholeEvent={event.attendance === 'whole-event'}
             />
-          ) : (
+          ) : countsSeats ? (
             <span className="text-sm text-muted-foreground">{t('closed')}</span>
-          )}
+          ) : noRegistration ? (
+            <span className="text-sm text-muted-foreground">
+              {noRegistration}
+            </span>
+          ) : null}
         </div>
       </Section>
 

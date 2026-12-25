@@ -2,6 +2,7 @@ import { afterAll, describe, expect, it, vi } from 'vitest'
 
 import { getPayload, type Payload } from 'payload'
 import { uploadSessionsCollectionSlug } from 'payload/internal'
+import { generateTypes } from 'payload/node'
 
 /**
  * A bucket that takes direct uploads has Payload keep a record of each
@@ -32,8 +33,7 @@ describe('a site whose files are in a bucket', () => {
     for (const [name, value] of Object.entries(BUCKET)) vi.stubEnv(name, value)
     vi.resetModules()
     const config = await (await import('@/payload.config')).default
-    // Payload would write the types again, with this collection where
-    // Payload puts its own; the committed file is the one made on disk.
+    // Payload would write the types file again, which no test may.
     config.typescript.autoGenerate = false
     payload = await getPayload({ config, key: 'bucket' })
     const media = payload.collections.media!.config.upload
@@ -44,5 +44,23 @@ describe('a site whose files are in a bucket', () => {
       overrideAccess: true,
     })
     expect(sessions.totalDocs).toBe(0)
+  })
+
+  it('has the types a site with its files on disk has, in the same order', async () => {
+    const getTypes = async (env: Record<string, string>) => {
+      vi.unstubAllEnvs()
+      for (const [name, value] of Object.entries(env)) vi.stubEnv(name, value)
+      vi.resetModules()
+      const config = await (await import('@/payload.config')).default
+      const { types } = await generateTypes(config, {
+        log: false,
+        returnString: true,
+      })
+      return types
+    }
+    const onDisk = await getTypes({ STORAGE_PROVIDER: 'local' })
+    expect(onDisk).toContain('PayloadUploadSession')
+    // Not `toBe`, whose difference would be the whole file.
+    expect((await getTypes(BUCKET)) === onDisk).toBe(true)
   })
 })

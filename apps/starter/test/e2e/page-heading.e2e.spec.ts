@@ -113,6 +113,6 @@ test.describe('the headings of a page', () => {
       .first()
       .locator(':is(h1, h2)[id]')
       .evaluateAll((headings) => headings.map(({ id }) => id))
-    expect(ids).toEqual(['heading-1', 'heading-2', 'notes', 'notes-2'])
+    expect(ids).toEqual(['স্বাগতম', 'সময়', 'notes', 'notes-2'])
   })
 })

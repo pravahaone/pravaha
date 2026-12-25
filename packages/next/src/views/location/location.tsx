@@ -11,6 +11,7 @@ import { buildLocationPath } from '@pravahaone/payload-location'
 import { createLocationServer } from '@pravahaone/payload-location/server'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   bindModuleServer,
   getContentServer,
@@ -48,7 +49,7 @@ export const generateLocationParams = async (config: ConfigArg) => {
  * A location's landing page, with the panel's preview refreshed on every save.
  */
 export async function LocationPage({ config, params }: LocationArgs) {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const location = await getCachedLocation(config, slug, locale)
   if (!location) notFound()
@@ -86,7 +87,7 @@ export async function generateLocationMetadata({
   config,
   params,
 }: LocationArgs): Promise<Metadata> {
-  const { locale: raw, slug = '' } = await params
+  const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const location = await getCachedLocation(config, slug, locale)
   if (!location) return {}
@@ -133,7 +134,7 @@ export const createLocationVCardRoute =
     _request: Request,
     { params }: { params: Promise<{ locale: string; slug: string }> },
   ): Promise<Response> => {
-    const { locale: raw, slug } = await params
+    const { locale: raw, slug } = await getRouteParams(params)
     const locale = await requireLocale(config, raw)
     const origin = (await config).serverURL
     return getLocationServer(config).vCardResponse({

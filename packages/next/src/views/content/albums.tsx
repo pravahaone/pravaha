@@ -30,6 +30,7 @@ import { Section } from '@pravahaone/ui/components/layout/section'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   getContentServer,
   getPageFormatter,
@@ -123,7 +124,7 @@ const parsePageCount = async (searchParams: AlbumArgs['searchParams']) => {
  * told there is nothing there.
  */
 export async function AlbumPage({ config, params, searchParams }: AlbumArgs) {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const t = await getTranslations({ locale, namespace: 'content.albums' })
   const pages = await parsePageCount(searchParams)
@@ -246,7 +247,7 @@ export async function generateAlbumMetadata({
   params,
   searchParams,
 }: AlbumArgs): Promise<Metadata> {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const { reader, view } = await getCachedAlbum(
     config,

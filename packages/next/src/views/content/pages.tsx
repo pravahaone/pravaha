@@ -24,6 +24,7 @@ import type { Page } from '@pravahaone/payload-content/types'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getRouteParams } from '../shared/route-params'
 import {
   getContentServer,
   requireLocale,
@@ -132,7 +133,7 @@ const getBreadcrumbs = async (
  * no page has goes to the redirect rules.
  */
 export async function SitePage({ config, params, sections }: SitePageArgs) {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const path = joinSlugPath(slug)
   const url = `/${locale}/${path}`
@@ -204,7 +205,7 @@ export async function generateSitePageMetadata({
   config,
   params,
 }: SitePageArgs): Promise<Metadata> {
-  const { locale: raw, slug } = await params
+  const { locale: raw, slug } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const page = await getCachedPage(config, joinSlugPath(slug), locale)
   return getContentServer(config).generateMeta({
