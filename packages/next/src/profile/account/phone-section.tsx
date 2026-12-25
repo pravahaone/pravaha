@@ -28,7 +28,11 @@ import {
   DropdownMenuTrigger,
 } from '@pravahaone/ui/components/ui/dropdown-menu'
 
-import { PhoneDialog } from './phone-dialog'
+import {
+  PhoneDialog,
+  type SmsConsentWords,
+  withoutSmsConsent,
+} from './phone-dialog'
 import { VerifyPhoneDialog } from './verify-phone-dialog'
 
 type PhoneRow = NonNullable<User['phones']>[number]
@@ -47,9 +51,12 @@ type PhoneRow = NonNullable<User['phones']>[number]
  * PATCH: a phone is not a sign-in key, so even the verified primary may go.
  */
 export const PhoneSection = ({
+  consent,
   onChanged,
   user,
 }: {
+  /** The site's consent box for texts, shown in the number's dialog. */
+  consent?: SmsConsentWords
   onChanged: () => Promise<void> | void
   user: User
 }) => {
@@ -89,7 +96,9 @@ export const PhoneSection = ({
         }
         return
       }
-      const outcome = await saveAccount(user.id, { phones: action.next })
+      const outcome = await saveAccount(user.id, {
+        phones: action.next.map(withoutSmsConsent),
+      })
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('saveFailed')))
       }
@@ -212,6 +221,7 @@ export const PhoneSection = ({
       <div className="flex flex-col gap-2">
         <div>
           <PhoneDialog
+            consent={consent}
             disabled={act.isPending}
             existingRows={rows}
             onSaved={(next) => {
@@ -256,6 +266,7 @@ export const PhoneSection = ({
       />
 
       <PhoneDialog
+        consent={consent}
         editing={{
           index: editingIndex,
           onOpenChange: (open) => {

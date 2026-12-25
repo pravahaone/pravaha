@@ -18,6 +18,7 @@ import type { User } from '@pravahaone/payload-profile/types'
 import { DialogBody } from '@pravahaone/ui/components/feedback/dialog-body'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { Button } from '@pravahaone/ui/components/ui/button'
+import { Checkbox } from '@pravahaone/ui/components/ui/checkbox'
 import {
   Dialog,
   DialogDescription,
@@ -26,10 +27,31 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@pravahaone/ui/components/ui/dialog'
+import {
+  Field,
+  FieldContent,
+  FieldLabel,
+} from '@pravahaone/ui/components/ui/field'
 import { Input } from '@pravahaone/ui/components/ui/input'
 import { Label } from '@pravahaone/ui/components/ui/label'
 
 type PhoneRow = NonNullable<User['phones']>[number]
+
+/**
+ * The site's consent box for texts (`sms.consent` in the profile plugin's
+ * options): its words, and the locale they are in.
+ */
+export type SmsConsentWords = { locale: string; words: string }
+
+/**
+ * Returns a phone row as a save sends it where the member is not at its
+ * consent box: without `smsConsent`, so that the server keeps what it holds
+ * and a row read some time ago neither gives nor ends a consent.
+ */
+export const withoutSmsConsent = ({
+  smsConsent: _held,
+  ...row
+}: PhoneRow): PhoneRow => row
 
 /**
  * The dialog that adds a phone number to `PhoneSection`'s list or edits
@@ -45,14 +67,21 @@ type PhoneRow = NonNullable<User['phones']>[number]
  * The phone field validates the number on the server and stores it as
  * E.164; the dialog shows what the server says, and passes on the server's
  * rows, which the section's Verify action needs.
+ *
+ * With `consent` it shows the site's consent box, unticked for a new number
+ * and as stored for one edited, and sends the tick with the row; the server
+ * keeps the date and the words.
  */
 export const PhoneDialog = ({
+  consent,
   disabled = false,
   editing,
   existingRows,
   onSaved,
   userId,
 }: {
+  /** The site's consent box; left out, the dialog shows none. */
+  consent?: SmsConsentWords
   /**
    * Whether the add trigger is held off, as while the section saves a row
    * action.
@@ -75,6 +104,7 @@ export const PhoneDialog = ({
 
   const [adding, setAdding] = useState(false)
   const [number, setNumber] = useState('')
+  const [agreed, setAgreed] = useState(false)
 
   const index = editing?.index ?? null
   const row = index === null ? null : existingRows[index]
@@ -83,18 +113,38 @@ export const PhoneDialog = ({
   const [seededFor, setSeededFor] = useState<null | number>(null)
   if (editing && seededFor !== index) {
     setSeededFor(index)
-    if (row) setNumber(row.number ?? '')
+    if (row) {
+      setNumber(row.number ?? '')
+      setAgreed(row.smsConsent?.agreed === true)
+    }
   }
 
   const save = useMutation({
     mutationFn: async () => {
       if (atCap) throw new FormRefusal(t('limit', { max: MAX_PHONE_NUMBERS }))
       if (!number.trim()) throw new FormRefusal(t('form.required'))
+      // Only where the box is shown: a row sent without it keeps what the
+      // server holds.
+      const saved = {
+        number: number.trim(),
+        ...(consent ? { smsConsent: { agreed, locale: consent.locale } } : {}),
+      }
+      // Ticked again for another number: sent as a new row, since the server
+      // takes no tick for a changed number from a row that held a consent.
+      const isTickedAnew =
+        agreed && row?.smsConsent?.agreed && saved.number !== row.number
+      const others = existingRows.map(withoutSmsConsent)
       const next = row
-        ? existingRows.map((existing, at) =>
-            at === index ? { ...existing, number: number.trim() } : existing,
+        ? others.map((existing, at) =>
+            at === index
+              ? {
+                  ...existing,
+                  ...saved,
+                  ...(isTickedAnew ? { id: undefined } : {}),
+                }
+              : existing,
           )
-        : [...existingRows, { number: number.trim() }]
+        : [...others, saved]
       const outcome = await saveAccount(userId, { phones: next })
       if (!outcome.ok) {
         throw new FormRefusal(refusal(outcome.refused, t('form.failed')))
@@ -115,6 +165,7 @@ export const PhoneDialog = ({
     }
     setAdding(false)
     setNumber('')
+    setAgreed(false)
   }
 
   const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -167,7 +218,13 @@ export const PhoneDialog = ({
                 placeholder="(555) 555-0134"
                 required
                 value={number}
-                onChange={(e) => setNumber(e.target.value)}
+                onChange={(e) => {
+                  setNumber(e.target.value)
+                  // A tick is for one number: another one starts unticked.
+                  if (row && e.target.value.trim() !== row.number) {
+                    setAgreed(false)
+                  }
+                }}
               />
               {/*
                 One hint, not a country picker: the phone field resolves a
@@ -176,6 +233,25 @@ export const PhoneDialog = ({
               */}
               <p className="text-xs text-muted-foreground">{t('form.hint')}</p>
             </div>
+            {consent ? (
+              <Field orientation="horizontal">
+                <Checkbox
+                  checked={agreed}
+                  id={`${mode}-phone-consent`}
+                  name="smsConsent"
+                  onCheckedChange={(value) => setAgreed(value === true)}
+                />
+                <FieldContent>
+                  <FieldLabel
+                    className="font-normal"
+                    htmlFor={`${mode}-phone-consent`}
+                    lang={consent.locale}
+                  >
+                    {consent.words}
+                  </FieldLabel>
+                </FieldContent>
+              </Field>
+            ) : null}
           </div>
 
           <FormStatus

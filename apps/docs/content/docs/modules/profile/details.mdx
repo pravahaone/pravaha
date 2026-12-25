@@ -52,6 +52,44 @@ own country by default: another number is refused with
 instead. Set the same list at your SMS provider. An account may ask for one
 code a minute and ten a day, counted one request at a time.
 
+A texted code that verifies a number stays valid for five minutes.
+`sms.codeExpiresIn` sets another time, in seconds, from 60 to 3600. The
+text names the time in whole minutes, rounded down.
+
+### Ask for consent to texts
+
+With `sms.consent`, the dialog that adds or edits a number shows a consent
+box with your own words, unticked. Give the words by locale:
+
+```ts
+profilePlugin({
+  sms: {
+    consent: {
+      words: {
+        en: 'I agree to receive text messages from Example Organization.',
+      },
+    },
+  },
+})
+```
+
+The box shows the words of the page's language, else those of the site's
+default language. With neither, no box is shown. For a ticked box the
+number's row keeps `smsConsent`: `agreed`, the server's time in `agreedAt`,
+and your `words` with their `locale`. Unticking the box ends the consent, and
+another number typed into the row starts unticked.
+
+Each consent given and each one ended also leaves an entry in the account's
+journal, with the number and, for one given, its words. So the record
+outlives a consent the member ended.
+
+The codes the site texts, for phone verification and the second step, do
+not wait for a consent: the member asks for each one. Before a text of your
+own, ask `hasSmsConsent(user, number)` from
+`@pravahaone/payload-profile/account`. It answers yes only for a number that
+is verified and holds a consent: anyone can type a number and tick the box,
+and only a code proves the number theirs.
+
 ## Postal addresses
 
 A person has up to `MAX_ADDRESSES` labeled addresses, at most one primary.

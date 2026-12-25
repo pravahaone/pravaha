@@ -57,7 +57,7 @@ export {
 export { DeleteAccountSection } from './account/delete-account-section'
 export { EmailManagementSection } from './account/email-management-section'
 export { MergeAccountsSection } from './account/merge-accounts-section'
-export { PhoneDialog } from './account/phone-dialog'
+export { PhoneDialog, type SmsConsentWords } from './account/phone-dialog'
 export { PhoneSection } from './account/phone-section'
 export { LanguageMenu } from './preferences/language-menu'
 export { SchemeMenu } from './preferences/scheme-menu'

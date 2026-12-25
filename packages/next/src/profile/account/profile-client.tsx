@@ -19,6 +19,7 @@ import { AddressSection } from './address-section'
 import { BirthdateSection } from './birthdate-section'
 import { EmailManagementSection } from './email-management-section'
 import { MergeAccountsSection } from './merge-accounts-section'
+import type { SmsConsentWords } from './phone-dialog'
 import { PhoneSection } from './phone-section'
 import { ProfileBadges } from './profile-badges'
 import { RelatedPeopleSection } from './related-people-section'
@@ -41,6 +42,8 @@ export const ProfileClient = (props: {
   genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
+  /** The site's consent box for texts (`sms.consent`); none where it asks none. */
+  smsConsent?: SmsConsentWords
   /**
    * The site's tiers, labeled in the page's language; none where it lists none.
    */
@@ -78,6 +81,7 @@ const ProfileContent = ({
   defaultCountry,
   locale,
   ageOfMajority,
+  smsConsent,
   tiers = [],
 }: {
   avatarUpload?: boolean
@@ -85,6 +89,7 @@ const ProfileContent = ({
   defaultCountry: CountryCode
   locale: string
   ageOfMajority: number
+  smsConsent?: SmsConsentWords
   tiers?: readonly TierLabel[]
 }) => {
   const t = useTranslations('profile.details')
@@ -186,7 +191,7 @@ const ProfileContent = ({
         user={user}
       />
 
-      <PhoneSection onChanged={refresh} user={user} />
+      <PhoneSection consent={smsConsent} onChanged={refresh} user={user} />
 
       <RelatedPeopleSection />
 

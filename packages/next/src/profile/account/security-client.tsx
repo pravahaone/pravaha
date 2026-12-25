@@ -1,5 +1,6 @@
 'use client'
 
+import type { AuthSocialProvider } from '@better-auth-ui/core'
 import { useAuthPlugin } from '@better-auth-ui/react'
 import { useTranslations } from 'next-intl'
 
@@ -29,8 +30,6 @@ import { SecurityCard } from './security-card'
 import { TurnOffTwoFactorForm } from './turn-off-two-factor-form'
 import { TwoFactorChannelSection } from './two-factor-channel-section'
 
-type SocialProvider = 'apple' | 'google'
-
 /**
  * The Security tab: the sessions signed in now (with when and from where
  * this one signed in), the password, the second factor and passkeys, where
@@ -53,7 +52,7 @@ export const SecurityClient = (props: SecurityProps) => (
 
 type SecurityProps = {
   locale: string
-  socialProviders: SocialProvider[]
+  socialProviders: AuthSocialProvider[]
   /** The site's `signIn` options; every way in when the page gives none. */
   ways?: SignInWays
 }

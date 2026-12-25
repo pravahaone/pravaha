@@ -9,6 +9,7 @@ import {
 
 import type { ViewArgs } from '../shared/args'
 import { requireLocale, loadPravahaConfig } from '../shared/site'
+import { getSmsConsentWords } from '../shared/sms-consent'
 
 /**
  * The account's first tab. The member policy and the default country are
@@ -16,7 +17,8 @@ import { requireLocale, loadPravahaConfig } from '../shared/site'
  * public API, and the address components get the site's country only
  * through props. The site's tiers and genders go down with their labels in
  * the page's language; which ones the person holds is read from their own
- * account. Whether the site takes an uploaded picture goes down too.
+ * account. Whether the site takes an uploaded picture goes down too, and
+ * the words of its consent box for texts.
  */
 export async function AccountPage({ config, params }: ViewArgs) {
   const locale = await requireLocale(config, (await params).locale)
@@ -39,6 +41,7 @@ export async function AccountPage({ config, params }: ViewArgs) {
       genders={getProfileGenderOptions(resolved, locale)}
       locale={locale}
       ageOfMajority={policy.ageOfMajority}
+      smsConsent={getSmsConsentWords(resolved, locale)}
       tiers={tiers}
     />
   )

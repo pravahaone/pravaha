@@ -6,11 +6,14 @@ import {
   SecurityClient,
   UserDocumentsSection,
 } from '@pravahaone/next/profile'
-import { getConfiguredSocialProviders } from '@pravahaone/payload-profile/auth'
 import { getProfileOptions } from '@pravahaone/payload-profile/options'
 
 import type { ViewArgs } from '../shared/args'
 import { requireLocale, loadPravahaConfig } from '../shared/site'
+import {
+  buildAuthSocialProviders,
+  type ProviderIcons,
+} from '../shared/social-providers'
 import { PreferencesClient } from './preferences-client'
 
 const getViewLocale = async ({ config, params }: ViewArgs) =>
@@ -50,9 +53,13 @@ export async function AccountPreferencesPage(args: ViewArgs) {
 /**
  * The Security tab: sign-in methods, sessions and second factors. The
  * library's cards read the session in the browser; the boundary keeps the
- * static shell while they do.
+ * static shell while they do. `providerIcons` are the site's own icons for
+ * the providers a member can link.
  */
-export async function AccountSecurityPage(args: ViewArgs) {
+export async function AccountSecurityPage({
+  providerIcons,
+  ...args
+}: ViewArgs & { providerIcons?: ProviderIcons }) {
   const locale = await getViewLocale(args)
   const t = await getTranslations({ locale, namespace: 'profile.pages' })
   const config = await args.config
@@ -62,7 +69,7 @@ export async function AccountSecurityPage(args: ViewArgs) {
     >
       <SecurityClient
         locale={locale}
-        socialProviders={getConfiguredSocialProviders(config)}
+        socialProviders={buildAuthSocialProviders(config, providerIcons)}
         ways={getProfileOptions(config).signIn}
       />
     </Suspense>

@@ -298,6 +298,11 @@ export default buildConfig({
       // For the browser tests of an uploaded picture alone
       // (`test/e2e/avatar-upload.e2e.spec.ts`): the starter takes none.
       avatars: { upload: process.env.E2E_AVATAR_UPLOAD === 'true' },
+      // For the browser tests of the consent box alone
+      // (`test/e2e/phone-consent.e2e.spec.ts`): the starter asks for none.
+      ...(process.env.E2E_SMS_CONSENT
+        ? { sms: { consent: { words: { en: process.env.E2E_SMS_CONSENT } } } }
+        : {}),
       auth: {
         baseUrl: siteUrl,
         secret: process.env.BETTER_AUTH_SECRET,

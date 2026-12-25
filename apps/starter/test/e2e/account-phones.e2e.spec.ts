@@ -134,7 +134,7 @@ test.describe('a phone number on the account page', () => {
     ).toBeVisible()
     await expect(
       verifyDialog.locator('[data-slot=alert-description]', {
-        hasText: `We sent a code to ${display}.`,
+        hasText: `If we can verify ${display} for you, a code is on its way.`,
       }),
     ).toBeVisible()
     const code = smsSink.code(await smsSink.waitFor(number, { after: before }))

@@ -6040,7 +6040,9 @@
       ],
       "registryDependencies": [
         "button",
+        "checkbox",
         "dialog",
+        "field",
         "input",
         "label",
         "ui-feedback-dialog-body",
@@ -6055,7 +6057,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 184
+        "lines": 258
       }
     },
     {
@@ -6074,8 +6076,10 @@
       "registryDependencies": [
         "badge",
         "button",
+        "checkbox",
         "dialog",
         "dropdown-menu",
+        "field",
         "input",
         "input-otp",
         "label",
@@ -6102,7 +6106,7 @@
       ],
       "meta": {
         "files": 3,
-        "lines": 673
+        "lines": 758
       }
     },
     {
@@ -6437,14 +6441,14 @@
           "target": "components/pravaha/profile/account/merge-accounts-section.tsx"
         },
         {
-          "path": "packages/next/src/profile/account/phone-section.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/profile/account/phone-section.tsx"
-        },
-        {
           "path": "packages/next/src/profile/account/phone-dialog.tsx",
           "type": "registry:component",
           "target": "components/pravaha/profile/account/phone-dialog.tsx"
+        },
+        {
+          "path": "packages/next/src/profile/account/phone-section.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/profile/account/phone-section.tsx"
         },
         {
           "path": "packages/next/src/profile/account/verify-phone-dialog.tsx",
@@ -6479,7 +6483,7 @@
       ],
       "meta": {
         "files": 50,
-        "lines": 6949,
+        "lines": 7039,
         "betterAuthUi": {
           "files": 17,
           "lines": 2137
@@ -7649,7 +7653,7 @@
       ],
       "meta": {
         "files": 44,
-        "lines": 5392,
+        "lines": 5397,
         "betterAuthUi": {
           "files": 31,
           "lines": 4142
@@ -8522,7 +8526,7 @@
       ],
       "meta": {
         "files": 11,
-        "lines": 2071
+        "lines": 2079
       }
     },
     {
@@ -8774,7 +8778,7 @@
       ],
       "meta": {
         "files": 12,
-        "lines": 2214
+        "lines": 2222
       }
     },
     {

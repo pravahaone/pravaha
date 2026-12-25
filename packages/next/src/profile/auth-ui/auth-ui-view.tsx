@@ -2,7 +2,11 @@
 
 import { useMemo } from 'react'
 import Link from 'next/link'
-import type { AdditionalFields } from '@better-auth-ui/core'
+import {
+  getProviderId,
+  type AdditionalFields,
+  type AuthSocialProvider,
+} from '@better-auth-ui/core'
 import { useTranslations } from 'next-intl'
 
 import { LINK_SIGN_UP_PATH } from '@pravahaone/payload-profile/lib'
@@ -14,8 +18,6 @@ import { useSecondSteps } from './second-step-view'
 import { useLegalLinks, useTermsStatement } from './terms-checkbox'
 import { UnfinishedJoiningRedirect } from './unfinished-joining-redirect'
 import { useNameFields } from './use-name-fields'
-
-type SocialProvider = 'apple' | 'google'
 
 /**
  * One of the sign-in screens (`path` is the segment under
@@ -61,8 +63,8 @@ export const AuthUIView = ({
   privacyHref: null | string
   redirectTo: string
   requireFirstName: boolean
-  socialProviders: SocialProvider[]
-  socialSignUpDisabled: Partial<Record<SocialProvider, boolean>>
+  socialProviders: AuthSocialProvider[]
+  socialSignUpDisabled: Partial<Record<string, boolean>>
   /** The published terms of use; none until they are published. */
   termsHref: null | string
   /** The site's `signIn` options, as the server resolved them. */
@@ -91,7 +93,9 @@ export const AuthUIView = ({
   )
 
   const providers = isSignUp
-    ? socialProviders.filter((provider) => !socialSignUpDisabled[provider])
+    ? socialProviders.filter(
+        (provider) => !socialSignUpDisabled[getProviderId(provider)],
+      )
     : socialProviders
 
   const secondSteps = useSecondSteps(path === 'two-factor')

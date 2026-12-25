@@ -9,7 +9,6 @@ import {
 import { getMemberPolicy } from '@pravahaone/payload-profile/account'
 import {
   getDefaultPostLoginPath,
-  getConfiguredSocialProviders,
   getSocialProviderDisableSignUp,
   isFirstNameRequiredOnSignup,
 } from '@pravahaone/payload-profile/auth'
@@ -29,6 +28,10 @@ import {
   createMetadataGenerator,
   getSearchParam,
 } from '../shared/site'
+import {
+  buildAuthSocialProviders,
+  type ProviderIcons,
+} from '../shared/social-providers'
 
 /**
  * Where Better Auth sends a failed OAuth callback instead of its own
@@ -92,11 +95,15 @@ export const generateLoginViewParams = async (config: ConfigArg) => {
  * stale page's prefetch with a redirect to itself. The legal documents'
  * addresses, the providers configured, which may create an account and the
  * ways in the site has on are the server's to say; none of it is secret.
+ * `providerIcons` are the site's own icons for the providers.
  */
 export async function LoginViewPage({
   config,
   params,
-}: ViewArgs<{ locale: string; path: string }>) {
+  providerIcons,
+}: ViewArgs<{ locale: string; path: string }> & {
+  providerIcons?: ProviderIcons
+}) {
   const { locale: raw, path } = await params
   const locale = await requireLocale(config, raw)
   // A screen of a way in the site turned off is not found.
@@ -120,7 +127,7 @@ export async function LoginViewPage({
         privacyHref={privacySlug && `/${locale}/legal/${privacySlug}`}
         redirectTo={getDefaultPostLoginPath(resolved)}
         requireFirstName={isFirstNameRequiredOnSignup(resolved)}
-        socialProviders={getConfiguredSocialProviders(resolved)}
+        socialProviders={buildAuthSocialProviders(resolved, providerIcons)}
         socialSignUpDisabled={getSocialProviderDisableSignUp()}
         termsHref={termsSlug && `/${locale}/legal/${termsSlug}`}
         ways={ways}

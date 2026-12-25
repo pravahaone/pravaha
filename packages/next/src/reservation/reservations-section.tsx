@@ -23,6 +23,7 @@ import {
   formatOneLinePostalAddress,
   PhoneDialog,
   useAccountUser,
+  type SmsConsentWords,
 } from '@pravahaone/next/profile'
 import { getLocationTimezone } from '@pravahaone/payload-location/lib'
 import { usePaymentInstructions } from '@pravahaone/payload-payment/client/react'
@@ -94,6 +95,7 @@ export const ReservationsSection = ({
   genders,
   locale,
   ageOfMajority,
+  smsConsent,
 }: {
   /**
    * The plugin's currency (`getReservationOptions(payload).currency`), for
@@ -105,6 +107,8 @@ export const ReservationsSection = ({
   genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
+  /** The words of the site's consent box for texts, where it asks. */
+  smsConsent?: SmsConsentWords
 }) => (
   <AccountGate locale={locale}>
     <Suspense>
@@ -114,6 +118,7 @@ export const ReservationsSection = ({
         genders={genders}
         locale={locale}
         ageOfMajority={ageOfMajority}
+        smsConsent={smsConsent}
       />
     </Suspense>
   </AccountGate>
@@ -125,12 +130,14 @@ const ReservationsContent = ({
   genders,
   locale,
   ageOfMajority,
+  smsConsent,
 }: {
   currency: string
   defaultCountry: CountryCode
   genders: readonly { label: string; value: string }[]
   locale: string
   ageOfMajority: number
+  smsConsent?: SmsConsentWords
 }) => {
   const searchParams = useSearchParams()
   const checkoutResult = searchParams.get('checkout') ?? undefined
@@ -262,6 +269,7 @@ const ReservationsContent = ({
               <span>{formatPhoneDisplay(primaryPhone.number)}</span>
             ) : (
               <PhoneDialog
+                consent={smsConsent}
                 existingRows={user.phones ?? []}
                 onSaved={() => void handleProfileSaved(t('notices.phoneSaved'))}
                 userId={user.id}

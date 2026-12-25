@@ -56,6 +56,10 @@ const provesSignInWays = Boolean(process.env.E2E_SIGN_IN_OFF)
 const AVATAR_UPLOAD_SPECS = /avatar-upload\.e2e\.spec\.ts$/
 const provesAvatarUpload = process.env.E2E_AVATAR_UPLOAD === 'true'
 
+// Left out unless the server asks for consent to texts, for the same reason.
+const PHONE_CONSENT_SPECS = /phone-consent\.e2e\.spec\.ts$/
+const provesPhoneConsent = Boolean(process.env.E2E_SMS_CONSENT)
+
 /** See https://playwright.dev/docs/test-configuration. */
 export default defineConfig({
   testDir: './test/e2e',
@@ -105,6 +109,7 @@ export default defineConfig({
         STRIPE_SPECS,
         ...(provesSignInWays ? [] : [SIGN_IN_WAYS_SPECS]),
         ...(provesAvatarUpload ? [] : [AVATAR_UPLOAD_SPECS]),
+        ...(provesPhoneConsent ? [] : [PHONE_CONSENT_SPECS]),
       ],
       use: {
         ...devices['Desktop Chrome'],

@@ -11,12 +11,14 @@ import {
 
 import type { ViewArgs } from '../shared/args'
 import { requireLocale, loadPravahaConfig } from '../shared/site'
+import { getSmsConsentWords } from '../shared/sms-consent'
 
 /**
  * The account's tab of the member's reservations. The policy values and
  * the plugin's currency are read on the server and handed down; how
  * Stripe's page came back (`?checkout=`) the section reads in the
- * browser, the shell being static.
+ * browser, the shell being static. The words of the site's consent box for
+ * texts go down for the dialog that adds a phone number.
  */
 export async function AccountReservationsPage({ config, params }: ViewArgs) {
   const locale = await requireLocale(config, (await params).locale)
@@ -29,6 +31,7 @@ export async function AccountReservationsPage({ config, params }: ViewArgs) {
       genders={getReservationGenderOptions(await config, locale)}
       locale={locale}
       ageOfMajority={getMemberPolicy(await config).ageOfMajority}
+      smsConsent={getSmsConsentWords(await config, locale)}
     />
   )
 }
