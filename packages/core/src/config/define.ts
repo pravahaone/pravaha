@@ -72,7 +72,8 @@ const siteSchema = z
     reservedPaths: z._default(z.array(z.string()), []),
     /**
      * What `robots.txt` asks of crawlers. Search crawlers and the AI-answer
-     * crawlers that cite a site are always allowed.
+     * crawlers that cite a site are allowed, unless `REFUSE_SEARCH_ENGINES`
+     * in the environment refuses every crawler.
      * @default { refuseTraining: false }
      */
     crawlers: z._default(

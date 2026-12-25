@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 
+import { shouldRefuseSearchEngines } from '@pravahaone/core/env'
 import { TRAINING_CRAWLERS } from '@pravahaone/payload-content/lib'
 
 import type { ConfigArg } from '../shared/args'
@@ -10,10 +11,15 @@ import { getContentServer, loadPravahaConfig } from '../shared/site'
  * answers alike; those that gather training data are refused only where
  * `site.crawlers.refuseTraining` says so. The admin panel is not named: a
  * `disallow` would publish its path to every scanner that reads the file,
- * and Payload already marks the panel's pages `noindex, nofollow`.
+ * and Payload already marks the panel's pages `noindex, nofollow`. A
+ * deployment that refuses search engines disallows every path to every
+ * crawler and names no sitemap.
  */
 export const createRobotsRoute =
   (config: ConfigArg) => async (): Promise<MetadataRoute.Robots> => {
+    if (shouldRefuseSearchEngines()) {
+      return { rules: [{ disallow: '/', userAgent: '*' }] }
+    }
     const { site } = await loadPravahaConfig(config)
     const origin = (await config).serverURL
     return {

@@ -33,6 +33,7 @@ import { ColorSchemeProvider } from '@pravahaone/theme/react'
 import { ToastRegion } from '@pravahaone/ui/components/feedback/toast-region'
 
 import type { LayoutArgs, ViewArgs } from '../shared/args'
+import { getSiteRobots } from '../shared/robots'
 import {
   getContentServer,
   requireLocale,
@@ -216,8 +217,8 @@ export async function SiteLayout({
  * Returns the site's metadata every page starts from: the main feed,
  * discoverable everywhere (a page that names its own repeats it, since Next
  * replaces `alternates`), the description and name from the `site-identity` global,
- * the URL everything resolves against, and the card's defaults with the
- * site's share image.
+ * the URL everything resolves against, the card's defaults with the site's
+ * share image, and `noindex` where the deployment refuses search engines.
  */
 export async function generateSiteMetadata({
   config,
@@ -255,6 +256,7 @@ export async function generateSiteMetadata({
       og: { images: shared.openGraph?.images },
       siteName: siteIdentity?.siteName ?? undefined,
     }),
+    robots: getSiteRobots(),
     title: siteIdentity?.siteName ?? undefined,
     twitter: {
       card: 'summary_large_image',

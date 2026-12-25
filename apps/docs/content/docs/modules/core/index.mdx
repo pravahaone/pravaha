@@ -81,8 +81,9 @@ admin panel, in the `site-identity` global, because they are translated and
 staff own them. Each change is kept as a version, the last 50, and any can be
 restored; only an account with `core.siteIdentity` changes them or reads
 the versions. The share image is what a chat or a social network shows of a
-page with no picture of its own, such as the donation page. The logo is a
-file your app ships. The contact address, the
+page with no picture of its own, such as the donation page. It is kept per
+language, for a picture with words in it. A language without one uses the
+default language's. The logo is a file your app ships. The contact address, the
 time zone, the country and the currency are in `pravaha.config.ts`.
 
 At every start, core logs the configuration report and grants
@@ -164,9 +165,11 @@ pages and in `apps/starter/.env.example`.
 
 | Variable                                                                                                                                                                      | Reader                   | What it does                                                                                                                      |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_PUBLIC_SERVER_URL`                                                                                                                                                      | `getServerUrl()`            | The site's address for links and CORS. On Vercel, a preview's `VERCEL_URL` comes first, and `VERCEL_PROJECT_PRODUCTION_URL` is read when this is unset or is not an http or https address |
+| `NEXT_PUBLIC_SERVER_URL`                                                                                                                                                      | `getServerUrl()`            | The site's address for links and CORS. On a Vercel preview, `PREVIEW_SERVER_URL` is used, or else `VERCEL_URL`. Elsewhere, when this is unset or not an http or https URL, `VERCEL_PROJECT_PRODUCTION_URL` is used, or else `http://localhost:3000` |
+| `PREVIEW_SERVER_URL`                                                                                                                                                          | `getServerUrl()`            | On a Vercel preview only: the one address that preview answers at, in place of `VERCEL_URL`                                                            |
 | `BOOTSTRAP_ADMIN_EMAILS`                                                                                                                                                      | `getBootstrapAdminEmails()` | Existing accounts, comma-separated, given `core:superuser` at every start once their address is verified                          |
 | `CRON_SECRET`                                                                                                                                                                 | `getCronSecret()`           | The bearer token a scheduler sends to run the job queue                                                                           |
+| `REFUSE_SEARCH_ENGINES`                                                                                                                                                       | `shouldRefuseSearchEngines()` | Whether search engines are told to stay away, for a site that is not for the public. Unset: only on a Vercel preview. See [Allow or refuse crawlers](/docs/modules/content/search#allow-or-refuse-crawlers) |
 | `ENFORCE_TWO_FACTOR`                                                                                                                                                          | `shouldEnforceTwoFactor()`     | Overrides when two-step verification is enforced. See [Roles and access](/docs/modules/core/access#require-two-step-verification) |
 | `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`                                                                                                                      | `turnstileCaptcha()`     | Cloudflare Turnstile on forms a signed-out visitor sends. Unset, no captcha is checked, and a production build refuses to start unless `ALLOW_NO_CAPTCHA=true`                                            |
 | `STORAGE_PROVIDER`                                                                                                                                                            | `getStorageSettings()`      | `local` (the default), `s3` or `vercel-blob`                                                                                      |

@@ -27,6 +27,7 @@ export {
   getPayloadServerUrl,
   getSiteOrigins,
   getSiteUrl,
+  shouldRefuseSearchEngines,
 } from './platform'
 export {
   parseEnvBoolean,

@@ -17,8 +17,9 @@ import { createTranslatedLabel } from '../translations/labels'
  * `siteName` and `siteNameShort` are localized but never machine-translated,
  * since an organization's name is a proper noun, so they fall back to the
  * default locale until someone types one for a locale. `siteDescription` is
- * translated like other content; the handle and the image are the same in
- * every locale. The contact address is `site.contactEmail`.
+ * translated like other content. The image is kept per locale and falls back
+ * to the default locale's; the handle is the same in every locale. The contact
+ * address is `site.contactEmail`.
  */
 export const createSiteIdentityGlobal = (): GlobalConfig => ({
   slug: SITE_IDENTITY_SLUG,
@@ -78,6 +79,7 @@ export const createSiteIdentityGlobal = (): GlobalConfig => ({
     {
       name: 'defaultOgImage',
       type: 'upload',
+      localized: true,
       relationTo: MEDIA_SLUG,
       admin: {
         description: createTranslatedLabel(

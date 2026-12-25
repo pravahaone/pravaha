@@ -13495,7 +13495,7 @@ export interface SiteIdentity {
    */
   siteTwitterHandle?: string | null;
   /**
-   * Fallback social-share (Open Graph) image for pages/posts that do not set their own.
+   * The picture a shared link shows when its page has none of its own. A language without one uses the default language's.
    */
   defaultOgImage?: (string | null) | Media;
   sourceLocale?: string | null;

@@ -13,6 +13,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, LayoutArgs, ViewArgs } from '../shared/args'
+import { getIndexedRobots } from '../shared/robots'
 import { getRouteParams } from '../shared/route-params'
 import {
   bindModuleServer,
@@ -203,6 +204,6 @@ export async function generateProductMetadata({
       doc: { ...product, cover } as never,
       locale,
     })),
-    robots: { follow: true, index: true },
+    robots: getIndexedRobots(),
   }
 }

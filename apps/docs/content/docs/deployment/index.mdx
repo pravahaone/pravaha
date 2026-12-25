@@ -55,10 +55,12 @@ The code tells environments apart in two ways:
 | What it reads             | Set by                                   | What changes                                                                                                                                                                                                                                                                                                                                              |
 | ------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `NODE_ENV` = `production` | `next build` and `next start`            | Better Auth refuses to start without `BETTER_AUTH_SECRET`. The mail sink is refused unless the site's address is `localhost`. A site with the subscription module is refused without a bulk mailer, unless its address is `localhost`. The boot report warns when `NEXT_PUBLIC_SERVER_URL` is unset. Pending migrations are applied when the app connects |
-| `VERCEL_ENV`              | Vercel: `production`, `preview` or unset | A preview answers at two addresses (see [Set the site's address](#set-the-sites-address)). Uploads kept on disk stop a `production` build and only warn in a preview                                                                                                                                                                                      |
+| `VERCEL_ENV`              | Vercel: `production`, `preview` or unset | A preview answers at two addresses (see [Set the site's address](#set-the-sites-address)). It refuses search engines unless `REFUSE_SEARCH_ENGINES` is `false`. Uploads kept on disk stop a `production` build and only warn in a preview                                                                                                                 |
 
 A staging site is a production build with its own variables. Nothing else
-in the code treats it differently.
+in the code treats it differently, so set `REFUSE_SEARCH_ENGINES=true` there
+to keep it out of search results. See
+[Allow or refuse crawlers](/docs/modules/content/search#allow-or-refuse-crawlers).
 
 ## Choose where to run it
 
@@ -242,7 +244,7 @@ On Vercel, a preview comes first, then the address you set:
 
 | Build         | Address used                                                                               |
 | ------------- | ------------------------------------------------------------------------------------------ |
-| Preview       | `VERCEL_URL`                                                                               |
+| Preview       | `PREVIEW_SERVER_URL`, then `VERCEL_URL`                                                    |
 | Anywhere else | `NEXT_PUBLIC_SERVER_URL`, then `VERCEL_PROJECT_PRODUCTION_URL`, then `http://localhost:3000` |
 
 Payload's website template reads `NEXT_PUBLIC_SERVER_URL` first too, but
@@ -252,6 +254,12 @@ and its branch URL, and sign-in works at both. Payload is given no
 at. A page's metadata and the mail about an account use the deployment URL.
 The other mail, the feeds and the sitemap of a preview carry no address yet,
 so check those on a site that answers at one address.
+
+Set `PREVIEW_SERVER_URL` for one branch's previews to give them one lasting
+address, for example a staging domain. Such a preview answers at that
+address alone: Payload is given it as `serverURL`, and sign-in at the
+deployment URL and the branch URL is refused. The variable is read on a
+preview only.
 
 A production build with no address set links to `http://localhost:3000`,
 and the boot report warns. A value that is not an http or https address is

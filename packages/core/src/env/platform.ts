@@ -5,7 +5,7 @@ import {
   getServerUrlFrom,
   getServerUrlSource,
 } from './get-server-url'
-import { parseEnvCount } from './parsers'
+import { parseEnvBoolean, parseEnvCount } from './parsers'
 import {
   resolveEntry,
   type ConfigDescriber,
@@ -17,11 +17,13 @@ const BOOTSTRAP_VAR = 'BOOTSTRAP_ADMIN_EMAILS'
 const CRON_VAR = 'CRON_SECRET'
 const {
   configured: SERVER_URL_VAR,
+  preview: PREVIEW_SERVER_URL_VAR,
   vercelEnv: VERCEL_ENV_VAR,
   vercelProduction: VERCEL_PRODUCTION_URL_VAR,
   vercelUrl: VERCEL_URL_VAR,
 } = SERVER_URL_VARS
 const VERCEL_BRANCH_URL_VAR = 'VERCEL_BRANCH_URL'
+const REFUSE_SEARCH_ENGINES_VAR = 'REFUSE_SEARCH_ENGINES'
 const POOL_TIMEOUT_VAR = 'DATABASE_POOL_TIMEOUT_MS'
 const IDLE_TRANSACTION_VAR = 'DATABASE_IDLE_TRANSACTION_TIMEOUT_MS'
 
@@ -44,22 +46,22 @@ export const getBootstrapAdminEmails = (): string[] =>
 /** An environment, as `process.env` holds one. */
 type Env = Record<string, string | undefined>
 
+/** Returns whether the deployment is a Vercel preview. */
+const isVercelPreview = (env: Env): boolean => env[VERCEL_ENV_VAR] === 'preview'
+
 /**
  * Returns every origin the site answers at, `getServerUrlFrom`'s first: a
  * Vercel preview at its deployment's address and its branch's
- * (`VERCEL_BRANCH_URL`), anywhere else at the one.
+ * (`VERCEL_BRANCH_URL`), or at `PREVIEW_SERVER_URL` alone when that is set;
+ * anywhere else at the one.
  */
 export const getSiteOrigins = (env: Env): string[] => {
-  const branch =
-    env[VERCEL_ENV_VAR] === 'preview'
-      ? env[VERCEL_BRANCH_URL_VAR]?.trim()
-      : undefined
-  return [
-    ...new Set([
-      getServerUrlFrom(env),
-      ...(branch ? [`https://${branch}`] : []),
-    ]),
-  ]
+  const server = getServerUrlSource(env)
+  if (server.envVar === PREVIEW_SERVER_URL_VAR) return [server.url]
+  const branch = isVercelPreview(env)
+    ? env[VERCEL_BRANCH_URL_VAR]?.trim()
+    : undefined
+  return [...new Set([server.url, ...(branch ? [`https://${branch}`] : [])])]
 }
 
 /**
@@ -118,6 +120,14 @@ export const getAbsoluteUrl = (
 ): string => new URL(target, getSiteUrl(payload, env)).toString()
 
 /**
+ * Returns whether the deployment tells search engines to stay away, in
+ * `robots.txt`, on its pages and by offering no sitemap: as
+ * `REFUSE_SEARCH_ENGINES` says, else on a Vercel preview alone.
+ */
+export const shouldRefuseSearchEngines = (env: Env = process.env): boolean =>
+  parseEnvBoolean(env[REFUSE_SEARCH_ENGINES_VAR]) ?? isVercelPreview(env)
+
+/**
  * The length under which the boot report warns that the cron secret can be
  * guessed.
  */
@@ -159,6 +169,12 @@ export const describePlatform: ConfigDescriber = (env) => {
     source: server.envVar ? 'env' : 'default',
     value: server.url,
   })
+  if (server.refusedPreview) {
+    warnings.push({
+      envVar: PREVIEW_SERVER_URL_VAR,
+      message: `"${server.refusedPreview}" is not an http or https address; ${server.url} is used instead.`,
+    })
+  }
   if (server.refused) {
     warnings.push({
       envVar: SERVER_URL_VAR,
@@ -170,6 +186,20 @@ export const describePlatform: ConfigDescriber = (env) => {
       message: `UNSET in a production build. Every absolute link (auth mail, receipts, feeds, the sitemap) points at ${server.url}, and sign-in from any other address is refused. Set it to the site's address; on Vercel the deployment supplies it.`,
     })
   }
+
+  const engines = resolveEntry<boolean>({
+    envVar: REFUSE_SEARCH_ENGINES_VAR,
+    fallback: isVercelPreview(env),
+    name: 'search engines',
+    parsed: parseEnvBoolean(env[REFUSE_SEARCH_ENGINES_VAR]),
+    raw: env[REFUSE_SEARCH_ENGINES_VAR],
+    render: (refused) =>
+      refused
+        ? 'refused: robots.txt disallows every path, pages carry noindex'
+        : 'welcome',
+  })
+  entries.push(engines.entry)
+  if (engines.warning) warnings.push(engines.warning)
 
   entries.push({
     envVar: CRON_VAR,
@@ -220,6 +250,8 @@ export const describePlatform: ConfigDescriber = (env) => {
       CRON_VAR,
       IDLE_TRANSACTION_VAR,
       POOL_TIMEOUT_VAR,
+      PREVIEW_SERVER_URL_VAR,
+      REFUSE_SEARCH_ENGINES_VAR,
       SERVER_URL_VAR,
       VERCEL_BRANCH_URL_VAR,
       VERCEL_ENV_VAR,

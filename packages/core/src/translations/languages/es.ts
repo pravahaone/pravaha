@@ -113,7 +113,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'media.luminanceDescription':
       'Se mide automáticamente al subir el archivo. Determina el velo de contraste del texto sobre esta imagen.',
     'siteIdentity.defaultOgImageDescription':
-      'Imagen de respaldo para compartir en redes sociales (Open Graph) en las páginas y entradas que no definen la suya.',
+      'La imagen que muestra un enlace compartido cuando su página no tiene una propia. Un idioma sin imagen usa la del idioma predeterminado.',
     'siteIdentity.siteDescriptionDescription':
       'Un lema o descripción breve que se usa como respaldo para los metadatos de las páginas y el manifiesto de la aplicación web. Se traduce automáticamente como el contenido ordinario.',
     'siteIdentity.siteNameDescription':

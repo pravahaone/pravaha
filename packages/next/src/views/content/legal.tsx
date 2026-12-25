@@ -11,6 +11,7 @@ import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
 import { Section } from '@pravahaone/ui/components/layout/section'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getIndexedRobots } from '../shared/robots'
 import { getRouteParams } from '../shared/route-params'
 import {
   getContentServer,
@@ -121,6 +122,6 @@ export async function generateLegalMetadata({
       doc: document,
       locale,
     })),
-    robots: { follow: true, index: true },
+    robots: getIndexedRobots(),
   }
 }

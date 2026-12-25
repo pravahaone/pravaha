@@ -11,6 +11,7 @@ import { buildLocationPath } from '@pravahaone/payload-location'
 import { createLocationServer } from '@pravahaone/payload-location/server'
 
 import type { ConfigArg, ViewArgs } from '../shared/args'
+import { getIndexedRobots } from '../shared/robots'
 import { getRouteParams } from '../shared/route-params'
 import {
   bindModuleServer,
@@ -120,7 +121,7 @@ export async function generateLocationMetadata({
         ],
       },
     },
-    robots: { follow: true, index: true },
+    robots: getIndexedRobots(),
   }
 }
 

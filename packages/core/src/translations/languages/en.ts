@@ -117,7 +117,7 @@ export const enTranslations = {
     'media.luminanceDescription':
       'Measured automatically on upload. Drives the contrast scrim for text over this image.',
     'siteIdentity.defaultOgImageDescription':
-      'Fallback social-share (Open Graph) image for pages/posts that do not set their own.',
+      "The picture a shared link shows when its page has none of its own. A language without one uses the default language's.",
     'siteIdentity.siteDescriptionDescription':
       'A short tagline/description used as a fallback for page metadata and the web app manifest. Auto-translated like ordinary content.',
     'siteIdentity.siteNameDescription':

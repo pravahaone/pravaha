@@ -15,6 +15,7 @@ import {
   getPayloadServerUrl,
   getSiteOrigins,
   getSiteUrl,
+  shouldRefuseSearchEngines,
 } from '../src/env'
 import { canRunJobs } from '../src/jobs/jobs'
 import { requirePravahaRegistry, registerDescribers } from '../src/plugin'
@@ -78,6 +79,37 @@ describe('platform environment', () => {
     expect(warning({ NODE_ENV: 'development' })).toBeUndefined()
     expect(warning({ NODE_ENV: 'production' })?.message).toMatch(
       /captured.*scheduled publishing/s,
+    )
+  })
+})
+
+describe('search engines', () => {
+  it.each([
+    [{}, false],
+    [{ REFUSE_SEARCH_ENGINES: 'true' }, true],
+    [{ REFUSE_SEARCH_ENGINES: 'ture' }, false],
+    [{ VERCEL_ENV: 'production' }, false],
+    // A preview is not the public site, unless the setting says it is.
+    [{ VERCEL_ENV: 'preview' }, true],
+    [{ REFUSE_SEARCH_ENGINES: 'false', VERCEL_ENV: 'preview' }, false],
+  ])('for %j are refused: %s', (env, refused) => {
+    expect(shouldRefuseSearchEngines(env)).toBe(refused)
+    expect(
+      describePlatform(env).entries.find(
+        (entry) => entry.name === 'search engines',
+      )?.value,
+    ).toMatch(refused ? /^refused/ : /^welcome/)
+  })
+
+  it('are reported welcome, with a warning, for a value that cannot be read', () => {
+    const { entries, warnings } = describePlatform({
+      REFUSE_SEARCH_ENGINES: 'ture',
+    })
+    expect(
+      entries.find((entry) => entry.name === 'search engines'),
+    ).toMatchObject({ source: 'invalid' })
+    expect(warnings.map((warning) => warning.envVar)).toContain(
+      'REFUSE_SEARCH_ENGINES',
     )
   })
 })

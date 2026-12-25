@@ -241,6 +241,51 @@ describe('content() under pravaha()', () => {
     })
   })
 
+  it('shares the default language’s picture in a language that has none of its own', async () => {
+    const createPicture = async (background: string) => {
+      const data = await sharp({
+        create: { background, channels: 3, height: 63, width: 120 },
+      })
+        .jpeg()
+        .toBuffer()
+      const { id } = await payload.create({
+        collection: 'media',
+        data: { alt: `Share picture ${background}` } as never,
+        file: {
+          data,
+          mimetype: 'image/jpeg',
+          name: `share-${background.slice(1)}.jpg`,
+          size: data.length,
+        },
+        overrideAccess: true,
+      })
+      return id
+    }
+    const save = (locale: string, data: Record<string, unknown>) =>
+      payload.updateGlobal({
+        slug: 'site-identity',
+        data,
+        locale: locale as never,
+        overrideAccess: true,
+      })
+    const { identity } = getContentOptions(payload).site
+    const first = await createPicture('#112233')
+    const second = await createPicture('#445566')
+
+    await save('en', { defaultOgImage: first })
+    await save('es', { siteDescription: 'Una asociación vecinal' })
+    expect(await identity?.(payload, 'es')).toMatchObject({
+      image: { id: first },
+    })
+    await save('es', { defaultOgImage: second })
+    expect(await identity?.(payload, 'es')).toMatchObject({
+      image: { id: second },
+    })
+    expect(await identity?.(payload, 'en')).toMatchObject({
+      image: { id: first },
+    })
+  })
+
   it('nudges whoever keeps the legal text, and reports the preview secret', () => {
     const { describers, nudges } = requirePravahaRegistry(payload.config)
     expect(nudges.get('legal')).toBe(legalNudges)

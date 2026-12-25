@@ -148,7 +148,8 @@ site: {
 - `site.crawlers.refuseTraining` asks the crawlers that train AI models,
   such as GPTBot, ClaudeBot and Google-Extended, to stay away, in
   `robots.txt`. Search crawlers and the crawlers of AI answers that cite a
-  site are always allowed. Default: `false`.
+  site are allowed, unless the environment refuses them all with
+  `REFUSE_SEARCH_ENGINES`. Default: `false`.
 
 ## Currency
 

@@ -110,6 +110,14 @@ site: { crawlers: { refuseTraining: true } }
 Refusing them does not remove your site from search results or from AI
 answers that cite it, whose crawlers are separate.
 
+To keep a copy of the site out of search results, such as one for review,
+set `REFUSE_SEARCH_ENGINES=true` in its environment, for the build and for
+the running site. `robots.txt` then disallows every path, every page carries
+`noindex`, and `/sitemap.xml` answers 404. A Vercel preview does so without
+the variable; `REFUSE_SEARCH_ENGINES=false` turns it off there. Search
+engines may still list a bare address they find elsewhere. To keep a copy
+out of search, protect it with a password.
+
 ## Structured data
 
 Pages carry schema.org data as `application/ld+json`, built by functions
