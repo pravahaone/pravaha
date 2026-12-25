@@ -1,8 +1,8 @@
 /**
  * The content module's pages (the site's pages, the sections of posts, the
- * albums, the legal documents, the search), its route handlers (the
- * feeds, the preview, the sitemap), and the read its pages use, for a view
- * of the app's own.
+ * albums, the biographies, the legal documents, the search), its route
+ * handlers (the feeds, the preview, the sitemap), and the read its pages
+ * use, for a view of the app's own.
  *
  * @packageDocumentation
  */
@@ -12,7 +12,9 @@ export {
   generateAlbumsMetadata,
   AlbumsPage,
 } from './albums'
+export { BiographyPage, generateBiographyMetadata } from './biographies'
 export { createFeedRoute } from './feed'
+export { generateGlossaryMetadata, GlossaryPage } from './glossary'
 export { generateLegalMetadata, LegalPage, generateLegalParams } from './legal'
 export {
   generateSitePageMetadata,

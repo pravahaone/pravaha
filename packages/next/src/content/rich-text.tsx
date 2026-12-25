@@ -184,7 +184,7 @@ const jsxConverters =
         <CodeBlock className="col-start-2" {...node.fields} />
       ),
       cta: ({ node }: { node: SerializedBlockNode<CTABlockProps> }) => (
-        <CallToActionBlock {...node.fields} />
+        <CallToActionBlock className="col-start-2 my-8" {...node.fields} />
       ),
       // `not-prose` on a quote, a gallery and a list of files keeps the
       // text's typography to what was typed: it would give the quote a

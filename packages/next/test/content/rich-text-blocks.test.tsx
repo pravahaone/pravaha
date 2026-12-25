@@ -45,6 +45,17 @@ describe('a block set in rich text', () => {
     expect(html).toMatch(/<div class="[^"]*\bprose\b[^"]*">/)
     expect(html).toMatch(/<figure class="[^"]*\bnot-prose\b[^"]*">/)
   })
+
+  it('keeps its space, and its buttons their look, where it is a call to action', async () => {
+    const html = await draw([
+      block({
+        blockType: 'cta',
+        links: [{ link: { label: 'Give', type: 'custom', url: '/donation' } }],
+      }),
+    ])
+    expect(html).toMatch(/<div class="col-start-2 my-8">/)
+    expect(html).toMatch(/<div class="[^"]*\bnot-prose\b[^"]*"><a /)
+  })
 })
 
 const paragraph = (text: string) => ({

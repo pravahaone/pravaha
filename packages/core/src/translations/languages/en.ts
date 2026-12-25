@@ -45,7 +45,7 @@ export const enTranslations = {
     'content.capabilities.managePosts':
       'Create, change and remove any post that is not published, whoever wrote it, and read a page or a post that is not published yet. Publishing one, or changing or removing a published one, also takes the capability to publish.',
     'content.capabilities.publishContent':
-      'Publish and unpublish pages, posts, photo albums and legal documents, and the biographies, places, facilities, timeline entries and quotes kept beside them, and change or remove a published one. It reaches what its holder already keeps or writes: every page for whoever keeps pages, any post for whoever keeps every post, one’s own for whoever writes, the albums for whoever keeps them, the legal documents for whoever keeps their text. Alone it reaches nothing. Whoever keeps or writes without it saves drafts for a holder to publish.',
+      'Publish and unpublish pages, posts, photo albums and legal documents, and the biographies, places, facilities, timeline entries, quotes and glossary terms kept beside them, and change or remove a published one. It reaches what its holder already keeps or writes: every page for whoever keeps pages, any post for whoever keeps every post, one’s own for whoever writes, the albums for whoever keeps them, the legal documents for whoever keeps their text. Alone it reaches nothing. Whoever keeps or writes without it saves drafts for a holder to publish.',
     'content.capabilities.manageRedirects':
       'Create, change and remove redirects from one address to another.',
     'content.capabilities.reindexSearch':
@@ -291,6 +291,8 @@ export const enTranslations = {
       'Days before the event to remind subscribers',
     'subscription.events.remindDaysBeforeDescription':
       'Sends the event again to the subscribers of its tags who have not registered, this many days before it starts. Leave empty for no reminder.',
+    'subscription.newsletterSignup': 'Newsletter signup form',
+    'subscription.newsletterSignups': 'Newsletter signup forms',
     'subscription.roles.administrator.description':
       'Answers for what is mailed: everything the list manager may do, and sends a published document again. Does not take an address off the do-not-mail list.',
     'subscription.roles.administrator.label': 'Subscription administrator',

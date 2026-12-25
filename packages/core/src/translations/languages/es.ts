@@ -39,7 +39,7 @@ export const esTranslations: PluginDefaultTranslationsObject = {
     'content.capabilities.managePosts':
       'Crear, cambiar y eliminar cualquier entrada que no esté publicada, la haya escrito quien la haya escrito, y leer una página o una entrada que aún no se ha publicado. Publicar una, o cambiar o eliminar una ya publicada, requiere además la capacidad de publicar.',
     'content.capabilities.publishContent':
-      'Publicar y despublicar páginas, entradas, álbumes de fotos y documentos legales, y las biografías, lugares, instalaciones, hitos de la cronología y citas que se mantienen junto a ellas, y cambiar o eliminar lo ya publicado. Alcanza lo que su titular ya mantiene o escribe: todas las páginas para quien mantiene las páginas, cualquier entrada para quien mantiene todas, las propias para quien escribe, los álbumes para quien los mantiene, los documentos legales para quien mantiene su texto. Por sí sola no alcanza nada. Quien mantiene o escribe sin ella guarda borradores para que los publique quien la tiene.',
+      'Publicar y despublicar páginas, entradas, álbumes de fotos y documentos legales, y las biografías, lugares, instalaciones, hitos de la cronología, citas y términos del glosario que se mantienen junto a ellas, y cambiar o eliminar lo ya publicado. Alcanza lo que su titular ya mantiene o escribe: todas las páginas para quien mantiene las páginas, cualquier entrada para quien mantiene todas, las propias para quien escribe, los álbumes para quien los mantiene, los documentos legales para quien mantiene su texto. Por sí sola no alcanza nada. Quien mantiene o escribe sin ella guarda borradores para que los publique quien la tiene.',
     'content.capabilities.manageRedirects':
       'Crear, cambiar y eliminar redirecciones de una dirección a otra.',
     'content.capabilities.reindexSearch':
@@ -296,6 +296,8 @@ export const esTranslations: PluginDefaultTranslationsObject = {
       'Días antes del evento para recordar a los suscriptores',
     'subscription.events.remindDaysBeforeDescription':
       'Envía el evento de nuevo a los suscriptores de sus etiquetas que no se han inscrito, esta cantidad de días antes de que empiece. Déjelo vacío para no enviar ningún recordatorio.',
+    'subscription.newsletterSignup': 'Formulario de suscripción al boletín',
+    'subscription.newsletterSignups': 'Formularios de suscripción al boletín',
     'subscription.roles.administrator.description':
       'Responde de lo que se envía por correo: todo lo que puede hacer el gestor de listas, y además vuelve a enviar un documento publicado. No quita direcciones de la lista de exclusión de envíos.',
     'subscription.roles.administrator.label': 'Administrador de suscripciones',

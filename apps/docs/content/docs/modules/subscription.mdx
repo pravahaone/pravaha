@@ -70,6 +70,7 @@ plugins: [
 | `postalAddress`        | `(payload, req?) => Promise<{ name?, addressLines? } \| null>` | A function that returns your organization's name and postal address, printed in every issue's footer as anti-spam laws ask. Unset, or returning no address, the start and each issue's screen warn                                                |
 | `currentNoticeVersion` | `(payload) => Promise<string \| null>`                         | A function that returns the privacy notice's version, stored with each subscription and the page's language                                                                                                                                       |
 | `captcha.verify`       | `(token, action) => Promise<{ ok, reason? }>`                  | The site's captcha check on a visitor's subscribe request, given the token and the action `subscribe`. `ok: false` refuses                                                                                                                        |
+| `requireAccount`       | `boolean`                                                      | Whether only a signed-in member can subscribe through the form. A visitor's request is refused, and nothing is stored or mailed. See [Require an account](#require-an-account). Default `false`                                                   |
 | `webhook.secret`       | `string`                                                       | The secret Resend signs delivery events with. Unset, the webhook answers that it is not set up                                                                                                                                                    |
 | `accountPath`          | `string`                                                       | The page with the preference center, which the account menu links to. Default `/account/notifications`                                                                                                                                            |
 | `slugMap.tags`         | `string`                                                       | The collection subscriptions point at. Default `tags`                                                                                                                                                                                             |
@@ -128,7 +129,16 @@ subscribed, new, unknown address, on the do-not-mail list or an unknown tag.
 The work that differs by address runs after the answer, so the time it
 takes tells nothing either. Telling them apart would let anyone test
 whether an address is on your list. Only a failed captcha gets another
-answer.
+answer, and a visitor where you require an account.
+
+### Require an account
+
+With `requireAccount: true`, only a signed-in member can subscribe, so your
+site collects no address from a visitor. `NewsletterSignup` shows a visitor
+a link to sign in, which leads back to the same page, and the endpoint
+answers a request with no session with a 401 and stores nothing. People who
+already subscribe keep their mailings, with or without an account, and the
+links in their mail still work.
 
 A request for an address mailed in the last hour writes nothing and sends
 no second email; the account page says which topics wait for that.
@@ -338,8 +348,32 @@ Resend keeps retrying until it is set.
 | Component                                             | What it is                                                                                           |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `NewsletterSignup`                                    | The signup form, rendered on the server so the tags show on first paint, over `NewsletterSignupForm` |
+| `NewsletterSignupBlock`                               | The same form as a block an editor places. See [Place the form on a page](#place-the-form-on-a-page) |
 | `ConfirmClient`, `UnsubscribeClient`                  | The pages at `/newsletter/confirm` and `/newsletter/unsubscribe`                                     |
 | `NotificationsClient`, `NewsletterPreferencesSection` | The preference center on the account page. Pass `tags` when your tags collection has another slug    |
+
+### Place the form on a page
+
+Where the content module is installed, an editor can place the signup form
+in a page's layout with the `newsletterSignup` block. The block has no
+settings: it offers every tag people can subscribe to, and draws nothing
+where there is none. Put a text block above it to say what you send.
+
+Name its renderer in your `renderers.ts`, as the starter does:
+
+```ts
+import { defineRenderers } from '@pravahaone/next/content'
+import { NewsletterSignupBlock } from '@pravahaone/next/subscription'
+
+export const sections = defineRenderers({
+  blocks: {
+    newsletterSignup: { component: NewsletterSignupBlock, payload: true },
+  },
+})
+```
+
+The block adds two tables to the database, so create a migration when you
+upgrade.
 
 The preference center needs a signed-in member, so it asks for no captcha
 and no token. It sends the whole set of tags the member wants. Removing a tag
@@ -373,6 +407,7 @@ module does not ship ([translate](/docs/modules/translate)).
 | `issues`                        | One row per send: what went out, to whom and how far it got. Created by a publish, a resend, a digest or a reminder, never by hand                                                                                                                       |
 | Tags' `newsletter` group        | `subscribable`, `description`, `frequency`                                                                                                                                                                                                               |
 | Listed collections' fields      | `sendOnPublish`, `visibility`, `firstPublishedAt`, and the sidebar panel                                                                                                                                                                                 |
+| `newsletterSignup` block        | In the `page` set, where the content module is installed: the signup form |
 | `users` hook                    | No fields. Follows erasure, memorializing and address changes                                                                                                                                                                                            |
 | `subscriptionSendIssue`         | Sends one issue. Queued per issue                                                                                                                                                                                                                        |
 | `subscriptionScheduleIssue`     | Creates an issue for a document, for code that queues it by slug, such as the event reminder                                                                                                                                                             |

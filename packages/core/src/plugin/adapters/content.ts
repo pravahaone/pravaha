@@ -2,6 +2,8 @@ import type { Config } from 'payload'
 
 import {
   CONTENT_PATHS,
+  getBiographyPath,
+  getGlossaryPath,
   getContentOptions,
   getContentSlugMap,
   completeLegalFeatureOptions,
@@ -218,12 +220,20 @@ const keptBy = (...capabilities: string[]) => ({
 export const finalizeContent = (config: Config): void => {
   const slugs = getContentSlugMap(config)
   const { preview } = getContentOptions(config)
+  // The glossary's page, where the site has one.
+  const glossary = getGlossaryPath(config)
+  if (glossary) reservePaths(config, 'content', [glossary])
+  // A biography's page, once the records' options are read; the path itself
+  // stays the editors'.
+  const people = getBiographyPath(config)
+  if (people) reservePaths(config, 'content', [`${people}/*`])
   // Deny-by-default access only takes away; each collection's own access still
   // decides.
   registerDefaultAccess(config, 'content', {
     collections: {
       [slugs.biographies]: 'public-read',
       [slugs.facilities]: 'public-read',
+      ...(glossary && { [slugs.glossary]: 'public-read' }),
       [slugs.places]: 'public-read',
       [slugs.quotes]: 'public-read',
       [slugs.timelineEntries]: 'public-read',
@@ -263,6 +273,7 @@ export const finalizeContent = (config: Config): void => {
       slugs.facilities,
       slugs.timelineEntries,
       slugs.quotes,
+      ...(glossary ? [slugs.glossary] : []),
     ].map((slug) => [slug, keptBy(...READS_DRAFTS)]),
   )
   declareAccess(config, {

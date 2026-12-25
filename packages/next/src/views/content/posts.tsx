@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server'
 
 import type { TypedLocale, Where } from 'payload'
 
+import { getAbsoluteUrl, getSiteUrl } from '@pravahaone/core/env'
 import { serializeJsonLd, getSiteCountry } from '@pravahaone/core/lib'
 import {
   CollectionArchive,
@@ -21,12 +22,13 @@ import {
 import { getContentSlugMap } from '@pravahaone/payload-content'
 import {
   buildArticleJsonLd,
-  getBylineNames,
+  getBylineLinks,
   buildPostPath,
 } from '@pravahaone/payload-content/lib'
 import { resolveReaderLinks } from '@pravahaone/payload-content/registries'
 import {
   buildFeedPath,
+  getBiographyHref,
   getImageURL,
   getPostKinds,
 } from '@pravahaone/payload-content/server'
@@ -261,9 +263,18 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
     content.getCachedGlobal('site-identity', locale, 0)(),
     loadPayload(config),
   ])
+  const byline = getBylineLinks(post, (biography) =>
+    getBiographyHref(payload, biography, locale),
+  )
   const article = siteIdentity?.siteName
     ? buildArticleJsonLd({
-        authors: getBylineNames(post),
+        authors: byline.map(({ href, name }) => ({
+          name,
+          // An editor types the link: one that is no address is left out.
+          ...(href && URL.canParse(href, getSiteUrl(payload))
+            ? { url: getAbsoluteUrl(payload, href) }
+            : {}),
+        })),
         dateModified: post.updatedAt,
         datePublished: post.publishedAt,
         headline: post.title,
@@ -298,7 +309,12 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
         label={t('edit')}
       />
 
-      <Hero country={getSiteCountry(payload)} locale={locale} post={post} />
+      <Hero
+        byline={byline}
+        country={getSiteCountry(payload)}
+        locale={locale}
+        post={post}
+      />
 
       <Section as="div" flush="top">
         <RichText

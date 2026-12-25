@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 
@@ -10,6 +10,7 @@ import {
   Turnstile,
   turnstileEnabled,
 } from '@pravahaone/core/react'
+import { RouteAuthGate } from '@pravahaone/next/profile'
 import { subscribe } from '@pravahaone/payload-subscription/api'
 import { FormStatus } from '@pravahaone/ui/components/feedback/form-status'
 import { Button } from '@pravahaone/ui/components/ui/button'
@@ -23,6 +24,12 @@ export type SignupTag = {
   slug: string
 }
 
+type SignupFormProps = {
+  locale: string
+  source?: string
+  tags: SignupTag[]
+}
+
 /**
  * The public signup form.
  *
@@ -33,17 +40,43 @@ export type SignupTag = {
  * are already on the list" would leak what the endpoint protects. It is
  * also honest about double opt-in: nothing is subscribed until the link
  * is opened.
+ *
+ * Where the site requires an account to subscribe, a visitor sees the way
+ * to sign in and back to the page in the form's place.
  */
 export const NewsletterSignupForm = ({
-  locale,
-  source = 'website',
-  tags,
-}: {
-  locale: string
-  source?: string
-  tags: SignupTag[]
+  requireAccount = false,
+  ...props
+}: SignupFormProps & {
+  /**
+   * The subscription plugin's `requireAccount` option, which
+   * `NewsletterSignup` passes.
+   * @default false
+   */
+  requireAccount?: boolean
 }) => {
+  const t = useTranslations()
+
+  if (props.tags.length === 0) return null
+
+  return requireAccount ? (
+    <RouteAuthGate
+      loading={t('profile.pages.loadingAccount')}
+      locale={props.locale}
+      message={t('subscription.refusals.signInRequired')}
+    >
+      <SignupForm {...props} />
+    </RouteAuthGate>
+  ) : (
+    <SignupForm {...props} />
+  )
+}
+
+const SignupForm = ({ locale, source = 'website', tags }: SignupFormProps) => {
   const t = useTranslations('subscription.signup')
+  const tRefusals = useTranslations('subscription.refusals')
+  // An editor may place the form twice on a page.
+  const id = useId()
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   // The only tag is pre-selected: asking someone to tick a single box to
@@ -79,6 +112,10 @@ export const NewsletterSignupForm = ({
       // sent, and "check your email" would leave someone waiting for a
       // message that does not exist.
       if (response.status === 403) throw new FormRefusal(t('captchaFailed'))
+      // The session ended since the page showed the form.
+      if (response.status === 401) {
+        throw new FormRefusal(tRefusals('signInRequired'))
+      }
       // Too many tries, or a server that failed, wrote nothing and sent no
       // mail either: the form says to try again (`network`).
       if (response.status === 429 || response.status >= 500) {
@@ -95,8 +132,6 @@ export const NewsletterSignupForm = ({
   const tagsInvalid =
     signup.error instanceof FormRefusal && signup.error.field === 'tags'
 
-  if (tags.length === 0) return null
-
   if (signup.isSuccess) return <p className="text-sm">{t('done')}</p>
 
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -107,9 +142,9 @@ export const NewsletterSignupForm = ({
   return (
     <form method="post" className="flex flex-col gap-4" onSubmit={submit}>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="newsletter-email">{t('email')}</Label>
+        <Label htmlFor={`${id}-email`}>{t('email')}</Label>
         <Input
-          id="newsletter-email"
+          id={`${id}-email`}
           type="email"
           autoComplete="email"
           value={email}
@@ -119,9 +154,9 @@ export const NewsletterSignupForm = ({
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="newsletter-name">{t('name')}</Label>
+        <Label htmlFor={`${id}-name`}>{t('name')}</Label>
         <Input
-          id="newsletter-name"
+          id={`${id}-name`}
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
@@ -136,7 +171,7 @@ export const NewsletterSignupForm = ({
                 aria-invalid={tagsInvalid || undefined}
                 checked={selected.includes(tag.slug)}
                 className="mt-1"
-                id={`tag-${tag.slug}`}
+                id={`${id}-tag-${tag.slug}`}
                 onCheckedChange={(checked) => {
                   if (tagsInvalid) signup.reset()
                   setSelected(
@@ -148,7 +183,7 @@ export const NewsletterSignupForm = ({
               />
               <Label
                 className="flex-col items-start gap-0 font-normal"
-                htmlFor={`tag-${tag.slug}`}
+                htmlFor={`${id}-tag-${tag.slug}`}
               >
                 <span className="font-medium">{tag.name}</span>
                 {tag.description ? (

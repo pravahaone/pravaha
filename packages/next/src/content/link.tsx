@@ -1,6 +1,7 @@
 'use client'
 
 import type { AnchorHTMLAttributes, ReactNode, Ref } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import {
@@ -33,6 +34,11 @@ import {
 } from '@pravahaone/ui/components/on-media-button'
 import { buttonVariants } from '@pravahaone/ui/components/ui/button'
 
+import type { TermEntry } from './term'
+
+/** Loaded apart, so only a page that marks a term ships its popover. */
+const Term = dynamic(() => import('./term').then((mod) => mod.Term))
+
 /**
  * A document a link reaches, as Payload stores the choice: populated, with
  * its path read from it.
@@ -44,6 +50,12 @@ export type LinkReference = {
 
 /** Where a link goes, as an editor set it: a document or an address. */
 export type LinkTarget = Pick<CMSLinkType, 'reference' | 'type' | 'url'>
+
+/** A glossary entry as a link to it brings it. */
+type LinkedEntry = {
+  pagePath?: null | string
+  path?: null | string
+} & TermEntry
 
 type CMSLinkType = {
   appearance?:
@@ -173,8 +185,32 @@ export function CMSLink({
   network,
   ...anchor
 }: CMSLinkType) {
-  const href = useLinkHref()({ reference, type, url })
+  const params = useParams<{ locale?: string }>()
+  const { defaultLocale, isLocale, slugMap: slugs } = useSite()
+  const locale = isLocale(params?.locale) ? params.locale : defaultLocale
+  const getHref = useLinkHref()
 
+  // A link to a glossary entry is a term with its meaning beside it, or the
+  // plain word where the entry is gone or not published.
+  if (type === 'reference' && reference?.relationTo === slugs.glossary) {
+    const entry =
+      typeof reference.value === 'object'
+        ? (reference.value as LinkedEntry | null)
+        : null
+    if (!entry?.path) return <>{children}</>
+    return (
+      <Term
+        entry={entry}
+        href={`/${locale}/${entry.path}`}
+        locale={locale}
+        moreHref={entry.pagePath && `/${locale}${entry.pagePath}`}
+      >
+        {children}
+      </Term>
+    )
+  }
+
+  const href = getHref({ reference, type, url })
   // A target the reader may not open: its words stay, without a link.
   if (!href) return children ? <>{children}</> : null
 

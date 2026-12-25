@@ -1,13 +1,28 @@
+import { createTranslator } from 'next-intl'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 import { sanitizeFallbackLocale, type Payload } from 'payload'
 
+import { getContentMessages } from '@pravahaone/payload-content/messages'
+
 import {
   parseKnownDate,
   PersonFactsBlock,
+  PersonFactsView,
   type PersonFactsViewProps,
 } from '../../src/content/blocks/person-facts'
+
+const en = await getContentMessages('en')
+
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({ namespace }: { namespace: string }) =>
+    createTranslator({
+      locale: 'en',
+      messages: en as never,
+      namespace,
+    } as never),
+}))
 
 /** A Payload that answers one biography, as the block reads it. */
 const payloadWith = (
@@ -124,6 +139,35 @@ describe('a person’s facts', () => {
         }),
       ).toBe(expected)
     }
+  })
+
+  it('leave out the name where the page has printed it, and keep the name in its own script', async () => {
+    const person = {
+      name: 'Elin Hart',
+      nameInScript: { lang: 'el', text: 'Έλιν Χαρτ' },
+      role: 'Archivist',
+    }
+    expect(
+      renderToStaticMarkup(await PersonFactsView({ locale: 'en', person })),
+    ).toContain('Elin Hart')
+    const html = renderToStaticMarkup(
+      await PersonFactsView({ locale: 'en', person, showName: false }),
+    )
+    expect(html).not.toContain('Elin Hart')
+    expect(html).toContain('Έλιν Χαρτ')
+    expect(html).toContain('Archivist')
+  })
+
+  it('tell a site’s renderer that the page has printed the name', async () => {
+    const { payload } = payloadWith({ name: 'Elin Hart' })
+    const element = await PersonFactsBlock({
+      biography: '3',
+      locale: 'en',
+      payload,
+      showName: false,
+      View: Look,
+    })
+    expect(element?.props).toMatchObject({ showName: false })
   })
 
   it('draw nothing where the biography cannot be read', async () => {

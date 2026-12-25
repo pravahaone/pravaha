@@ -1,5 +1,6 @@
 import type { ComponentProps, ComponentType } from 'react'
 
+import type { BylineLink } from '@pravahaone/payload-content/lib'
 import type {
   LegalDocument,
   Page,
@@ -12,18 +13,24 @@ import type { ListingViewComponent } from './listing/view'
 /** How a block is drawn: `never` lets a component declare its own props. */
 export type BlockRenderer = ComponentType<never>
 
-/** A renderer with its `Section` spacing and width; rich text ignores both. */
+/**
+ * A renderer with its `Section` spacing and width, and whether it is handed
+ * `payload`; rich text ignores all three.
+ */
 type BlockRendering = {
   component: BlockRenderer
   narrow?: string
+  /** For a server component only: a client component cannot receive it. */
+  payload?: true
   space?: ComponentProps<typeof Section>['space']
 }
 
 /** How a hero is drawn: a component of its fields and its `page`, if given. */
 export type HeroRenderer = ComponentType<Page['hero'] & { page?: Page }>
 
-/** A post's hero: drawn from the `post`, the `locale` and the `country`. */
+/** A post's hero: drawn from the `post`, `byline`, `locale` and `country`. */
 type PostHeroRenderer = ComponentType<{
+  byline?: readonly BylineLink[]
   country?: string
   locale: string
   post: Post

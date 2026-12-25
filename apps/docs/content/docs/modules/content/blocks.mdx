@@ -102,9 +102,18 @@ both in a page's layout and inside rich text.
 
 `RenderBlocks` sets each block's spacing and width. A renderer may set its
 own `space` and `narrow` width, as `verse` does above. Every block receives
-the page's `locale` and the `document` it is on. Only the listing block
-receives `payload`, to query what it lists. A block with no renderer draws
-nothing, and the server logs it once per slug.
+the page's `locale` and the `document` it is on. A block with no renderer
+draws nothing, and the server logs it once per slug.
+
+A renderer that reads before it draws asks for Payload with `payload: true`:
+
+```ts
+newsletterSignup: { component: NewsletterSignupBlock, payload: true },
+```
+
+It then receives `payload` as a prop, in a page's layout. Ask for it in a
+server component only. A client component cannot receive it, and the page
+fails to render.
 
 Heros work the same way: `heros` in the registry, by the hero's type. A
 hero's renderer receives the hero's fields and the `page` it is the hero
@@ -115,7 +124,8 @@ one, the renderer receives none.
 
 A post has no hero field. Its page draws the module's `PostHero`, or the
 renderer the registry names as `postHero`, which receives the `post`, the
-page's `locale` and the site's `country`.
+page's `locale`, the site's `country` and the `byline`: each name the post
+credits, with its biography's page where it has one.
 
 ## Show a listing
 

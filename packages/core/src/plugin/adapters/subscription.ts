@@ -1,5 +1,9 @@
-import type { Config } from 'payload'
+import type { Block, Config } from 'payload'
 
+import {
+  registerAfterPlugins,
+  registerBlocks,
+} from '@pravahaone/payload-content/registries'
 import {
   ISSUES_SLUG,
   SUBSCRIBERS_SLUG,
@@ -108,14 +112,32 @@ const SUBSCRIPTION_ACCESS: AccessDeclarations = {
   },
 }
 
+const CONTENT_PLUGIN_SLUG = '@pravahaone/payload-content'
+
 /**
- * Registers what the platform knows of the subscription module; `pravaha()`
- * calls it where the plugin is installed. A disabled plugin sends no
- * newsletter, so the policy's feature reads off; its webhook stays, and so does
- * its report.
+ * The `newsletterSignup` block, for an editor to place on a page: the site
+ * draws the signup form where it stands.
+ */
+const newsletterSignupBlock: Block = {
+  slug: 'newsletterSignup',
+  interfaceName: 'NewsletterSignupBlock',
+  labels: {
+    plural: createTranslatedLabel('core:subscription.newsletterSignups'),
+    singular: createTranslatedLabel('core:subscription.newsletterSignup'),
+  },
+  fields: [],
+}
+
+/**
+ * Registers what the platform knows of the subscription module and, where the
+ * site runs content, its signup form as a block of the page builder;
+ * `pravaha()` calls it where the plugin is installed. A disabled plugin sends
+ * no newsletter, so the policy's feature reads off; its webhook stays, and so
+ * does its report. The block stays too, since its tables do.
  */
 export const registerSubscription = (
   config: Config,
+  plugins: Record<string, unknown>,
   disabled: boolean,
 ): void => {
   requirePravahaRegistry(config).describers.push(describeSubscription)
@@ -135,6 +157,13 @@ export const registerSubscription = (
         on: () => !disabled,
       },
     },
+  })
+  if (!plugins[CONTENT_PLUGIN_SLUG]) return
+  // Once every plugin has run, so an editor finds it after content's own.
+  registerAfterPlugins(config, (closing) => {
+    registerBlocks(closing, 'subscription', [
+      { block: newsletterSignupBlock, sets: ['page'] },
+    ])
   })
 }
 

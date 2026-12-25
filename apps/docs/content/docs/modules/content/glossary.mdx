@@ -1,0 +1,111 @@
+---
+title: "Glossary"
+description: "Explain a term where a text uses it: a short meaning beside the word, in every language, and a page that lists them all"
+---
+
+A reader meets a word they may not know, such as "ICMP" or
+"photosynthesis". They hover over it, tap it, or reach it with the
+keyboard, and a small box says what it means. The meaning is written once,
+in the glossary, so every text that uses the word says the same.
+
+## Turn it on
+
+The starter and a new site have it on. In a site you already run:
+
+1. Set the option, and let a link point at an entry:
+
+   ```ts
+   editor: defaultEditor({ linkCollections: ['pages', 'posts', 'glossary'] }),
+   plugins: [
+     // ...
+     ...content({
+       // ...
+       glossary: true,
+     }),
+   ]
+   ```
+
+2. Add the page at `app/(frontend)/[locale]/glossary/page.tsx`. Copy the
+   starter's: it passes your config to `GlossaryPage` from
+   `@pravahaone/next/views/content`.
+3. If the site translates by machine, list the collection:
+
+   ```ts
+   translatePlugin({
+     collections: {
+       ...PRAVAHA_TRANSLATABLE.content.collections,
+       glossary: { requiresPublished: true },
+     },
+   })
+   ```
+
+4. Generate the types and a migration: `payload generate:types`, then
+   `payload migrate:create`.
+
+`/glossary` then belongs to the module, so a page of yours cannot be there.
+If the site already has one, set another path, as
+`glossary: { path: '/words' }`, and put the route file at
+`[locale]/words/page.tsx`.
+
+## Write an entry
+
+Entries are under Glossary in the admin panel. Whoever works on pages or
+posts writes them, and `content.publishContent` publishes them.
+
+| Field               | What to write                                                                     |
+| ------------------- | --------------------------------------------------------------------------------- |
+| Term                | The word as your texts use it                                                     |
+| Full form           | For an abbreviation, what the letters stand for. Empty for any other term         |
+| Meaning             | A sentence or two of plain text, 240 characters at most                           |
+| Page that says more | A page or a post. The box then ends with "Read more"                              |
+
+Term, full form and meaning are written in each language. The entry's slug
+is the same in all of them.
+
+## Mark a term in a text
+
+1. Select the word.
+2. Press Link, and choose an internal link.
+3. Pick the entry in the glossary.
+
+Three rules for authors:
+
+- **Mark a term at its first use on a page,** not every time.
+- **Do not mark one in a heading, a button, a menu or a quotation's own
+  words,** or inside another link.
+- **If a reader must know the meaning to follow the sentence, say it in the
+  sentence.** The box is for help, not for what everyone needs.
+
+## What a reader sees
+
+The word keeps the text's own color, with a dotted line under it. The box
+opens on hover, on a tap, or on Enter or Space, and closes on Escape or a
+tap elsewhere. It holds the term, its full form, its meaning and the link to
+the page that says more.
+
+The box is in the page's language. Where the meaning is not written in that
+language, the box shows the site's default language and is marked with it, so
+a screen reader pronounces it right. A box never mixes two languages.
+
+To have no box in one language, switch the panel to that language and press
+"Unpublish in Spanish", or whichever it is. Readers of that language see the
+plain word, and its glossary page leaves the term out.
+
+A word whose entry is removed or not published is shown as a plain word. So
+is every marked word once the glossary is turned off. The text stays as it is
+and can still be edited and saved.
+
+`/glossary` lists every published entry, A to Z. Saving an entry refreshes
+that page, and every page that is cached, since any of them may use the
+term.
+
+## Outside a web page
+
+| Where                                  | What a marked term is                                                                        |
+| -------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Email: an issue, or a digest that holds a text | A link to the entry on the glossary page, in the email's language                     |
+| The feeds                              | The plain word: a feed holds each post's title and summary, which have no links              |
+| An ePub                                | A link to the entry with its full address, or the plain word where the site's address is not set |
+| Print                                  | The word alone, with no line under it                                                        |
+| A page with JavaScript off             | A link to the entry on the glossary page                                                     |
+| Search                                 | The plain word, found as any other. The entries themselves are not in the site's search      |

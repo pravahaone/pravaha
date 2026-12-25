@@ -46,6 +46,20 @@ describe('the section registry', () => {
     expect(html).toContain('max-w-verse')
   })
 
+  it('hands Payload to a block that asks for it, and to no other', () => {
+    const Reads = (props: { payload?: Payload }) => (
+      <p>{props.payload === payload ? 'reads' : 'is handed none'}</p>
+    )
+    const registry = defineRenderers({
+      blocks: {
+        asks: { component: Reads as never, payload: true },
+        plain: Reads as never,
+      },
+    })
+    const html = draw([{ blockType: 'asks' }, { blockType: 'plain' }], registry)
+    expect(html.match(/<p>[^<]*/g)).toEqual(['<p>reads', '<p>is handed none'])
+  })
+
   it('lets a named renderer replace one this module ships, the block staying as it is', () => {
     const Card = ({ blockType }: { blockType: string }) => (
       <aside data-block="swapped">{blockType}</aside>

@@ -413,6 +413,15 @@ describe('the scaffold', () => {
     )
   })
 
+  it('names the renderer of each installed module’s block', () => {
+    const renderersOf = (modules: ModuleName[]) =>
+      readFileSync(join(scaffolded(modules).target, 'src/renderers.ts'), 'utf8')
+    const newsletter =
+      'newsletterSignup: { component: NewsletterSignupBlock, payload: true }'
+    expect(renderersOf(['subscription'])).toContain(newsletter)
+    expect(renderersOf(['location'])).not.toContain('NewsletterSignupBlock')
+  })
+
   it('copies an owned renderer where the registry puts it and names it in renderers.ts', () => {
     const target = mkdtempSync(join(tmpdir(), 'pravaha-scaffold-'))
     targets.push(target)

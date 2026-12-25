@@ -9,6 +9,7 @@ import {
   content,
   searchIndex,
 } from '@pravahaone/payload-content'
+import { translatePlugin } from '@pravahaone/payload-translate'
 
 import { audiencesByRoles, createRolePermissions } from '../src/access'
 import { defaultEditor } from '../src/editor'
@@ -50,6 +51,7 @@ export default buildConfig({
         ...createRolePermissions(CONTENT_PERMISSIONS),
         ...audiencesByRoles,
       },
+      glossary: true,
       albums: { staticDir: path.resolve(dirname, 'album-photos') },
       legal: { policy: getPolicy },
       notify: {
@@ -59,6 +61,15 @@ export default buildConfig({
       site: { identity: getSiteIdentity },
     }),
     searchIndex,
+    // A provider that only tags its texts, for the glossary's translation.
+    translatePlugin({
+      collections: { glossary: { requiresPublished: true } },
+      provider: {
+        name: 'tagging',
+        translate: async (texts, _from, to) =>
+          texts.map((text) => `${text} [${to}]`),
+      },
+    }),
   ],
   secret: process.env.PAYLOAD_SECRET || 'pravaha-core-dev',
   telemetry: false,

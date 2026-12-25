@@ -9,6 +9,6 @@
 export { ConfirmClient } from './confirm-client'
 export { NewsletterPreferencesSection } from './newsletter-preferences-section'
 export { NotificationsClient } from './notifications-client'
-export { NewsletterSignup } from './signup'
+export { NewsletterSignup, NewsletterSignupBlock } from './signup'
 export { NewsletterSignupForm } from './signup-form'
 export { UnsubscribeClient } from './unsubscribe-client'

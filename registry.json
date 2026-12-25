@@ -117,6 +117,7 @@
         "combobox",
         "input",
         "label",
+        "popover",
         "select",
         "textarea",
         "ui-layout-card-grid",
@@ -153,6 +154,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
@@ -336,8 +342,8 @@
         }
       ],
       "meta": {
-        "files": 42,
-        "lines": 2837
+        "files": 43,
+        "lines": 2984
       }
     },
     {
@@ -408,7 +414,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 712
+        "lines": 727
       }
     },
     {
@@ -426,6 +432,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -438,11 +445,16 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 348
+        "files": 3,
+        "lines": 482
       }
     },
     {
@@ -464,6 +476,7 @@
       "registryDependencies": [
         "button",
         "card",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -483,6 +496,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -621,8 +639,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 1994
+        "files": 31,
+        "lines": 2141
       }
     },
     {
@@ -655,6 +673,7 @@
         "dropdown-menu",
         "input",
         "label",
+        "popover",
         "select",
         "textarea",
         "ui-layout-card-grid",
@@ -696,6 +715,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -969,8 +993,8 @@
         }
       ],
       "meta": {
-        "files": 61,
-        "lines": 4520
+        "files": 62,
+        "lines": 4689
       }
     },
     {
@@ -989,6 +1013,7 @@
       "registryDependencies": [
         "button",
         "card",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1003,75 +1028,9 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
-          "path": "packages/next/src/content/media/media.tsx",
+          "path": "packages/next/src/content/term.tsx",
           "type": "registry:component",
-          "target": "components/pravaha/content/media/media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/image-media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/image-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/media-props.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/media-props.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/sized-image.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/sized-image.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/sources.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/video-media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/video-media.tsx"
-        }
-      ],
-      "meta": {
-        "files": 8,
-        "lines": 768
-      }
-    },
-    {
-      "name": "content-collection-archive",
-      "type": "registry:block",
-      "title": "CollectionArchive",
-      "description": "The posts grid.",
-      "dependencies": [
-        "@icons-pack/react-simple-icons",
-        "@pravahaone/payload-content",
-        "cn",
-        "lucide-react",
-        "next",
-        "next-intl"
-      ],
-      "registryDependencies": [
-        "button",
-        "card",
-        "ui-layout-card-grid",
-        "ui-on-media-button"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/content/collection-archive.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/collection-archive.tsx"
-        },
-        {
-          "path": "packages/next/src/content/card.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/card.tsx"
-        },
-        {
-          "path": "packages/next/src/content/link.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/link.tsx"
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -1106,7 +1065,84 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 797
+        "lines": 902
+      }
+    },
+    {
+      "name": "content-collection-archive",
+      "type": "registry:block",
+      "title": "CollectionArchive",
+      "description": "The posts grid.",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "card",
+        "popover",
+        "ui-layout-card-grid",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/collection-archive.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/collection-archive.tsx"
+        },
+        {
+          "path": "packages/next/src/content/card.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/card.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/image-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/image-media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/sized-image.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sized-image.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/sources.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sources.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/video-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/video-media.tsx"
+        }
+      ],
+      "meta": {
+        "files": 10,
+        "lines": 931
       }
     },
     {
@@ -1287,6 +1323,11 @@
           "target": "components/pravaha/content/heros/post-hero.tsx"
         },
         {
+          "path": "packages/next/src/content/byline-names.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/byline-names.tsx"
+        },
+        {
           "path": "packages/next/src/content/listing/format-date.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/format-date.ts"
@@ -1338,8 +1379,8 @@
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 763
+        "files": 12,
+        "lines": 805
       }
     },
     {
@@ -1361,6 +1402,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -1400,6 +1442,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -1543,8 +1590,8 @@
         }
       ],
       "meta": {
-        "files": 35,
-        "lines": 2266
+        "files": 36,
+        "lines": 2413
       }
     },
     {
@@ -1557,10 +1604,12 @@
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
-        "next"
+        "next",
+        "next-intl"
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1568,11 +1617,16 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         }
       ],
       "meta": {
-        "files": 1,
-        "lines": 259
+        "files": 2,
+        "lines": 393
       }
     },
     {
@@ -1657,6 +1711,7 @@
       "registryDependencies": [
         "button",
         "dropdown-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1669,6 +1724,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/site-formatter.ts",
@@ -1707,8 +1767,8 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 696
+        "files": 10,
+        "lines": 830
       }
     },
     {
@@ -1728,6 +1788,7 @@
       "registryDependencies": [
         "button",
         "card",
+        "popover",
         "ui-layout-card-grid",
         "ui-on-media-button"
       ],
@@ -1741,6 +1802,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -1799,8 +1865,8 @@
         }
       ],
       "meta": {
-        "files": 13,
-        "lines": 925
+        "files": 14,
+        "lines": 1059
       }
     },
     {
@@ -1819,6 +1885,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1831,6 +1898,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -1874,8 +1946,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 787
+        "files": 11,
+        "lines": 921
       }
     },
     {
@@ -1894,6 +1966,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1906,6 +1979,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -1934,8 +2012,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 467
+        "files": 8,
+        "lines": 601
       }
     },
     {
@@ -1957,6 +2035,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -1969,6 +2048,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-view-props.ts",
@@ -1987,8 +2071,8 @@
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 578
+        "files": 6,
+        "lines": 712
       }
     },
     {
@@ -2010,6 +2094,7 @@
         "button",
         "calendar",
         "dropdown-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -2022,6 +2107,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/use-site-formatter.ts",
@@ -2065,8 +2155,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 796
+        "files": 11,
+        "lines": 930
       }
     },
     {
@@ -2085,6 +2175,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -2097,6 +2188,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/site-formatter.ts",
@@ -2125,8 +2221,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 582
+        "files": 8,
+        "lines": 716
       }
     },
     {
@@ -2145,6 +2241,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -2157,6 +2254,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -2185,8 +2287,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 480
+        "files": 8,
+        "lines": 614
       }
     },
     {
@@ -2331,6 +2433,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -2345,6 +2448,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -2365,6 +2473,190 @@
           "path": "packages/next/src/content/blocks/call-to-action.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/call-to-action.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/code.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/code.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/copy-button.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/documents.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/documents.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/format-date.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/blocks/gallery.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/gallery.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/image-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/image-media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/sized-image.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sized-image.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/sources.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sources.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/video-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/video-media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/quote.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/quote.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/quote-record.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/quote-record.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/video-embed.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/video-embed.tsx"
+        },
+        {
+          "path": "packages/next/src/content/inline-rich-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/inline-rich-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/renderers.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/renderers.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/view.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/view.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        }
+      ],
+      "meta": {
+        "files": 30,
+        "lines": 2049,
+        "renderer": {
+          "kind": "blocks",
+          "key": "content",
+          "export": "ContentBlock"
+        }
+      },
+      "categories": [
+        "renderer"
+      ],
+      "docs": "Name the copy in the app's renderers.ts, `blocks: { content: ContentBlock }`, and it draws in place of upstream's."
+    },
+    {
+      "name": "content-renderer-block-cta",
+      "type": "registry:block",
+      "title": "CallToActionBlock",
+      "description": "blocks/call-to-action",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next",
+        "next-intl",
+        "prism-react-renderer"
+      ],
+      "registryDependencies": [
+        "button",
+        "popover",
+        "ui-layout-card-grid",
+        "ui-layout-section",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/blocks/call-to-action.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/call-to-action.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        },
+        {
+          "path": "packages/next/src/content/rich-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/rich-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/add-heading-anchors.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/add-heading-anchors.ts"
+        },
+        {
+          "path": "packages/next/src/content/blocks/banner.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/banner.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
@@ -2484,185 +2776,7 @@
       ],
       "meta": {
         "files": 29,
-        "lines": 1902,
-        "renderer": {
-          "kind": "blocks",
-          "key": "content",
-          "export": "ContentBlock"
-        }
-      },
-      "categories": [
-        "renderer"
-      ],
-      "docs": "Name the copy in the app's renderers.ts, `blocks: { content: ContentBlock }`, and it draws in place of upstream's."
-    },
-    {
-      "name": "content-renderer-block-cta",
-      "type": "registry:block",
-      "title": "CallToActionBlock",
-      "description": "blocks/call-to-action",
-      "dependencies": [
-        "@icons-pack/react-simple-icons",
-        "@payloadcms/richtext-lexical",
-        "@pravahaone/core",
-        "@pravahaone/payload-content",
-        "cn",
-        "lucide-react",
-        "next",
-        "next-intl",
-        "prism-react-renderer"
-      ],
-      "registryDependencies": [
-        "button",
-        "ui-layout-card-grid",
-        "ui-layout-section",
-        "ui-on-media-button"
-      ],
-      "files": [
-        {
-          "path": "packages/next/src/content/blocks/call-to-action.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/call-to-action.tsx"
-        },
-        {
-          "path": "packages/next/src/content/link.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/link.tsx"
-        },
-        {
-          "path": "packages/next/src/content/rich-text.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/rich-text.tsx"
-        },
-        {
-          "path": "packages/next/src/content/add-heading-anchors.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/add-heading-anchors.ts"
-        },
-        {
-          "path": "packages/next/src/content/blocks/banner.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/banner.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/code/code-block.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/code-block.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/code/code.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/code.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/code/copy-button.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/code/copy-button.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/documents.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/documents.tsx"
-        },
-        {
-          "path": "packages/next/src/content/listing/format-date.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/format-date.ts"
-        },
-        {
-          "path": "packages/next/src/content/site-formatter.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/site-formatter.ts"
-        },
-        {
-          "path": "packages/next/src/content/use-site-formatter.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/use-site-formatter.ts"
-        },
-        {
-          "path": "packages/next/src/content/blocks/gallery.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/gallery.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/image-media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/image-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/media-props.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/media-props.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/sized-image.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/sized-image.tsx"
-        },
-        {
-          "path": "packages/next/src/content/media/sources.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/sources.ts"
-        },
-        {
-          "path": "packages/next/src/content/media/video-media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/media/video-media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/media.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/media.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/quote.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/quote.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/quote-record.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/quote-record.tsx"
-        },
-        {
-          "path": "packages/next/src/content/blocks/video-embed.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/blocks/video-embed.tsx"
-        },
-        {
-          "path": "packages/next/src/content/inline-rich-text.tsx",
-          "type": "registry:component",
-          "target": "components/pravaha/content/inline-rich-text.tsx"
-        },
-        {
-          "path": "packages/next/src/content/renderers.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/renderers.ts"
-        },
-        {
-          "path": "packages/next/src/content/listing/view.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/view.ts"
-        },
-        {
-          "path": "packages/next/src/content/listing/listing-view-props.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/listing-view-props.ts"
-        },
-        {
-          "path": "packages/next/src/content/listing/build-calendar-links.ts",
-          "type": "registry:component",
-          "target": "components/pravaha/content/listing/build-calendar-links.ts"
-        }
-      ],
-      "meta": {
-        "files": 28,
-        "lines": 1865,
+        "lines": 2012,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2745,6 +2859,7 @@
         "combobox",
         "input",
         "label",
+        "popover",
         "select",
         "textarea",
         "ui-layout-card-grid",
@@ -2781,6 +2896,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
@@ -2964,8 +3084,8 @@
         }
       ],
       "meta": {
-        "files": 42,
-        "lines": 2837,
+        "files": 43,
+        "lines": 2984,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -3061,6 +3181,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -3125,6 +3246,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
@@ -3208,8 +3334,8 @@
         }
       ],
       "meta": {
-        "files": 28,
-        "lines": 1865,
+        "files": 29,
+        "lines": 2012,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -3304,6 +3430,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -3318,6 +3445,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -3471,8 +3603,8 @@
         }
       ],
       "meta": {
-        "files": 32,
-        "lines": 2135,
+        "files": 33,
+        "lines": 2282,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3502,6 +3634,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -3538,6 +3671,11 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        },
+        {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/code/code-block.tsx"
@@ -3659,8 +3797,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 1919,
+        "files": 31,
+        "lines": 2066,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3690,6 +3828,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -3704,6 +3843,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -3847,8 +3991,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 1965,
+        "files": 31,
+        "lines": 2112,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3877,6 +4021,7 @@
       "registryDependencies": [
         "button",
         "dropdown-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -3889,6 +4034,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/site-formatter.ts",
@@ -3927,8 +4077,8 @@
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 696,
+        "files": 10,
+        "lines": 830,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3960,6 +4110,7 @@
         "button",
         "calendar",
         "dropdown-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -3972,6 +4123,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/use-site-formatter.ts",
@@ -4015,8 +4171,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 796,
+        "files": 11,
+        "lines": 930,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -4046,6 +4202,7 @@
       "registryDependencies": [
         "button",
         "card",
+        "popover",
         "ui-layout-card-grid",
         "ui-on-media-button"
       ],
@@ -4059,6 +4216,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -4117,8 +4279,8 @@
         }
       ],
       "meta": {
-        "files": 13,
-        "lines": 925,
+        "files": 14,
+        "lines": 1059,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -4147,6 +4309,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4159,6 +4322,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/media/media.tsx",
@@ -4202,8 +4370,8 @@
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 787,
+        "files": 11,
+        "lines": 921,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -4232,6 +4400,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4244,6 +4413,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -4272,8 +4446,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 467,
+        "files": 8,
+        "lines": 601,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -4305,6 +4479,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4317,6 +4492,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-view-props.ts",
@@ -4335,8 +4515,8 @@
         }
       ],
       "meta": {
-        "files": 5,
-        "lines": 578,
+        "files": 6,
+        "lines": 712,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -4365,6 +4545,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4377,6 +4558,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/site-formatter.ts",
@@ -4405,8 +4591,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 582,
+        "files": 8,
+        "lines": 716,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -4435,6 +4621,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4447,6 +4634,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/listing/listing-date.tsx",
@@ -4475,8 +4667,8 @@
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 480,
+        "files": 8,
+        "lines": 614,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -4529,6 +4721,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -4558,6 +4751,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/blocks/code/code-block.tsx",
@@ -4676,8 +4874,8 @@
         }
       ],
       "meta": {
-        "files": 28,
-        "lines": 1865
+        "files": 29,
+        "lines": 2012
       }
     },
     {
@@ -4749,6 +4947,7 @@
       ],
       "registryDependencies": [
         "button",
+        "popover",
         "ui-layout-card-grid",
         "ui-layout-section",
         "ui-on-media-button"
@@ -4763,6 +4962,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/renderers.ts",
@@ -4906,8 +5110,8 @@
         }
       ],
       "meta": {
-        "files": 30,
-        "lines": 2154
+        "files": 31,
+        "lines": 2301
       }
     },
     {
@@ -4930,6 +5134,7 @@
         "button",
         "kbd",
         "navigation-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -4952,6 +5157,11 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
         },
         {
           "path": "packages/next/src/content/site/mega-menu.tsx",
@@ -5055,8 +5265,8 @@
         }
       ],
       "meta": {
-        "files": 24,
-        "lines": 2694
+        "files": 25,
+        "lines": 2828
       }
     },
     {
@@ -5075,6 +5285,7 @@
       "registryDependencies": [
         "button",
         "navigation-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -5129,14 +5340,19 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        },
+        {
           "path": "packages/next/src/content/site/nav-link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/nav-link.tsx"
         }
       ],
       "meta": {
-        "files": 11,
-        "lines": 1178
+        "files": 12,
+        "lines": 1312
       }
     },
     {
@@ -5149,11 +5365,13 @@
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
-        "next"
+        "next",
+        "next-intl"
       ],
       "registryDependencies": [
         "button",
         "navigation-menu",
+        "popover",
         "ui-on-media-button"
       ],
       "files": [
@@ -5168,14 +5386,19 @@
           "target": "components/pravaha/content/link.tsx"
         },
         {
+          "path": "packages/next/src/content/term.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/term.tsx"
+        },
+        {
           "path": "packages/next/src/content/site/nav-link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/nav-link.tsx"
         }
       ],
       "meta": {
-        "files": 3,
-        "lines": 329
+        "files": 4,
+        "lines": 463
       }
     },
     {
@@ -10144,10 +10367,11 @@
     {
       "name": "subscription-signup",
       "type": "registry:block",
-      "title": "NewsletterSignup",
+      "title": "NewsletterSignup, NewsletterSignupBlock",
       "description": "The signup form with the subscribable tags read on the server, so the list is right on first paint.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-subscription",
         "@tanstack/react-query",
         "next-intl"
@@ -10173,7 +10397,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 196
+        "lines": 257
       }
     },
     {
@@ -10183,6 +10407,7 @@
       "description": "The public signup form.",
       "dependencies": [
         "@pravahaone/core",
+        "@pravahaone/next",
         "@pravahaone/payload-subscription",
         "@tanstack/react-query",
         "next-intl"
@@ -10203,7 +10428,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 169
+        "lines": 201
       }
     },
     {

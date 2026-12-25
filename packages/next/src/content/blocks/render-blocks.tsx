@@ -77,9 +77,10 @@ const reportUnrendered = (slug: string): void => {
  * own; `components` overrides both for one call. Every block receives the
  * page's `locale` and the `document` it is on.
  *
- * Only three blocks receive `payload`, since they read before they draw: the
- * listing block, with the registry for its views; a person's facts; and a
- * quote. For the last two the renderer is handed what was read. The form
+ * Three blocks of the module's receive `payload`, since they read before they
+ * draw: the listing block, with the registry for its views; a person's facts;
+ * and a quote. For the last two the renderer is handed what was read. A
+ * renderer the registry names with `payload: true` receives it too. The form
  * block is a client component, which a Payload instance cannot reach.
  */
 export function RenderBlocks({
@@ -172,6 +173,12 @@ export function RenderBlocks({
           return null
         }
         const rendering = registry.blocks[blockType]
+        const props = {
+          ...block,
+          document,
+          locale,
+          ...(rendering?.payload ? { payload } : {}),
+        }
 
         return (
           <Section
@@ -185,7 +192,7 @@ export function RenderBlocks({
             space={rendering?.space ?? SPACE[blockType] ?? 'normal'}
           >
             {/* @ts-expect-error the block union does not narrow to each component's props */}
-            <Block {...block} document={document} locale={locale} />
+            <Block {...props} />
           </Section>
         )
       })}

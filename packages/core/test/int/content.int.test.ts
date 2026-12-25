@@ -19,6 +19,7 @@ import { getAccessRegistry, getAccessDeclaration } from '../../src/access'
 import { GRANT_SUPERUSER_TEST_CONTEXT } from '../../src/access/testing'
 import { describeConfig } from '../../src/env'
 import {
+  findReservedPathOwner,
   getLivePolicyFeatures,
   getLivePolicyValues,
   requirePravahaRegistry,
@@ -133,11 +134,64 @@ describe('content() under pravaha()', () => {
     )
   })
 
+  it('gives a reader a glossary entry a machine translated, in their language', async () => {
+    const slug = `icmp-${Date.now()}`
+    await payload.create({
+      collection: 'glossary' as never,
+      data: {
+        _status: 'published',
+        expansion: 'Internet Control Message Protocol',
+        meaning: 'The messages a network sends about itself.',
+        slug,
+        term: 'ICMP',
+      } as never,
+      locale: 'en' as never,
+      overrideAccess: true,
+    })
+    const readInSpanish = async () =>
+      (
+        await payload.find({
+          collection: 'glossary' as never,
+          locale: 'es' as never,
+          overrideAccess: false,
+          where: { slug: { equals: slug } },
+        })
+      ).docs[0]
+    expect(await readInSpanish()).toMatchObject({ language: 'en' })
+    await payload.jobs.run({ allQueues: true, overrideAccess: true })
+    expect(await readInSpanish()).toMatchObject({
+      expansion: 'Internet Control Message Protocol [es]',
+      language: 'es',
+      meaning: 'The messages a network sends about itself. [es]',
+      term: 'ICMP [es]',
+    })
+
+    // Unpublished in Spanish by an editor, it stays so after the next one.
+    const save = (locale: string, data: object) =>
+      payload.update({
+        collection: 'glossary' as never,
+        data: data as never,
+        locale: locale as never,
+        overrideAccess: true,
+        where: { slug: { equals: slug } },
+      })
+    await save('es', { _status: 'draft' })
+    await save('en', { _status: 'published', meaning: 'Network messages.' })
+    await payload.jobs.run({ allQueues: true, overrideAccess: true })
+    expect(await readInSpanish()).toBeUndefined()
+  })
+
   it('reserves its routes, and a page cannot take one', async () => {
     const reserved = getReservedPaths(payload.config)
-    for (const path of CONTENT_PATHS) {
+    for (const path of [...CONTENT_PATHS, '/glossary']) {
       expect(reserved).toContainEqual([path, 'content'])
     }
+    // What is beneath the biographies' path; the path itself stays a page's.
+    expect(reserved).toContainEqual(['/people/*', 'content'])
+    expect(findReservedPathOwner(payload, '/people')).toBeUndefined()
+    expect(findReservedPathOwner(payload, '/es/people/ana-ortiz')).toBe(
+      'content',
+    )
     const error = await payload
       .create({
         collection: 'pages' as never,
@@ -222,7 +276,12 @@ describe('content() under pravaha()', () => {
       (legal.custom!.pravahaLegalFeatures as { value: string }[]).map(
         ({ value }) => value,
       ),
-    ).toEqual(['addressLookup', 'altText', 'formsKeptForever'])
+    ).toEqual([
+      'addressLookup',
+      'altText',
+      'formsKeptForever',
+      'machineTranslation',
+    ])
   })
 
   it('reads the site identity from the site-identity global, per language', async () => {

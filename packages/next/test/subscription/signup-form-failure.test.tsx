@@ -56,7 +56,9 @@ const send = async (status: number) => {
       </QueryClientProvider>,
     )
   })
-  const input = container.querySelector<HTMLInputElement>('#newsletter-email')!
+  const input = container.querySelector<HTMLInputElement>(
+    'input[type="email"]',
+  )!
   await act(async () => {
     // The prototype's setter, so React sees the change as typed.
     Object.getOwnPropertyDescriptor(

@@ -15,7 +15,8 @@ describe('blocks, by the sets they are offered in', () => {
     const { blocks } = getContentRegistry(await configPromise)
     expect(Object.fromEntries(blocks.sets)).toEqual({
       footer: ['address'],
-      // The location module's header block joins the page set.
+      // The location module's header block and the newsletter's signup form
+      // join the page set.
       page: [
         'cta',
         'content',
@@ -28,6 +29,7 @@ describe('blocks, by the sets they are offered in', () => {
         'formBlock',
         'listing',
         'locationHeader',
+        'newsletterSignup',
       ],
       // The promo card, and the listing as a query widget.
       panel: ['navPromo', 'listing'],
@@ -45,6 +47,7 @@ describe('blocks, by the sets they are offered in', () => {
     expect(blocks.owners.get('address')).toBe('web')
     expect(blocks.owners.get('cta')).toBe('content')
     expect(blocks.owners.get('locationHeader')).toBe('location')
+    expect(blocks.owners.get('newsletterSignup')).toBe('subscription')
   })
 
   it('defines every offered block once, and offers every defined block somewhere', async () => {

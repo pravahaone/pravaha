@@ -212,7 +212,7 @@ export default buildConfig({
       name: label,
       value,
     })),
-    linkCollections: ['pages', 'posts'],
+    linkCollections: ['pages', 'posts', 'glossary'],
   }),
   db: databaseAdapter,
   cli: {
@@ -374,6 +374,8 @@ export default buildConfig({
       // for a contributor who has none, or both.
       byline: { posts: 'mixed' },
       records: { languages: markedLanguages },
+      // Terms with a short meaning, which an author marks in a text.
+      glossary: true,
     }),
     // This site's own block, offered in the footer's rich text; its
     // renderer is named in `renderers.ts`.
@@ -514,6 +516,7 @@ export default buildConfig({
     translatePlugin({
       collections: {
         ...PRAVAHA_TRANSLATABLE.content.collections,
+        glossary: { requiresPublished: true },
         ...PRAVAHA_TRANSLATABLE.location.collections,
         ...PRAVAHA_TRANSLATABLE.publication.collections,
         ...PRAVAHA_TRANSLATABLE.reservation.collections,

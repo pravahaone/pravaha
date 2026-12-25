@@ -234,7 +234,11 @@ const pravahaPlugin = definePlugin<PravahaPluginArgs>({
       registerProfile(payloadConfig, off(PROFILE_PLUGIN_SLUG))
     }
     if (plugins[SUBSCRIPTION_PLUGIN_SLUG]) {
-      registerSubscription(payloadConfig, off(SUBSCRIPTION_PLUGIN_SLUG))
+      registerSubscription(
+        payloadConfig,
+        plugins,
+        off(SUBSCRIPTION_PLUGIN_SLUG),
+      )
     }
     reservePaths(payloadConfig, 'site', config.site.reservedPaths)
     // The generated types keep the JSDoc of every translated description.

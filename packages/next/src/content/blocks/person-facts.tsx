@@ -50,7 +50,17 @@ export type PersonFacts = {
  * What a renderer of the facts is handed: the facts, read already, and the
  * page's language.
  */
-export type PersonFactsViewProps = { locale: string; person: PersonFacts }
+export type PersonFactsViewProps = {
+  locale: string
+  person: PersonFacts
+  /**
+   * Whether to print the name: false on the person's own page, whose heading
+   * it is.
+   *
+   * @default true
+   */
+  showName?: boolean
+}
 
 type Document = Record<string, unknown>
 
@@ -126,6 +136,7 @@ const getPersonFacts = async (
 export async function PersonFactsView({
   locale,
   person,
+  showName = true,
 }: PersonFactsViewProps) {
   const t = await getTranslations({ locale, namespace: 'content.facts' })
   const facts = (
@@ -153,7 +164,7 @@ export async function PersonFactsView({
         />
       )}
       <div className="flex flex-col gap-1">
-        <p className="text-xl font-medium">{person.name}</p>
+        {showName && <p className="text-xl font-medium">{person.name}</p>}
         {person.nameInScript && (
           <p className="text-lg" dir="auto" lang={person.nameInScript.lang}>
             {person.nameInScript.text}
@@ -185,12 +196,16 @@ export async function PersonFactsBlock({
   biography,
   locale,
   payload,
+  showName,
   View = PersonFactsView,
-}: Pick<PersonFactsBlockFields, 'biography'> & {
-  locale: string
-  payload: Payload
-  View?: React.ComponentType<PersonFactsViewProps>
-}) {
+}: Pick<PersonFactsBlockFields, 'biography'> &
+  Pick<PersonFactsViewProps, 'showName'> & {
+    locale: string
+    payload: Payload
+    View?: React.ComponentType<PersonFactsViewProps>
+  }) {
   const person = await getPersonFacts(payload, biography, locale)
-  return person ? <View locale={locale} person={person} /> : null
+  return person ? (
+    <View locale={locale} person={person} showName={showName} />
+  ) : null
 }

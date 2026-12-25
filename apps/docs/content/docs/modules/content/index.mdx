@@ -14,6 +14,7 @@ plugins for them.
 - Legal documents checked against your site's settings
 - Photo albums with private photos, a review and a consent step before publishing
 - Editorial records: biographies, places, facilities, timeline entries and quotes
+- A glossary, off unless you turn it on: a term's meaning, shown beside the word
 - Forms with spam protection, routing to staff and a retention period
 - Site search, a sitemap, RSS feeds, redirects and SEO fields
 
@@ -25,6 +26,8 @@ The module's other pages, by task:
   can use, adding your own, and the listing block
 - [Albums and records](/docs/modules/content/albums): photo albums and the
   editorial records
+- [Glossary](/docs/modules/content/glossary): terms with a short meaning,
+  shown beside the word in a text
 - [Forms](/docs/modules/content/forms): spam protection, routing and
   retention
 - [Legal documents](/docs/modules/content/legal): the values a legal text
@@ -93,9 +96,10 @@ answer each option from your site's roles and settings. See
 | `byline`            | `{ posts?: 'linked' \| 'printed' \| 'mixed' }`                  | How a post credits its authors. Default `linked`. Changing it needs a migration. [More](/docs/modules/content/pages-and-posts#credit-the-authors)                                                                                                                       |
 | `captcha`           | `{ verify?: (token, action) => Promise<{ ok: boolean }> }`      | The check on a form a signed-out visitor sends. None checks nothing                                                                                                                                                                                                     |
 | `disabled`          | `boolean`                                                       | `true` keeps the collections, globals and fields, so the schema stays the same, and adds nothing that runs: no endpoints, start-up check, form mail or hooks on other modules' collections. Its tasks stay; only expired form submissions are still deleted. Default `false`                              |
+| `glossary` | `boolean \| { path?: string }` | Whether the module adds the `glossary` collection and takes the path of its page, `/glossary` unless `path` moves it. Default `false`. Turning it on needs a migration. [More](/docs/modules/content/glossary) |
 | `legal`             | `{ policy?: LegalPolicy }`                                      | What a legal text may state and must cover. A Pravaha site passes core's `getPolicy`. None leaves the legal documents unchecked                                                                                                                                          |
 | `map`               | `{ style?: string; darkStyle?: null \| string; ask?: boolean }` | The listing block's base map. Default: OpenFreeMap's Positron and its dark style. [More](/docs/modules/content/blocks#show-a-map)                                                                                                                                       |
-| `overrides`         | `object`                                                        | `pages`, `posts`, `tags`, `legalDocuments`, `albums`, `albumPhotos`: each `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes. The slug stays                                                                                            |
+| `overrides`         | `object`                                                        | `pages`, `posts`, `tags`, `legalDocuments`, `albums`, `albumPhotos`, `glossary`: each `({ defaultCollection }) => CollectionConfig`, as Payload's ecommerce plugin takes. The slug stays                                                                                            |
 | `preview`           | `{ secret?: string }`                                           | The secret a preview link carries. Without it, a preview route that requires one refuses the link                                                                                                                                                                       |
 | `records`           | `object`                                                        | The editorial records' options: `kinds`, `languages` and `overrides`. [More](/docs/modules/content/albums#editorial-records)                                                                                                                                            |
 | `reservedPathOwner` | `(config, path) => string \| undefined`                         | Which module serves a path. A Pravaha site passes core's `findReservedPathOwner`. Without it, only the module's own paths are refused                                                                                                                                       |
@@ -127,7 +131,8 @@ admin panel's Roles view list what each role may do.
 
 Anyone with `content.managePages`, `content.managePosts` or
 `content.authorPosts` reads drafts of pages and posts. Everyone else reads
-what is published. The editorial records are written by the same three.
+what is published. The editorial records and the glossary are written by the
+same three.
 
 | Role                    | Capabilities                                                                                                                                             | Two-step verification |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
@@ -151,6 +156,7 @@ view or a handler from `@pravahaone/next/views/content`. The starter's are:
 | `[locale]/posts`, `posts/[slug]`, `posts/page/[pageNumber]`                                 | Every post, paged. A post's old address sends the reader on |
 | `[locale]/articles`, `announcements`, `reports`, each with `[slug]` and `page/[pageNumber]` | Each kind of post                                           |
 | `[locale]/albums`, `albums/[slug]`                                                          | Photo albums                                                |
+| `[locale]/glossary` | The glossary, where it is on |
 | `[locale]/legal/[slug]`                                                                     | Legal documents                                             |
 | `[locale]/search`                                                                           | Search results                                              |
 | `[locale]/feeds/[...feed]`                                                                  | RSS feeds                                                   |

@@ -148,7 +148,8 @@ address, such as `/flyer`, with a rule to `/spring-fair?ref=flyer`.
 When a published page moves or is renamed:
 
 1. The module adds an `automatic` 307 rule from the old address to the
-   page, and one for each published page beneath it. A draft leaves none.
+   page, and one for each published page beneath it. A draft leaves none. A
+   published biography whose slug changes leaves one too.
 2. Any automatic rule from the page's new address is deleted, so a page
    moved back does not loop.
 3. A deleted or unpublished page takes its automatic rules with it.

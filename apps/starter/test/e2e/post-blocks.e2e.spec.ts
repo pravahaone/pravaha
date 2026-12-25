@@ -70,6 +70,11 @@ test.describe('blocks in a post’s text', () => {
         blockType: 'quote',
         text: 'A saying set in a post.',
       }),
+      block({
+        blockType: 'cta',
+        links: [{ link: { label: 'Give', type: 'custom', url: '/donation' } }],
+        richText: richText('Help us keep the doors open.'),
+      }),
     )
     const slug = uniqueSlug('post-blocks')
     const post = await payload.create({
@@ -131,6 +136,34 @@ test.describe('blocks in a post’s text', () => {
         marker: getComputedStyle(item).listStyleType,
       })),
     ).toEqual({ indent: '0px', marker: 'none' })
+  })
+
+  test('a call to action keeps its button and stands apart from the text', async ({
+    page,
+  }) => {
+    await page.goto(path)
+    const button = page
+      .locator('.payload-richtext')
+      .getByRole('link', { exact: true, name: 'Give' })
+    await expect(button).toBeVisible()
+    const drawn = await button.evaluate((link) => {
+      const probe = document.createElement('i')
+      probe.className = 'text-primary-foreground'
+      link.append(probe)
+      const label = getComputedStyle(probe).color
+      probe.remove()
+      const card = link.closest('.bg-card')!.parentElement!
+      return {
+        labelIsTheButtons: getComputedStyle(link).color === label,
+        line: getComputedStyle(link).textDecorationLine,
+        space: getComputedStyle(card).marginTop,
+      }
+    })
+    expect(drawn).toEqual({
+      labelIsTheButtons: true,
+      line: 'none',
+      space: '32px',
+    })
   })
 
   test('a quote has one bar at its side, its own', async ({ page }) => {

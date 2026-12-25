@@ -6,7 +6,7 @@
  * what is published), and whether its empty locales are machine-written at
  * all. `translate: false` keeps the sync and the stale badge and rewrites
  * nothing, for text a machine must not reword. The slugs are each module's
- * defaults; a site that renames one names it in its own list.
+ * defaults; a site itself lists one it renames, and `glossary` once it is on.
  */
 export const PRAVAHA_TRANSLATABLE = {
   // The site identity's localized fields.

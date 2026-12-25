@@ -173,7 +173,7 @@ export const buildPayloadConfigFile = (
     has('payment') &&
       `paymentPlugin({ access: createRolePermissions(PAYMENT_PERMISSIONS), ${has('location') ? 'payee: getOrganizationIdentity, ' : ''}processors: process.env.STRIPE_SECRET_KEY ? [stripeAdapter({ publishableKey: process.env.STRIPE_PUBLISHABLE_KEY, secretKey: process.env.STRIPE_SECRET_KEY, webhookSecret: process.env.STRIPE_WEBHOOK_SECRET })] : [], currency: config.currency }),`,
     `profilePlugin({ access: createRolePermissions(PROFILE_PERMISSIONS), address: { google: { apiKey: getGoogleMapsApiKey(), uspsCass: isUspsCassEnabled() } }, auth: { baseUrl: siteUrl, secret: process.env.BETTER_AUTH_SECRET, trustedOrigins: previewOrigins, ipAddress: { ipAddressHeaders: parseEnvList(process.env.AUTH_IP_ADDRESS_HEADERS), trustedProxies: parseEnvList(process.env.AUTH_TRUSTED_PROXIES) } }, crypto: { encryptionKeys: parseEnvList(process.env.FIELD_ENCRYPTION_KEYS) }, documents: { ${staticDir('private-uploads/documents')} }, recovery: { windowDays: parseEnvNumber(process.env.ACCOUNT_RECOVERY_WINDOW_DAYS) }, signup: { defaultPostLoginPath: parseEnvRedirectPath(process.env.AUTH_DEFAULT_POST_LOGIN_PATH), defaultTimezone: parseEnvTimezone(process.env.AUTH_DEFAULT_TIMEZONE), requireFirstName: parseEnvBoolean(process.env.AUTH_REQUIRE_FIRST_NAME) }, site: { defaultCountry: getDefaultCountry(config.site.country) }, social: { apple: oauth(process.env.APPLE_CLIENT_ID, process.env.APPLE_CLIENT_SECRET, { relayRegistered: parseEnvBoolean(process.env.APPLE_RELAY_REGISTERED) }), google: oauth(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET) }, captcha: signUpCaptcha, currentTermsVersion: getTermsVersion, memberPolicy, records: PRAVAHA_RECORDS, recordLabels: PRAVAHA_RECORD_LABELS, incidentalRecords: PRAVAHA_INCIDENTAL_RECORDS }),`,
-    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: getPolicy }, reservedPathOwner: findReservedPathOwner, site: { identity: getSiteIdentity }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages } }),`,
+    `...content({ preview: { secret: process.env.PREVIEW_SECRET }, access: { ...createRolePermissions(CONTENT_PERMISSIONS), ...audiencesByRoles }, revalidate: nextRevalidate, captcha: { verify }, notify: { legal: createHolderRecipients(CONTENT_PERMISSIONS.updateLegalDocuments) }, legal: { policy: getPolicy }, reservedPathOwner: findReservedPathOwner, site: { identity: getSiteIdentity }, albums: { ${staticDir('album-photos')} }, records: { languages: markedLanguages }, glossary: true }),`,
     has('publication') &&
       `publicationPlugin({ access: createRolePermissions(PUBLICATION_PERMISSIONS), files: { ${staticDir('publication-files')} } }),`,
     has('subscription') &&
@@ -188,7 +188,7 @@ export const buildPayloadConfigFile = (
       `storePlugin({ access: createRolePermissions(STORE_PERMISSIONS), revalidate: nextRevalidate, captcha: { verify }, currency: config.currency, currentTermsVersion: getTermsVersion, notify: { orders: createHolderRecipients(STORE_PERMISSIONS.manageOrders) } /* the shipping rates (shippingRates), tax rates (taxRates) and volume discount (volumeTiers) are options; with no shipping rate an order is picked up; a change is a deploy */ }),`,
     'searchIndex,',
     has('translate') &&
-      `translatePlugin({ collections: { ${translated.map((name) => `...PRAVAHA_TRANSLATABLE.${name}.collections`).join(', ')} }, globals: { ...PRAVAHA_TRANSLATABLE.core.globals, ...PRAVAHA_TRANSLATABLE.content.globals }, provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim() ? googleCloudTranslate({ credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON, projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim() }) : undefined }),`,
+      `translatePlugin({ collections: { ${translated.map((name) => `...PRAVAHA_TRANSLATABLE.${name}.collections`).join(', ')}, glossary: { requiresPublished: true } }, globals: { ...PRAVAHA_TRANSLATABLE.core.globals, ...PRAVAHA_TRANSLATABLE.content.globals }, provider: process.env.GOOGLE_TRANSLATE_PROJECT_ID?.trim() ? googleCloudTranslate({ credentials: process.env.GOOGLE_TRANSLATE_CREDENTIALS_JSON, projectId: process.env.GOOGLE_TRANSLATE_PROJECT_ID.trim() }) : undefined }),`,
     agents && 'agents(),',
   ].filter(Boolean)
   const imports = [
@@ -304,7 +304,7 @@ export default buildConfig({
     fallbackLanguage: 'en',
     supportedLanguages: { en, es },
   },
-  editor: defaultEditor({ languages: markedLanguages.map(({ label, value }) => ({ name: label, value })), linkCollections: ['pages', 'posts'] }),
+  editor: defaultEditor({ languages: markedLanguages.map(({ label, value }) => ({ name: label, value })), linkCollections: ['pages', 'posts', 'glossary'] }),
   db: databaseAdapter,
   serverURL: getPayloadServerUrl(process.env),
   cors: getSiteOrigins(process.env),
@@ -369,10 +369,16 @@ export const buildRenderersFile = (
   renderers: readonly OwnedRenderer[] = [],
 ): string => {
   const location = installed.has('location')
+  const subscription = installed.has('subscription')
   const entries = (kind: OwnedRenderer['kind']) =>
     renderers.filter((renderer) => renderer.kind === kind)
   const blocks = [
     ...(location ? ['locationHeader: LocationHeaderBlock'] : []),
+    ...(subscription
+      ? [
+          'newsletterSignup: { component: NewsletterSignupBlock, payload: true }',
+        ]
+      : []),
     ...entries('blocks').map(
       (renderer) => `${renderer.key}: ${renderer.export}`,
     ),
@@ -401,7 +407,7 @@ export const buildRenderersFile = (
     .sort()
     .join('')
   return `import { defineRenderers } from '@pravahaone/next/content'
-${location ? "import { LocationHeaderBlock } from '@pravahaone/next/location'\n" : ''}${imports ? `\n${imports}` : ''}
+${location ? "import { LocationHeaderBlock } from '@pravahaone/next/location'\n" : ''}${subscription ? "import { NewsletterSignupBlock } from '@pravahaone/next/subscription'\n" : ''}${imports ? `\n${imports}` : ''}
 /**
  * How this site's blocks are drawn: a block named here draws with
  * the component given, and every other as the content module draws it.

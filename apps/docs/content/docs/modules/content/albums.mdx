@@ -122,9 +122,10 @@ A link can point to an album, never to a photo. The readers are
 ## Editorial records
 
 The editorial records are short public entries for what your pages talk
-about. None has a page of its own: a record reaches a visitor on a card, a
-mention, a listing or another document that names it. Each has drafts and
-is published by a holder of `content.publishContent`.
+about. A record reaches a visitor on a card, a mention, a listing or
+another document that names it, and a biography also has a page of its
+own. Each has drafts and is published by a holder of
+`content.publishContent`.
 
 | Collection         | What it is                                                                                                        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -177,3 +178,22 @@ does the others.
 
 `facilityField()` adds a field that names a facility to a collection of
 your own.
+
+### A biography's page
+
+A published biography has a page at `/people/` and its slug, such as
+`/people/ana-ortiz`: its name, its text and its facts, drawn as the person
+facts block draws them, without the name a second time. A renderer of
+your own for `personFacts` is handed `showName`, false on this page, whose
+heading is the name. Search and the sitemap list it, it has share tags
+like any page, and a post's byline links to it. A byline sends a reader
+where the biography's link says, where it has one. A biography whose link
+leads to a page is left out of search and the sitemap.
+
+Everything beneath `/people/` is the content module's, so no page can be
+made there; a page at `/people` itself stays yours, for a list of people
+if you want one. `records.biographyPath` moves the pages, as
+`records: { biographyPath: '/team' }`, and then the route
+`app/(frontend)/[locale]/people/[slug]` moves with it.
+`records: { biographyPath: false }` gives biographies no page: the route
+answers "not found", and nothing links to it.

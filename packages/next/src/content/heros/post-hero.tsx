@@ -2,9 +2,10 @@ import { Fragment } from 'react'
 import { cn } from 'cn'
 import { getTimeZone, getTranslations } from 'next-intl/server'
 
-import { formatByline } from '@pravahaone/payload-content/lib'
+import { formatByline, type BylineLink } from '@pravahaone/payload-content/lib'
 import type { Post } from '@pravahaone/payload-content/types'
 
+import { BylineNames } from '../byline-names'
 import { formatListingDate } from '../listing/format-date'
 import { getSiteFormatter } from '../site-formatter'
 import { HeaderOverlaySentinel } from './header-overlay-sentinel'
@@ -22,10 +23,13 @@ import {
  * treatment and the header overlay apply only over an image.
  */
 export async function PostHero({
+  byline,
   country,
   locale,
   post,
 }: {
+  /** The byline's names with their biographies' addresses, where read. */
+  byline?: readonly BylineLink[]
   /**
    * The site's country (`getSiteCountry`), which the date is written in with
    * the page's language.
@@ -107,7 +111,13 @@ export async function PostHero({
                 <div className="flex flex-col gap-1">
                   <p className="text-sm">{t('author')}</p>
 
-                  <p>{names}</p>
+                  <p>
+                    {byline ? (
+                      <BylineNames links={byline} locale={locale} />
+                    ) : (
+                      names
+                    )}
+                  </p>
                 </div>
               </div>
             )}
