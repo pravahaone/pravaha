@@ -164,6 +164,7 @@ public/sitemap*.xml
 # `error-context.md` holds a page snapshot, which can carry a session cookie
 # or a member's email.
 playwright-report/
+blob-report/
 test-results/
 
 # The development mail and text-message sinks (`EMAIL_SINK_DIR`,

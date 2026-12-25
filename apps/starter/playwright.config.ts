@@ -60,6 +60,10 @@ const provesAvatarUpload = process.env.E2E_AVATAR_UPLOAD === 'true'
 const PHONE_CONSENT_SPECS = /phone-consent\.e2e\.spec\.ts$/
 const provesPhoneConsent = Boolean(process.env.E2E_SMS_CONSENT)
 
+// In CI `warm-up` alone, as a shard would run all of `project`; the one
+// worker there keeps the order of the projects below.
+const after = (project: string) => (process.env.CI ? 'warm-up' : project)
+
 /** See https://playwright.dev/docs/test-configuration. */
 export default defineConfig({
   testDir: './test/e2e',
@@ -83,6 +87,8 @@ export default defineConfig({
   reporter: [
     ['html', { open: 'never' }],
     ['json', { outputFile: 'playwright-report/results.json' }],
+    // What CI merges its shards' reports from (`blob-report/`).
+    ...(process.env.CI ? [['blob'] as const] : []),
   ],
   use: {
     // Overridable, as CI and a local server are not always on one port.
@@ -135,7 +141,7 @@ export default defineConfig({
           },
           {
             name: 'stripe',
-            dependencies: ['chromium', 'stripe-preflight'],
+            dependencies: [after('chromium'), 'stripe-preflight'],
             testMatch: STRIPE_SPECS,
             use: {
               ...devices['Desktop Chrome'],
@@ -156,7 +162,7 @@ export default defineConfig({
     // its 429 spends that budget, so this runs after every other project.
     {
       name: 'rate-limit',
-      dependencies: [provesStripe ? 'stripe' : 'chromium'],
+      dependencies: [after(provesStripe ? 'stripe' : 'chromium')],
       testMatch: /rate-limit\.e2e\.spec\.ts$/,
       use: {
         ...devices['Desktop Chrome'],

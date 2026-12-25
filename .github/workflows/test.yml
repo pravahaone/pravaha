@@ -11,7 +11,10 @@
 #               (tools/scripts/test-int.mjs). Needs Postgres. The plugins'
 #               suites run in their own repository.
 #   4. e2e:     the app's own integration tests and Playwright on the
-#               migrated database. Needs Postgres and a production build.
+#               migrated database, in four shards. Needs Postgres and a
+#               production build.
+#      e2e-report: the shards' reports merged, and the skips and flakes
+#               counted over the whole suite.
 #      create: `pnpm check:create`, a site scaffolded outside the
 #               workspace from the packed packages, installed, built and
 #               run. Needs Postgres and the registry.
@@ -220,6 +223,13 @@ jobs:
     # Only after the cheap tiers pass: no point building for five minutes to
     # discover a type error.
     needs: [guards, unit]
+    # Four runners, each with a database, a server and so a sign-in limit of
+    # its own. One that fails does not stop the others, and a rerun repeats
+    # only what failed.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
     services:
       postgres:
@@ -288,14 +298,57 @@ jobs:
         # as every project in playwright.config.ts uses the same build.
         run: pnpm starter exec playwright install --with-deps chromium
 
-      - run: pnpm test:e2e
+      # Only what the starter depends on: Playwright's web server builds the
+      # starter itself, and the `guards` job builds the docs site.
+      - run: pnpm exec turbo run build --filter='@pravahaone/starter^...'
+
+      # Every shard runs the `warm-up` project first, which publishes the
+      # seeded legal documents its database needs.
+      - run: pnpm starter test:e2e --shard=${{ matrix.shard }}/4
+
+      # On failure too: the merged report needs every shard's. A rerun
+      # replaces its own.
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blob-report-${{ matrix.shard }}
+          overwrite: true
+          path: apps/starter/blob-report/
+          retention-days: 14
+
+  # The shards' reports as one, held to the allowance of the whole suite:
+  # each shard alone could skip as many tests as all four together may.
+  e2e-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: e2e
+    if: ${{ !cancelled() && needs.e2e.result != 'skipped' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.ref }}
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: pnpm
+          node-version-file: .node-version
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          merge-multiple: true
+          path: apps/starter/blob-report
+          pattern: blob-report-*
+      - run: pnpm starter exec playwright merge-reports --reporter=html,json blob-report
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+          PLAYWRIGHT_JSON_OUTPUT_FILE: playwright-report/results.json
 
       # A skip is not a pass: more skips than the guard allows means a
-      # precondition went missing on the runner (the script's header says
-      # which specs may skip). It runs after a failed e2e step too, since a run
-      # that both fails and skips is the one it most needs to read.
-      - if: ${{ !cancelled() }}
-        run: node apps/starter/scripts/check-e2e-skips.mjs apps/starter/playwright-report/results.json
+      # precondition went missing on a runner (the script's header says
+      # which specs may skip). A run that both fails and skips is the one it
+      # most needs to read, so it follows failed shards too.
+      - run: node apps/starter/scripts/check-e2e-skips.mjs apps/starter/playwright-report/results.json
 
       # The report is uploaded on failure too: with `trace: 'on-first-retry'`
       # the run worth reading is the one that failed.
@@ -303,5 +356,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
+          overwrite: true
           path: apps/starter/playwright-report/
           retention-days: 14
