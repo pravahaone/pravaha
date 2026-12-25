@@ -1,11 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process'
 import {
   copyFileSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -20,6 +22,10 @@ const BOX = mkdtempSync(join(tmpdir(), 'pravaha-cli-'))
 // Where a package manager puts the package: Node treats a file under
 // `node_modules` more strictly than one in a workspace.
 const INSTALLED = join(BOX, 'node_modules/@pravahaone/create')
+// The same command line under the name without the scope, and the link a
+// package manager makes to it.
+const UNSCOPED = join(BOX, 'node_modules/create-pravahaone')
+const LINK = join(BOX, 'node_modules/.bin/create-pravahaone')
 const OUTSIDE = join(BOX, 'outside')
 
 beforeAll(() => {
@@ -38,6 +44,12 @@ beforeAll(() => {
   )
   writeTemplate(ROOT, join(INSTALLED, 'dist/template'))
   copyFileSync(join(PACKAGE, 'package.json'), join(INSTALLED, 'package.json'))
+  cpSync(resolve(PACKAGE, '../create-pravahaone'), UNSCOPED, {
+    filter: (path) => !path.includes('node_modules/@pravahaone'),
+    recursive: true,
+  })
+  mkdirSync(dirname(LINK))
+  symlinkSync('../create-pravahaone/create-pravahaone.js', LINK)
   mkdirSync(OUTSIDE)
 }, 30_000)
 afterAll(() => rmSync(BOX, { force: true, recursive: true }))
@@ -66,6 +78,34 @@ describe('the command line outside a workspace', () => {
       '       pnpm create @pravahaone <directory> [options]',
     ])
     expect(printed).not.toContain('create-pravahaone')
+  })
+
+  it('names the commands without the scope when it was started by one', () => {
+    for (const file of [LINK, join(UNSCOPED, 'create-pravahaone.js')]) {
+      const start = (...args: string[]) =>
+        spawnSync(process.execPath, [file, ...args], {
+          cwd: OUTSIDE,
+          encoding: 'utf8',
+        })
+      const usage = start()
+      expect(usage.status).toBe(1)
+      expect(usage.stdout.split('\n').slice(0, 4)).toEqual([
+        'Usage: npm create pravahaone <directory> -- [options]',
+        '       pnpm create pravahaone <directory> [options]',
+        '       npx create-pravahaone <directory> [options]',
+        '',
+      ])
+      expect(usage.stdout).not.toContain('@pravahaone')
+      expect(start('refused', '--timezone', 'Nowhere').stderr).toBe(
+        'create-pravahaone: Nowhere is not a time zone.\n',
+      )
+    }
+    const site = spawnSync(
+      process.execPath,
+      [LINK, 'unscoped', '--yes', '--timezone', 'UTC'],
+      { cwd: OUTSIDE, encoding: 'utf8' },
+    )
+    expect(site.stdout).toMatch(/Wrote \d+ files for .+ into unscoped\.\n/)
   })
 
   it('names the package where it refuses, and not its own file', () => {

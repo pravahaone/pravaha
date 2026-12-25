@@ -32,11 +32,11 @@ export const isPlugin = (name: string): boolean => name.startsWith(PLUGIN)
 export const folderOf = (name: string): string =>
   isPlugin(name)
     ? join('apps/starter/node_modules', name)
-    : join('packages', name.slice(SCOPE.length))
+    : join('packages', name.replace(SCOPE, ''))
 
 /** Returns a platform package's folder from its own repository's root. */
 export const repositoryFolderOf = (name: string): string =>
-  join('packages', name.slice((isPlugin(name) ? PLUGIN : SCOPE).length))
+  join('packages', name.replace(isPlugin(name) ? PLUGIN : SCOPE, ''))
 
 /** Returns the manifest in `folder`, a path from the workspace's root. */
 export const readManifest = (folder: string): Manifest =>

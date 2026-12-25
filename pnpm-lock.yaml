@@ -624,6 +624,7 @@ snapshots:
 		},
 
 		"packages/create": {
+			"name": "@pravahaone/create",
 			"devDependencies": {
 				"@pravahaone/oxlint-config": "workspace:*",
 				"@pravahaone/typescript-config": "workspace:*",
@@ -635,6 +636,12 @@ snapshots:
 				"tsx": "catalog:",
 				"typescript": "catalog:",
 				"vitest": "catalog:",
+			},
+		},
+
+		"packages/create-pravahaone": {
+			"dependencies": {
+				"@pravahaone/create": "workspace:*",
 			},
 		},
 

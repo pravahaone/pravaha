@@ -1,0 +1,37 @@
+{
+  "name": "create-pravahaone",
+  "version": "0.5.0",
+  "description": "Scaffolds a Pravaha site: @pravahaone/create under the name npm create pravahaone runs.",
+  "keywords": [
+    "cms",
+    "create",
+    "nextjs",
+    "payload",
+    "pravaha",
+    "scaffold"
+  ],
+  "homepage": "https://github.com/pravahaone/pravaha/tree/main/packages/create#readme",
+  "bugs": "https://github.com/pravahaone/pravaha/issues",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pravahaone/pravaha.git",
+    "directory": "packages/create-pravahaone"
+  },
+  "bin": {
+    "create-pravahaone": "./create-pravahaone.js"
+  },
+  "files": [
+    "create-pravahaone.js"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@pravahaone/create": "workspace:*"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  }
+}

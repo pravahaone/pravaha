@@ -11,9 +11,19 @@ import { getDatabaseUrl, scaffold } from './scaffold'
 import { isTimeZone, type Site } from './site'
 import { TEMPLATE_ROOT } from './template'
 
+// The `create-pravahaone` package starts this file too. Node keeps the path
+// it was started by: that package's file, or a package manager's link to it.
+const UNSCOPED = /^create-pravahaone(\.js)?$/.test(
+  basename(process.argv[1] ?? ''),
+)
+const COMMAND = UNSCOPED ? 'create-pravahaone' : '@pravahaone/create'
+const NAME = UNSCOPED ? 'pravahaone' : '@pravahaone'
+
 // npm takes the scaffold's options after `--`. The others pass them on.
-const USAGE = `Usage: npm create @pravahaone <directory> -- [options]
-       pnpm create @pravahaone <directory> [options]
+const USAGE = `Usage: npm create ${NAME} <directory> -- [options]
+       pnpm create ${NAME} <directory> [options]${
+         UNSCOPED ? '\n       npx create-pravahaone <directory> [options]' : ''
+       }
 
   --modules <a,b>        modules to install beside the base (${MODULE_NAMES.filter((name) => !MODULES[name].base).join(', ')})
   --locales <en,es>      the languages the site publishes in
@@ -87,7 +97,7 @@ const list = (value: string) =>
     .filter(Boolean)
 
 const fail = (message: string): never => {
-  console.error(`@pravahaone/create: ${message}`)
+  console.error(`${COMMAND}: ${message}`)
   process.exit(1)
 }
 

@@ -33,6 +33,9 @@ Or, with npm, which takes the options after `--`:
 npm create @pravahaone my-site -- --timezone America/New_York
 ```
 
+`pnpm create pravahaone`, `npm create pravahaone` and
+`npx create-pravahaone` run the same scaffold.
+
 Whichever makes the site, pnpm installs and runs it. The site names the
 platform's packages at exactly the scaffold's own version, and each plugin
 at the exact version the starter names.

@@ -5,13 +5,24 @@ import { getSiteDependencies } from '../src/site'
 import { SCOPE } from './reach'
 import { folderOf, readManifest, repositoryFolderOf } from './workspace'
 
-/** The scaffold, and every package of the platform a site may list. */
+/** The scaffold under both its names, and every package of the platform a site may list. */
 const PUBLISHED = [
   `${SCOPE}create`,
+  'create-pravahaone',
   ...getSiteDependencies(new Set(getClosure(MODULE_NAMES)), true).filter(
     (name) => name.startsWith(SCOPE),
   ),
 ]
+
+describe('the scaffold without the scope', () => {
+  it('has the scaffold as its one dependency, at the version of both', () => {
+    const manifest = readManifest(folderOf('create-pravahaone'))
+    expect(manifest.dependencies).toEqual({ [`${SCOPE}create`]: 'workspace:*' })
+    expect(manifest.version).toBe(
+      readManifest(folderOf(`${SCOPE}create`)).version,
+    )
+  })
+})
 
 describe('what a site outside the workspace installs', () => {
   for (const name of PUBLISHED) {

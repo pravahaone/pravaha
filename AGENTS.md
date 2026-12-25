@@ -29,7 +29,8 @@ change, the commands you ran and what they printed.
 - `packages/theme`: tokens, palettes and the guards that keep other packages
   on them. `packages/ui`: shadcn's components on Base UI, generated.
 - `packages/create`: the scaffold for a new site. Its catalog of plugins is
-  tested against the starter's files.
+  tested against the starter's files. `packages/create-pravahaone` starts it
+  under the name without the scope.
 - The plugins: the `payload-plugins` repository, with its own `AGENTS.md`.
   Its packages (`@pravahaone/payload-*` and `@pravahaone/shared`) are
   installed from npm, at the versions the lockfile holds; their source is

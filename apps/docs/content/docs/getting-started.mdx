@@ -206,16 +206,17 @@ site, read the boot log.
 
 ## Know the workspace
 
-| Folder               | What it holds                                                                                                                                       |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `apps/starter`       | The starter site: routes, `payload.config.ts`, `pravaha.config.ts`, the migrations, the end-to-end suite                                            |
-| `apps/docs`          | This site: the guides and the generated reference                                                                                                   |
-| `packages/core`      | The environment readers and the boot report, roles and access, shared fields, the registry, and the `pravaha()` plugin ([Core](/docs/modules/core)) |
-| `packages/next`      | The pages, and the binding to Next.js                                                                                                               |
-| `packages/theme`     | Tokens, palettes and style checks ([Theme](/docs/theme))                                                                                            |
-| `packages/ui`        | Generated shadcn components. Never edit them by hand                                                                                                |
-| `packages/create`    | The scaffold, `@pravahaone/create`                                                                                                                  |
-| `tools/`             | The shared oxlint and TypeScript configs, and the workspace checks                                                                                  |
+| Folder                       | What it holds                                                                                                                                       |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/starter`               | The starter site: routes, `payload.config.ts`, `pravaha.config.ts`, the migrations, the end-to-end suite                                            |
+| `apps/docs`                  | This site: the guides and the generated reference                                                                                                   |
+| `packages/core`              | The environment readers and the boot report, roles and access, shared fields, the registry, and the `pravaha()` plugin ([Core](/docs/modules/core)) |
+| `packages/next`              | The pages, and the binding to Next.js                                                                                                               |
+| `packages/theme`             | Tokens, palettes and style checks ([Theme](/docs/theme))                                                                                            |
+| `packages/ui`                | Generated shadcn components. Never edit them by hand                                                                                                |
+| `packages/create`            | The scaffold, `@pravahaone/create`                                                                                                                  |
+| `packages/create-pravahaone` | The scaffold's name without the scope, for `pnpm create pravahaone`                                                                                 |
+| `tools/`                     | The shared oxlint and TypeScript configs, and the workspace checks                                                                                  |
 
 The Payload plugins are not in this workspace. They are the packages of
 the `payload-plugins` repository (`@pravahaone/payload-*` and

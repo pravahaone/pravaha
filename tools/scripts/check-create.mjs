@@ -2,15 +2,15 @@
 // a release: every package the workspace publishes is built and packed with
 // `pnpm pack`, each packed file must hold the license, which no package
 // folder does, a registry on 127.0.0.1 serves the packed files under the
-// platform's scope with today as their release time, and the scaffold is
-// started from it with `pnpm create` and with `npm create`, in a temporary
-// folder that has nothing of the workspace. The plugins have the same scope
-// and are released from their own repository, so the registry asks the one
-// they are published to for every name it does not hold. The site then
-// installs, lints, type-checks, writes its first migration, migrates, gets
-// a home page, builds and starts, and the home page, the sign-in page and
-// an account page (signed in, after a sign-up and the mailed link) are
-// loaded.
+// platform's names with today as their release time, and the scaffold is
+// started from it with `pnpm create` and with `npm create`, by its name with
+// the scope and by the one without, in a temporary folder that has nothing
+// of the workspace. The plugins have the same scope and are released from
+// their own repository, so the registry asks the one they are published to
+// for every name it does not hold. The site then installs, lints,
+// type-checks, writes its first migration, migrates, gets a home page,
+// builds and starts, and the home page, the sign-in page and an account page
+// (signed in, after a sign-up and the mailed link) are loaded.
 //
 // It needs the public registry for every other package, and a PostgreSQL
 // database it may fill, so it is CI's and `pnpm check:create`, not part of
@@ -49,6 +49,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SCOPE = '@pravahaone/'
+/** The scaffold's package without the scope. */
+const UNSCOPED = 'create-pravahaone'
 const HOST = '127.0.0.1'
 /** The text of the home page this check makes, looked for in the page served. */
 const HOME_TEXT = 'The scaffold check made this page.'
@@ -98,6 +100,10 @@ mkdirSync(LOGS)
 writeFileSync(
   join(BOX, 'npmrc'),
   `${SCOPE.slice(0, -1)}:registry=${REGISTRY}\n`,
+)
+writeFileSync(
+  join(BOX, 'npmrc-unscoped'),
+  `registry=${REGISTRY}\n${SCOPE.slice(0, -1)}:registry=${REGISTRY}\n`,
 )
 
 /**
@@ -262,7 +268,7 @@ const serve = (packed) => {
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url, REGISTRY).pathname)
     const [, name, file] =
-      /^\/(@[^/]+\/[^/]+)(?:\/-\/([^/]+\.tgz))?$/.exec(path) ?? []
+      /^\/((?:@[^/]+\/)?[^/]+)(?:\/-\/([^/]+\.tgz))?$/.exec(path) ?? []
     const document = request.method === 'GET' && documents.get(name)
     if (!document && name && request.method === 'GET') {
       void forward(request, response)
@@ -292,10 +298,11 @@ const walk = (folder) =>
   })
 
 /**
- * Starts the scaffold with each package manager's own command and holds
- * what it writes: the same files from both, every packed package at the
- * packed version, every plugin at the version the reference app names, and
- * nothing only a workspace can read. Returns the site `pnpm create` wrote.
+ * Starts the scaffold with each package manager's own command, by each of
+ * its names, and holds what it writes: the same files from all, every
+ * packed package at the packed version, every plugin at the version the
+ * reference app names, and nothing only a workspace can read. Returns the
+ * site `pnpm create` wrote.
  */
 const scaffold = async (version, packed) => {
   const flags = [
@@ -318,6 +325,26 @@ const scaffold = async (version, packed) => {
       cwd: BOX,
     },
   )
+  // The name without the scope is read from this check's registry too.
+  const unscoped = {
+    cwd: BOX,
+    env: { ...OUTSIDE, NPM_CONFIG_USERCONFIG: join(BOX, 'npmrc-unscoped') },
+  }
+  const name = UNSCOPED.slice('create-'.length)
+  for (const [folder, command, args] of [
+    ['unscoped-pnpm', 'pnpm', ['create', name, 'unscoped-pnpm', ...flags]],
+    ['unscoped-npm', 'npm', ['create', name, 'unscoped-npm', '--', ...flags]],
+    ['unscoped-npx', 'npx', ['--yes', UNSCOPED, 'unscoped-npx', ...flags]],
+  ]) {
+    await run(`create-${folder}`, command, args, unscoped)
+  }
+  const usage = await run('usage-unscoped', 'npx', ['--yes', UNSCOPED], {
+    ...unscoped,
+    refused: true,
+  })
+  if (!usage.includes(`npm create ${name} <directory>`)) {
+    fail(`The usage of ${UNSCOPED} does not name its own command.`)
+  }
   for (const step of NEXT_STEPS) {
     if (!printed.includes(`\n  ${step}\n`)) {
       fail(`The scaffold no longer prints "${step}" as a next step.`)
@@ -329,8 +356,15 @@ const scaffold = async (version, packed) => {
       .map((path) => relative(folder, path))
       .sort()
   const inSite = files(site)
-  if (inSite.join('\n') !== files(join(BOX, 'by-npm')).join('\n')) {
-    fail('`npm create` and `pnpm create` write different files.')
+  for (const other of [
+    'by-npm',
+    'unscoped-pnpm',
+    'unscoped-npm',
+    'unscoped-npx',
+  ]) {
+    if (inSite.join('\n') !== files(join(BOX, other)).join('\n')) {
+      fail(`The files of ${other} are not those \`pnpm create\` writes.`)
+    }
   }
   for (const path of inSite) {
     const text = readFileSync(join(site, path), 'utf8')
