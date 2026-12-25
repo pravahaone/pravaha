@@ -40,11 +40,19 @@ export type {
   ListingItem,
   ListingViewProps,
 } from './listing/listing-view-props'
+export {
+  buildCalendarLinks,
+  type CalendarKind,
+  type CalendarLinks,
+} from './listing/build-calendar-links'
+export { SubscribeMenu } from './listing/subscribe-menu'
 export { DEFAULT_LISTING_VIEWS } from './listing/views/registry'
+export { AgendaView } from './listing/views/agenda'
 export { CardsView } from './listing/views/cards'
 export { GalleryView } from './listing/views/gallery'
 export { ListView } from './listing/views/list'
 export { MapView } from './listing/views/map'
+export { MonthView } from './listing/views/month'
 export { ScheduleView } from './listing/views/schedule'
 export { TimelineView } from './listing/views/timeline'
 export { DEFAULT_HEROS, RenderHero } from './heros/render-hero'

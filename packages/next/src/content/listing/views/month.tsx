@@ -9,8 +9,10 @@ import { Calendar } from '@pravahaone/ui/components/ui/calendar'
 import { CMSLink } from '../../link'
 import { useFormattingLocale, useSiteFormatter } from '../../use-site-formatter'
 import type { ListingViewProps } from '../listing-view-props'
+import { NoUpcomingEvents } from '../no-upcoming-events'
 import { groupByDay, formatDay } from '../schedule'
 import { ScheduleTimes } from '../schedule-times'
+import { SubscribeMenu } from '../subscribe-menu'
 
 /**
  * Returns a day as the browser's local noon: the grid works in local dates,
@@ -24,7 +26,11 @@ const toDate = (day: string): Date => new Date(`${day}T12:00:00`)
  * which is shown the agenda alone. A client component, since a chosen day is
  * state; the items were read on the server.
  */
-export function MonthView({ items, subscribe }: ListingViewProps) {
+export function MonthView({
+  calendarLinks,
+  calendars,
+  items,
+}: ListingViewProps) {
   const t = useTranslations('content.listing')
   const formatter = useSiteFormatter()
   const days = useMemo(() => groupByDay(items), [items])
@@ -46,6 +52,17 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
     }),
     [locale],
   )
+
+  if (items.length === 0) {
+    return (
+      <div>
+        <NoUpcomingEvents />
+        {calendarLinks && (
+          <SubscribeMenu calendars={calendars} links={calendarLinks} />
+        )}
+      </div>
+    )
+  }
 
   return (
     <div>
@@ -139,15 +156,8 @@ export function MonthView({ items, subscribe }: ListingViewProps) {
           </li>
         ))}
       </ol>
-      {subscribe && (
-        <p className="mt-6">
-          <a
-            className="text-sm text-muted-foreground underline"
-            href={subscribe}
-          >
-            {t('subscribe')}
-          </a>
-        </p>
+      {calendarLinks && (
+        <SubscribeMenu calendars={calendars} links={calendarLinks} />
       )}
     </div>
   )

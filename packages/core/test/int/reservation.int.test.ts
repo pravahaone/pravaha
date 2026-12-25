@@ -312,7 +312,7 @@ describe('reservationPlugin() under pravaha()', () => {
     })
     expect(listed?.filters?.map(({ name }) => name)).toEqual(['location'])
     // One location's calendar where a listing is narrowed to that one, read to
-    // the page's depth; two, or one read no further than its id, the site's.
+    // the page's depth; none for two, or for one read no further than its id.
     const subscribe = (filters?: Record<string, unknown>) =>
       listed!.calendarHref!(['en', 'es'], 'en', filters)
     const site = '/api/events/calendar.ics?locale=en'
@@ -323,8 +323,11 @@ describe('reservationPlugin() under pravaha()', () => {
     expect(subscribe({ location: { id: 4, slug: 'home-of-harmony' } })).toBe(
       `${site}&location=home-of-harmony`,
     )
-    expect(subscribe({ location: [{ slug: 'a' }, { slug: 'b' }] })).toBe(site)
-    expect(subscribe({ location: [4] })).toBe(site)
+    expect(subscribe({ location: [] })).toBe(site)
+    expect(
+      subscribe({ location: [{ slug: 'a' }, { slug: 'b' }] }),
+    ).toBeUndefined()
+    expect(subscribe({ location: [4] })).toBeUndefined()
 
     const stamp = Date.now().toString(36)
     const start = Date.now() + 400 * 60 * 60 * 1000

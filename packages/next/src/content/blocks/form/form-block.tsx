@@ -1,13 +1,15 @@
 'use client'
 
-import React, { useCallback, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import type {
+  EmailField,
   FormFieldBlock,
   Form as FormType,
+  TextField,
 } from '@payloadcms/plugin-form-builder/types'
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 
@@ -50,8 +52,10 @@ export function FormBlock({
   const {
     control,
     formState: { errors, isSubmitting },
+    getValues,
     handleSubmit,
     register,
+    setValue,
   } = formMethods
 
   const [isLoading, setIsLoading] = useState(false)
@@ -73,6 +77,31 @@ export function FormBlock({
   const { user } = useCurrentUser()
   const hidesSender = (formFromProps as { doNotRecordSender?: boolean | null })
     .doNotRecordSender
+  // Where the form records who sends it, a member's address and name go
+  // once into its first email field and a text field named `name`, if
+  // nothing is written there yet.
+  const filled = useRef(false)
+  useEffect(() => {
+    if (!user || hidesSender || filled.current) return
+    filled.current = true
+    const all = formFromProps.fields ?? []
+    const email = all.find(
+      (field): field is EmailField => field.blockType === 'email',
+    )
+    const text = all.find(
+      (field): field is TextField =>
+        field.blockType === 'text' && field.name === 'name',
+    )
+    for (const [field, value] of [
+      [email, user.email],
+      [text, user.name],
+    ] as const) {
+      // Typed by `defaultValues`, the field list, not by the field names.
+      const name = field?.name as never
+      if (!name || !value || getValues(name)) continue
+      setValue(name, value as never)
+    }
+  }, [formFromProps.fields, getValues, hidesSender, setValue, user])
 
   const onSubmit = useCallback(
     (data: FormFieldBlock[]) => {

@@ -156,6 +156,38 @@ calendar lists what is coming from today, soonest first, unless the editor
 set a window. Where the collection's registration names a calendar feed,
 the calendar offers it to subscribe to.
 
+"Subscribe to the calendar" opens a menu. "Apple Calendar" opens the feed in
+the visitor's calendar program, "Google Calendar" opens Google's calendar on
+the web with the feed's address filled in, and "Copy link" copies the address
+for any other program. The visitor's calendar program decides when it looks at
+the feed again, which can take a day. Google's phone apps cannot subscribe by
+address, so the menu says to use a computer. Google may refuse the feed of a
+deployment that tells search engines to stay away, so try it on a public
+address. A listing narrowed to two or more locations offers no calendar, since
+one feed cannot hold them. With nothing to come, the calendar view is drawn with
+no items and still offers the menu.
+
+The menu can also name Outlook with a personal account and with an account of
+work or school. Name the calendars where your site registers its views:
+
+```tsx
+const calendars = ['apple', 'google', 'outlookPersonal', 'outlookWork'] as const
+
+defineRenderers({
+  listingViews: {
+    calendar: {
+      default: (props) => <AgendaView {...props} calendars={calendars} />,
+      month: (props) => <MonthView {...props} calendars={calendars} />,
+    },
+  },
+})
+```
+
+To draw your own, read `calendarLinks` in your calendar view, or build the
+addresses anywhere on the server with `buildCalendarLinks(payload, path, name)`,
+where `path` comes from `buildCalendarPath`. `SubscribeMenu` draws the module's
+menu over them. All are in `@pravahaone/next/content`.
+
 To add a variant of a view, register it on both sides:
 
 - In the Payload config, `registerListingVariants(config, view, [{ name, label, counts }])`,

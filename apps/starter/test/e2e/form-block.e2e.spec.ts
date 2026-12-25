@@ -287,3 +287,103 @@ test.describe('a select field on a page', () => {
     await expect(topic).toContainText('A book')
   })
 })
+
+/** A signed-in member is not asked again for what their account holds. */
+test.describe('a form a member is signed in to', () => {
+  const fixtures = new Fixtures()
+  const auth = new AuthFixtures()
+  let slug: string
+  let unrecordedSlug: string
+
+  // A page with a name, an address and a message to ask, and the form's
+  // setting for whether it records who sent it.
+  const formPage = async (doNotRecordSender: boolean) => {
+    const payload = await getPayloadClient()
+    const form = await payload.create({
+      collection: 'forms',
+      data: {
+        confirmationMessage: richText('Thank you.'),
+        confirmationType: 'message',
+        doNotRecordSender,
+        fields: [
+          { blockType: 'text', label: 'Your name', name: 'name' },
+          { blockType: 'email', label: 'Your email', name: 'email' },
+          { blockType: 'textarea', label: 'Your message', name: 'message' },
+        ],
+        submitButtonLabel: 'Send',
+        title: uniqueSlug('form'),
+      },
+      overrideAccess: true,
+    })
+    fixtures.track('forms', form.id)
+    const pageSlug = uniqueSlug('form-page')
+    const page = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        hero: { type: 'none' },
+        layout: [{ blockType: 'formBlock', enableIntro: false, form: form.id }],
+        slug: pageSlug,
+        title: `E2E ${pageSlug}`,
+      },
+      draft: false,
+      overrideAccess: true,
+    })
+    fixtures.track('pages', page.id)
+    return pageSlug
+  }
+
+  test.beforeAll(async () => {
+    slug = await formPage(false)
+    unrecordedSlug = await formPage(true)
+  })
+
+  test.afterAll(async () => {
+    await fixtures.cleanup()
+    await auth.cleanup()
+  })
+
+  test('has their name and address filled in, which they may change', async ({
+    context,
+    page,
+  }) => {
+    const member = await auth.signInAs(context, null)
+    const payload = await getPayloadClient()
+    const account = await payload.findByID({
+      collection: 'users',
+      depth: 0,
+      id: member.id,
+      overrideAccess: true,
+    })
+    await page.goto(`/en/${slug}`)
+    await expect(page.getByLabel('Your email')).toHaveValue(member.email)
+    await expect(page.getByLabel('Your name')).toHaveValue(account.name!)
+    await expect(page.getByLabel('Your message')).toHaveValue('')
+
+    await page.getByLabel('Your email').fill('another@example.org')
+    await expect(page.getByLabel('Your email')).toHaveValue(
+      'another@example.org',
+    )
+  })
+
+  test('is empty where the form records no sender', async ({
+    context,
+    page,
+  }) => {
+    await auth.signInAs(context, null)
+    await page.goto(`/en/${unrecordedSlug}`)
+    // Shown once the page knows who is signed in, so nothing is filled after.
+    await expect(
+      page.getByText('This form does not record who sent it.'),
+    ).toBeVisible()
+    await expect(page.getByLabel('Your email')).toHaveValue('')
+    await expect(page.getByLabel('Your name')).toHaveValue('')
+  })
+
+  test('is empty for a visitor', async ({ page }) => {
+    await page.goto(`/en/${slug}`)
+    await expect(page.getByLabel('Your message')).toBeVisible()
+    await expect(page.getByLabel('Your email')).toHaveValue('')
+    await expect(page.getByLabel('Your name')).toHaveValue('')
+  })
+})

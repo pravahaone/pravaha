@@ -259,6 +259,10 @@ const oneSlug = (value: unknown): string | undefined => {
     : undefined
 }
 
+/** Returns whether a relationship filter names anything. */
+const isChosen = (value: unknown): boolean =>
+  Array.isArray(value) ? value.length > 0 : Boolean(value)
+
 /**
  * Returns what the listing block may show of the module:
  * published events, sorted and windowed by the span of their sessions, and
@@ -291,8 +295,14 @@ const eventsListable = (places: boolean): ListableEntry => ({
       }
     : {}),
   // One location's calendar where the listing is narrowed to one location.
-  calendarHref: (_locales, locale, filters) =>
-    buildCalendarPath(locale, oneSlug(filters?.location)),
+  // No feed holds two, so a listing of several offers none: the site's would
+  // bring every other location's events.
+  calendarHref: (_locales, locale, filters) => {
+    const slug = oneSlug(filters?.location)
+    return slug || !isChosen(filters?.location)
+      ? buildCalendarPath(locale, slug)
+      : undefined
+  },
   href: localizeEventHref,
   label: 'reservation.listing.group',
   sort: 'startTime',

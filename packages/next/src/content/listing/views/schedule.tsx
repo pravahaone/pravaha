@@ -4,9 +4,19 @@ import { getDayInZone } from '@pravahaone/core/lib'
 
 import { CMSLink } from '../../link'
 import { getSiteFormatter } from '../../site-formatter'
-import type { ListingViewProps } from '../listing-view-props'
+import type { ListingItem, ListingViewProps } from '../listing-view-props'
 import { groupByDay, formatDay } from '../schedule'
 import { ScheduleTimes } from '../schedule-times'
+
+/**
+ * Returns how an activity of the location module is attended, where that is
+ * not in person alone: its kind in a listing. Nothing for any other item.
+ */
+const getAttendance = (item: ListingItem): 'both' | 'online' | undefined =>
+  item.collection === 'activities' &&
+  (item.kind?.value === 'online' || item.kind?.value === 'both')
+    ? item.kind.value
+    : undefined
 
 /**
  * Returns "Today" or "Tomorrow" in the page's language, capitalized as a
@@ -31,9 +41,9 @@ const daysBetween = (from: string, to: string): number =>
 /**
  * The schedule: a round of the coming days, today first, each day's items
  * at the times they fall on, written on the clock of the place they
- * happen. A day with nothing on is left out. Needs a schedule: the block
- * offers it to collections whose items carry one, a recurring
- * collection's among them.
+ * happen, and an activity held online says so beside its location. A day
+ * with nothing on is left out. Needs a schedule: the block offers it to
+ * collections whose items carry one, a recurring collection's among them.
  */
 export async function ScheduleView({
   country,
@@ -42,6 +52,10 @@ export async function ScheduleView({
 }: ListingViewProps) {
   const format = await getSiteFormatter(locale, country)
   const words = await getTranslations({ locale, namespace: 'content.listing' })
+  // Read only where an item needs it: a site may be without the module.
+  const t = items.some(getAttendance)
+    ? await getTranslations({ locale, namespace: 'location.attendance' })
+    : undefined
   const now = new Date().toISOString()
   return (
     <ol className="flex flex-col gap-6">
@@ -61,41 +75,47 @@ export async function ScheduleView({
               </time>
             </h3>
             <ul className="mt-2 flex flex-col divide-y">
-              {items.map((item) => (
-                <li
-                  className="flex flex-col gap-1 py-2 sm:flex-row sm:items-baseline sm:gap-6"
-                  key={`${item.collection}:${item.id}`}
-                >
-                  {item.schedule && (
-                    <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
-                      <ScheduleTimes
-                        allDay={words('allDay')}
-                        format={format}
-                        item={item}
-                      />
-                    </span>
-                  )}
-                  <span className="flex flex-col">
-                    {item.href ? (
-                      <CMSLink appearance="inline" url={item.href}>
-                        {item.title}
-                      </CMSLink>
-                    ) : (
-                      <span>{item.title}</span>
-                    )}
-                    {item.summary && (
-                      <span className="text-sm text-muted-foreground">
-                        {item.summary}
+              {items.map((item) => {
+                const attendance = getAttendance(item)
+                const place = [item.location, attendance && t?.(attendance)]
+                  .filter(Boolean)
+                  .join(' · ')
+                return (
+                  <li
+                    className="flex flex-col gap-1 py-2 sm:flex-row sm:items-baseline sm:gap-6"
+                    key={`${item.collection}:${item.id}`}
+                  >
+                    {item.schedule && (
+                      <span className="w-32 shrink-0 text-sm text-muted-foreground tabular-nums">
+                        <ScheduleTimes
+                          allDay={words('allDay')}
+                          format={format}
+                          item={item}
+                        />
                       </span>
                     )}
-                  </span>
-                  {item.location && (
-                    <span className="text-sm text-muted-foreground">
-                      {item.location}
+                    <span className="flex flex-col">
+                      {item.href ? (
+                        <CMSLink appearance="inline" url={item.href}>
+                          {item.title}
+                        </CMSLink>
+                      ) : (
+                        <span>{item.title}</span>
+                      )}
+                      {item.summary && (
+                        <span className="text-sm text-muted-foreground">
+                          {item.summary}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </li>
-              ))}
+                    {place && (
+                      <span className="text-sm text-muted-foreground">
+                        {place}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
             </ul>
           </li>
         )

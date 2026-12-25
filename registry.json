@@ -367,11 +367,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 1906
+        "files": 30,
+        "lines": 1958
       }
     },
     {
@@ -401,6 +406,7 @@
         "card",
         "checkbox",
         "combobox",
+        "dropdown-menu",
         "input",
         "label",
         "select",
@@ -429,6 +435,11 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         },
         {
           "path": "packages/next/src/content/blocks/call-to-action.tsx",
@@ -641,6 +652,11 @@
           "target": "components/pravaha/content/listing/views/agenda.tsx"
         },
         {
+          "path": "packages/next/src/content/listing/no-upcoming-events.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/no-upcoming-events.tsx"
+        },
+        {
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
@@ -649,6 +665,11 @@
           "path": "packages/next/src/content/listing/schedule-times.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule-times.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
         },
         {
           "path": "packages/next/src/content/listing/views/cards.tsx",
@@ -702,8 +723,8 @@
         }
       ],
       "meta": {
-        "files": 58,
-        "lines": 4167
+        "files": 61,
+        "lines": 4484
       }
     },
     {
@@ -1120,6 +1141,11 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/heros/high-impact.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/high-impact.tsx"
@@ -1271,8 +1297,8 @@
         }
       ],
       "meta": {
-        "files": 34,
-        "lines": 2178
+        "files": 35,
+        "lines": 2230
       }
     },
     {
@@ -1334,6 +1360,109 @@
       "meta": {
         "files": 3,
         "lines": 107
+      }
+    },
+    {
+      "name": "content-listing-subscribe-menu",
+      "type": "registry:block",
+      "title": "SubscribeMenu",
+      "description": "The menu that subscribes a visitor's calendar to a feed: a link for each calendar program a site chooses, and the feed's address to copy for any other.",
+      "dependencies": [
+        "@pravahaone/core",
+        "@pravahaone/payload-content",
+        "lucide-react",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        }
+      ],
+      "meta": {
+        "files": 2,
+        "lines": 183
+      }
+    },
+    {
+      "name": "content-listing-views-agenda",
+      "type": "registry:block",
+      "title": "AgendaView",
+      "description": "The calendar as an agenda: what is coming, day by day, each item with its times, its link and where it is; the only view a phone is shown, and the default.",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/listing/views/agenda.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/views/agenda.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/no-upcoming-events.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/no-upcoming-events.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/schedule.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/schedule.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/schedule-times.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/schedule-times.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
+        }
+      ],
+      "meta": {
+        "files": 9,
+        "lines": 684
       }
     },
     {
@@ -1416,11 +1545,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 12,
-        "lines": 861
+        "files": 13,
+        "lines": 913
       }
     },
     {
@@ -1430,6 +1564,7 @@
       "description": "Pictures in a grid with the title beneath each; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -1485,11 +1620,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 723
+        "files": 10,
+        "lines": 775
       }
     },
     {
@@ -1540,11 +1680,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 403
+        "files": 7,
+        "lines": 455
       }
     },
     {
@@ -1554,6 +1699,7 @@
       "description": "The map view: the items with coordinates as pins, each kind with its icon, a popup linking where the item says.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "@pravahaone/theme",
         "@vis.gl/react-maplibre",
@@ -1584,21 +1730,104 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/views/map-canvas.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/views/map-canvas.tsx"
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 514
+        "files": 5,
+        "lines": 566
+      }
+    },
+    {
+      "name": "content-listing-views-month",
+      "type": "registry:block",
+      "title": "MonthView",
+      "description": "The calendar as a month grid: the days with something on are marked, and the chosen day's items are listed beneath; the grid is hidden on a phone, which is shown the agenda alone.",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
+        "@pravahaone/payload-content",
+        "cn",
+        "date-fns",
+        "lucide-react",
+        "next",
+        "next-intl"
+      ],
+      "registryDependencies": [
+        "button",
+        "calendar",
+        "dropdown-menu",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/listing/views/month.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/views/month.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/no-upcoming-events.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/no-upcoming-events.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/schedule.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/schedule.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/schedule-times.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/schedule-times.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
+        }
+      ],
+      "meta": {
+        "files": 10,
+        "lines": 784
       }
     },
     {
       "name": "content-listing-views-schedule",
       "type": "registry:block",
       "title": "ScheduleView",
-      "description": "The schedule: a round of the coming days, today first, each day's items at the times they fall on, written on the clock of the place they happen.",
+      "description": "The schedule: a round of the coming days, today first, each day's items at the times they fall on, written on the clock of the place they happen, and an activity held online says so beside its location.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@pravahaone/core",
@@ -1634,6 +1863,11 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
@@ -1645,8 +1879,8 @@
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 499
+        "files": 7,
+        "lines": 570
       }
     },
     {
@@ -1697,11 +1931,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 416
+        "files": 7,
+        "lines": 468
       }
     },
     {
@@ -1990,11 +2229,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 28,
-        "lines": 1814,
+        "files": 29,
+        "lines": 1866,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2163,11 +2407,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1777,
+        "files": 28,
+        "lines": 1829,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2398,6 +2647,11 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/blocks/form/fields.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/blocks/form/fields.tsx"
@@ -2464,8 +2718,8 @@
         }
       ],
       "meta": {
-        "files": 41,
-        "lines": 2720,
+        "files": 42,
+        "lines": 2801,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2700,11 +2954,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1777,
+        "files": 28,
+        "lines": 1829,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -2945,6 +3204,11 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/heros/header-overlay-sentinel.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/header-overlay-sentinel.tsx"
@@ -2961,8 +3225,8 @@
         }
       ],
       "meta": {
-        "files": 31,
-        "lines": 2047,
+        "files": 32,
+        "lines": 2099,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3138,14 +3402,19 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/heros/hero-title.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/hero-title.tsx"
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 1831,
+        "files": 30,
+        "lines": 1883,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3321,14 +3590,19 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/heros/hero-title.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/heros/hero-title.tsx"
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 1877,
+        "files": 30,
+        "lines": 1929,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3356,6 +3630,7 @@
       ],
       "registryDependencies": [
         "button",
+        "dropdown-menu",
         "ui-on-media-button"
       ],
       "files": [
@@ -3380,6 +3655,16 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/no-upcoming-events.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/no-upcoming-events.tsx"
+        },
+        {
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
@@ -3388,11 +3673,16 @@
           "path": "packages/next/src/content/listing/schedule-times.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule-times.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 473,
+        "files": 9,
+        "lines": 684,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3423,6 +3713,7 @@
       "registryDependencies": [
         "button",
         "calendar",
+        "dropdown-menu",
         "ui-on-media-button"
       ],
       "files": [
@@ -3447,6 +3738,16 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/no-upcoming-events.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/no-upcoming-events.tsx"
+        },
+        {
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
@@ -3460,11 +3761,16 @@
           "path": "packages/next/src/content/listing/schedule-times.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule-times.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/subscribe-menu.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/subscribe-menu.tsx"
         }
       ],
       "meta": {
-        "files": 7,
-        "lines": 570,
+        "files": 10,
+        "lines": 784,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3557,11 +3863,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 12,
-        "lines": 861,
+        "files": 13,
+        "lines": 913,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3581,6 +3892,7 @@
       "description": "Pictures in a grid with the title beneath each; any count.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "cn",
         "lucide-react",
@@ -3636,11 +3948,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 9,
-        "lines": 723,
+        "files": 10,
+        "lines": 775,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -3701,11 +4018,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 403,
+        "files": 7,
+        "lines": 455,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -3725,6 +4047,7 @@
       "description": "The map view: the items with coordinates as pins, each kind with its icon, a popup linking where the item says.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
+        "@pravahaone/core",
         "@pravahaone/payload-content",
         "@pravahaone/theme",
         "@vis.gl/react-maplibre",
@@ -3755,14 +4078,19 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/views/map-canvas.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/views/map-canvas.tsx"
         }
       ],
       "meta": {
-        "files": 4,
-        "lines": 514,
+        "files": 5,
+        "lines": 566,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -3779,7 +4107,7 @@
       "name": "content-renderer-listing-schedule",
       "type": "registry:block",
       "title": "ScheduleView",
-      "description": "The schedule: a round of the coming days, today first, each day's items at the times they fall on, written on the clock of the place they happen.",
+      "description": "The schedule: a round of the coming days, today first, each day's items at the times they fall on, written on the clock of the place they happen, and an activity held online says so beside its location.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@pravahaone/core",
@@ -3815,6 +4143,11 @@
           "target": "components/pravaha/content/listing/listing-view-props.ts"
         },
         {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
           "path": "packages/next/src/content/listing/schedule.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/schedule.ts"
@@ -3826,8 +4159,8 @@
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 499,
+        "files": 7,
+        "lines": 570,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -3888,11 +4221,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 6,
-        "lines": 416,
+        "files": 7,
+        "lines": 468,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -4084,11 +4422,16 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         }
       ],
       "meta": {
-        "files": 27,
-        "lines": 1777
+        "files": 28,
+        "lines": 1829
       }
     },
     {
@@ -4189,6 +4532,11 @@
           "path": "packages/next/src/content/listing/listing-view-props.ts",
           "type": "registry:component",
           "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
         },
         {
           "path": "packages/next/src/content/rich-text.tsx",
@@ -4312,8 +4660,8 @@
         }
       ],
       "meta": {
-        "files": 29,
-        "lines": 2066
+        "files": 30,
+        "lines": 2118
       }
     },
     {

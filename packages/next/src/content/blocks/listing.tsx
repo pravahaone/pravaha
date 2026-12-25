@@ -1,6 +1,7 @@
 import { unstable_cache } from 'next/cache'
+import { getTranslations } from 'next-intl/server'
 
-import type { Payload } from 'payload'
+import type { Payload, TypedLocale } from 'payload'
 
 import { getSiteUrl } from '@pravahaone/core/env'
 import { getSiteCountry } from '@pravahaone/core/lib'
@@ -11,12 +12,50 @@ import {
 } from '@pravahaone/payload-content/server/listing'
 import type { ListingBlock as ListingBlockProps } from '@pravahaone/payload-content/types'
 
+import { buildCalendarLinks } from '../listing/build-calendar-links'
 import { resolveListingView } from '../listing/view'
 import { DEFAULT_LISTING_VIEWS } from '../listing/views/registry'
 import { NO_RENDERERS, type RendererRegistry } from '../renderers'
 import { RichText } from '../rich-text'
 
 const unviewed = new Set<string>()
+
+/**
+ * Returns the name of the feed a listing offers: the site's, and for its events
+ * the name the feed's file has, with the location's where the listing is
+ * narrowed to one.
+ */
+const getCalendarName = async (
+  payload: Payload,
+  { collection, filters }: Pick<ListingBlockProps, 'collection' | 'filters'>,
+  locale: string,
+): Promise<string> => {
+  // The site's layout reads the same global under its tag, so a page with a
+  // calendar is purged when the name changes.
+  const { siteName } = (await payload.findGlobal({
+    depth: 0,
+    locale: locale as TypedLocale,
+    overrideAccess: true,
+    slug: 'site-identity',
+  })) as { siteName?: null | string }
+  const site = siteName ?? ''
+  if (collection !== 'events') return site
+  const t = await getTranslations({
+    locale,
+    namespace: 'reservation.calendar',
+  })
+  // The filters of the modules a site turns on are not in the block's own type.
+  const chosen = (filters as { events?: { location?: unknown } } | undefined)
+    ?.events?.location
+  const [place] = (Array.isArray(chosen) ? chosen : [chosen]) as (
+    | { name?: null | string }
+    | null
+    | undefined
+  )[]
+  return place?.name
+    ? t('nameLocation', { location: place.name, site })
+    : t('name', { site })
+}
 
 /**
  * The listing block on a page: the items its query gives, cached under
@@ -74,7 +113,17 @@ export async function ListingBlock({
     { revalidate: 3600, tags: [LISTING_TAG] },
   )()
   const context = getListingContext(payload, query, locale)
-  if (items.length === 0 && !introContent) return null
+  const calendarLinks =
+    query.view === 'calendar' && context.subscribe
+      ? buildCalendarLinks(
+          payload,
+          context.subscribe,
+          await getCalendarName(payload, query, locale),
+        )
+      : undefined
+  // A calendar with nothing to come still offers its feed.
+  const drawn = items.length > 0 || Boolean(calendarLinks)
+  if (!drawn && !introContent) return null
 
   return (
     <div id={id ? `block-${id}` : undefined}>
@@ -83,12 +132,13 @@ export async function ListingBlock({
           <RichText data={introContent} enableGutter={false} />
         </div>
       )}
-      {items.length > 0 && (
+      {drawn && (
         // A renderer from the registry: the same component every render,
         // looked up, never created here, so nothing it holds is reset.
         // eslint-disable-next-line react-hooks/static-components
         <View
           {...context}
+          calendarLinks={calendarLinks}
           country={getSiteCountry(payload)}
           items={items}
           locale={locale}

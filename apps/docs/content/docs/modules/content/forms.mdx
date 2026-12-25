@@ -62,7 +62,8 @@ field matches every submission.
 Each address gets one email, in your default language. It holds every
 answer under its label, the page's language and a link to the
 submission. Where the form asks for the visitor's address, a reply goes
-to the visitor.
+to the visitor. Where it does not, and the form links the submission to a
+signed-in member, a reply goes to the member's account address.
 
 Where the location module is installed, a route can name a location
 instead of an address. The email then goes to the location's `email`.
@@ -97,13 +98,17 @@ A submission sent while signed in is linked to the member's account
 through Payload's `createdBy`:
 
 - the form shows "Sending as" with the member's name
+- the form's first email field starts with the member's address, and a
+  text field named `name` with the member's name; the member may change
+  both
 - staff see "Signed in as" on the submission
 - the member's data export includes it
 - erasing the account deletes it
 
 A form with **Do not record who sent it** (`doNotRecordSender`) checked
-links no account, and tells a signed-in member so. Such a submission is not
-in the member's export and is not deleted when their account is erased.
+links no account, fills in nothing, and tells a signed-in member so. Such
+a submission is not in the member's export and is not deleted when their
+account is erased.
 
 ## Point visitors to an answer
 
