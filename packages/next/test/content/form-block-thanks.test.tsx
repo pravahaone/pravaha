@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getContentMessages } from '@pravahaone/payload-content/messages'
 
-import { FormBlock } from '../../src/content/blocks/form/form-block'
+import { FormBlock } from '../../src/content'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 vi.mock('@pravahaone/core/react', async (importOriginal) => ({

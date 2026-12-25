@@ -23,6 +23,8 @@ export { RequestDefaults } from './request-defaults'
 export { EditBar, EditTarget } from './edit-bar'
 export { CommandPalette } from './command-palette'
 export { RenderBlocks } from './blocks/render-blocks'
+// A form an editor built, for a page of the site's own to draw.
+export { FormBlock, type FormBlockType } from './blocks/form/form-block'
 // A person's facts and a quote: what a renderer of each is handed, and the
 // module's renderer.
 export { PersonFactsView, type PersonFacts } from './blocks/person-facts'

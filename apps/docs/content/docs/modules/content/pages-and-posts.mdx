@@ -75,6 +75,11 @@ links to a post reads its address with `buildPostPath` from
 The app mounts each kind's three routes as files that name the kind to
 `PostIndexPage` and `PostPage` from `@pravahaone/next/views/content`.
 
+A view of your own reads its document with `getPageDocument` from the same
+entry, as these views do. In draft mode it reads as the signed-in editor,
+drafts included, under the collection's access rules. Otherwise it reads as
+the public does.
+
 ## Leave a note for other editors
 
 Pages and posts have a **Note for editors** in the sidebar, for what the
@@ -232,6 +237,21 @@ from the same entry, which takes `CMSLink`'s props. It is the menu's own
 link part, so following the link closes the panel, to another page or to
 the page already shown. A plain link leaves the panel open over the next
 page.
+
+The menu marks where the visitor is, in the bar and in the drawer. A link to
+the page shown has `aria-current="page"`, which a screen reader says. The
+control of the section that holds the page has `data-current`. Neither
+changes how the menu looks. To style them, use both in your CSS:
+
+```css
+[data-header] a[aria-current='page'],
+[data-header] [data-current] {
+  font-weight: 700;
+}
+```
+
+The drawer's first row, with search, your `drawerUtilities` and the calls to
+action, has `data-nav-utilities`. Use it in your CSS to style that row.
 
 ### Links and heros
 

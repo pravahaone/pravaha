@@ -42,6 +42,9 @@ export type LinkReference = {
   value: { path?: null | string; slug?: null | string } | string | number
 }
 
+/** Where a link goes, as an editor set it: a document or an address. */
+export type LinkTarget = Pick<CMSLinkType, 'reference' | 'type' | 'url'>
+
 type CMSLinkType = {
   appearance?:
     | 'social'
@@ -106,6 +109,50 @@ const isPanelPath = (
   /^(?:$|[/?#])/.test(href.slice(adminRoute.length))
 
 /**
+ * Returns a function that gives a link's address in the page's language:
+ * the path of the document it names, or the address as typed. None where the
+ * document has no path the reader may open.
+ */
+export const useLinkHref = () => {
+  // Every route is under `[locale]`, read here from the route, so no call
+  // site threads a locale through.
+  const params = useParams<{ locale?: string }>()
+  const {
+    adminRoute,
+    defaultLocale,
+    isLocale,
+    localeCodes,
+    slugMap: slugs,
+  } = useSite()
+  const locale = isLocale(params?.locale) ? params.locale : defaultLocale
+
+  return ({ reference, type, url }: LinkTarget) => {
+    // A page answers at its stored path, the home page at
+    // the root, a post at its stored path too, and an album under the albums
+    // route whatever its collection is named; anything else at
+    // `/<collection slug>/<slug>`, since a registry's `href` is a server
+    // function that does not reach this client component.
+    const rawHref =
+      type === 'reference' && typeof reference?.value === 'object'
+        ? reference.relationTo === slugs.pages
+          ? buildPagePath(reference.value as Page) || '/'
+          : reference.relationTo === slugs.albums && reference.value.slug
+            ? buildAlbumPath(reference.value.slug)
+            : reference.value.path
+              ? `/${reference.value.path}`
+              : reference.value.slug
+                ? `/${reference.relationTo}/${reference.value.slug}`
+                : url
+        : url
+
+    // The panel has no language: a path into it is kept as written.
+    return isPanelPath(rawHref, adminRoute)
+      ? rawHref
+      : localizeHref(localeCodes, rawHref, locale)
+  }
+}
+
+/**
  * A link as an editor set it up: to a document by reference or to an
  * address, in the page's locale, as text, a button or a social icon. Any
  * other anchor attribute, and a ref, reach the anchor, so a component part
@@ -126,40 +173,7 @@ export function CMSLink({
   network,
   ...anchor
 }: CMSLinkType) {
-  // Every route is under `[locale]`, read here from the route, so no call
-  // site threads a locale through.
-  const params = useParams<{ locale?: string }>()
-  const {
-    adminRoute,
-    defaultLocale,
-    isLocale,
-    localeCodes,
-    slugMap: slugs,
-  } = useSite()
-  const locale = isLocale(params?.locale) ? params.locale : defaultLocale
-
-  // A page answers at its stored path, the home page at
-  // the root, a post at its stored path too, and an album under the albums
-  // route whatever its collection is named; anything else at
-  // `/<collection slug>/<slug>`, since a registry's `href` is a server
-  // function that does not reach this client component.
-  const rawHref =
-    type === 'reference' && typeof reference?.value === 'object'
-      ? reference.relationTo === slugs.pages
-        ? buildPagePath(reference.value as Page) || '/'
-        : reference.relationTo === slugs.albums && reference.value.slug
-          ? buildAlbumPath(reference.value.slug)
-          : reference.value.path
-            ? `/${reference.value.path}`
-            : reference.value.slug
-              ? `/${reference.relationTo}/${reference.value.slug}`
-              : url
-      : url
-
-  // The panel has no language: a path into it is kept as written.
-  const href = isPanelPath(rawHref, adminRoute)
-    ? rawHref
-    : localizeHref(localeCodes, rawHref, locale)
+  const href = useLinkHref()({ reference, type, url })
 
   // A target the reader may not open: its words stay, without a link.
   if (!href) return children ? <>{children}</> : null

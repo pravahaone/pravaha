@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 // eslint-disable-next-line no-restricted-imports -- a palette runs an action and holds no value, which no combobox primitive wraps (the JSDoc below)
 import { Autocomplete } from '@base-ui/react/autocomplete'
@@ -33,11 +33,14 @@ export function CommandPalette({
   locale,
   onOpenChange,
   open,
+  prompt,
 }: {
   className?: string
   locale: string
   onOpenChange: (open: boolean) => void
   open: boolean
+  /** What the palette says before anything is typed, over its own words. */
+  prompt?: ReactNode
 }) {
   const router = useRouter()
   const t = useTranslations('content.search')
@@ -77,7 +80,7 @@ export function CommandPalette({
     if (isPending) return t('searching')
     if (failed) return t('unavailable')
     if (trimmed.length === 0) {
-      return t('prompt')
+      return prompt ?? t('prompt')
     }
     if (trimmed.length < 2) return t('keepTyping')
     // The advanced-search row keeps the list from ever being empty.

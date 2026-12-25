@@ -24,6 +24,11 @@ interface SiteHeaderProps {
    * components, through which a site restyles a preset or adds one.
    */
   panelLayouts?: Record<string, PanelLayoutComponent>
+  /**
+   * What the search palette says before anything is typed, such as what to
+   * look for; the module's own words where the site gives none.
+   */
+  searchPrompt?: ReactNode
   /** The site's controls between search and the CTAs at `xl` and up. */
   utilities?: ReactNode
 }
@@ -48,6 +53,7 @@ export function SiteHeader({
   locale,
   logo,
   panelLayouts,
+  searchPrompt,
   utilities,
 }: SiteHeaderProps) {
   // The notices and the `<header>` are siblings, since a sticky element sticks
@@ -124,6 +130,7 @@ export function SiteHeader({
               drawerUtilities={drawerUtilities}
               locale={locale}
               panelLayouts={panelLayouts}
+              searchPrompt={searchPrompt}
               utilities={utilities}
             />
           </div>

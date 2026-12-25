@@ -7,8 +7,8 @@ import { useTranslations } from 'next-intl'
 
 import type { Header as HeaderType } from '@pravahaone/payload-content/types'
 
-import { CMSLink } from '../link'
 import { NavIcon } from './nav-icon'
+import { holdsPage, NavLink, useIsCurrentPage } from './nav-link'
 
 type NavItem = NonNullable<HeaderType['navItems']>[number]
 
@@ -41,6 +41,7 @@ export function MobileNav({
   const [open, setOpen] = useState(false)
   const t = useTranslations('content')
   const rootRef = useRef<HTMLDivElement>(null)
+  const isCurrentPage = useIsCurrentPage()
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   // Locks the body scroll while open and restores the previous value, which
@@ -129,7 +130,11 @@ export function MobileNav({
       >
         {/* The utilities lead the drawer, where a CTA is reachable; only the
             account control stays in the bar. */}
-        <div className="mb-4 flex items-center gap-2 border-b border-border pb-4">
+        <div
+          className="mb-4 flex items-center gap-2 border-b border-border pb-4"
+          // The hook a site's CSS restyles; nothing here styles it.
+          data-nav-utilities
+        >
           {/* Opens the palette, as the bar's trigger does. */}
           <button
             className="flex size-10 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
@@ -150,7 +155,7 @@ export function MobileNav({
           {ctas.length > 0 ? (
             <div className="ms-auto flex flex-1 items-center justify-end gap-2">
               {ctas.map((cta, index) => (
-                <CMSLink
+                <NavLink
                   key={cta.id ?? index}
                   {...cta.link}
                   appearance={
@@ -173,7 +178,7 @@ export function MobileNav({
               return (
                 <li key={item.id ?? index}>
                   {hasLink ? (
-                    <CMSLink
+                    <NavLink
                       appearance="inline"
                       className="block rounded-md p-3 text-base font-medium no-underline transition-colors hover:bg-accent hover:text-accent-foreground"
                       label={item.label}
@@ -195,7 +200,10 @@ export function MobileNav({
                   className="group/section disclosure-motion rounded-md"
                   name="mobile-nav-section"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between rounded-md p-3 text-base font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+                  <summary
+                    className="flex cursor-pointer list-none items-center justify-between rounded-md p-3 text-base font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    data-current={holdsPage(item, isCurrentPage) || undefined}
+                  >
                     {item.label}
                     <ChevronDown
                       aria-hidden
@@ -207,7 +215,7 @@ export function MobileNav({
                     {/* The label is the disclosure here, so the item's own
                         page gets a row. */}
                     {hasLink ? (
-                      <CMSLink
+                      <NavLink
                         appearance="inline"
                         className="block rounded-md px-3 py-2 text-sm font-medium underline"
                         label={t('nav.overview', { label: item.label })}
@@ -229,7 +237,7 @@ export function MobileNav({
                         <ul>
                           {group.items?.map((row, rowIndex) => (
                             <li key={row.id ?? rowIndex}>
-                              <CMSLink
+                              <NavLink
                                 appearance="inline"
                                 className="group/row flex gap-3 rounded-md px-3 py-2.5 no-underline transition-colors hover:bg-accent hover:text-accent-foreground"
                                 newTab={row.link?.newTab}
@@ -252,7 +260,7 @@ export function MobileNav({
                                     </span>
                                   ) : null}
                                 </span>
-                              </CMSLink>
+                              </NavLink>
                             </li>
                           ))}
                         </ul>
@@ -261,7 +269,7 @@ export function MobileNav({
 
                     {item.panel?.cta?.link?.url ||
                     item.panel?.cta?.link?.reference ? (
-                      <CMSLink
+                      <NavLink
                         appearance="inline"
                         className="mt-2 block px-3 py-2 text-sm font-medium underline"
                         label={item.panel?.cta?.link?.label}

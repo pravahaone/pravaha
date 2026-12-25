@@ -95,6 +95,252 @@
       }
     },
     {
+      "name": "content-blocks-form-form-block",
+      "type": "registry:block",
+      "title": "FormBlock",
+      "description": "blocks/form/form-block",
+      "dependencies": [
+        "@icons-pack/react-simple-icons",
+        "@payloadcms/richtext-lexical",
+        "@pravahaone/core",
+        "@pravahaone/payload-content",
+        "cn",
+        "lucide-react",
+        "next",
+        "next-intl",
+        "prism-react-renderer",
+        "react-hook-form"
+      ],
+      "registryDependencies": [
+        "button",
+        "checkbox",
+        "combobox",
+        "input",
+        "label",
+        "select",
+        "textarea",
+        "ui-layout-card-grid",
+        "ui-layout-section",
+        "ui-on-media-button"
+      ],
+      "files": [
+        {
+          "path": "packages/next/src/content/blocks/form/form-block.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/form-block.tsx"
+        },
+        {
+          "path": "packages/next/src/content/rich-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/rich-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/add-heading-anchors.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/add-heading-anchors.ts"
+        },
+        {
+          "path": "packages/next/src/content/blocks/banner.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/banner.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/call-to-action.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/call-to-action.tsx"
+        },
+        {
+          "path": "packages/next/src/content/link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/code-block.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/code-block.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/code.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/code.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/code/copy-button.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/code/copy-button.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/documents.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/documents.tsx"
+        },
+        {
+          "path": "packages/next/src/content/listing/format-date.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/format-date.ts"
+        },
+        {
+          "path": "packages/next/src/content/site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/use-site-formatter.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/use-site-formatter.ts"
+        },
+        {
+          "path": "packages/next/src/content/blocks/gallery.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/gallery.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/image-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/image-media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/media-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/media-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/sized-image.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sized-image.tsx"
+        },
+        {
+          "path": "packages/next/src/content/media/sources.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/sources.ts"
+        },
+        {
+          "path": "packages/next/src/content/media/video-media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/media/video-media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/media.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/media.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/quote.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/quote.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/quote-record.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/quote-record.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/video-embed.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/video-embed.tsx"
+        },
+        {
+          "path": "packages/next/src/content/inline-rich-text.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/inline-rich-text.tsx"
+        },
+        {
+          "path": "packages/next/src/content/renderers.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/renderers.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/view.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/view.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/listing-view-props.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/listing-view-props.ts"
+        },
+        {
+          "path": "packages/next/src/content/listing/build-calendar-links.ts",
+          "type": "registry:component",
+          "target": "components/pravaha/content/listing/build-calendar-links.ts"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/fields.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/fields.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/checkbox-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/checkbox-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/field-error.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/field-error.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/field-width.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/field-width.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/required-mark.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/required-mark.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/country-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/country-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/email-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/email-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/message-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/message-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/number-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/number-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/select-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/select-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/state-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/state-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/text-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/text-field.tsx"
+        },
+        {
+          "path": "packages/next/src/content/blocks/form/textarea-field.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/blocks/form/textarea-field.tsx"
+        }
+      ],
+      "meta": {
+        "files": 42,
+        "lines": 2837
+      }
+    },
+    {
       "name": "content-blocks-person-facts",
       "type": "registry:block",
       "title": "PersonFactsView",
@@ -196,7 +442,7 @@
       ],
       "meta": {
         "files": 2,
-        "lines": 336
+        "lines": 348
       }
     },
     {
@@ -376,7 +622,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 1958
+        "lines": 1994
       }
     },
     {
@@ -724,7 +970,7 @@
       ],
       "meta": {
         "files": 61,
-        "lines": 4484
+        "lines": 4520
       }
     },
     {
@@ -789,7 +1035,7 @@
       ],
       "meta": {
         "files": 8,
-        "lines": 756
+        "lines": 768
       }
     },
     {
@@ -860,7 +1106,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 785
+        "lines": 797
       }
     },
     {
@@ -888,7 +1134,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 249
+        "lines": 252
       }
     },
     {
@@ -1298,7 +1544,7 @@
       ],
       "meta": {
         "files": 35,
-        "lines": 2230
+        "lines": 2266
       }
     },
     {
@@ -1326,7 +1572,7 @@
       ],
       "meta": {
         "files": 1,
-        "lines": 247
+        "lines": 259
       }
     },
     {
@@ -1462,7 +1708,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 684
+        "lines": 696
       }
     },
     {
@@ -1554,7 +1800,7 @@
       ],
       "meta": {
         "files": 13,
-        "lines": 913
+        "lines": 925
       }
     },
     {
@@ -1629,7 +1875,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 775
+        "lines": 787
       }
     },
     {
@@ -1689,7 +1935,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 455
+        "lines": 467
       }
     },
     {
@@ -1742,7 +1988,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 566
+        "lines": 578
       }
     },
     {
@@ -1820,7 +2066,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 784
+        "lines": 796
       }
     },
     {
@@ -1880,7 +2126,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 570
+        "lines": 582
       }
     },
     {
@@ -1940,7 +2186,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 468
+        "lines": 480
       }
     },
     {
@@ -2238,7 +2484,7 @@
       ],
       "meta": {
         "files": 29,
-        "lines": 1866,
+        "lines": 1902,
         "renderer": {
           "kind": "blocks",
           "key": "content",
@@ -2416,7 +2662,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1829,
+        "lines": 1865,
         "renderer": {
           "kind": "blocks",
           "key": "cta",
@@ -2719,7 +2965,7 @@
       ],
       "meta": {
         "files": 42,
-        "lines": 2801,
+        "lines": 2837,
         "renderer": {
           "kind": "blocks",
           "key": "formBlock",
@@ -2963,7 +3209,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1829,
+        "lines": 1865,
         "renderer": {
           "kind": "blocks",
           "key": "mediaBlock",
@@ -3226,7 +3472,7 @@
       ],
       "meta": {
         "files": 32,
-        "lines": 2099,
+        "lines": 2135,
         "renderer": {
           "kind": "heros",
           "key": "highImpact",
@@ -3414,7 +3660,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 1883,
+        "lines": 1919,
         "renderer": {
           "kind": "heros",
           "key": "lowImpact",
@@ -3602,7 +3848,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 1929,
+        "lines": 1965,
         "renderer": {
           "kind": "heros",
           "key": "mediumImpact",
@@ -3682,7 +3928,7 @@
       ],
       "meta": {
         "files": 9,
-        "lines": 684,
+        "lines": 696,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3770,7 +4016,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 784,
+        "lines": 796,
         "renderer": {
           "kind": "listingViews",
           "key": "calendar",
@@ -3872,7 +4118,7 @@
       ],
       "meta": {
         "files": 13,
-        "lines": 913,
+        "lines": 925,
         "renderer": {
           "kind": "listingViews",
           "key": "cards",
@@ -3957,7 +4203,7 @@
       ],
       "meta": {
         "files": 10,
-        "lines": 775,
+        "lines": 787,
         "renderer": {
           "kind": "listingViews",
           "key": "gallery",
@@ -4027,7 +4273,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 455,
+        "lines": 467,
         "renderer": {
           "kind": "listingViews",
           "key": "list",
@@ -4090,7 +4336,7 @@
       ],
       "meta": {
         "files": 5,
-        "lines": 566,
+        "lines": 578,
         "renderer": {
           "kind": "listingViews",
           "key": "map",
@@ -4160,7 +4406,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 570,
+        "lines": 582,
         "renderer": {
           "kind": "listingViews",
           "key": "schedule",
@@ -4230,7 +4476,7 @@
       ],
       "meta": {
         "files": 7,
-        "lines": 468,
+        "lines": 480,
         "renderer": {
           "kind": "listingViews",
           "key": "timeline",
@@ -4431,7 +4677,7 @@
       ],
       "meta": {
         "files": 28,
-        "lines": 1829
+        "lines": 1865
       }
     },
     {
@@ -4661,7 +4907,7 @@
       ],
       "meta": {
         "files": 30,
-        "lines": 2118
+        "lines": 2154
       }
     },
     {
@@ -4711,6 +4957,11 @@
           "path": "packages/next/src/content/site/mega-menu.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/site/mega-menu.tsx"
+        },
+        {
+          "path": "packages/next/src/content/site/nav-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/nav-link.tsx"
         },
         {
           "path": "packages/next/src/content/site/nav-panel.tsx",
@@ -4804,8 +5055,8 @@
         }
       ],
       "meta": {
-        "files": 23,
-        "lines": 2609
+        "files": 24,
+        "lines": 2694
       }
     },
     {
@@ -4876,18 +5127,23 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/site/nav-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/nav-link.tsx"
         }
       ],
       "meta": {
-        "files": 10,
-        "lines": 1118
+        "files": 11,
+        "lines": 1178
       }
     },
     {
       "name": "content-site-panel-link",
       "type": "registry:block",
       "title": "PanelLink",
-      "description": "A link in a header panel: the menu's own link part, drawn as a CMSLink, so following it closes the panel, to another page or to the one shown.",
+      "description": "A link in a header panel: the menu's own link part, drawn as a CMSLink, marked with aria-current where it names the page shown, so following it closes the panel, to another page or to the one shown.",
       "dependencies": [
         "@icons-pack/react-simple-icons",
         "@pravahaone/payload-content",
@@ -4910,11 +5166,16 @@
           "path": "packages/next/src/content/link.tsx",
           "type": "registry:component",
           "target": "components/pravaha/content/link.tsx"
+        },
+        {
+          "path": "packages/next/src/content/site/nav-link.tsx",
+          "type": "registry:component",
+          "target": "components/pravaha/content/site/nav-link.tsx"
         }
       ],
       "meta": {
-        "files": 2,
-        "lines": 269
+        "files": 3,
+        "lines": 329
       }
     },
     {

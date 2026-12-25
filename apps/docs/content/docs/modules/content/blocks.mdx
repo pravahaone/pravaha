@@ -113,6 +113,10 @@ app added to pages. A renderer that takes the hero's fields alone still
 fits. `page` is optional on `RenderHero`: where your app renders it without
 one, the renderer receives none.
 
+A post has no hero field. Its page draws the module's `PostHero`, or the
+renderer the registry names as `postHero`, which receives the `post`, the
+page's `locale` and the site's `country`.
+
 ## Show a listing
 
 The listing block shows documents of any registered collection. An editor

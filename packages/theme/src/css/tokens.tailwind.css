@@ -22,7 +22,8 @@
 /*
   The identity's heading treatment: `text-display` for a heading written
   directly, `prose-display` for rich-text headings, where
-  `@tailwindcss/typography` sets weight 800 and no family. `:is()` gives
+  `@tailwindcss/typography` sets weight 800 and no family. There an identity
+  may give a level a weight of its own (`--display-weight-h2`). `:is()` gives
   (0,1,1) over typography's `:where()` at (0,1,0), so a plain utility on such
   a heading loses as well and takes the important modifier (`font-bold!`).
 */
@@ -35,8 +36,25 @@
 @utility prose-display {
   & :is(h1, h2, h3, h4, h5, h6) {
     font-family: var(--font-display);
-    font-weight: var(--display-weight, 600);
     letter-spacing: var(--display-tracking, normal);
+  }
+  & h1 {
+    font-weight: var(--display-weight-h1, var(--display-weight, 600));
+  }
+  & h2 {
+    font-weight: var(--display-weight-h2, var(--display-weight, 600));
+  }
+  & h3 {
+    font-weight: var(--display-weight-h3, var(--display-weight, 600));
+  }
+  & h4 {
+    font-weight: var(--display-weight-h4, var(--display-weight, 600));
+  }
+  & h5 {
+    font-weight: var(--display-weight-h5, var(--display-weight, 600));
+  }
+  & h6 {
+    font-weight: var(--display-weight-h6, var(--display-weight, 600));
   }
 }
 

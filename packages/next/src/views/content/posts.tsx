@@ -275,9 +275,12 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
       })
     : null
 
+  // The site's own hero for a post, where its registry names one.
+  const Hero = sections?.postHero ?? PostHero
+
   return (
-    // No top padding: `PostHero` follows at once and a hero meets the
-    // header; the bottom rhythm is the last `Section`'s.
+    // No top padding: the hero follows at once and meets the header; the
+    // bottom rhythm is the last `Section`'s.
     <article className="pb-section">
       {/* A redirect rule may move a post that exists. */}
       <content.Redirects disableNotFound locale={locale} url={url} />
@@ -295,7 +298,7 @@ export async function PostPage({ config, kind, params, sections }: PostArgs) {
         label={t('edit')}
       />
 
-      <PostHero country={getSiteCountry(payload)} locale={locale} post={post} />
+      <Hero country={getSiteCountry(payload)} locale={locale} post={post} />
 
       <Section as="div" flush="top">
         <RichText

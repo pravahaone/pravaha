@@ -11,6 +11,12 @@ import { loadPayload } from '../shared/site'
  * falls back to where it has none. In draft mode it is read as the
  * signed-in editor, drafts included, under the collection's own access
  * rules; without a session, as the public reads it.
+ *
+ * @example
+ * ```ts
+ * const where = { slug: { equals: slug } }
+ * const post = await getPageDocument<Post>(config, 'posts', where, locale)
+ * ```
  */
 export const getPageDocument = async <T>(
   config: ConfigArg,

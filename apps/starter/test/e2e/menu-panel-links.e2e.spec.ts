@@ -116,6 +116,28 @@ test.describe('a menu panel', () => {
     })
   }
 
+  test('marks the page shown, and its section, after a link is followed', async ({
+    page,
+  }) => {
+    const trigger = panelTrigger(page)
+    await expect(trigger).not.toHaveAttribute('data-current')
+    await openPanel(trigger)
+    const link = openPanelLinks(page).first()
+    const path = await pathOf(link)
+    await settle(link)
+
+    await link.click()
+
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await expect(trigger).toHaveAttribute('data-current', 'true')
+    await openPanel(trigger)
+    // Every link to the page is marked: a panel's call to action may repeat one.
+    const marked = await page
+      .locator('[data-slot="navigation-menu-content"]:visible a[aria-current]')
+      .evaluateAll((links) => links.map((each) => each.getAttribute('href')))
+    expect(new Set(marked)).toEqual(new Set([path]))
+  })
+
   test('closes on a press outside it', async ({ page }) => {
     const trigger = panelTrigger(page)
     await openPanel(trigger)

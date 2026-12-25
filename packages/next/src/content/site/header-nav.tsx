@@ -25,6 +25,7 @@ export function HeaderNav({
   drawerUtilities,
   locale,
   panelLayouts,
+  searchPrompt,
   utilities,
 }: {
   /** The account control, rendered last in the bar at every width. */
@@ -35,6 +36,8 @@ export function HeaderNav({
   locale: string
   /** A site's own panel layouts by preset name, over the module's own. */
   panelLayouts?: Record<string, PanelLayoutComponent>
+  /** What the search palette says before anything is typed. */
+  searchPrompt?: ReactNode
   /** The site's controls between search and the CTAs at `xl` and up. */
   utilities?: ReactNode
 }) {
@@ -88,6 +91,7 @@ export function HeaderNav({
           locale={locale}
           onOpenChange={setPaletteOpen}
           open={paletteOpen}
+          prompt={searchPrompt}
         />
 
         {/* `xl`-only; `MobileNav` renders its own in the drawer. */}

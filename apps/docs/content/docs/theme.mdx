@@ -38,7 +38,10 @@ without touching the type.
 - An **identity** sets the display and body faces, `--display-weight`,
   `--display-tracking`, `--radius`, `--rule-width`, `--rhythm`, `--measure`,
   and `--motion-duration` and `--motion-ease`, which time route transitions
-  ([Motion](/docs/modules/ui#motion)).
+  ([Motion](/docs/modules/ui#motion)). `--display-weight` is the weight of
+  every heading. In running text, a level may have its own:
+  `--display-weight-h1` to `--display-weight-h6`. A level without one takes
+  `--display-weight`.
 - A **palette** sets colors only: three surfaces (`--surface`,
   `--surface-raised`, `--surface-sunken`), three inks (`--ink`,
   `--ink-muted`, `--ink-faint`), one accent with its ink and a pale wash

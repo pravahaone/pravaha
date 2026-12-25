@@ -23,6 +23,12 @@ code finds the terms and the privacy policy by type. `other` may repeat.
 The slug is one path segment, typed by hand. The document is served at
 `/legal/<slug>`.
 
+To put a part of your own beside the text, such as a list of contents, name
+it `legalAside` in your `renderers.ts`. The document's route passes your
+`sections` to `LegalPage`. The part receives the page's `locale` and the
+`document`, where each heading of the `body` has the `anchor` its link needs.
+On a narrow screen it stands above the text.
+
 | Who                                   | May                                             |
 | ------------------------------------- | ----------------------------------------------- |
 | `content.manageLegalDocuments`        | Create and delete documents. No role carries it |

@@ -4,7 +4,12 @@ import { draftMode } from 'next/headers'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-import { LivePreviewListener, RichText } from '@pravahaone/next/content'
+import {
+  addHeadingAnchors,
+  LivePreviewListener,
+  RichText,
+  type RendererRegistry,
+} from '@pravahaone/next/content'
 import { getContentSlugMap } from '@pravahaone/payload-content'
 import type { LegalDocument } from '@pravahaone/payload-content/types'
 import { PageHeader } from '@pravahaone/ui/components/layout/page-header'
@@ -22,7 +27,10 @@ import {
 } from '../shared/site'
 import { getPageDocument, getPublishedSlugs } from './read'
 
-type LegalArgs = ViewArgs<{ locale: string; slug?: string }>
+type LegalArgs = ViewArgs<{ locale: string; slug?: string }> & {
+  /** The site's sections, as its `renderers.ts` defines them. */
+  sections?: RendererRegistry
+}
 
 const getLegalSlug = async (config: ConfigArg) =>
   getContentSlugMap(await loadPayload(config)).legalDocuments
@@ -57,9 +65,10 @@ export async function generateLegalParams(config: ConfigArg) {
  * date it took effect, so a member who accepted one can check it. A
  * missing one is a plain 404, never a redirect: app stores and payment
  * processors quote these addresses, and a broken one is fixed at the
- * source.
+ * source. The site's `legalAside`, where its sections name one, stands
+ * beside the text on a wide screen and above it on a narrow one.
  */
-export async function LegalPage({ config, params }: LegalArgs) {
+export async function LegalPage({ config, params, sections }: LegalArgs) {
   const { locale: raw, slug = '' } = await getRouteParams(params)
   const locale = await requireLocale(config, raw)
   const document = await getCachedDocument(config, slug, locale)
@@ -79,6 +88,7 @@ export async function LegalPage({ config, params }: LegalArgs) {
         year: 'numeric',
       })
     : null
+  const Aside = sections?.legalAside
 
   return (
     <article>
@@ -96,7 +106,21 @@ export async function LegalPage({ config, params }: LegalArgs) {
         title={document.title}
       />
 
-      <Section as="div" flush="top">
+      <Section
+        as="div"
+        flush="top"
+        innerClassName={
+          Aside && 'grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,14rem)]'
+        }
+      >
+        {Aside && (
+          <aside className="lg:order-last">
+            <Aside
+              document={{ ...document, body: addHeadingAnchors(document.body) }}
+              locale={locale}
+            />
+          </aside>
+        )}
         <RichText data={document.body} enableGutter={false} />
       </Section>
     </article>

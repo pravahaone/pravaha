@@ -1,7 +1,8 @@
 /**
  * The content module's pages (the site's pages, the sections of posts, the
- * albums, the legal documents, the search) and its route handlers (the
- * feeds, the preview, the sitemap).
+ * albums, the legal documents, the search), its route handlers (the
+ * feeds, the preview, the sitemap), and the read its pages use, for a view
+ * of the app's own.
  *
  * @packageDocumentation
  */
@@ -28,5 +29,6 @@ export {
   generatePostParams,
 } from './posts'
 export { createPreviewEnterRoute, handlePreviewExit } from './preview'
+export { getPageDocument } from './read'
 export { generateSearchMetadata, SearchPage } from './search'
 export { createSitemapRoute } from './sitemap'

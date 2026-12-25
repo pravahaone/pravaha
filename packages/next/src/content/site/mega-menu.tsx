@@ -16,7 +16,7 @@ import {
   navigationMenuTriggerStyle,
 } from '@pravahaone/ui/components/ui/navigation-menu'
 
-import { CMSLink } from '../link'
+import { holdsPage, NavLink, useIsCurrentPage } from './nav-link'
 import { NavPanel } from './nav-panel'
 import type { PanelLayoutComponent } from './panel-layouts'
 
@@ -45,6 +45,7 @@ export function MegaMenu({
 }) {
   const idPrefix = useId()
   const t = useTranslations('content.nav')
+  const isCurrentPage = useIsCurrentPage()
   const rootRef = useRef<HTMLDivElement>(null)
 
   // The container `[data-nav-root]`, not the full-width `<header>`; resolved
@@ -76,7 +77,7 @@ export function MegaMenu({
                   height and moves the drawer's anchor. */}
               <div className="flex shrink-0 items-center whitespace-nowrap">
                 {hasLink ? (
-                  // The menu's own link part, drawn as a `CMSLink`, so
+                  // The menu's own link part, drawn as a `NavLink`, so
                   // following it closes a panel left open, as a link in a
                   // panel does. The trigger's style, so the link reads as the
                   // disclosure beside it rather than a brand-colored `link`
@@ -85,7 +86,7 @@ export function MegaMenu({
                     className={cn(navigationMenuTriggerStyle(), 'no-underline')}
                     closeOnClick
                     render={
-                      <CMSLink
+                      <NavLink
                         {...item.link}
                         appearance="inline"
                         label={item.label}
@@ -100,6 +101,8 @@ export function MegaMenu({
                   // that is still legal (WCAG 2.5.8).
                   <NavigationMenuTrigger
                     className={hasLink ? 'px-1.5' : undefined}
+                    // The site's hook for the section that holds the page.
+                    data-current={holdsPage(item, isCurrentPage) || undefined}
                     // The e2e suite's hook for a panel trigger.
                     data-nav-control={index}
                   >
