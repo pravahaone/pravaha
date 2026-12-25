@@ -99,8 +99,6 @@
     "@aws-sdk/client-s3": "catalog:",
     "@payloadcms/db-postgres": "catalog:payload",
     "@payloadcms/storage-s3": "catalog:payload",
-    "@pravahaone/oxlint-config": "workspace:*",
-    "@pravahaone/typescript-config": "workspace:*",
     "@tanstack/react-query": "catalog:",
     "@types/node": "catalog:",
     "@types/pg": "catalog:",

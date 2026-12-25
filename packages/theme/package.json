@@ -56,8 +56,6 @@
     "next-themes": "^0.4.6"
   },
   "devDependencies": {
-    "@pravahaone/oxlint-config": "workspace:*",
-    "@pravahaone/typescript-config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "oxfmt": "catalog:",

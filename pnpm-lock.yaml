@@ -418,6 +418,8 @@ snapshots:
 	"projects": {
 		".": {
 			"devDependencies": {
+				"@pravahaone/oxlint-config": "workspace:*",
+				"@pravahaone/typescript-config": "workspace:*",
 				"knip": "catalog:",
 				"oxfmt": "catalog:",
 				"oxlint": "catalog:",
@@ -606,8 +608,6 @@ snapshots:
 				"@aws-sdk/client-s3": "catalog:",
 				"@payloadcms/db-postgres": "catalog:payload",
 				"@payloadcms/storage-s3": "catalog:payload",
-				"@pravahaone/oxlint-config": "workspace:*",
-				"@pravahaone/typescript-config": "workspace:*",
 				"@tanstack/react-query": "catalog:",
 				"@types/node": "catalog:",
 				"@types/pg": "catalog:",
@@ -626,8 +626,6 @@ snapshots:
 		"packages/create": {
 			"name": "@pravahaone/create",
 			"devDependencies": {
-				"@pravahaone/oxlint-config": "workspace:*",
-				"@pravahaone/typescript-config": "workspace:*",
 				"@swc/cli": "catalog:",
 				"@swc/core": "catalog:",
 				"@types/node": "catalog:",
@@ -689,7 +687,6 @@ snapshots:
 				"@payloadcms/richtext-lexical": "catalog:payload",
 				"@payloadcms/ui": "catalog:payload",
 				"@pravahaone/core": "workspace:*",
-				"@pravahaone/oxlint-config": "workspace:*",
 				"@pravahaone/payload-content": "0.6.0",
 				"@pravahaone/payload-donation": "0.6.0",
 				"@pravahaone/payload-location": "0.6.0",
@@ -700,7 +697,6 @@ snapshots:
 				"@pravahaone/payload-store": "0.6.0",
 				"@pravahaone/payload-subscription": "0.6.0",
 				"@pravahaone/theme": "workspace:*",
-				"@pravahaone/typescript-config": "workspace:*",
 				"@pravahaone/ui": "workspace:*",
 				"@swc/cli": "catalog:",
 				"@swc/core": "catalog:",
@@ -731,8 +727,6 @@ snapshots:
 				},
 			},
 			"devDependencies": {
-				"@pravahaone/oxlint-config": "workspace:*",
-				"@pravahaone/typescript-config": "workspace:*",
 				"@types/node": "catalog:",
 				"@types/react": "catalog:",
 				"oxfmt": "catalog:",
@@ -771,8 +765,6 @@ snapshots:
 				},
 			},
 			"devDependencies": {
-				"@pravahaone/oxlint-config": "workspace:*",
-				"@pravahaone/typescript-config": "workspace:*",
 				"@types/react": "catalog:",
 				"@types/react-dom": "catalog:",
 				"react": "catalog:",

@@ -1,7 +1,8 @@
 # CI for Pravaha, in tiers, cheapest first, so a typo fails in seconds
 # rather than after a production build:
 #
-#   1. guards:  `pnpm check` and the docs site's build. No database.
+#   1. guards:  `pnpm check`, the scripts' own tests and the docs site's
+#               build. No database.
 #      commits: every commit message against `commitlint.config.ts`.
 #   2. unit:    vitest over pure-logic modules. No database by design.
 #      infra:   `pnpm check:infra`: the OpenTofu modules validated and
@@ -81,6 +82,7 @@ jobs:
       # which otherwise ships mail in last week's palette with no other
       # symptom.
       - run: pnpm check
+      - run: pnpm test:scripts
       # The documentation site: a page that fails to compile, or a generated
       # reference that no longer matches the exports, fails here.
       - run: pnpm --filter @pravahaone/docs build

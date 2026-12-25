@@ -25,9 +25,12 @@
     "test:e2e": "turbo run test:e2e",
     "test:int": "turbo run test:int",
     "test:int:fresh": "node tools/scripts/test-int.mjs",
+    "test:scripts": "node --test tools/scripts/*.test.mjs",
     "test:unit": "turbo run test:unit"
   },
   "devDependencies": {
+    "@pravahaone/oxlint-config": "workspace:*",
+    "@pravahaone/typescript-config": "workspace:*",
     "knip": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",

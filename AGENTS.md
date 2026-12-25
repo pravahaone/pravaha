@@ -58,6 +58,7 @@ Run them from the root.
 | `pnpm lint`              | oxlint over every package; `pnpm lint:fix` fixes what it can         |
 | `pnpm format:check`      | oxfmt over the files git tracks; `pnpm format` rewrites them         |
 | `pnpm test:unit`         | The unit tests. They need no database                                |
+| `pnpm test:scripts`      | The tests of the scripts under `tools/scripts`                       |
 | `pnpm test:int:fresh`    | This repository's integration suites, each on a fresh database       |
 | `pnpm test:int`          | The integration suites on the databases the environment names        |
 | `pnpm test:e2e`          | Playwright over the app's production build                           |
