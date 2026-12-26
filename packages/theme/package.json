@@ -1,6 +1,6 @@
 {
   "name": "@pravahaone/theme",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "The design tokens of a Pravaha site: identities (type, shape, rhythm), color palettes in light and dark, and style checks that keep an app on the tokens.",
   "keywords": [
     "cms",

@@ -1,6 +1,6 @@
 {
   "name": "create-pravahaone",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Scaffolds a Pravaha site: @pravahaone/create under the name npm create pravahaone runs.",
   "keywords": [
     "cms",
